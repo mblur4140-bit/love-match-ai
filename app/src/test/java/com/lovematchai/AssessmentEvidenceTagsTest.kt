@@ -634,6 +634,23 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+    @Test fun narrativeEngineConnectsDifferentContextScenesWithinOneDomain() {
+        val evidence = listOf(
+            AssessmentNarrativeEvidence("관계", "사람들과 대화할 때", "대화로 해결한다", 4.0,
+                "BEHAVIOR", EvidenceMetric.ENDORSED_BEHAVIOR, setOf("interpersonal"), "ADHD", 2.0),
+            AssessmentNarrativeEvidence("관계", "친구와 의견이 다를 때", "상대 반응을 살핀다", 4.0,
+                "BEHAVIOR", EvidenceMetric.ENDORSED_BEHAVIOR, setOf("interpersonal"), "ADHD", 2.0),
+            AssessmentNarrativeEvidence("관계", "혼자 할 일을 정리할 때", "순서를 정한다", 0.0,
+                "BEHAVIOR", EvidenceMetric.ENDORSED_BEHAVIOR, setOf("daily_function"), "ADHD", 2.0),
+            AssessmentNarrativeEvidence("관계", "일정을 챙길 때", "목록을 확인한다", 0.0,
+                "BEHAVIOR", EvidenceMetric.ENDORSED_BEHAVIOR, setOf("daily_function"), "ADHD", 2.0)
+        )
+        val story = AssessmentNarrativeEngine.domainStory(evidence, professional = false)
+        assertNotNull(story)
+        assertTrue(story!!.contains("사람들과 주고받는 장면에서는"))
+        assertTrue(story.contains("해야 할 일을 이어 가는 일상의 장면에서는"))
+    }
+
     @Test fun narrativeEngineDistinguishesWideAndModerateAnswerPatternsAtTheSameMean() {
         fun evidence(scores: List<Double>) = scores.map { score ->
             AssessmentNarrativeEvidence(

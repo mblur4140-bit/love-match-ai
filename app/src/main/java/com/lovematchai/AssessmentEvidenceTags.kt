@@ -209,11 +209,12 @@ internal object AssessmentNarrativeEngine {
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
         val scene = dominantScene(scored)
-        val pattern = when {
+        val contextualContrast = contextContrast(scored)
+        val pattern = contextualContrast ?: when {
             range >= 3.0 ->
-                "이 주제에서는 여러 장면의 선택 폭이 넓게 나타나요. 한 가지 방식으로 늘 반응하기보다, 만나는 상황에 따라 다른 대응이 함께 드러나는 모습이에요."
+                "이 주제에서는 선택이 한 방향으로만 모이지 않고 폭이 넓게 나타나요. 서로 다른 대응이 함께 보여, 한 문장으로 성향을 단정하기보다 여러 모습을 함께 보는 편이 정확해요."
             range >= 1.5 ->
-                "기본적인 방향은 있지만 세부 장면에서는 다른 선택도 보여요. 익숙한 방식이 중심에 있으면서도 상황에 따라 조절할 여지가 있는 편이에요."
+                "기본적인 선택 방향은 유지되지만 일부 장면에서는 다른 선택도 보여요. 익숙한 방식이 중심에 있으면서도 세부 상황에 따라 조절할 여지가 있어요."
             else ->
                 "질문 속 장면이 달라져도 선택이 비슷하게 모여요. 이 주제에서는 비교적 익숙하고 일관된 대응 방식이 반복되는 모습이에요."
         }
@@ -252,6 +253,26 @@ internal object AssessmentNarrativeEngine {
         return if (professional) {
             "$summary 서로 다른 측정 주제를 원인과 결과로 연결하지 않고, 같은 기준으로 비교할 수 있는 영역 안에서만 살펴본 차이예요."
         } else summary
+    }
+
+    private fun contextContrast(evidence: List<AssessmentNarrativeEvidence>): String? {
+        val buckets = listOf(
+            "interpersonal" to "사람들과 주고받는 장면",
+            "body_or_sensory" to "몸의 상태나 주변 자극을 마주하는 장면",
+            "daily_function" to "해야 할 일을 이어 가는 일상의 장면",
+            "situational_context" to "예상과 조건이 달라지는 순간"
+        )
+        val grouped = evidence.mapNotNull { item ->
+            val score = item.score ?: return@mapNotNull null
+            val bucket = buckets.firstOrNull { it.first in item.contextTags } ?: return@mapNotNull null
+            bucket.second to score
+        }.groupBy({ it.first }, { it.second })
+            .mapNotNull { (scene, scores) -> if (scores.size >= 2) scene to scores.average() else null }
+        if (grouped.size < 2) return null
+        val low = grouped.minByOrNull { it.second }!!
+        val high = grouped.maxByOrNull { it.second }!!
+        if (high.second - low.second < 0.75) return null
+        return "${high.first}에서는 응답 신호가 상대적으로 높고, ${low.first}에서는 낮게 나타나요. 같은 주제라도 어떤 장면을 떠올리느냐에 따라 선택의 무게가 달라지는 모습이에요."
     }
 
     private fun dominantScene(evidence: List<AssessmentNarrativeEvidence>): String? {
