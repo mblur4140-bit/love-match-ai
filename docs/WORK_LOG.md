@@ -6459,3 +6459,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `b5e11af0c80ce07f1cc5cf63f98d6dea1b6f5279`.
 - 결과 소스 커밋: `e2f87c86545d8d8ab09e8965cf9f95adc8d74458`.
 - 검증 상태: 소스·테스트 변경 저장 완료. CI 재실행 대기. APK 빌드 및 실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:03:30 KST — 잔여 구형 답변 요약 변수 참조 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD·사이코패스 일반·전문 리포트
+- 대형 기능 모듈: 답변 라벨형 문장 제거 후 통합 서술 연결
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 비 NBTI 분기 문장 조립
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 구형 `oneStageQualitativeEvidenceSummary` 제거 후 한 분기에서 변수 참조 한 곳이 남아 CI Kotlin 컴파일이 실패했다.
+- 변경 내용: 잔여 `qualitative` 참조를 제거하고 통합 서술 결과만 조립하도록 수정했다.
+- 기준 커밋: `ea243bb3470e888b23df689b76f50f18def4d9fe`.
+- 결과 커밋: `0748a4310473427188af895e1306521164758fa3`.
+- 검증 상태: 컴파일 오류 원인 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
