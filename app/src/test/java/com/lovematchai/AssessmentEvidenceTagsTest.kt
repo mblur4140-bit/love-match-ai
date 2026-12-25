@@ -86,72 +86,29 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
-    @Test fun oneStageGeneralReportsMentionObservedResponseVariation() {
+    @Test fun oneStageGeneralReportsAvoidRepeatingProfessionalVariationAnalysis() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-            val hasWideWithinDomainRange = result.domains.any { domain ->
-                domain.evidence.filter { it.choiceTags.rawSignal != null }
-                    .groupBy { it.choiceTags.metric }
-                    .values.any { items ->
-                        val signals = items.mapNotNull { it.choiceTags.rawSignal }
-                        signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
-                    }
-            }
-            if (hasWideWithinDomainRange) {
-                assertTrue(
-                    "General report should preserve observed response variation for ${test.name}",
-                    result.generalText.contains("문항별 응답 폭")
-                )
-            }
+            assertFalse(result.generalText.contains("문항별 응답 폭"))
+            assertFalse(result.generalText.contains("구체적인 생활 장면과 함께 살펴보세요"))
+            assertFalse(result.generalText.contains("선택한 답변은"))
         }
     }
 
-    @Test fun oneStageProfessionalReportsDescribeWithinDomainResponseVariation() {
+    @Test fun oneStageProfessionalReportsSummarizeResponseVariationOnlyOnce() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-            val domainsWithScoredEvidence = result.domains.count { domain ->
-                domain.evidence.filter { it.choiceTags.rawSignal != null }
-                    .groupBy { it.choiceTags.metric }
-                    .values.any { it.size >= 3 }
+            val summaries = result.professionalText.split("응답 차이가 함께 나타난 영역:").size - 1
+            assertTrue("Variation analysis should be a single consolidated paragraph for ${test.name}", summaries <= 1)
+            assertFalse(result.professionalText.contains("응답 패턴 검토:"))
+            assertFalse(result.professionalText.contains("선택한 응답은"))
+            if (summaries == 1) {
+                assertTrue(result.professionalText.contains("하나의 고정된 특성으로 단정하기보다"))
             }
-            val summaries = result.professionalText.split("응답 패턴 검토:").size - 1
-            assertTrue(
-                "Expected a pattern summary for each domain with at least three scored answers in ${test.name}",
-                summaries >= domainsWithScoredEvidence
-            )
-            if (domainsWithScoredEvidence > 0) {
-                assertTrue(result.professionalText.contains("검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다."))
-            }
+            assertTrue(result.professionalText.contains("해석의 한계:"))
         }
-    }
-
-    @Test fun oneStageProfessionalReportsSelectEvidenceAcrossSignalRange() {
-        var checkedExpandedDomain = false
-        OneStageTestId.values().forEach { test ->
-            val questions = OneStageQuestionBank.questions(test)
-            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-
-            result.domains.forEach { domain ->
-                if (domain.evidence.size <= 3) return@forEach
-                val ordered = domain.evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
-                val expected = listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
-                    .distinctBy { it.questionId }
-                expected.forEach { item ->
-                    assertTrue("Missing representative evidence ${item.questionId}", result.professionalText.contains(item.questionId))
-                }
-                val omitted = domain.evidence.firstOrNull { candidate ->
-                    expected.none { it.questionId == candidate.questionId }
-                }
-                if (omitted != null) {
-                    assertFalse("Non-representative evidence should not be selected arbitrarily: ${omitted.questionId}",
-                        result.professionalText.contains(omitted.questionId))
-                    checkedExpandedDomain = true
-                }
-            }
-        }
-        assertTrue("Expected at least one domain with representative evidence selection", checkedExpandedDomain)
     }
 
     @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
