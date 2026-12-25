@@ -702,6 +702,28 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun traumaFollowUpPromptsMatchTheImpactResponseScale() {
+        val test = DraftAssessmentBank.byRoute(130)!!
+        val expectedOptions = listOf(
+            "전혀 불편하지 않았음",
+            "조금 불편했지만 일상은 대체로 유지했음",
+            "꽤 불편해 신경 쓰이거나 집중이 흐트러졌음",
+            "많이 불편해 행동·일정·관계에 영향을 받았음",
+            "매우 크게 불편해 일상 유지가 상당히 어려웠음"
+        )
+        (18..24).forEach { number ->
+            val id = "TR-%02d".format(number)
+            val question = test.questions.single { it.id == id }
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            assertTrue("$id must ask about discomfort and daily-life impact",
+                question.prompt.contains("불편과 일상 영향은 어느 정도였나요?"))
+            assertEquals("$id must use an impact metric",
+                EvidenceMetric.IMPACT, rule.metric)
+            assertEquals("$id options must express increasing impact",
+                expectedOptions, rule.options.map { it.text })
+        }
+    }
+
     @Test fun baseQuestionMetricsMatchTheirDeclaredResponseScales() {
         val cases = listOf(
             Triple(118, "MOOD-01", EvidenceMetric.FREQUENCY),
