@@ -104,6 +104,15 @@ class DraftAssessmentBankTest {
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
             DraftAssessmentEngine.ruleFor(ptsd, ptsd.questions.first { it.id == "TR-00" }).meaning)
 
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftAssessmentEngine.ruleFor(eating, eating.questions.first { it.id == "ATE-17" }).meaning)
+        assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftAssessmentEngine.ruleFor(eating, eating.questions.first { it.id == "ATE-19" }).meaning)
+        assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE,
+            DraftAssessmentEngine.ruleFor(eating, eating.questions.first { it.id == "ATE-20" }).meaning)
+        assertEquals(EvidenceMetric.FREQUENCY,
+            DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-24" }).metric)
         val bipolar = DraftAssessmentBank.byRoute(131)!!
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
             DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-17" }).meaning)
@@ -518,7 +527,7 @@ class DraftAssessmentBankTest {
         assertEquals(526, expectedTotal)
 
         val alcohol = DraftAssessmentBank.byRoute(127)!!
-        assertEquals(EvidenceMetric.EXPERIENCE_INTENSITY,
+        assertEquals(EvidenceMetric.FREQUENCY,
             DraftAssessmentEngine.ruleFor(alcohol, alcohol.questions.first { it.id == "ALC-13" }).metric)
         assertEquals(EvidenceMetric.IMPACT,
             DraftAssessmentEngine.ruleFor(alcohol, alcohol.questions.first { it.id == "ALC-20" }).metric)
