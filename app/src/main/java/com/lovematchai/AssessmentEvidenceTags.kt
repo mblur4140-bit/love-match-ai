@@ -205,7 +205,7 @@ internal object AssessmentNarrativeEngine {
 
     fun domainStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
         val scored = evidence.filter { it.score != null }
-        if (scored.size < 2) return null
+        if (scored.size < 3) return null
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
         val scene = dominantScene(scored)
@@ -216,7 +216,7 @@ internal object AssessmentNarrativeEngine {
             range >= 1.5 ->
                 "기본적인 방향은 있지만 세부 장면에서는 다른 선택도 보여요. 익숙한 방식이 중심에 있으면서도 상황에 따라 조절할 여지가 있어요."
             else ->
-                "질문 속 장면이 달라져도 선택이 비슷하게 모여요. 이 주제에서는 비교적 익숙하고 일관된 대응 방식이 반복되는 모습이에요."
+                "서로 다른 장면에서도 선택 방향이 비슷하게 모입니다. 이 영역에서는 비교적 안정된 선택 기준이 드러납니다."
         }
         val theme = themes.mapNotNull { rule ->
             val hits = scored.count { item ->
@@ -228,7 +228,7 @@ internal object AssessmentNarrativeEngine {
         val opening = if (scene == null) "" else "$scene "
         val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
         return if (professional) {
-            "$opening$contextDetail$pattern $theme 이 해석은 실제 선택 응답에서 확인된 반복과 차이를 바탕으로 하며, 답변에 없는 원인이나 동기를 덧붙이지 않습니다."
+            "$contextDetail$pattern $theme"
         } else {
             "$opening$contextDetail$pattern $theme"
         }.trim()
@@ -240,7 +240,7 @@ internal object AssessmentNarrativeEngine {
             .values.mapNotNull { group ->
                 val domains = group.groupBy { it.domain }.mapNotNull { (domain, items) ->
                     val values = items.mapNotNull { it.comparisonValue }
-                    if (values.size < 2) null else domain to values.average()
+                    if (values.size < 3) null else domain to values.average()
                 }
                 if (domains.size < 2) null else {
                     val low = domains.minByOrNull { it.second }!!
@@ -268,7 +268,7 @@ internal object AssessmentNarrativeEngine {
             val bucket = buckets.firstOrNull { it.first in item.contextTags } ?: return@mapNotNull null
             bucket.second to score
         }.groupBy({ it.first }, { it.second })
-            .mapNotNull { (scene, scores) -> if (scores.size >= 2) scene to scores.average() else null }
+            .mapNotNull { (scene, scores) -> if (scores.size >= 3) scene to scores.average() }
         if (grouped.size < 2) return null
         val low = grouped.minByOrNull { it.second }!!
         val high = grouped.maxByOrNull { it.second }!!
@@ -285,7 +285,7 @@ internal object AssessmentNarrativeEngine {
         )
         return scenes.mapNotNull { (tag, label) ->
             val count = evidence.count { tag in it.contextTags }
-            if (count >= 2) count to label else null
+            if (count >= 3) count to label else null
         }.maxByOrNull { it.first }?.second ?: "일상의 여러 장면을 따라가 보면,"
     }
 }
