@@ -123,7 +123,7 @@ internal object AssessmentEvidenceProfileBuilder {
         return AssessmentEvidenceProfile(
             assessmentId = assessmentId,
             title = test.title,
-            timeframe = evidence.firstOrNull()?.let { testTimeframe(test) }.orEmpty(),
+            timeframe = testTimeframe(test),
             totalQuestions = questions.size,
             answeredQuestions = answered,
             answerCoverage = if (questions.isEmpty()) 0.0 else answered.toDouble() / questions.size,
