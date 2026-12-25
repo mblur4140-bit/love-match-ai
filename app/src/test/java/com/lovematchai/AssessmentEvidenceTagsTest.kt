@@ -64,13 +64,20 @@ class AssessmentEvidenceTagsTest {
     @Test fun oneStageProfessionalReportsRetainSelectedQuestionAndChoiceEvidence() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
-            val answers = questions.map { 0 }
-            val result = OneStageScoring.analyze(test, questions, answers)
-            val firstQuestion = questions.first()
-            val firstChoice = firstQuestion.choices.first()
-            assertTrue(result.professionalText.contains(firstQuestion.id))
-            assertTrue(result.professionalText.contains(firstQuestion.prompt))
-            assertTrue(result.professionalText.contains(firstChoice.text))
+            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
+            val firstDomain = result.domains.first()
+            val expectedEvidence = if (firstDomain.evidence.size <= 3) {
+                firstDomain.evidence
+            } else {
+                val ordered = firstDomain.evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
+                listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
+                    .distinctBy { it.questionId }
+            }
+            expectedEvidence.forEach { item ->
+                assertTrue(result.professionalText.contains(item.questionId))
+                assertTrue(result.professionalText.contains(item.prompt))
+                assertTrue(result.professionalText.contains(item.selectedText))
+            }
             assertTrue(result.professionalText.contains("응답 태그:"))
             assertTrue(result.professionalText.contains("해석 안내:"))
         }
