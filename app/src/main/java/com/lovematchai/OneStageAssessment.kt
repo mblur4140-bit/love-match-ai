@@ -636,11 +636,11 @@ internal object OneStageQuestionBank {
             OneStageChoice("E", "별도 장치 없이도 주의를 유지하고 흐름을 이어 간다.", 0),
         )),
         OneStageQuestion("ADHD-03", "주의 유지", "반복적이거나 익숙한 일을 할 때 집중을 유지하려면 무엇이 필요한가요?", listOf(
-            OneStageChoice("A", "상대의 말을 끝까지 들은 뒤 내 생각을 차분히 전한다.", 0),
-            OneStageChoice("B", "끼어들고 싶은 마음이 들면 핵심을 메모하거나 잠시 기다리며 차례를 지킨다.", 1),
-            OneStageChoice("C", "친숙하거나 흥미로운 대화에서는 생각이 떠오르는 대로 중간에 말을 보탤 때가 있다.", 2),
-            OneStageChoice("D", "생각을 잊을까 봐 상대의 말이 끝나기 전에 내 의견을 시작하는 편이다.", 3),
-            OneStageChoice("E", "상대가 말을 마치기 전에 대화를 끊고 내 말을 먼저 전하는 일이 잦다.", 4),
+            OneStageChoice("A", "반복적인 일에서도 별도 장치 없이 정해 둔 순서대로 집중을 유지한다.", 0),
+            OneStageChoice("B", "중간에 짧게 쉬거나 체크 표시를 하면 반복 작업의 흐름을 안정적으로 이어 간다.", 1),
+            OneStageChoice("C", "흥미와 과제 길이에 따라 단조로운 작업의 집중 정도가 달라 방식을 조정한다.", 2),
+            OneStageChoice("D", "단조로운 일이 길어지면 딴생각이나 주변 자극으로 집중 흐름이 자주 끊긴다.", 3),
+            OneStageChoice("E", "반복 작업의 시작과 유지를 혼자 이어가기 어려워 외부 확인이나 마감 압박에 의존한다.", 4),
         )),
         OneStageQuestion("ADHD-04", "정리·작업기억", "외출할 때 챙겨야 할 물건이 여러 개라면 어떻게 준비하나요?", listOf(
             OneStageChoice("A", "주변 자극이나 다른 생각으로 흐름이 자주 끊겨 다시 돌아오는 시간이 든다.", 3),
