@@ -4439,3 +4439,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 경계선 성격 특성·감정 표현·공감 능력·자폐 스펙트럼 특성을 가리키던 임시 라우트 집합을 빈 집합으로 변경. 검사 라우트·화면·응답·채점 기능은 변경하지 않음.
 - 기준 커밋: `20516f6c555aef8531d920add53830521a4983e9`. 결과 커밋: `d83eefb78f976480f234ae33817d8616218d1899`.
 - 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트는 아직 실행되지 않음.
+
+
+### 2026-12-25 19:42:28 KST — 검사 질문은행 수량 검증 기준 정정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 21개 검사 질문·리포트. 대형 기능 모듈: 검사 문항은행 단위 테스트. 작은 세부 모듈: `DraftAssessmentBankTest.allExistingDraftQuestionsAndPlaceholderQuestionsAreDistinctAndMapped`의 전체 질문 수 단언.
+- 사용자 요청/이유: 질문·응답 근거 태그 체계를 적용하기 전 현재 검사 데이터와 테스트 기준을 대조. 기존 테스트가 208문항을 기대하지만 실제 저장소에는 18개 초안 검사에 총 256문항이 있어 최신 검증 실행이 실패한 것을 확인.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 현재 문항은행 실제 개수 256에 맞춰 단위 테스트 기대값을 정정. 질문 데이터는 변경하지 않음.
+- 기준 커밋: `012b495f950ae9861b523d1e913edfcf7a59a2a7` (테스트 파일 blob); 기준 브랜치 HEAD: `abcc81038682c27112daaa66fdfe8ea699e480eb`. 테스트 수정 커밋: `431d589bc473c735b4f01a18a07406110fc047fb`.
+- 검증: 저장소 문항 선언을 직접 집계해 DraftQuestion 256개, ID 중복 0개 확인. 이 수정 후 단위 테스트 재실행은 아직 수행하지 않음.
