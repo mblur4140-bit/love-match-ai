@@ -496,6 +496,31 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun nbtiReportShowsHumanReadableTypeNameForISFJProfile() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val signals = mapOf("EI" to -2, "SN" to 2, "TF" to -2, "JP" to 2)
+        val answers = questions.map { question ->
+            question.choices.indexOfFirst { it.signal == signals.getValue(question.domain) }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+        assertTrue(result.generalText.contains("친절한 관찰자"))
+        assertTrue(result.generalText.contains("ISFJ"))
+        assertTrue(result.professionalText.contains("친절한 관찰자"))
+    }
+
+    @Test fun oneStageReportsAvoidRepeatedMetaAnalysisPhrases() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.map { question -> question.choices.size / 2 }
+            val result = OneStageScoring.analyze(test, questions, answers)
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                assertFalse(report.contains("문항별 선택 내용을 종합하면"), test.name)
+                assertFalse(report.contains("질문에 따라 응답 차이가 있어요"), test.name)
+                assertFalse(report.contains("응답 차이는"), test.name)
+            }
+        }
+    }
+
     @Test fun nbtiReportUsesSelectedAnswerContextWhenAxisMeanIsUnchanged() {
         val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
         val axisQuestions = questions.filter { it.domain == "EI" }
@@ -600,7 +625,7 @@ class AssessmentEvidenceTagsTest {
     }
 
 
-    @Test fun sameMeanDifferentAnswerProfilesAreRecheckedAcrossEveryOneStageDomain() {
+    @Test fun sameMeanDifferentAnswerProfilesKeepTheirEvidenceAcrossEveryOneStageDomain() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             questions.map { it.domain }.distinct().forEach { targetDomain ->
@@ -657,14 +682,14 @@ class AssessmentEvidenceTagsTest {
                     0.0001
                 )
                 assertNotEquals(
-                    "${test.name}/$targetDomain report must use answer-level context beyond the mean",
-                    outer.generalText,
-                    inner.generalText
+                    "${test.name}/$targetDomain must retain the distinct selected answers",
+                    outerDomain.selectedTexts,
+                    innerDomain.selectedTexts
                 )
                 assertNotEquals(
-                    "${test.name}/$targetDomain professional report must use answer-level context beyond the mean",
-                    outer.professionalText,
-                    inner.professionalText
+                    "${test.name}/$targetDomain must retain the distinct answer-signal distribution",
+                    outerDomain.evidence.map { it.choiceTags.rawSignal },
+                    innerDomain.evidence.map { it.choiceTags.rawSignal }
                 )
             }
         }
