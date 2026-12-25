@@ -57,6 +57,14 @@ internal object AssessmentEvidenceTagger {
                 OneStageTestId.ADHD -> "최근 생활에서의 주의·실행 경험"
                 OneStageTestId.PSYCHOPATHY -> "평소 대인관계와 행동 선택"
             }
+        ).copy(
+            // NBTI uses a bipolar preference axis, not a positive/negative trait score.
+            // ADHD and the behavioral-pattern assessment use forward 0–4 endorsement signals.
+            polarity = if (test == OneStageTestId.NBTI) {
+                EvidencePolarity.UNASSESSED
+            } else {
+                EvidencePolarity.POSITIVE
+            }
         )
 
     fun polarityLabel(polarity: EvidencePolarity): String = when (polarity) {
@@ -76,6 +84,8 @@ internal object AssessmentEvidenceTagger {
         "positive_axis_preference" -> "양의 방향 선호 신호"
         "negative_axis_preference" -> "음의 방향 선호 신호"
         "balanced_or_contextual_preference" -> "균형·상황 의존 선호 신호"
+        "lower_endorsement_signal" -> "낮은 자기보고 행동 신호"
+        "higher_endorsement_signal" -> "높은 자기보고 행동 신호"
         "higher_or_lower_endorsement_signal" -> "자기보고 행동 경험 신호"
         else -> "해석 방향 미분류"
     }
@@ -115,7 +125,8 @@ internal object AssessmentEvidenceTagger {
                 isPreference && choice.signal > 0 -> "positive_axis_preference"
                 isPreference && choice.signal < 0 -> "negative_axis_preference"
                 isPreference -> "balanced_or_contextual_preference"
-                else -> "higher_or_lower_endorsement_signal"
+                choice.signal <= 0 -> "lower_endorsement_signal"
+                else -> "higher_endorsement_signal"
             },
             interpretationNote = if (isPreference)
                 "축의 선호 방향 신호이며 우열이나 고정된 성격을 뜻하지 않습니다."
