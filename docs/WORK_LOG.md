@@ -5325,3 +5325,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 내러티브 블록 안의 보간 escape를 정상화하고 문자열 줄바꿈 escape를 정리. 실제 검사명·문항 수·응답 수·영역명·응답 수준이 문장에 반영되도록 수정.
 - 기준 커밋: `6d77b3fefaebf5d1e7823b374369b9d4b06cb03b`. 수정 커밋: `c3221a12bc1b8224386aee9f6b32d15f045ef67a`.
 - 검증: GitHub 저장 및 공식 브랜치 커밋 확인. CI 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:41:36 KST — 사이코패스 관련 성향 일반 리포트의 응답 설명 문구 보완
+- 작업자: ChatGPT
+- 앱 페이지: 사이코패스 관련 성향 검사 결과·일반 리포트. 대형 기능 모듈: 단일 단계 검사 서술. 작은 세부 모듈: `OneStageScoring.analyze`의 일반 리포트 영역별 요약 문장.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 검사 회귀 기준과 일반 리포트의 설명형 서술이 일치하도록 확인.
+- 변경 내용: 사이코패스 관련 성향 일반 리포트의 영역별 문장에서 실제 응답에 나타난 경향임을 자연스럽게 설명하도록 문구를 보완.
+- 기준 커밋: `2e4b210005ac2f6684277583000b4cb11264f1b3`. 수정 커밋: `05869a810e8843d446a777a128a065fdb6041b65`.
+- 검증: GitHub 저장 및 공식 브랜치 반영 확인. CI 결과 대기. APK 빌드 없음.
