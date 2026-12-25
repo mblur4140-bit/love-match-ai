@@ -9921,3 +9921,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `770a434e562d0552b4dfd7bda8d9e95012dfed63`.
 - 결과 커밋: `37b24524205ecf2409f802012cb5d40a78a7a717`.
 - 검증 상태: 소스 반영 확인. 해당 수정 커밋의 GitHub Actions run #2218 진행 중이며 컴파일·단위 테스트 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T08:??:??+09:00 이야기 대비 영역 라벨의 의미·측정 지표 일치 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 조립 계층
+- 대형 기능 모듈: 개인 자원 이야기의 대비 영역 선택 및 서술 근거 연결
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `contrastLabels`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`, `docs/WORK_LOG.md`
+- 발견 이유: 대비 facet ID가 동일한 여러 프로필로 확장될 때, 서술 조립기가 facet ID만으로 라벨을 모아 다른 의미·측정 지표의 영역명을 함께 출력할 수 있었다.
+- 변경 내용: 대비 라벨도 PERSONAL_RESOURCE 의미와 현재 이야기 매치의 EvidenceMetric까지 일치하는 프로필에서만 선택하도록 제한.
+- 회귀 테스트: 동일 대비 facet ID 아래 AGREEMENT 자원, FREQUENCY 자원, AGREEMENT 증상 프로필을 함께 구성해 정확히 일치하는 자원 라벨만 일반·전문 서술에 포함되는지 검증.
+- 검증 상태: 소스·테스트 GitHub 반영 확인. CI 결과 대기. APK 미빌드.
