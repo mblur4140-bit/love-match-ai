@@ -165,6 +165,37 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("점수 산출이 가능한 값이 아니어서 평균에서 제외"))
     }
 
+
+    @Test fun responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation() {
+        val candidate = DraftAssessmentBank.tests.asSequence().mapNotNull { test ->
+            val group = test.questions.groupBy { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                Triple(question.domain, rule.meaning, rule.metric)
+            }.values.firstOrNull { it.size >= 3 }
+            group?.let { test to it }
+        }.first()
+        val (test, questions) = candidate
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val selected = questions.take(3)
+        selected.forEachIndexed { index, question ->
+            val questionIndex = test.questions.indexOf(question)
+            answers[questionIndex] = if (index == 1) 4 else 0
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val finding = result.patternFindings.firstOrNull {
+            it.facetId == AssessmentEvidenceTagger.forDraft(test, selected.first()).facetId &&
+                it.state == DraftPatternState.VARIABLE
+        }
+
+        assertNotNull(finding)
+        assertEquals(3, finding!!.evidenceCount)
+        assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
+        assertTrue(result.professionalText.contains("응답 패턴의 일관성 검토"))
+        assertTrue(result.professionalText.contains("단일한 특성으로 단정하지 않습니다"))
+        assertTrue(result.generalText.contains("응답 간 차이"))
+    }
+
     @Test fun draftAccessRemainsAdminOrDebugOnly() {
         assertTrue(DraftAssessmentBank.canPreview(false, true))
         assertTrue(DraftAssessmentBank.canPreview(true, false))
