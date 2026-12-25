@@ -7954,3 +7954,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `54ad300651248197abff8005f385bb835b4afff0`.
 - 소스·테스트 변경 커밋: `ee14917da867d1dc21ee5eaf0747a941844cf06a`.
 - 검증 상태: GitHub 저장 및 공식 브랜치 HEAD 반영 확인. 변경 후 CI 단위 테스트 실행 전이며, 테스트 통과로 간주하지 않음. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T04:48:01.384+09:00 KST — 측정 지표 테스트의 동의 표현 추가 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 결과(118–135)
+- 대형 기능 모듈: 증상 경험 측정 지표별 일반 리포트 문장
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 `EvidenceMetric.AGREEMENT` 상위 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 요청/이유: 직전 수정 후 CI 재실행에서 313개 중 1개 실패가 남았으며, 측정 지표 테스트가 동의 지표 문장에 '동의' 표현이 명시되지 않은 점을 확인.
+- 변경 내용: 동의 지표의 높은 응답 문장을 "이 설명에 매우 동의했어요."로 명시해 경험 강도·빈도 등 다른 측정 의미와 혼동되지 않도록 보완.
+- 기준 커밋: `02509eb64c3888a446bcd5750191f279d2009dfa`의 부모 `71bf1251d69ca6e9cb16e129ddc4e98396176095`.
+- 변경 커밋: `02509eb64c3888a446bcd5750191f279d2009dfa`.
+- 검증 상태: GitHub 저장 확인. 후속 CI 실행 결과 대기; APK 미빌드, 실기기 UI 미검증.
