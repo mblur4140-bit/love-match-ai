@@ -848,7 +848,7 @@ internal object DraftAssessmentEngine {
         else -> "일상의 여러 장면을 이어서 살펴보면,"
     }
 
-    private fun storyLevel(
+    internal fun storyLevel(
         score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric
     ): String {
         val band = when {
@@ -868,46 +868,65 @@ internal object DraftAssessmentEngine {
             )[band]
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
                 EvidenceMetric.DURATION -> listOf(
-                    "그 장면이 오래 이어지는 일은 드물었어요.",
-                    "대체로 짧게 지나가는 장면이었어요.",
-                    "며칠 이어지는 경우도 답변에 담겼어요.",
-                    "여러 날 이어지는 장면으로 나타났어요.",
+                    "그 장면이 오래 이어지는 일은 드물었어요.", "대체로 짧게 지나가는 장면이었어요.",
+                    "며칠 이어지는 경우도 답변에 담겼어요.", "여러 날 이어지는 장면으로 나타났어요.",
                     "일주일 이상 이어지는 시기도 보고됐어요."
                 )[band]
                 EvidenceMetric.FREQUENCY -> listOf(
-                    "이 경험은 드물게 나타났어요.",
-                    "가끔 경험하는 편이에요.",
-                    "나타나는 때와 그렇지 않은 때가 함께 있어요.",
-                    "생활 속에서 비교적 자주 경험했어요.",
+                    "이 경험은 드물게 나타났어요.", "가끔 경험하는 편이에요.",
+                    "나타나는 때와 그렇지 않은 때가 함께 있어요.", "생활 속에서 비교적 자주 경험했어요.",
                     "반복적으로 경험하는 일이 많았어요."
                 )[band]
                 EvidenceMetric.IMPACT -> listOf(
-                    "일상에 미친 영향은 크지 않은 편이에요.",
-                    "영향이 생겨도 대체로 감당 가능한 수준이었어요.",
-                    "상황에 따라 일상에 미치는 영향이 달라졌어요.",
-                    "일부 일상 활동에 뚜렷한 부담을 주었어요.",
+                    "일상에 미친 영향은 크지 않은 편이에요.", "영향이 생겨도 대체로 감당 가능한 수준이었어요.",
+                    "상황에 따라 일상에 미치는 영향이 달라졌어요.", "일부 일상 활동에 뚜렷한 부담을 주었어요.",
                     "일상 흐름에 상당한 부담으로 작용했어요."
                 )[band]
                 EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
-                    "경험의 강도는 낮은 편이었어요.",
-                    "강하게 느껴지는 순간은 많지 않았어요.",
-                    "강도가 상황에 따라 달라졌어요.",
-                    "비교적 강하게 경험한 순간이 있었어요.",
+                    "경험의 강도는 낮은 편이에요.", "강하게 느껴지는 순간은 많지 않았어요.",
+                    "강도가 상황에 따라 달라졌어요.", "비교적 강하게 경험한 순간이 있었어요.",
                     "경험 자체의 강도가 크게 느껴졌어요."
                 )[band]
                 EvidenceMetric.AGREEMENT -> listOf(
-                    "이 설명과 자신이 맞닿는 정도는 낮았어요.",
-                    "일부 상황에서만 이 설명에 가까웠어요.",
-                    "동의하는 부분과 그렇지 않은 부분이 함께 있어요.",
-                    "대체로 이 설명에 가까운 선택을 했어요.",
+                    "이 설명과 자신이 맞닿는 정도는 낮았어요.", "일부 상황에서만 이 설명에 가까웠어요.",
+                    "동의하는 부분과 그렇지 않은 부분이 함께 있어요.", "대체로 이 설명에 가까운 선택을 했어요.",
                     "이 설명이 자신의 경험과 상당히 맞닿아 있어요."
                 )[band]
                 else -> listOf(
-                    "응답 신호는 낮은 쪽에 있어요.",
-                    "응답 신호가 비교적 낮게 나타났어요.",
-                    "응답 신호는 중간 범위에 있어요.",
-                    "응답 신호가 비교적 높은 편이에요.",
+                    "응답 신호는 낮은 쪽에 있어요.", "응답 신호가 비교적 낮게 나타났어요.",
+                    "응답 신호는 중간 범위에 있어요.", "응답 신호가 비교적 높은 편이에요.",
                     "응답 신호는 높은 쪽에 있어요."
+                )[band]
+            }
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
+                EvidenceMetric.FREQUENCY -> listOf(
+                    "이런 경험은 거의 나타나지 않았어요.", "이런 경험은 드물게 나타났어요.",
+                    "이런 경험은 때때로 나타났어요.", "이런 경험은 자주 나타났어요.",
+                    "이런 경험은 매우 자주 나타났어요."
+                )[band]
+                EvidenceMetric.DURATION -> listOf(
+                    "이 경험은 짧게 지나갔어요.", "오래 이어지는 경우는 드물었어요.",
+                    "며칠 이어지는 경우가 있었어요.", "비교적 오래 이어졌어요.", "오랜 기간 이어지는 경험이 많았어요."
+                )[band]
+                EvidenceMetric.IMPACT -> listOf(
+                    "일상에 미치는 영향은 거의 없었어요.", "일상에 미치는 영향은 크지 않았어요.",
+                    "일상에 미치는 영향은 상황에 따라 달랐어요.", "일상에 미치는 영향이 꽤 크게 나타났어요.",
+                    "일상에 미치는 영향이 크게 나타났어요."
+                )[band]
+                EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
+                    "경험 자체의 강도는 낮았어요.", "강하게 느껴지는 순간은 많지 않았어요.",
+                    "경험의 강도는 상황에 따라 달랐어요.", "비교적 강하게 경험했어요.",
+                    "경험 자체가 매우 강하게 느껴졌어요."
+                )[band]
+                EvidenceMetric.AGREEMENT -> listOf(
+                    "이 설명에 동의하는 정도는 낮았어요.", "일부 상황에서만 이 설명에 가까웠어요.",
+                    "동의하는 부분과 그렇지 않은 부분이 함께 있어요.", "대체로 이 설명에 동의했어요.",
+                    "이 설명이 자신의 경험과 상당히 맞닿아 있어요."
+                )[band]
+                else -> listOf(
+                    "해당 경험에 관한 응답 신호는 낮았어요.", "응답 신호가 비교적 낮았어요.",
+                    "응답 신호는 중간 범위였어요.", "응답 신호가 비교적 높았어요.",
+                    "응답 신호는 높은 쪽이었어요."
                 )[band]
             }
             else -> listOf(
@@ -928,6 +947,13 @@ internal object DraftAssessmentEngine {
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
+        if (domain.scoredCount < 3) {
+            return if (professional) {
+                "현재 점수화된 응답은 ${domain.scoredCount}개입니다. 이 수치만으로 반복되는 특징이나 개인의 경향을 단정하지 않으며, 더 많은 응답이 확인될 때까지 해석을 유보합니다."
+            } else {
+                "현재 확인된 점수 응답은 ${domain.scoredCount}개예요. 아직 반복되는 모습으로 단정하지 않고, 이 영역은 추가 응답이 쌓인 뒤 살펴보는 편이 정확해요."
+            }
+        }
         val scores = domain.evidence.mapNotNull { it.interpretedScore }
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
         val scene = storyScene(domain.domain)
@@ -935,15 +961,8 @@ internal object DraftAssessmentEngine {
         val opening = "$scene $story"
         val contextualOpening = opening
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
-        if (!professional) {
-            val limitedEvidenceNote = if (domain.scoredCount < 3) {
-                "현재 확인된 점수 응답은 ${domain.scoredCount}개라, 반복되는 특징으로 단정하지 않고 지금 드러난 모습까지만 살펴보는 편이 정확해요."
-            } else null
-            return listOfNotNull(contextualOpening, personalizedStory, limitedEvidenceNote).joinToString(" ")
-        }
+        if (!professional) return listOfNotNull(contextualOpening, personalizedStory).joinToString(" ")
         val detail = when {
-            domain.scoredCount < 3 ->
-                "아직 함께 살펴볼 수 있는 점수 응답이 많지 않아, 지금 확인된 장면까지만 이야기할 수 있습니다."
             range >= 2.0 -> domainReflection(domain)
             domain.scoredCount < domain.answered ->
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
