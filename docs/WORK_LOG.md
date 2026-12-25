@@ -7640,3 +7640,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob: `6fdca1e02b995ebc76cec9097ac4b9c681fa81b1`
 - 결과 커밋: `6a8854184d779181c8ac5d3a715420283ea357b5`
 - 검증 상태: 소스 커밋 저장 확인. 회귀 테스트 및 CI 검증 대기. APK 패키징·실기기 UI 검증 미실시.
+
+
+### 2026-12-26 04:02:46 KST — NBTI 상위 성향의 균형축·저근거축 제외
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116) 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: NBTI 선호 스펙트럼 및 상위 선호 시각화
+- 작은 세부 모듈: `reportPreferenceAxes`, `reportTopPreferenceAxes`, `NeonReportDataVisual`
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+- 변경 이유: 한 축의 응답이 적거나 평균이 균형 구간에 있어도 전문 리포트의 상위 2개 성향에 포함될 수 있었다.
+- 변경 내용: 축별 점수화 응답이 3개 미만이면 선호 스펙트럼에서 제외한다. 네 축 스펙트럼은 충분한 응답이 있는 축을 균형 여부와 관계없이 계속 표시하되, 상위 성향은 `abs(mean) > 0.25`인 방향성이 확인된 축만 최대 2개 선택한다. 방향성이 있는 축이 없으면 상위 성향 카드를 표시하지 않는다.
+- 기준 파일 blob: `bcd829ca17e0fd556c23f2e688b92a82d1cd295c`
+- 결과 커밋: `d14363b737375e4c76bad16050da5ed33cc373f5`
+- 검증 상태: 소스 커밋 저장 확인. 회귀 테스트 및 CI 검증 대기. APK 패키징·실기기 UI 검증 미실시.
