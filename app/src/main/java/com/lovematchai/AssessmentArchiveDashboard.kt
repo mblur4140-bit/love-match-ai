@@ -76,7 +76,7 @@ internal fun assessmentArchiveProgress(
         answers = completedRecords.sumOf { it.answered.toLong() },
         retakes = (completedRecords.size - completedRoutes.size).coerceAtLeast(0),
         testMode = includeTestCompletions,
-        testCompleted = completedRecords.filter(::assessmentArchiveTestCompletion).map { it.route }.distinct().size
+        testCompleted = completedRecords.filter { it.route in Theme2Routes.draftRoutes }.map { it.route }.distinct().size
     )
 }
 
