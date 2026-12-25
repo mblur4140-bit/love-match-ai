@@ -7548,3 +7548,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `60dd1c423b5978214c91d93b64fc96ceb6bf9ba4`
 - 결과 커밋: `6d41ee6e4b82405bc8bae4e3dc5f7878b5649778`
 - 검증 상태: 소스 저장 및 커밋 확인. Kotlin 컴파일·단위 테스트 및 실기기 UI 검증 대기.
+
+
+### 2026-12-26 03:38 KST — 다각형 축 이름 렌더링 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: 영역별 지수 분포 다각형 그래프
+- 작은 세부 모듈: `ResponseRadar`의 Canvas 텍스트 페인트 및 축 라벨 말줄임 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`, `docs/WORK_LOG.md`, `docs/APP_PAGE_MODULE_MAP.md`
+- 변경 이유: CI 컴파일에서 `TextUtils.ellipsize`가 `TextPaint!`를 요구하지만 `Paint` 인스턴스를 전달해 타입 오류가 발생했다.
+- 변경 내용: 라벨 페인트를 `android.text.TextPaint`로 변경하고 기존 글자색·크기·굵기·정렬 설정은 유지했다.
+- 기준 커밋: `6d41ee6e4b82405bc8bae4e3dc5f7878b5649778`
+- 소스 수정 커밋: `ddff6c5cafd42b2ac84a2fe6fd6c508a454e689c`
+- 검증 상태: 수정 커밋 저장 확인. CI 재검증 대기. APK 패키징 및 실기기 UI 검증 미실시.
