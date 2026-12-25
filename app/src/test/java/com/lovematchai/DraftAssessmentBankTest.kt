@@ -7,7 +7,7 @@ import org.junit.Test
 class DraftAssessmentBankTest {
     @Test fun allExistingDraftQuestionsAndPlaceholderQuestionsAreDistinctAndMapped() {
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(208, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(256, DraftAssessmentBank.tests.sumOf { it.questions.size })
         assertEquals((118..135).toSet(), DraftAssessmentBank.tests.map { it.route }.toSet())
         val ids = DraftAssessmentBank.tests.flatMap { it.questions }.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
