@@ -234,6 +234,20 @@ class DraftAssessmentBankTest {
         assertFalse(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.EXPERIENCE_INTENSITY).contains("자주"))
     }
 
+    @Test fun resourceNarrativeUsesAgreementOrFrequencyLanguageAccordingToItsMetric() {
+        val score = 4.0
+        val agreement = DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.PERSONAL_RESOURCE, EvidenceMetric.AGREEMENT
+        )
+        val frequency = DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.PERSONAL_RESOURCE, EvidenceMetric.FREQUENCY
+        )
+
+        assertTrue(agreement.contains("설명"))
+        assertFalse(agreement.contains("꺼내 쓰는"))
+        assertTrue(frequency.contains("꺼내 쓰는"))
+    }
+
     @Test fun lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory() {
         val test = DraftAssessmentBank.byRoute(119)!!
         for (count in 1..2) {
