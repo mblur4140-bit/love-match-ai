@@ -5004,3 +5004,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 단일 단계 검사에서 선택된 문항 ID·질문 원문·선택 응답·질문 태그·답변 태그를 영역별 근거 객체로 보존. 전문 리포트의 각 영역에 대표 근거 최대 2개를 문항 원문, 선택 응답, 측정 지표, 응답 신호 방향, 해석 안내와 함께 출력. NBTI 선호 방향과 ADHD/사이코패스 행동 경험을 같은 의미로 혼동하지 않도록 지표 라벨을 구분.
 - 기준 커밋: `1da7f3f6ca31cd7879146f70a863a1be4a2f672e`. 소스 변경 커밋: `b1b9b6b0dec552ba38decb268cc51ea6d8a4542f`. 테스트 변경 커밋: `b3aec0c0cebf8d85720e87e5bfdb37d1d73750f5`.
 - 검증: 소스·테스트 저장 성공. 새 회귀 테스트는 NBTI·ADHD·사이코패스 각 전문 리포트에 문항 ID·질문 원문·선택 응답·근거 태그·해석 안내가 출력되는지 확인. CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:45:32 KST — 단일 단계 검사 근거 회귀 테스트 접근 범위 정리
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 테스트 검증을 위한 내부 분석 모델 접근성 조정이며 화면·사용자 동작 변경 없음.
+- 대형 기능 모듈: 단일 단계 검사 응답 분석 회귀 테스트. 작은 세부 모듈: `OneStageScoring`, `OneStageResult`, `OneStageDomainResult`의 Kotlin internal 접근 범위.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 새로 추가한 단일 단계 전문 리포트 근거 테스트에서 분석기와 결과 모델을 호출할 수 있도록 파일 내부 private 범위를 모듈 내부로 조정.
+- 변경 내용: 분석기 및 반환 결과 모델을 `internal`로 변경. 앱 외부 API나 화면 동작은 공개하지 않음.
+- 기준 커밋: `b3aec0c0cebf8d85720e87e5bfdb37d1d73750f5`. 변경 커밋: `0e9f2ffa948c9d31855391573320b6c06fd8bbea`.
+- 검증: 소스 저장 성공. 최신 커밋의 CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
