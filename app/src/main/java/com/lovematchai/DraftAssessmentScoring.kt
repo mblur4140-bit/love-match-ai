@@ -186,14 +186,14 @@ internal object DraftAssessmentEngine {
             "BIP-07", "BIP-08", "BIP-09", "BIP-10", "BIP-11", "BIP-12" ->
                 scored(listOf(
                     DraftAnswerOption("없었다", 0), DraftAnswerOption("한 차례 있었다", 1),
-                    DraftAnswerOption("두 차례 있었다", 2), DraftAnswerOption("세 차례 이상 반복되었다", 3),
+                    DraftAnswerOption("두 차례 있었다", 2), DraftAnswerOption("세 차례 이상 반복되었다", 4),
                     DraftAnswerOption("반복되었으나 횟수는 기억하기 어렵다", null), unsure
                 ), EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-13" -> scored(listOf(
                 DraftAnswerOption("해당 시기가 없었다", 0), DraftAnswerOption("하루 이내", 1),
                 DraftAnswerOption("2~3일", 2), DraftAnswerOption("4~6일", 3),
                 DraftAnswerOption("일주일 이상", 4), unsure
-            ), EvidenceMetric.IMPACT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+            ), EvidenceMetric.DURATION, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-14" -> scored(listOf(
                 DraftAnswerOption("주변에서 다르다고 말한 적이 없다", 0),
                 DraftAnswerOption("한 차례 들었다", 1), DraftAnswerOption("두 차례 들었다", 2),
@@ -294,7 +294,7 @@ internal object DraftAssessmentEngine {
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.joinToString(" ") { domain ->
-                "${domain.domain} 영역에서는 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다."
+                "${domain.domain}(${metricLabel(domain.metric)})에서는 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다."
             })
             append(" 각 영역은 질문의 성격과 측정 방식이 다르므로 서로 다른 지표를 하나의 총점으로 합산하거나 순위로 비교하지 않았습니다.")
         } else {
@@ -363,7 +363,12 @@ internal object DraftAssessmentEngine {
                 else -> listOf("거의 확인되지 않은", "드물게 확인된", "상황에 따라 확인된", "비교적 자주 확인된", "자주 확인된")
             }
             DraftSignalMeaning.PERSONAL_RESOURCE -> listOf("거의 확인되지 않은", "드물게 활용된", "상황에 따라 활용된", "비교적 자주 활용된", "자주 활용된")
-            DraftSignalMeaning.PATTERN_ENDORSEMENT -> listOf("동의가 낮은", "동의가 다소 낮은", "상황에 따라 달라지는", "동의가 비교적 높은", "동의가 높은")
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
+                EvidenceMetric.FREQUENCY -> listOf("거의 보고되지 않은", "드물게 보고된", "간헐적으로 보고된", "반복해서 보고된", "여러 차례 보고된")
+                EvidenceMetric.DURATION -> listOf("지속 시기가 없거나 매우 짧은", "하루 이내로 짧은", "2~3일 이어진", "4~6일 이어진", "일주일 이상 이어진")
+                EvidenceMetric.IMPACT -> listOf("생활 영향이 거의 없었던", "생활 영향이 적었던", "생활 영향이 일부 있었던", "생활 영향이 비교적 컸던", "생활 영향이 매우 컸던")
+                else -> listOf("동의가 낮은", "동의가 다소 낮은", "상황에 따라 달라지는", "동의가 비교적 높은", "동의가 높은")
+            }
             else -> listOf("점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는")
         }
         return base[band]
@@ -380,6 +385,7 @@ internal object DraftAssessmentEngine {
         EvidenceMetric.FREQUENCY -> "경험 빈도"
         EvidenceMetric.AGREEMENT -> "동의 정도"
         EvidenceMetric.IMPACT -> "불편·생활 영향"
+        EvidenceMetric.DURATION -> "지속 기간"
         EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
         EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
         EvidenceMetric.ENDORSED_BEHAVIOR -> "행동·경험 신호"
