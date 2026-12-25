@@ -4689,3 +4689,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기분 변화 발생 빈도(BIP-01..12), 가장 긴 지속 기간(BIP-13), 주변인의 관찰(BIP-14), 생활 영향(BIP-15)을 서로 다른 측정 지표로 유지. 불확실한 발생 횟수는 점수에서 제외하고, BIP-13 문장을 지속 기간 선택지와 일치하도록 수정. 일반 리포트는 지표명과 함께 각 영역을 서술.
 - 기준 커밋: `44544da5efac55d38105828712012c7b6ad794d6`. scoring 결과: `17ffc8defcb0c83ace9353435bb220d68eede936`; 질문 문장 결과: `f47c003fdcc4125631059569c0f5514f9e7796c9`.
 - 검증: 두 파일 저장 성공. 컴파일·테스트는 전체 통합 후 예정.
+
+
+### 2026-12-25 19:59:05 KST — 지속 기간 지표를 검사 결과 섹션에 표시
+- 작업자: ChatGPT
+- 앱 페이지: 양극성 기분 변화 검사 전문 리포트(131). 대형 기능 모듈: 영역별 측정 지표 표시. 작은 세부 모듈: `DraftAssessmentScreen`의 `metricName` 매핑.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 신규 지속 기간 측정값을 결과 섹션 제목 및 근거 메타데이터에 표시.
+- 기준 커밋: `76ae86a1145e49c6b13a24d0f2c11323c87daaf1`. 결과 커밋: `fe46f45c521d7872f6a0236a005ff85c937da80a`.
+- 검증: 저장 성공. CI 컴파일·테스트 예정.
