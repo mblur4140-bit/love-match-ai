@@ -9787,3 +9787,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: `d6a772f2ce21573a3c20f1158867af8e22254266`.
 - 검증 상태: 소스/회귀 테스트 반영. CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:04:13.608+09:00 개인 자원 통찰의 facet·측정 지표 연결 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계획 계층
+- 대형 기능 모듈: 개인 자원 응답 프로필 선택 및 통찰 생성
+- 작은 세부 모듈: `AssessmentNarrativePlanner.plan`의 resourceFindings 매칭 및 insight ID
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 동일 facet ID와 PERSONAL_RESOURCE 의미를 공유하는 측정 프로필이 지표별로 분리되어 있을 때 잘못된 프로필이 선택되거나 insight가 중복 제거될 수 있는 경로를 보완.
+- 변경 내용: 개인 자원 프로필 선택 시 facet ID·PERSONAL_RESOURCE 의미뿐 아니라 EvidenceMetric까지 일치시킴. resource 및 resource-distribution insight ID에도 metric을 포함해 동일 facet ID의 서로 다른 프로필이 distinctBy에서 합쳐지지 않도록 수정.
+- 기준 커밋: `60505036e77f601d370196891ee36db67cb797c5`.
+- 결과 커밋: `7574120fbc79b0fd18e19b1824c6f4ce63c76e86`.
+- 검증 상태: 소스 반영 확인. 회귀 테스트 및 CI 실행 전.
+- APK: 미빌드.
