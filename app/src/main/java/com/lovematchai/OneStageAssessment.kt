@@ -1386,7 +1386,10 @@ internal object OneStageScoring {
                 val scene = oneStageStoryScene(test, domain.domain)
             val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
             val narrative = listOfNotNull(scene, observation, personalizedStory).joinToString(" ")
-            return if (professional) "$narrative $context" else narrative
+            return if (professional) {
+                val detailed = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), true)
+                listOfNotNull(scene, detailed, context).joinToString(" ")
+            } else narrative
         }
 
         val meaning = domainMeaning(test, domain.domain)
@@ -1429,7 +1432,12 @@ internal object OneStageScoring {
             OneStageTestId.PSYCHOPATHY to "냉담성" -> "상대의 감정을 알아차리는 일과 그 감정에 맞춰 행동하는 일 사이에 간격이 생기기도 합니다."
             else -> "바로 행동할 수 있는 순간과 잠시 멈출 수 있는 순간에 선택이 달라집니다."
         } else null
-        return listOfNotNull(narrative, livedDetail ?: context).joinToString(" ")
+        val rangeDetail = if (variable) {
+            "응답 신호 범위는 ${"%.1f".format(responseSignalRange(domain) ?: 0.0)}점으로, 같은 영역 안에서도 선택 차이가 확인됩니다."
+        } else {
+            "현재 응답에서는 비슷한 방향의 신호가 모였습니다."
+        }
+        return listOf(scene, rangeDetail, livedDetail ?: context).joinToString(" ")
     }
 
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
