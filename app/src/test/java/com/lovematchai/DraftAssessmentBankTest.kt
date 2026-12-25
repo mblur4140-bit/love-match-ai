@@ -526,6 +526,51 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(bipolar, impactQuestion).metric)
     }
 
+    @Test fun moodAnxietyOcdAndSocialPromptsMatchTheirResponseMetrics() {
+        val mood = DraftAssessmentBank.byRoute(118)!!
+        (1..19).filter { it != 13 }.forEach { number ->
+            val id = "MOOD-%02d".format(number)
+            val question = mood.questions.single { it.id == id }
+            assertTrue("$id must ask for the number of days",
+                question.prompt.contains("날은 며칠 정도 있었나요?"))
+            assertEquals("$id uses a day-frequency scale",
+                EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(mood, question).metric)
+        }
+
+        val anxiety = DraftAssessmentBank.byRoute(119)!!
+        (1..19).forEach { number ->
+            val id = "ANX-%02d".format(number)
+            val question = anxiety.questions.single { it.id == id }
+            assertTrue("$id must ask for the number of days",
+                question.prompt.contains("날은 며칠 정도 있었나요?"))
+            assertEquals("$id uses a day-frequency scale",
+                EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(anxiety, question).metric)
+        }
+
+        val ocd = DraftAssessmentBank.byRoute(120)!!
+        (1..20).filter { it != 13 }.forEach { number ->
+            val id = "OCD-%02d".format(number)
+            val question = ocd.questions.single { it.id == id }
+            assertTrue("$id must ask about the degree of daily-life impact",
+                question.prompt.contains("일상에 영향을 받은 정도는 어느 정도였나요?"))
+            assertEquals("$id uses an impact scale",
+                EvidenceMetric.IMPACT, DraftAssessmentEngine.ruleFor(ocd, question).metric)
+        }
+        val ocdDuration = ocd.questions.single { it.id == "OCD-13" }
+        assertEquals(EvidenceMetric.DURATION,
+            DraftAssessmentEngine.ruleFor(ocd, ocdDuration).metric)
+
+        val social = DraftAssessmentBank.byRoute(121)!!
+        (1..20).forEach { number ->
+            val id = "SOC-%02d".format(number)
+            val question = social.questions.single { it.id == id }
+            assertTrue("$id must ask about tension/discomfort and participation impact",
+                question.prompt.contains("행동·참여에 미친 영향은 어느 정도였나요?"))
+            assertEquals("$id uses an impact scale",
+                EvidenceMetric.IMPACT, DraftAssessmentEngine.ruleFor(social, question).metric)
+        }
+    }
+
     @Test fun engineAlignedQuestionCountsCoverEveryMeasurementFacet() {
         val expectedDraftCounts = mapOf(
             118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
