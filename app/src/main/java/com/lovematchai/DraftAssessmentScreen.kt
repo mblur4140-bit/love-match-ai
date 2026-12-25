@@ -55,7 +55,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
         if(test==null || !canPreview || index<0 && !finished){
             NeonAssessmentIntro(title, test?.instructions.orEmpty(), art)
             NeonPanel {
-                Text(if(test==null || !canPreview)"검사 준비 중" else "테스트용 문항 · ${test.questions.size}개",color=n.cyan,fontWeight=FontWeight.Bold)
+                Text(if(test==null || !canPreview)"검사 준비 중" else "문항 ${test.questions.size}개",color=n.cyan,fontWeight=FontWeight.Bold)
                 Text(if(test==null)"현재 질문은행에 문항이 없습니다." else if(mock)"임시 질문 또는 미확정 선택지를 사용하는 화면 테스트입니다. A~E는 가상 선택값이며 실제 성향·건강 상태를 판정하지 않습니다." else "자체 제작 초안으로 전문가 검토와 타당도 검증 전입니다. 진단, 위험도 판정 또는 검증된 선별검사가 아닙니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
             }
             if(test!=null && canPreview){
@@ -71,7 +71,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 val completedBefore = assessmentHasCompletedBefore(archive.records, test.route)
                 AssessmentStartOrRetakeAction(connection,
                     needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
-                    preview = true, firstLabel = "질문 테스트 시작",
+                    preview = true, firstLabel = "검사 시작",
                     enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
                     onStart = { attemptAuthorized = true; index = 0; sample = false })
                 OutlinedButton(onClick={
@@ -115,7 +115,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             AssessmentReportContent(record, detail)
             Text("테스트 기록은 이번 로그인 세션에서만 보관됩니다.", color = n.muted, fontSize = 12.sp)
             AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = true,
-                firstLabel = "질문 테스트 시작", retakeLabel = "다시 테스트하기",
+                firstLabel = "검사 시작", retakeLabel = "검사 다시 하기",
                 onStart = {
                     archive.add(record)
                     reset()

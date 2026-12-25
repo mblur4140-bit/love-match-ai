@@ -127,6 +127,43 @@ class NeonAssessmentDesignTest {
         assertTrue(empty.categories.isEmpty())
     }
 
+    @Test fun normalDebugUserCanCompleteEveryVisibleTestForDashboardWithoutCountingSamples() {
+        assertTrue(DraftAssessmentBank.canPreview(false, true))
+        assertFalse(DraftAssessmentBank.canPreview(false, false))
+        val records = Theme2Routes.assessmentRoutes.map { route ->
+            val draft = route in Theme2Routes.draftRoutes
+            val total = if (draft) requireNotNull(DraftAssessmentBank.byRoute(route)).questions.size else 4
+            ArchivedAssessmentReport("test-$route", route, "검사", "test", 1L,
+                total, total, draft, false, "일반", "g", "전문", "p", emptyList(), "참고")
+        }
+        val draftRecord = records.first { it.preview }
+        val sample = draftRecord.copy(id = "sample", sample = true)
+        val retake = draftRecord.copy(id = "retake", answered = 0)
+        val invalid = draftRecord.copy(id = "invalid", total = 0, answered = 0)
+        assertTrue(assessmentArchiveTestCompletion(retake)) // Manually finished with skipped answers.
+        assertFalse(assessmentArchiveTestCompletion(sample))
+        assertFalse(assessmentArchiveTestCompletion(invalid))
+        assertFalse(assessmentArchiveCanPersist(draftRecord))
+        val debug = assessmentArchiveProgress(AssessmentVisibility.defaults,
+            records + listOf(sample, retake, invalid, draftRecord), includeTestCompletions = true)
+        assertEquals(21, debug.total)
+        assertEquals(21, debug.completed)
+        assertEquals(18, debug.testCompleted)
+        assertTrue(debug.testMode)
+        assertEquals(1, debug.retakes)
+        assertEquals(1f, debug.fraction, 0f)
+        assertEquals(21, debug.categories.sumOf { it.completed })
+        val release = assessmentArchiveProgress(AssessmentVisibility.defaults, records)
+        assertEquals(3, release.completed)
+        assertEquals(0, release.testCompleted)
+        assertFalse(release.testMode)
+        val onlyDraft = AssessmentVisibility(setOf(draftRecord.route), listOf(draftRecord.route))
+        val sampleOnly = assessmentArchiveProgress(onlyDraft, listOf(sample), includeTestCompletions = true)
+        assertEquals(0, sampleOnly.completed)
+        val hidden = assessmentArchiveProgress(AssessmentVisibility.empty, records, includeTestCompletions = true)
+        assertEquals(0, hidden.completed)
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

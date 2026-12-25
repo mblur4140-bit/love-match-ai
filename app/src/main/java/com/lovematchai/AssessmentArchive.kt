@@ -316,7 +316,7 @@ internal fun AssessmentArchiveScreen(
     LaunchedEffect(selectedId) { if (selectedId != null && chosen == null) selectedId = null }
     val cards = assessmentArchiveCards(visible)
     val progress = remember(assessmentVisibility, session.records) {
-        assessmentArchiveProgress(assessmentVisibility, session.records)
+        assessmentArchiveProgress(assessmentVisibility, session.records, includeTestCompletions = BuildConfig.DEBUG)
     }
     LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 144.dp), state = gridState,
         modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),

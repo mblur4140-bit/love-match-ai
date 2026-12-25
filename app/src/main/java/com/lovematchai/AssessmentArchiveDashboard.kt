@@ -38,20 +38,31 @@ internal data class AssessmentCategoryProgress(val title: String, val completed:
 internal data class AssessmentArchiveProgress(
     val categories: List<AssessmentCategoryProgress>,
     val completed: Int, val total: Int, val draftCount: Int,
-    val answers: Long, val retakes: Int
+    val answers: Long, val retakes: Int,
+    val testMode: Boolean, val testCompleted: Int
 ) {
     val fraction: Float get() = neonCompletionFraction(completed, total)
     val remaining: Int get() = (total - completed).coerceAtLeast(0)
 }
 
-/** The same catalog as the test hub is authoritative; each visible real completed route counts once. */
+/** A manually finished draft flow is a test completion, not a clinically validated result.
+ * Draft screen creates non-sample preview records only after reaching the result page.
+ * Skipped items are permitted; the answered count is not the number of screens completed.
+ */
+internal fun assessmentArchiveTestCompletion(record: ArchivedAssessmentReport): Boolean =
+    record.route in Theme2Routes.draftRoutes && record.preview && !record.sample &&
+        record.total > 0 && record.answered in 0..record.total
+
+/** The visible catalog is authoritative. Test completions are included only in a debug APK. */
 internal fun assessmentArchiveProgress(
-    visibility: AssessmentVisibility, records: List<ArchivedAssessmentReport>
+    visibility: AssessmentVisibility, records: List<ArchivedAssessmentReport>,
+    includeTestCompletions: Boolean = false
 ): AssessmentArchiveProgress {
     val categories = visibility.categories()
     val routes = categories.flatMap { it.second }.toSet()
     val completedRecords = records.asSequence()
-        .filter { it.route in routes && assessmentArchiveCanPersist(it) }
+        .filter { it.route in routes && (assessmentArchiveCanPersist(it) ||
+            (includeTestCompletions && assessmentArchiveTestCompletion(it))) }
         .distinctBy { it.id }.toList()
     val completedRoutes = completedRecords.map { it.route }.toSet()
     return AssessmentArchiveProgress(
@@ -62,7 +73,9 @@ internal fun assessmentArchiveProgress(
         total = routes.size,
         draftCount = routes.count { it in Theme2Routes.draftRoutes },
         answers = completedRecords.sumOf { it.answered.toLong() },
-        retakes = (completedRecords.size - completedRoutes.size).coerceAtLeast(0)
+        retakes = (completedRecords.size - completedRoutes.size).coerceAtLeast(0),
+        testMode = includeTestCompletions,
+        testCompleted = completedRecords.filter(::assessmentArchiveTestCompletion).map { it.route }.distinct().size
     )
 }
 
@@ -295,7 +308,9 @@ internal fun AssessmentArchiveDashboard(progress: AssessmentArchiveProgress, loa
                     }
                     Text("분야별 검사 진척도", color = n.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     progress.categories.forEach { ArchiveCategoryRow(it) }
-                    if (progress.draftCount > 0) Text("노출된 준비 중 검사 ${progress.draftCount}개 포함 · 실제 완료만 집계",
+                    if (progress.testMode) Text("테스트 APK · 검증 전 검사 완료 ${progress.testCompleted}개 포함 · 자동 샘플 제외",
+                        color = n.muted, fontSize = 11.sp, lineHeight = 16.sp)
+                    else if (progress.draftCount > 0) Text("노출된 준비 중 검사 ${progress.draftCount}개 포함 · 실제 완료만 집계",
                         color = n.muted, fontSize = 11.sp, lineHeight = 16.sp)
                 }
             }

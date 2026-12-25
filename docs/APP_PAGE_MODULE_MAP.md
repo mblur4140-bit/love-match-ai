@@ -528,3 +528,9 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 내 리포트(11) → 소형 카드 그리드 상단. 대형 기능 모듈: 공개 검사 완료율·분야별 집계·시각화. 세부 모듈: `AssessmentArchiveDashboard`, `assessmentArchiveProgress`, `ArchiveProgressDial`, `ArchiveCategoryBar`, `ArchiveCategoryRow`, `AssessmentArchiveScreen` 및 `MainActivity`의 기존 `assessmentVisibility` 전달. 동일 검사 허브 분류 5개와 실제 노출 검사만 분모로 사용. 현재 완료 가능한 실제 검사에서 완료된 고유 route만 분자, 샘플·검증 전 초안·미완료·비노출 검사 제외, UUID 중복 제거; 누적 응답/재검사도 동일 공개 검사 실응답 범위. 준비 중 공개 검사 개수를 별도로 표시. 미노출 분야 생략, 0개/로딩 상태 구분.
 - 디자인: 이미지 없이 Android Compose Canvas 벡터의 다층 발광 원형 데이터 게이지·60개 눈금·노출 개수에 맞춘 내부 셀, 색상별 그라데이션 세그먼트 막대(1개 노출 검사당 1셀), 기존 심벌·접근성 진행값, 화면 폭/글자 크기에 반응하는 레이아웃. 기존 소형 카드·상세·광고·재검사·과거 기록·운영 설정 유지.
 - 구현 파일: `app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt`(신규), `AssessmentArchive.kt`, `MainActivity.kt` (동일 Kotlin 패키지 경로). 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 공개 범위·중복·테스트 제외·빈 분류 단위 테스트.
+
+### 2026-12-25 — ACTIVE 일반 계정 테스트 APK에서 21개 검사 전체 흐름 검증 가능
+
+- 앱 페이지: 홈(0)·검사 허브(117)·21개 검사 질문 및 결과(114–116,118–135)·내 리포트(11). 대형 기능 모듈: 사용자 테스트 진입 및 공개 검사 진척도. 세부 모듈: `Theme2HomeScreen`, `Theme2TestHubScreen`, `DraftAssessmentScreen`, `assessmentArchiveTestCompletion`, `assessmentArchiveProgress`, `AssessmentArchiveScreen`. 공식 디버그 테스트 APK에 일반 계정으로 로그인해도 기존 canPreview(false,true) 권한으로 공개된 초안 검사 문항·일반/전문 리포트·재검사를 진행할 수 있음; 일반적인 검사 시작/재검사 버튼을 사용, 홈에 관리자 전용 표시를 두지 않음. 임시 문항·비진단 안내는 유지.
+- 테스트 APK에서는 직접 질문 흐름을 완료한 비샘플 초안 결과도 동일 원형/분야별 진척도 및 응답·재검사 수에 세션 범위로 집계. 자동 샘플·비노출·중복 route 및 비정상 기록 제외. 테스트 기록은 여전히 영구 저장·실제 검증 결과가 아니며 배포용 릴리스의 기존 제한과 완료율 계산을 유지. 기존 광고·저장·21개 노출 설정 변경 없음.
+- 구현 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `DraftAssessmentScreen.kt`, `AssessmentArchive.kt`, `AssessmentArchiveDashboard.kt` (같은 Kotlin 패키지 경로). 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 일반 디버그 계정·21/21 테스트 완료·샘플/숨김 제외·실제 릴리스 3개 완료 구분 테스트.

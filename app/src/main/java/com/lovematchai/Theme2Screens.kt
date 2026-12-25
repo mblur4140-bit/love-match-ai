@@ -503,7 +503,7 @@ internal fun Theme2HomeScreen(
                             val e=AssessmentMenuCatalog.entry(route)
                             NeonFeaturedCard(e.featuredTitle,e.description,e.art,{onAssessment(route)},
                                 Modifier.weight(1f).fillMaxHeight(),
-                                if(e.draft) if(canPreview) "테스트" else "준비 중" else null)
+                                if(e.draft && !canPreview) "준비 중" else if(e.draft && !BuildConfig.DEBUG) "테스트" else null)
                         }
                         if(columns == 2 && routes.size == 1) Spacer(Modifier.weight(1f))
                     }
@@ -533,7 +533,7 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(
         NeonReportTabs(listOf("주요 검사", "전체 검사"), if (all) 1 else 0, { all = it == 1 })
         val row:@Composable (Int)->Unit={route->
             val e=AssessmentMenuCatalog.entry(route)
-            NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(canPreview)"테스트 ›" else "준비 중 ›" else "시작 ›",{onAssessment(route)})
+            NeonMenuRow(e.title,e.description,e.art,if(e.draft && !canPreview)"준비 중 ›" else "시작 ›",{onAssessment(route)})
         }
         if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
         if(!all)visibility.featured.filter { it in visibility.visible }.forEach{row(it)}
