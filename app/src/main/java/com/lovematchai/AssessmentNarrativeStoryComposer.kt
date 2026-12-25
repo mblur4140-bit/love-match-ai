@@ -36,7 +36,11 @@ internal object AssessmentNarrativeStoryComposer {
         val benefit = story.additionalBenefit
         val analogy = story.reference
         val contrastLabels = profile.facets
-            .filter { it.facetId in match.contrastFacetIds }
+            .filter {
+                it.facetId in match.contrastFacetIds &&
+                    it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                    it.metric == match.metric
+            }
             .map { it.facetLabel }
             .distinct()
         val challenge = when (match.contrastKind) {
