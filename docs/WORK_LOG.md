@@ -4319,3 +4319,29 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: ACTIVE 21개 검사 시작 화면. 대형 기능 모듈: 소개 벡터/주제 카드/검사 시작. 작은 세부 모듈: Theme 2 validation / Compile and run unit tests (no APK packaging).
 - 변경 파일: `docs/WORK_LOG.md` (검증 결과 append만; 코드 변경 없음).
 - 기준 커밋: `21e375646a5d974d71604079fbf433da1baa071f` (`theme2-current`), 소스 변경 커밋 `6b69caf5b602f81bc65dd305cd390557b0af620c`. Actions run 51763864937 / job 160025102205 완료 성공, 정식 브랜치 확인 및 compile+unit tests 단계 성공. 실제 시안 대비 렌더링·실기기 UI 및 광고 미검증; APK 미생성. 이 후속 로그의 diff는 이 항목 추가만이며 코드 검증 대상과 소스 동일.
+
+
+## 2026-12-25 18:55:12 KST — ACTIVE B안 전반 디자인 추가 개선
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 추가 디자인 점검 결과 리포트·홈·전체 검사·문항·진행·광고 잠금·하단 메뉴·보관 카드·인증·설정·공지·고객센터·상태 화면의 개선 작업 진행 승인.
+- 앱 페이지: ACTIVE 로그인/가입/비밀번호 찾기, 홈(0), 검사 허브(117), 21개 검사(114–116,118–135) 시작/문항/진행/결과, 내 리포트(11) 카드/상세, 설정(16), 공지(5), 고객센터(4). 관리자(7), HOLD/RETIRED 독립 페이지·권한 및 운영 데이터 변경 없음.
+- 대형 기능 모듈: 네온 네이티브 벡터·결과 시각화·탭/카드/폼·질문 선택·진행률·광고 잠금 표시·화면 진입 스타일.
+- 작은 세부 모듈: NeonVectorMedallion, NeonVectorMeter, NeonReportDataVisual, PreferenceSpectrum, ResponseRadar, reportPreferenceAxes/reportResponseSignals, NeonReportOverview/AssessmentReportContent, NeonGateHeading, NeonFeaturedCard/NeonMenuRow/NeonBrand/NeonServiceIntro, NeonQuestionChoice/NeonQuestionProgress/NeonCompletionRing, Theme2TestCategoryRow/categoryVector, Theme2BottomBar, neonInputColors, AssessmentArchiveScreen 카드/빈 상태, MainActivity ACTIVE 진입 페이드, NeonAssessmentDesignTest.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+  - `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/AuthScreen.kt`
+  - `app/src/main/java/com/lovematchai/CustomerSupport.kt`
+  - `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 기존 B 시안의 청록·보라·네이비 고도화. 기존 21개 검사 고유 심벌의 다층 궤도 벡터 메달, 선택 전환·분할 진행 막대·계기 눈금 원형 진행, 대표/목록/리포트 색·그라데이션 탭·반투명 하단/선택 표시, 공개 영역 전용 단일 구성 220ms 페이드, 폼·서비스/빈 상태·전문/재검사 잠금 심벌 정돈. 동일 저장 모델을 즉시 결과와 보관함 상세에서 공유: NBTI 저장된 4축 실제 자기보고 방향(-2~2, 양수=왼쪽)과 ADHD 기존 자기보고 평균(0~4)만 시각화, 전문 선택 시 유효한 ADHD 신호 방사형 도표 추가. 그 외/검증 전 자료는 응답 범위만 표시, 잘못된/미응답/누락 값 제외 및 진단 등급/규준/임시 유형·수치 생성 없음. 기존 일반/전문 서술과 안전 안내 보존, 기존 전문 카드 매열람/재검사 광고 승인 조건, 저장 방식/기록, 질문 및 채점/공개 조건 변경 없음. 일반 카드 청록·전문 카드 보라 및 보고서/잠금 심벌, 날짜·기존 상태 표시 유지. 관리자는 변경 없음. 선택한 시각화 레이아웃은 앞선 A–H 디자인 추천의 C/F/H 방향을 참고하여 데이터 범위 내에서 판단. 
+- 기준 공식 브랜치/커밋: `theme2-current` / `6fe414a9874abd5ad5141b596264127e7d69a636`. 직전 validation run 51764233125 / job 160026278206 compile+unit tests 성공. 공식 이전 APK run 51744743068/3445 artifact 17832591368 source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 이번 변경 미포함, 만료 아님.
+- 소스·테스트·페이지 지도 결과 커밋: `b0326f2c21a2021af38d78d1084aa92c674c820c`. 비교 API 의도한 12개 경로 일치, 전체 원문 재조회 일치. AssessmentArchive 저장 모델부터 UI 직전까지 동일 문자열, AssessmentReportAdGate의 제목/패널 두 UI 변경 외 전체 동일 문자열, OneStage/Draft 질문·채점 원본 및 관리자 미변경. 실제 신호 방향/누락/범위·초안 점수 배제·다섯 분야 색 단위 테스트 추가. 공식 HEAD push 후 compile+unit test 확인 대상. 실제 시각 렌더링/터치·광고/기기 화면 미검증, 중간 APK 미생성.
