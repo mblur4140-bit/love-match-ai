@@ -182,6 +182,18 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageNBTIReportsDistinguishClearAndBalancedPreferences() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val strongAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 2 } }
+        val strong = OneStageScoring.analyze(OneStageTestId.NBTI, questions, strongAnswers)
+        assertTrue(strong.generalText.contains("더 편안하게 선택하는 모습이 나타났어요"))
+        assertFalse(strong.generalText.contains("두 방식을 비슷하게 활용하며"))
+
+        val balancedAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 0 } }
+        val balanced = OneStageScoring.analyze(OneStageTestId.NBTI, questions, balancedAnswers)
+        assertTrue(balanced.generalText.contains("두 방식을 비슷하게 활용하며"))
+    }
+
     @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
         val preferenceSignals = listOf(
             2 to "양의 방향 선호 신호",
