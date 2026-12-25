@@ -255,7 +255,14 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
         val narrative=if(professional) record.professionalText else record.generalText
         narrative.split("\n\n").forEachIndexed { i,paragraph ->
             if(i>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
-            Text(paragraph,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
+            val lines = paragraph.split("\n", limit = 2)
+            if (lines.size == 2 && lines.first().isNotBlank() && lines.last().isNotBlank()) {
+                Text(lines.first(), color=accent, fontSize=18.sp, lineHeight=24.sp,
+                    fontWeight=FontWeight.ExtraBold)
+                Text(lines.last(), color=n.ink, fontSize=14.sp, lineHeight=23.sp)
+            } else {
+                Text(paragraph,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
+            }
         }
     }
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
