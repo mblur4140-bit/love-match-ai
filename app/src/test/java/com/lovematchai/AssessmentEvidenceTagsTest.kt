@@ -514,9 +514,9 @@ class AssessmentEvidenceTagsTest {
             val answers = questions.map { question -> question.choices.size / 2 }
             val result = OneStageScoring.analyze(test, questions, answers)
             listOf(result.generalText, result.professionalText).forEach { report ->
-                assertFalse(report.contains("문항별 선택 내용을 종합하면"), test.name)
-                assertFalse(report.contains("질문에 따라 응답 차이가 있어요"), test.name)
-                assertFalse(report.contains("응답 차이는"), test.name)
+                assertFalse(test.name, report.contains("문항별 선택 내용을 종합하면"))
+                assertFalse(test.name, report.contains("질문에 따라 응답 차이가 있어요"))
+                assertFalse(test.name, report.contains("응답 차이는"))
             }
         }
     }
