@@ -4974,3 +4974,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 동일 facet·의미·측정 지표로 묶인 응답에서 낮은 수준(1.0 이하)과 높은 수준(3.0 이상)의 근거가 양쪽 모두 있을 때만 양방향 응답 문항 ID를 별도로 보존. 일반 리포트는 상황 차이 가능성을 간단히 알리고, 전문 리포트는 해당 문항 ID를 제시하되 거짓·불성실 응답으로 단정하지 않도록 해석 제한을 명시. 한쪽 수준의 응답만 있는 경우 반대 근거로 표시하지 않음.
 - 기준 커밋: `7635a30c3f44e91ae507bb2653d78b49d9ef1c91`. 소스 변경 커밋: `83439b5cc60db9c1fa16c10273e940ceb5067608`, 조건 보강 커밋: `3f69f4be376467b658efd4c55c5f91f0a8b741a5`.
 - 검증: 소스 저장 성공. 단위 테스트 추가 및 CI 검증 예정. APK 빌드 없음.
+
+
+### 2026-12-25 20:39:35 KST — 양방향 응답 분석 회귀 테스트 추가
+- 작업자: ChatGPT
+- 사용자 요청/이유: 동일 영역에서 낮은 수준·높은 수준의 응답이 실제로 함께 존재할 때만 양방향 근거가 리포트에 나타나는지 검증.
+- 앱 페이지: 추가 18개 검사 질문·일반/전문 리포트(118–135). 대형 기능 모듈: 응답 패턴 분석 회귀 검증. 작은 세부 모듈: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기존 패턴 분석 테스트에 양방향 근거 문항 수, 전문 리포트의 양쪽 응답 설명 및 비난 금지 문구, 일반 리포트의 상황 차이 안내 assertion 추가.
+- 기준 커밋: `178046b59cc23c470db450973fa082efff7afa4f`. 테스트 변경 커밋: `deb5d690a4fd6614719a0e50c7a93dc304ef53bc`.
+- 검증: 테스트 소스 저장 성공. CI 컴파일·단위 테스트 실행 예정. APK 빌드 없음.
