@@ -8103,3 +8103,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 추적명 변경 커밋: `9fa06a0ecdb9ed8311de844fc52d03315726ee7c`.
 - 검증 상태: GitHub 파일 변경 반영 확인. CI 컴파일 및 전체 단위 테스트는 후속 실행 결과 대기; 통과로 간주하지 않음.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:16:44.979+09:00 KST — 21개 검사 리포트 서술형 재검증 및 CI 통과 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135); 내 리포트(11)의 저장 결과 열람
+- 대형 기능 모듈: 21개 검사 응답 기반 일반·전문 리포트 문장 생성, 영역별 요약·이야기형 문단·검사별 회귀 검증
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative/profileContrast/analyze`, `DraftAssessmentEngine.domainNarrative/domainReflection/profileStory/analyzeCrossDomain`; 테스트 `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: `docs/WORK_LOG.md` (검증 결과 기록만 추가; 소스·테스트 수정 없음)
+- 사용자 요청/이유: 21개 검사 리포트 서술형 오류 재검증 요청에 따라 공식 브랜치 최신 소스의 기존 오류 수정 상태와 전체 단위 테스트 결과 확인.
+- 검증 기준: `theme2-current` 시작 HEAD `b056138507278e0595f91c2f32fb9ee68e62898d`; GitHub Actions run `51841898984`, job `160274372969`에서 canonical source 확인 및 Kotlin 컴파일·`testDebugUnitTest` 성공. 로그상 `BUILD SUCCESSFUL in 1m 58s`, 27 actionable Gradle tasks executed. 개별 JUnit 테스트 수는 로그에서 확인되지 않아 숫자를 단정하지 않음.
+- 확인 내용: 추가 18개 검사 전체의 일반·전문 리포트 생성/문항 응답 회귀 테스트, 3개 단일검사 리포트 테스트, 21개 고유 검사 라우트, 질문·선택지 직접 인용 억제, 문단 도입 다양성, 반복 문구 제한, 교차 영역 비교 억제, 낮은 근거 수의 단정 억제, 안전·맥락 응답의 점수 분리, 검사별 안내문 테스트가 CI에서 실행됨. 기존 수정 사항(서로 다른 구성개념의 영역 간 강약 비교 차단, 전문 영역 수치 중복 억제, NBTI 네 축 방향·강도 설명)과 컴파일 수정 `\u0024{direction}이며`가 최신 소스에 반영됨을 확인.
+- 잔여 검증 한계: 합성 응답을 사용하는 자동화 회귀 테스트이며 모든 가능한 응답 조합, 실제 사용자 저장 리포트, 문장 의미의 사람 검수, 실제 기기 화면의 줄바꿈·가독성은 검증하지 않음. 검사 도구의 표준화·신뢰도·타당도도 별도 검증 대상.
+- APK: 미빌드(중간 APK 패키징 금지). 실기기 UI: 미검증.
+- 기준/결과 커밋: 검증 기준 `b056138507278e0595f91c2f32fb9ee68e62898d`; 본 로그 추가 결과 커밋은 후속 확인.
