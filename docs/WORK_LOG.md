@@ -7612,3 +7612,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 커밋: `9753528d76a268c099626de914e9ded9e6c16f15`
 - 결과 커밋: 이 로그 갱신 커밋에서 확인
 - 검증 상태: GitHub 소스·테스트 파일 저장 성공. 새 회귀 테스트와 Kotlin 컴파일/단위 테스트는 CI 실행 전이며 통과로 간주하지 않는다. APK 패키징 및 실제 기기 UI 검증 미실시.
+
+
+### 2026-12-26 03:56:56 KST — 추가 18개 검사 리포트 수정 CI 검증 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 상세·질문·일반/전문 리포트(라우트 118–135)
+- 대형 기능 모듈: 추가 검사 리포트 응답 근거 처리 및 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentScoring.kt`의 맥락 전용 응답·저근거 일반 서술; `DraftAssessmentBankTest` 신규 회귀 테스트 2건
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 이유: 앞서 추가한 두 회귀 테스트와 리포트 수정의 CI 결과를 실제 실행 상태에 맞춰 기록한다.
+- 변경 내용: GitHub Actions run `51832485243` (run number `1894`)의 `validate` job이 성공했다. `Checkout canonical Theme 2 source`, `Verify canonical source`, `Compile and run unit tests (no APK packaging)` 단계가 모두 성공으로 종료됐다. 테스트 대상 커밋은 `9753528d76a268c099626de914e9ded9e6c16f15`이며, 해당 커밋에는 리포트 소스 수정 `9edcc1652197656d496a39c718a07bbd1cb29dbd`가 포함되어 있다.
+- 기준 커밋: `c1db864aa706cf1f0768b7741b0bf3be0b18c86b`
+- 결과 커밋: 이 로그 갱신 커밋에서 확인
+- 검증 상태: CI 컴파일 및 전체 단위 테스트 성공. APK 패키징 및 실제 기기 UI 검증은 수행하지 않았다.
