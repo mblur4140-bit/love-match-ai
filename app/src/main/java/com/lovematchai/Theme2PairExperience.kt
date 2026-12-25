@@ -113,7 +113,7 @@ internal fun Theme2PairExperience(
                             color=Theme2Design.textPrimary,fontSize=15.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
                         Row(Modifier.fillMaxWidth().padding(vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically) {
                             Card(modifier=Modifier.weight(1f).heightIn(min=140.dp),shape=RoundedCornerShape(20.dp),
-                                colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
+                                colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                     Theme2ShowcaseArt("person",Modifier.size(82.dp))
                                     Text("나",color=Theme2Design.textPrimary,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
@@ -122,7 +122,7 @@ internal fun Theme2PairExperience(
                             }
                             Theme2ShowcaseArt("heart",Modifier.size(32.dp),rose=true)
                             Card(onClick={page="friends"},modifier=Modifier.weight(1f).heightIn(min=140.dp),shape=RoundedCornerShape(20.dp),
-                                colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF7FC)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp),
+                                colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),elevation=CardDefaults.cardElevation(defaultElevation=4.dp),
                                 border=if(selectedName!=null)BorderStroke(1.5.dp,Theme2Design.violet) else null) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
                                     Theme2ShowcaseArt("person",Modifier.size(82.dp),rose=true)

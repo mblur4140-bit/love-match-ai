@@ -102,7 +102,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                     val selected=index==level
                     Card(onClick={onSelect(index)},enabled=available&&!loading,modifier=Modifier.fillMaxWidth(),
                         shape=RoundedCornerShape(18.dp),colors=CardDefaults.cardColors(
-                            containerColor=if(selected)Color(0xFFF3E9FF) else Color(0xFFFFFBFF),
+                            containerColor=if(selected)NeonAssessmentDesign.surfaceSoft else NeonAssessmentDesign.surface,
                             disabledContainerColor=Color(0xFFF8F2FA)),
                         border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)Color(0xFF9454EB) else Color(0xBFFFFFFF)),
                         elevation=CardDefaults.cardElevation(defaultElevation=3.dp)) {
@@ -114,7 +114,7 @@ internal fun Theme2RelationshipLevels(context: RelationshipContext, level: Int, 
                                 Text(copy[index],fontSize=12.sp,color=Theme2Design.textSecondary)
                                 Text("(${RelationshipNbtiQuestionBank.questionsForLevel(index)}문항)",fontSize=12.sp,color=Theme2Design.textPrimary)
                             }
-                            if(selected) Box(Modifier.size(24.dp).background(Color(0xFF8A45DF),CircleShape),contentAlignment=Alignment.Center) {
+                            if(selected) Box(Modifier.size(24.dp).background(NeonAssessmentDesign.violet,CircleShape),contentAlignment=Alignment.Center) {
                                 Text("✓",color=Color.White,fontWeight=FontWeight.Bold,fontSize=15.sp)
                             } else if(!available)Text("잠김",fontSize=11.sp,color=Theme2Design.textSecondary)
                             else if(index<completed)Text("완료",fontSize=11.sp,color=Theme2Design.violet)
@@ -189,11 +189,11 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
             )
             sections.forEachIndexed { index, entry ->
                 val tint = when (index) {
-                    0 -> Color(0xFFF1EAF9)
-                    1 -> Color(0xFFFFEEF3)
-                    2 -> Color(0xFFF8F0E8)
-                    3 -> Color(0xFFEEF2FA)
-                    else -> Color(0xFFF2EDF7)
+                    0 -> NeonAssessmentDesign.surfaceSoft
+                    1 -> NeonAssessmentDesign.surface
+                    2 -> NeonAssessmentDesign.surfaceSoft
+                    3 -> NeonAssessmentDesign.surfaceSoft
+                    else -> NeonAssessmentDesign.surfaceSoft
                 }
                 Surface(
                     onClick = { onSection(entry.first) },
@@ -210,7 +210,7 @@ internal fun Theme2RelationshipResultMenu(context: RelationshipContext, type: St
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Box(Modifier.size(54.dp).background(
-                                Brush.linearGradient(listOf(tint,Color.White)),RoundedCornerShape(17.dp)),
+                                Brush.linearGradient(listOf(tint,NeonAssessmentDesign.surface)),RoundedCornerShape(17.dp)),
                                 contentAlignment = Alignment.Center) {
                                 Theme2RelationshipSectionMark(index, 48.dp)
                             }

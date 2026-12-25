@@ -12,28 +12,22 @@ internal object Theme2Design {
     const val ID = "theme2"
     const val BRAND_NAME = "NBTI 종합심리검사"
     val active: Boolean get() = WorldThemeState.selectedId == ID
-    val midnight = Color(0xFFF6F0FA)
-    val cream = Color(0xFFFFFFFF)
-    val gold = Color(0xFFD9C5ED)
-
-    // Shared visual resources are derived from the approved eight-screen showcase.
-    // They are references, not a page template: each screen must have its own
-    // composition, hierarchy, graphic language and information rhythm based on
-    // its purpose. Do not force every page into the same card layout or decoration.
-    // Keep the Theme 2 atmosphere coherent while allowing each page to feel distinct.
-    val canvasTop = Color(0xFFEDE2FF)
-    val canvasMiddle = Color(0xFFF8F2FF)
-    val canvasBottom = Color(0xFFFFF0F7)
-    val violet = Color(0xFF8848DA)
-    val violetDeep = Color(0xFF351577)
-    val violetSoft = Color(0xFFEDE3FF)
-    val pinkSoft = Color(0xFFFFEAF3)
-    val textPrimary = Color(0xFF27204C)
-    val textSecondary = Color(0xFF716482)
-    val cardSurface = Color(0xFFFFFAFF)
-    val cardOutline = Color(0xFFE6D8F4)
-    val orbitLavender = Color(0x66BDA0F4)
-    val orbitGold = Color(0x66F4D69A)
+    val midnight = NeonAssessmentDesign.background
+    val cream = NeonAssessmentDesign.ink
+    val gold = NeonAssessmentDesign.cyan
+    val canvasTop = NeonAssessmentDesign.background
+    val canvasMiddle = NeonAssessmentDesign.background
+    val canvasBottom = Color(0xFF101C42)
+    val violet = NeonAssessmentDesign.violet
+    val violetDeep = NeonAssessmentDesign.blue
+    val violetSoft = NeonAssessmentDesign.surfaceSoft
+    val pinkSoft = NeonAssessmentDesign.surfaceSoft
+    val textPrimary = NeonAssessmentDesign.ink
+    val textSecondary = NeonAssessmentDesign.muted
+    val cardSurface = NeonAssessmentDesign.surface
+    val cardOutline = NeonAssessmentDesign.outline
+    val orbitLavender = NeonAssessmentDesign.violet.copy(alpha=.55f)
+    val orbitGold = NeonAssessmentDesign.cyan.copy(alpha=.80f)
 
     const val pageHorizontalPadding = 16
     const val pageVerticalPadding = 16
@@ -42,10 +36,10 @@ internal object Theme2Design {
     const val compactCornerRadius = 16
     const val sectionGap = 14
     val palette = WorldPalette(
-        primary = violet, primaryDark = violetDeep,
-        primarySoft = violetSoft, secondary = Color(0xFFE8B8CE),
-        secondaryInk = Color(0xFF70465E), background = canvasMiddle,
-        surface = cardSurface, surfaceSoft = Color(0xFFF5EFFA),
+        primary = NeonAssessmentDesign.cyan, primaryDark = NeonAssessmentDesign.blue,
+        primarySoft = violetSoft, secondary = NeonAssessmentDesign.violet,
+        secondaryInk = NeonAssessmentDesign.violet, background = canvasMiddle,
+        surface = cardSurface, surfaceSoft = NeonAssessmentDesign.surfaceSoft,
         ink = textPrimary, muted = textSecondary,
         outline = cardOutline
     )
@@ -85,7 +79,7 @@ internal object Theme2Routes {
         "생활 습관" to listOf(125,126,127,128)
     )
     val assessmentRoutes = setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) + draftRoutes
-    fun usesNeon(tab:Int) = tab in assessmentRoutes || tab in setOf(0, TESTS, 11, 16)
+    fun usesNeon(tab:Int) = tab in 0..20 || tab in presentationOnly
     val primary = listOf(0, TESTS, 11, 16)
     val presentationOnly = (100..AUTISM_TEST).toSet()
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)

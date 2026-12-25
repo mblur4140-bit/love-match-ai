@@ -1033,12 +1033,13 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
     var answers by rememberSaveable(test) { mutableStateOf(List(questions.size) { -1 }) }
     var professional by rememberSaveable(test) { mutableStateOf(false) }
     var sample by rememberSaveable(test) { mutableStateOf(false) }
+    var showProgress by rememberSaveable(test) { mutableStateOf(false) }
     val current=questions.getOrNull(index)
     val result=remember(test,answers,finished){if(finished)OneStageScoring.analyze(test,questions,answers) else null}
     val n=NeonAssessmentDesign
-    val art=when(test){OneStageTestId.NBTI->"nbti";OneStageTestId.ADHD->"adhd";OneStageTestId.PSYCHOPATHY->"bpd"}
+    val art=when(test){OneStageTestId.NBTI->"nbti";OneStageTestId.ADHD->"adhd";OneStageTestId.PSYCHOPATHY->"psych"}
     val accent=n.accent(art)
-    Theme2InterceptBack(started && !finished) { if(index>0)index-- else started=false }
+    Theme2InterceptBack(started && !finished) { if(showProgress)showProgress=false else if(index>0)index-- else started=false }
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         when {
             !started -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)){
@@ -1075,11 +1076,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    listOf("일반 리포트" to false,"전문 리포트" to true).forEach{(label,value)->
-                        Text(label,modifier=Modifier.weight(1f).background(if(professional==value)n.surfaceSoft else n.surface,RoundedCornerShape(12.dp)).clickable{professional=value}.padding(vertical=13.dp),color=if(professional==value)accent else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                    }
-                }
+                NeonReportTabs(listOf("일반 리포트","전문 리포트"),if(professional)1 else 0,{professional=it==1},accent)
                 Text("영역별 응답",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
                 result.domains.forEach{d->
                     NeonPanel{
@@ -1106,25 +1103,21 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                 if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;professional=false;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
                 NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }
+            showProgress -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                NeonProgressPage(test.title,art,answers.count{it>=0},questions.size){showProgress=false}
+            }
             current!=null -> {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                    Text(current.domain,color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-                    Text("${index+1} / ${questions.size}",color=n.muted,fontSize=12.sp)
-                }
-                LinearProgressIndicator(progress=(index+1).toFloat()/questions.size,modifier=Modifier.fillMaxWidth().height(6.dp),color=accent,trackColor=n.outline)
+                NeonQuestionProgress(current.domain,index,answers.count{it>=0},questions.size,accent){showProgress=true}
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
                     NeonPanel(accent=accent){Text(current.prompt,color=n.ink,fontSize=19.sp,lineHeight=28.sp,fontWeight=FontWeight.ExtraBold)}
                     current.choices.forEachIndexed{ choiceIndex,choice ->
-                        val selected=answers[index]==choiceIndex
-                        Card(onClick={answers=answers.toMutableList().also{it[index]=choiceIndex}},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(15.dp),colors=CardDefaults.cardColors(containerColor=if(selected)n.surfaceSoft else n.surface),border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)accent else n.outline)){
-                            Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                                Box(Modifier.size(30.dp).background(if(selected)accent else n.background,RoundedCornerShape(50)),contentAlignment=Alignment.Center){Text(choice.label,color=if(selected)n.background else accent,fontWeight=FontWeight.Bold)}
-                                Text(choice.text,color=n.ink,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.weight(1f))
-                            }
+                        NeonQuestionChoice(choice.label,choice.text,answers[index]==choiceIndex,accent){
+                            answers=answers.toMutableList().also{it[index]=choiceIndex}
                         }
                     }
                 }
-                NeonAction(if(index==questions.lastIndex)"결과 확인하기" else "다음 질문  ›",{if(index==questions.lastIndex)finished=true else index++},Modifier.fillMaxWidth(),answers[index]>=0)
+                NeonQuestionNav(index>0,answers[index]>=0,if(index==questions.lastIndex)"결과 확인하기" else "다음 질문  ›",
+                    {if(index>0)index--},{if(index==questions.lastIndex)finished=true else index++})
             }
         }
     }

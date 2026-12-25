@@ -96,10 +96,10 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         }
         if (!Theme2Design.active || selected == null) item {
             Surface(
-                color = if (Theme2Design.active) Color(0xFFFFFCFF) else Color.White,
+                color = if (Theme2Design.active) NeonAssessmentDesign.surface else NeonAssessmentDesign.surface,
                 shape = RoundedCornerShape(if (Theme2Design.active) 19.dp else 16.dp),
                 border = androidx.compose.foundation.BorderStroke(
-                    1.dp, if (Theme2Design.active) Color(0xFFE7DCEF) else Color.Transparent
+                    1.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent
                 )
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal=13.dp,vertical=if(Theme2Design.active) 5.dp else 13.dp), horizontalArrangement = Arrangement.SpaceBetween,
@@ -135,12 +135,12 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         }
                     },
                     colors = CardDefaults.cardColors(
-                        containerColor = if (Theme2Design.active && isUnread) Color(0xFFFFFAFF) else Color.White
+                        containerColor = if (Theme2Design.active && isUnread) NeonAssessmentDesign.surfaceSoft else NeonAssessmentDesign.surface
                     ),
                     shape = RoundedCornerShape(if (Theme2Design.active) 21.dp else 18.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         if (Theme2Design.active && isUnread) 1.5.dp else 0.7.dp,
-                        if (Theme2Design.active && isUnread) Color(0xFFD9C4E8) else if (Theme2Design.active) Color(0xFFECE4F0) else Color.Transparent
+                        if (Theme2Design.active && isUnread) NeonAssessmentDesign.cyan else if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp)
                 ) {
@@ -158,13 +158,13 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                            if (notice.optBoolean("is_pinned")) Text(appText("중요 공지"), color = if (Theme2Design.active) Color(0xFF8A6A9F) else rose, style = MaterialTheme.typography.labelMedium)
+                            if (notice.optBoolean("is_pinned")) Text(appText("중요 공지"), color = if (Theme2Design.active) NeonAssessmentDesign.violet else rose, style = MaterialTheme.typography.labelMedium)
                             if(Theme2Design.active && isUnread) Text("새 소식",color=rose,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelMedium)
                         }
                         if (!Theme2Design.active) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Spacer(Modifier.weight(1f))
                             if (isUnread) Surface(
-                                color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.primaryContainer,
+                                color = if (Theme2Design.active) NeonAssessmentDesign.surfaceSoft else MaterialTheme.colorScheme.primaryContainer,
                                 shape = RoundedCornerShape(30.dp)
                             ) {
                                 Text(if (Theme2Design.active) "새 소식" else appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
@@ -180,11 +180,11 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                 if(Theme2Design.active) Theme2OutlineButton("‹ 공지 목록",{selected=null;load()},Modifier.fillMaxWidth())
                 else TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = NeonAssessmentDesign.surface),
                     shape = RoundedCornerShape(if (Theme2Design.active) 24.dp else 20.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         if (Theme2Design.active) 1.dp else 0.dp,
-                        if (Theme2Design.active) Color(0xFFE5D9ED) else Color.Transparent
+                        if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 0.dp)
                 ) {

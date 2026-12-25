@@ -23,7 +23,8 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
     val n=NeonAssessmentDesign
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     val title=test?.title ?: "검사 준비 중"
-    val art=test?.art ?: "nbti"
+    val art=test?.let{assessmentArt(it.route)} ?: "nbti"
+    val accent=n.accent(art)
     val options=test?.let(DraftAssessmentBank::previewOptions).orEmpty()
     val mock=test?.let(DraftAssessmentBank::usesMockOptions) ?: false
     val skipLabel="해당 없음 / 판단하기 어려움 / 답하지 않음"
@@ -33,13 +34,15 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
     var finished by rememberSaveable(test?.route) { mutableStateOf(false) }
     var detail by rememberSaveable(test?.route) { mutableStateOf(false) }
     var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
+    var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
     val scroll=rememberScrollState()
     LaunchedEffect(index,finished) { scroll.scrollTo(0) }
     fun reset(){
-        index=-1;context="";answers=List(test?.questions?.size ?: 0){-1};finished=false;detail=false;sample=false
+        index=-1;context="";answers=List(test?.questions?.size ?: 0){-1};finished=false;detail=false;sample=false;showProgress=false
     }
-    Theme2InterceptBack(index>=0 && !finished) { if(index>0)index-- else reset() }
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+    Theme2InterceptBack(index>=0 && !finished) { if(showProgress)showProgress=false else if(index>0)index-- else reset() }
+    val questionPhase=test!=null && canPreview && index>=0 && !finished && !showProgress
+    Column(Modifier.fillMaxSize().then(if(questionPhase)Modifier else Modifier.verticalScroll(scroll)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         if(test==null || !canPreview || index<0 && !finished){
             Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
                 NeonSymbol(art,Modifier.size(140.dp))
@@ -82,11 +85,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
                 }
                 Text("응답 완료율과 선택 내역만 표시합니다. 점수, 증상 수준, 위험 등급 및 진단은 산출하지 않습니다.",color=n.muted,fontSize=12.sp)
             }
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                listOf("일반 리포트" to false,"전문 리포트" to true).forEach{(label,v)->
-                    Text(label,modifier=Modifier.weight(1f).background(if(detail==v)n.surfaceSoft else n.surface,RoundedCornerShape(12.dp)).clickable{detail=v}.padding(12.dp),color=if(detail==v)n.cyan else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
-                }
-            }
+            NeonReportTabs(listOf("일반 리포트","전문 리포트"),if(detail)1 else 0,{detail=it==1},accent)
             Text(if(detail)"응답 근거 · 질문별 선택" else "영역별 응답 요약",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
             test.questions.indices.groupBy{test.questions[it].domain}.forEach{(domain,indices)->
                 NeonPanel{
@@ -104,20 +103,26 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
             }
             OutlinedButton(onClick={reset()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){Text("다시 테스트하기")}
             NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
+        } else if(test!=null && showProgress){
+            NeonProgressPage(title,art,answers.count{it>=0},test.questions.size){showProgress=false}
         } else if(test!=null){
             val q=test.questions.getOrNull(index)
             if(q==null){
                 Text("문항을 다시 시작해 주세요.",color=n.ink)
                 NeonAction("처음으로",{reset()},Modifier.fillMaxWidth())
             }else{
-                Text("${index+1} / ${test.questions.size} · ${q.domain}",color=n.cyan,fontWeight=FontWeight.Bold)
-                LinearProgressIndicator(progress=(index+1).toFloat()/test.questions.size,modifier=Modifier.fillMaxWidth(),color=n.cyan,trackColor=n.outline)
-                if(mock) Text("UI 테스트 전용 선택값",color=n.muted,fontSize=12.sp)
-                NeonPanel(accent=n.blue){Text(q.prompt,color=n.ink,fontSize=18.sp,lineHeight=26.sp,fontWeight=FontWeight.Bold)}
-                (options+skipLabel).forEachIndexed{ i,option ->
-                    NeonMenuRow(option,"","test",if(answers.getOrNull(index)==i)"선택됨" else "선택",{answers=answers.toMutableList().also{if(index in it.indices)it[index]=i}})
+                NeonQuestionProgress(q.domain,index,answers.count{it>=0},test.questions.size,accent){showProgress=true}
+                Column(Modifier.weight(1f).verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(9.dp)){
+                    if(mock) Text("UI 테스트 전용 선택값",color=n.muted,fontSize=12.sp)
+                    NeonPanel(accent=accent){Text(q.prompt,color=n.ink,fontSize=19.sp,lineHeight=28.sp,fontWeight=FontWeight.Bold)}
+                    (options+skipLabel).forEachIndexed{ i,option ->
+                        NeonQuestionChoice(if(i==options.size)"–" else ('A'+i).toString(),option,answers.getOrNull(index)==i,accent){
+                            answers=answers.toMutableList().also{if(index in it.indices)it[index]=i}
+                        }
+                    }
                 }
-                NeonAction(if(index==test.questions.lastIndex)"리포트 확인하기" else "다음 질문",{if(index==test.questions.lastIndex){finished=true;detail=false}else index++},Modifier.fillMaxWidth(),(answers.getOrNull(index) ?: -1)>=0)
+                NeonQuestionNav(index>0,(answers.getOrNull(index) ?: -1)>=0,if(index==test.questions.lastIndex)"리포트 확인하기" else "다음 질문",
+                    {if(index>0)index--},{if(index==test.questions.lastIndex){finished=true;detail=false}else index++})
                 TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
             }
         }

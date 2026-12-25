@@ -46,55 +46,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val titleShadow = Shadow(Color(0x22A78BCB), Offset(0f, 2f), 4f)
-private val titleGold = Color(0xFF7653A8)
-private val ink = Color(0xFF30284F)
+private val titleGold = NeonAssessmentDesign.cyan
+private val ink = NeonAssessmentDesign.ink
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
-    if (Theme2Routes.usesNeon(tab)) { NeonBackdrop(modifier); return }
-    val floral = tab == Theme2Routes.ROMANCE || tab == Theme2Routes.PAIR || tab == 14 ||
-        tab == 2 || tab == Theme2Routes.SELF || tab == 0
-    Box(modifier.fillMaxSize().background(Brush.verticalGradient(
-        listOf(Color(0xFFF0E2FF),Color(0xFFFFF3F9),Color(0xFFFFFAF5),Color(0xFFF4E6FF))
-    ))) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w=size.width; val h=size.height
-            drawCircle(Brush.radialGradient(listOf(Color(0xAAFFFFFF),Color(0x55FFF5DD),Color.Transparent),Offset(w*.48f,h*.31f),w*.70f),w*.70f,Offset(w*.48f,h*.31f))
-            drawCircle(Brush.radialGradient(listOf(Color(0x66C8A4FA),Color.Transparent),Offset(w*.94f,h*.49f),w*.83f),w*.83f,Offset(w*.94f,h*.49f))
-            drawCircle(Brush.radialGradient(listOf(Color(0x88FFCFE8),Color.Transparent),Offset(w*.05f,h*.65f),w*.70f),w*.70f,Offset(w*.05f,h*.65f))
-            val far=Path().apply {
-                moveTo(0f,h*.87f);cubicTo(w*.17f,h*.79f,w*.27f,h*.83f,w*.46f,h*.89f)
-                cubicTo(w*.68f,h*.95f,w*.81f,h*.81f,w,h*.78f);lineTo(w,h);lineTo(0f,h);close()
-            }
-            drawPath(far,Brush.verticalGradient(listOf(Color(0xFFDCC4FF),Color(0xFFBE9CF5)),h*.78f,h))
-            val mid=Path().apply {
-                moveTo(0f,h*.915f);cubicTo(w*.23f,h*.83f,w*.34f,h*.92f,w*.53f,h*.96f)
-                cubicTo(w*.73f,h*.99f,w*.80f,h*.86f,w,h*.85f);lineTo(w,h);lineTo(0f,h);close()
-            }
-            drawPath(mid,Brush.verticalGradient(listOf(Color(0xFFCFACFA),Color(0xFFAF82EB)),h*.83f,h))
-            val front=Path().apply {
-                moveTo(0f,h*.96f);cubicTo(w*.21f,h*.93f,w*.31f,h*.97f,w*.52f,h*.965f)
-                cubicTo(w*.70f,h*.95f,w*.82f,h*.92f,w,h*.96f);lineTo(w,h);lineTo(0f,h);close()
-            }
-            drawPath(front,Brush.horizontalGradient(listOf(Color(0xFFB48AF0),Color(0xFFCBA7FA),Color(0xFFD3B6FA))))
-            drawPath(Path().apply {moveTo(w*.11f,h);cubicTo(w*.31f,h*.92f,w*.64f,h*.95f,w*.85f,h*.91f)},Color(0x88FFFFFF),style=Stroke(1.3.dp.toPx()))
-            if (floral) {
-                fun flower(cx:Float,cy:Float,scale:Float) {
-                    val r=w*scale
-                    drawLine(Color(0xFF9B82C3),Offset(cx,cy),Offset(cx-r*.4f,h),r*.095f,cap=StrokeCap.Round)
-                    drawOval(Brush.linearGradient(listOf(Color(0xFFC69DF8),Color(0xFF9168D9))),Offset(cx-r*1.05f,cy+r*1.0f),androidx.compose.ui.geometry.Size(r*1.02f,r*.5f))
-                    drawOval(Brush.linearGradient(listOf(Color(0xFFD4B1FA),Color(0xFF986CDB))),Offset(cx-r*.10f,cy+r*1.7f),androidx.compose.ui.geometry.Size(r*.95f,r*.50f))
-                    repeat(5){ i ->
-                        val a=-Math.PI/2+i*2*Math.PI/5
-                        val p=Offset(cx+kotlin.math.cos(a).toFloat()*r*.48f,cy+kotlin.math.sin(a).toFloat()*r*.48f)
-                        drawCircle(Brush.radialGradient(listOf(Color(0xFFE1BEFF),Color(0xFFA376DD)),p,r*.65f),r*.46f,p)
-                    }
-                    drawCircle(Color(0xFFFFD38E),r*.27f,Offset(cx,cy))
-                }
-                flower(w*.07f,h*.923f,.034f);flower(w*.94f,h*.905f,.043f)
-            }
-        }
-    }
+    NeonBackdrop(modifier)
 }
 
 @Composable
@@ -110,17 +67,7 @@ internal fun Theme2Title(text: String, subtitle: String = "") {
 
 @Composable
 internal fun Theme2GoldButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, textColor: Color = Color.White) {
-    val shape=RoundedCornerShape(28.dp)
-    val fill=if(enabled) Brush.verticalGradient(colorStops=arrayOf(
-        0f to Color(0xFFB987FF),.26f to Color(0xFF965BF1),.60f to Color(0xFF793FDA),1f to Color(0xFF5F2CB9)))
-        else Brush.verticalGradient(listOf(Color(0xFFE6D9F1),Color(0xFFD5C8E6)))
-    Button(onClick=onClick,enabled=enabled,modifier=modifier.heightIn(min=50.dp).background(fill,shape)
-        .border(1.dp,Color(0x55FFFFFF),shape),shape=shape,
-        colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=Color.White,
-            disabledContainerColor=Color.Transparent,disabledContentColor=Color(0xFF5B486F)),
-        elevation=ButtonDefaults.buttonElevation(defaultElevation=4.dp,pressedElevation=1.dp)) {
-        Text(text,color=if(enabled)textColor else Color(0xFF5B486F),fontWeight=FontWeight.Bold,fontSize=15.sp,textAlign=TextAlign.Center)
-    }
+    NeonAction(text,onClick,modifier,enabled)
 }
 
 @Composable
@@ -203,7 +150,7 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
                 close()
             }
             drawPath(p, Brush.verticalGradient(
-                colors = listOf(Color(0xFFE3C6FF), Color(0xFFB37BF0), Color(0xFF8F56CC), Color(0xFFE8A3C8), Color(0xFFFFD9B9)),
+                colors = listOf(NeonAssessmentDesign.surfaceSoft, Color(0xFFB37BF0), NeonAssessmentDesign.violet, Color(0xFFE8A3C8), Color(0xFFFFD9B9)),
                 startY = c.y - unit * .24f, endY = c.y + unit * .24f
             ))
             drawPath(p, Color(0xFFF6E0FF), style = Stroke(unit * .013f))
@@ -333,7 +280,7 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
     onSettings: () -> Unit, onAdmin: () -> Unit) {
     if (Theme2Routes.usesNeon(tab)) {
         val n=NeonAssessmentDesign
-        if (tab == 0 && !isAdmin) return
+        if (tab == 0) return
         Row(Modifier.fillMaxWidth().background(n.background).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
             if(tab!=0) TextButton(onClick=onBack){Text("‹",color=n.ink,fontSize=27.sp)}
             else Spacer(Modifier.width(8.dp))
@@ -454,7 +401,7 @@ private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? =
         if(artwork!=null)Theme2Art(artwork,Modifier.size(24.dp))
         else Theme2ActionGlyph(label,Modifier.size(22.dp))
         if(badge>0)Text(if(badge>99)"99+" else badge.toString(),
-            modifier=Modifier.align(Alignment.TopEnd).background(Color(0xFFCE478E),CircleShape).padding(horizontal=4.dp,vertical=1.dp),
+            modifier=Modifier.align(Alignment.TopEnd).background(NeonAssessmentDesign.violet,CircleShape).padding(horizontal=4.dp,vertical=1.dp),
             color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
     }
 }
@@ -502,13 +449,14 @@ internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean =
 @Composable
 internal fun Theme2HomeScreen(
     visibility: AssessmentVisibility, onAssessment: (Int) -> Unit,
-    onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean
+    onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean, onAdmin: () -> Unit = {}
 ) {
     val n=NeonAssessmentDesign
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             NeonBrand(Modifier.weight(1f),compact=true)
+            if(isAdmin) TextButton(onClick=onAdmin){Text("관리자",color=n.cyan,fontSize=12.sp)}
             IconButton(onClick=onSettings){NeonSymbol("settings",Modifier.size(30.dp))}
         }
         Text("성격과 마음을 한 번에 이해하기",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
@@ -625,7 +573,7 @@ private fun Theme2RelationshipSelection(onRelation: (RelationshipContext) -> Uni
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                         pair.forEach { entry ->
                             Card(onClick={onRelation(entry.first)},modifier=Modifier.size(105.dp),
-                                shape=CircleShape,colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),
+                                shape=CircleShape,colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),
                                 border=BorderStroke(1.dp,Color(0xBBFFFFFF)),elevation=CardDefaults.cardElevation(defaultElevation=5.dp)) {
                                 Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,
                                     verticalArrangement=Arrangement.Center) {
@@ -655,13 +603,13 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
         modifier = Modifier.fillMaxWidth().then(if (featured) Modifier.heightIn(min = 142.dp) else Modifier.heightIn(min = 154.dp)),
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-        border = BorderStroke(1.dp, if (quiet) Color(0xFFEAD9E9) else Theme2Design.cardOutline),
+        border = BorderStroke(1.dp, if (quiet) NeonAssessmentDesign.surfaceSoft else Theme2Design.cardOutline),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Box(Modifier.fillMaxWidth().background(
             Brush.linearGradient(
-                if (quiet) listOf(Color(0xFFFFF8FC), Color(0xFFF1E9FF))
-                else listOf(Color(0xFFFFFCFF), Color(0xFFF2EAFF), Color(0xFFFFF1F7))
+                if (quiet) listOf(NeonAssessmentDesign.surface, NeonAssessmentDesign.surfaceSoft)
+                else listOf(NeonAssessmentDesign.surface, NeonAssessmentDesign.surfaceSoft, NeonAssessmentDesign.surface)
             )
         )) {
             if (featured) {
@@ -676,7 +624,7 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
                         Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 11.sp,
                             lineHeight = 16.sp)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("자세히 알아보기", color = Color(0xFF8059B5), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("자세히 알아보기", color = NeonAssessmentDesign.violet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             Theme2ForwardArrow(Modifier.size(11.dp), Color(0xFF8059B5))
                         }
                     }
@@ -687,7 +635,7 @@ private fun Theme2DiscoveryCard(entry: DiscoveryEntry, featured: Boolean, quiet:
                     Theme2DiscoveryArtwork(entry.index, 88.dp)
                     Text(entry.title, color = Theme2Design.textPrimary, fontSize = 14.sp,
                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, maxLines = 2)
-                    Text(entry.subtitle, color = Color(0xFF8B789D), fontSize = 10.sp,
+                    Text(entry.subtitle, color = NeonAssessmentDesign.violet, fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2)
                 }
             }
@@ -811,7 +759,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
             Modifier.fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF493761), Color(0xFF80649D), Color(0xFFB88EAE))
+                        listOf(NeonAssessmentDesign.violet, NeonAssessmentDesign.violet, Color(0xFFB88EAE))
                     ),
                     RoundedCornerShape(26.dp)
                 )
@@ -840,16 +788,16 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("✦ 나만의 이야기를 둘러봐요 ✦", color = Color(0xFFFFE7C4),
+                    Text("✦ 나만의 이야기를 둘러봐요 ✦", color = NeonAssessmentDesign.surfaceSoft,
                         fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .35.sp)
                     Text(subtitle, color = Color.White, fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold, lineHeight = 25.sp)
                     Text("원하는 이야기를 선택해 천천히 둘러보세요.",
-                        color = Color(0xFFF1E8F5), fontSize = 11.sp, lineHeight = 16.sp)
+                        color = NeonAssessmentDesign.surfaceSoft, fontSize = 11.sp, lineHeight = 16.sp)
                 }
             }
             Box(Modifier.align(Alignment.TopEnd).padding(top = 1.dp).size(5.dp)
-                .background(Color(0xFFFFE7C4), CircleShape))
+                .background(NeonAssessmentDesign.surfaceSoft, CircleShape))
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 2.dp),
@@ -874,7 +822,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                 Box(
                     Modifier.fillMaxWidth().background(
                         Brush.horizontalGradient(
-                            listOf(Color(0xFFFFFCFF), Color(0xFFF5EEFB), Color(0xFFFFF5F9))
+                            listOf(NeonAssessmentDesign.surface, NeonAssessmentDesign.surfaceSoft, NeonAssessmentDesign.surface)
                         )
                     )
                 ) {
@@ -887,7 +835,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                             Modifier.size(82.dp)
                                 .background(
                                     Brush.radialGradient(
-                                        listOf(Color.White, Color(0xFFEDE2F7), Color(0xFFF8E7F0))
+                                        listOf(Color.White, NeonAssessmentDesign.surfaceSoft, NeonAssessmentDesign.surfaceSoft)
                                     ),
                                     RoundedCornerShape(21.dp)
                                 ),
@@ -906,7 +854,7 @@ private fun Theme2SectionGrid(subtitle: String, entries: List<Theme2FeatureTile>
                         }
                         Box(
                             Modifier.size(27.dp)
-                                .background(Color(0xFFEDE3F5), CircleShape),
+                                .background(NeonAssessmentDesign.surfaceSoft, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Theme2Chevron(Modifier.size(18.dp))
@@ -953,9 +901,9 @@ internal fun Theme2RomanceLanding(onPair: () -> Unit, onFriends: () -> Unit, onE
 @Composable
 private fun Theme2ShowcaseTile(label:String,art:String,onClick:()->Unit,modifier:Modifier=Modifier) {
     Card(onClick=onClick,modifier=modifier.height(99.dp),shape=RoundedCornerShape(19.dp),
-        colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),
+        colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),
         border=BorderStroke(1.dp,Color(0xBBFFFFFF)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
-        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFFFFCFF),Color(0xFFFFF2F8)))).padding(8.dp),
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NeonAssessmentDesign.surface,NeonAssessmentDesign.surface))).padding(8.dp),
             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
             Theme2ShowcaseArt(art,Modifier.size(44.dp))
             Spacer(Modifier.height(5.dp))
@@ -1041,7 +989,7 @@ internal fun Theme2TrainingLanding(onOpen: (Int) -> Unit) {
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 pair.forEachIndexed { col, entry ->
                     Card(onClick={onOpen(entry.third)},modifier=Modifier.weight(1f).heightIn(min=146.dp),
-                        shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFCFF)),
+                        shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),
                         border=BorderStroke(1.dp,Theme2Design.cardOutline),elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
                         Column(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=13.dp),
                             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -1093,11 +1041,11 @@ internal fun Theme2PairScreen(onPair: () -> Unit, onSelf: () -> Unit, onFriends:
             listOf("나" to false,"친구" to true).forEachIndexed { i,(label,pink) ->
                 if(i==1) Theme2ShowcaseArt("heart",Modifier.size(34.dp),rose=true)
                 Card(modifier=Modifier.weight(1f).height(140.dp),shape=RoundedCornerShape(20.dp),
-                    colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFBFF)),
+                    colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),
                     border=BorderStroke(1.dp,Color(0xBBFFFFFF)),elevation=CardDefaults.cardElevation(defaultElevation=4.dp)) {
                     Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                         Box(Modifier.size(84.dp).background(Brush.radialGradient(
-                            if(pink)listOf(Color(0xFFFFE2F0),Color(0xFFF6AED3)) else listOf(Color(0xFFEDE0FF),Color(0xFFBE9BFA))),CircleShape),
+                            if(pink)listOf(NeonAssessmentDesign.surfaceSoft,Color(0xFFF6AED3)) else listOf(NeonAssessmentDesign.surfaceSoft,Color(0xFFBE9BFA))),CircleShape),
                             contentAlignment=Alignment.Center) { Theme2ShowcaseArt("person",Modifier.size(69.dp),rose=pink) }
                         Text(label,fontSize=18.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.textPrimary)
                     }
@@ -1196,10 +1144,10 @@ private fun theme2MenuArtwork(label: String, description: String = ""): Int {
 @Composable
 private fun Theme2MenuSeal(index: Int, modifier: Modifier = Modifier) {
     val palettes = listOf(
-        listOf(Color(0xFFDCCCF6),Color(0xFFFFE4EF),Color(0xFFB99BD9)),
-        listOf(Color(0xFFFFE8C8),Color(0xFFF5D5E7),Color(0xFFC69A70)),
-        listOf(Color(0xFFD7E8F0),Color(0xFFE9DDF8),Color(0xFF8EAFC5)),
-        listOf(Color(0xFFEADBF5),Color(0xFFFFE8D8),Color(0xFFB79ACD))
+        listOf(NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surfaceSoft,Color(0xFFB99BD9)),
+        listOf(NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surfaceSoft,Color(0xFFC69A70)),
+        listOf(NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surfaceSoft,Color(0xFF8EAFC5)),
+        listOf(NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surfaceSoft,Color(0xFFB79ACD))
     )
     val colors=palettes[index%palettes.size]
     Canvas(modifier) {
@@ -1249,7 +1197,7 @@ private fun theme2MenuArt(label: String): String = when {
 private fun Theme2SimpleMenuRow(label: String, description: String, art: String,
     onClick: () -> Unit, large: Boolean = false) {
     Card(onClick=onClick,modifier=Modifier.fillMaxWidth(),
-        shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFFFFFCFF)),
+        shape=RoundedCornerShape(20.dp),colors=CardDefaults.cardColors(containerColor=NeonAssessmentDesign.surface),
         border=BorderStroke(1.dp,Theme2Design.cardOutline),elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min=if(large) 100.dp else 68.dp)
             .padding(horizontal=14.dp,vertical=10.dp),
@@ -1324,8 +1272,8 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
     avatar: @Composable () -> Unit) {
     Theme2Panel {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(15.dp)) {
-            Box(Modifier.size(90.dp).background(Color(0xFFF1E5FF),CircleShape)
-                .border(2.dp,Color(0xFFE3CFFB),CircleShape).padding(4.dp).clip(CircleShape)) { avatar() }
+            Box(Modifier.size(90.dp).background(NeonAssessmentDesign.surfaceSoft,CircleShape)
+                .border(2.dp,NeonAssessmentDesign.surfaceSoft,CircleShape).padding(4.dp).clip(CircleShape)) { avatar() }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 Text(nickname,color=ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
                 if(title.isNotBlank()) Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -1364,7 +1312,7 @@ internal fun Theme2VectorBadge(art: Int, size: androidx.compose.ui.unit.Dp) {
 internal fun Theme2ResultHeader(title: String, subtitle: String, count: String) {
     Theme2Panel {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Theme2VectorBadge(R.drawable.theme2_inner, 112.dp) }
-        Text(title, modifier = Modifier.fillMaxWidth(), color = Color(0xFF7653AA), fontWeight = FontWeight.ExtraBold,
+        Text(title, modifier = Modifier.fillMaxWidth(), color = NeonAssessmentDesign.violet, fontWeight = FontWeight.ExtraBold,
             fontSize = 23.sp, textAlign = TextAlign.Center)
         Text(subtitle, modifier = Modifier.fillMaxWidth(), color = ink, textAlign = TextAlign.Center, lineHeight = 20.sp)
         Text(count, color = ink, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
@@ -1379,7 +1327,7 @@ internal fun Theme2AnswerScale(selected:Int,left:String,right:String,onSelect:(I
         choices.forEachIndexed { i,answer ->
             val chosen=selected==i+1
             Card(onClick={onSelect(i+1)},modifier=Modifier.fillMaxWidth(),
-                shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=if(chosen)Color(0xFFF1E4FF) else Color(0xFFFFFBFF)),
+                shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=if(chosen)NeonAssessmentDesign.surfaceSoft else NeonAssessmentDesign.surface),
                 border=BorderStroke(if(chosen)1.8.dp else 1.dp,if(chosen)Color(0xFF9254EC) else Color(0xBBFFFFFF)),
                 elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
                 Row(Modifier.fillMaxWidth().heightIn(min=49.dp).padding(horizontal=14.dp,vertical=9.dp),
@@ -1435,7 +1383,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                     Modifier.fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                listOf(Color(0xFF51406F), Color(0xFF80669D), Color(0xFFB68BAE))
+                                listOf(NeonAssessmentDesign.violet, NeonAssessmentDesign.violet, Color(0xFFB68BAE))
                             ),
                             RoundedCornerShape(23.dp)
                         )
@@ -1453,7 +1401,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                         ) { Theme2VectorBadge(art, 76.dp) }
                         Text(
                             "나의 기록",
-                            color = Color(0xFFFFE8C5),
+                            color = NeonAssessmentDesign.surfaceSoft,
                             fontWeight = FontWeight.Bold,
                             fontSize = 9.sp,
                             letterSpacing = 1.4.sp
@@ -1461,7 +1409,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                         Text(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                             color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
                         Text(subtitle, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
-                            color = Color(0xFFF4EAF8), fontSize = 12.sp, lineHeight = 18.sp)
+                            color = NeonAssessmentDesign.surfaceSoft, fontSize = 12.sp, lineHeight = 18.sp)
                         Box(
                             Modifier.padding(top = 2.dp)
                                 .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(30.dp))
@@ -1530,7 +1478,7 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                     ) {
                         Box(
                             Modifier.size(54.dp)
-                                .background(Color(0xFFF2EAF7), RoundedCornerShape(17.dp)),
+                                .background(NeonAssessmentDesign.surfaceSoft, RoundedCornerShape(17.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Theme2VectorBadge(
@@ -1545,13 +1493,13 @@ internal fun Theme2RecordsDetail(title: String, subtitle: String, art: Int, entr
                             if (entry.description.isNotBlank()) Text(entry.description,
                                 color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 18.sp)
                             if (entry.state.isNotBlank()) {
-                                Text(entry.state, color = Color(0xFF7953AF),
+                                Text(entry.state, color = NeonAssessmentDesign.violet,
                                     fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         if (entry.onOpen != null) {
                             Box(
-                                Modifier.size(30.dp).background(Color(0xFFF3EDF8), RoundedCornerShape(10.dp)),
+                                Modifier.size(30.dp).background(NeonAssessmentDesign.surfaceSoft, RoundedCornerShape(10.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Theme2Chevron(Modifier.size(20.dp), Color(0xFF7953AF))
@@ -1588,13 +1536,11 @@ internal fun ThemeScopedAlertDialog(
         AlertDialog(onDismissRequest = onDismissRequest, confirmButton = confirmButton,
             dismissButton = dismissButton, title = title, text = text, containerColor = containerColor)
     } else {
-        val dark = containerColor != Color.Unspecified && containerColor.luminance() < .32f
         Dialog(onDismissRequest = onDismissRequest) {
             Surface(shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, Theme2Design.palette.outline),
-                color = if (dark) Theme2Design.palette.primaryDark else Theme2Design.palette.surface) {
+                color = Theme2Design.palette.surface) {
                 Box(Modifier.fillMaxWidth()) {
-                    Theme2Texture(if (dark) R.drawable.theme2_nav_bar else R.drawable.theme2_panel, Modifier.matchParentSize(), alpha = 0.30f)
-                    CompositionLocalProvider(LocalContentColor provides if (dark) Color.White else Theme2Design.palette.ink) {
+                    CompositionLocalProvider(LocalContentColor provides Theme2Design.palette.ink) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 18.dp),
                             verticalArrangement = Arrangement.spacedBy(13.dp)) {
                             if (title != null) ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)) { title() }
@@ -1756,7 +1702,7 @@ internal fun Theme2ProfileQuickLinks(onOpen: (Int) -> Unit) {
                 links.forEachIndexed { index, (tab, label) ->
                     Column(
                         Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                            .background(if (index % 2 == 0) Color(0xFFF8F2FC) else Color(0xFFFFF5F8))
+                            .background(if (index % 2 == 0) NeonAssessmentDesign.surface else NeonAssessmentDesign.surface)
                             .border(1.dp, Theme2Design.palette.outline, RoundedCornerShape(16.dp))
                             .clickable(role = Role.Button) { onOpen(tab) }
                             .padding(vertical = 10.dp),
@@ -1792,7 +1738,7 @@ internal fun Theme2ProfileSections(page: String, onPage: (String) -> Unit) {
                 sections.forEachIndexed { index, (id, label, subtitle) ->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
-                            .background(if (index % 2 == 0) Color(0xFFF9F4FC) else Color(0xFFFFF6F8))
+                            .background(if (index % 2 == 0) NeonAssessmentDesign.surface else NeonAssessmentDesign.surface)
                             .border(1.dp, Theme2Design.palette.outline, RoundedCornerShape(17.dp))
                             .clickable(role = Role.Button) { onPage(id) }
                             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1979,9 +1925,9 @@ internal fun Theme2QuestionPracticeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (unlocked) Color.White else Color(0xFFF2EFF5)
+                        containerColor = if (unlocked) Color.White else NeonAssessmentDesign.surfaceSoft
                     ),
-                    border = BorderStroke(1.dp, if (unlocked) Theme2Design.palette.outline else Color(0xFFE5E0E9)),
+                    border = BorderStroke(1.dp, if (unlocked) Theme2Design.palette.outline else NeonAssessmentDesign.surfaceSoft),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (unlocked) 2.dp else 0.dp)
                 ) {
                     Row(
@@ -1994,10 +1940,10 @@ internal fun Theme2QuestionPracticeScreen(
                             Text(level.first,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                             Text(
                                 if (unlocked) level.third else "이전 단계 완료 후 열립니다",
-                                color = if (unlocked) Color(0xFF8A6AC1) else Color(0xFF77717E),
+                                color = if (unlocked) Color(0xFF8A6AC1) else NeonAssessmentDesign.violet,
                                 fontSize = 12.sp, fontWeight = FontWeight.Bold
                             )
-                            Text(level.second, color = if (unlocked) ink else Color(0xFF77717E),
+                            Text(level.second, color = if (unlocked) ink else NeonAssessmentDesign.violet,
                                 fontSize = 12.sp, lineHeight = 18.sp, maxLines = 4)
                         }
                         if (unlocked) Theme2Chevron(Modifier.size(20.dp)) else Theme2ShowcaseArt("shield",Modifier.size(20.dp))
@@ -2006,7 +1952,7 @@ internal fun Theme2QuestionPracticeScreen(
             }
         } else if (!started) {
             val level = levels[selectedLevel]
-            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(27.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
+            Surface(color=NeonAssessmentDesign.surface,shape=RoundedCornerShape(27.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
                 Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(13.dp)) {
                         Theme2ShowcaseArt(listOf("flower","friends","star")[selectedLevel],Modifier.size(60.dp))
@@ -2015,12 +1961,12 @@ internal fun Theme2QuestionPracticeScreen(
                             Text(level.third,color=Color(0xFF8A6AC1),fontWeight=FontWeight.Bold,fontSize=12.sp)
                         }
                     }
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(NeonAssessmentDesign.surfaceSoft))
                     Text(level.second,color=ink,fontSize=14.sp,lineHeight=22.sp)
                     if(selectedLevel==0) {
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(Color(0xFFF8F2FB)).padding(13.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(15.dp)).background(NeonAssessmentDesign.surface).padding(13.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                             Text("i",color=Color(0xFF8A6AC1),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
-                            Text("MBTI를 먼저 선택할 필요 없이, 이 관계의 16개 유형 전체 질문 중 무작위로 출제합니다.",color=Color(0xFF655875),fontSize=12.sp,lineHeight=18.sp)
+                            Text("MBTI를 먼저 선택할 필요 없이, 이 관계의 16개 유형 전체 질문 중 무작위로 출제합니다.",color=NeonAssessmentDesign.violet,fontSize=12.sp,lineHeight=18.sp)
                         }
                         Theme2GoldButton("무작위 질문 시작하기",{
                             questionIndex=0
@@ -2033,13 +1979,13 @@ internal fun Theme2QuestionPracticeScreen(
             OutlinedButton(onClick = { selectedLevel = -1 },
                 modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(containerColor = Theme2Design.palette.surface, contentColor = Theme2Design.palette.primary)) { Text("주제 목록으로 돌아가기") }
         } else if (completed) {
-            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(29.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=3.dp) {
+            Surface(color=NeonAssessmentDesign.surface,shape=RoundedCornerShape(29.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=3.dp) {
                 Column(Modifier.fillMaxWidth().padding(21.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
                     Theme2ShowcaseArt("heart",Modifier.fillMaxWidth().height(130.dp),orbit=true)
                     Text("성격 발견 완료",color=ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("총 ${questions.size}개 질문을 모두 살펴봤어요.",color=Color(0xFF7653A8),fontSize=13.sp,fontWeight=FontWeight.Bold)
+                    Text("총 ${questions.size}개 질문을 모두 살펴봤어요.",color=NeonAssessmentDesign.violet,fontSize=13.sp,fontWeight=FontWeight.Bold)
                     Text("질문에 표시된 유형은 성격을 확정하는 판정이 아니라, 관계에서 나타날 수 있는 성향을 이해하기 위한 참고입니다.",color=ink,fontSize=12.sp,lineHeight=19.sp,textAlign=TextAlign.Center)
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(NeonAssessmentDesign.surfaceSoft))
                     Theme2GoldButton("질문 순서 다시 섞기",{
                         shuffleSeed+=1
                         questionIndex=0
@@ -2051,7 +1997,7 @@ internal fun Theme2QuestionPracticeScreen(
             val item = questions[questionIndex]
             Surface(
                 modifier=Modifier.fillMaxWidth(),
-                color=Color(0xFFFFFCFF),
+                color=NeonAssessmentDesign.surface,
                 shape=RoundedCornerShape(20.dp),
                 border=BorderStroke(1.dp,Theme2Design.cardOutline),
                 shadowElevation=1.dp
@@ -2081,14 +2027,14 @@ internal fun Theme2QuestionPracticeScreen(
                     )
                 }
             }
-            Surface(color=Color(0xFFFFFDFF),shape=RoundedCornerShape(25.dp),
+            Surface(color=NeonAssessmentDesign.surface,shape=RoundedCornerShape(25.dp),
                 border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
                 Column(Modifier.fillMaxWidth().padding(19.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.SpaceBetween) {
                         Text("살펴볼 성향",color=Color(0xFF8A6AC1),fontSize=9.sp,
                             fontWeight=FontWeight.ExtraBold,letterSpacing=1.05.sp)
-                        Box(Modifier.background(Color(0xFFF3ECF8),RoundedCornerShape(30.dp))
+                        Box(Modifier.background(NeonAssessmentDesign.surfaceSoft,RoundedCornerShape(30.dp))
                             .padding(horizontal=10.dp,vertical=5.dp)) {
                             Text(item.mbtiType,color=Theme2Design.palette.primary,fontSize=10.sp,
                                 fontWeight=FontWeight.ExtraBold,letterSpacing=.7.sp)
@@ -2102,7 +2048,7 @@ internal fun Theme2QuestionPracticeScreen(
                     }, color = Color(0xFF8A6AC1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text(item.scenario, color = ink, fontSize = 13.sp, lineHeight = 20.sp)
                     Box(Modifier.fillMaxWidth().height(1.dp).background(
-                        Brush.horizontalGradient(listOf(Color.Transparent,Color(0xFFE3D5EF),Color(0xFFF0DCE6),Color.Transparent))
+                        Brush.horizontalGradient(listOf(Color.Transparent,NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surfaceSoft,Color.Transparent))
                     ))
                     Text(item.question,color=ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold,lineHeight=28.sp)
                 }
@@ -2137,9 +2083,9 @@ internal fun Theme2QuestionPracticeScreen(
             }
             if (selectedOption >= 0) {
                 val chosen = item.options[selectedOption]
-                Surface(color=Color(0xFFFFFAFD),shape=RoundedCornerShape(24.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
+                Surface(color=NeonAssessmentDesign.surface,shape=RoundedCornerShape(24.dp),border=BorderStroke(1.dp,Theme2Design.cardOutline),shadowElevation=2.dp) {
                     Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                    Text("이 선택에서 드러날 수 있는 성향",color=Color(0xFF7653A8),fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
+                    Text("이 선택에서 드러날 수 있는 성향",color=NeonAssessmentDesign.violet,fontWeight=FontWeight.ExtraBold,fontSize=16.sp)
                     Text(chosen.feedback, color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 20.sp)
                     Divider(color = Theme2Design.palette.outline)
                     Text("전문가 해설", color = ink, fontWeight = FontWeight.ExtraBold)
@@ -2150,7 +2096,7 @@ internal fun Theme2QuestionPracticeScreen(
                         "성찰 팁" to item.practiceTip
                     ).forEachIndexed { detailIndex, (label, value) ->
                         if (value.isNotBlank()) {
-                            if(detailIndex>0) Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFFE9DDEF)))
+                            if(detailIndex>0) Box(Modifier.fillMaxWidth().height(1.dp).background(NeonAssessmentDesign.surfaceSoft))
                             Text(label,color=Theme2Design.palette.secondaryInk,fontSize=11.sp,fontWeight=FontWeight.ExtraBold,letterSpacing=.8.sp)
                             Text(value,color=ink,fontSize=12.sp,lineHeight=19.sp)
                         }

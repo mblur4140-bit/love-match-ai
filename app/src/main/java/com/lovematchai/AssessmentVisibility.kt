@@ -91,9 +91,9 @@ internal object AssessmentMenuCatalog {
     fun entry(route: Int): AssessmentMenuEntry = when (route) {
         Theme2Routes.NBTI_TEST -> AssessmentMenuEntry(route, "NBTI 성향 검사", "나의 성격과 선택", "nbti")
         Theme2Routes.ADHD_TEST -> AssessmentMenuEntry(route, "ADHD 성향 체크", "주의력과 실행 습관", "adhd")
-        Theme2Routes.PSYCHOPATHY_TEST -> AssessmentMenuEntry(route, "사이코패스 관련 성향", "대인관계와 감정 반응", "bpd")
+        Theme2Routes.PSYCHOPATHY_TEST -> AssessmentMenuEntry(route, "사이코패스 관련 성향", "대인관계와 감정 반응", assessmentArt(route))
         else -> requireNotNull(DraftAssessmentBank.byRoute(route)).let {
-            AssessmentMenuEntry(route, it.title, descriptions.getValue(route), it.art)
+            AssessmentMenuEntry(route, it.title, descriptions.getValue(route), assessmentArt(route))
         }
     }
 }

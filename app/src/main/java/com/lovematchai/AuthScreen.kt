@@ -470,7 +470,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     }
 
     if (loading) {
-        Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        Box(Modifier.fillMaxSize().background(NeonAssessmentDesign.background).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color=NeonAssessmentDesign.cyan) }
     } else if (!accessToken.isNullOrBlank()) {
         val connection = remember(baseUrl, anonKey, accessToken) {
             SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty()) {
@@ -487,7 +487,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 refreshed.accessToken to refreshed.refreshToken
             }
         }
-        Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        LoveMatchTheme { Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             content(email, connection, ::signOut)
             if (needsBirthDate) {
                 AlertDialog(
@@ -528,7 +528,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     dismissButton = { TextButton(onClick = { ageGatePickerOpen = false }) { Text(appText("취소")) } }
                 ) { DatePicker(state = ageGatePickerState, showModeToggle = false) }
             }
-        }
+        } }
     } else {
         val n = NeonAssessmentDesign
         MaterialTheme(colorScheme=darkColorScheme(
@@ -594,7 +594,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             Box(
                                 Modifier.weight(1f)
                                     .background(
-                                        if (selected) n.surfaceSoft else Color.Transparent,
+                                        if (selected) n.cyan.copy(alpha=.18f) else Color.Transparent,
                                         RoundedCornerShape(11.dp)
                                     )
                                     .then(Modifier)

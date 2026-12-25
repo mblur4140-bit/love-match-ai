@@ -127,9 +127,9 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             if (unreadTotal > 0) {
                 Surface(
-                    color = if (Theme2Design.active) Color(0xFFEDE2F4) else MaterialTheme.colorScheme.primaryContainer,
+                    color = if (Theme2Design.active) NeonAssessmentDesign.surfaceSoft else MaterialTheme.colorScheme.primaryContainer,
                     shape = RoundedCornerShape(if (Theme2Design.active) 18.dp else 14.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFDCCBE8) else Color.Transparent)
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent)
                 ) {
                     if(Theme2Design.active) Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
                         Theme2ShowcaseArt("mail",Modifier.size(31.dp),rose=true)
@@ -140,9 +140,9 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         }
         item {
             Surface(
-                color = if (Theme2Design.active) Color(0xFFFFFCFF) else MaterialTheme.colorScheme.surface,
+                color = if (Theme2Design.active) NeonAssessmentDesign.surface else MaterialTheme.colorScheme.surface,
                 shape = RoundedCornerShape(if (Theme2Design.active) 18.dp else 14.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Color(0xFFE8DDED) else Color.Transparent)
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent)
             ) {
                 Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodyMedium)
             }
@@ -150,9 +150,9 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
         if (selected == null) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = NeonAssessmentDesign.surface),
                     shape = RoundedCornerShape(if (Theme2Design.active) 24.dp else 18.dp),
-                    border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) Color(0xFFE5D9ED) else Color.Transparent),
+                    border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 0.dp)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -198,11 +198,11 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             items((0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }) { ticket ->
                 Card(
                     onClick = { openTicket(ticket) },
-                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active && ticket.optInt("unread_count") > 0) Color(0xFFFFFAFF) else Color.White),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active && ticket.optInt("unread_count") > 0) NeonAssessmentDesign.surfaceSoft else NeonAssessmentDesign.surface),
                     shape = RoundedCornerShape(if (Theme2Design.active) 20.dp else 14.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         if (Theme2Design.active && ticket.optInt("unread_count") > 0) 1.5.dp else if (Theme2Design.active) 0.8.dp else 0.dp,
-                        if (Theme2Design.active && ticket.optInt("unread_count") > 0) Color(0xFFDCC9E9) else Color(0xFFECE4F0)
+                        if (Theme2Design.active && ticket.optInt("unread_count") > 0) NeonAssessmentDesign.cyan else NeonAssessmentDesign.outline
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 2.dp else 0.dp)
                 ) {
@@ -235,9 +235,9 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             items((0 until messages.length()).mapNotNull { messages.optJSONObject(it) }) { msg ->
                 val isAdmin = msg.optString("sender_role") == "admin"
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active && isAdmin) Color(0xFFF7F0FA) else if (isAdmin) Color(0xFFFFEAF1) else Color.White),
+                    colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active && isAdmin) NeonAssessmentDesign.surfaceSoft else if (isAdmin) NeonAssessmentDesign.surfaceSoft else NeonAssessmentDesign.surface),
                     shape = RoundedCornerShape(if (Theme2Design.active) 20.dp else 14.dp),
-                    border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) Color(0xFFE6D9EE) else Color.Transparent)
+                    border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(if (isAdmin) { if (Theme2Design.active) "고객센터" else "NBTI 종합심리검사 고객센터" } else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)

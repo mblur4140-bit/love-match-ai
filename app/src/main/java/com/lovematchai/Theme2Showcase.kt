@@ -229,8 +229,8 @@ internal fun Theme2ShowcaseArt(kind: String, modifier: Modifier = Modifier, orbi
 @Composable
 internal fun Theme2OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     OutlinedButton(onClick=onClick, enabled=enabled, modifier=modifier.heightIn(min=48.dp),
-        shape=RoundedCornerShape(28.dp), border=BorderStroke(1.4.dp,Color(0xFFCBB1EC)),
-        colors=ButtonDefaults.outlinedButtonColors(containerColor=Color(0xBFFFFFFF),contentColor=Theme2Design.textPrimary)) {
+        shape=RoundedCornerShape(28.dp), border=BorderStroke(1.4.dp,NeonAssessmentDesign.outline),
+        colors=ButtonDefaults.outlinedButtonColors(containerColor=NeonAssessmentDesign.surface,contentColor=Theme2Design.textPrimary)) {
         Text(text,fontWeight=FontWeight.Bold,fontSize=15.sp,textAlign=TextAlign.Center)
     }
 }
@@ -276,7 +276,7 @@ internal fun Theme2RelationshipSummary(nuance: MbtiNuanceReport, insight: Relati
                         Text(labels[i%labels.size],fontSize=12.sp,fontWeight=FontWeight.Bold,color=Theme2Design.textPrimary)
                         Text(axis.axisLabel,fontSize=10.sp,color=Theme2Design.textSecondary)
                     }
-                    Box(Modifier.weight(.9f).height(9.dp).background(Color(0xFFEDE5F1),CircleShape)) {
+                    Box(Modifier.weight(.9f).height(9.dp).background(NeonAssessmentDesign.surfaceSoft,CircleShape)) {
                         if(available)Box(Modifier.fillMaxWidth(value/100f).fillMaxHeight().background(
                             Brush.horizontalGradient(listOf(accent.copy(alpha=.65f),accent)),CircleShape))
                     }

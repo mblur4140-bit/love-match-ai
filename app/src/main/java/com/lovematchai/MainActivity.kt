@@ -1081,7 +1081,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 isAdmin = isAdmin,
                                 onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
                                 onReports = { playGameSound(); openTheme2(11) },
-                                onSettings = { playGameSound(); openTheme2(16) }
+                                onSettings = { playGameSound(); openTheme2(16) },
+                                onAdmin = { playGameSound(); openTheme2(7) }
                             ) else HomeScreen(
                                 Modifier.fillMaxSize(), connection,
                                 onStart = { playGameSound(); selectedTab = 1 },
@@ -4334,6 +4335,7 @@ private fun ReportInventoryScreen(
     val context = LocalContext.current
     val titleScope = rememberCoroutineScope()
     var selectedIndex by remember { mutableIntStateOf(-1) }
+    var reportTab by rememberSaveable { mutableIntStateOf(0) }
     var openedSnapshotText by remember { mutableStateOf<String?>(null) }
     var reports by remember { mutableStateOf<List<Triple<String, String, () -> Unit>>>(emptyList()) }
     var archiveEntries by remember { mutableStateOf<List<ArchiveHistoryEntry>>(emptyList()) }
@@ -4570,7 +4572,14 @@ private fun ReportInventoryScreen(
                 }
                 Text("완료된 성장 단계 · ${completedStageCount}개",color=NeonAssessmentDesign.muted,fontSize=12.sp)
             }
-            GrowthJourneySummaryCard(completedStageCount)
+            if (Theme2Design.active) NeonReportTabs(listOf("종합 요약","상세 기록","활용 가이드"),reportTab,{reportTab=it})
+            if (reportTab==0) GrowthJourneySummaryCard(completedStageCount)
+            if (reportTab==2 && Theme2Design.active) NeonPanel(accent=NeonAssessmentDesign.blue){
+                Text("리포트 활용 안내",color=NeonAssessmentDesign.ink,fontWeight=FontWeight.Bold,fontSize=18.sp)
+                Text("종합 요약은 기존 CORE DNA 결과의 누적 성향을 보여 줍니다. 상세 기록을 선택하면 저장된 과거 검사 당시의 결과를 비교할 수 있습니다.",color=NeonAssessmentDesign.muted,fontSize=14.sp,lineHeight=22.sp)
+                Text("단일 검사 및 검증 전 테스트의 샘플 리포트는 여기의 저장 기록과 합산되지 않습니다. 결과는 자기이해를 위한 참고 자료이며 진단을 대체하지 않습니다.",color=NeonAssessmentDesign.muted,fontSize=13.sp,lineHeight=21.sp)
+            }
+            if (reportTab!=2 || !Theme2Design.active) {
             val displayedNbti = selectedArchiveEntry?.nbtiResult ?: if (selectedArchiveEntry == null) latestNbtiResult else null
             val topTypes = displayedNbti?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty()
             Card(
@@ -4655,6 +4664,7 @@ private fun ReportInventoryScreen(
                             }
                         }
                     }
+                    if (reportTab==1 || !Theme2Design.active) {
                     Divider(color = if (Theme2Design.active) NeonAssessmentDesign.outline else Color(0xFFEEDCE5))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("나의 검사 이력", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF493548), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
@@ -4695,7 +4705,9 @@ private fun ReportInventoryScreen(
                     }
                     Text("과거 기록을 선택하면 당시 NBTI와 성향 막대로 전환됩니다. 검사 기록은 덮어쓰지 않고 보존됩니다.",
                         color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF9A8290), fontSize = 9.sp, lineHeight = 14.sp)
+                    } else TextButton(onClick={reportTab=1}) { Text("상세 기록 보기 ›",color=NeonAssessmentDesign.cyan) }
                 }
+            }
             }
         }
         if (section == Theme2Routes.TITLES) {

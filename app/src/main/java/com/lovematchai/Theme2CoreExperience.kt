@@ -297,9 +297,9 @@ internal fun Theme2QuestionPage(question: Theme2QuestionUi, artwork: Int, onAnsw
     Column(modifier.fillMaxSize().padding(horizontal=18.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().padding(vertical=4.dp),verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).height(8.dp).background(Color(0xFFE8DBF6),RoundedCornerShape(12.dp))) {
+            Box(Modifier.weight(1f).height(8.dp).background(NeonAssessmentDesign.surfaceSoft,RoundedCornerShape(12.dp))) {
                 Box(Modifier.fillMaxWidth(if(question.total>0)(question.answered.toFloat()/question.total).coerceIn(0f,1f) else 0f)
-                    .fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFFB48AFF),Color(0xFF8243E2))),RoundedCornerShape(12.dp)))
+                    .fillMaxHeight().background(Brush.horizontalGradient(listOf(Color(0xFFB48AFF),NeonAssessmentDesign.violet)),RoundedCornerShape(12.dp)))
             }
             Text("${question.number} / ${question.total}",color=Theme2Design.textPrimary,fontWeight=FontWeight.ExtraBold,fontSize=15.sp)
             Box(Modifier.weight(1f).height(8.dp).background(Color(0xAAFFFFFF),RoundedCornerShape(12.dp)))
@@ -371,19 +371,19 @@ private fun Theme2InsightPanel(eyebrow: String, heading: String, body: String, i
     Theme2Panel {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.size(30.dp).background(Color(0xFFF0E7F8), CircleShape),
+            Box(Modifier.size(30.dp).background(NeonAssessmentDesign.surfaceSoft, CircleShape),
                 contentAlignment = Alignment.Center) {
-                Text(index.toString().padStart(2, '0'), color = Color(0xFF8969AC),
+                Text(index.toString().padStart(2, '0'), color = NeonAssessmentDesign.violet,
                     fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
             }
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(eyebrow, color = Color(0xFF8060A7), fontSize = 10.sp,
+                Text(eyebrow, color = NeonAssessmentDesign.violet, fontSize = 10.sp,
                     fontWeight = FontWeight.ExtraBold)
                 Text(heading, color = Theme2Design.palette.ink, fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold)
             }
         }
-        Divider(color = Color(0xFFECE2F2))
+        Divider(color = NeonAssessmentDesign.surfaceSoft)
         Text(appText(body), color = Theme2Design.palette.ink, fontSize = 13.sp, lineHeight = 21.sp)
     }
 }
@@ -427,7 +427,7 @@ private fun Theme2CoreDimensionGraph(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, modifier = Modifier.weight(1f), color = Theme2Design.palette.ink, fontSize = 11.sp)
-                        Text("${percent}%", color = Color(0xFF8060A7), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("${percent}%", color = NeonAssessmentDesign.violet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(7.dp))
                         Text("${answered}문항", color = Theme2Design.palette.muted, fontSize = 9.sp)
                     }
@@ -435,7 +435,7 @@ private fun Theme2CoreDimensionGraph(
                         progress = { percent.coerceIn(0, 100) / 100f },
                         modifier = Modifier.fillMaxWidth().height(6.dp),
                         color = Color(0xFF9B7ABD),
-                        trackColor = Color(0xFFF0E7F8)
+                        trackColor = NeonAssessmentDesign.surfaceSoft
                     )
                 }
             }
@@ -457,13 +457,13 @@ private fun Theme2CoreStageEvolutionGraph(stages: List<CoreDnaNbtiStageResult>) 
             Text("각 단계에서 실제로 응답한 문항만 반영한 NBTI 네 축의 방향과 비율입니다.", color = Theme2Design.palette.muted, fontSize = 11.sp, lineHeight = 17.sp)
             listOf("EI", "SN", "TF", "JP").forEach { code ->
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(code, color = Color(0xFF8060A7), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(code, color = NeonAssessmentDesign.violet, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                     stages.sortedBy { it.stage }.forEach { stage ->
                         val axis = stage.axes.firstOrNull { it.axis == code }
                         if (axis != null && axis.rightPercent > 0) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("${stage.stage}단계", modifier = Modifier.width(43.dp), color = Theme2Design.palette.muted, fontSize = 9.sp)
-                                Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFFF0E7F8))) {
+                                Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(10.dp)).background(NeonAssessmentDesign.surfaceSoft)) {
                                     Box(Modifier.fillMaxWidth(axis.rightPercent.coerceIn(0, 100) / 100f)
                                         .fillMaxHeight().background(Color(0xFFB18ACD), RoundedCornerShape(10.dp)))
                                 }
@@ -500,18 +500,18 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 Text("나의 CORE DNA", Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                                     color = Theme2Design.palette.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
                                 Text(standout?.tendency ?: "나를 이해하는 새로운 발견", Modifier.fillMaxWidth(),
-                                    textAlign = TextAlign.Center, color = Color(0xFF8060A7),
+                                    textAlign = TextAlign.Center, color = NeonAssessmentDesign.violet,
                                     fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
-                                Row(Modifier.fillMaxWidth().background(Color(0xFFF7F0FB), RoundedCornerShape(17.dp))
+                                Row(Modifier.fillMaxWidth().background(NeonAssessmentDesign.surface, RoundedCornerShape(17.dp))
                                     .padding(vertical = 13.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(report.answeredCount.toString(), color = Color(0xFF8060A7),
+                                        Text(report.answeredCount.toString(), color = NeonAssessmentDesign.violet,
                                             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                                         Text("응답", color = Theme2Design.palette.muted, fontSize = 10.sp)
                                     }
-                                    Box(Modifier.width(1.dp).height(34.dp).background(Color(0xFFE2D4ED)))
+                                    Box(Modifier.width(1.dp).height(34.dp).background(NeonAssessmentDesign.surfaceSoft))
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(report.dimensions.size.toString(), color = Color(0xFF8060A7),
+                                        Text(report.dimensions.size.toString(), color = NeonAssessmentDesign.violet,
                                             fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                                         Text("분석 영역", color = Theme2Design.palette.muted, fontSize = 10.sp)
                                     }
@@ -519,7 +519,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             }
                             if (standout != null) {
                                 Column(Modifier.fillMaxWidth().background(
-                                    Brush.linearGradient(listOf(Color(0xFFF8F1FC), Color(0xFFFFF5F8))),
+                                    Brush.linearGradient(listOf(NeonAssessmentDesign.surface, NeonAssessmentDesign.surface)),
                                     RoundedCornerShape(17.dp)
                                 ).padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                     Text("가장 두드러진 영역 · ${standout.dimension.title}",
@@ -577,7 +577,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                                 Text("각 영역의 수치는 더 좋고 나쁨이 아닌, 서로 다른 두 성향 사이의 나만의 균형을 보여줘요.",
                                     color = Theme2Design.palette.muted, fontSize = 12.sp, lineHeight = 19.sp)
-                                Row(Modifier.fillMaxWidth().background(Color(0xFFF7F0FB), RoundedCornerShape(14.dp))
+                                Row(Modifier.fillMaxWidth().background(NeonAssessmentDesign.surface, RoundedCornerShape(14.dp))
                                     .padding(11.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
                                     Canvas(Modifier.size(26.dp)) {
@@ -585,7 +585,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                         drawCircle(Color(0xFFD5B98D), radius = 3.dp.toPx())
                                     }
                                     Text("각 영역을 누르면 해당 성향의 특징과 실제 관계에서 활용할 방법을 볼 수 있어요.",
-                                        color = Color(0xFF8060A7), fontSize = 11.sp, lineHeight = 17.sp)
+                                        color = NeonAssessmentDesign.violet, fontSize = 11.sp, lineHeight = 17.sp)
                                 }
                             }
                         }
@@ -595,16 +595,16 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             Column(Modifier.fillMaxWidth().clickable { axisIndex = index; page = "axis" },
                                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(31.dp).background(Color(0xFFF0E7F8), CircleShape),
+                                    Box(Modifier.size(31.dp).background(NeonAssessmentDesign.surfaceSoft, CircleShape),
                                         contentAlignment = Alignment.Center) {
                                         Text("${(index + 1).toString().padStart(2, '0')}",
-                                            color = Color(0xFF8969AC), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                                            color = NeonAssessmentDesign.violet, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
                                     }
                                     Spacer(Modifier.width(9.dp))
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(appText(result.dimension.title), color = Theme2Design.palette.ink,
                                             fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(appText(result.tendency), color = Color(0xFF8060A7),
+                                        Text(appText(result.tendency), color = NeonAssessmentDesign.violet,
                                             fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Text("자세히  ›", color = Color(0xFF9674BB), fontSize = 11.sp,
@@ -614,7 +614,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(appText(result.dimension.leftPole), color = Theme2Design.palette.muted,
                                         fontSize = 10.sp, modifier = Modifier.weight(1f))
-                                    Text("${result.rightPercent}%", color = Color(0xFF8060A7),
+                                    Text("${result.rightPercent}%", color = NeonAssessmentDesign.violet,
                                         fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(appText(result.dimension.rightPole), color = Theme2Design.palette.muted,
                                         fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
@@ -636,13 +636,13 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                                     Text(appText(result.dimension.title), Modifier.fillMaxWidth(),
                                         fontSize = 23.sp, color = Theme2Design.palette.ink,
                                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                                    Text(appText(result.tendency), color = Color(0xFF8060A7),
+                                    Text(appText(result.tendency), color = NeonAssessmentDesign.violet,
                                         fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                                     Theme2SpectrumBalance(result.rightPercent)
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                         Text(appText(result.dimension.leftPole), color = Theme2Design.palette.muted,
                                             fontSize = 10.sp, modifier = Modifier.weight(1f))
-                                        Text("${result.rightPercent}%", color = Color(0xFF8060A7),
+                                        Text("${result.rightPercent}%", color = NeonAssessmentDesign.violet,
                                             fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(appText(result.dimension.rightPole), color = Theme2Design.palette.muted,
                                             fontSize = 10.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
@@ -666,7 +666,7 @@ private fun Theme2CoreResults(report: LoveDnaReport, onRetake: () -> Unit,
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { axisIndex-- }, enabled = axisIndex > 0,
                                     modifier = Modifier.weight(1f).height(50.dp),
-                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFFFFFCFF),
+                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = NeonAssessmentDesign.surface,
                                         contentColor = Theme2Design.palette.primary)) { Text("이전 영역") }
                                 Theme2GoldButton("다음 영역", { axisIndex++ }, Modifier.weight(1f),
                                     enabled = axisIndex < report.dimensions.lastIndex)
@@ -790,30 +790,30 @@ private fun Theme2NbtiSection(
     if (result == null) return
     val topThree = RomanticMbtiEngine.topThreeTypes(result)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp))
-        .background(Color(0xFFFFFCFF)).border(1.dp, Color(0xFFECE2F2), RoundedCornerShape(19.dp))
+        .background(NeonAssessmentDesign.surface).border(1.dp, NeonAssessmentDesign.surfaceSoft, RoundedCornerShape(19.dp))
         .padding(15.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Theme2ShowcaseArt("flower",Modifier.size(38.dp))
             Text("나의 통합 성향",Modifier.weight(1f),color=Theme2Design.palette.ink,
                 fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-            Box(Modifier.background(Color(0xFFF2EAF8), RoundedCornerShape(10.dp)).padding(horizontal = 11.dp, vertical = 7.dp)) {
-                Text(result.type, color = Color(0xFF7653A8), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Box(Modifier.background(NeonAssessmentDesign.surfaceSoft, RoundedCornerShape(10.dp)).padding(horizontal = 11.dp, vertical = 7.dp)) {
+                Text(result.type, color = NeonAssessmentDesign.violet, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
         Text("네 가지 선호 축", color = Theme2Design.palette.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         result.axes.forEachIndexed { index, axis ->
-            Column(Modifier.fillMaxWidth().background(Color(0xFFFAF6FC), RoundedCornerShape(13.dp))
+            Column(Modifier.fillMaxWidth().background(NeonAssessmentDesign.surface, RoundedCornerShape(13.dp))
                 .padding(11.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(axis.axis, color = Theme2Design.palette.ink, fontSize = 12.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(axis.preference.toString(), color = Color(0xFF8060A7), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text(axis.preference.toString(), color = NeonAssessmentDesign.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }
                 Theme2SpectrumBalance(axis.rightPercent)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(axis.leftCode.toString(), color = Theme2Design.palette.muted, fontSize = 10.sp,
                         modifier = Modifier.weight(1f))
-                    Text("${axis.rightPercent}%", color = Color(0xFF8060A7), fontSize = 10.sp,
+                    Text("${axis.rightPercent}%", color = NeonAssessmentDesign.violet, fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold)
                     Text(axis.rightCode.toString(), color = Theme2Design.palette.muted, fontSize = 10.sp,
                         textAlign = TextAlign.End, modifier = Modifier.weight(1f))
@@ -823,7 +823,7 @@ private fun Theme2NbtiSection(
         if (professional && stageResults.isNotEmpty()) {
             Theme2ProfessionalSectionHeading("STAGE EVOLUTION", "단계별 NBTI 변화")
             stageResults.forEach { stage ->
-                Row(Modifier.fillMaxWidth().background(Color(0xFFFAF6FC), RoundedCornerShape(12.dp))
+                Row(Modifier.fillMaxWidth().background(NeonAssessmentDesign.surface, RoundedCornerShape(12.dp))
                     .padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("${stage.stage}단계", color = Color(0xFF9674BB), fontSize = 9.sp,
@@ -832,7 +832,7 @@ private fun Theme2NbtiSection(
                             fontWeight = FontWeight.Bold)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(stage.type, color = Color(0xFF8060A7), fontSize = 14.sp,
+                        Text(stage.type, color = NeonAssessmentDesign.violet, fontSize = 14.sp,
                             fontWeight = FontWeight.ExtraBold)
                         Text("${stage.answeredCount}개 응답", color = Theme2Design.palette.muted, fontSize = 9.sp)
                     }
@@ -848,7 +848,7 @@ private fun Theme2NbtiSection(
                     Box(Modifier.size(23.dp).background(
                         if (index == 0) Color(0xFFE9DDF3) else Color(0xFFF1EBF5), CircleShape
                     ), contentAlignment = Alignment.Center) {
-                        Text("${index + 1}", color = Color(0xFF8060A7), fontSize = 10.sp,
+                        Text("${index + 1}", color = NeonAssessmentDesign.violet, fontSize = 10.sp,
                             fontWeight = FontWeight.ExtraBold)
                     }
                     Spacer(Modifier.width(7.dp))
@@ -856,7 +856,7 @@ private fun Theme2NbtiSection(
                         fontWeight = FontWeight.ExtraBold)
                     Text(match.description, color = Theme2Design.palette.muted, fontSize = 10.sp,
                         modifier = Modifier.weight(1f))
-                    Text("${match.similarityPercent}%", color = Color(0xFF8060A7),
+                    Text("${match.similarityPercent}%", color = NeonAssessmentDesign.violet,
                         fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                 }
                 Theme2SpectrumBalance(match.similarityPercent)

@@ -33,38 +33,7 @@ import java.util.UUID
 /** Original vector archive backdrop for the administration header. */
 @Composable
 private fun AdminArchiveVectorBackdrop(modifier: Modifier = Modifier) {
-    Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        drawRect(brush = Brush.linearGradient(
-            listOf(Color(0xFFF7F1FF), Color(0xFFE9DFF8), Color(0xFFFFF1F5)),
-            start = Offset.Zero, end = Offset(w, h)
-        ))
-        val glow = Offset(w*.76f,h*.25f)
-        drawCircle(Brush.radialGradient(listOf(Color(0x55B89BD8),Color.Transparent),glow,w*.42f),w*.42f,glow)
-        for (i in 0..18) {
-            val x = w * ((i * 37 % 97) / 100f)
-            val y = h * ((i * 19 % 83) / 100f)
-            val radius = if (i % 4 == 0) 2.4f else 1.2f
-            drawCircle(Color(0xFFB28A55).copy(alpha=if(i%3==0).8f else .42f),radius,Offset(x,y))
-        }
-        val shelfTop=h*.39f
-        drawRoundRect(Color(0x55C5B2DD),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f))
-        drawRoundRect(Color(0xFFB99ACF),Offset(w*.10f,shelfTop),androidx.compose.ui.geometry.Size(w*.80f,h*.49f),CornerRadius(h*.035f),style=Stroke(1.5f))
-        drawLine(Color(0xFFB99ACF).copy(alpha=.75f),Offset(w*.13f,h*.64f),Offset(w*.87f,h*.64f),2f)
-        val bookColors=listOf(Color(0xFFC5A9DC),Color(0xFFE8C9A9),Color(0xFFAEB9DC),Color(0xFFE2B2C8),Color(0xFFB9A8D8))
-        for(i in 0..6){
-            val x=w*(.17f+i*.095f)
-            val top=h*(.43f+(i%3)*.025f)
-            val bw=w*.065f
-            val bh=h*(.18f+(i%2)*.035f)
-            drawRoundRect(bookColors[i%bookColors.size],Offset(x,top),androidx.compose.ui.geometry.Size(bw,bh),CornerRadius(3f))
-            drawLine(Color(0xFFFFF5E5).copy(alpha=.8f),Offset(x+bw*.2f,top+h*.035f),Offset(x+bw*.8f,top+h*.035f),1.4f)
-            drawLine(Color(0xFF806B91).copy(alpha=.65f),Offset(x+bw*.18f,top+bh*.82f),Offset(x+bw*.82f,top+bh*.82f),1.2f)
-        }
-        drawCircle(Color(0xFFB28A55),h*.045f,Offset(w*.78f,h*.28f),style=Stroke(2f))
-        drawCircle(Color(0xFFB28A55).copy(alpha=.7f),h*.018f,Offset(w*.78f,h*.28f))
-    }
+    NeonBackdrop(modifier)
 }
 
 internal object CloudAdminApi {
@@ -408,7 +377,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
     ) {
         item {
             Surface(
-                color = Color(0xFFF3EEFF),
+                color = NeonAssessmentDesign.surface,
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -416,15 +385,15 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                     AdminArchiveVectorBackdrop(Modifier.fillMaxSize())
                     Box(
                         Modifier.fillMaxSize().background(
-                            Brush.verticalGradient(listOf(Color(0x00FFFFFF), Color(0x18FFFFFF), Color(0x55E6D9F3)))
+                            Brush.verticalGradient(listOf(Color(0x00FFFFFF), Color(0x18FFFFFF), Color(0x55061329)))
                         )
                     )
                     Column(
                         Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(17.dp),
                         verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Text("✦  NBTI 종합심리검사 · 관리자", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("운영 관리", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold); Text("운영 센터", color = Color(0xFF342B4A), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold); Text("회원과 서비스의 흐름을 한곳에서 관리하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall) }
+                        Text("✦  NBTI 종합심리검사 · 관리자", color = NeonAssessmentDesign.cyan, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold)
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Text("운영 관리", color = NeonAssessmentDesign.cyan, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold); Text("운영 센터", color = NeonAssessmentDesign.ink, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold); Text("회원과 서비스의 흐름을 한곳에서 관리하세요.", color = NeonAssessmentDesign.muted, style = MaterialTheme.typography.bodySmall) }
                         Surface(color = LoveUi.SuccessSoft.copy(alpha = .96f), shape = RoundedCornerShape(50.dp)) {
                             Text("●  ${stats?.optString("admin_role") ?: "권한 확인 중"}", modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp), color = LoveUi.Success, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
@@ -441,13 +410,13 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             page = navItem
                             if (navItem == "포인트 상점" || navItem == "상점 상품" || navItem == "회원" || navItem == "신고" || navItem == "활동 기록" || navItem == "고객센터" || navItem == "공지사항" || navItem == "유료서비스" || navItem == "서비스 설정" || navItem == "국가 관리") { selectedSupportTicket = null; refresh() }
                         },
-                        color = if (selected) Color(0xFFE9DDF8) else Color(0xFFFFFCFF),
+                        color = if (selected) NeonAssessmentDesign.surfaceSoft else NeonAssessmentDesign.surface,
                         shape = RoundedCornerShape(15.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFB28A55) else Color(0xFFE8DFF3))
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) NeonAssessmentDesign.cyan else NeonAssessmentDesign.outline)
                     ) {
                         Text(if (navItem == "고객센터" && supportPending > 0) "✉ $navItem  $supportPending" else navItem,
                             modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
-                            color = Color(0xFF4C3A68), fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                            color = NeonAssessmentDesign.ink, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -476,9 +445,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 else -> R.drawable.theme2_scene_archive
             }
             Surface(
-                color = Color(0xFFF3EEFF),
+                color = NeonAssessmentDesign.surface,
                 shape = RoundedCornerShape(22.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE3D8F4)),
+                border = androidx.compose.foundation.BorderStroke(1.dp, NeonAssessmentDesign.outline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -488,9 +457,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                 ) {
                     Theme2Art(sectionArt, Modifier.size(68.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("관리자 운영", color = Color(0xFF8870A8), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text(page, color = Color(0xFF342B4A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text("운영 항목을 확인하고 필요한 설정을 관리합니다.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall)
+                        Text("관리자 운영", color = NeonAssessmentDesign.cyan, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text(page, color = NeonAssessmentDesign.ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                        Text("운영 항목을 확인하고 필요한 설정을 관리합니다.", color = NeonAssessmentDesign.muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -1131,19 +1100,19 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
             }
             "공지사항" -> {
                 item {
-                    Surface(color = Color(0xFFF3EEFF), shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE3D8F4))) {
+                    Surface(color = NeonAssessmentDesign.surface, shape = RoundedCornerShape(24.dp), border = androidx.compose.foundation.BorderStroke(1.dp, NeonAssessmentDesign.outline)) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             Theme2Art(R.drawable.theme2_scene_chat, Modifier.size(82.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Text("공지 관리", color = Color(0xFFB28A55), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                                Text("공지 편집실", color = Color(0xFF342B4A), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                                Text("회원에게 전할 소식을 정리하고 게시하세요.", color = Color(0xFF71677F), style = MaterialTheme.typography.bodySmall)
+                                Text("공지 관리", color = NeonAssessmentDesign.cyan, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                Text("공지 편집실", color = NeonAssessmentDesign.ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                                Text("회원에게 전할 소식을 정리하고 게시하세요.", color = NeonAssessmentDesign.muted, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
                 }
                 item {
-                    Surface(color = Color(0xFFF4F0FF), shape = RoundedCornerShape(20.dp),
+                    Surface(color = NeonAssessmentDesign.surface, shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -1210,7 +1179,7 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                         "maintenance" -> R.drawable.theme2_inner
                         else -> R.drawable.theme2_scene_chat
                     }
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF8F6FF)), shape = RoundedCornerShape(20.dp),
+                    Card(colors = CardDefaults.cardColors(containerColor = NeonAssessmentDesign.surface), shape = RoundedCornerShape(20.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline)) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1375,9 +1344,9 @@ private fun AdminMetric(label: String, value: String, modifier: Modifier = Modif
     }
     Surface(
         modifier,
-        color = Color(0xFFF8F4FF),
+        color = NeonAssessmentDesign.surface,
         shape = RoundedCornerShape(20.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8DFF3))
+        border = androidx.compose.foundation.BorderStroke(1.dp, NeonAssessmentDesign.outline)
     ) {
         Row(
             Modifier.fillMaxWidth().padding(12.dp),
@@ -1386,8 +1355,8 @@ private fun AdminMetric(label: String, value: String, modifier: Modifier = Modif
         ) {
             Theme2Art(artwork, Modifier.size(40.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(label, color = Color(0xFF756B82), style = MaterialTheme.typography.labelSmall)
-                Text(value, color = Color(0xFF4C3A68), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+                Text(label, color = NeonAssessmentDesign.muted, style = MaterialTheme.typography.labelSmall)
+                Text(value, color = NeonAssessmentDesign.ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             }
         }
     }

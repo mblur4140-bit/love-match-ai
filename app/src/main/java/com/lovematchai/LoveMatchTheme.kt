@@ -15,7 +15,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,12 +44,7 @@ internal data class WorldPalette(
     val surface: Color, val surfaceSoft: Color, val ink: Color, val muted: Color, val outline: Color
 )
 
-private fun worldPalette(@Suppress("UNUSED_PARAMETER") id: String) = WorldPalette(
-    Color(0xFF6754B5), Color(0xFF322D70), Color(0xFFE8DFFF),
-    Color(0xFFE8B855), Color(0xFF62411C), Color(0xFFFFF5E9),
-    Color(0xFFFFFBF3), Color(0xFFF5E7F5), Color(0xFF30284F),
-    Color(0xFF635A76), Color(0xFFE5C593)
-)
+private fun worldPalette(@Suppress("UNUSED_PARAMETER") id: String) = Theme2Design.palette
 
 internal object LoveUi {
     private val palette get() = worldPalette(WorldThemeState.selectedId)
@@ -70,11 +65,11 @@ internal object LoveUi {
     val RoseTint get() = palette.primarySoft
     val SurfaceTint get() = palette.surfaceSoft
     val Outline get() = palette.outline
-    val Success = Color(0xFF28734B)
-    val SuccessSoft = Color(0xFFE7F5EC)
-    val Warning = Color(0xFF795500)
-    val WarningSoft = Color(0xFFFFF4DB)
-    val Error = Color(0xFFB33D55)
+    val Success = Color(0xFF7CE6AA)
+    val SuccessSoft = Color(0xFF153B39)
+    val Warning = Color(0xFFFFD993)
+    val WarningSoft = Color(0xFF423621)
+    val Error = Color(0xFFFF9CB3)
 }
 
 private val LoveMatchTypography = Typography().copy(
@@ -102,10 +97,10 @@ private val LoveMatchShapes = Shapes(
 @Composable
 fun LoveMatchTheme(themeId: String = WorldThemeState.selectedId, content: @Composable () -> Unit) {
     val p = worldPalette(themeId)
-    val colors = androidx.compose.material3.lightColorScheme(
-        primary = p.primary, onPrimary = Color.White, primaryContainer = p.primarySoft, onPrimaryContainer = p.primaryDark,
-        secondary = p.secondary, onSecondary = Color.White, secondaryContainer = p.secondary.copy(alpha = .16f),
-        onSecondaryContainer = p.secondaryInk, tertiary = Color(0xFFC5A47C), onTertiary = Color.White,
+    val colors = androidx.compose.material3.darkColorScheme(
+        primary = p.primary, onPrimary = p.background, primaryContainer = p.primarySoft, onPrimaryContainer = p.primaryDark,
+        secondary = p.secondary, onSecondary = p.background, secondaryContainer = p.secondary.copy(alpha = .16f),
+        onSecondaryContainer = p.secondaryInk, tertiary = NeonAssessmentDesign.blue, onTertiary = p.background,
         background = p.background, onBackground = p.ink, surface = p.surface, onSurface = p.ink,
         surfaceVariant = p.surfaceSoft, onSurfaceVariant = p.muted, outline = p.outline,
         outlineVariant = p.outline.copy(alpha = .6f), error = LoveUi.Error, onError = Color.White

@@ -40,11 +40,23 @@ internal object NeonAssessmentDesign {
     val outline = Color(0xFF375779)
     val action = Brush.horizontalGradient(listOf(cyan, Color(0xFF8CDFFF), violet))
     fun accent(art: String) = when (art) {
-        "adhd" -> violet
-        "mood" -> blue
-        "bpd" -> pink
+        "adhd", "loop", "sleep", "trauma", "sensory" -> violet
+        "mood", "anxiety", "burnout", "panic", "social" -> blue
+        "bpd", "attachment", "esteem", "expression", "empathy", "bipolar" -> pink
+        "stress", "drink", "food", "psych" -> Color(0xFFFFD291)
         else -> cyan
     }
+}
+
+/** Stable, distinct artwork per assessment (independent of visibility and scoring). */
+internal fun assessmentArt(route: Int): String = when(route) {
+    114 -> "nbti"; 115 -> "adhd"; 116 -> "psych"
+    118 -> "mood"; 119 -> "anxiety"; 120 -> "loop"; 121 -> "social"
+    122 -> "attachment"; 123 -> "esteem"; 124 -> "stress"; 125 -> "burnout"
+    126 -> "sleep"; 127 -> "drink"; 128 -> "food"; 129 -> "panic"
+    130 -> "trauma"; 131 -> "bipolar"; 132 -> "bpd"; 133 -> "expression"
+    134 -> "empathy"; 135 -> "sensory"
+    else -> "test"
 }
 
 @Composable
@@ -114,7 +126,28 @@ internal fun NeonSymbol(art: String, modifier: Modifier = Modifier) {
                 }
             }
         } else {
+            fun line(x:Float,y:Float,a:Float,b:Float) = drawLine(accent,p(x,y),p(a,b),sw*1.6f,cap=StrokeCap.Round)
+            fun ring(x:Float,y:Float,r:Float) = drawCircle(accent,u*r,p(x,y),style=Stroke(sw*1.5f))
+            fun trace(block:Path.()->Unit) = drawPath(path(block),accent,style=Stroke(sw*1.7f,cap=StrokeCap.Round))
+            fun heart(x:Float,y:Float,r:Float) = trace { m(x,y+r*.8f);c(x-r*1.5f,y-r*.1f,x-r*.8f,y-r*1.3f,x,y-r*.6f);c(x+r*.8f,y-r*1.3f,x+r*1.5f,y-r*.1f,x,y+r*.8f) }
             when(art) {
+                "psych" -> { outline(path {m(-.34f,-.25f);l(.34f,-.25f);c(.32f,.25f,.19f,.34f,0f,.37f);c(-.19f,.34f,-.32f,.25f,-.34f,-.25f);close()});line(-.20f,-.05f,-.06f,.015f);line(.06f,.015f,.20f,-.05f);line(-.09f,.19f,.09f,.19f) }
+                "anxiety" -> {ring(0f,0f,.32f);trace{m(-.31f,.03f);l(-.18f,.03f);l(-.10f,-.17f);l(.01f,.21f);l(.12f,-.11f);l(.20f,.03f);l(.31f,.03f)}}
+                "loop" -> {drawArc(accent,-35f,280f,false,p(-.35f,-.35f),Size(u*.70f,u*.70f),style=Stroke(sw*1.9f,cap=StrokeCap.Round));trace{m(.13f,-.34f);l(.31f,-.21f);l(.33f,-.40f)}}
+                "social" -> {ring(-.15f,-.17f,.12f);ring(.19f,-.12f,.10f);trace{m(-.38f,.27f);c(-.38f,-.02f,.05f,-.02f,.07f,.27f)};trace{m(.09f,.27f);c(.09f,.02f,.39f,.02f,.39f,.27f)}}
+                "attachment" -> {ring(-.15f,0f,.22f);ring(.15f,0f,.22f);drawCircle(accent,u*.045f,center)}
+                "esteem" -> {ring(0f,0f,.34f);trace{m(0f,-.27f);l(.07f,-.07f);l(.28f,-.07f);l(.12f,.06f);l(.17f,.27f);l(0f,.15f);l(-.17f,.27f);l(-.12f,.06f);l(-.28f,-.07f);l(-.07f,-.07f);close()}}
+                "stress" -> {trace{m(-.35f,.25f);l(-.11f,-.25f);l(.05f,-.02f);l(.20f,-.35f);l(.36f,.25f);close()};line(-.24f,.12f,.25f,.12f)}
+                "burnout" -> {trace{m(-.27f,-.20f);l(.27f,-.20f);l(.27f,.20f);l(-.27f,.20f);close()};line(.31f,-.07f,.31f,.07f);drawRoundRect(accent,p(-.21f,-.13f),Size(u*.09f,u*.26f))}
+                "sleep" -> outline(path{m(.13f,-.36f);c(-.34f,-.40f,-.46f,.17f,-.16f,.32f);c(.03f,.45f,.25f,.32f,.35f,.15f);c(-.01f,.28f,-.16f,-.10f,.13f,-.36f);close()})
+                "drink" -> {trace{m(-.30f,-.30f);l(.30f,-.30f);l(.19f,.05f);c(.16f,.15f,-.16f,.15f,-.19f,.05f);close()};line(0f,.13f,0f,.34f);line(-.20f,.34f,.20f,.34f);line(-.24f,-.13f,.24f,-.13f)}
+                "food" -> {ring(.10f,.04f,.26f);ring(.10f,.04f,.16f);line(-.32f,-.31f,-.32f,.34f);line(-.39f,-.30f,-.39f,-.08f);line(-.25f,-.30f,-.25f,-.08f);line(-.39f,-.08f,-.25f,-.08f)}
+                "panic" -> {trace{m(0f,-.36f);l(.37f,.29f);l(-.37f,.29f);close()};line(0f,-.12f,0f,.08f);drawCircle(accent,u*.035f,p(0f,.19f))}
+                "trauma" -> {trace{m(-.31f,-.27f);l(.31f,-.27f);l(.26f,.06f);l(0f,.36f);l(-.26f,.06f);close()};trace{m(.03f,-.26f);l(-.08f,-.03f);l(.08f,.06f);l(-.04f,.30f)}}
+                "bipolar" -> {ring(0f,0f,.35f);drawCircle(accent.copy(alpha=.30f),u*.35f);drawArc(accent,90f,180f,true,p(-.35f,-.35f),Size(u*.70f,u*.70f),style=Stroke(sw*1.3f));drawCircle(accent,u*.055f,p(-.15f,-.10f));drawCircle(accent,u*.055f,p(.15f,.10f))}
+                "expression" -> {trace{m(-.34f,-.28f);l(.34f,-.28f);l(.34f,.15f);l(-.02f,.15f);l(-.24f,.32f);l(-.24f,.15f);l(-.34f,.15f);close()};for(i in -1..1)drawCircle(accent,u*.04f,p(i*.16f,-.05f))}
+                "empathy" -> {heart(-.12f,-.03f,.28f);heart(.17f,.08f,.20f)}
+                "sensory" -> {repeat(3){i->drawArc(accent,-62f,124f,false,p(-.31f,-.12f-i*.10f),Size(u*(.24f+i*.20f),u*(.24f+i*.20f)),style=Stroke(sw*1.7f,cap=StrokeCap.Round))};drawCircle(accent,u*.048f,p(-.30f,0f))}
                 "home" -> drawPath(path {m(-.34f,-.03f);l(0f,-.34f);l(.34f,-.03f);l(.27f,-.03f);l(.27f,.3f);l(.08f,.3f);l(.08f,.08f);l(-.08f,.08f);l(-.08f,.3f);l(-.27f,.3f);l(-.27f,-.03f);close()},accent,style=Stroke(sw*2,cap=StrokeCap.Round))
                 "book" -> {drawRoundRect(accent, p(-.25f,-.35f),Size(u*.50f,u*.70f),style=Stroke(sw*2));for(i in -1..1)drawLine(accent,p(-.13f,i*.13f),p(.13f,i*.13f),sw*1.5f)}
                 "settings" -> {drawCircle(accent,u*.25f,style=Stroke(sw*2));drawCircle(accent,u*.09f,style=Stroke(sw*2));repeat(8){i->val a=i*Math.PI/4;val x=cos(a).toFloat();val y=sin(a).toFloat();drawLine(accent,p(x*.25f,y*.25f),p(x*.36f,y*.36f),sw*2,cap=StrokeCap.Round)}}
@@ -187,5 +220,73 @@ internal fun NeonCompletionRing(completed:Int,total:Int,modifier:Modifier=Modifi
             drawArc(NeonAssessmentDesign.cyan,-90f,360f*ratio,false,Offset(inset,inset),Size(diam,diam),style=Stroke(8.dp.toPx(),cap=StrokeCap.Round))
         }
         Column(horizontalAlignment=Alignment.CenterHorizontally){Text("${(ratio*100).toInt()}%",color=NeonAssessmentDesign.ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("응답 완료",color=NeonAssessmentDesign.muted,fontSize=10.sp)}
+    }
+}
+
+@Composable
+internal fun NeonQuestionChoice(label:String,text:String,selected:Boolean,accent:Color,onClick:()->Unit) {
+    val n=NeonAssessmentDesign
+    Card(onClick=onClick,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(15.dp),
+        colors=CardDefaults.cardColors(containerColor=if(selected)n.surfaceSoft else n.surface),
+        border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)accent else n.outline)){
+        Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            Box(Modifier.size(30.dp).background(if(selected)accent else n.background,RoundedCornerShape(50)),contentAlignment=Alignment.Center){
+                Text(label,color=if(selected)n.background else accent,fontWeight=FontWeight.Bold)
+            }
+            Text(text,color=n.ink,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.weight(1f))
+            if(selected) Text("✓",color=accent,fontWeight=FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+internal fun NeonQuestionProgress(domain:String,index:Int,answered:Int,total:Int,accent:Color,onProgress:()->Unit) {
+    val n=NeonAssessmentDesign
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+        Text(domain,color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+        TextButton(onClick=onProgress){Text("${index+1} / $total · 진행 현황",color=accent,fontSize=12.sp)}
+    }
+    LinearProgressIndicator(progress=answered.toFloat()/total.coerceAtLeast(1),modifier=Modifier.fillMaxWidth().height(6.dp),color=accent,trackColor=n.outline)
+}
+
+@Composable
+internal fun NeonQuestionNav(previousAllowed:Boolean,nextAllowed:Boolean,nextLabel:String,onPrevious:()->Unit,onNext:()->Unit) {
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically){
+        OutlinedButton(onClick=onPrevious,enabled=previousAllowed,modifier=Modifier.weight(.9f).heightIn(min=52.dp),
+            border=BorderStroke(1.dp,NeonAssessmentDesign.outline),colors=ButtonDefaults.outlinedButtonColors(contentColor=NeonAssessmentDesign.ink)){
+            Text("‹ 이전")
+        }
+        NeonAction(nextLabel,onNext,Modifier.weight(1.6f),nextAllowed)
+    }
+}
+
+@Composable
+internal fun NeonProgressPage(title:String,art:String,answered:Int,total:Int,onResume:()->Unit) {
+    val n=NeonAssessmentDesign
+    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(16.dp)){
+        NeonSymbol(art,Modifier.size(92.dp))
+        Text(title,color=n.ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+        Text("검사 진행 현황",color=n.muted,fontSize=14.sp)
+        NeonCompletionRing(answered,total,Modifier.size(176.dp))
+        NeonPanel(accent=n.accent(art)){
+            Text("응답 선택 완료  ·  $answered / $total",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.Bold)
+            Text("남은 문항  ·  ${(total-answered).coerceAtLeast(0)}개",color=n.muted)
+            Text("진행률이며 검사 결과나 증상 점수가 아닙니다.",color=n.muted,fontSize=12.sp)
+        }
+        NeonAction("질문으로 돌아가기",onResume,Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+internal fun NeonReportTabs(labels:List<String>,selected:Int,onSelect:(Int)->Unit,accent:Color=NeonAssessmentDesign.cyan){
+    val n=NeonAssessmentDesign
+    Row(Modifier.fillMaxWidth().background(n.surface,RoundedCornerShape(14.dp)).padding(4.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)){
+        labels.forEachIndexed { i,label ->
+            Text(label,modifier=Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                .background(if(selected==i)accent.copy(alpha=.16f) else Color.Transparent)
+                .border(1.dp,if(selected==i)accent.copy(alpha=.7f) else Color.Transparent,RoundedCornerShape(10.dp))
+                .clickable{onSelect(i)}.padding(vertical=11.dp,horizontal=3.dp),
+                color=if(selected==i)accent else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold,fontSize=12.sp)
+        }
     }
 }

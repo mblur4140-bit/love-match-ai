@@ -437,3 +437,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 홈·검사 허브 | 대표·전체 검사 목록 필터 | AssessmentVisibility, AssessmentMenuCatalog, AssessmentVisibilityCache, Theme2HomeScreen, Theme2TestHubScreen, LoveMatchApp | `app/src/main/java/com/lovematchai/AssessmentVisibility.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt` | 홈·주요 검사 같은 설정, 전체 검사 카테고리 숨김, 서버 조회 및 마지막 확인 설정 캐시. 질문·리포트 기록과 초안 테스트 권한은 그대로 |
 | N/A — 서버 설정 | 검사 노출 싱글턴·관리자 검증 | get_assessment_visibility, admin_set_assessment_visibility, private.require_admin | `supabase/migrations/20261225071716_assessment_visibility_settings.sql` | 실제 서버 마이그레이션 적용, 공개 조회·권한 제한·순서·중복/숨김 불허·전체 숨김 검증 및 테스트 롤백 |
 | N/A — 코드 검증·최종 빌드 정책 | 단위 테스트·수동 APK workflow | AssessmentVisibilityTest, Theme 2 validation, Theme 2 Android APK Build | `app/src/test/java/com/lovematchai/AssessmentVisibilityTest.kt`, `.github/workflows/theme2-validation.yml`, `.github/workflows/android.yml` | 중간 APK 생성 생략 |
+
+
+### 네온 시안 B 공통 UI 및 검사 플로우 (2026-12-25)
+- `NeonAssessmentDesign.kt`: 공통 네온 팔레트·21개 검사 심벌·질문 선택·진행 현황·리포트 탭.
+- `LoveMatchTheme.kt`, `Theme2Design.kt`, `Theme2Screens.kt`, `Theme2Showcase.kt`: 단일 Theme 2 디자인, 홈 관리자 진입·공통 화면/버튼/팝업.
+- `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AssessmentVisibility.kt`: 기존 질문·분석과 노출 정책 유지, 검사별 심벌·질문 탐색 UI 통일.
+- `MainActivity.kt`: 기존 저장형 리포트의 요약·상세·활용 가이드 탭; 샘플 결과 미합산.
+- `AuthScreen.kt`, `AdminCenter.kt`, `AnnouncementCenter.kt`, `CustomerSupport.kt`, `Theme2CoreExperience.kt`, `Theme2PairExperience.kt`, `Theme2RelationshipExperience.kt`: 인증 및 기존 하위 화면 색상 정리.
+- `NeonAssessmentDesignTest.kt`: 네온 라우트·팔레트·21개 고유 아이콘 계약 검증.
