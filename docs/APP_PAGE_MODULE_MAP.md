@@ -653,3 +653,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 작은 세부 모듈: `NeonReportDataVisual`, `NeonReportIndexLabel`, `StressFactorNetwork`, `ResponseRadar`; 다영역 검사에서 상단 레이더와 하단 중복 레이더를 제거하고, 스트레스 라우트 124는 경험 빈도 요인을 연결 벡터로 표시한다. 연결선은 동시 측정 구조이며 인과관계가 아님을 명시한다.
 - 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
 - 검증: 소스 저장 확인, CI 재검증 대기. APK 및 실기기 UI 미검증.
+
+
+### 2026-12-26 — 전문 리포트 다각형 축 이름 표시
+- 앱 페이지: 21개 검사 결과 및 내 리포트 전문 리포트.
+- 대형 기능 모듈: 영역별 지수 분포 다각형.
+- 작은 세부 모듈: `ResponseRadar`가 `ReportResponseSignal.title`을 각 꼭짓점 바깥에 직접 렌더링한다. 하단 상세 범례도 유지한다.
+- 구현 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 검증: 소스 저장 확인, 컴파일·단위 테스트 및 기기 화면 확인 대기.
