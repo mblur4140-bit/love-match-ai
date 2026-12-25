@@ -73,6 +73,28 @@ class DraftAssessmentBankTest {
         val bipolar = DraftAssessmentBank.byRoute(131)!!
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
             DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-16" }).meaning)
+        assertEquals(EvidenceMetric.DURATION,
+            DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-13" }).metric)
+        assertNull(DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-01" })
+            .options[4].score)
+
+        val alcoholAnswers = alcohol.questions.map { question ->
+            if (question.id == "ALC-04") DraftAssessmentEngine.encodeSelection(alcohol, question, setOf(0, 1))
+            else 0
+        }
+        val alcoholResult = DraftAssessmentEngine.analyze(alcohol, alcoholAnswers)
+        val contextEvidence = alcoholResult.domains.flatMap { it.evidence }.first { it.questionId == "ALC-04" }
+        assertEquals(2, contextEvidence.selectedTexts.size)
+        assertNull(contextEvidence.interpretedScore)
+
+        val relationship = DraftAssessmentBank.byRoute(122)!!
+        val relationshipResult = DraftAssessmentEngine.analyze(
+            relationship,
+            relationship.questions.map { 0 },
+            relationship.contextOptions.first()
+        )
+        assertTrue(relationshipResult.generalText.contains(relationship.contextOptions.first()))
+        assertTrue(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
     }
 
     @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
