@@ -5403,3 +5403,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 추가 18개 검사 일반 리포트의 글머리표를 분야별 대화형 제목으로 변경하고, 전문 리포트 제목도 “...에서는”으로 통일. 기존 검사별 해석·안전 안내 유지.
 - 기준 커밋: `7198d8c61aca0224b035f8e32032cd747491797c`. 소스/테스트 변경 커밋: `e6220e77658fe005eb7dd191a27162f9f3b5d603`.
 - 검증: GitHub 파일 저장 성공. 이 시점에는 CI·실기기 화면 검증 전이며 APK 빌드 없음.
+
+### 2026-12-25 22:00:27 KST — 분야별 큰 제목 적용 작업의 기록 정정 및 회귀 테스트 기록
+- 작업자: ChatGPT
+- 앱 페이지: 검사 결과·일반/전문 리포트 및 내 리포트. 대형 기능 모듈: 리포트 본문 구조·분야별 서술 생성. 작은 세부 모듈: `AssessmentReportContent`, `OneStageScoring.analyze`, `DraftAssessmentEngine.generalNarrative`, `DraftAssessmentEngine.professionalNarrative`, `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 직전 세 차례 작업 로그의 앱 페이지·모듈 필드가 작성 자동화의 인덱싱 오류로 축약되어 기록된 것을 바로잡고, 마지막 테스트 변경을 누락 없이 기록.
+- 변경 내용: 앞선 로그의 실제 매핑을 다음과 같이 명확히 함. `AssessmentArchive.kt`는 검사 결과·내 리포트 화면의 공통 리포트 렌더러(큰 제목 18sp, 본문 14sp), 소스 커밋 `817f72532980f029f0e065f6308f2efe9d4003f3`. `OneStageAssessment.kt`는 NBTI·ADHD·사이코패스 결과의 일반·전문 분야별 서술, 소스 커밋 `99da6ee5ccd0ac533acb341974ae748b195c6765`. `DraftAssessmentScoring.kt`는 추가 18개 검사 일반·전문 분야별 서술, 소스 커밋 `e6220e77658fe005eb7dd191a27162f9f3b5d603`. 이 항목은 과거 로그를 덮어쓰지 않고 정확한 페이지·모듈 연결을 보충함. 이번 테스트 변경은 모든 분야 제목이 “...에서는” 형식의 독립 줄로 생성되는지 확인하도록 assertion을 강화.
+- 기준 커밋: `5231352b76b8159e93397cd1400c20a42bf527a8`. 테스트 변경 커밋: `49ebf8af8334e442034534af09289d043f20733f`.
+- 검증: 네 소스/테스트 변경 및 로그의 공식 `theme2-current` 반영을 비교 확인. CI·단위 테스트 실행 전이며 실제 기기 렌더링 미검증. APK 빌드 없음.
