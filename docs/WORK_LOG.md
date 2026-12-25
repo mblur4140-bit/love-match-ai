@@ -4887,3 +4887,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 샘플 미리보기 및 실제 응답이 0개인 결과는 재검사 완료 이력으로 간주하지 않아 재시작에 광고 게이트를 적용하지 않음. 실제 응답이 1개 이상 저장된 결과만 재검사 게이트 적용.
 - 기준 커밋: `09576ddca0c4c31888e09e0c49e38d6aac13c9fa`. 결과 커밋: `f7ea8bc1d4a215fa051718c7fe15886c9d87e778`.
 - 검증: 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:15:46 KST — 검사 화면의 사용되지 않는 임시 재검사 승인 상태 제거
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 시작·질문·결과(118–135). 대형 기능 모듈: 재검사 승인 상태·질문 진행. 작은 세부 모듈: `DraftAssessmentScreen.attemptAuthorized`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 실사용 재검사 흐름으로 전환한 뒤 더 이상 설정되지 않던 임시 승인 상태를 제거하고, 보관된 실제 완료 기록만 재검사 게이트 판단에 사용.
+- 기준 커밋: `f7ea8bc1d4a215fa051718c7fe15886c9d87e778`. 결과 커밋: `6d7a671168bba019c89d4d7c838ef361f6d139a7`.
+- 검증: 저장 성공. CI 예정.
