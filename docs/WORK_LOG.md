@@ -6641,3 +6641,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: e7861a0bfa6c77a3215ef2565e138f54a480d5a4.
 - 결과 설계 문서 커밋: 2da86772e28650cae6d0efc32d34891c562c68de.
 - 검증 상태: 설계 문서 생성 성공. 문서 내용과 소스 매핑은 저장소 파일을 기준으로 작성했다. Android 테스트·APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:40:07 KST — 앱 페이지 모듈 지도에 리포트 엔진 재설계 연결 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135)
+- 대형 기능 모듈: 공통 응답 근거 분석 및 일반·전문 리포트 생성
+- 작은 세부 모듈: OneStageScoring, DraftAssessmentEngine, AssessmentEvidenceTagger, AssessmentNarrativeEngine 및 ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md
+- 변경 파일: docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md
+- 변경 이유: 사용자가 승인한 엔진 설계의 실제 앱 페이지·대형 기능 모듈·작은 세부 모듈 연결을 기존 추적 지도에서도 찾을 수 있도록 한다.
+- 변경 내용: ACTIVE 21개 검사 결과 페이지와 현재 질문·채점·근거 태그·서술·표시 경로를 연결하고, 상세 검사별 문항/영역 매핑과 설계 기준 문서의 위치를 추가했다. 소스 구현은 하지 않았다.
+- 기준 커밋: 2da86772e28650cae6d0efc32d34891c562c68de.
+- 결과 페이지 지도 커밋: 422a0bd6245dd9093686cfe2c2b8620df46c95ff.
+- 검증 상태: 페이지 지도 저장 성공. 작업 로그에 본 변경을 별도 기록했다. Android 테스트·APK 빌드·실기기 검증은 수행하지 않았다.
