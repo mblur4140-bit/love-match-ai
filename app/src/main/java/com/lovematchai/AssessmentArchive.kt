@@ -266,6 +266,7 @@ internal fun AssessmentArchiveScreen(
     session: AssessmentArchiveSession,
     connection: SupabaseConnection,
     isAdmin: Boolean,
+    assessmentVisibility: AssessmentVisibility,
     onTests: () -> Unit,
     canRetake: (Int) -> Boolean,
     onRetake: (Int) -> Unit,
@@ -314,14 +315,22 @@ internal fun AssessmentArchiveScreen(
     }
     LaunchedEffect(selectedId) { if (selectedId != null && chosen == null) selectedId = null }
     val cards = assessmentArchiveCards(visible)
+    val progress = remember(assessmentVisibility, session.records) {
+        assessmentArchiveProgress(assessmentVisibility, session.records)
+    }
     LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 144.dp), state = gridState,
         modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("검사 결과 ${visible.size}건", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                if (session.loading) Text("보관함을 불러오는 중…", color = n.muted, fontSize = 12.sp)
-                if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다.", color = n.muted, fontSize = 12.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AssessmentArchiveDashboard(progress, loading = session.loading)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("내 리포트", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    Text("검사 기록 ${visible.size}건", color = n.muted, fontSize = 12.sp)
+                }
+                if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다. 진척도는 불러온 기록을 기준으로 표시합니다.",
+                    color = n.muted, fontSize = 12.sp)
             }
         }
         items(cards, key = { it.key }) { card ->

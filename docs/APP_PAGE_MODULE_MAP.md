@@ -522,3 +522,9 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 21개 검사 결과 (114–116,118–135) 및 내 리포트(11)의 21개 검사 전문 카드 상세. 대형 기능 모듈: 전문 리포트 열람, 광고 운영 정책. 세부 모듈: `AssessmentReportTabs`, `assessmentReportCanOpen`, `AssessmentArchiveScreen`, `OneStageAssessmentScreen`, `DraftAssessmentScreen`. 전문 탭 또는 전문 카드에 진입할 때마다 기존 서버 광고 설정을 확인하고 해당 열람의 SDK 보상 및 광고 닫힘 후만 전문 내용 표시. 일반 탭 이동/상세 종료 시 보상은 폐기; 같은 화면에서 스크롤·재구성은 무료. 과거 저장된 unlocked 필드는 파일 호환용으로 보존하되 권한에 사용하거나 새 보상으로 기록하지 않음. 보관 카드에는 매번 광고 후 열기 또는 조건 확인 표시. 기존 검사·보고서 보관 데이터와 재검사 광고 정책 보존.
 - 관리자(7) → 기존 전문 리포트 광고 스위치의 열람 정책 안내만 수정. 전문 또는 전체 OFF면 매 열람 무료; 국가/관리자 테스트 정책 유지. 서버 스위치·광고 단위 ID·레거시 HOLD 페이지의 권한은 변경하지 않음.
 - 구현: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `AssessmentArchive.kt`, `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AdminCenter.kt` (같은 패키지 경로). 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 열람별 승인/정책 미확인/관리자 OFF 테스트.
+
+### 2026-12-25 — ACTIVE 보관함 종합 검사 진척도 벡터 대시보드
+
+- 앱 페이지: 내 리포트(11) → 소형 카드 그리드 상단. 대형 기능 모듈: 공개 검사 완료율·분야별 집계·시각화. 세부 모듈: `AssessmentArchiveDashboard`, `assessmentArchiveProgress`, `ArchiveProgressDial`, `ArchiveCategoryBar`, `ArchiveCategoryRow`, `AssessmentArchiveScreen` 및 `MainActivity`의 기존 `assessmentVisibility` 전달. 동일 검사 허브 분류 5개와 실제 노출 검사만 분모로 사용. 현재 완료 가능한 실제 검사에서 완료된 고유 route만 분자, 샘플·검증 전 초안·미완료·비노출 검사 제외, UUID 중복 제거; 누적 응답/재검사도 동일 공개 검사 실응답 범위. 준비 중 공개 검사 개수를 별도로 표시. 미노출 분야 생략, 0개/로딩 상태 구분.
+- 디자인: 이미지 없이 Android Compose Canvas 벡터의 다층 발광 원형 데이터 게이지·60개 눈금·노출 개수에 맞춘 내부 셀, 색상별 그라데이션 세그먼트 막대(1개 노출 검사당 1셀), 기존 심벌·접근성 진행값, 화면 폭/글자 크기에 반응하는 레이아웃. 기존 소형 카드·상세·광고·재검사·과거 기록·운영 설정 유지.
+- 구현 파일: `app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt`(신규), `AssessmentArchive.kt`, `MainActivity.kt` (동일 Kotlin 패키지 경로). 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 공개 범위·중복·테스트 제외·빈 분류 단위 테스트.

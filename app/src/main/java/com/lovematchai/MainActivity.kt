@@ -1181,7 +1181,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onRomanceScenario = { selectedTab = 19 },
                                 onBack = { selectedTab = 0 }
                             )
-                            11 -> AssessmentArchiveScreen(reportArchive, connection, isAdmin,
+                            11 -> AssessmentArchiveScreen(reportArchive, connection, isAdmin, assessmentVisibility,
                                 onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
                                 canRetake = { route -> route in assessmentVisibility.visible &&
                                     (route !in Theme2Routes.draftRoutes || DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)) },

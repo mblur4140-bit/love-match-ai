@@ -91,6 +91,42 @@ class NeonAssessmentDesignTest {
         assertFalse(assessmentRetakeNeedsGate(true, true))
     }
 
+    @Test fun archiveProgressUsesExactlyVisibleCatalogRoutesOnce() {
+        val real = ArchivedAssessmentReport("first", Theme2Routes.NBTI_TEST, "NBTI", "nbti", 1L,
+            4, 4, false, false, "일반", "g", "전문", "p", emptyList(), "참고")
+        val retake = real.copy(id = "second", createdAt = 2L)
+        val hidden = real.copy(id = "hidden", route = Theme2Routes.ADHD_TEST)
+        val sample = real.copy(id = "sample", route = Theme2Routes.PSYCHOPATHY_TEST, sample = true)
+        val incomplete = real.copy(id = "incomplete", route = Theme2Routes.PSYCHOPATHY_TEST, answered = 2)
+        val preview = real.copy(id = "draft", route = 118, preview = true)
+        val records = listOf(real, real, retake, hidden, sample, incomplete, preview)
+        val visibility = AssessmentVisibility(setOf(114, 116, 118, 122), emptyList())
+        val progress = assessmentArchiveProgress(visibility, records)
+        assertEquals(4, progress.total)
+        assertEquals(1, progress.completed)
+        assertEquals(3, progress.remaining)
+        assertEquals(2, progress.draftCount)
+        assertEquals(8L, progress.answers)
+        assertEquals(1, progress.retakes)
+        assertEquals(.25f, progress.fraction, .0001f)
+        assertEquals(listOf("성격과 관계", "마음 건강", "심리 특성과 대처"), progress.categories.map { it.title })
+        assertEquals(listOf(2, 1, 1), progress.categories.map { it.total })
+        assertEquals(listOf(1, 0, 0), progress.categories.map { it.completed })
+        val all = assessmentArchiveProgress(AssessmentVisibility.defaults, records)
+        assertEquals(21, all.total)
+        assertEquals(5, all.categories.size)
+        assertEquals(2, all.completed)
+        assertEquals(18, all.draftCount)
+        assertEquals(21, all.categories.sumOf { it.total })
+        val empty = assessmentArchiveProgress(AssessmentVisibility.empty, records)
+        assertEquals(0, empty.total)
+        assertEquals(0, empty.completed)
+        assertEquals(0L, empty.answers)
+        assertEquals(0, empty.retakes)
+        assertEquals(0f, empty.fraction, 0f)
+        assertTrue(empty.categories.isEmpty())
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))
