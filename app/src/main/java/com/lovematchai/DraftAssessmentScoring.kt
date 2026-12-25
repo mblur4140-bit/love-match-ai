@@ -374,14 +374,14 @@ internal object DraftAssessmentEngine {
         append("\n")
         append("해석 원칙: 문항의 주제, 응답 선택, 측정 방식과 상황 태그를 함께 읽습니다. 서로 다른 측정 방식의 점수는 하나로 합산하지 않으며, 상황 정보와 안전 확인 항목은 별도 근거로 취급합니다.\n\n")
         if (patterns.isNotEmpty()) {
-            append("응답 패턴의 일관성 검토\\n")
+            append("응답 패턴의 일관성 검토\n")
             patterns.forEach { finding ->
                 val summary = when (finding.state) {
                     DraftPatternState.CONSISTENT -> "비교 가능한 응답 ${finding.evidenceCount}개에서 점수 차이가 크지 않았습니다."
                     DraftPatternState.VARIABLE -> "비교 가능한 응답 ${finding.evidenceCount}개 사이에 최대 ${String.format(Locale.US, "%.1f", finding.scoreRange ?: 0.0)}점 차이가 나타났습니다. 동일 영역 안에서도 경험이 달라질 수 있어 단일한 특성으로 단정하지 않습니다."
                     DraftPatternState.INSUFFICIENT -> "비교 가능한 응답이 ${finding.evidenceCount}개로 적어 반복 패턴을 판단하기 어렵습니다."
                 }
-                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary 근거 문항 ${finding.questionIds.joinToString(", ")}\\n")
+                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
             }
             append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\\n\\n")
         }
