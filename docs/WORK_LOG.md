@@ -5789,3 +5789,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 영역 간 응답 차이가 있는 프로필과 모든 영역이 같은 수준인 프로필을 비교하는 테스트, 평균은 비슷하지만 문항별 응답 범위가 다른 프로필을 비교하는 테스트 추가.
 - 기준 커밋: `33a2a390fc255d07e522e1cc2dad7b93de4fc656`. 테스트 변경 커밋: `5e9217b7ec5b7263579e205c1867599c8cac9049`.
 - 검증: GitHub 저장 성공. 새 CI·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 22:37:01 KST — 문항별 응답 차이 서술 문장 명료화
+- 작업자: ChatGPT
+- 앱 페이지: ADHD·사이코패스 검사 일반/전문 결과 리포트. 대형 기능 모듈: 단일검사 영역별 응답 분산 해석. 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 `variable` 응답 문장.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 기존 회귀 테스트의 관찰형 표현 요구와 일치시키고, 문항별 차이를 읽는 사람이 바로 이해하도록 서술을 명료화.
+- 변경 내용: 분산이 큰 영역에서 '질문마다 응답 차이가 나타났다'는 관찰을 먼저 제시하고, 모든 장면을 하나의 모습으로 일반화하지 않도록 연결 문장을 정리.
+- 기준 커밋: `232bb3438bc258470088f73d8d7f8422d35c9685`. 소스 변경 커밋: `f51e86bbf3deae90b3888e305be1130ae44064b8`.
+- 검증: GitHub 저장 성공. 해당 변경을 포함한 새 CI·단위 테스트 대기. APK 빌드 없음.
