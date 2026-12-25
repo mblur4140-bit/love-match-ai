@@ -1,4 +1,4 @@
-// App page: 로그인·홈·검사 허브·단일검사·결과 리포트·설정
+// App page: 로그인·홈·검사 허브·단일검사·결과 리포트·설정·공지사항·고객센터
 package com.lovematchai
 
 import androidx.compose.foundation.Canvas
@@ -148,6 +148,11 @@ internal fun NeonSymbol(art: String, modifier: Modifier = Modifier) {
                 "expression" -> {trace{m(-.34f,-.28f);l(.34f,-.28f);l(.34f,.15f);l(-.02f,.15f);l(-.24f,.32f);l(-.24f,.15f);l(-.34f,.15f);close()};for(i in -1..1)drawCircle(accent,u*.04f,p(i*.16f,-.05f))}
                 "empathy" -> {heart(-.12f,-.03f,.28f);heart(.17f,.08f,.20f)}
                 "sensory" -> {repeat(3){i->drawArc(accent,-62f,124f,false,p(-.31f,-.12f-i*.10f),Size(u*(.24f+i*.20f),u*(.24f+i*.20f)),style=Stroke(sw*1.7f,cap=StrokeCap.Round))};drawCircle(accent,u*.048f,p(-.30f,0f))}
+                "notice" -> {trace{m(-.32f,.18f);c(-.20f,.10f,-.24f,-.23f,0f,-.28f);c(.24f,-.23f,.20f,.10f,.32f,.18f);l(-.32f,.18f);close()};ring(0f,-.32f,.035f);drawArc(accent,0f,180f,false,p(-.08f,.19f),Size(u*.16f,u*.13f),style=Stroke(sw*1.5f))}
+                "support" -> {trace{m(-.35f,.03f);c(-.35f,-.43f,.35f,-.43f,.35f,.03f)};trace{m(-.35f,-.02f);l(-.22f,-.02f);l(-.22f,.22f);l(-.35f,.22f);close()};trace{m(.35f,-.02f);l(.22f,-.02f);l(.22f,.22f);l(.35f,.22f);close()};trace{m(.28f,.22f);c(.28f,.34f,.15f,.34f,0f,.34f)}}
+                "mail" -> {trace{m(-.35f,-.23f);l(.35f,-.23f);l(.35f,.23f);l(-.35f,.23f);close()};trace{m(-.35f,-.23f);l(0f,.04f);l(.35f,-.23f)}}
+                "sound" -> {trace{m(-.32f,-.10f);l(-.17f,-.10f);l(.02f,-.28f);l(.02f,.28f);l(-.17f,.10f);l(-.32f,.10f);close()};drawArc(accent,-55f,110f,false,p(-.12f,-.20f),Size(u*.38f,u*.40f),style=Stroke(sw*1.5f,cap=StrokeCap.Round));drawArc(accent,-55f,110f,false,p(-.20f,-.31f),Size(u*.61f,u*.62f),style=Stroke(sw*1.5f,cap=StrokeCap.Round))}
+                "account" -> {ring(0f,-.14f,.14f);trace{m(-.30f,.30f);c(-.30f,-.04f,.30f,-.04f,.30f,.30f)}}
                 "home" -> drawPath(path {m(-.34f,-.03f);l(0f,-.34f);l(.34f,-.03f);l(.27f,-.03f);l(.27f,.3f);l(.08f,.3f);l(.08f,.08f);l(-.08f,.08f);l(-.08f,.3f);l(-.27f,.3f);l(-.27f,-.03f);close()},accent,style=Stroke(sw*2,cap=StrokeCap.Round))
                 "book" -> {drawRoundRect(accent, p(-.25f,-.35f),Size(u*.50f,u*.70f),style=Stroke(sw*2));for(i in -1..1)drawLine(accent,p(-.13f,i*.13f),p(.13f,i*.13f),sw*1.5f)}
                 "settings" -> {drawCircle(accent,u*.25f,style=Stroke(sw*2));drawCircle(accent,u*.09f,style=Stroke(sw*2));repeat(8){i->val a=i*Math.PI/4;val x=cos(a).toFloat();val y=sin(a).toFloat();drawLine(accent,p(x*.25f,y*.25f),p(x*.36f,y*.36f),sw*2,cap=StrokeCap.Round)}}
@@ -171,6 +176,19 @@ internal fun NeonAction(text: String, onClick: () -> Unit, modifier: Modifier = 
 internal fun NeonPanel(modifier: Modifier = Modifier, accent: Color = NeonAssessmentDesign.outline, content: @Composable ColumnScope.()->Unit) {
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.verticalGradient(listOf(NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surface)))
         .border(1.dp,accent.copy(alpha=.85f),RoundedCornerShape(18.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
+}
+
+/** Compact service introduction; the route title is already in the top bar. */
+@Composable
+internal fun NeonServiceIntro(art: String, description: String, modifier: Modifier = Modifier) {
+    val n = NeonAssessmentDesign
+    NeonPanel(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            NeonSymbol(art, Modifier.size(48.dp))
+            Text(description, color = n.ink, style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f))
+        }
+    }
 }
 
 @Composable

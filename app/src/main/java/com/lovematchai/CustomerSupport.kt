@@ -120,7 +120,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
     ) {
         item {
             if(Theme2Design.active) {
-                if(selected==null) Theme2ServiceHeader("고객센터","문의 내용은 담당 관리자만 확인할 수 있어요.","support")
+                if (selected == null) NeonServiceIntro("support", "문의 내용은 담당 관리자만 확인할 수 있어요.")
             } else {
                 Theme2Art(R.drawable.theme2_scene_friends, Modifier.fillMaxWidth().height(118.dp))
                 LoveScreenHeading("WE LISTEN", "고객센터", "작은 불편도 소중히 듣겠습니다. 문의 내용은 담당 관리자만 확인할 수 있어요.")
@@ -132,7 +132,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent)
                 ) {
                     if(Theme2Design.active) Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
-                        Theme2ShowcaseArt("mail",Modifier.size(31.dp),rose=true)
+                        NeonSymbol("mail", Modifier.size(34.dp))
                         Text("확인하지 않은 관리자 답변 ${unreadTotal}건",color=rose,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
                     } else Text(appText("💌 관리자 답변이 도착했어요 · 확인하지 않은 답변 ${unreadTotal}건"), Modifier.fillMaxWidth().padding(12.dp), color = rose, fontWeight = FontWeight.Bold)
                 }
@@ -147,6 +147,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                 Text(notice, Modifier.fillMaxWidth().padding(12.dp), color = ink, style = MaterialTheme.typography.bodyMedium)
             }
         }
+        if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth(), color = rose) }
         if (selected == null) {
             item {
                 Card(
@@ -157,18 +158,31 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                 ) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            if(Theme2Design.active) Theme2ShowcaseArt("book",Modifier.size(30.dp))
+                            if (Theme2Design.active) NeonSymbol("book", Modifier.size(34.dp))
                             Text(appText("새 문의 작성"), color = ink, fontWeight = FontWeight.Bold, style=if(Theme2Design.active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)
                         }
                         Text(appText("문의 유형"), color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            listOf("other" to "일반", "account" to "계정", "points" to "포인트", "matching" to "매칭", "report" to "신고", "safety" to "안전", "payment" to "결제").take(4).forEach { (value,label) ->
-                                FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
+                        val categories = listOf("other" to "일반", "account" to "계정", "points" to "포인트", "matching" to "매칭", "report" to "신고", "safety" to "안전", "payment" to "결제")
+                        if (Theme2Design.active) {
+                            // At most three chips per row; all seven existing support categories remain available.
+                            listOf(categories.take(3), categories.drop(3).take(2), categories.drop(5)).forEach { group ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    group.forEach { (value, label) ->
+                                        FilterChip(selected = category == value, onClick = { category = value },
+                                            modifier = Modifier.weight(1f),
+                                            label = { Text(label, color = if (category == value) NeonAssessmentDesign.cyan else NeonAssessmentDesign.ink) },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                containerColor = NeonAssessmentDesign.surface, selectedContainerColor = NeonAssessmentDesign.surfaceSoft))
+                                    }
+                                }
                             }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            listOf("report" to "신고", "safety" to "안전", "payment" to "결제").forEach { (value,label) ->
-                                FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
+                        } else {
+                            listOf(categories.take(4), categories.drop(4)).forEach { group ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    group.forEach { (value, label) ->
+                                        FilterChip(selected = category == value, onClick = { category = value }, label = { Text(label) })
+                                    }
+                                }
                             }
                         }
                         OutlinedTextField(value = subject, onValueChange = { subject = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("제목")) }, singleLine = true)
@@ -187,7 +201,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                             }
                         }
                         val canSubmit = !busy && subject.trim().length >= 2 && body.trim().length >= 5
-                        if (Theme2Design.active) Theme2GoldButton(if (busy) "접수 중..." else "문의 접수하기",submitTicket,Modifier.fillMaxWidth(),enabled=canSubmit)
+                        if (Theme2Design.active) NeonAction(if (busy) "접수 중..." else "문의 접수하기", submitTicket, Modifier.fillMaxWidth(), enabled = canSubmit)
                         else Button(onClick=submitTicket,modifier=Modifier.fillMaxWidth(),enabled=canSubmit,shape=RoundedCornerShape(12.dp)) {
                             Text(if (busy) "접수 중..." else "문의 접수하기")
                         }
@@ -212,7 +226,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                             Text(when(ticket.optString("status")) { "answered" -> "답변 완료"; "closed" -> "종료"; else -> "접수" }, color = rose, style = MaterialTheme.typography.labelMedium)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = ink.copy(alpha=.55f), style = MaterialTheme.typography.labelMedium)
+                            Text(ticket.optString("last_message_at").replace("T"," ").take(16), color = if (Theme2Design.active) NeonAssessmentDesign.muted else ink.copy(alpha=.55f), style = MaterialTheme.typography.labelMedium)
                             val unreadCount = ticket.optInt("unread_count")
                             if (unreadCount > 0) Text(appText("새 답변 ${unreadCount}개"), color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         }
@@ -221,13 +235,13 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             if (tickets.length() == 0) item {
                 if(Theme2Design.active) Column(Modifier.fillMaxWidth().padding(vertical=12.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Theme2ShowcaseArt("mail",Modifier.size(48.dp))
+                    NeonSymbol("mail", Modifier.size(54.dp))
                     Text(appText("아직 접수한 문의가 없습니다."),color=Theme2Design.textSecondary)
                 } else Text(appText("아직 접수한 문의가 없습니다."), color = ink.copy(alpha=.6f))
             }
         } else {
             item {
-                if (Theme2Design.active) Theme2OutlineButton("‹ 문의 목록",{selected=null;loadTickets()},Modifier.fillMaxWidth())
+                if (Theme2Design.active) TextButton(onClick = { selected = null; loadTickets() }, modifier = Modifier.fillMaxWidth()) { Text("‹ 문의 목록", color = rose) }
                 else TextButton(onClick = { selected = null; loadTickets() }) { Text(appText("← 문의 목록으로"), color = rose) }
                 Text(selected?.optString("subject").orEmpty(), color = ink, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
                 Text(appText("답변은 고객센터에서만 확인되며, 회원 간 쪽지와 별도로 관리됩니다."), color = ink.copy(alpha=.65f), style = MaterialTheme.typography.bodyMedium)
@@ -242,14 +256,14 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(if (isAdmin) { if (Theme2Design.active) "고객센터" else "NBTI 종합심리검사 고객센터" } else "나", color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                         Text(msg.optString("body"), color = ink)
-                        Text(msg.optString("created_at").replace("T"," ").take(16), color = ink.copy(alpha=.5f), style = MaterialTheme.typography.labelMedium)
+                        Text(msg.optString("created_at").replace("T"," ").take(16), color = if (Theme2Design.active) NeonAssessmentDesign.muted else ink.copy(alpha=.5f), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
             if (selected?.optString("status") != "closed") {
                 item {
                     OutlinedTextField(value = reply, onValueChange = { reply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("추가 메시지")) }, minLines = 2)
-                    Button(onClick = {
+                    val submitReply: () -> Unit = {
                         scope.launch {
                             busy = true
                             try {
@@ -262,10 +276,11 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                             } catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
                             finally { busy = false }
                         }
-                    }, modifier = Modifier.fillMaxWidth(), enabled = !busy && reply.trim().isNotEmpty(),
-                        shape = RoundedCornerShape(if (Theme2Design.active) 16.dp else 12.dp),
-                        colors = if (Theme2Design.active) ButtonDefaults.buttonColors(containerColor = Theme2Design.palette.primary) else ButtonDefaults.buttonColors()
-                    ) { Text(appText("메시지 보내기")) }
+                    }
+                    val canReply = !busy && reply.trim().isNotEmpty()
+                    if (Theme2Design.active) NeonAction("메시지 보내기", submitReply, Modifier.fillMaxWidth(), enabled = canReply)
+                    else Button(onClick = submitReply, modifier = Modifier.fillMaxWidth(), enabled = canReply,
+                        shape = RoundedCornerShape(12.dp)) { Text(appText("메시지 보내기")) }
                 }
             } else item { Text(appText("종료된 문의입니다. 새 문의를 작성해 주세요."), color = ink.copy(alpha=.6f)) }
         }

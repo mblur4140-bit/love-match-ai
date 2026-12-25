@@ -1233,19 +1233,36 @@ private fun Theme2SettingsOrnament(modifier: Modifier = Modifier) {
 @Composable
 internal fun Theme2SettingsScreen(accountEmail: String, sound: Boolean, onSound: (Boolean) -> Unit,
     onNotice: () -> Unit, onSupport: () -> Unit, onSignOut: () -> Unit) {
-    val n=NeonAssessmentDesign
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-        Text("환경 설정",color=n.ink,fontSize=24.sp,fontWeight=FontWeight.ExtraBold)
-        NeonPanel{
-            Row(verticalAlignment=Alignment.CenterVertically){
-                Column(Modifier.weight(1f)){Text("효과음",color=n.ink,fontWeight=FontWeight.Bold);Text("앱의 효과음 재생",color=n.muted,fontSize=12.sp)}
-                Switch(checked=sound,onCheckedChange=onSound,colors=SwitchDefaults.colors(checkedTrackColor=n.cyan,checkedThumbColor=n.background))
+    val n = NeonAssessmentDesign
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NeonPanel {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NeonSymbol("sound", Modifier.size(42.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("효과음", color = n.ink, fontWeight = FontWeight.Bold)
+                    Text("앱의 효과음 재생", color = n.muted, fontSize = 13.sp)
+                }
+                Switch(checked = sound, onCheckedChange = onSound,
+                    colors = SwitchDefaults.colors(checkedTrackColor = n.cyan, checkedThumbColor = n.background))
             }
         }
-        NeonPanel{Text("로그인 계정",color=n.ink,fontWeight=FontWeight.Bold);Text(accountEmail.ifBlank{"계정 정보를 확인할 수 없습니다."},color=n.muted,fontSize=13.sp)}
-        NeonMenuRow("공지사항","새로운 소식과 업데이트","book","›",onNotice)
-        NeonMenuRow("고객센터","문의 및 개인정보 관련 안내","test","›",onSupport)
-        NeonAction("로그아웃",onSignOut,Modifier.fillMaxWidth())
+        NeonPanel {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NeonSymbol("account", Modifier.size(42.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("로그인 계정", color = n.ink, fontWeight = FontWeight.Bold)
+                    Text(accountEmail.ifBlank { "계정 정보를 확인할 수 없습니다." }, color = n.muted, fontSize = 13.sp)
+                }
+            }
+        }
+        Text("서비스 안내", color = n.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        NeonMenuRow("공지사항", "새로운 소식과 업데이트", "notice", "›", onNotice)
+        NeonMenuRow("고객센터", "문의 및 개인정보 관련 안내", "support", "›", onSupport)
+        OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            border = BorderStroke(1.dp, n.outline), colors = ButtonDefaults.outlinedButtonColors(contentColor = n.ink)) {
+            Text("로그아웃")
+        }
     }
 }
 @Composable

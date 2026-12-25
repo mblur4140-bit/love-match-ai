@@ -52,8 +52,7 @@ internal object AnnouncementApi {
 
 @Composable
 internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifier = Modifier) {
-    // Announcement cards use a light surface in every world theme; keep text colors
-    // explicitly dark/high-contrast so theme background colors cannot wash them out.
+    // Theme 2 uses the B-design palette; legacy theme behavior stays separate.
     val rose = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFF9A496B)
     val ink = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF352B3A)
     var notices by remember { mutableStateOf(JSONArray()) }
@@ -86,9 +85,9 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        if (!Theme2Design.active || selected == null) item {
             if (Theme2Design.active) {
-                if (selected == null) Theme2ServiceHeader("공지사항","서비스 소식과 중요한 안내를 확인하세요.","notice")
+                if (selected == null) NeonServiceIntro("notice", "서비스 소식과 중요한 안내를 확인하세요.")
             } else {
                 Theme2Art(R.drawable.theme2_scene_chat, Modifier.fillMaxWidth().height(118.dp))
                 LoveScreenHeading("LOVE LETTER",if (selected == null) "공지사항" else "소식 자세히 보기",if (selected == null) "서비스 소식과 중요한 안내를 가장 먼저 확인하세요." else "놓치지 않도록 소중한 안내를 이곳에 모았습니다.")
@@ -96,7 +95,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
         }
         if (!Theme2Design.active || selected == null) item {
             Surface(
-                color = if (Theme2Design.active) NeonAssessmentDesign.surface else NeonAssessmentDesign.surface,
+                color = NeonAssessmentDesign.surface,
                 shape = RoundedCornerShape(if (Theme2Design.active) 19.dp else 16.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent
@@ -115,7 +114,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                 if (Theme2Design.active && notices.length()==0 && !busy) {
                     Column(Modifier.fillMaxWidth().padding(vertical=24.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally,
                         verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Theme2ShowcaseArt("notice",Modifier.size(55.dp))
+                        NeonSymbol("notice", Modifier.size(62.dp))
                         Text(message,color=Theme2Design.textSecondary,style=MaterialTheme.typography.bodyMedium,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 } else Text(message, color = ink.copy(alpha = .72f), style = MaterialTheme.typography.bodyMedium)
@@ -147,19 +146,20 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             val noticeArt = when(notice.optString("category")) { "update" -> R.drawable.theme2_scene_growth; "event" -> R.drawable.theme2_scene_couple; "maintenance" -> R.drawable.theme2_inner; else -> R.drawable.theme2_scene_chat }
-                            if (Theme2Design.active) Theme2ShowcaseArt(when(notice.optString("category")) {
-                                "update" -> "star"; "event" -> "heart"; "maintenance" -> "settings"; else -> "notice"
-                            },Modifier.size(40.dp),rose=notice.optString("category")=="event")
+                            if (Theme2Design.active) NeonSymbol(when (notice.optString("category")) {
+                                "update" -> "book"; "event" -> "esteem"; "maintenance" -> "settings"; else -> "notice"
+                            }, Modifier.size(44.dp))
                             else Theme2Art(noticeArt, Modifier.size(58.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 if (!Theme2Design.active) Text("NBTI 종합심리검사 · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                                 Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold)
                             }
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text(when(notice.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
                             if (notice.optBoolean("is_pinned")) Text(appText("중요 공지"), color = if (Theme2Design.active) NeonAssessmentDesign.violet else rose, style = MaterialTheme.typography.labelMedium)
-                            if(Theme2Design.active && isUnread) Text("새 소식",color=rose,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelMedium)
+                            if(Theme2Design.active && isUnread) Text("미확인",color=rose,fontWeight=FontWeight.Bold,style=MaterialTheme.typography.labelMedium)
                         }
                         if (!Theme2Design.active) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Spacer(Modifier.weight(1f))
@@ -170,14 +170,14 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                                 Text(if (Theme2Design.active) "새 소식" else appText("NEW"), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = rose, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        Text(notice.optString("body").replace("\\n", "\n"), color = ink.copy(alpha = .72f), maxLines = 2, style = MaterialTheme.typography.bodyMedium)
-                        Text(notice.optString("published_at").replace("T", " ").take(16), color = ink.copy(alpha = .48f), style = MaterialTheme.typography.labelMedium)
+                        Text(notice.optString("body").replace("\\n", "\n"), color = if (Theme2Design.active) NeonAssessmentDesign.muted else ink.copy(alpha = .72f), maxLines = 2, style = MaterialTheme.typography.bodyMedium)
+                        Text(notice.optString("published_at").replace("T", " ").take(16), color = if (Theme2Design.active) NeonAssessmentDesign.muted else ink.copy(alpha = .48f), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
         } else {
             item {
-                if(Theme2Design.active) Theme2OutlineButton("‹ 공지 목록",{selected=null;load()},Modifier.fillMaxWidth())
+                if (Theme2Design.active) TextButton(onClick = { selected = null; load() }, modifier = Modifier.fillMaxWidth()) { Text("‹ 공지 목록", color = rose) }
                 else TextButton(onClick = { selected = null; load() }) { Text(appText("← 공지 목록"), color = rose) }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = NeonAssessmentDesign.surface),
@@ -191,8 +191,8 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when(selected?.optString("category")) { "update" -> "업데이트"; "event" -> "이벤트"; "maintenance" -> "서비스 점검"; else -> "안내" }, color = rose, fontWeight = FontWeight.Bold)
                         Text(selected?.optString("title").orEmpty(), color = ink, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-                        Text(selected?.optString("published_at").orEmpty().replace("T", " ").take(16), color = ink.copy(alpha = .5f), style = MaterialTheme.typography.labelMedium)
-                        HorizontalDivider(color = LoveUi.SurfaceTint)
+                        Text(selected?.optString("published_at").orEmpty().replace("T", " ").take(16), color = if (Theme2Design.active) NeonAssessmentDesign.muted else ink.copy(alpha = .5f), style = MaterialTheme.typography.labelMedium)
+                        HorizontalDivider(color = if (Theme2Design.active) NeonAssessmentDesign.outline else LoveUi.SurfaceTint)
                         Text(selected?.optString("body").orEmpty().replace("\\n", "\n"), color = ink, style = MaterialTheme.typography.bodyLarge)
                     }
                 }

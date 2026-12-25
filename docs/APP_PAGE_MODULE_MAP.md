@@ -450,3 +450,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - `MainActivity.kt`: 기존 저장형 리포트의 요약·상세·활용 가이드 탭; 샘플 결과 미합산.
 - `AuthScreen.kt`, `AdminCenter.kt`, `AnnouncementCenter.kt`, `CustomerSupport.kt`, `Theme2CoreExperience.kt`, `Theme2PairExperience.kt`, `Theme2RelationshipExperience.kt`: 인증 및 기존 하위 화면 색상 정리.
 - `NeonAssessmentDesignTest.kt`: 네온 라우트·팔레트·21개 고유 아이콘 계약 검증.
+
+
+### 2026-12-25 — B안 설정·공지사항·고객센터 하위 화면 정리 (ACTIVE)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 상태 |
+|---|---|---|---|---|
+| 설정 (16) | 환경 설정·계정·서비스 안내 | Theme2SettingsScreen, NeonSymbol(sound/account/notice/support) | `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기존 효과음·로그인 계정·공지·문의·로그아웃 콜백 유지; B안 아이콘·텍스트·보조 버튼 정리 |
+| 공지사항 (5) | 공지 목록·상세·미확인 상태 | AnnouncementScreen, NeonServiceIntro, NeonSymbol | `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기존 공지 조회·읽음 처리 그대로, 네온 심벌 및 날짜 대비 적용 |
+| 고객센터 (4) | 문의 작성·내역·답변 | CustomerSupportScreen, NeonServiceIntro, NeonAction, NeonSymbol | `app/src/main/java/com/lovematchai/CustomerSupport.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기존 문의 7개 종류/계정 권한/RPC 그대로; 3/2/2 칩 배치, 진행 표시·접수/답변 버튼 통일 |
+| 관리자 (7), RETIRED·HOLD | 이번 디자인 범위 제외 | N/A | 변경 없음 | 사용자 추가 요청에 따라 관리자페이지 제외; 미사용·보류 메뉴 보존 |
