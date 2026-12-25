@@ -887,10 +887,17 @@ internal object DraftAssessmentEngine {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
 
-        domains.groupBy { it.domain }.forEach { (name, entries) ->
-            append("${name}에서는\n")
-            append(domainNarratives(entries, professional = true))
-            append("\n\n")
+        val reportDomains = domains.filter {
+            it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
+        }
+        if (reportDomains.isNotEmpty()) {
+            reportDomains.groupBy { it.domain }.forEach { (name, entries) ->
+                append("${name}에서는\n")
+                append(domainNarratives(entries, professional = true))
+                append("\n\n")
+            }
+        } else {
+            append("점수화할 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.\n\n")
         }
 
         bipolarTimingNarrative(domains, professional = true)?.let { append("$it\n\n") }
