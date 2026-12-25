@@ -978,6 +978,15 @@ internal object OneStageScoring {
         else -> domain
     }
 
+    private fun generalVariationNote(domains: List<OneStageDomainResult>): String {
+        val variableDomains = domains.mapNotNull { domain ->
+            val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
+            if (signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2) domain.domain else null
+        }
+        if (variableDomains.isEmpty()) return ""
+        return " 다만 ${variableDomains.joinToString("·")} 영역에서는 문항별 응답 폭도 함께 관찰되어, 같은 주제라도 질문 상황에 따라 답변이 달라질 수 있습니다. 대표 경향은 전체 답변을 압축한 요약이므로 구체적인 생활 장면과 함께 살펴보세요."
+    }
+
     private fun representativeEvidence(evidence: List<OneStageAnswerEvidence>): List<OneStageAnswerEvidence> {
         if (evidence.size <= 3) return evidence
         val ordered = evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
@@ -1027,15 +1036,15 @@ internal object OneStageScoring {
                 val sentences = ordered.map { d ->
                     "${axisName(d.domain)}에서는 ${axisDirection(d.domain, d.meanSignal)}이 비교적 자연스럽게 나타났습니다."
                 }
-                "이번 응답을 종합하면 ${sentences.joinToString(" ")} 이는 고정된 성격을 판정하는 결과가 아니라, 여러 일상 상황에서 어떤 선택이 상대적으로 편안한지 보여주는 참고 자료입니다. 환경과 역할, 컨디션에 따라 다른 방식도 충분히 나타날 수 있습니다."
+                "이번 응답을 종합하면 ${sentences.joinToString(" ")} 이는 고정된 성격을 판정하는 결과가 아니라, 여러 일상 상황에서 어떤 선택이 상대적으로 편안한지 보여주는 참고 자료입니다. 환경과 역할, 컨디션에 따라 다른 방식도 충분히 나타날 수 있습니다." + generalVariationNote(domains)
             }
             OneStageTestId.ADHD -> {
                 val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 그리고 ") { "${it.domain} 영역" }
-                "이번 응답에서는 ${examples}에 관한 생활 경험을 우선 살펴볼 만합니다. 이는 주의와 실행 과정에서 어떤 상황이 부담스럽게 느껴지는지 돌아보는 단서입니다. 수면, 스트레스, 불안, 업무량, 환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다."
+                "이번 응답에서는 ${examples}에 관한 생활 경험을 우선 살펴볼 만합니다. 이는 주의와 실행 과정에서 어떤 상황이 부담스럽게 느껴지는지 돌아보는 단서입니다. 수면, 스트레스, 불안, 업무량, 환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다." + generalVariationNote(domains)
             }
             OneStageTestId.PSYCHOPATHY -> {
                 val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 및 ") { it.domain }
-                "이번 응답에서 상대적으로 더 살펴볼 영역은 ${examples}입니다. 선택한 답변은 대인관계와 감정 반응, 보상 및 행동 선택을 돌아보는 자기보고 단서일 뿐입니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다."
+                "이번 응답에서 상대적으로 더 살펴볼 영역은 ${examples}입니다. 선택한 답변은 대인관계와 감정 반응, 보상 및 행동 선택을 돌아보는 자기보고 단서일 뿐입니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다." + generalVariationNote(domains)
             }
         }
 
