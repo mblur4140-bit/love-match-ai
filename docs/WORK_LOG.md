@@ -6557,3 +6557,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `15ee56dcb00bc8078c359fadf99eaa5983b4931b`.
 - 결과 커밋: `a235d739b804a9a11e6546c39fa37deee2de9ad2`.
 - 검증 상태: 페이지·모듈 지도 갱신 저장 완료. 최신 코드 CI 재검증 진행 중. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:11:50 KST — 넓은 응답 분포 서술과 회귀 검증 표현 일치
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 이야기형 서술 분석기 및 단위 테스트
+- 대형 기능 모듈: 동일 평균·상이 분포의 개인화 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 넓은 응답 분포 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 생활 맥락별 대비 문장을 추가하면서 넓은 응답 분포 문구가 회귀 테스트에서 확인하는 구체 표현과 달라졌다.
+- 변경 내용: 넓은 분포를 설명하는 문장에 `선택 폭이 넓게`라는 핵심 표현을 유지하면서, 서로 다른 대응이 함께 나타난다는 이야기형 설명으로 정리했다.
+- 기준 커밋: `19acbbecc0da7b4a25575144d651a4e6d579fe9e`.
+- 결과 커밋: `e0279e52b58f38ba5d4bf941c10cd66870a032dc`.
+- 검증 상태: 소스 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
