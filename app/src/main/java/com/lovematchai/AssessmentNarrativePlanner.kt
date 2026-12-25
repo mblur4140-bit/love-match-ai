@@ -117,7 +117,7 @@ internal object AssessmentNarrativePlanner {
                 meanSignal = finding.meanSignal,
                 signalRange = finding.signalRange,
                 generalEligible = confirmed && repeated,
-                professionalEligible = !confirmed || !repeated
+                professionalEligible = !repeated
             )
             if (repeated) {
                 insights += AssessmentNarrativeInsight(
