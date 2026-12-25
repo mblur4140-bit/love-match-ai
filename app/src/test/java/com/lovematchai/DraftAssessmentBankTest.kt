@@ -70,11 +70,6 @@ class DraftAssessmentBankTest {
         assertEquals(EvidenceMetric.DURATION,
             DraftAssessmentEngine.ruleFor(ocd, ocd.questions.first { it.id == "OCD-13" }).metric)
 
-        val ocd = DraftAssessmentBank.byRoute(120)!!
-        assertEquals(13, ocd.questions.size)
-        assertEquals(EvidenceMetric.DURATION,
-            DraftAssessmentEngine.ruleFor(ocd, ocd.questions.first { it.id == "OCD-13" }).metric)
-
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val context = alcohol.questions.first { it.id == "ALC-04" }
         assertEquals(DraftAnswerMode.MULTI_SELECT, DraftAssessmentEngine.ruleFor(alcohol, context).mode)
