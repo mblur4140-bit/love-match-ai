@@ -9948,3 +9948,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `52d36760d936b55fc96a82cbceb7adae978a6592`.
 - 결과 커밋: `971acee97a7c33fee521798397ecf68e795b1ee5`.
 - 검증 상태: 소스 반영 및 부모 커밋 확인. 회귀 테스트 수정·CI 결과 대기. 해당 공통 서술 계층은 실제 리포트 UI에 아직 연결되지 않음. APK 미빌드.
+
+
+### 2026-12-26T08:10:58+09:00 이야기 매처 컴파일 수정 이력 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 이야기 매칭 인프라 작업 로그 정정
+- 대형 기능 모듈: metric별 이야기 후보 선택 및 Kotlin 컴파일 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`의 중첩 `mapNotNull` 후보 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`, `docs/WORK_LOG.md`
+- 정정 이유: 08:08:50 기록의 `return@rule` 수정은 CI #2218에서도 같은 unresolved label 컴파일 오류가 남아 최종 해결이 아니었다.
+- 실제 해결 내용: 후속 커밋에서 중첩 람다의 명시적 반환 라벨을 제거하고, 후보·이야기·대비 근거를 조건식과 null 분기로 구성해 컴파일 오류를 해소했다. 같은 변경 흐름에서 이야기 대비 프로필도 facet ID뿐 아니라 meaning과 metric까지 일치시켜 라벨을 선택하도록 보완했다.
+- 실제 컴파일 수정 커밋: `1c4cac0e64`.
+- 대비 프로필 수정 커밋: `d3b7eaf00b`, 회귀 테스트 커밋: `c3505f5878`.
+- 검증 상태: 최신 후속 커밋에서 GitHub Actions 단위 테스트 진행 중. 이전 실패 커밋 #2209~#2218은 최종 성공으로 간주하지 않는다. APK 미빌드.
