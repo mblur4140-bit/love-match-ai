@@ -8475,3 +8475,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `71c62192f84cdfcb33531a67e220a17529311308`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트는 후속 변경 예정.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:48:07.273+09:00 강박·공황·자폐 신규 측정 기준 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 강박·공황·자폐 검사 질문·결과 화면 및 추가 검사 질문 은행
+- 대형 기능 모듈: 검사별 문항 수·측정 지표·점수 제외 규칙 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest`의 OCD-13, PAN-17, AUT-17 검증
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 신규 질문이 기존 영역 점수와 섞이지 않고 의도한 지표·맥락으로 유지되는지 검증.
+- 변경 내용: 전체 문항 수를 262개로 갱신하고 OCD-13의 지속 기간 지표, PAN-17의 비점수 맥락 처리, AUT-17의 생활 영향 지표를 검증.
+- 기준 커밋: `f72bb53f6061f69e282e397ce3bc3dc154027474`.
+- 테스트 변경 커밋: `5a32714d3d9dc0af4f43a119ce741cc5ae0c2e67`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전.
+- APK: 미빌드.
