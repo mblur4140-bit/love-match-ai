@@ -5830,3 +5830,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: `$stronger에서`, `$weaker보다` 등 잘못 인식된 식별자를 `\u0024{stronger}`, `\u0024{weaker}` 형태의 명시적 보간으로 수정.
 - 기준 커밋: `4668cb3d67a7865581f07a80e77e7cec784121f9`. 소스 수정 커밋: `f0e0b0ce384157106882a77b8ecb7d35f95a45ed`.
 - 검증: 앞선 CI 실행에서 컴파일 실패 확인. 수정 저장 성공; 수정본 CI·단위 테스트 대기. APK 빌드 없음.
+
+### 2026-12-25 22:53:02 KST — 우울감·불안 검사 답변의 정성 근거 보강 1차
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 우울감·기분 변화 체크(118), 불안·걱정 반응 체크(119)의 질문·응답 및 일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 응답 정의·문항별 근거 수집·서술형 리포트
+- 작은 세부 모듈: `DraftAssessmentEngine.ruleFor`, `qualitativeResponseDetails`, `withQualitativeResponseDetails`, `DraftAnswerOption`, `DraftAssessmentEngine.analyze`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 18개 추가 검사 256문항의 응답 규칙을 조사한 결과, 우울감(12문항)과 불안(12문항)은 모든 문항이 공통 빈도 척도만 사용해 선택 답변에서 생활 맥락을 추가로 읽어내기 어려웠다.
+- 변경 내용: 두 검사 24문항의 각 선택지에 영역별 생활 맥락 설명을 덧붙였다. 기존 빈도 라벨은 앞부분에 그대로 유지했다. 추가 설명은 선택 답변 원문에 포함되어 기존 근거 수집·리포트 흐름으로 전달된다.
+- 보존 사항: 기존 5개 선택지의 순서와 점수 0~4, FORWARD 극성, FREQUENCY 지표, 문항 ID, 문항 순서, 질문 태그 및 선택지 인덱스 기반 태그 산출은 변경하지 않았다. 다른 16개 추가 검사의 응답 규칙은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `ba59a2a36d9b71eee5a58462cda7344c21bf001c`.
+- 소스·테스트 커밋: `52dd6ecaee90c9637352c024332ae9ab45e138e6`.
+- 검증 상태: 변경 커밋이 공식 브랜치에 반영됨. 점수 배열·극성·측정 지표·선택 답변 전달·태그 존재를 확인하는 단위 테스트를 추가했으나, 아직 실행하지 않았다. Android 컴파일·CI·APK 빌드 및 실기기 UI 검증 전.
