@@ -6726,3 +6726,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 8aafc9bd7f188df275fb63779436bd2a3858b0d1.
 - 결과 소스 커밋: a974ef3a6d949562b30036018e1ed57ca8dcc5a9.
 - 검증 상태: 신규 분석기 저장 성공. 단위 테스트 추가 및 CI 검증은 다음 단계다. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:44:41 KST — 개인 패턴 분석기 합성 응답 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 개인 패턴 분석 단위 테스트
+- 대형 기능 모듈: 동일 평균·상이 분포 구분 및 근거 충분성 판정
+- 작은 세부 모듈: AssessmentPatternAnalyzer.analyze, AssessmentFacetPatternState, AssessmentSignalBand
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt, docs/WORK_LOG.md
+- 변경 이유: 응답 평균이 같아도 분포가 다르면 다른 패턴으로 분류되어야 하며, 문항이 2개뿐인 영역을 충분한 근거로 과장하지 않아야 한다.
+- 변경 내용: 동일 평균의 일관 응답과 양극단 혼합 응답 구분, 경계선 성격 특성 검사의 2문항 자기 이미지 영역 근거 부족 처리, NBTI 균형 축과 일반 낮은/높은 신호의 분리, 미응답 영역의 신호 미생성 테스트를 추가했다.
+- 기준 커밋: c0b65873e241e742c504c89f3399c89da78766fe.
+- 결과 테스트 커밋: 0b22148b071686f645f4019a85f9e0f751b06fb2.
+- 검증 상태: 테스트 파일 저장 성공. CI/Gradle 테스트 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
