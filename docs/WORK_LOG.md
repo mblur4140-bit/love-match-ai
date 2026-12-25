@@ -7576,3 +7576,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `01dece8986c009b4fb732d9af970450a00dabbd6`
 - 소스·테스트 커밋: `b42db808df4821bdf4fd3fda124b4eaacfcf73a1`
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 테스트/컴파일은 아직 실행 전이며, 후속 코드 검토 후 CI로 검증 예정. APK 패키징 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26 03:50:31 KST — NBTI 균형축 유형명 nullable 처리 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116) 일반·전문 리포트
+- 대형 기능 모듈: NBTI 대표 유형 산출 및 표시
+- 작은 세부 모듈: `OneStageScoring.NbtiType.displayName`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 균형축이 포함된 조합은 16개 고정 유형명에 매핑하지 않으므로 유형명 부재를 타입에 반영해야 한다.
+- 변경 내용: `NbtiType.displayName`을 nullable로 변경해 균형축 포함 조합에서 임의 유형명을 요구하지 않도록 했다.
+- 기준 커밋: `112edd645d65aad127c39d9632c1e4e75a6aa606`
+- 결과 소스 커밋: `e54dd9ce35e34007d994ae025b2405e2f05953da`
+- 검증 상태: 소스 저장 확인. Kotlin 컴파일·단위 테스트는 CI 검증 대기. APK 패키징 및 실기기 UI 검증 미실시.
