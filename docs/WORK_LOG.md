@@ -8520,3 +8520,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `6159a721a7f753977f09084cece6ee3733980ea2`.
 - 검증 상태: 질문 영역 변경 반영 확인. 전체 단위 테스트 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:49:22.650+09:00 자폐 생활 기능 영향 영역의 리포트 전용 서술 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 자폐 스펙트럼 특성 일반·전문 리포트
+- 대형 기능 모듈: 추가 검사 영역별 설명과 일상 장면 서술
+- 작은 세부 모듈: `domainFocus`, `storyScene`의 '생활 기능 영향' 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 발달 이력과 분리한 AUT-17 생활 기능 영향 영역에 기존 발달 이력용 문장이 잘못 재사용되지 않도록 전용 설명 추가.
+- 변경 내용: 필요한 환경 조정·추가 노력과 학교·일·관계·일상 활동의 영향을 설명하는 영역 초점 및 생활 장면 문구를 추가.
+- 기준 커밋: `fe74298b64dd5bd9a57ba94148571c1e0d2db3c6`.
+- 소스 변경 커밋: `af67e0504eb31f12cac5542a6d212d540a6cae28`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI 재실행 전.
+- APK: 미빌드.
