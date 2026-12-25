@@ -73,8 +73,9 @@ class NeonAssessmentDesignTest {
         assertFalse(assessmentArchiveCanPersist(record("sample", 40L, sample = true)))
         assertTrue(assessmentArchiveCanPersist(first.copy(route = 118)))
         assertTrue(assessmentArchiveCanPersist(first.copy(route = 135)))
-        assertTrue(assessmentArchiveCanPersist(first.copy(answered = 1)))
-        assertFalse(assessmentArchiveCanPersist(first.copy(answered = 0)))
+        assertFalse(assessmentArchiveCanPersist(first.copy(answered = 1)))
+        assertTrue(assessmentArchiveCanPersist(first.copy(route = 118, answered = 1)))
+        assertFalse(assessmentArchiveCanPersist(first.copy(route = 118, answered = 0)))
         assertFalse(assessmentArchiveCanPersist(first.copy(route = 117)))
     }
 
@@ -82,6 +83,9 @@ class NeonAssessmentDesignTest {
         val real = ArchivedAssessmentReport("r", Theme2Routes.NBTI_TEST, "NBTI", "nbti", 1L,
             2, 2, false, false, "일반", "g", "전문", "p", emptyList(), "참고")
         val preview = real.copy(id = "d", route = 118, preview = true)
+        val realDraft = real.copy(id = "draft-real", route = 118)
+        assertTrue(assessmentArchiveCanPersist(realDraft))
+        assertTrue(assessmentHasCompletedBefore(listOf(realDraft), 118))
         assertFalse(assessmentHasCompletedBefore(emptyList(), Theme2Routes.NBTI_TEST))
         assertFalse(assessmentHasCompletedBefore(listOf(real.copy(sample = true)), Theme2Routes.NBTI_TEST))
         assertFalse(assessmentHasCompletedBefore(listOf(real.copy(answered = 1)), Theme2Routes.NBTI_TEST))
