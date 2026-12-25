@@ -1,7 +1,7 @@
 // App page: N/A — ACTIVE 21개 검사 공통 리포트 서술 계획 계층
 package com.lovematchai
 
-internal enum class AssessmentNarrativeInsightKind { CORE_PATTERN, PERSONAL_RESOURCE, CROSS_FACET_INTERACTION, LIMITED_EVIDENCE }
+internal enum class AssessmentNarrativeInsightKind { CORE_PATTERN, PERSONAL_RESOURCE, CROSS_FACET_INTERACTION, RESPONSE_DISTRIBUTION, LIMITED_EVIDENCE }
 internal enum class AssessmentNarrativeEvidenceLevel { SINGLE_RESPONSE, LIMITED_RESPONSES, REPEATED_RESPONSES }
 
 internal data class AssessmentNarrativeInsight(
@@ -13,6 +13,8 @@ internal data class AssessmentNarrativeInsight(
     val evidenceCount: Int,
     val evidenceLevel: AssessmentNarrativeEvidenceLevel,
     val analysisState: String,
+    val meanSignal: Double? = null,
+    val signalRange: Double? = null,
     val generalEligible: Boolean,
     val professionalEligible: Boolean
 )
@@ -45,18 +47,51 @@ internal object AssessmentNarrativePlanner {
             }.map { it.questionId }.distinct().sorted()
             if (ids.isEmpty()) return@forEach
             val repeated = pattern.scoredEvidenceCount >= MINIMUM_REPEATED_EVIDENCE
-            insights += AssessmentNarrativeInsight(
-                id = "pattern:${pattern.facetId}:${pattern.meaning}:${pattern.metric.name}",
-                kind = if (repeated) AssessmentNarrativeInsightKind.CORE_PATTERN else AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
-                title = pattern.facetLabel,
-                facetIds = listOf(pattern.facetId),
-                evidenceQuestionIds = ids,
-                evidenceCount = pattern.scoredEvidenceCount,
-                evidenceLevel = evidenceLevel(pattern.scoredEvidenceCount),
-                analysisState = pattern.state.name,
-                generalEligible = repeated && pattern.state != AssessmentFacetPatternState.INSUFFICIENT_EVIDENCE,
-                professionalEligible = true
-            )
+            if (repeated) {
+                insights += AssessmentNarrativeInsight(
+                    id = "pattern:${pattern.facetId}:${pattern.meaning}:${pattern.metric.name}",
+                    kind = AssessmentNarrativeInsightKind.CORE_PATTERN,
+                    title = pattern.facetLabel,
+                    facetIds = listOf(pattern.facetId),
+                    evidenceQuestionIds = ids,
+                    evidenceCount = pattern.scoredEvidenceCount,
+                    evidenceLevel = evidenceLevel(pattern.scoredEvidenceCount),
+                    analysisState = pattern.state.name,
+                    meanSignal = pattern.meanSignal,
+                    signalRange = pattern.signalRange,
+                    generalEligible = pattern.state != AssessmentFacetPatternState.INSUFFICIENT_EVIDENCE,
+                    professionalEligible = false
+                )
+                insights += AssessmentNarrativeInsight(
+                    id = "distribution:${pattern.facetId}:${pattern.meaning}:${pattern.metric.name}",
+                    kind = AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION,
+                    title = pattern.facetLabel,
+                    facetIds = listOf(pattern.facetId),
+                    evidenceQuestionIds = ids,
+                    evidenceCount = pattern.scoredEvidenceCount,
+                    evidenceLevel = evidenceLevel(pattern.scoredEvidenceCount),
+                    analysisState = pattern.state.name,
+                    meanSignal = pattern.meanSignal,
+                    signalRange = pattern.signalRange,
+                    generalEligible = false,
+                    professionalEligible = true
+                )
+            } else {
+                insights += AssessmentNarrativeInsight(
+                    id = "pattern:${pattern.facetId}:${pattern.meaning}:${pattern.metric.name}",
+                    kind = AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
+                    title = pattern.facetLabel,
+                    facetIds = listOf(pattern.facetId),
+                    evidenceQuestionIds = ids,
+                    evidenceCount = pattern.scoredEvidenceCount,
+                    evidenceLevel = evidenceLevel(pattern.scoredEvidenceCount),
+                    analysisState = pattern.state.name,
+                    meanSignal = pattern.meanSignal,
+                    signalRange = pattern.signalRange,
+                    generalEligible = false,
+                    professionalEligible = true
+                )
+            }
         }
 
         strengths.resourceFindings.forEach { finding ->
@@ -68,19 +103,38 @@ internal object AssessmentNarrativePlanner {
             if (ids.isEmpty()) return@forEach
             val confirmed = finding.state == AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED ||
                 finding.state == AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
+            val repeated = finding.scoredEvidenceCount >= MINIMUM_REPEATED_EVIDENCE
             insights += AssessmentNarrativeInsight(
                 id = "resource:${finding.facetId}",
-                kind = if (finding.scoredEvidenceCount >= MINIMUM_REPEATED_EVIDENCE)
-                    AssessmentNarrativeInsightKind.PERSONAL_RESOURCE else AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
+                kind = if (repeated) AssessmentNarrativeInsightKind.PERSONAL_RESOURCE
+                    else AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
                 title = finding.facetLabel,
                 facetIds = listOf(finding.facetId),
                 evidenceQuestionIds = ids,
                 evidenceCount = finding.scoredEvidenceCount,
                 evidenceLevel = evidenceLevel(finding.scoredEvidenceCount),
                 analysisState = finding.state.name,
-                generalEligible = confirmed && finding.scoredEvidenceCount >= MINIMUM_REPEATED_EVIDENCE,
-                professionalEligible = true
+                meanSignal = finding.meanSignal,
+                signalRange = finding.signalRange,
+                generalEligible = confirmed && repeated,
+                professionalEligible = !confirmed || !repeated
             )
+            if (repeated) {
+                insights += AssessmentNarrativeInsight(
+                    id = "resource-distribution:${finding.facetId}",
+                    kind = AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION,
+                    title = finding.facetLabel,
+                    facetIds = listOf(finding.facetId),
+                    evidenceQuestionIds = ids,
+                    evidenceCount = finding.scoredEvidenceCount,
+                    evidenceLevel = evidenceLevel(finding.scoredEvidenceCount),
+                    analysisState = finding.state.name,
+                    meanSignal = finding.meanSignal,
+                    signalRange = finding.signalRange,
+                    generalEligible = false,
+                    professionalEligible = true
+                )
+            }
         }
 
         interactions.interactions.forEach { interaction ->
@@ -106,7 +160,7 @@ internal object AssessmentNarrativePlanner {
                     AssessmentNarrativeEvidenceLevel.LIMITED_RESPONSES
                 else AssessmentNarrativeEvidenceLevel.REPEATED_RESPONSES,
                 analysisState = interaction.state.name,
-                generalEligible = repeated,
+                generalEligible = false,
                 professionalEligible = true
             )
         }
@@ -132,6 +186,7 @@ internal object AssessmentNarrativePlanner {
         AssessmentNarrativeInsightKind.CORE_PATTERN -> 0
         AssessmentNarrativeInsightKind.PERSONAL_RESOURCE -> 1
         AssessmentNarrativeInsightKind.CROSS_FACET_INTERACTION -> 2
-        AssessmentNarrativeInsightKind.LIMITED_EVIDENCE -> 3
+        AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION -> 3
+        AssessmentNarrativeInsightKind.LIMITED_EVIDENCE -> 4
     }
 }
