@@ -9004,3 +9004,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `d3073eba8574ddde171f86f7d99398625f7f8c1c`.
 - 검증 상태: 소스 반영 확인. 단일 선택 회귀 테스트 수정 및 CI 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:13:46.525+09:00 BIP-17 단일 선택 응답에 맞춘 시기 맥락 회귀 테스트 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 기분 변화 검사 일반·전문 리포트
+- 대형 기능 모듈: BIP-17 단일 선택 시기 맥락 해석 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 실제 BIP-17이 단일 선택임을 확인해 앞선 회귀 테스트의 복수 선택 인코딩을 실제 입력 방식에 맞게 수정.
+- 변경 내용: 같은 시기·서로 다른 시기·시점 불명확의 세 선택지를 단일 정수 인덱스로 테스트하고, 일반·전문 문구가 각각 구분되며 선택지 원문이 노출되지 않는지 확인.
+- 기준 커밋: `c577974b5f2fb67f4f6e273825fc41487e50a448`.
+- 테스트 변경 커밋: `af748dcb242ae54a918046ef93ebc7e5c7c1c90a`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
+- APK: 미빌드.
