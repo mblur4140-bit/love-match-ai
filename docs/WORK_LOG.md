@@ -5135,3 +5135,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 대표 사례 선택 검증 플래그의 범위를 전체 NBTI·ADHD·사이코패스 검사 반복문 바깥으로 이동. 각 검사에서는 3개 초과 영역의 선택 근거만 검증하고, 전체 검사 묶음에서 최소 한 영역 이상 대표 사례 선택이 확인되는지 검증.
 - 기준 커밋: `9f3aaec11d81c6ba3dfaac35b7c1eb10938b9c7e`. 테스트 변경 커밋: `0302b890355c5e8cf9adcd20820c35e581591cbf`.
 - 검증: 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:03:00 KST — 기존 전문 리포트 근거 테스트를 대표 사례 정책에 맞게 갱신
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과·전문 리포트. 대형 기능 모듈: 단일 단계 검사 전문 리포트 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageProfessionalReportsRetainSelectedQuestionAndChoiceEvidence`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 대표 근거 선택 이후에는 각 영역의 첫 문항이 반드시 출력되지 않으므로, 과거의 첫 문항 고정 assertion이 새 동작과 충돌함.
+- 변경 내용: 첫 영역에서 실제 대표 선택 규칙(응답 신호 최저·중앙·최고, 3개 이하이면 전체)을 독립적으로 계산하고, 해당 질문·선택 답변 근거가 리포트에 포함되는지 검증하도록 수정. 태그·해석 안내 출력 검증은 유지.
+- 기준 커밋: `1d8bbf0ba78f0b95d7462008b578a06890c54e1b`. 테스트 변경 커밋: `3b9293b4376d03d92846e78df830cb1bc9b486f6`.
+- 검증: 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
