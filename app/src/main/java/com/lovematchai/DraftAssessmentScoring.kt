@@ -393,6 +393,9 @@ internal object DraftAssessmentEngine {
         val custom = customRule(id)
         if (custom != null) return withQualitativeResponseDetails(test, question, custom)
 
+        val itemProfile = domainSpecificRule(test, question)
+        if (itemProfile != null) return withQualitativeResponseDetails(test, question, itemProfile)
+
         val options = test.options.mapIndexed { index, label ->
             DraftAnswerOption(label, index)
         }
@@ -435,6 +438,66 @@ internal object DraftAssessmentEngine {
                 DraftSignalMeaning.SAFETY_CHECK -> "안전 확인 응답이며 점수에 합산하지 않음"
             }
         ))
+    }
+
+    /**
+     * Explicit profile for questions without a hand-authored item override.
+     * The profile is selected by the assessment's measured facet, not by a
+     * catch-all route score. Item overrides above remain authoritative.
+     */
+    private fun domainSpecificRule(test: DraftTest, question: DraftQuestion): DraftQuestionRule? {
+        val domain = question.domain
+        val profile = when (test.route) {
+            118 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            119 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            120 -> EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            121 -> EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            122 -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            123 -> EvidenceMetric.AGREEMENT to DraftSignalMeaning.PERSONAL_RESOURCE
+            124 -> if (domain.contains("대처 자원")) {
+                EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
+            } else EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            125 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            126 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            127 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            128 -> if (domain.contains("식사 리듬")) {
+                EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            } else EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            129 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            130 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            131 -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            Theme2Routes.BPD_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            Theme2Routes.EMOTION_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
+            Theme2Routes.EMPATHY_TEST -> if (domain.contains("불편감")) {
+                EvidenceMetric.IMPACT to DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            } else EvidenceMetric.FREQUENCY to DraftSignalMeaning.PERSONAL_RESOURCE
+            Theme2Routes.AUTISM_TEST -> EvidenceMetric.FREQUENCY to DraftSignalMeaning.PATTERN_ENDORSEMENT
+            else -> return null
+        }
+        val options = test.options.mapIndexed { index, label -> DraftAnswerOption(label, index) }
+        if (options.size < 2) return null
+        val polarity = when {
+            question.id in setOf("SE-04", "SE-08", "SE-10", "SE-12", "SE-14", "SE-16",
+                "EMO-08", "EMO-12", "EMP-04") -> DraftScorePolarity.REVERSE
+            else -> DraftScorePolarity.FORWARD
+        }
+        val (metric, meaning) = profile
+        val interpretation = when (meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE ->
+                "${domain}에서 경험한 빈도 또는 생활 부담을 묻는 문항입니다. 높은 값은 보고된 경험이 많거나 영향이 컸다는 뜻이며 진단을 의미하지 않습니다."
+            DraftSignalMeaning.PERSONAL_RESOURCE ->
+                "${domain}에서 활용하는 심리적 자원과 대처 경험을 살펴봅니다. 높은 값은 해당 자원을 더 자주 활용한다고 보고한 방향입니다."
+            DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                "${domain}의 반복되는 경험·선호 패턴을 살펴봅니다. 높은 값은 해당 패턴을 더 자주 경험하거나 설명에 더 가깝다고 보고한 방향이며 진단을 뜻하지 않습니다."
+            else -> "${domain}에 관한 맥락 응답이며 종합 점수로 단정하지 않습니다."
+        }
+        return DraftQuestionRule(
+            options = options,
+            meaning = meaning,
+            polarity = polarity,
+            metric = metric,
+            interpretation = interpretation
+        )
     }
 
     private fun customRule(id: String): DraftQuestionRule? {
