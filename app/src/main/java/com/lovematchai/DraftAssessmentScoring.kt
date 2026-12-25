@@ -1181,6 +1181,9 @@ internal object DraftAssessmentEngine {
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
+        bipolarDurationNoEpisodeNarrative(domain, professional)?.let {
+            return "${storyScene(domain.domain)} $it"
+        }
         if (domain.scoredCount < 3) {
             // Keep the item-level evidence limitation, but anchor it in this
             // facet's actual life scene instead of repeating one generic opener.
@@ -1198,6 +1201,29 @@ internal object DraftAssessmentEngine {
             "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
         } else null
         return listOfNotNull(scene, personalizedStory, detail).joinToString(" ")
+    }
+
+    private fun bipolarDurationNoEpisodeNarrative(
+        domain: DraftDomainResult, professional: Boolean
+    ): String? {
+        if (domain.metric != EvidenceMetric.DURATION) return null
+        val bipolarItems = domain.evidence.filter { it.questionId == "BIP-13" || it.questionId == "BIP-24" }
+        val noEpisode = bipolarItems.any { item ->
+            item.selectedTexts.any { it == "해당 시기가 없었다" }
+        }
+        if (!noEpisode) return null
+
+        val hasDuration = bipolarItems.any { (it.interpretedScore ?: 0.0) > 0.0 }
+        return when {
+            hasDuration && professional ->
+                "점수화된 지속 기간 응답 ${domain.scoredCount}개에 해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어, 하나의 지속 기간으로 요약하지 않습니다."
+            hasDuration ->
+                "기간 문항 중에는 해당 시기가 없었다는 답과 실제 기간을 선택한 답이 함께 있어, 지속 기간을 하나로 단정하지 않아요."
+            professional ->
+                "점수화된 지속 기간 응답 ${domain.scoredCount}개에서 최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다. 이를 짧은 지속 기간을 보고한 것으로 해석하지 않습니다."
+            else ->
+                "최근 12개월 동안 해당 시기가 없었다고 답했어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."
+        }
     }
 
     private fun limitedEvidenceNarrative(
