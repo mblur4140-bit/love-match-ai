@@ -674,13 +674,15 @@ internal object DraftAssessmentEngine {
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
-        val scored = domains.filter { it.meanScore != null }
-        if (scored.isNotEmpty()) {
-            append(scored.map { domain ->
+        val reportDomains = domains.filter {
+            it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
+        }
+        if (reportDomains.isNotEmpty()) {
+            append(reportDomains.map { domain ->
                 "${domain.domain}에서는\n${domainNarrative(domain, professional = false)}"
             }.joinToString("\n\n"))
-        } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
-            append("점수로 바꾸지 않고 상황을 이해하는 데 필요한 응답도 함께 살펴봤어요.")
+        } else if (domains.any { it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
+            append("일부 응답은 일반 영역 점수와 분리해 안전 확인 정보로 살펴봤어요.")
         } else {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
@@ -894,7 +896,7 @@ internal object DraftAssessmentEngine {
         domain: DraftDomainResult, professional: Boolean
     ): String {
         val mean = domain.meanScore ?: return when (domain.meaning) {
-            DraftSignalMeaning.CONTEXT_ONLY -> "점수에 합산하지 않고 상황을 이해하는 정보로 반영했습니다."
+            DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain)
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
@@ -905,7 +907,12 @@ internal object DraftAssessmentEngine {
         val opening = "$scene $story"
         val contextualOpening = opening
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
-        if (!professional) return listOfNotNull(contextualOpening, personalizedStory).joinToString(" ")
+        if (!professional) {
+            val limitedEvidenceNote = if (domain.scoredCount < 3) {
+                "현재 확인된 점수 응답은 ${domain.scoredCount}개라, 반복되는 특징으로 단정하지 않고 지금 드러난 모습까지만 살펴보는 편이 정확해요."
+            } else null
+            return listOfNotNull(contextualOpening, personalizedStory, limitedEvidenceNote).joinToString(" ")
+        }
         val detail = when {
             domain.scoredCount < 3 ->
                 "아직 함께 살펴볼 수 있는 점수 응답이 많지 않아, 지금 확인된 장면까지만 이야기할 수 있습니다."
@@ -915,6 +922,18 @@ internal object DraftAssessmentEngine {
             else -> domainReflection(domain)
         }
         return listOfNotNull(contextualOpening, personalizedStory, detail).joinToString(" ")
+    }
+
+    private fun contextOnlyNarrative(domain: DraftDomainResult): String {
+        val selectedContext = domain.evidence
+            .flatMap { it.selectedTexts }
+            .map(String::trim)
+            .filter(String::isNotEmpty)
+            .distinct()
+        if (selectedContext.isEmpty()) {
+            return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
+        }
+        return "이 영역에서 선택한 상황은 ${selectedContext.joinToString(" · ")}예요. 이 정보는 점수나 종합지수에 더하지 않고, 결과를 이해하는 맥락으로만 사용했어요."
     }
 
     private fun domainReflection(domain: DraftDomainResult): String = when {
