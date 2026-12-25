@@ -419,8 +419,8 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 로그인·회원가입·비밀번호 찾기 | 인증 화면 디자인 | AuthGate, NeonBrand, NeonBackdrop | `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 인증 API 그대로, 화면 변경 |
 | 홈·검사 허브 | 4가지 주요 검사 및 기존 21개 주제 | Theme2HomeScreen, Theme2TestHubScreen, NeonFeaturedCard, NeonMenuRow | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 실제 메뉴 연결 유지, 문항 없는 경계선 특성은 준비 중 |
 | 단일검사·결과 | 기존 NBTI·ADHD·사이코패스 문항/리포트 | OneStageAssessmentScreen, NeonCompletionRing | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 기존 문항·채점·서술 유지, 벡터 레이아웃 변경 |
-| 추가 검사 검토 | 문항 초안 테스트 및 비진단 응답 요약 | DraftAssessmentBank, DraftAssessmentScreen | `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 14개 204문항, 관리자 검토 전용; 10개 응답 흐름, 4개 문항 열람만 |
-| 공통 내비게이션·설정·기존 리포트 보관함 | 실제 진입 및 기록 시각화 | Theme2Routes, Theme2TopBar, Theme2BottomBar, Theme2SettingsScreen, ReportInventoryScreen, GrowthJourneySummaryCard | `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt` | 메뉴/인증/저장 정책 유지; 검사 초안 경로 118~131, 준비 중 상세 132 |
+| 추가 검사 검토 | 추가 18개 자체 제작 검사 응답·영역 분석·일반/전문 리포트 | `DraftAssessmentBank`, `DraftAssessmentEngine`, `DraftAssessmentScreen` | `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 18개 256문항 전체 응답 규칙 연결 및 실제 응답 기반 결과 생성; 관리자/디버그 전용, 검증 전 일반 공개 금지 |
+| 공통 내비게이션·설정·기존 리포트 보관함 | 실제 진입 및 기록 시각화 | Theme2Routes, Theme2TopBar, Theme2BottomBar, Theme2SettingsScreen, ReportInventoryScreen, GrowthJourneySummaryCard | `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt` | 메뉴/인증/저장 정책 유지; 추가 검사 경로 118~135, 관리자/디버그 전용 접근 정책 유지 |
 
 
 ## 2026-12-25 — 21개 검사 전체 질문·리포트 UI 테스트 연결
