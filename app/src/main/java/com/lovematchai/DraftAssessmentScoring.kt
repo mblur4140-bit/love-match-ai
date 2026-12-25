@@ -370,7 +370,7 @@ internal object DraftAssessmentEngine {
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.joinToString("\n\n") { domain ->
-                "• ${domain.domain}\n${friendlyScoreDescription(domain.meanScore!!, domain.meaning, domain.metric)} ${domainFocus(domain.domain)}"
+                "${domain.domain}에서는\n${friendlyScoreDescription(domain.meanScore!!, domain.meaning, domain.metric)} ${domainFocus(domain.domain)}"
             })
             append("\n\n각 영역은 서로 다른 경험을 살펴보기 때문에 하나의 점수로 합쳐 우열을 정하지 않았습니다. 어느 영역이 더 높다는 사실만으로 그 이유까지 알 수 있는 것은 아니에요.")
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
@@ -425,7 +425,7 @@ internal object DraftAssessmentEngine {
         }
 
         domains.forEach { domain ->
-            append("${domain.domain}\n")
+            append("${domain.domain}에서는\n")
             val mean = domain.meanScore
             if (mean != null) {
                 append(friendlyScoreDescription(mean, domain.meaning, domain.metric) + " ")
