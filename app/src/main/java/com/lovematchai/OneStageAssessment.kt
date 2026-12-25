@@ -1083,13 +1083,13 @@ internal object OneStageScoring {
                     } else {
                         append("응답 신호가 비교적 좁은 범위에 모여 있습니다. ")
                     }
-                    append("이는 현재 답변의 범위를 요약한 것으로 검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.\\n")
+                    append("이는 현재 답변의 범위를 요약한 것으로 검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.\n")
                 } else {
-                    append("응답 패턴 검토: 비교할 수 있는 점수화 응답이 3개 미만이어서 영역 내 반복 패턴을 판단하기 어렵습니다.\\n")
+                    append("응답 패턴 검토: 비교할 수 있는 점수화 응답이 3개 미만이어서 영역 내 반복 패턴을 판단하기 어렵습니다.\n")
                 }
                 val representativeItems = representativeEvidence(d.evidence)
                 if (d.evidence.size > 3) {
-                    append("대표 응답 근거 (낮은·중간·높은 응답 신호)\\n")
+                    append("대표 응답 근거 (낮은·중간·높은 응답 신호)\n")
                 }
                 representativeItems.forEach { item ->
                     val metricName = when (item.choiceTags.metric) {
