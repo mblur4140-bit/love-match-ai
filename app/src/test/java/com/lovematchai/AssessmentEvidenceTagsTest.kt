@@ -886,4 +886,27 @@ class AssessmentEvidenceTagsTest {
         assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
     }
 
+
+    @Test fun draftReportsRenderEachMeasurementDomainUnderOneHeading() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                when (DraftAssessmentEngine.ruleFor(test, question).mode) {
+                    DraftAnswerMode.SINGLE_CHOICE -> DraftAssessmentEngine.optionsFor(test, question).lastIndex
+                    DraftAnswerMode.MULTI_SELECT -> DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            fun headings(report: String) = Regex("(?m)^(.+?)에서는$").findAll(report)
+                .map { it.groupValues[1] }.toList()
+
+            val professionalHeadings = headings(result.professionalText)
+            assertEquals("${test.title}: professional report must not repeat a domain heading",
+                professionalHeadings.size, professionalHeadings.distinct().size)
+
+            val generalHeadings = headings(result.generalText)
+            assertEquals("${test.title}: general report must not repeat a domain heading",
+                generalHeadings.size, generalHeadings.distinct().size)
+        }
+    }
+
 }
