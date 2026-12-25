@@ -241,6 +241,18 @@ internal class AssessmentArchiveSession(
 
 }
 
+internal fun isRawAssessmentEvidenceLine(line: String): Boolean {
+    val label = line.substringBefore(" · ").trim()
+    return line.startsWith("질문 태그:") ||
+        line.startsWith("선택 응답:") ||
+        line.startsWith("근거 태그:") ||
+        line.startsWith("응답 태그:") ||
+        line.startsWith("해석 구분:") ||
+        line.startsWith("문항 근거:") ||
+        line.startsWith("기준 기간 ") ||
+        label.matches(Regex("[A-Z][A-Z0-9_-]{2,}"))
+}
+
 @Composable
 internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
     val n = NeonAssessmentDesign
@@ -274,7 +286,10 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }?.let {
                 NeonVectorMeter((it/4.0).toFloat(),accent,cells=16)
             }
-            (if (professional) section.professionalLines else section.generalLines).forEach { line ->
+            val reportLines = if (professional) {
+                section.professionalLines.filterNot(::isRawAssessmentEvidenceLine)
+            } else section.generalLines
+            reportLines.forEach { line ->
                 if (record.preview && professional) HorizontalDivider(color = n.outline)
                 Text(line, color = if (record.preview && professional) n.ink else n.muted, fontSize = 13.sp, lineHeight = 19.sp)
             }
