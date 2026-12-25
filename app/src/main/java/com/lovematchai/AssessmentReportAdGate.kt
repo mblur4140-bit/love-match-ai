@@ -27,9 +27,9 @@ import kotlinx.coroutines.delay
 
 private const val ASSESSMENT_TEST_REWARDED_UNIT = "ca-app-pub-3940256099942544/5224354917"
 
-/** This grant is local to the specific result; it never grants points or a server entitlement. */
-internal fun assessmentReportCanOpen(rewardEarned: Boolean, policyConfirmed: Boolean, adsRequired: Boolean): Boolean =
-    rewardEarned || (policyConfirmed && !adsRequired)
+/** Only an uninterrupted professional-report visit is authorized; stored report history is not a grant. */
+internal fun assessmentReportCanOpen(requested: Boolean, visitRewardEarned: Boolean, policyConfirmed: Boolean, adsRequired: Boolean): Boolean =
+    requested && (visitRewardEarned || (policyConfirmed && !adsRequired))
 
 /** Never generate live impressions from draft, sample or debug report testing. */
 internal fun assessmentReportAdUnitId(preview: Boolean, debug: Boolean, configured: String): String =
@@ -72,18 +72,15 @@ internal fun AssessmentReportTabs(
     preview: Boolean,
     accent: Color = NeonAssessmentDesign.cyan,
     initialProfessional: Boolean = false,
-    alreadyUnlocked: Boolean = false,
-    showTabs: Boolean = true,
-    onRewardEarned: () -> Unit = {}
+    showTabs: Boolean = true
 ): Boolean {
     val context = LocalContext.current
     val n = NeonAssessmentDesign
     var requested by rememberSaveable(resultId) { mutableStateOf(initialProfessional) }
-    var rewardEarned by rememberSaveable(resultId) { mutableStateOf(alreadyUnlocked) }
-    val earned = rewardEarned || alreadyUnlocked
-    val onReward by rememberUpdatedState(onRewardEarned)
+    // A fresh composition or new tab visit never inherits a previous reward, even from disk.
+    var visitRewardEarned by remember(resultId) { mutableStateOf(false) }
     var policyConfirmed by remember(resultId, connection.accessToken) { mutableStateOf(false) }
-    var policyChecking by remember(resultId, connection.accessToken) { mutableStateOf(initialProfessional && !alreadyUnlocked) }
+    var policyChecking by remember(resultId, connection.accessToken) { mutableStateOf(initialProfessional) }
     var policyError by remember(resultId, connection.accessToken) { mutableStateOf(false) }
     var refreshRequest by remember(resultId) { mutableIntStateOf(0) }
     var loadingAd by remember(resultId) { mutableStateOf(false) }
@@ -99,7 +96,7 @@ internal fun AssessmentReportTabs(
     }
 
     val adsRequired = AppFeatureFlags.reportAdsEnabled
-    val professional = requested && assessmentReportCanOpen(earned, policyConfirmed, adsRequired)
+    val professional = assessmentReportCanOpen(requested, visitRewardEarned, policyConfirmed, adsRequired)
 
     fun refreshPolicy() {
         policyConfirmed = false
@@ -110,8 +107,8 @@ internal fun AssessmentReportTabs(
     }
 
     // Confirm the remote setting at the point of access, not from an uninitialized default.
-    LaunchedEffect(connection.accessToken, connection.baseUrl, resultId, requested, refreshRequest, earned) {
-        if (!requested || earned) return@LaunchedEffect
+    LaunchedEffect(connection.accessToken, connection.baseUrl, resultId, requested, refreshRequest, visitRewardEarned) {
+        if (!requested || visitRewardEarned) return@LaunchedEffect
         policyChecking = true
         policyConfirmed = false
         policyError = false
@@ -141,7 +138,7 @@ internal fun AssessmentReportTabs(
     }
 
     fun startAd() {
-        if (!active || !requested || earned || !policyConfirmed ||
+        if (!active || !requested || visitRewardEarned || !policyConfirmed ||
             !AppFeatureFlags.reportAdsEnabled || policyChecking || loadingAd || showingAd) return
         val unit = assessmentReportAdUnitId(preview, BuildConfig.DEBUG, AppFeatureFlags.reportAdUnitId)
         if (unit.isBlank()) {
@@ -189,12 +186,22 @@ internal fun AssessmentReportTabs(
                             return
                         }
                         showingAd = true
+                        var earned = false
+                        var dismissed = false
+                        fun grantCurrentVisit() {
+                            if (active && attempt == id && requested && earned && dismissed) {
+                                visitRewardEarned = true
+                                message = ""
+                            }
+                        }
                         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                             override fun onAdDismissedFullScreenContent() {
                                 if (!active || attempt != id) return
+                                dismissed = true
                                 showingAd = false
                                 AssessmentAdsSdk.release(adOwner)
-                                if (!rewardEarned) message = "광고 시청이 완료되지 않았습니다. 일반 리포트는 계속 볼 수 있어요."
+                                if (!earned) message = "광고 시청이 완료되지 않았습니다. 다시 시도해 주세요."
+                                grantCurrentVisit()
                             }
                             override fun onAdFailedToShowFullScreenContent(error: AdError) {
                                 failed("광고를 재생하지 못했습니다. 다시 시도해 주세요.")
@@ -202,11 +209,10 @@ internal fun AssessmentReportTabs(
                         }
                         runCatching {
                             ad.show(activity) {
-                                // Only the SDK earned-reward callback grants this result's access.
-                                if (active && attempt == id) {
-                                    rewardEarned = true
-                                    message = ""
-                                    onReward()
+                                // A late SDK callback cannot grant a different visit.
+                                if (active && attempt == id && requested) {
+                                    earned = true
+                                    grantCurrentVisit()
                                 }
                             }
                         }.onFailure { failed("광고를 열지 못했습니다. 다시 시도해 주세요.") }
@@ -220,16 +226,22 @@ internal fun AssessmentReportTabs(
     }
 
     if (showTabs) NeonReportTabs(listOf("일반 리포트", "전문 리포트"), if (professional) 1 else 0, { selected ->
+        if (showingAd) return@NeonReportTabs
         if (selected == 0) {
             requested = false
+            visitRewardEarned = false
+            policyConfirmed = false
+            policyError = false
+            // Invalidate all callbacks, including a late reward after dismissal.
+            attempt++
             if (loadingAd) {
-                attempt++
                 loadingAd = false
                 AssessmentAdsSdk.release(adOwner)
             }
         } else if (!requested) {
+            visitRewardEarned = false
             requested = true
-            if (!earned) refreshPolicy()
+            refreshPolicy()
         } else if (policyError) refreshPolicy()
     }, accent)
 
@@ -250,7 +262,7 @@ internal fun AssessmentReportTabs(
                     }
                 }
                 else -> {
-                    Text("보상형 광고의 시청을 완료하면 이 검사 결과의 전문 리포트를 열 수 있습니다. 일반 리포트는 광고 없이 볼 수 있어요.",
+                    Text("전문 리포트는 열 때마다 보상형 광고 시청이 필요합니다. 일반 리포트는 광고 없이 볼 수 있어요.",
                         color = n.muted, fontSize = 13.sp, lineHeight = 20.sp)
                     NeonAction(
                         when {

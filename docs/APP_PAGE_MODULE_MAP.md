@@ -515,3 +515,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 내 리포트(11) → 일반/전문 상세 하단 → `AssessmentArchiveScreen`의 다시 하기 → 현재 노출 및 권한에 맞는 검사 시작 페이지로 이동. `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`. 검사 시작에서 동일 광고 게이트 적용; 숨겨진 검사 재노출 없음.
 - 앱 페이지: 관리자(7) 광고 설정 → 재검사는 기존 전체 광고 정책을 사용하며 전문 리포트 스위치와 독립, 동일 보상형 광고 단위 ID 사용을 안내. `app/src/main/java/com/lovematchai/AdminCenter.kt`. 서버 운영값·RPC·광고단위 ID/다른 메뉴 변경 없음.
 - 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` 완료 판별(실결과/샘플/초안/다른 검사/미완료)과 시도 승인 후 중복 잠금 제거 테스트.
+
+
+### 2026-12-25 — ACTIVE 전문 리포트 매번 보상형 광고 열람
+
+- 앱 페이지: 21개 검사 결과 (114–116,118–135) 및 내 리포트(11)의 21개 검사 전문 카드 상세. 대형 기능 모듈: 전문 리포트 열람, 광고 운영 정책. 세부 모듈: `AssessmentReportTabs`, `assessmentReportCanOpen`, `AssessmentArchiveScreen`, `OneStageAssessmentScreen`, `DraftAssessmentScreen`. 전문 탭 또는 전문 카드에 진입할 때마다 기존 서버 광고 설정을 확인하고 해당 열람의 SDK 보상 및 광고 닫힘 후만 전문 내용 표시. 일반 탭 이동/상세 종료 시 보상은 폐기; 같은 화면에서 스크롤·재구성은 무료. 과거 저장된 unlocked 필드는 파일 호환용으로 보존하되 권한에 사용하거나 새 보상으로 기록하지 않음. 보관 카드에는 매번 광고 후 열기 또는 조건 확인 표시. 기존 검사·보고서 보관 데이터와 재검사 광고 정책 보존.
+- 관리자(7) → 기존 전문 리포트 광고 스위치의 열람 정책 안내만 수정. 전문 또는 전체 OFF면 매 열람 무료; 국가/관리자 테스트 정책 유지. 서버 스위치·광고 단위 ID·레거시 HOLD 페이지의 권한은 변경하지 않음.
+- 구현: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `AssessmentArchive.kt`, `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AdminCenter.kt` (같은 패키지 경로). 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 열람별 승인/정책 미확인/관리자 OFF 테스트.

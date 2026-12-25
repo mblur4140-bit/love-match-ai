@@ -111,9 +111,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             }
             LaunchedEffect(record.id) { archive.add(record) }
             NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = true)
-            val detail = AssessmentReportTabs(connection, record.id, preview = true, accent = accent,
-                alreadyUnlocked = archive.records.any { it.id == record.id && it.unlocked },
-                onRewardEarned = { archive.add(record); archive.unlock(record.id) })
+            val detail = AssessmentReportTabs(connection, record.id, preview = true, accent = accent)
             AssessmentReportContent(record, detail)
             Text("테스트 기록은 이번 로그인 세션에서만 보관됩니다.", color = n.muted, fontSize = 12.sp)
             AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = true,

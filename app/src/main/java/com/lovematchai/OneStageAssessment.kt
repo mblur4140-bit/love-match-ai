@@ -1106,9 +1106,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                 }
                 LaunchedEffect(record.id) { archive.add(record) }
                 NeonReportOverview(record.title, art, record.answered, record.total, sample)
-                val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent,
-                    alreadyUnlocked = archive.records.any { it.id == record.id && it.unlocked },
-                    onRewardEarned = { archive.add(record); archive.unlock(record.id) })
+                val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
                 AssessmentReportContent(record, professional)
                 Text(if (sample) "테스트 기록은 이번 로그인 세션에서만 보관됩니다." else
                     if (archive.warning) "보관함 저장 상태를 확인해 주세요." else "내 리포트 보관함에서 다시 열람할 수 있습니다.",

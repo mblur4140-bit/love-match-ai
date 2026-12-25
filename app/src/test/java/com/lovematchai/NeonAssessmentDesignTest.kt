@@ -34,11 +34,19 @@ class NeonAssessmentDesignTest {
     }
 
     @Test fun professionalReportRequiresConfirmedOffPolicyOrEarnedReward() {
-        assertFalse(assessmentReportCanOpen(false, false, false))
-        assertFalse(assessmentReportCanOpen(false, true, true))
-        assertTrue(assessmentReportCanOpen(false, true, false))
-        assertTrue(assessmentReportCanOpen(true, false, true))
-        assertTrue(assessmentReportCanOpen(true, true, true))
+        assertFalse(assessmentReportCanOpen(true, false, false, false))
+        assertFalse(assessmentReportCanOpen(true, false, true, true))
+        assertTrue(assessmentReportCanOpen(true, false, true, false))
+        assertTrue(assessmentReportCanOpen(true, true, false, true))
+        assertTrue(assessmentReportCanOpen(true, true, true, true))
+        // Leaving the professional tab closes the grant even if a reward was previously earned.
+        assertFalse(assessmentReportCanOpen(false, true, true, true))
+        // A new visit to the same report does not inherit its previous reward.
+        assertFalse(assessmentReportCanOpen(true, false, true, true))
+        // Admin OFF applies to every new visit without a reward.
+        assertTrue(assessmentReportCanOpen(true, false, true, false))
+        // A stale/unconfirmed OFF setting cannot bypass the access gate.
+        assertFalse(assessmentReportCanOpen(true, false, false, false))
     }
 
     @Test fun previewAndDebugUseOnlyTheTestRewardedUnit() {

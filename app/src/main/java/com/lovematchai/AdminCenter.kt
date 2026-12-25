@@ -669,8 +669,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             adSwitch("테스트 광고 모드", adTestMode) { adTestMode = it }
                             Divider(color = Theme2Design.cardOutline)
                             adSwitch("포인트 적립 광고", pointsAdsEnabled) { pointsAdsEnabled = it }
-                            adSwitch("전문 리포트 해제 광고", reportAdsEnabled) { reportAdsEnabled = it }
-                            Text("21개 검사에 공통 적용됩니다. ON: 광고 시청 완료 후 전문 리포트 열기. OFF(또는 전체 광고 OFF): 전문 리포트를 광고 없이 열기. 일반 리포트는 항상 무료입니다.",
+                            adSwitch("전문 리포트 열람 광고", reportAdsEnabled) { reportAdsEnabled = it }
+                            Text("21개 검사 및 보관함에 공통 적용됩니다. ON: 전문 리포트를 열 때마다 광고 시청 완료 필요. OFF(또는 전체 광고 OFF): 전문 리포트를 매번 광고 없이 열기. 일반 리포트는 항상 무료입니다.",
                                 color = Ink.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                             Text("재검사는 전체 광고 허용 설정을 따릅니다. 재검사 광고에는 기존 전문 리포트 보상형 광고 단위 ID를 사용하며, 전문 리포트 스위치와는 독립적입니다.",
                                 color = Ink.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)

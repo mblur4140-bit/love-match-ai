@@ -55,6 +55,7 @@ internal data class ArchivedAssessmentReport(
     val generalHeading: String, val generalText: String,
     val professionalHeading: String, val professionalText: String,
     val sections: List<ArchivedReportSection>, val disclaimer: String,
+    // Retained for compatibility with existing encrypted records; never authorizes report viewing.
     val unlocked: Boolean = false
 )
 
@@ -158,7 +159,7 @@ internal object AssessmentArchiveStorage {
         check(dir.isDirectory || dir.mkdirs())
         val target = File(dir, "${report.id}.report")
         val atomic = AtomicFile(target)
-        // Never overwrite a later earned grant with an earlier queued write.
+        // Preserve the historical field for old records, without using it as viewing permission.
         val old = if (target.exists()) read(owner, target) else null
         val record = report.copy(unlocked = report.unlocked || old?.unlocked == true)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -229,13 +230,6 @@ internal class AssessmentArchiveSession(
         persist(record)
     }
 
-    fun unlock(id: String) {
-        val record = records.firstOrNull { it.id == id } ?: return
-        if (record.unlocked) return
-        val updated = record.copy(unlocked = true)
-        records = records.map { if (it.id == id) updated else it }
-        persist(updated)
-    }
 }
 
 @Composable
@@ -305,8 +299,7 @@ internal fun AssessmentArchiveScreen(
                 NeonReportOverview(chosen.title, chosen.art, chosen.answered, chosen.total, chosen.sample, chosen.preview)
                 val access = if (professionalCard) AssessmentReportTabs(connection, chosen.id,
                     preview = chosen.preview || chosen.sample, accent = n.accent(chosen.art),
-                    initialProfessional = true, alreadyUnlocked = chosen.unlocked, showTabs = false,
-                    onRewardEarned = { session.unlock(chosen.id) }) else true
+                    initialProfessional = true, showTabs = false) else true
                 if (access) AssessmentReportContent(chosen, professionalCard)
                 if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다.", color = n.muted, fontSize = 12.sp)
                 if (canRetake(chosen.route)) {
@@ -346,7 +339,7 @@ internal fun AssessmentArchiveScreen(
                     }
                     Text(r.title, color = n.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
                     Text(archiveDate(r.createdAt), color = n.muted, fontSize = 11.sp)
-                    Text(if (professional) { if (r.unlocked) "해제됨" else if (AppFeatureFlags.reportAdsEnabled) "광고 후 열기" else "열람 조건 확인" } else "무료 열람",
+                    Text(if (professional) { if (AppFeatureFlags.reportAdsEnabled) "매번 광고 후 열기" else "열람 조건 확인" } else "무료 열람",
                         color = accent, fontSize = 11.sp)
                     if (r.preview || r.sample) Text("테스트 · 세션 내 기록", color = n.muted, fontSize = 10.sp)
                 }
