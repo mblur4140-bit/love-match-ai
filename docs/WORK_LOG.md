@@ -6444,3 +6444,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `846999e1d828cfea975e8b75ab5f66ef49e7c2ea`.
 - 결과 커밋: `3e5583369ad34573d78d6219132cdd61d26e29e8`.
 - 검증 상태: 테스트 수정 저장 완료. CI 단위 테스트 재실행 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:01:48 KST — 답변 요약형 문장 제거 및 이야기 서술 우선 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 답변 조합 기반 개인화 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `OneStageScoring.oneStageDomainNarrative`, 기존 `qualitativeEvidenceSummary`·`oneStageQualitativeEvidenceSummary` 제거
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 1차 엔진 연결 뒤에도 선택지의 키워드를 짧은 라벨로 바꿔 되풀이하는 문장이 남아 있어, 사용자가 지적한 답변 재설명 문제를 더 줄여야 했다.
+- 변경 내용: 추가 18개 검사와 NBTI·ADHD·사이코패스 리포트에서 기존 키워드 기반 답변 요약 문단을 제거하고, 응답 분포·맥락을 통합한 새 서술 분석 결과가 영역별 이야기의 중심에 놓이도록 변경했다. 관련 회귀 테스트도 답변 라벨 존재 여부가 아니라 동일 평균·상이 분포의 이야기 차이를 검증하도록 변경했다.
+- 보존 사항: 문항, 선택지, 점수, 검사별 지표, 안전 안내 및 진단 한계 문구는 변경하지 않았다.
+- 기준 커밋: `b5e11af0c80ce07f1cc5cf63f98d6dea1b6f5279`.
+- 결과 소스 커밋: `e2f87c86545d8d8ab09e8965cf9f95adc8d74458`.
+- 검증 상태: 소스·테스트 변경 저장 완료. CI 재실행 대기. APK 빌드 및 실기기 UI 검증은 수행하지 않았다.
