@@ -101,6 +101,11 @@ class AssessmentEvidenceTagsTest {
                 }
             }
             assertFalse(result.professionalText.contains("검사 해석의 한계"))
+            listOf("경향이 있습니다", "반드시 그런 것은 아닙니다", "참고용", "테스트용", "참고 자료")
+                .forEach { phrase ->
+                    assertFalse("General report should avoid repetitive caveat phrase: $phrase", result.generalText.contains(phrase))
+                    assertFalse("Professional report should avoid repetitive caveat phrase: $phrase", result.professionalText.contains(phrase))
+                }
         }
     }
 
@@ -109,8 +114,8 @@ class AssessmentEvidenceTagsTest {
             val questions = OneStageQuestionBank.questions(test)
             val answers = questions.mapIndexed { index, question -> index % question.choices.size }
             val result = OneStageScoring.analyze(test, questions, answers)
-            assertTrue("General report should use an approachable narrator for ${test.name}", result.generalText.contains("이번"))
-            assertTrue("Professional report should address the reader in plain language for ${test.name}", result.professionalText.contains("먼저") || result.professionalText.contains("아래 내용은"))
+            assertTrue("General report should contain a readable domain narrative for ${test.name}", result.generalText.contains("에서는\n"))
+            assertTrue("Professional report should contain a readable domain narrative for ${test.name}", result.professionalText.contains("에서는\n"))
 
             questions.forEachIndexed { index, question ->
                 assertFalse(
@@ -128,6 +133,11 @@ class AssessmentEvidenceTagsTest {
             listOf("문항 근거", "선택 응답:", "질문 태그:", "응답 태그:", "해석 안내:")
                 .forEach { label -> assertFalse(result.professionalText.contains(label)) }
             assertFalse(result.professionalText.contains("응답 패턴 검토:"))
+            listOf("경향이 있습니다", "반드시 그런 것은 아닙니다", "참고용", "테스트용", "참고 자료")
+                .forEach { phrase ->
+                    assertFalse("General report should avoid repetitive caveat phrase: $phrase", result.generalText.contains(phrase))
+                    assertFalse("Professional report should avoid repetitive caveat phrase: $phrase", result.professionalText.contains(phrase))
+                }
         }
     }
 
@@ -161,14 +171,14 @@ class AssessmentEvidenceTagsTest {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-            val summaries = result.professionalText.split("응답 차이가 함께 나타난 영역:").size - 1
+            val summaries = result.professionalText.split("상황에 따라 달라지는 부분").size - 1
             assertTrue("Variation analysis should be a single consolidated paragraph for ${test.name}", summaries <= 1)
             assertFalse(result.professionalText.contains("응답 패턴 검토:"))
             assertFalse(result.professionalText.contains("선택한 응답은"))
             if (summaries == 1) {
-                assertTrue(result.professionalText.contains("하나의 고정된 특성으로 단정하기보다"))
+                assertTrue(result.professionalText.contains("상대, 환경, 피로도와 맡은 역할에 따라 반응이 달라지는 지점"))
             }
-            assertTrue(result.professionalText.contains("해석의 한계:"))
+            assertFalse("Repeated caveat text belongs in the single report notice, not the narrative", result.professionalText.contains("해석의 한계:"))
         }
     }
 
