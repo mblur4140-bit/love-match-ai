@@ -182,6 +182,48 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun reportDomainParagraphsUseVariedNarrativeOpenings() {
+        fun paragraphLeads(report: String): List<String> =
+            report.split(Regex("(?m)^.+에서는\\n"))
+                .drop(1)
+                .map { it.trim().lineSequence().firstOrNull().orEmpty().substringBefore(".").trim() }
+                .filter { it.isNotBlank() }
+
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                when (DraftAssessmentEngine.ruleFor(test, question).mode) {
+                    DraftAnswerMode.SINGLE_CHOICE -> DraftAssessmentEngine.optionsFor(test, question).lastIndex
+                    DraftAnswerMode.MULTI_SELECT -> DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val scoredDomains = result.domains.count { it.meanScore != null }
+            if (scoredDomains >= 3) {
+                assertTrue(
+                    "General report should vary paragraph openings for ${test.title}",
+                    paragraphLeads(result.generalText).distinct().size >= 3
+                )
+                assertTrue(
+                    "Professional report should vary paragraph openings for ${test.title}",
+                    paragraphLeads(result.professionalText).distinct().size >= 3
+                )
+            }
+        }
+
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val result = OneStageScoring.analyze(test, questions, questions.mapIndexed { index, q -> index % q.choices.size })
+            assertTrue(
+                "General report should vary paragraph openings for ${test.name}",
+                paragraphLeads(result.generalText).distinct().size >= 3
+            )
+            assertTrue(
+                "Professional report should vary paragraph openings for ${test.name}",
+                paragraphLeads(result.professionalText).distinct().size >= 3
+            )
+        }
+    }
+
     @Test fun reportDisclaimersAreShortAndAssessmentSpecific() {
         val draft = DraftAssessmentBank.tests.associateBy { it.route }
         assertTrue(DraftAssessmentEngine.disclaimerFor(draft.getValue(118)).contains("우울증"))
