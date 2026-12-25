@@ -7162,3 +7162,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: f615ce261bf10fdff81f949d41c0f28e614d50aa
 - 결과 커밋: e84f0c0c3dd8b34b4a07f0fa57ba0e14d088771d
 - 검증 상태: 소스 수정 및 커밋 확인. CI 단위 테스트 및 실제 리포트 출력 검증 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:50:36 KST — 실제 추가 검사 리포트 이야기 연결 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 검사 일반·전문 리포트 단위 테스트
+- 대형 기능 모듈: 검사 결과의 근거형 이야기 출력 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections; symptomOnlyAssessmentDoesNotReceiveAResourceStory
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+- 사용자 요청/이유: 자원 응답이 충분한 검사에서는 이야기형 전환 서사가 실제 출력되고, 증상 응답만 있는 검사에서는 강점 이야기가 생성되지 않는지 검증한다.
+- 변경 내용: 실제 DraftAssessmentBank 123번 자존감 문항의 역채점 방향까지 반영해 최대 자원 응답을 구성하고 일반·전문 출력의 전환 문장·자원 근거·서로 다른 역할을 확인하는 통합 단위 테스트를 추가했다. 118번 증상 검사에서는 자원 이야기 미출력을 검증한다.
+- 기준 커밋: f9add45051b702ec947e93fdfbe9c7a1e1ede057
+- 결과 커밋: b35540f36f402584b0813953b97179a09c44ac12
+- 검증 상태: 테스트 파일 생성 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
