@@ -239,6 +239,12 @@ class DraftAssessmentBankTest {
         assertTrue(mixed.generalText.contains("해당 시기가 없었다는 답과 실제 기간을 선택한 답이 함께 있어"))
         assertTrue(mixed.professionalText.contains("해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어"))
         assertFalse(mixed.generalText.contains("대체로 짧게 지나가는 장면이었어요."))
+
+        val partial = resultFor("해당 시기가 없었다", "잘 모르겠다 / 판단하기 어렵다")
+        assertTrue(partial.generalText.contains("다른 지속 기간 문항은 판단하기 어려워"))
+        assertTrue(partial.professionalText.contains("다른 지속 기간 문항은 판단하기 어려워"))
+        assertFalse(partial.generalText.contains("최근 12개월 동안 해당 시기가 없었다고 답했어요."))
+        assertFalse(partial.professionalText.contains("최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다."))
     }
 
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
