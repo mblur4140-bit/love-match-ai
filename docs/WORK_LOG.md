@@ -7857,3 +7857,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 테스트가 실제 생성 문구인 '자기보고 신호'를 확인하도록 조정했다. 리포트 생성 로직과 점수 계산은 변경하지 않았다.
 - 기준 커밋: `197b613a42e7e7cec510270d09a6d13cb9e6d1cf`; 수정 커밋: `0d2023d57e2b479fa0853c96562fbe33171d6f62`.
 - 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 대기; APK 및 실기기 UI 미검증.
+
+
+### 2026-12-26T04:30:13 KST — 전문 응답 패턴 테스트 기대값 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 결과(118–135)
+- 대형 기능 모듈: 영역 내 응답 패턴·전문 근거 분포 회귀 테스트
+- 작은 세부 모듈: `responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`, `crossDomainComparisonOnlyComparesMatchingMetricsAndRequiresThreeAnswersPerDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 요청/이유: 전문 서술은 일반 리포트의 '선택 폭이 넓게' 문장을 반복하지 않고 동일 기준의 점수화 응답 분포를 수치로 제시하므로 테스트 기대값이 현재 전문 서술 설계와 맞지 않았다.
+- 변경 내용: 전문 응답 패턴 테스트가 실제 출력되는 '점수화 응답' 근거 분포를 확인하도록 수정하고, 교차 영역 비교 테스트 이름을 실제 적용하는 영역별 3개 근거 기준과 일치시켰다.
+- 기준 커밋: `571fe96aea7568bf76f5d8723bab153a05553be9`; 수정 커밋: `bb3bccb20222d75d3453d02a829bbfc3b7bf087a`.
+- 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 결과 대기; APK 및 실기기 UI 미검증.
