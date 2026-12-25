@@ -417,10 +417,14 @@ class AssessmentEvidenceTagsTest {
             assertEquals(expectedLabel, AssessmentEvidenceTagger.signalDirectionLabel(tags.signalDirection))
         }
 
-        val behavior = OneStageChoice("X", "선택", 1)
-        val behaviorTags = AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.ADHD, behavior)
-        assertEquals("자기보고 행동 경험 신호", AssessmentEvidenceTagger.signalDirectionLabel(behaviorTags.signalDirection))
-        assertFalse(AssessmentEvidenceTagger.signalDirectionLabel(behaviorTags.signalDirection).contains("미분류"))
+        val lowerBehavior = OneStageChoice("X", "선택", 0)
+        val lowerTags = AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.ADHD, lowerBehavior)
+        assertEquals("낮은 자기보고 행동 신호", AssessmentEvidenceTagger.signalDirectionLabel(lowerTags.signalDirection))
+
+        val higherBehavior = OneStageChoice("X", "선택", 3)
+        val higherTags = AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.PSYCHOPATHY, higherBehavior)
+        assertEquals("높은 자기보고 행동 신호", AssessmentEvidenceTagger.signalDirectionLabel(higherTags.signalDirection))
+        assertFalse(AssessmentEvidenceTagger.signalDirectionLabel(higherTags.signalDirection).contains("미분류"))
     }
 
     @Test fun allThreeLiveQuestionBanksReceiveQuestionAndResponseTags() {
@@ -433,8 +437,16 @@ class AssessmentEvidenceTagsTest {
             assertEquals("assessment-${test.name.lowercase()}", questionTags.assessmentId)
             assertEquals(question.domain, questionTags.facetLabel)
             assertTrue(questionTags.contextTags.contains("self_report"))
-            assertEquals(EvidencePolarity.UNASSESSED, questionTags.polarity)
+            assertEquals(
+                if (test == OneStageTestId.NBTI) EvidencePolarity.UNASSESSED else EvidencePolarity.POSITIVE,
+                questionTags.polarity
+            )
             assertTrue(questionTags.timeframe.isNotBlank())
+            if (test == OneStageTestId.NBTI) {
+                assertEquals(listOf(-2, -1, 0, 1, 2), question.choices.map { it.signal }.sorted())
+            } else {
+                assertEquals(listOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.sorted())
+            }
 
             question.choices.forEach { choice ->
                 val answerTags = AssessmentEvidenceTagger.forOneStageChoice(test, choice)
