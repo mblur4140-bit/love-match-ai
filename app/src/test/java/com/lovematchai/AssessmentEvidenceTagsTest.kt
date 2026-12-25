@@ -489,10 +489,10 @@ class AssessmentEvidenceTagsTest {
             targetIndexes.map { contrastedAnswers[it] },
             targetIndexes.map { uniformAnswers[it] }
         )
-        assertTrue(
-            "The same target answers should be interpreted against the other domains",
-            contrasted.generalText.contains("영역 간 비교\n") &&
-                contrasted.generalText.contains("${targetDomain}과")
+        assertFalse(
+            "Distinct ADHD constructs must not be presented as stronger or weaker domains",
+            contrasted.generalText.contains("영역 간 비교") ||
+                contrasted.professionalText.contains("영역 간 비교")
         )
         assertFalse(
             "A uniform profile should not invent a difference between domains",
@@ -564,6 +564,23 @@ class AssessmentEvidenceTagsTest {
         assertTrue(result.generalText.contains("친절한 관찰자"))
         assertTrue(result.generalText.contains("ISFJ"))
         assertTrue(result.professionalText.contains("친절한 관찰자"))
+    }
+
+    @Test fun nbtiProfessionalReportExplainsDirectionAndStrengthForEveryAxis() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val signals = mapOf("EI" to 2, "SN" to 0, "TF" to -2, "JP" to 2)
+        val answers = questions.map { question ->
+            question.choices.indexOfFirst { it.signal == signals.getValue(question.domain) }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+
+        assertEquals(4, result.professionalText.split("선호 방향은").size - 1)
+        assertEquals(4, result.professionalText.split("평균 선호 신호는").size - 1)
+        assertTrue(result.professionalText.contains("사람들과 주고받으며 생각을 키우는 방식"))
+        assertTrue(result.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
+        assertTrue(result.professionalText.contains("계획과 순서를 정해 차근차근 진행하는 방식"))
+        assertTrue(result.professionalText.contains("평균 선호 신호는 0.00점"))
+        assertTrue(result.professionalText.contains("(-2~+2 척도)"))
     }
 
     @Test fun oneStageReportsAvoidRepeatedMetaAnalysisPhrases() {

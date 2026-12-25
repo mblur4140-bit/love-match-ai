@@ -1390,8 +1390,15 @@ internal object OneStageScoring {
             val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
             val narrative = listOfNotNull(scene, observation, personalizedStory).joinToString(" ")
             return if (professional) {
+                val signedMean = if (domain.meanSignal > 0) {
+                    "+%.2f".format(domain.meanSignal)
+                } else {
+                    "%.2f".format(domain.meanSignal)
+                }
+                val preferenceDetail =
+                    "선호 방향은 $direction이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
                 val detailed = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), true)
-                listOfNotNull(scene, detailed, context).joinToString(" ")
+                listOfNotNull(scene, preferenceDetail, detailed, context).joinToString(" ")
             } else narrative
         }
 
