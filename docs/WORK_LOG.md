@@ -4797,3 +4797,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: GitHub Actions 컴파일 로그에서 확인된 `Unresolved reference 'Locale'` 오류를 해결하기 위해 `java.util.Locale` import 추가.
 - 기준 커밋: `e01163f44cabbbecad54a7f7fa5b1b4e0e509b69`. 결과 커밋: `8e15541d0910bd625851febd29edbd8a628015be`.
 - 검증: 수정 저장 성공. 최신 HEAD의 컴파일·단위 테스트 재실행 대기.
+
+
+### 2026-12-25 20:06:32 KST — 애착·경계선 특성을 증상 점수가 아닌 패턴 동의로 분류
+- 작업자: ChatGPT
+- 앱 페이지: 애착 패턴·경계선 성격 특성 검사(122, BPD route). 대형 기능 모듈: 검사 영역 의미 분류·전문 리포트. 작은 세부 모듈: `DraftAssessmentEngine.ruleFor`의 `meaning` 분기.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 애착 불안/회피와 경계선 성격 특성 문항은 임상 증상 심각도가 아니라 자기보고 관계·성격 패턴에 대한 동의로 해석하도록 수정. 비진단·비낙인 설명과 영역별 분리 유지.
+- 기준 커밋: `66bef9a21ef7c28d171c03b1a0a7a31f5d67d15e`. scoring 결과: `aa80fe327ddfa128f4868afd92ee8613e30bc16d`; test 결과: `80bd032b0d903e2ed8fb0642953fea1093c8226b`.
+- 검증: 저장 성공. CI 컴파일·테스트 예정.
