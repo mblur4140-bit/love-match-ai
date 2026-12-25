@@ -96,13 +96,22 @@ class AssessmentNarrativeComposerTest {
         assertTrue(text.contains("혼자 생각을 정리하며 에너지를 회복하는 방식"))
     }
 
-    @Test fun oneStageBehaviorSignalsUseTheirOwnScale() {
-        val profile = profile(
-            "assessment-adhd",
-            listOf(facet("focus", "주의 유지", "BEHAVIOR", EvidenceMetric.ENDORSED_BEHAVIOR, listOf(2.0, 2.0, 2.0)))
-        )
-        val text = AssessmentNarrativeComposer.compose(profile).generalText
-        assertTrue(text.contains("행동 신호가 매우 높게 나타났어요."))
+    @Test fun oneStageBehaviorSignalsUseZeroToFourBands() {
+        listOf("assessment-adhd", "assessment-psychopathy").forEach { assessmentId ->
+            fun report(signal: Double): String = AssessmentNarrativeComposer.compose(
+                profile(
+                    assessmentId,
+                    listOf(facet(
+                        "focus", "주의 유지", "BEHAVIOR", EvidenceMetric.ENDORSED_BEHAVIOR,
+                        listOf(signal, signal, signal)
+                    ))
+                )
+            ).generalText
+
+            assertTrue("$assessmentId: zero is low", report(0.0).contains("행동 신호가 낮게 나타났어요."))
+            assertTrue("$assessmentId: midpoint is middle", report(2.0).contains("행동 신호가 중간 정도였어요."))
+            assertTrue("$assessmentId: four is high", report(4.0).contains("행동 신호가 매우 높게 나타났어요."))
+        }
     }
 
     @Test fun limitedEvidenceUsesTheFacetProfileMatchingItsEvidenceIds() {
