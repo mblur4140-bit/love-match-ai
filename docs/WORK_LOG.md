@@ -8929,3 +8929,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `5c2af29b306b2f1bf5a50606b6f7e1a502563013`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:08:42.126+09:00 소수 응답 서술의 최신 문구를 장면·맥락 회귀 기준에 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 제한된 근거량에서의 측정 지표 기반 서술 및 장면 안내 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.reportNarrativesUseEverydayScenesAndSelectedEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 1~2개 응답 영역을 제한된 단서로 서술하도록 개선한 뒤, 기존 장면 검증 테스트가 더 이상 사용하지 않는 과거의 일괄 유보 문구를 기대하는 문제 수정.
+- 변경 내용: 일반 리포트의 '이번 응답에서 드러난 단서', '답한 N개 항목'과 전문 리포트의 '점수화된 [측정 지표] 응답'을 장면 또는 제한 맥락 안내로 인식하도록 테스트 기준 갱신. 리포트 생성 코드는 변경하지 않음.
+- 기준 커밋: `b37e3b5ec142297ec00ed4296cf74014a4393494`.
+- 테스트 변경 커밋: `b3ccc3bd5f6223e5a8cbf381c3d8e3e00b9d0ea4`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
+- APK: 미빌드.
