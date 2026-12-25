@@ -485,7 +485,7 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
                 DraftAnswerOption("6회 이상 있었다", 4)
             ), EvidenceMetric.IMPACT)
-            "ALC-12", "ATE-16" -> DraftQuestionRule(
+            "ALC-12", "ATE-16", "MOOD-13" -> DraftQuestionRule(
                 safetyOptions, meaning = DraftSignalMeaning.SAFETY_CHECK,
                 polarity = DraftScorePolarity.NONE, metric = EvidenceMetric.IMPACT,
                 interpretation = "안전 확인 항목입니다. 전체 점수나 진단 판단에 합산하지 않습니다."
