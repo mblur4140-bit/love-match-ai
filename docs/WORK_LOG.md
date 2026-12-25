@@ -5315,3 +5315,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: Kotlin 문자열 보간을 실제 값으로 평가하도록 보정하고 줄바꿈 escape를 정상화. 사이코패스 관련 성향 전문 서술에 실제 응답 경향을 자연스럽게 언급하고 기존 `해석의 한계:` 레이블을 유지.
 - 기준 커밋: `60e647317751b58ee5a5133deb23a13fa90ca1c1`. 수정 커밋: `c0e5c6c75f0f82b593a8db0c3a3c7f74e7ad9245`.
 - 검증: GitHub 저장 및 공식 브랜치 커밋 확인. CI 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:41:06 KST — 추가 18개 검사 리포트 문자열 보간·줄바꿈 보정
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 상세 및 일반/전문 리포트(기존 관리자/디버그 전용 유지). 대형 기능 모듈: 자체 제작 검사 리포트 렌더링. 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `DraftAssessmentEngine.professionalNarrative` 문자열 처리.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 신규 서술 문구의 Kotlin 문자열 보간과 줄바꿈 표기를 다시 확인해 실제 결과값이 문장에 반영되도록 보정.
+- 변경 내용: 내러티브 블록 안의 보간 escape를 정상화하고 문자열 줄바꿈 escape를 정리. 실제 검사명·문항 수·응답 수·영역명·응답 수준이 문장에 반영되도록 수정.
+- 기준 커밋: `6d77b3fefaebf5d1e7823b374369b9d4b06cb03b`. 수정 커밋: `c3221a12bc1b8224386aee9f6b32d15f045ef67a`.
+- 검증: GitHub 저장 및 공식 브랜치 커밋 확인. CI 결과 대기. APK 빌드 없음.
