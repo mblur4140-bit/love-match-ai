@@ -1437,8 +1437,7 @@ internal object OneStageScoring {
     }
 
     private fun oneStageDomainNarrative(
-        test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean,
-        contrast: OneStageProfileContrast?
+        test: OneStageTestId, domain: OneStageDomainResult, index: Int, professional: Boolean
     ): String {
         val variable = (responseSignalRange(domain) ?: 0.0) >= 2.0
         if (test == OneStageTestId.NBTI) {
@@ -1536,30 +1535,6 @@ internal object OneStageScoring {
             if (hasComparableVariation) domain.domain else null
         }
 
-    private fun standoutDomain(test: OneStageTestId, domains: List<OneStageDomainResult>): OneStageDomainResult? {
-        val eligible = domains.filter { it.evidence.size >= 3 }
-        if (eligible.size < 2) return null
-        return if (test == OneStageTestId.NBTI) {
-            val ordered = eligible.sortedByDescending { kotlin.math.abs(it.meanSignal) }
-            val first = ordered.first()
-            val second = ordered.getOrNull(1) ?: return null
-            if (kotlin.math.abs(first.meanSignal) >= 0.75 &&
-                kotlin.math.abs(first.meanSignal) - kotlin.math.abs(second.meanSignal) >= 0.35
-            ) first else null
-        } else {
-            val ordered = eligible.sortedByDescending { it.meanSignal }
-            val first = ordered.first()
-            val second = ordered.getOrNull(1) ?: return null
-            if (first.meanSignal >= 2.75 && first.meanSignal - second.meanSignal >= 0.75) first else null
-        }
-    }
-
-    private fun standoutHeading(test: OneStageTestId): String = when (test) {
-        OneStageTestId.NBTI -> "당신을 잘 보여주는 특징"
-        OneStageTestId.ADHD -> "일상에서 눈여겨볼 부분"
-        OneStageTestId.PSYCHOPATHY -> "관계와 선택에서 주목할 성향"
-    }
-
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
         OneStageTestId.NBTI -> "응답에서 나타난 선호를 정리한 결과이며, 실제 선택은 환경과 경험에 따라 달라질 수 있습니다."
         OneStageTestId.ADHD -> "이 결과만으로 ADHD를 진단할 수 없습니다. 어려움이 지속되면 전문가 평가를 받아보세요."
@@ -1612,7 +1587,7 @@ internal object OneStageScoring {
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
-                append(oneStageDomainNarrative(test, d, index, professional = false, contrast = contrast))
+                append(oneStageDomainNarrative(test, d, index, professional = false))
                 append("\n\n")
             }
             contrast?.let {
@@ -1635,7 +1610,7 @@ internal object OneStageScoring {
             })
             domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
-                append(oneStageDomainNarrative(test, d, index, professional = true, contrast = contrast))
+                append(oneStageDomainNarrative(test, d, index, professional = true))
                 append("\n\n")
             }
             contrast?.let {
@@ -1646,7 +1621,7 @@ internal object OneStageScoring {
             val variableDomains = domainsWithResponseVariation(domains)
             if (variableDomains.isNotEmpty()) {
                 append("상황에 따라 달라지는 부분\n")
-                append("응답 차이는 ${variableDomains.joinToString("·")} 영역에 집중되어 있습니다. 모든 주제에 같은 반응을 적용하지 않고, 차이가 나타난 장면의 조건을 구분해 읽는 것이 정확합니다.")
+                append("응답 차이는 ${variableDomains.joinToString("·")} 영역에 집중되어 있습니다. 모든 주제에 같은 반응을 적용하지 않고, 차이가 나타난 장면의 조건을 구분해 읽는 것이 정확합니다.\\n\\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "최근 선택에서 편안함을 느꼈던 조건과 에너지가 소모됐던 조건을 비교해 보세요."
