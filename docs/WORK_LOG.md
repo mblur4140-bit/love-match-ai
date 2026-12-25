@@ -9421,3 +9421,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `31f2246057e327cc281c39875a1563ce425e7502`.
 - 검증 상태: GitHub 저장소 반영 확인. 이 추가 테스트를 포함한 CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:06:00+09:00 공감 검사 문제해결 우선 반응을 공감 결핍으로 역채점하지 않도록 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공감 검사 채점·근거·서술형 리포트
+- 대형 기능 모듈: 공감 검사 정서 반응과 문제해결 반응의 구분
+- 작은 세부 모듈: `DraftAssessmentEngine.domainSpecificRule`, EMP-08 채점 프로필 및 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문별 측정 의미와 채점 방향이 실제 문항 문구에 맞게 연결되는지 계속 검토하기 위함.
+- 변경 내용: EMP-08은 “다른 사람의 감정에 반응하기보다 사실이나 해결 방법을 먼저 생각한다”는 반응 방식 선호를 묻는다. 이를 공감 자원 부족으로 단정해 역채점하지 않고, AGREEMENT 척도의 PATTERN_ENDORSEMENT(문제해결 우선 반응 패턴)·정방향 신호로 분리했다. 감정 반응과 문제해결 반응의 차이를 결핍으로 자동 해석하지 않도록 함.
+- 기준 커밋: `1bba87e9bd51e317df86860241e1b799b219bacd`.
+- 소스 변경 커밋: `87f88a0cdee4a55be6dcd56c4c62f58ee453f7e7`.
+- 테스트 변경 커밋: `58b1e0d9536ecb6da4b725538fee1f8e9c14ed61`.
+- 검증 상태: GitHub 저장소 반영 확인. NBTI 전수 연결 회귀 CI `51854702762` 진행 중이며, EMP-08 변경 포함 최신 CI 결과 대기.
+- APK: 미빌드.
