@@ -1,0 +1,133 @@
+// App page: N/A — ACTIVE 21개 검사 공통 이야기·비유 매칭 계층
+package com.lovematchai
+
+internal enum class AssessmentStoryContrastKind {
+    HIGHER_BURDEN_SIGNAL,
+    LESS_ESTABLISHED_RESOURCE
+}
+
+internal data class AssessmentNarrativeStoryMatch(
+    val storyId: String,
+    val facetId: String,
+    val evidenceQuestionIds: List<String>,
+    val semanticTags: Set<String>,
+    val contrastFacetIds: List<String>,
+    val contrastKind: AssessmentStoryContrastKind?
+)
+
+/**
+ * Matches only reviewed item-ID/facet combinations.
+ *
+ * Prompt-word heuristics, symptom scores, safety signals and context-only answers
+ * can never independently qualify a strength story. This is report-only and
+ * does not modify scoring, assessment answers or archived results.
+ */
+internal object AssessmentNarrativeStoryMatcher {
+    private data class Rule(
+        val questionPrefix: String,
+        val facetId: String,
+        val storyId: String,
+        val semanticTags: Set<String>,
+        val minimumEvidence: Int = 3
+    )
+
+    private val rules = listOf(
+        Rule("SE-", "자기-수용과-기본-가치감", "self-acceptance",
+            setOf("selfview.self_acceptance", "strength.self_respect")),
+        Rule("SE-", "자기-신뢰와-유능감-인식", "self-trust",
+            setOf("selfview.self_trust", "strength.self_efficacy")),
+        Rule("SE-", "실수-후-자기-대우", "self-kindness",
+            setOf("selfview.self_compassion", "growth.learning")),
+        Rule("SE-", "비교와-외부-평가의-영향", "inner-standard",
+            setOf("selfview.external_validation", "strength.internal_standard")),
+        Rule("STR-", "대처-자원과-회복-여지", "recovery-rhythm",
+            setOf("stress.recovery_resource", "recovery.self_care", "strength.pacing")),
+        Rule("EMO-", "감정-알아차림", "emotion-noticing",
+            setOf("emotion.awareness", "strength.self_awareness")),
+        Rule("EMO-", "감정에-이름-붙이기", "emotion-labeling",
+            setOf("emotion.labeling", "communication.named_feelings", "strength.clear_expression")),
+        Rule("EMP-", "관점-수용", "perspective-taking",
+            setOf("empathy.perspective_taking", "relationship.listening", "strength.synthesis")),
+        Rule("EMP-", "정서적-공감", "attuned-support",
+            setOf("empathy.emotional_attunement", "relationship.attunement", "strength.supportive_presence"))
+    )
+
+    fun match(
+        profile: AssessmentEvidenceProfile,
+        plan: AssessmentNarrativePlan = AssessmentNarrativePlanner.plan(profile),
+        strengths: AssessmentStrengthContextAnalysis = AssessmentStrengthContextAnalyzer.analyze(profile)
+    ): List<AssessmentNarrativeStoryMatch> {
+        val eligibleInsights = plan.generalInsights
+            .filter { it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE }
+            .associateBy { it.facetIds.singleOrNull() ?: return@associateBy "" }
+        val resourceFindings = strengths.resourceFindings.associateBy { it.facetId }
+        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy { it.facetId }
+        val matches = rules.mapNotNull { rule ->
+            val facet = profile.facets.firstOrNull { it.facetId == rule.facetId } ?: return@mapNotNull null
+            if (facet.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name) return@mapNotNull null
+            val insight = eligibleInsights[rule.facetId] ?: return@mapNotNull null
+            val finding = resourceFindings[rule.facetId] ?: return@mapNotNull null
+            if (finding.state !in setOf(
+                    AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
+                    AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
+                )) return@mapNotNull null
+
+            val evidence = facet.evidence.filter { item ->
+                item.questionId.startsWith(rule.questionPrefix) &&
+                    item.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                    item.interpretedSignal != null &&
+                    !item.isContextOnly &&
+                    !item.isSafetySignal
+            }.distinctBy { it.questionId }
+            if (evidence.size < rule.minimumEvidence) return@mapNotNull null
+            if (!insight.evidenceQuestionIds.containsAll(evidence.map { it.questionId })) return@mapNotNull null
+
+            val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@mapNotNull null
+            if (story.tags.intersect(rule.semanticTags).isEmpty()) return@mapNotNull null
+
+            val contrast = relatedContrast(profile, rule, patterns)
+            AssessmentNarrativeStoryMatch(
+                storyId = story.id,
+                facetId = facet.facetId,
+                evidenceQuestionIds = evidence.map { it.questionId }.sorted(),
+                semanticTags = rule.semanticTags,
+                contrastFacetIds = contrast.first,
+                contrastKind = contrast.second
+            )
+        }
+        return matches.distinctBy { it.storyId }.take(2)
+    }
+
+    private fun relatedContrast(
+        profile: AssessmentEvidenceProfile,
+        rule: Rule,
+        patterns: Map<String, AssessmentFacetPattern>
+    ): Pair<List<String>, AssessmentStoryContrastKind?> {
+        // Stress recovery is paired only with repeated, higher-burden evidence.
+        if (rule.storyId == "recovery-rhythm") {
+            val burdenIds = listOf("요구와-부담의-누적", "일상-기능과-긴장의-영향")
+            val supported = burdenIds.filter { id ->
+                val facet = profile.facets.firstOrNull { it.facetId == id } ?: return@filter false
+                val pattern = patterns[id] ?: return@filter false
+                facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                    pattern.metric == EvidenceMetric.FREQUENCY &&
+                    pattern.scoredEvidenceCount >= 3 &&
+                    pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL
+            }
+            return supported to AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL.takeIf { supported.isNotEmpty() }
+        }
+
+        // Self-view contrasts are phrased as unevenly established resources,
+        // never as a character flaw or a diagnosis.
+        if (rule.questionPrefix == "SE-") {
+            val lower = profile.facets.filter { facet ->
+                facet.facetId != rule.facetId &&
+                    facet.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                    patterns[facet.facetId]?.signalBand == AssessmentSignalBand.LOWER_SIGNAL &&
+                    patterns[facet.facetId]?.scoredEvidenceCount ?: 0 >= 3
+            }.map { it.facetId }
+            return lower.take(1) to AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE.takeIf { lower.isNotEmpty() }
+        }
+        return emptyList<String>() to null
+    }
+}
