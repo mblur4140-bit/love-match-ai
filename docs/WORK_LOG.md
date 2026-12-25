@@ -4944,3 +4944,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 동일 측정 영역·의미·측정 지표의 점수화 가능한 응답을 비교해 근거 수, 점수 범위, 일관/변동/근거 부족 상태와 문항 ID를 구조화. 응답 3개 미만은 패턴을 단정하지 않고, 점수 범위가 2점 이상인 경우 일반 리포트에 영역 내 응답 차이를 반영하고 전문 리포트에 비교 근거와 비단정 안내를 추가. 서로 다른 측정 지표·의미는 비교하지 않으며 맥락·안전·미채점 응답은 패턴 점수에서 제외.
 - 기준 커밋: `bf002388a751e3abefb4d620e42c894d7775908a`. 소스 변경 커밋: `c204a2e993b4fe9ced5927ba18048c383e5079b4`, 줄바꿈 수정 커밋: `926f70709dc0cc5c71f8a13521f05b88af8ea09f`, 테스트 변경 커밋: `94ca057d8a3532bd585c86471e59406fe63ee6a6`.
 - 검증: 새 패턴 분석의 변동 탐지·일반/전문 리포트 반영 단위 테스트를 추가해 저장. 최신 소스 커밋의 GitHub Actions 컴파일·전체 단위 테스트 결과는 확인 대기. APK 빌드는 수행하지 않음.
+
+
+### 2026-12-25 20:32:40.028 KST — 패턴 분석 테스트 데이터 선택 조건 보강
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 질문·일반/전문 리포트(118–135). 대형 기능 모듈: 응답 패턴 분석 회귀 테스트. 작은 세부 모듈: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 패턴 분석 테스트가 검사별로 존재할 수 있는 3개 선택지의 맥락·안전 문항을 점수화 문항으로 잘못 선택하지 않도록 테스트 fixture 조건을 명확히 함.
+- 변경 내용: 같은 영역·의미·측정 지표에 속하고, 단일 선택이며, 5개 이상 선택지와 실제 채점 방향이 정의된 문항만 테스트 대상으로 사용.
+- 기준 커밋: `94ca057d8a3532bd585c86471e59406fe63ee6a6`. 테스트 변경 커밋: `9fd788d8393072b559e68a4ad50c7f6e95742c12`.
+- 검증: 테스트 소스 저장 확인. CI 실행 결과 대기. APK 빌드 없음.
