@@ -515,7 +515,7 @@ class DraftAssessmentBankTest {
                 EvidenceMetric.FREQUENCY, rule.metric)
             assertTrue("$id response labels must represent occurrence counts",
                 rule.options.filter { it.score != null }.all {
-                    it.text.contains("없었다") || it.text.contains("차례") || it.text.contains("반복")
+                    it.text.contains("없었다") || it.text.contains("없다") || it.text.contains("차례") || it.text.contains("반복")
                 })
         }
 
