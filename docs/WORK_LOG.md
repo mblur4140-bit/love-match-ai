@@ -9437,3 +9437,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `58b1e0d9536ecb6da4b725538fee1f8e9c14ed61`.
 - 검증 상태: GitHub 저장소 반영 확인. NBTI 전수 연결 회귀 CI `51854702762` 진행 중이며, EMP-08 변경 포함 최신 CI 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:18:00+09:00 단일검사 근거 태그에 실제 채점 방향 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 질문·채점·근거 태그 공통 엔진
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 단일검사 응답 근거 태깅
+- 작은 세부 모듈: `AssessmentEvidenceTagger.forOneStage`, `forOneStageChoice`, `signalDirectionLabel`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문의 채점 방향과 근거 태그가 실제로 일치하는지 추가 점검·수정.
+- 변경 내용: NBTI는 -2~+2의 양극 선호축이므로 정·역방향 채점으로 표시하지 않고 UNASSESSED를 유지. ADHD와 사이코패스 행동 경험 검사는 0~4 정방향 신호이므로 문항 태그를 POSITIVE로 표시. 선택 태그도 0점 이하와 양의 신호를 나눠 낮은/높은 자기보고 행동 신호로 구분.
+- 기준 커밋: `281519ac97a4b111b104ea30ef9c63388ae7176d`.
+- 소스 변경 커밋: `308af7d73a4b368c5f7b4283bfac398423dc43b6`.
+- 검증 상태: GitHub 저장소 반영 확인. 회귀 테스트 추가 및 CI 검증 대기.
+- APK: 미빌드.
