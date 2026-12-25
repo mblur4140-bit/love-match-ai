@@ -5305,3 +5305,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 추가 18개 각 검사에서 일반 리포트의 친근한 도입 문장과 전문 리포트의 설명형 도입 문장을 확인하고, NBTI·ADHD·사이코패스에서도 일반·전문 리포트가 설명형 말투를 사용하는지 assertion 추가. 기존 질문·답변 원문 비노출 검증은 유지.
 - 기준 커밋: `ec3f517268288990499f5303c81b6bd696f60cbe`. 테스트 변경 커밋: `6ea57bfb15da055165610c55ca9cd8a0ac327b43`.
 - 검증: 테스트 소스 저장 및 공식 브랜치 커밋 생성 확인. CI 실행 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:40:51 KST — 단일 단계 리포트 문자열 보간·줄바꿈 및 호환 문구 보정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과·일반/전문 리포트. 대형 기능 모듈: 단일 단계 검사 리포트 렌더링. 작은 세부 모듈: `OneStageScoring.analyze` 내러티브 문자열 보간과 해석 한계 문구.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 신규 서술 문구 적용 후 소스 문자열의 보간 기호·줄바꿈 표기와 기존 테스트가 확인하는 해석 한계 레이블 호환성을 재검토함.
+- 변경 내용: Kotlin 문자열 보간을 실제 값으로 평가하도록 보정하고 줄바꿈 escape를 정상화. 사이코패스 관련 성향 전문 서술에 실제 응답 경향을 자연스럽게 언급하고 기존 `해석의 한계:` 레이블을 유지.
+- 기준 커밋: `60e647317751b58ee5a5133deb23a13fa90ca1c1`. 수정 커밋: `c0e5c6c75f0f82b593a8db0c3a3c7f74e7ad9245`.
+- 검증: GitHub 저장 및 공식 브랜치 커밋 확인. CI 결과 대기. APK 빌드 없음.
