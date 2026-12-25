@@ -4994,3 +4994,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 영역별 점수화 응답 수를 해당 영역 전체 문항 수로 나눈 점수 자료 범위를 계산해 전문 리포트에 표시. 이 값은 검사 신뢰도·정확도 점수가 아님을 명시하고, 점수 근거가 3개 미만인 영역은 제한적으로 해석하도록 안내. 회귀 테스트에 계산값과 리포트 반영 확인 추가.
 - 기준 커밋: `914d24f16838d25133082a516cd29159ad468c89`. 소스 변경 커밋: `867345c57b1e25b80ba979ebf4d7fba56fdd9d6d`. 테스트 커밋: `ac928f81dc7d8c5726a8ed9f28a6743527be0763`.
 - 검증: 소스·테스트 저장 성공. CI 검증 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:45:06 KST — 단일 단계 검사 전문 리포트의 문항·선택 응답 근거 보존
+- 작업자: ChatGPT
+- 사용자 요청/이유: 질문·답변 태그가 실제 서술형 리포트에서 근거로 충분히 활용되는지 이어서 점검하고, 3개 기본 검사(NBTI·ADHD·사이코패스)의 전문 리포트도 문항별 선택 근거를 추적할 수 있도록 보강.
+- 앱 페이지: 검사 허브의 NBTI·ADHD·사이코패스 질문 및 일반/전문 리포트(라우트는 각 검사 정의 기준). 대형 기능 모듈: 단일 단계 검사 응답 근거 집계·전문 서술 리포트. 작은 세부 모듈: `OneStageAnswerEvidence`, `OneStageDomainResult.evidence`, `OneStageScoring.analyze`의 전문 리포트 출력.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 단일 단계 검사에서 선택된 문항 ID·질문 원문·선택 응답·질문 태그·답변 태그를 영역별 근거 객체로 보존. 전문 리포트의 각 영역에 대표 근거 최대 2개를 문항 원문, 선택 응답, 측정 지표, 응답 신호 방향, 해석 안내와 함께 출력. NBTI 선호 방향과 ADHD/사이코패스 행동 경험을 같은 의미로 혼동하지 않도록 지표 라벨을 구분.
+- 기준 커밋: `1da7f3f6ca31cd7879146f70a863a1be4a2f672e`. 소스 변경 커밋: `b1b9b6b0dec552ba38decb268cc51ea6d8a4542f`. 테스트 변경 커밋: `b3aec0c0cebf8d85720e87e5bfdb37d1d73750f5`.
+- 검증: 소스·테스트 저장 성공. 새 회귀 테스트는 NBTI·ADHD·사이코패스 각 전문 리포트에 문항 ID·질문 원문·선택 응답·근거 태그·해석 안내가 출력되는지 확인. CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
