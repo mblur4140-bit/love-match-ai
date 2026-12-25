@@ -24,7 +24,7 @@ class AssessmentEvidenceTagsTest {
         val questions = DraftAssessmentBank.tests.flatMap { test ->
             test.questions.map { test to it }
         }
-        assertEquals(257, questions.size)
+        assertEquals(259, questions.size)
         questions.forEach { (test, question) ->
             val tags = AssessmentEvidenceTagger.forDraft(test, question)
             assertEquals("assessment-route-${test.route}", tags.assessmentId)
