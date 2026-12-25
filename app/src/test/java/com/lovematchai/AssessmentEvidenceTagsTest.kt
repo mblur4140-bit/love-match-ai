@@ -151,8 +151,8 @@ class AssessmentEvidenceTagsTest {
                 assertTrue("General report must introduce ${domain.domain} as a conversational heading", result.generalText.contains("${domain.domain}에서는\n"))
                 assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
             }
-            assertTrue(result.generalText.contains("나타났어요"))
-            assertTrue(result.professionalText.contains("나타났어요"))
+            assertTrue(result.generalText.contains("과 관련한 경험은"))
+            assertTrue(result.professionalText.contains("과 관련한 경험은"))
             assertFalse(result.professionalText.contains("해석의 한계:"))
         }
     }
