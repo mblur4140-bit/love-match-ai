@@ -98,6 +98,7 @@ internal object DraftAssessmentEngine {
         }
         val meaning = when {
             test.route == 123 || id.startsWith("EMO-") -> DraftSignalMeaning.PERSONAL_RESOURCE
+            test.route == 122 || test.route == Theme2Routes.BPD_TEST -> DraftSignalMeaning.PATTERN_ENDORSEMENT
             id.startsWith("EMP-") && id !in setOf("EMP-09", "EMP-10", "EMP-08") ->
                 DraftSignalMeaning.PERSONAL_RESOURCE
             id.startsWith("EMP-09") || id.startsWith("EMP-10") ->
