@@ -83,6 +83,23 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageGeneralReportsMentionObservedResponseVariation() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
+            val hasWideWithinDomainRange = result.domains.any { domain ->
+                val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
+                signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
+            }
+            if (hasWideWithinDomainRange) {
+                assertTrue(
+                    "General report should preserve observed response variation for ${test.name}",
+                    result.generalText.contains("문항별 응답 폭")
+                )
+            }
+        }
+    }
+
     @Test fun oneStageProfessionalReportsDescribeWithinDomainResponseVariation() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
