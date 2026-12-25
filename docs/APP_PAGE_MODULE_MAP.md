@@ -633,3 +633,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라(UI 미연결) | 분석 계획을 근거 수준에 맞는 일반·전문 리포트 문장으로 구성 | `AssessmentNarrativeComposer`, `AssessmentNarrativeComposition`, `AssessmentNarrativeSection` | `app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt`; `app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt` | `AssessmentNarrativePlanner`가 배분한 근거 주제를 입력으로 받아 텍스트 결과를 생성하는 공통 파생 계층 | NBTI 축 선호·증상 경험·개인 자원·전문 응답 분포·제한 근거를 구분해 문장화. 기존 리포트 생성·저장·UI 경로에는 아직 연결하지 않음. CI 검증 대기. |
+
+
+
+## 2026-12-26 — 추가 검사 실제 리포트 이야기 연결
+
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 18개 검사 상세·질문·일반/전문 리포트(라우트 118–135 및 Theme2Routes 특수 검사)
+- 대형 기능 모듈: 응답 근거 프로필 기반의 이야기 매칭 및 일반·전문 리포트 서술 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.analyze`, `AssessmentEvidenceProfileBuilder.fromDraft`, `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryComposer.compose`, `generalNarrative`, `professionalNarrative`
+- 구현 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `AssessmentNarrativeStoryMatcher.kt`, `AssessmentNarrativeStoryComposer.kt`, `AssessmentNarrativeStoryCatalog.kt`; 테스트: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `AssessmentNarrativeStoryMatcherTest.kt`, `AssessmentNarrativeStoryCatalogTest.kt`
+- 적용 경계: 21개 검사 모두 동일한 강점 이야기를 강제하지 않는다. 실제 PERSONAL_RESOURCE 응답이 있는 자존감·스트레스 대처·감정 표현·공감 문항군만 현재 전환 서사 후보이며, NBTI 선호·ADHD/사이코패스 행동 신호와 나머지 증상/패턴 검사는 별도 자원 근거가 추가되기 전까지 강점 전환 서사를 생성하지 않는다.
+- 리포트 동작: 일반 리포트는 어려움 장면→자원 활성 조건→추가 이점→일상 비유의 흐름으로 읽히게 하고, 전문 리포트는 자원 응답 수·조건·추가 이점·비유의 한계를 기록한다. 조건 미충족 시 기존 문장을 변경하지 않는다.
+- 검증 상태: 통합 테스트 추가 완료; 최신 CI 실행 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
