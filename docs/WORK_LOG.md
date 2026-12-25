@@ -9331,3 +9331,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `58ab69272a4ce8a3b9d05bf5d510153a6c918db8`.
 - 검증 상태: GitHub 저장소 반영 확인. 수정 후 CI 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:54:58.459+09:00 18개 추가 검사의 기본 응답 척도·측정 지표 전수 회귀 기준 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점 지표 단위 테스트
+- 대형 기능 모듈: 18개 추가 검사 기본 응답 척도와 측정 지표 연결
+- 작은 세부 모듈: `DraftAssessmentBankTest.baseQuestionMetricsMatchTheirDeclaredResponseScales`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 문항 선택지 척도와 엔진 측정 지표가 다른 의미로 연결되는 회귀를 방지하기 위함.
+- 변경 내용: 18개 추가 검사 각각에서 대표 기본 문항을 지정해 FREQUENCY·AGREEMENT·IMPACT 지표가 실제 검사 응답 척도와 일치하는지 검증하는 테스트 추가. 18개 검사 전체를 대상으로 하며, 개별 문항의 DURATION·EXPERIENCE_INTENSITY·별도 IMPACT 규칙은 기존 개별 규칙 테스트와 함께 검증.
+- 기준 커밋: `4b3d45d77189456e19fc6d08cbb783ed06813fc7`.
+- 테스트 변경 커밋: `ef9d7973e3542d29a5685ddbe5ea6f7e5059e937`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
