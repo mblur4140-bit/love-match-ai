@@ -1029,6 +1029,12 @@ internal object OneStageScoring {
         OneStageTestId.PSYCHOPATHY -> "관계와 선택에서 주목할 성향"
     }
 
+    fun disclaimerFor(test: OneStageTestId): String = when (test) {
+        OneStageTestId.NBTI -> "응답에서 나타난 선호를 정리한 결과이며, 실제 선택은 환경과 경험에 따라 달라질 수 있습니다."
+        OneStageTestId.ADHD -> "이 결과만으로 ADHD를 진단할 수 없습니다. 어려움이 지속되면 전문가 평가를 받아보세요."
+        OneStageTestId.PSYCHOPATHY -> "특정 행동 경험을 살펴본 결과로, 사람의 가치나 성격 전체를 판단하지 않습니다."
+    }
+
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
         val answered = questions.indices.mapNotNull { index ->
             val question = questions[index]
@@ -1218,7 +1224,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                                 signal = d.meanSignal.takeIf { test == OneStageTestId.ADHD }
                             )
                         },
-                        disclaimer = "자체 제작 자기보고 문항을 바탕으로 한 결과이며, 표준화된 임상 진단검사를 대신하지 않습니다."
+                        disclaimer = OneStageScoring.disclaimerFor(test)
                     )
                 }
                 LaunchedEffect(record.id) { archive.add(record) }
