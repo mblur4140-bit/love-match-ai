@@ -8717,3 +8717,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 로그 작성 전 확인 HEAD: `9dd6f7fe13c154feb1231e0472f74516a000738d`.
 - 검증 상태: 소스·테스트 GitHub 반영 확인. CI 실행 및 테스트 통과 여부 대기 중.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:00:03+09:00 측정 지표와 무관한 선택 중심 리포트 문구 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 공통 응답 근거형 서술 엔진
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 일반 리포트 문장 선택 및 지표별 표현
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 21개 검사 서술형을 분야별로 검토하는 과정에서 증상 빈도·생활 영향 등 비선호 측정 검사에도 '선택 방향/선택 기준'이라는 NBTI형 문구가 출력될 수 있고, 선택지의 단어만으로 무관한 주제 해석을 덧붙일 수 있는 문제를 수정.
+- 변경 내용: 응답 선택지의 키워드만 세어 관계·정리·휴식·감각 관련 문장을 삽입하던 규칙을 제거. 실제 측정 의미와 지표(FREQUENCY, IMPACT, DURATION, EXPERIENCE_INTENSITY 등)에 맞는 서술 라벨을 사용하고, 선호형(PREFERENCE)은 선호 방향 표현을 유지하도록 분리. 증상 빈도 응답에 선택 중심 문구가 섞이지 않는 테스트와 NBTI 선호 표현 유지 테스트 추가.
+- 기준 커밋: `19fc21c80a5b20c87112dae161248b07afe64055`.
+- 소스 변경 커밋: `eb406973582c6ba0205329c961672336c8f28bc9`.
+- 테스트 변경 커밋: `19fc21c80a5b20c87112dae161248b07afe64055`.
+- 검증 상태: 소스·테스트 GitHub 반영 확인. CI 실행 및 통과 여부 대기 중.
+- APK: 미빌드.
