@@ -252,7 +252,7 @@ internal object AssessmentNarrativeEngine {
         if (contrast.third < 0.75 || contrast.first.first == contrast.second.first) return null
         val summary = "전체 답변을 함께 보면 ${contrast.second.first}에서는 응답 신호가 상대적으로 높고, ${contrast.first.first}에서는 낮게 나타나요. 모든 상황에서 같은 강도로 반응하는 것이 아니라 주제에 따라 두드러지는 모습이 다르다는 점이 이 결과의 특징이에요."
         return if (professional) {
-            "$summary 서로 다른 측정 주제를 원인과 결과로 연결하지 않고, 같은 기준으로 비교할 수 있는 영역 안에서만 살펴본 차이예요."
+            "동일한 측정 기준을 적용한 두 영역의 평균 차이는 ${"%.2f".format(contrast.third)}점입니다. 이 차이는 응답 분포의 상대적 위치를 설명하며, 원인이나 기능의 우열을 뜻하지 않습니다."
         } else summary
     }
 
