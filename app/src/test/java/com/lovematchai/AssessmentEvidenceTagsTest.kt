@@ -852,4 +852,38 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+
+    @Test fun adhdAndPsychopathyChoicesUseOnlyQuestionAndDomainSpecificExplanations() {
+        listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            assertTrue(questions.isNotEmpty())
+            questions.forEach { question ->
+                assertEquals("${test.name}/${question.id} must retain five distinct response levels",
+                    setOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.toSet())
+                assertEquals("${test.name}/${question.id} must have five distinct descriptions",
+                    5, question.choices.map { it.text }.distinct().size)
+                question.choices.forEach { choice ->
+                    assertTrue(choice.text.startsWith("선택 맥락 · "))
+                    assertTrue(choice.text.substringAfter("선택 맥락 · ").contains(":"))
+                    assertFalse(choice.text.contains("별도 장치 없이도 주의를 유지"))
+                    assertFalse(choice.text.contains("내 목적과 상대의 입장을 함께 확인"))
+                    assertFalse(choice.text.contains("메모·알림·짧은 휴식"))
+                }
+            }
+        }
+    }
+
+    @Test fun eatingQuestionThreeHasNoDevelopmentNoteAndMeasuresDifficultyRecognizingHunger() {
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        val question = eating.questions.single { it.id == "ATE-03" }
+        assertTrue(question.prompt.contains("배고픔이 시작되는 신호를 알아차리기 어렵거나"))
+        assertTrue(question.prompt.contains("얼마나 자주 있었나요"))
+        listOf("인지면접", "예정", "개발", "TODO").forEach { marker ->
+            assertFalse("ATE-03 must not expose internal note: $marker", question.prompt.contains(marker))
+        }
+        val rule = DraftAssessmentEngine.ruleFor(eating, question)
+        assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, rule.meaning)
+        assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
+    }
+
 }
