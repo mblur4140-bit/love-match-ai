@@ -4925,3 +4925,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 이전 인벤토리에 남아 있던 14개/204문항, 10개 응답 흐름, 4개 미구현 문항 및 118–131/132 준비 중 표기를 현재 18개/256문항 전체 응답 흐름과 118–135 경로로 정정. 관리자/디버그 전용 접근 정책은 유지.
 - 기준 커밋: `d9b3eac5db46421762453750be5a29c356970569`. 지도 결과 커밋: `14989b4315d77412faa25a789f03315fac85da46`.
 - 검증: 현재 질문은행·라우트·접근 코드와 대조 후 문서 저장. 소스 코드 CI 성공은 `555e01f82dd0bc223a3c5ab09e35cec49cf834fc`에서 확인; 최신 문서 커밋의 CI는 별도 실행 중.
+
+
+### 2026-12-25 20:21:19 KST — 질문·선택 응답 근거 태그를 실제 서술 리포트에 연결
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·추가 18개 검사 질문·일반/전문 리포트(118–135), 내 리포트(11). 대형 기능 모듈: 문항·선택 응답 근거의 서술형 해석 전달. 작은 세부 모듈: `DraftAnswerEvidence.questionTags`, `choiceTags`, `DraftAssessmentEngine.professionalNarrative`, `DraftAssessmentScreen`의 보관 전문 근거.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `DraftAssessmentScoring.kt`, `DraftAssessmentScreen.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기존에 생성만 되거나 일부만 사용되던 질문 태그와 선택지 태그를 응답 근거 데이터에 함께 보존. 전문 리포트 및 보관 카드의 전문 상세에 측정 영역, 정·역방향/비합산 성격, 기준 기간, 선택 응답별 채점·맥락·안전·불확실 신호와 해석 안내를 전달. 단위 테스트에 18개 검사 전반의 질문·선택 응답 태그가 실제 서술 출력까지 연결되는지 검증 추가.
+- 기준 커밋: `555e01f82dd0bc223a3c5ab09e35cec49cf834fc`. 소스 변경 커밋: `af13c44a2ca1428ff0517f5e34c42bd4d8206967`, `f0b2ab38dc4cd7a6c103db2f31ff3bc61b88841c`, `a89754eb81fbc3c7cf1dbfe5e05a032fc7974acb`, `13d9c19626aab298320acf3228843587a4bf3e5c`.
+- 검증: 소스 저장 성공. 최신 변경 커밋 기준 GitHub Actions 컴파일·단위 테스트 확인 대기. APK 빌드는 수행하지 않음.
