@@ -38,10 +38,11 @@ internal object AssessmentNarrativePlanner {
         val insights = mutableListOf<AssessmentNarrativeInsight>()
 
         patterns.facets.forEach { pattern ->
-            if (pattern.scoredEvidenceCount == 0) return@forEach
+            if (pattern.scoredEvidenceCount == 0 || pattern.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name) return@forEach
             val facet = facets[pattern.facetId] ?: return@forEach
-            val ids = facet.evidence.filterNot { it.isContextOnly || it.isSafetySignal }
-                .map { it.questionId }.distinct().sorted()
+            val ids = facet.evidence.filter {
+                it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
+            }.map { it.questionId }.distinct().sorted()
             if (ids.isEmpty()) return@forEach
             val repeated = pattern.scoredEvidenceCount >= MINIMUM_REPEATED_EVIDENCE
             insights += AssessmentNarrativeInsight(
@@ -61,8 +62,9 @@ internal object AssessmentNarrativePlanner {
         strengths.resourceFindings.forEach { finding ->
             if (finding.scoredEvidenceCount == 0) return@forEach
             val facet = facets[finding.facetId] ?: return@forEach
-            val ids = facet.evidence.filterNot { it.isContextOnly || it.isSafetySignal }
-                .map { it.questionId }.distinct().sorted()
+            val ids = facet.evidence.filter {
+                it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
+            }.map { it.questionId }.distinct().sorted()
             if (ids.isEmpty()) return@forEach
             val confirmed = finding.state == AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED ||
                 finding.state == AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
@@ -85,7 +87,7 @@ internal object AssessmentNarrativePlanner {
             val first = facets[interaction.firstFacetId] ?: return@forEach
             val second = facets[interaction.secondFacetId] ?: return@forEach
             val ids = (first.evidence + second.evidence)
-                .filterNot { it.isContextOnly || it.isSafetySignal }
+                .filter { it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal }
                 .map { it.questionId }.distinct().sorted()
             if (ids.isEmpty()) return@forEach
             val repeated = interaction.state == AssessmentFacetInteractionState.SIMILAR_SIGNAL ||
