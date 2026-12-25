@@ -1277,26 +1277,13 @@ internal object OneStageScoring {
         return OneStageProfileContrast(stronger.domain, weaker.domain, difference)
     }
 
-    private fun profileContrastNarrative(
-        test: OneStageTestId, domain: OneStageDomainResult, contrast: OneStageProfileContrast?
-    ): String? {
-        contrast ?: return null
-        if (domain.domain != contrast.strongerDomain && domain.domain != contrast.weakerDomain) return null
-        return if (test == OneStageTestId.NBTI) {
-            val stronger = axisName(contrast.strongerDomain)
-            val weaker = axisName(contrast.weakerDomain)
-            if (domain.domain == contrast.strongerDomain) {
-                "네 가지 축을 함께 비교하면 ${stronger}에서 ${weaker}보다 선호 방향이 더 뚜렷하게 나타났어요."
-            } else {
-                "${weaker}에서는 ${stronger}보다 한쪽 선호가 덜 뚜렷해 두 방식을 함께 활용하는 모습이에요."
-            }
-        } else if (domain.domain == contrast.strongerDomain) {
-            "전체 영역을 함께 비교하면 ${contrast.strongerDomain}의 응답 신호가 ${contrast.weakerDomain}보다 높게 모였어요."
-        } else {
-            "${contrast.weakerDomain}의 응답 신호는 ${contrast.strongerDomain}보다 낮게 나타났어요. 이 차이는 두 영역의 경험을 구분해 살펴볼 단서가 됩니다."
-        }
+    private fun profileContrastSummary(
+        test: OneStageTestId, contrast: OneStageProfileContrast
+    ): String = if (test == OneStageTestId.NBTI) {
+        "네 축을 함께 놓으면 ${axisName(contrast.strongerDomain)}에서 한쪽 선호가 ${axisName(contrast.weakerDomain)}보다 더 뚜렷해요. 이는 성향의 우열이 아니라 선택 방향의 선명도 차이예요."
+    } else {
+        "${contrast.strongerDomain}과 ${contrast.weakerDomain}의 응답 신호가 서로 달랐어요. 두 영역은 다른 행동 주제를 다루므로 각각의 상황 안에서 이해하는 것이 정확해요."
     }
-
 
     private fun oneStageQualitativeEvidenceSummary(
         test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
@@ -1488,10 +1475,9 @@ internal object OneStageScoring {
                 "TF" -> "원칙을 적용한 결과와 사람에게 미친 영향을 함께 고려했을 때 판단이 어떻게 달라지는지 확인해 보세요."
                 else -> "계획을 세웠을 때와 상황에 맞춰 조정했을 때 어느 쪽에서 부담이 줄어드는지 비교해 보세요."
             }
-            val contrastText = profileContrastNarrative(test, domain, contrast)
-            val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
+                val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
             val scene = oneStageStoryScene(test, domain.domain)
-            val narrative = listOfNotNull(scene, observation, contrastText, qualitative).joinToString(" ")
+            val narrative = listOfNotNull(scene, observation, qualitative).joinToString(" ")
             return if (professional) "$narrative $context" else narrative
         }
 
@@ -1526,10 +1512,9 @@ internal object OneStageScoring {
                 else -> "빠르게 반응한 뒤 생긴 결과를 되짚으면 다음 선택에서 조절할 지점을 찾을 수 있습니다."
             }
         }
-        val contrastText = profileContrastNarrative(test, domain, contrast)
         val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
         val scene = oneStageStoryScene(test, domain.domain)
-        val narrative = listOfNotNull(scene, observation, contrastText, qualitative).joinToString(" ")
+        val narrative = listOfNotNull(scene, observation, qualitative).joinToString(" ")
         if (!professional) return "$narrative $context"
         val deeperContext = when (test) {
             OneStageTestId.ADHD -> "과제 구조, 주변 자극, 시작 시점 중 한 요소씩 조정해 변화가 생기는지 확인하면 실제로 효과적인 지원을 구분할 수 있습니다."
@@ -1617,7 +1602,6 @@ internal object OneStageScoring {
             }
             .sortedBy { it.domain }
 
-        val standout = standoutDomain(test, domains)
         val contrast = profileContrast(test, domains)
         val general = buildString {
             append(when (test) {
@@ -1631,13 +1615,10 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, index, professional = false, contrast = contrast))
                 append("\n\n")
             }
-            standout?.let { d ->
-                append("${standoutHeading(test)}\n")
-                append(when (test) {
-                    OneStageTestId.NBTI -> "네 축 가운데 ${axisName(d.domain)}이 가장 분명한 선택 기준으로 나타났어요. 이 기준이 편안함을 주는 환경과 다른 방식을 요구하는 환경을 구분해 보면 자신에게 맞는 조건을 더 구체적으로 찾을 수 있습니다."
-                    OneStageTestId.ADHD -> "이 영역은 다른 영역보다 응답이 두드러졌어요. 의지의 문제로만 보기보다 과제의 크기, 주변 자극, 시작 시점 중 어떤 조건에서 어려움이 커지는지 구분해 살펴보는 것이 도움이 됩니다."
-                    OneStageTestId.PSYCHOPATHY -> "이 영역의 응답이 다른 영역보다 두드러졌어요. 특정 상황에서만 나타나는 반응인지 여러 관계에서 반복되는 선택인지 구분하면 실제 행동을 더 정확히 이해할 수 있습니다."
-                })
+            contrast?.let {
+                append("영역 간 비교\n")
+                append(profileContrastSummary(test, it))
+                append("\n\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "\n\n이 결과를 일과 관계에서 편안함을 느끼는 조건을 찾는 데 활용해 보세요."
@@ -1657,18 +1638,15 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, index, professional = true, contrast = contrast))
                 append("\n\n")
             }
-            standout?.let { d ->
-                append("${standoutHeading(test)}\n")
-                append(when (test) {
-                    OneStageTestId.NBTI -> "네 축 가운데 ${axisName(d.domain)}이 가장 뚜렷한 선택 기준입니다. 이 기준이 도움이 되는 환경과 다른 방식을 요구하는 환경을 나누어 살펴보면, 상황에 맞게 선택지를 넓힐 수 있습니다.\n\n"
-                    OneStageTestId.ADHD -> "이 영역의 응답이 다른 영역보다 두드러집니다. 어려움이 커지는 조건을 과제 구조·주변 자극·시작 시점으로 나누어 확인하면 실제로 적용할 지원 방법을 찾기 쉽습니다.\n\n"
-                    OneStageTestId.PSYCHOPATHY -> "이 영역의 응답이 다른 영역보다 두드러집니다. 반응이 나타나는 관계와 상황을 구체적으로 구분하고, 상대에게 미치는 결과까지 함께 살펴보는 것이 중요합니다.\n\n"
-                })
+            contrast?.let {
+                append("영역 간 비교\n")
+                append(profileContrastSummary(test, it))
+                append("\n\n")
             }
             val variableDomains = domainsWithResponseVariation(domains)
             if (variableDomains.isNotEmpty()) {
                 append("상황에 따라 달라지는 부분\n")
-                append("${variableDomains.joinToString("·")} 영역에서는 상황에 따라 응답이 달라졌습니다. 같은 주제라도 상대, 환경, 피로도와 맡은 역할에 따라 반응이 달라지는 지점을 보여줍니다.\n\n")
+                append("응답 차이는 ${variableDomains.joinToString("·")} 영역에 집중되어 있습니다. 모든 주제에 같은 반응을 적용하지 않고, 차이가 나타난 장면의 조건을 구분해 읽는 것이 정확합니다.")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "최근 선택에서 편안함을 느꼈던 조건과 에너지가 소모됐던 조건을 비교해 보세요."
