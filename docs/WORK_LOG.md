@@ -7772,3 +7772,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `fe9a0a143a5d30e3b5c2602020b3a50285a0c6b6`
 - 로그 작성 시점 기준 결과 커밋: `fe9a0a143a5d30e3b5c2602020b3a50285a0c6b6`
 - 검증 상태: 소스 저장 확인. 문항 적합성 테스트 및 CI 결과 대기; APK 미빌드.
+
+
+### 2026-12-26 04:19:02.249 KST — 질문별 선택지 적합성 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ADHD·사이코패스 문항은행의 단위 테스트
+- 대형 기능 모듈: 문항 상황과 선택지 의미·점수 신호 정합성 검증
+- 작은 세부 모듈: `NeonAssessmentDesignTest.oneStageChoicesMatchTheirQuestionScenarios`
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: ADHD-13, PSY-08, PSY-22의 선택지 수정이 질문 상황과 맞는지, 기존 0~4 점수 신호를 빠짐없이 보존하는지 자동 검증할 필요가 있음.
+- 변경 내용: 세 문항의 질문 주제 단어와 모든 선택지의 상황 관련 단어, 0~4 신호 집합을 확인하는 회귀 테스트 추가.
+- 기준 커밋: 15b73fb6c5046d5072d66e7f71af892775c13125
+- 결과 소스 커밋: `97ccefdd54b5bcaffe85739eb9c135deb6f9a4c7`
+- 로그 작성 시점 기준 결과 커밋: `97ccefdd54b5bcaffe85739eb9c135deb6f9a4c7`
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 대기; APK 미빌드.
