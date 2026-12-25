@@ -75,6 +75,45 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.first { it.id == "BIP-16" }).meaning)
     }
 
+    @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT)
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
+                else 0
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers, test.contextOptions.firstOrNull())
+            assertEquals(test.route, result.route)
+            assertEquals(test.questions.size, result.answered)
+            assertEquals(1.0, result.coverage, 0.0)
+            assertTrue(result.generalText.isNotBlank())
+            assertTrue(result.professionalText.isNotBlank())
+            assertTrue(result.professionalText.contains("응답 근거"))
+            assertTrue(result.disclaimer.contains("진단"))
+            assertTrue(result.domains.isNotEmpty())
+        }
+    }
+
+    @Test fun skippedAnswersAreNotScoredAndSafetyFlagsStayOutsideDomainScores() {
+        val selfEsteem = DraftAssessmentBank.byRoute(123)!!
+        val answers = selfEsteem.questions.map { question ->
+            if (question.id == "SE-04") 4 else 0
+        }.toMutableList()
+        answers[0] = DraftAssessmentEngine.SKIPPED_ANSWER
+        val result = DraftAssessmentEngine.analyze(selfEsteem, answers)
+        assertEquals(selfEsteem.questions.size - 1, result.answered)
+        val reverseEvidence = result.domains.flatMap { it.evidence }.first { it.questionId == "SE-04" }
+        assertEquals(0.0, reverseEvidence.interpretedScore!!, 0.0)
+
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        val safetyAnswers = eating.questions.map { if (it.id == "ATE-16") 1 else 0 }
+        val safetyResult = DraftAssessmentEngine.analyze(eating, safetyAnswers)
+        assertEquals(listOf("ATE-16"), safetyResult.safetyFlags.map { it.questionId })
+        val safetyDomain = safetyResult.domains.first { it.evidence.any { item -> item.questionId == "ATE-16" } }
+        assertNull(safetyDomain.meanScore)
+    }
+
     @Test fun draftAccessRemainsAdminOrDebugOnly() {
         assertTrue(DraftAssessmentBank.canPreview(false, true))
         assertTrue(DraftAssessmentBank.canPreview(true, false))
