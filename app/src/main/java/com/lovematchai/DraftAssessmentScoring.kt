@@ -664,6 +664,26 @@ internal object DraftAssessmentEngine {
     private fun profileStory(domains: List<DraftDomainResult>, professional: Boolean): String? =
         AssessmentNarrativeEngine.profileStory(domains.flatMap(::narrativeEvidence), professional)
 
+    private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String {
+        val separateMeasures = entries.size > 1
+        return entries.joinToString("\n\n") { domain ->
+            val narrative = domainNarrative(domain, professional)
+            if (!separateMeasures) narrative
+            else "${domainMeasureLabel(domain)}\n$narrative"
+        }
+    }
+
+    private fun domainMeasureLabel(domain: DraftDomainResult): String {
+        val metric = metricLabel(domain.metric)
+        return when (domain.meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "경험 신호 · $metric"
+            DraftSignalMeaning.PERSONAL_RESOURCE -> "활용 자원 · $metric"
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> "반복 패턴 · $metric"
+            DraftSignalMeaning.CONTEXT_ONLY -> "상황 맥락"
+            DraftSignalMeaning.SAFETY_CHECK -> "안전 확인"
+        }
+    }
+
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null
@@ -674,9 +694,9 @@ internal object DraftAssessmentEngine {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
         }
         if (reportDomains.isNotEmpty()) {
-            append(reportDomains.map { domain ->
-                "${domain.domain}에서는\n${domainNarrative(domain, professional = false)}"
-            }.joinToString("\n\n"))
+            append(reportDomains.groupBy { it.domain }.entries.joinToString("\n\n") { (name, entries) ->
+                "$name에서는\n${domainNarratives(entries, professional = false)}"
+            })
         } else if (domains.any { it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
             append("일부 응답은 일반 영역 점수와 분리해 안전 확인 정보로 살펴봤어요.")
         } else {
@@ -697,9 +717,9 @@ internal object DraftAssessmentEngine {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
 
-        domains.forEach { domain ->
-            append("${domain.domain}에서는\n")
-            append(domainNarrative(domain, professional = true))
+        domains.groupBy { it.domain }.forEach { (name, entries) ->
+            append("$name에서는\n")
+            append(domainNarratives(entries, professional = true))
             append("\n\n")
         }
 
