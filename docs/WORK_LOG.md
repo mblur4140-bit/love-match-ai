@@ -5686,3 +5686,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 영역 의미·측정값·응답 분산·점수화 응답 수에 따라 문단의 시작점과 설명 순서를 달리하고, 전문 리포트에는 영역명에 맞춘 구체적 생활 맥락 해석을 추가. 점수·판정·질문 데이터는 변경하지 않음.
 - 기준 커밋: `f5ce1095debaa57a7f8d842bc8e0d4f03a1f5515`. 소스 변경 커밋: `134bcd2c828934157521d0812b64ecdaa7fa21d8`.
 - 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트 대기. APK 빌드 없음.
+
+### 2026-12-25 22:27:42 KST — NBTI·ADHD·사이코패스 리포트의 영역별 서술 패턴 다양화
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사·ADHD 성향 체크·사이코패스 성향 체크의 일반/전문 결과 리포트. 대형 기능 모듈: 단일검사 응답 근거 기반 영역별 서술 생성. 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `analyze`의 일반·전문 영역 문단 생성.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 세 검사 모두 영역별 문단이 동일한 관찰 문장과 일반적인 조언을 반복해 리포트의 리듬과 개별성이 부족한 문제를 개선.
+- 변경 내용: NBTI는 네 축별 선택 방향과 균형 응답에 맞춘 문장 전개를 분화. ADHD·사이코패스는 영역별 생활 장면과 적용 맥락을 구분하고, 일반/전문 리포트의 설명 깊이를 다르게 구성. 문항·신호값·채점 기준은 변경하지 않음.
+- 기준 커밋: `0b19d4892952d8ac66be64dd319439b2c15a2340`. 소스 변경 커밋: `f386c66876342d73d8d36fe9f0e56551d5790c75`.
+- 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트 대기. APK 빌드 없음.
