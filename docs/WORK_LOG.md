@@ -7081,3 +7081,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `3425a6fa7cba084c9d295860d84299208662951d`
 - 결과 커밋: `d59b6c5869bca59ccfc8dcce7b56c910eace46ac`
 - 검증 상태: 수정 및 커밋 확인. 컴파일·테스트 미실행.
+
+## 2026-12-26 02:39:33 KST — 의미가 다른 동일 facet ID의 플래너 근거 오선택 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 리포트 서사 계획 계층
+- 대형 기능 모듈: 근거 프로필 기반 일반·전문 insight 선택
+- 작은 세부 모듈: AssessmentNarrativePlanner의 facet 조회 키
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`
+- 요청/이유: 이야기 매처를 실제 검사 태그에 연결하는 과정에서 하나의 facet ID가 PERSONAL_RESOURCE·CONTEXT_ONLY·SYMPTOM_EXPERIENCE로 분리될 수 있음을 확인했고, 플래너가 이를 혼동하지 않도록 수정.
+- 변경 요약: facet을 ID 단독으로 associateBy 하던 구조를 ID 그룹으로 바꾸고, 패턴 insight는 meaning+metric, 자원 insight는 PERSONAL_RESOURCE meaning, 상호작용 insight는 interaction의 meaning+metric까지 일치하는 facet만 사용하도록 변경함. 서로 다른 의미의 응답 근거가 섞이는 것을 방지함.
+- 기준 커밋: `8b523dadcd189b76af897a011d793653a36c64cf`
+- 결과 커밋: `8cfb3ed5101d04dd661c12915979ffddd0e63bdf`
+- 검증 상태: 코드 수정 및 커밋 확인. 컴파일·단위 테스트 미실행.
