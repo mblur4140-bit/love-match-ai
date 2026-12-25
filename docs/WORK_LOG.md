@@ -9193,3 +9193,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 태그 테스트 커밋: `c851e9d394daf1fe5f1db96d6ec3cef2e1e5a1b4`.
 - 검증 상태: GitHub 원본 소스에서 문항 ID를 전수 집계하고 검사별 목표값·고유 ID·전체 합계를 대조. 단위 테스트는 갱신했으며 CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:38:45+09:00 추가 18개 검사 381문항의 채점 규칙 누락 방지 및 전수 회귀 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 채점·근거 분류 공통 엔진
+- 대형 기능 모듈: 추가 18개 검사 문항별 응답 척도·측정 지표·점수 의미 연결
+- 작은 세부 모듈: `DraftAssessmentEngine.ruleFor`, `DraftAssessmentBankTest.everyDraftQuestionResolvesToAUsableScoringRule`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 문항이 공통 기본 규칙에 조용히 빠져 잘못 연결되거나 선택지가 없는 상태로 남지 않도록 하고, 381개 전체가 실제 점수·맥락 규칙으로 유효하게 해석되는지 확인하기 위함.
+- 변경 내용: 문항별 규칙이 없는 경우 공통 응답 척도가 비어 있으면 즉시 명시적 오류를 내도록 방어 검사를 추가. 공황 검사(129)의 기본 측정 지표를 질문 내용에 맞는 경험 빈도로 분류. 381개 문항 전체에 대해 응답 선택지, 영역, 해석 설명, 측정 지표, 0–4 점수 범위, 비점수 맥락·안전 응답의 점수 배제 및 polarity NONE을 확인하는 회귀 테스트 추가. 기존 문항 내용과 수량은 변경하지 않음.
+- 기준 커밋: `c851e9d394daf1fe5f1db96d6ec3cef2e1e5a1b4`.
+- 소스 변경 커밋: `a4ec5468ab5da358dde4cc2f89a4556e4ba29b69`.
+- 테스트 변경 커밋: `86a9cbf91b10c1783a94065755b098e15d6c69c4`.
+- 검증 상태: GitHub 저장소에 소스·테스트 반영 확인. CI 실행 전이며 테스트 통과는 아직 확인되지 않음.
+- APK: 미빌드.
