@@ -5035,3 +5035,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 문항별 근거에 질문 영역, 채점 극성의 현재 평가 상태, 질문 기준 기간, 답변 측정 지표, 답변 신호 방향, 질문에서 추출한 대인관계·일상 기능·신체/감각·발달·상황·일반 경험·자기보고 맥락 라벨, 해석 안내를 출력. NBTI는 선호 축, ADHD/사이코패스는 행동 경험이라는 측정 지표 구분을 유지.
 - 기준 커밋: `70fb1b82da7e2fb7fb870011f66520b4d08c64f2`. 소스 변경 커밋: `8345cb6a68bd36e7cd0c024402f2f16904fbba90`.
 - 검증: GitHub 소스 저장 성공. 최신 컴파일·단위 테스트 CI 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:48:30 KST — 단일 단계 검사 문항 태그 연결 관계를 페이지 지도에 반영
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크(각 검사 완료 후 전문 리포트). 대형 기능 모듈: 단일 단계 검사 응답 근거·태그 해석·전문 서술. 작은 세부 모듈: `OneStageAnswerEvidence`, `OneStageDomainResult.evidence`, `OneStageScoring.analyze`, `AssessmentEvidenceTagger`.
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 앱 페이지 → 대형 기능 모듈 → 작은 세부 모듈의 연결을 이후 작업자가 확인할 수 있도록 최신 전문 리포트 근거 태그 연결을 지도에 추가.
+- 변경 내용: 3개 독립 단일검사의 질문·선택 응답 근거가 전문 리포트 탭으로 이어지는 실제 관계, 출력 태그 종류, 구현 파일, 검증 상태를 누적 기록.
+- 기준 커밋: `978b1e186d7439181ca03b52b45fd80aa0301b94`. 지도 변경 커밋: `1f920e17b783c88b9020bc3dfa46b214d5d34e6a`.
+- 검증: 지도 저장 성공. 최신 코드 커밋 `8345cb6a68bd36e7cd0c024402f2f16904fbba90`의 CI는 queued 상태. APK 빌드 없음.
