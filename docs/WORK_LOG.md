@@ -4734,3 +4734,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 2회와 4회 이상 사이의 빈도 단계를 추가해 0–4 순서가 빠지지 않도록 조정하고, 불확실 응답은 점수 제외. 양극성 기분 변화의 빈도·기간·영향 지표를 단순 동의 점수가 아닌 변화 양상으로 표시.
 - 기준 커밋: `1fe1a80f6de5efef796a2650ef85b295979a637a`. scoring 결과: `34dbd2cf41d271e675418c32687ef656a552513c`; 화면 결과: `c851afd87ad98c7c2105632abd9aad6e90130175`.
 - 검증: 두 파일 저장 성공. 컴파일·단위 테스트 예정.
+
+
+### 2026-12-25 20:01:51 KST — 복수 선택 문항의 해당 없음·판단 어려움 상호 배타 처리
+- 작업자: ChatGPT
+- 앱 페이지: 음주·공황 검사 질문(127, 129). 대형 기능 모듈: 복수 선택 맥락 응답. 작은 세부 모듈: `DraftQuestionRule.exclusiveOptionIndexes`, `DraftAssessmentScreen` 체크박스 선택 처리.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 음주 상황과 공황 유발 맥락의 복수 선택에서 '해당 없음'·'판단하기 어려움'을 다른 항목과 동시에 선택하지 못하도록 상호 배타 규칙 추가. 해당 항목을 선택하면 기존 선택 해제, 일반 항목을 선택하면 배타 항목 해제.
+- 기준 커밋: `e16c04cef38a9906d3112b85919e41a7caf67beb`. scoring 결과: `73a989fb1b9cf3925f9ebac78f928b54ab07e6b6`; 화면 결과: `2294d79b533bc392d3cbd3cb8bc21b9a9baa9157`.
+- 검증: 저장 성공. 단위 테스트 및 컴파일 예정.
