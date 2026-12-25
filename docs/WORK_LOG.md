@@ -6859,3 +6859,107 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 테스트 커밋: 5a38c6fd899c608537f88f9bb140cdd1685c8c0a.
 - 결과 설계 문서 커밋: 3a46abd4929fbc402a1b5a3fbaa004da399576dc.
 - 검증 상태: 세 변경 커밋의 브랜치 반영을 확인한다. 새 코드의 CI 단위 테스트는 대기/실행 상태 확인 필요. APK 빌드 및 실기기 검증은 수행하지 않았다.
+
+### 2026-12-26 02:12:10 KST — 서술 계획기 테스트 기대값 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라 단위 테스트
+- 대형 기능 모듈: 일반·전문 리포트 주제 배분 및 근거 수 검증
+- 작은 세부 모듈: AssessmentNarrativePlannerTest.generalAndProfessionalPlansUseDifferentAnalyticalRoles; unscoredEvidenceIsNotPresentedAsNarrativeSupport
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt
+- 변경 이유: CI에서 평균값과 제한 근거 분류를 테스트가 잘못 예상한 것이 확인됐다. 1~2개 응답은 LIMITED_EVIDENCE이며, 평균은 입력 신호의 실제 산술 평균이어야 한다.
+- 변경 내용: 2개 응답 주제의 기대 유형을 LIMITED_EVIDENCE로 수정하고 [1,3,4] 신호의 평균 기대값을 8/3으로 변경했다. 분석기 동작은 변경하지 않았다.
+- 기준 커밋: 7ed9fb83c583f83351c42d51f86bf66577c35f3e.
+- 결과 커밋: 38edcfa848a3ee7700bb9380441574e2978569e1.
+- 검증 상태: 이 수정 커밋을 포함한 CI run 51819968992는 이후 새 Composer 컴파일 오류로 실패했으며, planner 테스트 기대값 수정 자체의 성공 여부는 다음 CI 결과로 재확인한다.
+
+### 2026-12-26 02:12:12 KST — 근거 기반 서술 생성기 1차 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 계층
+- 대형 기능 모듈: 분석 주제를 자연어 일반·전문 리포트 문장으로 구성
+- 작은 세부 모듈: AssessmentNarrativeComposer, AssessmentNarrativeComposition, AssessmentNarrativeSection
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt
+- 변경 이유: 분석 결과를 문장으로 바꾸는 생성 계층을 계획기와 분리해, 근거 선택과 표현 생성을 각각 검증하기 위해서다.
+- 변경 내용: NBTI 네 축의 방향·균형 선호, 증상 경험, 명시적 개인 자원, 전문 응답 분포, 검토된 영역 간 차이, 제한된 근거를 분리해 문장화하는 독립 Composer를 추가했다. 증상 경험을 강점으로 미화하지 않고 원인·동기·진단·상황 촉발 요인을 추정하지 않는다.
+- 기준 커밋: 38edcfa848a3ee7700bb9380441574e2978569e1.
+- 결과 커밋: 06cb452331f78ecf60401800036af46b10985c84.
+- 검증 상태: 최초 컴파일에서 Kotlin 문자열 보간 오류가 발견되어 후속 수정했다. 이 커밋 자체를 성공 검증으로 간주하지 않는다.
+
+### 2026-12-26 02:12:37 KST — Composer 신호 범위 및 문자열 보간 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계층
+- 대형 기능 모듈: 검사별 측정 신호 범위에 맞춘 서술 수준 결정
+- 작은 세부 모듈: AssessmentNarrativeComposer.level; resourceNarrative; experienceNarrative
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt
+- 변경 이유: 단일 단계 ADHD·사이코패스 행동 신호(0–2)와 추가 검사 신호(0–4)를 같은 구간으로 해석하지 않아야 하며, 최초 코드의 문자열 보간도 Kotlin 문법에 맞춰야 했다.
+- 변경 내용: ADHD·사이코패스 신호의 수준 구간을 0–2 범위로 분리하고, 한국어 조사와 붙는 Kotlin 문자열 보간을 보완했다.
+- 기준 커밋: 06cb452331f78ecf60401800036af46b10985c84.
+- 결과 커밋: 5fa03923c6821ab19ebd48115b0e511362f23348.
+- 검증 상태: 후속 CI에서 남은 문자열 보간 식별자 오류가 확인되어 추가 수정했다. 이 커밋은 최종 성공 검증이 아니다.
+
+### 2026-12-26 02:13:01 KST — Composer 검사 식별자 전달 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계층
+- 대형 기능 모듈: 검사별 측정 신호 범위에 따른 서술 구성
+- 작은 세부 모듈: AssessmentNarrativeComposer.composeGeneral; resourceNarrative; experienceNarrative
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt
+- 변경 이유: 문장 구성 하위 함수가 현재 검사 ID를 기준으로 신호 범위를 선택하도록 입력 연결을 명확히 하기 위해서다.
+- 변경 내용: profile의 assessmentId를 일반 문장 생성 함수에 전달하도록 시그니처와 호출부를 수정했다.
+- 기준 커밋: 5fa03923c6821ab19ebd48115b0e511362f23348.
+- 결과 커밋: 372a416d18e1a1452efaacc1cf4469808a1f3905.
+- 검증 상태: 다음 CI에서 문자열 보간 컴파일 오류가 확인되어 후속 수정했다.
+
+### 2026-12-26 02:13:10 KST — 서술 생성기 합성 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술 계층 단위 테스트
+- 대형 기능 모듈: 일반·전문 서술 결과 및 안전한 의미 해석 검증
+- 작은 세부 모듈: AssessmentNarrativeComposerTest
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt
+- 변경 이유: 새 생성기가 일반·전문 리포트의 역할을 분리하고, NBTI 균형 축과 증상·제한 근거를 올바르게 표현하는지 확인하기 위해서다.
+- 변경 내용: 일반·전문 문장 분리, 증상 경험의 강점 미화 금지, NBTI 양축 균형 설명, 제한된 근거의 전문 리포트 한정 노출 테스트를 추가했다.
+- 기준 커밋: 372a416d18e1a1452efaacc1cf4469808a1f3905.
+- 결과 커밋: 2c7b8d36f0c44fa7963e7aa3fd73166bbac20d57.
+- 검증 상태: CI 검증 대기.
+
+### 2026-12-26 02:13:59 KST — 서술 생성기 설계 문서 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 검사 분석·리포트 엔진 설계 문서
+- 대형 기능 모듈: 일반·전문 리포트 서술 생성 설계 및 안전 경계
+- 작은 세부 모듈: AssessmentNarrativeComposer; 검사별 신호 범위; 문장화 경계
+- 변경 파일: docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md
+- 변경 이유: 실제 구현된 Composer의 입력·출력·측정 범위·안전한 해석 경계를 설계 문서에 반영한다.
+- 변경 내용: 일반/전문 분석 역할, NBTI 방향 선호, 증상·자원 신호 분리, 0–2/0–4 신호 범위 구분, UI 미연결 상태를 기록했다.
+- 기준 커밋: 2c7b8d36f0c44fa7963e7aa3fd73166bbac20d57.
+- 결과 커밋: 0406e56ff07c711b4e7f2db1fcd6525228570ef3.
+- 검증 상태: CI 검증 대기.
+
+### 2026-12-26 02:14:02 KST — 앱 페이지·모듈 지도에 Composer 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 근거 기반 일반·전문 리포트 문장 구성
+- 작은 세부 모듈: AssessmentNarrativeComposer; AssessmentNarrativeComposition; AssessmentNarrativeSection
+- 변경 파일: docs/APP_PAGE_MODULE_MAP.md
+- 변경 이유: 공통 분석 계층의 실제 파일과 기능 관계를 앱 페이지·모듈 지도에 추적 가능하도록 추가한다.
+- 변경 내용: 신규 Composer 소스·테스트 파일, 입력 계획기, 기존 리포트 UI 미연결 상태를 지도에 기록했다.
+- 기준 커밋: 0406e56ff07c711b4e7f2db1fcd6525228570ef3.
+- 결과 커밋: 019c6eefef5877d7be88d8aa770ddf01f6a77ddf.
+- 검증 상태: CI 검증 대기.
+
+### 2026-12-26 02:14:18 KST — Kotlin 한국어 조사 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계층
+- 대형 기능 모듈: 서술 생성기 문자열 조립 및 컴파일 안정성
+- 작은 세부 모듈: AssessmentNarrativeComposer.nbtiPreference; resourceNarrative; experienceNarrative
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt
+- 변경 이유: CI run 51819973778 및 51819968992에서 한국어 조사가 변수명에 포함된 것으로 파싱되는 Kotlin 보간 오류 확인.
+- 변경 내용: Kotlin 문자열 보간에서 변수명 뒤 한국어 조사가 변수 식별자에 붙지 않도록 중괄호로 보간 범위를 명시했다.
+- 기준 커밋: 019c6eefef5877d7be88d8aa770ddf01f6a77ddf.
+- 결과 커밋: b2458249bb6b89f997fee5329a7e702cb174cfc8.
+- 검증 상태: 수정 커밋 CI 재실행 대기. 이전 컴파일 실패는 실제 코드 오류였으며 성공으로 간주하지 않는다.
