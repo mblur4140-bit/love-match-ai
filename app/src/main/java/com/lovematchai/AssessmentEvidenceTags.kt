@@ -234,8 +234,9 @@ internal object AssessmentNarrativeEngine {
         }.maxByOrNull { it.first }?.second.orEmpty()
         val opening = if (scene == null) "" else "$scene "
         val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
+        val distribution = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(scores.minOrNull() ?: 0.0)}~${"%.2f".format(scores.maxOrNull() ?: 0.0)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
         return if (professional) {
-            "$contextDetail$pattern $theme"
+            "$contextDetail$distribution"
         } else {
             "$opening$contextDetail$pattern $theme"
         }.trim()
