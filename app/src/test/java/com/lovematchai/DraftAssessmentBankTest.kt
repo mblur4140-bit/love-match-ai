@@ -252,6 +252,28 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains("${finding.firstDomain}과 ${finding.secondDomain}"))
     }
 
+
+    @Test fun moodAndAnxietyAnswersCollectRicherNarrativeEvidenceWithoutChangingScoring() {
+        listOf(118, 119).forEach { route ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            test.questions.forEach { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
+                assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
+                assertEquals(EvidenceMetric.FREQUENCY, rule.metric)
+                assertTrue(rule.options.all { it.text.startsWith(test.options[rule.options.indexOf(it)]) })
+                assertTrue(rule.options.all { it.text.contains(" · ") })
+            }
+            val answers = test.questions.indices.map { 2 }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val evidence = result.domains.flatMap { it.evidence }
+            assertEquals(test.questions.size, evidence.size)
+            assertTrue(evidence.all { item -> item.selectedTexts.single().contains(" · ") })
+            assertTrue(evidence.all { item -> item.selectedScores == listOf(2) })
+            assertTrue(evidence.all { item -> item.choiceTags.size == 1 })
+        }
+    }
+
     @Test fun allEighteenDraftAssessmentsArePublicButSamplePreviewRemainsRestricted() {
         assertEquals(18, DraftAssessmentBank.publicRoutes.size)
         DraftAssessmentBank.tests.forEach { assessment ->

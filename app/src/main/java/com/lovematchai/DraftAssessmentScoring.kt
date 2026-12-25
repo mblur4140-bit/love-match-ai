@@ -119,10 +119,91 @@ internal object DraftAssessmentEngine {
         DraftAnswerOption("답하기 어렵다", null)
     )
 
+
+    // App page: 검사 허브·추가 검사 질문·일반/전문 리포트
+    // Qualitative wording is report evidence only; score, polarity, metric and choice-tag index stay unchanged.
+    private fun qualitativeResponseDetails(test: DraftTest, question: DraftQuestion): List<String>? {
+        if (test.route == 118) return when (question.domain) {
+            "기분과 흥미" -> listOf(
+                "마음이 가라앉거나 즐거움이 줄어드는 경험은 없었다.",
+                "특정한 날에만 잠깐 나타났고, 지나간 뒤에는 평소 관심사로 돌아갈 수 있었다.",
+                "몇 차례 반복되어 하루의 시작이나 즐기던 활동에서 차이를 느꼈다.",
+                "여러 날 이어져 기분이나 흥미를 의식하며 일정을 보내는 일이 잦았다.",
+                "대부분의 날 나타나 평소 좋아하던 일에서도 마음이 잘 움직이지 않았다."
+            )
+            "몸과 생활 리듬" -> listOf(
+                "수면·식사·기운의 흐름은 평소와 다르지 않았다.",
+                "잠, 식사, 회복 중 한 부분에서만 드물게 변화가 있었다.",
+                "생활 리듬의 일부가 여러 차례 달라져 컨디션 차이를 느꼈다.",
+                "여러 날 리듬이 흔들려 하루 일정을 조정하는 일이 있었다.",
+                "대부분의 날 잠·식사·회복 중 하나 이상에서 변화가 이어졌다."
+            )
+            "생각과 자기평가" -> listOf(
+                "집중·결정·자기평가에서 평소와 다른 어려움은 없었다.",
+                "특정한 순간에만 잠깐 막히거나 자신을 탓하는 생각이 들었다.",
+                "몇 차례 집중이나 결정이 늦어지거나 실수를 되짚는 일이 있었다.",
+                "여러 날 생각을 이어가거나 결정을 내리는 데 자주 힘이 들었다.",
+                "대부분의 날 집중·결정·자기평가가 일상에 계속 걸림돌이 되었다."
+            )
+            "관계와 일상 기능" -> listOf(
+                "연락·만남이나 기본적인 일상 활동을 평소처럼 이어갔다.",
+                "일부 연락이나 일을 한두 번 미뤘지만 곧 평소 흐름으로 돌아왔다.",
+                "몇 차례 사람들과의 교류나 기본 활동을 시작하는 데 망설임이 있었다.",
+                "여러 날 만남·집안일·출근·등교 중 일부를 줄이거나 미뤘다.",
+                "대부분의 날 관계나 기본 일상 활동을 시작하고 유지하는 데 큰 부담이 있었다."
+            )
+            else -> null
+        }
+        if (test.route == 119) return when (question.domain) {
+            "걱정의 확장과 지속" -> listOf(
+                "걱정이 다른 문제로 번지거나 되풀이되는 일이 없었다.",
+                "특정한 걱정이 잠깐 떠올랐다가 자연스럽게 지나갔다.",
+                "몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다.",
+                "여러 날 걱정이 이어져 다른 일로 주의를 돌리기 어려웠다.",
+                "대부분의 날 걱정이 꼬리를 물고 이어져 생각을 멈추기 어려웠다."
+            )
+            "긴장과 경계" -> listOf(
+                "몸의 긴장이나 주변을 살피는 경계가 특별히 남지 않았다.",
+                "특정 순간에 어깨·턱 등의 긴장이나 경계가 잠깐 생겼다.",
+                "몇 차례 쉬는 중에도 긴장을 풀기 어렵거나 주변을 살폈다.",
+                "여러 날 몸과 마음이 긴장된 상태로 유지되는 일이 잦았다.",
+                "대부분의 날 주변 반응을 살피고 긴장을 풀기 어려웠다."
+            )
+            "초조와 감정 반응" -> listOf(
+                "초조하거나 예민해지지 않고 상황에 머물 수 있었다.",
+                "작은 자극이나 기다림에 잠깐 불편함을 느꼈다.",
+                "몇 차례 한 가지 일에 집중하거나 마음을 안정시키기 어려웠다.",
+                "여러 날 작은 변화에도 쉽게 긴장하거나 초조해졌다.",
+                "대부분의 날 진정하거나 한 가지 일에 머무르기 어려웠다."
+            )
+            "회피와 일상 영향" -> listOf(
+                "걱정 때문에 일을 미루거나 다시 확인하고 활동을 줄이는 일은 없었다.",
+                "한두 번 망설였지만 시작·결정·확인을 이어갈 수 있었다.",
+                "몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다.",
+                "여러 날 시작·결정·확인 방식을 조정하거나 활동을 줄였다.",
+                "대부분의 날 걱정이나 긴장으로 대화·업무·준비를 미루거나 피했다."
+            )
+            else -> null
+        }
+        return null
+    }
+
+    private fun withQualitativeResponseDetails(
+        test: DraftTest,
+        question: DraftQuestion,
+        rule: DraftQuestionRule
+    ): DraftQuestionRule {
+        val details = qualitativeResponseDetails(test, question) ?: return rule
+        if (rule.mode != DraftAnswerMode.SINGLE_CHOICE || details.size != rule.options.size) return rule
+        return rule.copy(options = rule.options.mapIndexed { index, option ->
+            option.copy(text = "${option.text} · ${details[index]}")
+        })
+    }
+
     fun ruleFor(test: DraftTest, question: DraftQuestion): DraftQuestionRule {
         val id = question.id
         val custom = customRule(id)
-        if (custom != null) return custom
+        if (custom != null) return withQualitativeResponseDetails(test, question, custom)
 
         val options = test.options.mapIndexed { index, label ->
             DraftAnswerOption(label, index)
@@ -150,7 +231,7 @@ internal object DraftAssessmentEngine {
             else -> DraftScorePolarity.FORWARD
         }
         val finalMeaning = if (id == "EMP-08") DraftSignalMeaning.CONTEXT_ONLY else meaning
-        return DraftQuestionRule(
+        return withQualitativeResponseDetails(test, question, DraftQuestionRule(
             options = options,
             meaning = finalMeaning,
             polarity = if (finalMeaning == DraftSignalMeaning.CONTEXT_ONLY) DraftScorePolarity.NONE else polarity,
@@ -162,7 +243,7 @@ internal object DraftAssessmentEngine {
                 DraftSignalMeaning.CONTEXT_ONLY -> "개별 맥락을 설명하기 위한 응답이며 점수에 합산하지 않음"
                 DraftSignalMeaning.SAFETY_CHECK -> "안전 확인 응답이며 점수에 합산하지 않음"
             }
-        )
+        ))
     }
 
     private fun customRule(id: String): DraftQuestionRule? {
