@@ -406,3 +406,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 홈·검사 탐색·로그인/회원가입: `Theme2BrandLockup` → `Theme2Design.BRAND_NAME`, `ic_nbti_lovematch.xml`. 기존 공통 브랜드 연결을 유지하고 이름·심벌만 변경한다.
 - Android 런처 및 공유 카드: `app/src/main/AndroidManifest.xml`의 label과 기존 drawable, `MainActivity.drawBrandHeader` 및 공유 문구. 내부 drawable 이름·앱 패키지·기능 ID를 유지한다.
 - 관리자·공지·고객센터·친구/인연 탐색·쪽지·추천/초대·상대 성향·프리미엄 및 공통 메뉴/알림: 기존 화면의 브랜드 표시 문구만 변경한다. 번역 키와 해당 번역도 함께 갱신한다.
+
+
+## 2026-12-25 — B안 네온 디자인 및 추가 질문은행 검토 경로
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 | 상태 |
+|---|---|---|---|---|
+| 로그인·회원가입·비밀번호 찾기 | 인증 화면 디자인 | AuthGate, NeonBrand, NeonBackdrop | `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 인증 API 그대로, 화면 변경 |
+| 홈·검사 허브 | 4가지 주요 검사 및 기존 21개 주제 | Theme2HomeScreen, Theme2TestHubScreen, NeonFeaturedCard, NeonMenuRow | `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 실제 메뉴 연결 유지, 문항 없는 경계선 특성은 준비 중 |
+| 단일검사·결과 | 기존 NBTI·ADHD·사이코패스 문항/리포트 | OneStageAssessmentScreen, NeonCompletionRing | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 기존 문항·채점·서술 유지, 벡터 레이아웃 변경 |
+| 추가 검사 검토 | 문항 초안 테스트 및 비진단 응답 요약 | DraftAssessmentBank, DraftAssessmentScreen | `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 14개 204문항, 관리자 검토 전용; 10개 응답 흐름, 4개 문항 열람만 |
+| 공통 내비게이션·설정·기존 리포트 보관함 | 실제 진입 및 기록 시각화 | Theme2Routes, Theme2TopBar, Theme2BottomBar, Theme2SettingsScreen, ReportInventoryScreen, GrowthJourneySummaryCard | `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt` | 메뉴/인증/저장 정책 유지; 검사 초안 경로 118~131, 준비 중 상세 132 |

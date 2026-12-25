@@ -72,8 +72,12 @@ internal object Theme2Routes {
     const val PSYCHOPATHY_TEST = 116
     const val TESTS = 117
 
+    const val BPD_TEST = 132
+    val draftRoutes = (118..BPD_TEST).toSet()
+    val assessmentRoutes = setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) + draftRoutes
+    fun usesNeon(tab:Int) = tab in assessmentRoutes || tab in setOf(0, TESTS, 11, 16)
     val primary = listOf(0, TESTS, 11, 16)
-    val presentationOnly = (100..117).toSet()
+    val presentationOnly = (100..BPD_TEST).toSet()
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -93,7 +97,7 @@ internal object Theme2Routes {
     }
     fun bottomSelected(tab: Int, history: List<Int> = emptyList(), pairMode: Boolean = false): Int {
         if (tab in primary) return tab
-        if (tab in setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) && TESTS in history) return TESTS
+        if (tab in assessmentRoutes && TESTS in history) return TESTS
         if ((tab == 1 || tab == 2) && 11 in history) return 11
         return when (tab) {
             4, 5 -> 16
@@ -120,6 +124,8 @@ internal object Theme2Routes {
         ADHD_TEST -> "ADHD 성향 체크"
         PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
         TESTS -> "검사"
+        BPD_TEST -> "경계선 성격 특성"
+        in draftRoutes -> DraftAssessmentBank.byRoute(tab)?.title ?: "검사"
         1 -> "CORE DNA"
         2 -> "관계별 분석"
         3 -> "내 프로필"
@@ -200,5 +206,7 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     Theme2Routes.ADHD_TEST -> "adhd_self_check"
     Theme2Routes.PSYCHOPATHY_TEST -> "psychopathy_self_check"
     Theme2Routes.TESTS -> "test_hub"
+    in Theme2Routes.draftRoutes -> "draft_assessment_${tab}"
     else -> "home"
 }
+

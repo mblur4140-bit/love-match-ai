@@ -51,6 +51,7 @@ private val ink = Color(0xFF30284F)
 
 @Composable
 internal fun Theme2Backdrop(modifier: Modifier = Modifier, tab: Int) {
+    if (Theme2Routes.usesNeon(tab)) { NeonBackdrop(modifier); return }
     val floral = tab == Theme2Routes.ROMANCE || tab == Theme2Routes.PAIR || tab == 14 ||
         tab == 2 || tab == Theme2Routes.SELF || tab == 0
     Box(modifier.fillMaxSize().background(Brush.verticalGradient(
@@ -330,6 +331,18 @@ private fun Theme2ArtworkCanvas(resource: Int, modifier: Modifier = Modifier, ci
 internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
     onBack: () -> Unit, onHome: () -> Unit, onSound: () -> Unit,
     onSettings: () -> Unit, onAdmin: () -> Unit) {
+    if (Theme2Routes.usesNeon(tab)) {
+        val n=NeonAssessmentDesign
+        if (tab == 0 && !isAdmin) return
+        Row(Modifier.fillMaxWidth().background(n.background).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
+            if(tab!=0) TextButton(onClick=onBack){Text("‹",color=n.ink,fontSize=27.sp)}
+            else Spacer(Modifier.width(8.dp))
+            Text(if(tab==0) "" else Theme2Routes.title(tab),modifier=Modifier.weight(1f),color=n.ink,fontSize=16.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,maxLines=1)
+            if(isAdmin) TextButton(onClick=onAdmin){Text("관리자",color=n.cyan,fontSize=12.sp)}
+            if(tab!=0) IconButton(onClick=onHome){NeonSymbol("home",Modifier.size(27.dp))}
+        }
+        return
+    }
     Box(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -448,34 +461,15 @@ private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? =
 
 @Composable
 internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.bottomSelected(selectedTab), onSelect: (Int) -> Unit) {
-    val tabs=Theme2Routes.bottomDestinations.map { tab ->
-        when(tab) {
-            Theme2Routes.TESTS -> Triple(tab,"star","검사")
-            11 -> Triple(tab,"book","리포트")
-            16 -> Triple(tab,"settings","설정")
-            else -> Triple(tab,"home","홈")
-        }
-    }
-    val active=when {
-        selectedTab==4 || selectedTab==5 || selectedTab==16 || selectedRoot==16 -> 16
-        selectedTab in setOf(Theme2Routes.NBTI_TEST, Theme2Routes.ADHD_TEST, Theme2Routes.PSYCHOPATHY_TEST) ||
-            selectedRoot==Theme2Routes.TESTS -> Theme2Routes.TESTS
-        selectedTab==11 || selectedRoot==11 -> 11
-        else -> 0
-    }
-    Surface(color=Color(0xFFFFFBFF),shape=RoundedCornerShape(topStart=21.dp,topEnd=21.dp),
-        shadowElevation=5.dp) {
-        Row(Modifier.fillMaxWidth().padding(horizontal=10.dp,vertical=5.dp),
-            horizontalArrangement=Arrangement.SpaceEvenly) {
-            tabs.forEach { (tab,art,label) ->
+    val n=NeonAssessmentDesign
+    val active=Theme2Routes.bottomSelected(selectedTab,listOf(selectedRoot))
+    Surface(color=n.background, shape=RoundedCornerShape(topStart=17.dp,topEnd=17.dp),border=BorderStroke(1.dp,n.outline)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=5.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
+            listOf(Triple(0,"home","홈"),Triple(Theme2Routes.TESTS,"test","검사"),Triple(11,"book","리포트"),Triple(16,"settings","설정")).forEach{(tab,art,label)->
                 val selected=active==tab
-                Column(Modifier.weight(1f).heightIn(min=56.dp).clip(RoundedCornerShape(15.dp))
-                    .selectable(selected=selected,role=Role.Tab,onClick={onSelect(tab)}).padding(vertical=4.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    Box(Modifier.size(31.dp).then(if(selected) Modifier.background(Color(0xFFEAD9FF),CircleShape) else Modifier),
-                        contentAlignment=Alignment.Center) { Theme2ShowcaseArt(art,Modifier.size(24.dp)) }
-                    Text(label,color=if(selected)Color(0xFF763AD3) else Theme2Design.textPrimary,fontSize=11.sp,
-                        fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium)
+                Column(Modifier.weight(1f).heightIn(min=54.dp).clip(RoundedCornerShape(12.dp)).selectable(selected=selected,role=Role.Tab,onClick={onSelect(tab)}),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                    NeonSymbol(art,Modifier.size(27.dp))
+                    Text(label,color=if(selected)n.cyan else n.muted,fontSize=11.sp,fontWeight=if(selected)FontWeight.ExtraBold else FontWeight.Medium)
                 }
             }
         }
@@ -507,209 +501,65 @@ internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean =
 
 @Composable
 internal fun Theme2HomeScreen(
-    onNbti: () -> Unit, onAdhd: () -> Unit, onPsychopathy: () -> Unit,
-    onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit
+    onNbti: () -> Unit, onAdhd: () -> Unit, onDraft: (Int) -> Unit,
+    onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean
 ) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(15.dp)
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Theme2BrandLockup(modifier = Modifier.fillMaxWidth(), compact = true)
-                Text("쉽고 재미있게, 깊이 있게 나를 이해하다", color = Theme2Design.textSecondary,
-                    fontSize = 11.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 53.dp))
-            }
-            IconButton(onClick = onSettings, modifier = Modifier.size(42.dp)
-                .background(Theme2Design.cardSurface, CircleShape).border(1.dp, Theme2Design.cardOutline, CircleShape)) {
-                Theme2Art(R.drawable.theme2_nav_settings, Modifier.size(22.dp))
-            }
+    val n=NeonAssessmentDesign
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+            NeonBrand(Modifier.weight(1f),compact=true)
+            IconButton(onClick=onSettings){NeonSymbol("settings",Modifier.size(30.dp))}
         }
-        Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFF0E5FF)),
-            border = BorderStroke(1.dp, Color(0xFFDCC8F5))) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 15.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("나를 알아가는 시간", color = Theme2Design.violetDeep, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("관심 있는 검사를 골라 시작해 보세요.\n결과는 쉬운 설명과 깊이 있는 리포트로 만나요.",
-                        color = Theme2Design.textSecondary, fontSize = 12.sp, lineHeight = 18.sp)
-                }
-                Theme2ShowcaseArt("heart", Modifier.size(76.dp), orbit = true)
-            }
+        Text("성격과 마음을 한 번에 이해하기",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
+        Text("관심 있는 검사부터 시작해 보세요.",color=n.muted,fontSize=13.sp)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            NeonFeaturedCard("NBTI","성격·사고·행동","nbti",onNbti,Modifier.weight(1f))
+            NeonFeaturedCard("ADHD","주의·실행 습관","adhd",onAdhd,Modifier.weight(1f))
         }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("먼저 시작해 볼 검사", color = Theme2Design.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("지금 바로 참여할 수 있는 검사예요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
-            }
-            Card(onClick = onNbti, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFEBDDFF)),
-                border = BorderStroke(1.dp, Color(0xFFD2B9F4))) {
-                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Theme2ShowcaseArt("flower", Modifier.size(54.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("NBTI 성향 검사", color = Theme2Design.violetDeep, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("일상 속 선택으로 나의 성향을 알아봐요.", color = Theme2Design.textSecondary,
-                            fontSize = 11.sp, lineHeight = 15.sp)
-                    }
-                    Text("시작하기  ›", color = Theme2Design.violetDeep, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                listOf(Triple("ADHD 성향 체크", "집중과 실행 습관", "star") to onAdhd,
-                    Triple("사이코패스 성향", "감정과 대인 반응", "heart") to onPsychopathy).forEach { (item, action) ->
-                    Card(onClick = action, modifier = Modifier.weight(1f), shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-                        border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
-                        Column(Modifier.fillMaxWidth().padding(11.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Theme2ShowcaseArt(item.third, Modifier.size(37.dp))
-                            Text(item.first, color = Theme2Design.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(item.second, color = Theme2Design.textSecondary, fontSize = 10.sp, maxLines = 1)
-                            Text("검사 시작  ›", color = Theme2Design.violetDeep, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+            NeonFeaturedCard("우울감 검사","기분·일상 활력","mood",{onDraft(118)},Modifier.weight(1f),if(isAdmin)"문항 검토" else "준비 중")
+            NeonFeaturedCard("경계선 성격 특성","감정·관계 패턴","bpd",{onDraft(Theme2Routes.BPD_TEST)},Modifier.weight(1f),"준비 중")
         }
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("어떤 점이 궁금하세요?", color = Theme2Design.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("관심 분야를 골라 나에게 맞는 검사를 찾아보세요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Triple("성격과 관계", "heart", "나의 성향"), Triple("집중과 행동", "star", "행동 패턴"),
-                    Triple("마음 건강", "flower", "마음 상태")).forEach { item ->
-                    Card(onClick = onTests, modifier = Modifier.weight(1f), shape = RoundedCornerShape(17.dp),
-                        colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-                        border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 5.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Theme2ShowcaseArt(item.second, Modifier.size(31.dp))
-                            Text(item.first, color = Theme2Design.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text(item.third, color = Theme2Design.textSecondary, fontSize = 9.sp, maxLines = 1)
-                        }
-                    }
-                }
-            }
-            Card(onClick = onTests, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(17.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFF1E8FF)),
-                border = BorderStroke(1.dp, Color(0xFFDCC8F5))) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("전체 검사 둘러보기", color = Theme2Design.violetDeep, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("5개 분야의 다양한 심리·성향 검사", color = Theme2Design.textSecondary, fontSize = 10.sp)
-                    }
-                    Theme2Chevron(Modifier.size(18.dp))
-                }
-            }
-        }
-        Card(onClick = onReports, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = Theme2Design.cardSurface),
-            border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
-            Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                Theme2ShowcaseArt("book", Modifier.size(40.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("나의 리포트", color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text("일반·전문 리포트와 이전 결과를 모아봐요.", color = Theme2Design.textSecondary, fontSize = 11.sp)
-                }
-                Theme2Chevron(Modifier.size(18.dp))
-            }
-        }
-        Spacer(Modifier.height(6.dp))
+        NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
+        NeonMenuRow("나의 리포트","검사 결과 및 기존 기록","book","›",onReports)
+        Text("자기이해를 위한 자체 문항이며 의학적 진단을 대신하지 않습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
     }
 }
+
 @Composable
-internal fun Theme2TestHubScreen(onNbti: () -> Unit, onAdhd: () -> Unit, onPsychopathy: () -> Unit) {
-    data class TestEntry(val title: String, val subtitle: String, val art: String, val action: (() -> Unit)? = null)
-    data class TestCategory(val title: String, val description: String, val art: String, val tests: List<TestEntry>)
-    val categories = listOf(
-        TestCategory("성격과 관계", "나의 기본 성향과 사람을 대하는 방식을 살펴봐요.", "heart", listOf(
-            TestEntry("NBTI 성향 검사", "일상 속 선택으로 네 가지 성향을 살펴봐요.", "flower", onNbti),
-            TestEntry("애착 유형", "가까운 관계에서 편안함과 거리감을 살펴봐요.", "heart"),
-            TestEntry("자존감", "나를 바라보고 평가하는 습관을 돌아봐요.", "star"),
-            TestEntry("감정 표현", "감정을 알아차리고 전하는 방식을 살펴봐요.", "flower"),
-            TestEntry("공감 능력", "다른 사람의 마음과 관점을 이해하는 방식을 살펴봐요.", "heart")
-        )),
-        TestCategory("주의력과 행동", "집중, 정리, 충동 조절과 실행 습관을 살펴봐요.", "star", listOf(
-            TestEntry("ADHD 성향 체크", "주의력과 실행 습관을 돌아보는 자체 문항", "star", onAdhd),
-            TestEntry("강박 성향", "반복되는 생각과 행동 패턴을 돌아봐요.", "flower"),
-            TestEntry("자폐 스펙트럼 특성", "감각과 소통, 익숙한 방식의 선호를 살펴봐요.", "heart")
-        )),
-        TestCategory("마음 건강", "최근 마음 상태와 일상에서 느끼는 어려움을 돌아봐요.", "flower", listOf(
-            TestEntry("우울감", "기분과 의욕, 일상 활력을 살펴봐요.", "flower"),
-            TestEntry("불안감", "걱정과 긴장, 불안이 나타나는 상황을 살펴봐요.", "star"),
-            TestEntry("공황 증상", "갑작스러운 두려움과 신체 반응을 돌아봐요.", "heart"),
-            TestEntry("사회적 불안", "사람들 앞에서 느끼는 긴장과 부담을 살펴봐요.", "flower"),
-            TestEntry("외상 후 스트레스", "힘든 경험 이후의 마음 반응을 돌아봐요.", "star"),
-            TestEntry("기분 변화", "기분과 에너지 변화의 흐름을 살펴봐요.", "heart")
-        )),
-        TestCategory("심리 특성과 대처", "감정, 대인관계, 스트레스 상황의 반응을 살펴봐요.", "heart", listOf(
-            TestEntry("사이코패스 관련 성향", "대인관계와 감정 반응을 돌아보는 자체 문항", "heart", onPsychopathy),
-            TestEntry("경계선 성격 특성", "감정과 관계에서 나타나는 반응을 살펴봐요.", "flower"),
-            TestEntry("스트레스 대처", "부담이 생겼을 때 대처하는 방식을 살펴봐요.", "star")
-        )),
-        TestCategory("생활 습관", "수면과 에너지, 일상 행동의 균형을 살펴봐요.", "star", listOf(
-            TestEntry("번아웃", "소진감과 회복에 필요한 조건을 돌아봐요.", "star"),
-            TestEntry("수면 습관", "잠들기와 수면의 질, 생활 리듬을 살펴봐요.", "flower"),
-            TestEntry("음주 습관", "음주 빈도와 생활에 미치는 영향을 돌아봐요.", "heart"),
-            TestEntry("식습관과 섭식", "음식과 식사에 얽힌 감정과 행동을 살펴봐요.", "star")
-        ))
+internal fun Theme2TestHubScreen(onNbti:()->Unit,onAdhd:()->Unit,onPsychopathy:()->Unit,onDraft:(Int)->Unit,isAdmin:Boolean) {
+    val n=NeonAssessmentDesign
+    data class Entry(val title:String,val description:String,val art:String,val action:(()->Unit)?=null,val draft:Boolean=false)
+    fun d(route:Int,description:String):Entry {
+        val test=DraftAssessmentBank.byRoute(route)!!
+        return Entry(test.title,description,test.art,{onDraft(route)},true)
+    }
+    val nbti=Entry("NBTI 성향 검사","나의 성격과 선택","nbti",onNbti)
+    val adhd=Entry("ADHD 성향 체크","주의력과 실행 습관","adhd",onAdhd)
+    val mood=d(118,"기분과 의욕, 일상 활력")
+    val bpd=Entry("경계선 성격 특성","감정과 관계 반응","bpd",{onDraft(Theme2Routes.BPD_TEST)},true)
+    val categories=listOf(
+        "성격과 관계" to listOf(nbti,d(122,"가까운 관계에서 느끼는 거리와 편안함"),d(123,"자기 평가와 자기 존중"),Entry("감정 표현","감정을 전하는 방식","nbti"),Entry("공감 능력","관점과 마음 이해","bpd")),
+        "주의력과 행동" to listOf(adhd,d(120,"반복되는 생각과 행동"),Entry("자폐 스펙트럼 특성","감각과 소통","nbti")),
+        "마음 건강" to listOf(mood,d(119,"걱정과 긴장"),d(129,"갑작스러운 불안 반응"),d(121,"사람들 앞에서 느끼는 부담"),d(130,"힘든 경험 이후의 반응"),d(131,"기분과 에너지 변화")),
+        "심리 특성과 대처" to listOf(Entry("사이코패스 관련 성향","대인관계와 감정 반응","bpd",onPsychopathy),bpd,d(124,"부담감과 대처")),
+        "생활 습관" to listOf(d(125,"소진감과 회복"),d(126,"수면의 질과 리듬"),d(127,"음주와 생활 영향"),d(128,"식습관과 생활 영향"))
     )
-    var expandedCategory by rememberSaveable { mutableStateOf("성격과 관계") }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Theme2BrandLockup(modifier = Modifier.fillMaxWidth(), compact = true)
-            Text("검사 둘러보기", color = Theme2Design.violetDeep, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
-            Text("나의 성격부터 마음과 행동까지, 궁금한 주제를 선택해 보세요.",
-                color = Theme2Design.textSecondary, fontSize = 11.sp, lineHeight = 17.sp)
-            Text("5개 분야 · 21개 주제", color = Theme2Design.violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-        }
-        categories.forEach { category ->
-            val expanded = expandedCategory == category.title
-            Card(onClick = { expandedCategory = if (expanded) "" else category.title },
-                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(19.dp),
-                colors = CardDefaults.cardColors(containerColor = if (expanded) Color(0xFFF1E8FF) else Theme2Design.cardSurface),
-                border = BorderStroke(1.dp, if (expanded) Color(0xFFD3B8F4) else Theme2Design.cardOutline)) {
-                Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Theme2ShowcaseArt(category.art, Modifier.size(40.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(category.title, color = Theme2Design.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(category.description, color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 14.sp, maxLines = 2)
-                        }
-                        Text("${category.tests.size}개  ${if (expanded) "⌃" else "⌄"}",
-                            color = Theme2Design.violetDeep, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    }
-                    if (expanded) category.tests.forEach { entry ->
-                        val available = entry.action != null
-                        Card(onClick = { entry.action?.invoke() }, enabled = available,
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White, disabledContainerColor = Color.White),
-                            border = BorderStroke(1.dp, Theme2Design.cardOutline)) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 11.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                                Theme2ShowcaseArt(entry.art, Modifier.size(35.dp))
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(entry.title, color = Theme2Design.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    Text(entry.subtitle, color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 14.sp)
-                                }
-                                Text(if (available) "시작" else "준비 중",
-                                    color = if (available) Theme2Design.violetDeep else Theme2Design.textSecondary,
-                                    fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                }
+    var all by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf("성격과 관계") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+            listOf("주요 검사" to false,"전체 검사" to true).forEach{(label,v)->
+                Text(label,modifier=Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(all==v)n.action else Brush.horizontalGradient(listOf(n.surface,n.surfaceSoft))).clickable{all=v}.padding(12.dp),color=if(all==v)n.background else n.ink,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
             }
         }
-        Text("준비 중인 주제는 문항과 해석 기준을 확인한 뒤 공개됩니다. 현재 제공되는 자체 문항은 전문적인 진단을 대신하지 않습니다.",
-            color = Theme2Design.textSecondary, fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth())
-        Spacer(Modifier.height(6.dp))
+        val row:@Composable (Entry)->Unit={e->NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(isAdmin && e!=bpd)"검토 ›" else "준비 중 ›" else if(e.action!=null)"시작 ›" else "준비 중",e.action ?: {},e.action!=null)}
+        if(!all)listOf(nbti,adhd,mood,bpd).forEach{row(it)}
+        else categories.forEach{(title,entries)->
+            NeonMenuRow(title,"${entries.size}개 주제","test",if(expanded==title)"⌃" else "⌄",{expanded=if(expanded==title)"" else title})
+            if(expanded==title)entries.forEach{row(it)}
+        }
+        Text("검증 전 문항은 관리자 검토용입니다.",color=n.muted,fontSize=11.sp)
     }
 }
 
@@ -1441,38 +1291,19 @@ private fun Theme2SettingsOrnament(modifier: Modifier = Modifier) {
 @Composable
 internal fun Theme2SettingsScreen(accountEmail: String, sound: Boolean, onSound: (Boolean) -> Unit,
     onNotice: () -> Unit, onSupport: () -> Unit, onSignOut: () -> Unit) {
-    val rows = listOf(
-        Theme2MenuItem("","공지사항","새로운 소식과 업데이트",onNotice),
-        Theme2MenuItem("","고객센터","문의 및 개인정보 관련 안내",onSupport)
-    )
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=16.dp),
-        verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Theme2Title("환경 설정")
-        Theme2Panel {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Theme2ShowcaseArt("sound",Modifier.size(44.dp))
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Text("효과음",color=ink,fontSize=15.sp,fontWeight=FontWeight.ExtraBold)
-                    Text("앱의 효과음 재생",color=Theme2Design.textSecondary,fontSize=12.sp)
-                }
-                Switch(checked=sound,onCheckedChange=onSound,colors=SwitchDefaults.colors(
-                    checkedThumbColor=Color.White,checkedTrackColor=Theme2Design.palette.primary,
-                    uncheckedThumbColor=Color.White,uncheckedTrackColor=Color(0xFFB9A9C8)))
+    val n=NeonAssessmentDesign
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+        Text("환경 설정",color=n.ink,fontSize=24.sp,fontWeight=FontWeight.ExtraBold)
+        NeonPanel{
+            Row(verticalAlignment=Alignment.CenterVertically){
+                Column(Modifier.weight(1f)){Text("효과음",color=n.ink,fontWeight=FontWeight.Bold);Text("앱의 효과음 재생",color=n.muted,fontSize=12.sp)}
+                Switch(checked=sound,onCheckedChange=onSound,colors=SwitchDefaults.colors(checkedTrackColor=n.cyan,checkedThumbColor=n.background))
             }
         }
-        Text("계정",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp,start=4.dp))
-        Theme2Panel {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                Theme2ShowcaseArt("person",Modifier.size(42.dp))
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Text("로그인 계정",color=ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                    Text(accountEmail.ifBlank { "계정 정보를 확인할 수 없습니다." },color=Theme2Design.textSecondary,fontSize=12.sp)
-                }
-            }
-        }
-        Text("안내 및 지원",color=ink,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp,start=4.dp))
-        rows.forEach { item -> Theme2SimpleMenuRow(item.label,item.description,theme2MenuArt(item.label),item.action) }
-        Theme2OutlineButton("로그아웃",onSignOut,Modifier.fillMaxWidth())
+        NeonPanel{Text("로그인 계정",color=n.ink,fontWeight=FontWeight.Bold);Text(accountEmail.ifBlank{"계정 정보를 확인할 수 없습니다."},color=n.muted,fontSize=13.sp)}
+        NeonMenuRow("공지사항","새로운 소식과 업데이트","book","›",onNotice)
+        NeonMenuRow("고객센터","문의 및 개인정보 관련 안내","test","›",onSupport)
+        NeonAction("로그아웃",onSignOut,Modifier.fillMaxWidth())
     }
 }
 @Composable
@@ -2379,3 +2210,4 @@ internal fun Theme2QuestionPracticeScreen(
         }
     }
 }
+

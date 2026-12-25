@@ -530,28 +530,35 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             }
         }
     } else {
+        val n = NeonAssessmentDesign
+        MaterialTheme(colorScheme=darkColorScheme(
+            primary=n.cyan,onPrimary=n.background,secondary=n.violet,onSecondary=n.background,
+            surface=n.surface,onSurface=n.ink,surfaceVariant=n.surfaceSoft,onSurfaceVariant=n.muted,
+            background=n.background,onBackground=n.ink,outline=n.outline
+        )) {
+        Box(Modifier.fillMaxSize()) {
+        NeonBackdrop()
         Column(
             Modifier.fillMaxSize()
-                .background(Theme2Design.palette.background)
                 .statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(15.dp)
         ) {
             Spacer(Modifier.height(8.dp))
-            Theme2BrandLockup(modifier = Modifier.fillMaxWidth())
+            NeonBrand(modifier = Modifier.fillMaxWidth())
             Text(
                 appText("마음을 이해하고, 관계를 가꾸는 시작"),
-                color = Theme2Design.palette.muted,
+                color = n.muted,
                 style = MaterialTheme.typography.bodyMedium
             )
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Theme2Design.palette.surface),
-                border = BorderStroke(1.dp, Theme2Design.palette.outline)
+                colors = CardDefaults.cardColors(containerColor = n.surface),
+                border = BorderStroke(1.dp, n.outline)
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(20.dp),
@@ -563,7 +570,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             "signup" -> "새 계정 만들기"
                             else -> "비밀번호 찾기"
                         }),
-                        color = Theme2Design.textPrimary,
+                        color = n.ink,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -573,12 +580,12 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             "signup" -> "필요한 정보만 입력해 주세요."
                             else -> "가입한 이메일로 재설정 안내를 보내드려요."
                         }),
-                        color = Theme2Design.palette.muted,
+                        color = n.muted,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth()
-                            .background(Theme2Design.palette.surfaceSoft, RoundedCornerShape(14.dp))
+                            .background(n.surfaceSoft, RoundedCornerShape(14.dp))
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -587,7 +594,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             Box(
                                 Modifier.weight(1f)
                                     .background(
-                                        if (selected) Theme2Design.palette.primarySoft else Color.Transparent,
+                                        if (selected) n.surfaceSoft else Color.Transparent,
                                         RoundedCornerShape(11.dp)
                                     )
                                     .then(Modifier)
@@ -600,7 +607,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             ) {
                                 Text(
                                     appText(label),
-                                    color = if (selected) Theme2Design.palette.primary else Theme2Design.palette.muted,
+                                    color = if (selected) n.cyan else n.muted,
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                                 )
@@ -619,8 +626,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             onClick = { birthDatePickerOpen = true },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = Theme2Design.palette.surface,
-                                contentColor = Theme2Design.palette.primary
+                                containerColor = n.surface,
+                                contentColor = n.cyan
                             )
                         ) {
                             Text(birthDateMillis?.let { birthDateIso(it) } ?: appText("생년월일 선택"))
@@ -628,7 +635,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         Text(
                             appText("생년월일은 공개되지 않으며, 만 18세 미만은 연인 찾기 기능이 제한됩니다."),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Theme2Design.palette.muted
+                            color = n.muted
                         )
                         if (countryAvailabilityLoaded && availableSignupCountryCodes.any { it != "KR" }) {
                             Text(appText("서비스 이용 국가"), style = MaterialTheme.typography.labelLarge)
@@ -755,11 +762,11 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         enabled = !busy && (mode != "signup" ||
                             (countryAvailabilityLoaded && availableSignupCountryCodes.isNotEmpty() &&
                              countryCode in availableSignupCountryCodes)),
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        modifier = Modifier.fillMaxWidth().height(52.dp).background(n.action, RoundedCornerShape(15.dp)),
                         shape = RoundedCornerShape(15.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Theme2Design.palette.primary,
-                            contentColor = Color.White
+                            containerColor = Color.Transparent,
+                            contentColor = n.background
                         )
                     ) {
                         if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -795,14 +802,14 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     if (message.isNotBlank()) {
                         Text(
                             appText(message),
-                            color = Theme2Design.palette.primary,
+                            color = n.cyan,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                     if (mode == "login") {
                         Text(
                             appText("처음 방문하셨나요? 게스트로 먼저 둘러볼 수 있어요."),
-                            color = Theme2Design.palette.muted,
+                            color = n.muted,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -827,18 +834,21 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 shape = RoundedCornerShape(15.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,
-                    contentColor = Theme2Design.palette.primary
+                    contentColor = n.cyan
                 ),
-                border = BorderStroke(1.dp, Theme2Design.palette.outline)
+                border = BorderStroke(1.dp, n.outline)
             ) {
                 Text(appText(if (busy) "시작하는 중…" else "게스트로 시작하기"), fontWeight = FontWeight.SemiBold)
             }
             Text(
                 appText("게스트 기록은 현재 기기에 연결되며, 앱 삭제·데이터 초기화·기기 변경 시 다시 접근하지 못할 수 있습니다."),
-                color = Theme2Design.palette.muted,
+                color = n.muted,
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
+        }
+        }
     }
 }
+

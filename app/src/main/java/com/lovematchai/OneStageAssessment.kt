@@ -1032,141 +1032,88 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
     var index by rememberSaveable(test) { mutableIntStateOf(0) }
     var answers by rememberSaveable(test) { mutableStateOf(List(questions.size) { -1 }) }
     var professional by rememberSaveable(test) { mutableStateOf(false) }
-    val current = questions.getOrNull(index)
-    val result = remember(test, answers, finished) {
-        if (finished) OneStageScoring.analyze(test, questions, answers) else null
-    }
-    val ink = Theme2Design.textPrimary
-    val muted = Theme2Design.textSecondary
-    val violet = Theme2Design.violet
-    val surface = Theme2Design.cardSurface
-    val art = when (test) {
-        OneStageTestId.NBTI -> "flower"
-        OneStageTestId.ADHD -> "star"
-        OneStageTestId.PSYCHOPATHY -> "heart"
-    }
-    Column(Modifier.fillMaxSize().background(Theme2Design.canvasMiddle).padding(horizontal = 18.dp, vertical = 12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = {
-                if (finished || !started) onBack()
-                else if (index > 0) index -= 1 else started = false
-            }) { Text("‹ 뒤로", color = violet, fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.weight(1f))
-            Text(test.title, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        }
+    val current=questions.getOrNull(index)
+    val result=remember(test,answers,finished){if(finished)OneStageScoring.analyze(test,questions,answers) else null}
+    val n=NeonAssessmentDesign
+    val art=when(test){OneStageTestId.NBTI->"nbti";OneStageTestId.ADHD->"adhd";OneStageTestId.PSYCHOPATHY->"bpd"}
+    val accent=n.accent(art)
+    Theme2InterceptBack(started && !finished) { if(index>0)index-- else started=false }
+    Column(Modifier.fillMaxSize().padding(horizontal=18.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         when {
-            !started -> {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(Modifier.height(8.dp))
-                    Theme2ShowcaseArt(art, Modifier.size(108.dp), orbit = true)
-                    Text(test.title, color = ink, fontSize = 25.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(12.dp))
-                    Text(test.description, color = muted, fontSize = 14.sp, lineHeight = 21.sp, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(22.dp))
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), border = BorderStroke(1.dp, Color(0xFFE6D8F4))) {
-                        Column(Modifier.padding(18.dp)) {
-                            Text("${questions.size}개 질문 · 한 번에 완료", color = ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            Spacer(Modifier.height(8.dp))
-                            Text("정답은 없습니다. 실제 생활에서 나에게 가까운 선택을 골라주세요. 모든 문항은 고정된 순서로 진행됩니다.", color = muted, fontSize = 13.sp, lineHeight = 20.sp)
-                            Spacer(Modifier.height(10.dp))
-                            Text("이 검사는 자기이해를 위한 자체 질문입니다. 임상 진단이나 공식 표준검사를 대신하지 않습니다.", color = muted, fontSize = 12.sp, lineHeight = 18.sp)
+            !started -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)){
+                NeonSymbol(art,Modifier.size(170.dp))
+                Text(test.title,color=n.ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+                Text(test.description,color=n.muted,fontSize=14.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
+                NeonPanel(accent=accent){
+                    Text("${questions.size}개 질문 · 한 번에 완료",color=n.ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
+                    Text("정답은 없습니다. 실제 생활에서 나에게 가까운 선택을 골라 주세요.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
+                    Text("자기이해를 위한 자체 문항입니다. 임상 진단이나 공식 표준검사를 대신하지 않습니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
+                    Text("살펴볼 영역",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                    Text(questions.map{it.domain}.distinct().joinToString(" · "),color=n.ink,fontSize=12.sp,lineHeight=19.sp)
+                }
+                NeonAction("검사 시작하기  ›",{started=true},Modifier.fillMaxWidth())
+            }
+            finished && result!=null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                Text("분석 리포트",color=n.ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold)
+                NeonPanel(accent=accent){
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                        NeonCompletionRing(answers.count{it>=0},questions.size)
+                        Column(Modifier.weight(1f)){
+                            Text(test.title,color=n.ink,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                            Text("${answers.count{it>=0}} / ${questions.size}개 응답",color=accent,fontSize=13.sp)
+                            Text("완료율은 검사 진행도이며 증상 점수가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
                         }
-                    }
-                    Spacer(Modifier.height(26.dp))
-                    Button(onClick = { started = true }, modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = violet), shape = RoundedCornerShape(16.dp)) {
-                        Text("검사 시작하기", fontWeight = FontWeight.Bold)
                     }
                 }
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    listOf("일반 리포트" to false,"전문 리포트" to true).forEach{(label,value)->
+                        Text(label,modifier=Modifier.weight(1f).background(if(professional==value)n.surfaceSoft else n.surface,RoundedCornerShape(12.dp)).clickable{professional=value}.padding(vertical=13.dp),color=if(professional==value)accent else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold,fontSize=13.sp)
+                    }
+                }
+                Text("영역별 응답",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
+                result.domains.forEach{d->
+                    NeonPanel{
+                        Text(d.domain,color=n.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                        val total=questions.count{it.domain==d.domain}
+                        Text("${d.selectedTexts.size} / ${total} 문항 응답",color=n.muted,fontSize=12.sp)
+                        LinearProgressIndicator(progress=d.selectedTexts.size.toFloat()/total.coerceAtLeast(1),modifier=Modifier.fillMaxWidth(),color=accent,trackColor=n.outline)
+                        if(test==OneStageTestId.NBTI){Text("자기보고 선택 방향 · ${String.format(java.util.Locale.US,"%.2f",d.meanSignal)}",color=n.muted,fontSize=11.sp)}
+                        else {
+                            if(test==OneStageTestId.ADHD){
+                                Text("자기보고 응답 신호 평균 · ${String.format(java.util.Locale.US,"%.2f",d.meanSignal)} / 4",color=accent,fontSize=11.sp)
+                                LinearProgressIndicator(progress=(d.meanSignal/4.0).toFloat().coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().height(7.dp),color=accent,trackColor=n.outline)
+                                Text("자체 문항의 응답 경향이며 임상 점수는 아닙니다.",color=n.muted,fontSize=10.sp)
+                            }
+                            d.selectedTexts.take(if(professional) 2 else 1).forEach{Text(it,color=n.muted,fontSize=12.sp,lineHeight=18.sp)}
+                        }
+                    }
+                }
+                NeonPanel(accent=accent){
+                    Text(if(professional)"응답 근거와 영역별 해석" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
+                    Text(if(professional)result.professionalText else result.generalText,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
+                }
+                Text("자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=17.sp)
+                NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }
-            finished && result != null -> {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Theme2ShowcaseArt(art, Modifier.size(52.dp))
-                        Text("검사가 끝났어요", color = ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-                    }
-                    Text("응답을 바탕으로 정리한 자기이해 리포트입니다.", color = muted, fontSize = 13.sp)
-                    Spacer(Modifier.height(16.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("일반 리포트" to false, "전문 리포트" to true).forEach { (label, value) ->
-                            val selected = professional == value
-                            Text(label, modifier = Modifier.weight(1f).background(if (selected) Color(0xFFE9DDFB) else surface, RoundedCornerShape(12.dp))
-                                .clickable { professional = value }.padding(vertical = 12.dp),
-                                color = if (selected) violet else muted, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, fontSize = 13.sp)
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Card(colors = CardDefaults.cardColors(containerColor = surface), border = BorderStroke(1.dp, Color(0xFFE6D8F4))) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text(if (professional) "응답 근거와 영역별 해석" else "나의 응답 요약", color = ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                            Spacer(Modifier.height(9.dp))
-                            Text(if (professional) result.professionalText else result.generalText, color = ink, fontSize = 14.sp, lineHeight = 22.sp)
-                        }
-                    }
-                    if (!professional && test == OneStageTestId.NBTI) {
-                        Spacer(Modifier.height(12.dp))
-                        result.domains.forEach { d ->
-                            Card(Modifier.fillMaxWidth().padding(bottom = 8.dp), colors = CardDefaults.cardColors(containerColor = surface)) {
-                                Column(Modifier.padding(13.dp)) {
-                                    Text(d.domain, color = ink, fontWeight = FontWeight.Bold)
-                                    Text("응답 평균 ${"%.2f".format(java.util.Locale.ROOT, d.meanSignal)}", color = muted, fontSize = 12.sp)
-                                }
+            current!=null -> {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                    Text(current.domain,color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                    Text("${index+1} / ${questions.size}",color=n.muted,fontSize=12.sp)
+                }
+                LinearProgressIndicator(progress=(index+1).toFloat()/questions.size,modifier=Modifier.fillMaxWidth().height(6.dp),color=accent,trackColor=n.outline)
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
+                    NeonPanel(accent=accent){Text(current.prompt,color=n.ink,fontSize=19.sp,lineHeight=28.sp,fontWeight=FontWeight.ExtraBold)}
+                    current.choices.forEachIndexed{ choiceIndex,choice ->
+                        val selected=answers[index]==choiceIndex
+                        Card(onClick={answers=answers.toMutableList().also{it[index]=choiceIndex}},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(15.dp),colors=CardDefaults.cardColors(containerColor=if(selected)n.surfaceSoft else n.surface),border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)accent else n.outline)){
+                            Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                                Box(Modifier.size(30.dp).background(if(selected)accent else n.background,RoundedCornerShape(50)),contentAlignment=Alignment.Center){Text(choice.label,color=if(selected)n.background else accent,fontWeight=FontWeight.Bold)}
+                                Text(choice.text,color=n.ink,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.weight(1f))
                             }
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Text("참고: 자체 제작 문항의 임시 결과이며, 통계적 신뢰도·타당도 검증 전입니다. ADHD·사이코패스 성향 검사는 진단이나 위험도 평가가 아닙니다.", color = muted, fontSize = 11.sp, lineHeight = 17.sp)
-                    Spacer(Modifier.height(18.dp))
-                    Button(onClick = onBack, modifier = Modifier.fillMaxWidth().height(50.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = violet), shape = RoundedCornerShape(15.dp)) {
-                        Text("검사 목록으로", fontWeight = FontWeight.Bold)
-                    }
                 }
-            }
-            current != null -> {
-                Column(Modifier.fillMaxSize()) {
-                    Text("${index + 1} / ${questions.size}", color = muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(7.dp))
-                    LinearProgressIndicator(progress = (index + 1).toFloat() / questions.size,
-                        modifier = Modifier.fillMaxWidth().height(7.dp),
-                        color = violet, trackColor = Color(0xFFE5D8F2))
-                    Spacer(Modifier.height(22.dp))
-                    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = surface),
-                        border = BorderStroke(1.dp, Theme2Design.cardOutline), shape = RoundedCornerShape(20.dp)) {
-                        Text(current.prompt, modifier = Modifier.fillMaxWidth().padding(17.dp),
-                            color = ink, fontSize = 19.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold)
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        current.choices.forEachIndexed { choiceIndex, choice ->
-                            val selected = answers[index] == choiceIndex
-                            Card(onClick = { answers = answers.toMutableList().also { it[index] = choiceIndex } },
-                                modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp),
-                                colors = CardDefaults.cardColors(containerColor = if (selected) Color(0xFFEDE3FF) else surface),
-                                border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) violet else Color(0xFFE6D8F4))) {
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                                    Box(Modifier.size(29.dp).background(if (selected) violet else Color(0xFFF0E8F7), RoundedCornerShape(50)),
-                                        contentAlignment = Alignment.Center) {
-                                        Text(choice.label, color = if (selected) Color.White else Theme2Design.violetDeep,
-                                            fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
-                                    }
-                                    Text(choice.text, modifier = Modifier.weight(1f), color = ink,
-                                        fontSize = 13.sp, lineHeight = 19.sp)
-                                }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Button(onClick = {
-                        if (index == questions.lastIndex) finished = true else index += 1
-                    }, enabled = answers[index] >= 0, modifier = Modifier.fillMaxWidth().height(50.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = violet, disabledContainerColor = Color(0xFFD9CDE7)),
-                        shape = RoundedCornerShape(15.dp)) {
-                        Text(if (index == questions.lastIndex) "결과 확인하기" else "다음 질문", fontWeight = FontWeight.Bold)
-                    }
-                }
+                NeonAction(if(index==questions.lastIndex)"결과 확인하기" else "다음 질문  ›",{if(index==questions.lastIndex)finished=true else index++},Modifier.fillMaxWidth(),answers[index]>=0)
             }
         }
     }
