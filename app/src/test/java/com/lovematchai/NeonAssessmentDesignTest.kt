@@ -33,6 +33,23 @@ class NeonAssessmentDesignTest {
         assertTrue(Theme2Routes.primary.none(Theme2Routes::hideBottom))
     }
 
+    @Test fun professionalReportRequiresConfirmedOffPolicyOrEarnedReward() {
+        assertFalse(assessmentReportCanOpen(false, false, false))
+        assertFalse(assessmentReportCanOpen(false, true, true))
+        assertTrue(assessmentReportCanOpen(false, true, false))
+        assertTrue(assessmentReportCanOpen(true, false, true))
+        assertTrue(assessmentReportCanOpen(true, true, true))
+    }
+
+    @Test fun previewAndDebugUseOnlyTheTestRewardedUnit() {
+        val real = "configured-production-unit"
+        val test = "ca-app-pub-3940256099942544/5224354917"
+        assertEquals(test, assessmentReportAdUnitId(true, false, real))
+        assertEquals(test, assessmentReportAdUnitId(false, true, real))
+        assertEquals(test, assessmentReportAdUnitId(true, true, real))
+        assertEquals(real, assessmentReportAdUnitId(false, false, real))
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

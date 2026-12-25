@@ -1026,13 +1026,12 @@ private object OneStageScoring {
 }
 
 @Composable
-internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) {
+internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: SupabaseConnection, onBack: () -> Unit) {
     val questions = remember(test) { OneStageQuestionBank.questions(test) }
     var started by rememberSaveable(test) { mutableStateOf(false) }
     var finished by rememberSaveable(test) { mutableStateOf(false) }
     var index by rememberSaveable(test) { mutableIntStateOf(0) }
     var answers by rememberSaveable(test) { mutableStateOf(List(questions.size) { -1 }) }
-    var professional by rememberSaveable(test) { mutableStateOf(false) }
     var sample by rememberSaveable(test) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test) { mutableStateOf(false) }
     val questionScroll = rememberScrollState()
@@ -1058,7 +1057,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                 if(BuildConfig.DEBUG){
                     TextButton(onClick={
                         answers=questions.mapIndexed{i,q->i % q.choices.size.coerceAtLeast(1)}
-                        sample=true;professional=false;started=true;finished=true
+                        sample=true;started=true;finished=true
                     },modifier=Modifier.fillMaxWidth()) {
                         Text("샘플 응답으로 리포트 미리보기",color=accent)
                     }
@@ -1066,7 +1065,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
             }
             finished && result!=null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
                 NeonReportOverview(test.title, art, answers.count { it >= 0 }, questions.size, sample)
-                NeonReportTabs(listOf("일반 리포트","전문 리포트"),if(professional)1 else 0,{professional=it==1},accent)
+                val professional = AssessmentReportTabs(connection, test.name, preview = sample, accent = accent)
                 NeonPanel(accent=accent){
                     Text(if(professional)"응답 근거와 영역별 해석" else if(sample)"샘플 응답 요약" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
                     Text(if(professional)result.professionalText else result.generalText,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
@@ -1088,7 +1087,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                     }
                 }
                 Text("자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=17.sp)
-                if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;professional=false;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
+                if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
                 NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }
             showProgress -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

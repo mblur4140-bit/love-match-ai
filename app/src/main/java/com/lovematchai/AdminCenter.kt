@@ -670,6 +670,8 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             Divider(color = Theme2Design.cardOutline)
                             adSwitch("포인트 적립 광고", pointsAdsEnabled) { pointsAdsEnabled = it }
                             adSwitch("전문 리포트 해제 광고", reportAdsEnabled) { reportAdsEnabled = it }
+                            Text("21개 검사에 공통 적용됩니다. ON: 광고 시청 완료 후 전문 리포트 열기. OFF(또는 전체 광고 OFF): 전문 리포트를 광고 없이 열기. 일반 리포트는 항상 무료입니다.",
+                                color = Ink.copy(alpha = .78f), style = MaterialTheme.typography.bodySmall, lineHeight = 19.sp)
                             OutlinedTextField(
                                 value = pointsAdUnitId, onValueChange = { pointsAdUnitId = it.trim() },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("포인트 광고 단위 ID") },
@@ -682,8 +684,9 @@ internal fun AdminCenterScreen(connection: SupabaseConnection, modifier: Modifie
                             )
                             Surface(color = LoveUi.WarningSoft, shape = RoundedCornerShape(12.dp)) {
                                 Text(
-                                    if (adTestMode) "테스트 모드에서는 Google 테스트 광고 ID가 사용됩니다. 전체 광고가 OFF이므로 현재 회원에게 광고가 노출되지 않습니다."
-                                    else "실제 광고 모드입니다. 본인 AdMob 계정에서 발급한 광고 단위 ID를 입력하고 저장하세요.",
+                                    if (!adGlobalEnabled) "전체 광고가 OFF이므로 현재 회원에게 광고가 노출되지 않습니다."
+                                    else if (adTestMode) "테스트 모드에서는 Google 테스트 광고 ID가 사용됩니다."
+                                    else "실제 광고 모드입니다. 본인 AdMob 계정에서 발급한 광고 단위 ID를 입력하고 저장하세요. 초안·샘플·디버그 검사에서는 테스트 광고만 사용됩니다.",
                                     modifier = Modifier.padding(12.dp), color = LoveUi.Warning, style = MaterialTheme.typography.bodySmall
                                 )
                             }

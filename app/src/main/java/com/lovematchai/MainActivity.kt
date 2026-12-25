@@ -1190,10 +1190,10 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 visibility = assessmentVisibility,
                                 onAssessment = { route -> playGameSound(); openTheme2(route) }, isAdmin = isAdmin
                             )
-                            Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI) { backTheme2() }
-                            Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD) { backTheme2() }
-                            Theme2Routes.PSYCHOPATHY_TEST -> OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY) { backTheme2() }
-                            in Theme2Routes.draftRoutes -> DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin) { backTheme2() }
+                            Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI, connection) { backTheme2() }
+                            Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD, connection) { backTheme2() }
+                            Theme2Routes.PSYCHOPATHY_TEST -> OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection) { backTheme2() }
+                            in Theme2Routes.draftRoutes -> DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection) { backTheme2() }
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onCore = { playGameSound(); openTheme2(1) },
                                 onRelation = theme2OpenRelation,

@@ -491,3 +491,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 - 앱 페이지: 검사 허브(117), 21개 검사 상세·진행·결과(114–116, 118–135), 내 리포트(11), 설정(16), 공지(5), 고객센터(4). 대형 모듈: 상단 이동 및 전체 배경. 세부 모듈: `Theme2Routes.usesTransparentHeader`, `Theme2TopBar`의 ACTIVE 분기, `MainActivity`의 공통 Box/Scaffold 및 기존 `Theme2Backdrop`. 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`. 기존 네온 배경을 상단과 본문 전체에 한 번만 표시; 별도 상단 배경 제거, 기존 아이콘/제목/관리자 진입·안전 여백/하단 숨김 유지. 홈·관리자·RETIRED/HOLD의 기존 화면 구성·배경은 유지.
 - 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 `onlyActiveUserDetailRoutesUseTransparentHeader` — 예상 26개 세부 라우트 일치, 홈 및 관리자/미정의 라우트 제외, 검사 진입 하단 숨김과 루트 하단 노출 유지.
+
+
+### 2026-12-25 — ACTIVE 21개 검사 전문 리포트 보상형 광고 잠금
+
+- 앱 페이지: 21개 검사 결과 (114–116, 118–135) → 일반/전문 리포트 선택 → `AssessmentReportTabs`, `assessmentReportCanOpen`, `assessmentReportAdUnitId`. 파일: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`. 실제 광고 보상 콜백 완료 시 해당 결과의 전문 내용 표시. 이미 해제한 같은 결과 내 탭 재이동은 광고 없음; 재검사·다른 결과는 새 잠금. 일반 리포트 자유 열람, 오류/중도 종료 시 일반 유지 및 재시도. 기존 18개 초안 접근 권한과 비진단 표시 유지, 샘플·초안·디버그에서는 테스트 광고 ID만 사용. 새 서버 결과/보상/포인트 저장 없음.
+- 앱 페이지: 관리자 (7) → 광고 설정 → 기존 전체 광고 및 전문 리포트 해제 광고 스위치와 `AdRuntimeConfigApi` 서버 설정을 재사용. 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`. 전체 OFF 또는 전문 OFF면 전문 리포트 광고 없이 열림; 국가/관리자 테스트 정책 유지. 실제 운영 설정값은 변경하지 않음.
+- 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 전문 리포트 권한 결정 및 테스트 광고 분리 단위 테스트 추가.

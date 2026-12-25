@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 
 /** Preview screens are available to administrators and in debug APKs, never a validated diagnosis. */
 @Composable
-internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Unit) {
+internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,onBack:()->Unit) {
     val n=NeonAssessmentDesign
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     val title=test?.title ?: "검사 준비 중"
@@ -33,7 +33,6 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
     var context by rememberSaveable(test?.route) { mutableStateOf("") }
     var answers by rememberSaveable(test?.route) { mutableStateOf(List(test?.questions?.size ?: 0){-1}) }
     var finished by rememberSaveable(test?.route) { mutableStateOf(false) }
-    var detail by rememberSaveable(test?.route) { mutableStateOf(false) }
     var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
     val pageScroll = rememberScrollState()
@@ -46,7 +45,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
         if (showProgress) pageScroll.scrollTo(0)
     }
     fun reset(){
-        index=-1;context="";answers=List(test?.questions?.size ?: 0){-1};finished=false;detail=false;sample=false;showProgress=false
+        index=-1;context="";answers=List(test?.questions?.size ?: 0){-1};finished=false;sample=false;showProgress=false
     }
     Theme2InterceptBack(index>=0 && !finished) { if(showProgress)showProgress=false else if(index>0)index-- else reset() }
     val questionPhase=test!=null && canPreview && index>=0 && !finished && !showProgress
@@ -70,7 +69,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
                 NeonAction("질문 테스트 시작", { index=0;sample=false },Modifier.fillMaxWidth(),test.contextOptions.isEmpty() || context.isNotEmpty())
                 OutlinedButton(onClick={
                     answers=test.questions.indices.map{it % options.size}
-                    sample=true;finished=true;detail=false
+                    sample=true;finished=true
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
                     Text("샘플 응답으로 리포트 미리보기")
                 }
@@ -80,7 +79,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
             val validIndexes=DraftAssessmentBank.answeredIndexes(test,answers).toSet()
             val answered=validIndexes.size
             NeonReportOverview(title, art, answered, test.questions.size, sample, previewOnly = true)
-            NeonReportTabs(listOf("일반 리포트","전문 리포트"),if(detail)1 else 0,{detail=it==1},accent)
+            val detail = AssessmentReportTabs(connection, test.route.toString(), preview = true, accent = accent)
             NeonPanel(accent=n.accent(art)){
                 Text(if(detail)"응답 기록 활용 안내" else "테스트 결과 요약",color=n.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
                 Text("총 ${test.questions.size}개 문항 중 ${answered}개에 선택 응답이 기록되었습니다. 이 결과는 분석 화면의 동작을 확인하기 위한 임시 기록이며 개인의 실제 성향이나 건강 상태를 해석하지 않습니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
@@ -128,7 +127,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Un
                     }
                 }
                 NeonQuestionNav(index>0,(answers.getOrNull(index) ?: -1)>=0,if(index==test.questions.lastIndex)"리포트 확인하기" else "다음 질문",
-                    {if(index>0)index--},{if(index==test.questions.lastIndex){finished=true;detail=false}else index++})
+                    {if(index>0)index--},{if(index==test.questions.lastIndex){finished=true}else index++})
                 TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
             }
         }
