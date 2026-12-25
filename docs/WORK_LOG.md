@@ -6034,3 +6034,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 결과: canonical source 확인 성공, `:app:testDebugUnitTest` 성공, 전체 workflow 성공. 로그의 Gradle 결과는 `BUILD SUCCESSFUL in 1m 46s`.
 - 확인 범위: 45문항의 문항별 답변 맥락 추가, 기존 라벨·선택 순서·signal 값·태그 동일성, 같은 영역 평균 signal(2.0)에서도 선택 응답의 정성 맥락에 따라 리포트 요약이 달라지는지 확인했다.
 - APK 빌드·패키징·실기기 검증은 수행하지 않았다.
+
+### 2026-12-25 23:17:20 KST — NBTI 80문항 답변의 질문별 맥락 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI 검사(80문항) → 일반·전문 리포트
+- 대형 기능 모듈: NBTI 질문 은행·답변 근거 수집·축별 서술 리포트
+- 작은 세부 모듈: `OneStageQuestionBank.responseFocus`, `responseDetail`, `contextualize`, `OneStageScoring.oneStageQualitativeEvidenceSummary`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 NBTI는 4개 축 안에서 동일한 5개 답변 문구가 여러 문항에 반복되어, 모임·학습·갈등·일정 등 문항별 상황이 선택 답변과 리포트 근거에 충분히 남지 않았다.
+- 변경 내용: NBTI 80개 문항 각각에 고유한 질문 상황을 연결하고, EI·SN·TF·JP 축의 기존 신호 방향에 맞춰 다섯 단계의 구체적 행동 설명을 답변에 추가했다. 선택된 답변의 행동 맥락은 일반·전문 리포트에서 축별 요약 단서로 활용된다.
+- 보존 사항: 문항 ID·문항 수(80)·순서·선택지 라벨·순서·기존 signal 값·선택지 태그 산출은 변경하지 않았다. 평균 점수와 NBTI 축 판정은 원래 signal만 사용한다.
+- 검증 추가: 80개 질문의 맥락이 모두 고유한지, 모든 선택지의 signal·태그가 기존과 동일한지, 축 평균을 유지한 답변 근거가 리포트에 반영되는지 확인하는 테스트를 추가했다.
+- 기준 브랜치/커밋: `theme2-current` / `25ad69e9a82ba6895da235281a2fff112cddc54f`.
+- 소스·테스트 커밋: `9420b60279c4dc2a0056782dfd54a6418eeae8bb`.
+- 검증 상태: CI 실행 대기. APK 빌드는 하지 않았다.
