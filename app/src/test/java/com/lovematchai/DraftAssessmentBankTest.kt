@@ -118,9 +118,11 @@ class DraftAssessmentBankTest {
             assertEquals(1.0, result.coverage, 0.0)
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
-            assertTrue(result.professionalText.contains("응답 근거"))
-            assertTrue(result.professionalText.contains("질문 태그"))
-            assertTrue(result.professionalText.contains("선택 응답"))
+            assertTrue(result.professionalText.contains(test.title))
+            assertTrue(result.professionalText.contains("에서는"))
+            assertFalse(result.professionalText.contains("질문 태그:"))
+            assertFalse(result.professionalText.contains("선택 응답:"))
+            assertFalse(result.professionalText.contains("응답 근거"))
             result.domains.flatMap { it.evidence }.forEach { evidence ->
                 assertTrue(evidence.choiceTags.isNotEmpty())
                 assertEquals(evidence.selectedTexts.size, evidence.choiceTags.size)
@@ -162,7 +164,7 @@ class DraftAssessmentBankTest {
         val quantity = result.domains.single()
         assertEquals(0, quantity.scoredCount)
         assertNull(quantity.meanScore)
-        assertTrue(result.professionalText.contains("점수 산출이 가능한 값이 아니어서 평균에서 제외"))
+        assertTrue(result.professionalText.contains("점수화할 수 있는 응답이 없어"))
     }
 
 
@@ -197,11 +199,10 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
         assertEquals(3, finding.opposingQuestionIds.size)
-        assertTrue(result.professionalText.contains("응답 패턴의 일관성 검토"))
-        assertTrue(result.professionalText.contains("낮은 수준과 높은 수준의 응답이 함께 확인"))
-        assertTrue(result.professionalText.contains("거짓 응답으로 판단하지 않고"))
-        assertTrue(result.generalText.contains("응답 간 차이"))
-        assertTrue(result.generalText.contains("상황에 따른 차이인지"))
+        assertTrue(result.professionalText.contains("상황에 따라 달라지는 부분"))
+        assertTrue(result.professionalText.contains(finding!!.facetLabel))
+        assertTrue(result.generalText.contains("상황에 따라 달라지는 부분"))
+        assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
 
@@ -243,13 +244,12 @@ class DraftAssessmentBankTest {
         assertEquals(2, finding!!.firstEvidenceCount)
         assertEquals(2, finding.secondEvidenceCount)
         assertTrue(finding.difference >= 1.5)
-        assertTrue(result.professionalText.contains("영역 간 응답 수준 비교"))
-        assertTrue(result.professionalText.contains("인과관계"))
-        assertTrue(result.professionalText.contains("점수 자료 범위는"))
+        assertTrue(result.professionalText.contains("영역 사이의 차이"))
+        assertTrue(result.professionalText.contains("원인을 설명하기보다"))
         result.domains.filter { it.total > 0 }.forEach { domain ->
             assertEquals(domain.scoredCount.toDouble() / domain.total, domain.scoredCoverage, 0.0001)
         }
-        assertTrue(result.generalText.contains("영역의 응답 수준에 차이"))
+        assertTrue(result.generalText.contains("${finding.firstDomain}과 ${finding.secondDomain}"))
     }
 
     @Test fun allEighteenDraftAssessmentsArePublicButSamplePreviewRemainsRestricted() {
