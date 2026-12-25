@@ -4662,3 +4662,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 3개 검사는 전체 응답 조건을 유지하고 신규 18개는 부분 응답 저장 허용, 실제 추가 검사 결과가 재검사 광고 이력으로 인식되는지 검증 추가.
 - 기준 커밋: `a353fa379bbacb27ea48aeb8ec699ab967276553`. 결과 커밋: `fe4ba299d97640edc98a0c387633af6e64ab3c21`.
 - 검증: 테스트 소스 저장 성공. 전체 CI 실행 예정.
+
+
+### 2026-12-25 19:57:37 KST — 무응답 결과의 보관 제외 및 안내 정리
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 결과·내 리포트(11). 대형 기능 모듈: 검사 결과 세션·영구 보관 분기. 작은 세부 모듈: `DraftAssessmentScreen` 결과 생성 후 `archive.add` 호출과 보관 안내.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 실제 응답이 0개인 결과는 세션 보관함에도 추가하지 않고, 화면에 저장되지 않는다고 안내. 샘플 결과는 세션 미리보기만 유지. 파일 주석도 관리자/디버그 전용 및 비진단 자기보고 상태를 명확히 함.
+- 기준 커밋: `e2cb69cba5ee91fbdcfd3024fb7ec821ef5036f4`. 결과 커밋: `1751f0d42307bdf88cdabbd0900622a03fc8253f`.
+- 검증: 저장 성공. CI 실행 예정.
