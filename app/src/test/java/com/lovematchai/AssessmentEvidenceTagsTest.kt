@@ -87,17 +87,16 @@ class AssessmentEvidenceTagsTest {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
-            result.domains.filter { domain ->
+            val domainsWithScoredEvidence = result.domains.count { domain ->
                 domain.evidence.count { it.choiceTags.rawSignal != null } >= 3
-            }.forEach { domain ->
-                assertTrue(
-                    "Missing response pattern summary for ${test.name}/${domain.domain}",
-                    result.professionalText.contains("응답 패턴 검토:")
-                )
-                assertTrue(
-                    "Missing non-diagnostic interpretation limit for ${test.name}/${domain.domain}",
-                    result.professionalText.contains("검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.")
-                )
+            }
+            val summaries = result.professionalText.split("응답 패턴 검토:").size - 1
+            assertTrue(
+                "Expected a pattern summary for each domain with at least three scored answers in ${test.name}",
+                summaries >= domainsWithScoredEvidence
+            )
+            if (domainsWithScoredEvidence > 0) {
+                assertTrue(result.professionalText.contains("검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다."))
             }
         }
     }
