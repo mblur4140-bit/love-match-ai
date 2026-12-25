@@ -1,0 +1,121 @@
+// App page: N/A — ACTIVE 21개 검사 공통 이야기 매처 단위 테스트
+package com.lovematchai
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AssessmentNarrativeStoryMatcherTest {
+    @Test fun stressRecoveryStoryRequiresSeparateRepeatedResourceAndBurdenEvidence() {
+        val profile = profile(
+            assessmentId = "assessment-route-124",
+            facets = listOf(
+                facet("요구와-부담의-누적", "요구와 부담의 누적", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+                    EvidenceMetric.FREQUENCY, listOf("STR-01", "STR-02", "STR-03", "STR-04"), 3.0),
+                facet("일상-기능과-긴장의-영향", "일상 기능과 긴장의 영향", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+                    EvidenceMetric.FREQUENCY, listOf("STR-13", "STR-14", "STR-15", "STR-16"), 3.0),
+                facet("대처-자원과-회복-여지", "대처 자원과 회복 여지", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                    EvidenceMetric.FREQUENCY, listOf("STR-09", "STR-10", "STR-11", "STR-12"), 3.0)
+            )
+        )
+
+        val match = AssessmentNarrativeStoryMatcher.match(profile).single()
+
+        assertEquals("recovery-rhythm", match.storyId)
+        assertEquals(4, match.evidenceQuestionIds.size)
+        assertEquals(
+            listOf("일상-기능과-긴장의-영향", "요구와-부담의-누적"),
+            match.contrastFacetIds.sorted()
+        )
+        assertEquals(AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL, match.contrastKind)
+    }
+
+    @Test fun symptomOnlyEvidenceNeverCreatesAResourceStory() {
+        val profile = profile(
+            assessmentId = "assessment-route-118",
+            facets = listOf(
+                facet("기분과-흥미", "기분과 흥미", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+                    EvidenceMetric.FREQUENCY, listOf("MOOD-01", "MOOD-02", "MOOD-03"), 4.0)
+            )
+        )
+
+        assertTrue(AssessmentNarrativeStoryMatcher.match(profile).isEmpty())
+    }
+
+    @Test fun contextOnlyItemsDoNotReplaceOrContaminateResourceFacetEvidence() {
+        val resource = facet(
+            "정서적-공감", "정서적 공감", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.AGREEMENT, listOf("EMP-05", "EMP-06", "EMP-07"), 3.5
+        )
+        val context = facet(
+            "정서적-공감", "정서적 공감", DraftSignalMeaning.CONTEXT_ONLY.name,
+            EvidenceMetric.AGREEMENT, listOf("EMP-08"), null
+        )
+        val profile = profile("assessment-route-empathy", listOf(resource, context))
+
+        val plan = AssessmentNarrativePlanner.plan(profile)
+        val resourceInsight = plan.generalInsights.single {
+            it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE
+        }
+        val match = AssessmentNarrativeStoryMatcher.match(profile, plan).single()
+
+        assertEquals(listOf("EMP-05", "EMP-06", "EMP-07"), resourceInsight.evidenceQuestionIds)
+        assertEquals(listOf("EMP-05", "EMP-06", "EMP-07"), match.evidenceQuestionIds)
+        assertFalse(match.evidenceQuestionIds.contains("EMP-08"))
+        assertEquals("attuned-support", match.storyId)
+    }
+
+    private fun profile(
+        assessmentId: String,
+        facets: List<AssessmentFacetProfile>
+    ) = AssessmentEvidenceProfile(
+        assessmentId = assessmentId,
+        title = "테스트",
+        timeframe = "평소 경험",
+        totalQuestions = facets.sumOf { it.totalQuestions },
+        answeredQuestions = facets.sumOf { it.answeredQuestions },
+        answerCoverage = 1.0,
+        facets = facets,
+        evidence = facets.flatMap { it.evidence }
+    )
+
+    private fun facet(
+        id: String,
+        label: String,
+        meaning: String,
+        metric: EvidenceMetric,
+        questionIds: List<String>,
+        mean: Double?
+    ): AssessmentFacetProfile {
+        val evidence = questionIds.map { questionId ->
+            AssessmentEvidenceUnit(
+                questionId = questionId,
+                facetId = id,
+                facetLabel = label,
+                prompt = "검증용 응답 항목",
+                selectedResponses = listOf("응답"),
+                rawSignals = listOfNotNull(mean?.toInt()),
+                interpretedSignal = mean,
+                meaning = meaning,
+                metric = metric,
+                polarity = EvidencePolarity.POSITIVE,
+                contextTags = setOf("self_report"),
+                signalDirections = listOf("forward_scored_for_construct"),
+                isContextOnly = meaning == DraftSignalMeaning.CONTEXT_ONLY.name,
+                isSafetySignal = false
+            )
+        }
+        val scored = evidence.count { it.interpretedSignal != null && !it.isContextOnly }
+        return AssessmentFacetProfile(
+            facetId = id,
+            facetLabel = label,
+            meaning = meaning,
+            metric = metric,
+            totalQuestions = questionIds.size,
+            answeredQuestions = questionIds.size,
+            scoredResponses = scored,
+            meanSignal = mean,
+            signalRange = 0.0.takeIf { scored > 1 },
+            evidence = evidence
+        )
+    }
+}
