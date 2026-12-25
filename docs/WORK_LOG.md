@@ -6359,3 +6359,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `c956d8997da8e607868fdf810bd3d7ce3c6c15e2`.
 - 결과 소스 커밋: `612456ad1fe1fc013fc25a07e903b7a7adc0996b`.
 - 검증 상태: 소스 저장 완료. CI 단위 테스트 재실행 결과 대기. APK 빌드·실기기 화면 검증은 수행하지 않았다.
+
+
+### 2026-12-26 00:42:04 추가 검사 일반·전문 리포트의 공통 마무리 문구 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 18개 검사(118–135) 일반·전문 리포트
+- 대형 기능 모듈: 추가 검사 서술 리포트의 문단 구성 및 마무리 문장
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 변경 이유: 여러 검사 리포트가 같은 생활 장면을 고르고 특징을 활용·조정하라는 동일한 문장으로 끝나 내용이 반복된다는 사용자 피드백을 반영한다.
+- 변경 내용: 일반·전문 리포트 끝에 공통으로 붙던 조언형 마무리 문장을 제거했다. 검사별 영역 서술과 필요한 안전·미응답 안내가 끝부분을 구성하도록 한다.
+- 보존 사항: 점수·문항·선택지·태그·안전 안내 및 미응답 처리 기준은 변경하지 않았다.
+- 기준 커밋: `63e35645fdb8ed68225f4422dd839a1a60b5ad36`.
+- 결과 소스 커밋: `1fe74ea255360121f5ff8d2a9dff51bb0833e590`.
+- 검증 상태: 소스 저장 완료. CI 단위 테스트 실행 중이며 최종 결과 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
