@@ -299,15 +299,14 @@ internal object DraftAssessmentBank {
         )),
     )
     fun byRoute(route:Int):DraftTest? = tests.firstOrNull { it.route == route }
-    // Unfinalized choices are deliberately synthetic for navigation/report testing.
-    // Do not derive diagnostic meaning or a clinical score from these labels.
+    // Kept empty for compatibility: every question now has an explicit response definition.
     val placeholderRoutes = emptySet<Int>()
-    private val mockOptions = listOf("테스트 선택 A", "테스트 선택 B", "테스트 선택 C", "테스트 선택 D", "테스트 선택 E")
-    fun previewOptions(test:DraftTest):List<String> = test.options.ifEmpty { mockOptions }
-    fun usesMockOptions(test:DraftTest):Boolean = test.options.isEmpty()
+    fun previewOptions(test:DraftTest):List<String> =
+        test.questions.firstOrNull()?.let { DraftAssessmentEngine.optionsFor(test, it).map(DraftAnswerOption::text) }.orEmpty()
+    fun usesMockOptions(test:DraftTest):Boolean =
+        test.questions.any { DraftAssessmentEngine.optionsFor(test, it).isEmpty() }
     fun canPreview(isAdmin:Boolean,isDebugBuild:Boolean):Boolean = isAdmin || isDebugBuild
 
-    // Returning only selected indexes makes the preview report an honest UI-flow summary.
     fun answeredIndexes(test:DraftTest,answers:List<Int>):List<Int> =
-        test.questions.indices.filter { (answers.getOrNull(it) ?: -1) in previewOptions(test).indices }
+        test.questions.indices.filter { DraftAssessmentEngine.isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
 }
