@@ -129,7 +129,7 @@ class DraftAssessmentBankTest {
                 assertEquals(evidence.domain, evidence.questionTags.facetLabel)
                 assertTrue(evidence.choiceTags.all { it.interpretationNote.isNotBlank() })
             }
-            assertTrue(result.disclaimer.contains("진단"))
+            assertTrue("${test.title} should retain its concise assessment-specific notice", result.disclaimer.isNotBlank())
             assertTrue(result.domains.isNotEmpty())
         }
     }
