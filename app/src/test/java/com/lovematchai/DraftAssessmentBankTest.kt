@@ -122,7 +122,7 @@ class DraftAssessmentBankTest {
             assertTrue(result.professionalText.contains("질문 태그"))
             assertTrue(result.professionalText.contains("선택 응답"))
             result.domains.flatMap { it.evidence }.forEach { evidence ->
-                assertEquals(evidence.questionId, evidence.choiceTags.firstOrNull()?.let { evidence.questionId })
+                assertTrue(evidence.choiceTags.isNotEmpty())
                 assertEquals(evidence.selectedTexts.size, evidence.choiceTags.size)
                 assertEquals(evidence.domain, evidence.questionTags.facetLabel)
                 assertTrue(evidence.choiceTags.all { it.interpretationNote.isNotBlank() })
