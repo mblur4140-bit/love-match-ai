@@ -6167,3 +6167,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `420b0ae403b410b495612567b86ff088aeae1026`.
 - 결과 테스트 커밋: `823db003711086bc8a0b407e022fd5f8b5524c9e`.
 - 검증 상태: 테스트 코드 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:35:00 KST — 추가 검사 종합 서술 정리 및 문단 간격 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 강조 요약 제거 후 영역별·전체 서술 조립
+- 작은 세부 모듈: 미사용 `standoutDomain`·`standoutHeading` 제거, 전문 응답 변동 요약 뒤 문단 간격
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 반복 강조 문단 제거 후 사용되지 않는 판별 함수를 정리하고, 전체 변동 요약과 다음 영역 설명이 붙어 보이지 않도록 문단 간격을 복원한다.
+- 변경 내용: 사용되지 않는 강조 영역 계산·제목 함수를 제거하고 전문 리포트의 변동 요약 뒤에 문단 구분을 추가했다.
+- 보존 사항: 영역별 점수·응답 변동 판정·답변 맥락·채점 기준은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `227a320729430fbdc7979a24fbbaf08ff8d8d41c`.
+- 결과 소스 커밋: `a254f474368407401a330918bf2049d47e861af1`.
+- 검증 상태: 소스 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
