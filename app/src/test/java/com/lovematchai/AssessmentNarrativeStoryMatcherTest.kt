@@ -29,6 +29,19 @@ class AssessmentNarrativeStoryMatcherTest {
         assertEquals(AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL, match.contrastKind)
     }
 
+    @Test fun recoveryResourceAloneDoesNotCreateAWeaknessToStrengthStory() {
+        val profile = profile(
+            assessmentId = "assessment-route-124",
+            facets = listOf(
+                facet("대처-자원과-회복-여지", "대처 자원과 회복 여지",
+                    DraftSignalMeaning.PERSONAL_RESOURCE.name, EvidenceMetric.FREQUENCY,
+                    listOf("STR-09", "STR-10", "STR-11", "STR-12"), 3.5)
+            )
+        )
+
+        assertTrue(AssessmentNarrativeStoryMatcher.match(profile).isEmpty())
+    }
+
     @Test fun symptomOnlyEvidenceNeverCreatesAResourceStory() {
         val profile = profile(
             assessmentId = "assessment-route-118",
