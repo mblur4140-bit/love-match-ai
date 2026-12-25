@@ -1038,21 +1038,21 @@ internal object OneStageScoring {
             OneStageTestId.NBTI -> {
                 val ordered = listOf("EI", "SN", "TF", "JP").mapNotNull { key -> domains.find { it.domain == key } }
                 val sentences = ordered.map { d ->
-                    "\${axisName(d.domain)}에서는 \${axisDirection(d.domain, d.meanSignal)} 쪽이 조금 더 편안한 선택으로 나타났어요."
+                    "${axisName(d.domain)}에서는 ${axisDirection(d.domain, d.meanSignal)} 쪽이 조금 더 편안한 선택으로 나타났어요."
                 }
-                "이번 결과를 함께 살펴보면 \${sentences.joinToString(" ")} 이것은 당신을 한 가지 유형에 가두는 판정이 아니에요. 익숙한 환경에서는 이런 방식이 자연스럽지만, 사람이나 역할이 달라지면 다른 모습도 충분히 나타날 수 있습니다."
+                "이번 결과를 함께 살펴보면 ${sentences.joinToString(" ")} 이것은 당신을 한 가지 유형에 가두는 판정이 아니에요. 익숙한 환경에서는 이런 방식이 자연스럽지만, 사람이나 역할이 달라지면 다른 모습도 충분히 나타날 수 있습니다."
             }
             OneStageTestId.ADHD -> {
                 val summaries = domains.joinToString(" ") { domain ->
-                    "\${domain.domain}에서는 \${responseLevelPhrase(domain.meanSignal)} 생활 경험이 응답에서 나타났어요."
+                    "${domain.domain}에서는 ${responseLevelPhrase(domain.meanSignal)} 생활 경험이 응답에서 나타났어요."
                 }
-                "이번 검사는 집중을 이어 가고, 해야 할 일을 정리하고 시작하며, 행동의 속도를 조절하는 일상 경험을 함께 살펴봤어요. \${summaries} 이런 어려움은 수면이나 스트레스, 불안, 업무량과 주변 환경의 영향도 받을 수 있어요. 그러니 이 결과만으로 ADHD 여부를 판단하기보다는 요즘 생활에서 무엇이 특히 버겁고 어떤 도움이 필요한지 이해하는 자료로 봐 주세요."
+                "이번 검사는 집중을 이어 가고, 해야 할 일을 정리하고 시작하며, 행동의 속도를 조절하는 일상 경험을 함께 살펴봤어요. ${summaries} 이런 어려움은 수면이나 스트레스, 불안, 업무량과 주변 환경의 영향도 받을 수 있어요. 그러니 이 결과만으로 ADHD 여부를 판단하기보다는 요즘 생활에서 무엇이 특히 버겁고 어떤 도움이 필요한지 이해하는 자료로 봐 주세요."
             }
             OneStageTestId.PSYCHOPATHY -> {
                 val summaries = domains.joinToString(" ") { domain ->
-                    "\${domain.domain}에서는 해당 주제와 관련한 응답 경향이 \${responseLevelPhrase(domain.meanSignal)} 나타났어요."
+                    "${domain.domain}에서는 해당 주제와 관련한 응답 경향이 ${responseLevelPhrase(domain.meanSignal)} 나타났어요."
                 }
-                "이번 결과는 사람을 좋고 나쁘게 나누려는 것이 아니라, 관계에서 자신의 관점과 다른 사람의 필요를 함께 살피는 방식, 보상과 감정, 행동을 조절하는 경험을 살펴보는 자료예요. \${summaries} 이 결과만으로 사이코패스 여부나 성격장애, 타인에 대한 위험성을 판단할 수는 없습니다."
+                "이번 결과는 사람을 좋고 나쁘게 나누려는 것이 아니라, 관계에서 자신의 관점과 다른 사람의 필요를 함께 살피는 방식, 보상과 감정, 행동을 조절하는 경험을 살펴보는 자료예요. ${summaries} 이 결과만으로 사이코패스 여부나 성격장애, 타인에 대한 위험성을 판단할 수는 없습니다."
             }
         }
 
@@ -1063,18 +1063,18 @@ internal object OneStageScoring {
                 OneStageTestId.PSYCHOPATHY -> "아래에서는 관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 어떤 영역의 응답이 높거나 낮다고 해서 사람의 도덕성이나 가치를 평가하는 것은 아닙니다.\n\n"
             })
             domains.forEach { d ->
-                append("\${d.domain}\n")
+                append("${d.domain}\n")
                 when (test) {
                     OneStageTestId.NBTI -> {
-                        append("이 축에서는 \${axisDirection(d.domain, d.meanSignal)} 쪽이 상대적으로 익숙한 선택으로 나타났어요. ")
+                        append("이 축에서는 ${axisDirection(d.domain, d.meanSignal)} 쪽이 상대적으로 익숙한 선택으로 나타났어요. ")
                         append("예를 들어 새로운 정보나 결정을 마주할 때 이런 접근이 자연스럽게 느껴질 수 있습니다. 다만 늘 같은 방식으로 행동해야 한다는 뜻은 아니며, 필요에 따라 반대쪽 방식을 충분히 활용할 수도 있어요.\n")
                     }
                     OneStageTestId.ADHD -> {
-                        append("\${domainMeaning(test, d.domain)}과 관련해 \${responseLevelPhrase(d.meanSignal)} 생활 경험이 응답에서 나타났어요. ")
+                        append("${domainMeaning(test, d.domain)}과 관련해 ${responseLevelPhrase(d.meanSignal)} 생활 경험이 응답에서 나타났어요. ")
                         append("이 부분이 실제 생활에서 얼마나 불편한지는 환경과 해야 할 일의 종류에 따라 달라질 수 있습니다. 어려움이 반복된다면 의지의 문제로만 여기기보다, 일을 작게 나누거나 외부 알림·도움 같은 환경적 지원을 활용해 볼 수 있어요.\n")
                     }
                     OneStageTestId.PSYCHOPATHY -> {
-                        append("\${domainMeaning(test, d.domain)}과 관련한 응답 경향이 \${responseLevelPhrase(d.meanSignal)} 나타났어요. ")
+                        append("${domainMeaning(test, d.domain)}과 관련해 응답에서 ${responseLevelPhrase(d.meanSignal)} 경향이 나타났어요. ")
                         append("이 결과는 특정 상황에서의 자기보고 경향을 설명하는 것이지, 당신의 인격 전체나 타인에게 미칠 위험을 규정하지 않습니다. 실제 행동은 관계와 상황, 선택에 따라 달라질 수 있어요.\n")
                     }
                     else -> Unit
@@ -1084,14 +1084,14 @@ internal object OneStageScoring {
             val variableDomains = domainsWithResponseVariation(domains)
             if (variableDomains.isNotEmpty()) {
                 append("상황에 따라 달라질 수 있는 부분\n")
-                append("\${variableDomains.joinToString("·")} 영역에서는 응답의 폭이 함께 관찰됐어요. 이것은 모순이나 신뢰도 부족을 뜻하지 않습니다. 같은 사람도 상대, 환경, 피로도와 맡은 역할에 따라 다르게 반응할 수 있으니, 실제 생활에서 어떤 조건일 때 차이가 생기는지 살펴보면 자신을 이해하는 데 도움이 됩니다.\n\n")
+                append("${variableDomains.joinToString("·")} 영역에서는 응답의 폭이 함께 관찰됐어요. 이것은 모순이나 신뢰도 부족을 뜻하지 않습니다. 같은 사람도 상대, 환경, 피로도와 맡은 역할에 따라 다르게 반응할 수 있으니, 실제 생활에서 어떤 조건일 때 차이가 생기는지 살펴보면 자신을 이해하는 데 도움이 됩니다.\n\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "이 결과를 활용할 때는 선호를 고정된 규칙으로 여기기보다, 어떤 환경에서 에너지가 생기고 어떤 방식이 부담을 줄여 주는지 관찰해 보세요."
                 OneStageTestId.ADHD -> "주의를 유지하거나 일을 시작·마무리하는 어려움이 여러 상황에서 오래 이어지고 생활에 큰 지장을 준다면, 이 결과를 진단으로 받아들이기보다 의료 전문가와 구체적인 생활 경험을 상의해 보세요."
                 OneStageTestId.PSYCHOPATHY -> "특정 응답 몇 개만으로 공감 능력이나 도덕성, 위험성을 단정할 수는 없습니다. 관계에서 실제로 어떤 행동을 선택하는지, 그 행동이 자신과 상대에게 어떤 영향을 주는지 차분히 살펴보는 것이 더 중요합니다."
             })
-            append("\n\n해석의 한계\n이 문항은 자체 제작 자기보고 문항이며 표준화된 규준·임상 기준·진단 도구가 아닙니다. 결과는 현재 응답을 이해하기 위한 탐색 자료이며, 신뢰도와 타당도는 별도의 표본 조사와 통계 검증이 필요합니다.")
+            append("\n\n해석의 한계:\n이 문항은 자체 제작 자기보고 문항이며 표준화된 규준·임상 기준·진단 도구가 아닙니다. 결과는 현재 응답을 이해하기 위한 탐색 자료이며, 신뢰도와 타당도는 별도의 표본 조사와 통계 검증이 필요합니다.")
         }
         return OneStageResult(domains, general, professional)
     }
