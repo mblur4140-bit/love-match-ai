@@ -1194,7 +1194,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                         answers=questions.mapIndexed{i,q->i % q.choices.size.coerceAtLeast(1)}
                         attemptAuthorized=false;sample=true;started=true;finished=true
                     },modifier=Modifier.fillMaxWidth()) {
-                        Text("샘플 응답으로 리포트 미리보기",color=accent)
+                        Text("예시 응답으로 결과 미리보기",color=accent)
                     }
                 }
             }
@@ -1206,7 +1206,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                         id = id, route = route, title = test.title, art = art, createdAt = createdAt,
                         answered = answers.count { it >= 0 }, total = questions.size,
                         preview = false, sample = sample,
-                        generalHeading = if(sample) "샘플 결과" else "결과 요약",
+                        generalHeading = if(sample) "예시 결과" else "결과 요약",
                         generalText = result.generalText, professionalHeading = "더 깊이 살펴보기",
                         professionalText = result.professionalText,
                         sections = result.domains.map { d ->
@@ -1231,11 +1231,11 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                 NeonReportOverview(record.title, art, record.answered, record.total, sample)
                 val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
                 AssessmentReportContent(record, professional)
-                Text(if (sample) "테스트 기록은 이번 로그인 세션에서만 보관됩니다." else
+                Text(if (sample) "예시 결과는 실제 검사 기록에 포함되지 않습니다." else
                     if (archive.warning) "보관함 저장 상태를 확인해 주세요." else "내 리포트 보관함에서 다시 열람할 수 있습니다.",
                     color = n.muted, fontSize = 12.sp)
                 AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
-                    firstLabel = "검사 시작하기", retakeLabel = if(sample) "다시 테스트하기" else "검사 다시 하기",
+                    firstLabel = "검사 시작하기", retakeLabel = if(sample) "예시 다시 보기" else "검사 다시 하기",
                     onStart = {
                         archive.add(record)
                         val returnToIntro = sample
