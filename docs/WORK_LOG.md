@@ -9376,3 +9376,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `27a9db00a7e20815984f48277c7f0240f09e0738`.
 - 검증 상태: GitHub 저장소 반영 확인. Kotlin 컴파일 및 CI 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:59:05.425+09:00 한국어 해석 문자열의 Kotlin 보간 경계 명시
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점 해석 문자열 컴파일 보정
+- 대형 기능 모듈: 측정 지표별 해석 안내 생성
+- 작은 세부 모듈: `DraftAssessmentEngine.interpretationFor`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 새 해석 안내 생성기의 Kotlin 문자열 보간이 한국어 조사와 결합해 식별자로 오인되지 않도록 하기 위함.
+- 변경 내용: `subject`, `metricDescription`, `higherSignal` 보간을 중괄호 형태로 명시해 한국어 조사 앞뒤의 문자열 보간 경계를 고정.
+- 기준 커밋: `b4663ac43bb7c15707930ebecde8949d7647932b`.
+- 소스 변경 커밋: `b6f4e54d89333f9e3b2fe28cd4a1bf6b4a7808ae`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
