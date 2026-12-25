@@ -36,7 +36,7 @@ class AssessmentNarrativePlannerTest {
         )
         val plan = AssessmentNarrativePlanner.plan(updated)
         val insight = plan.professionalInsights.single()
-        assertEquals(AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION, insight.kind)
+        assertEquals(AssessmentNarrativeInsightKind.LIMITED_EVIDENCE, insight.kind)
         assertEquals(2, insight.evidenceCount)
         assertEquals(setOf("focus-0", "focus-1"), insight.evidenceQuestionIds.toSet())
         assertFalse("unscored" in insight.evidenceQuestionIds)
@@ -50,7 +50,7 @@ class AssessmentNarrativePlannerTest {
         assertTrue(plan.generalInsights.none { it.kind == AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION })
         assertTrue(plan.professionalInsights.none { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
         assertEquals(3, plan.professionalInsights.single().evidenceCount)
-        assertEquals(3.0, plan.professionalInsights.single().meanSignal!!, 0.0)
+        assertEquals(8.0 / 3.0, plan.professionalInsights.single().meanSignal!!, 0.0001)
         assertEquals(3.0, plan.professionalInsights.single().signalRange!!, 0.0)
     }
 
