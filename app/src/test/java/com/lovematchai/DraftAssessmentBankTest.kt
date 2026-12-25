@@ -230,7 +230,7 @@ class DraftAssessmentBankTest {
         }
 
         val noEpisode = resultFor("해당 시기가 없었다", "해당 시기가 없었다")
-        assertTrue(noEpisode.generalText.contains("최근 12개월 동안 해당 시기가 없었다고 답했어요."))
+        assertTrue(noEpisode.generalText.contains("최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다고 답했어요."))
         assertTrue(noEpisode.professionalText.contains("해당 시기가 없었다는 응답이 확인됩니다."))
         assertFalse(noEpisode.generalText.contains("그 장면이 오래 이어지는 일은 드물었어요."))
         assertFalse(noEpisode.professionalText.contains("그 장면이 오래 이어지는 일은 드물었어요."))
