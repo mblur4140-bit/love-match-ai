@@ -7626,3 +7626,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `c1db864aa706cf1f0768b7741b0bf3be0b18c86b`
 - 결과 커밋: 이 로그 갱신 커밋에서 확인
 - 검증 상태: CI 컴파일 및 전체 단위 테스트 성공. APK 패키징 및 실제 기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 04:02:30 KST — NBTI·단일검사 저근거 서술 제한
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브 → NBTI·ADHD·사이코패스 검사 결과(라우트 114–116)
+- 대형 기능 모듈: 단일검사 점수 근거 검증 및 일반·전문 리포트 서술
+- 작은 세부 모듈: `OneStageScoring.MIN_DOMAIN_EVIDENCE`, `nbtiType`, `oneStageDomainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 변경 이유: 축별·영역별 응답이 1~2개뿐이어도 NBTI 유형이 확정되거나 ADHD·사이코패스 영역 서술이 반복 성향처럼 표시될 수 있었다. 기존 `profileContrast`의 최소 근거 기준(3개)을 일관되게 적용한다.
+- 변경 내용: NBTI 네 축 모두 점수화 응답이 3개 이상일 때만 대표 유형/조합을 생성한다. 영역별 점수화 응답이 3개 미만이면 일반·전문 리포트 모두 해당 영역의 방향·빈도를 단정하지 않고 실제 응답 수와 근거 부족 안내를 표시한다. 유형 근거가 부족한 경우 두 리포트에 확정 보류 이유를 표시한다.
+- 기준 파일 blob: `6fdca1e02b995ebc76cec9097ac4b9c681fa81b1`
+- 결과 커밋: `6a8854184d779181c8ac5d3a715420283ea357b5`
+- 검증 상태: 소스 커밋 저장 확인. 회귀 테스트 및 CI 검증 대기. APK 패키징·실기기 UI 검증 미실시.
