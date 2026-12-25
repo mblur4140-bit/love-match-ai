@@ -170,7 +170,7 @@ internal object AssessmentNarrativeComposer {
     }
 
     private fun resourceNarrative(title: String, mean: Double, metric: EvidenceMetric, assessmentId: String): String {
-        val level = level(mean, assessmentId)
+        val level = level(mean)
         val action = when {
             level >= 3 -> "여러 응답에서 활용 가능한 개인 자원으로 확인돼요."
             level == 2 -> "필요한 상황에서 힘을 보탤 수 있는 자원으로 나타나요."
@@ -217,23 +217,12 @@ internal object AssessmentNarrativeComposer {
         else -> "균형에 가까운"
     }
 
-    private fun level(mean: Double, assessmentId: String): Int {
-        if (assessmentId == "assessment-adhd" || assessmentId == "assessment-psychopathy") {
-            return when {
-                mean < 0.4 -> 0
-                mean < 0.8 -> 1
-                mean < 1.2 -> 2
-                mean < 1.6 -> 3
-                else -> 4
-            }
-        }
-        return when {
-            mean < 0.8 -> 0
-            mean < 1.6 -> 1
-            mean < 2.4 -> 2
-            mean < 3.2 -> 3
-            else -> 4
-        }
+    private fun level(mean: Double): Int = when {
+        mean < 0.8 -> 0
+        mean < 1.6 -> 1
+        mean < 2.4 -> 2
+        mean < 3.2 -> 3
+        else -> 4
     }
 
     private fun metricName(metric: EvidenceMetric): String = when (metric) {
