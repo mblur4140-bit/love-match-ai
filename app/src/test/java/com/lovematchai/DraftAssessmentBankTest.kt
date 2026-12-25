@@ -158,8 +158,8 @@ class DraftAssessmentBankTest {
             assertFalse(result.generalText.contains(selected))
             assertFalse(result.professionalText.contains(selected))
         }
-        assertTrue(result.generalText.contains("관련 생활 맥락"))
-        assertTrue(result.professionalText.contains("관련 생활 맥락"))
+        assertTrue(result.generalText.contains("맥락 확인 응답 1건"))
+        assertTrue(result.professionalText.contains("맥락 확인 응답 1건"))
         assertTrue(result.generalText.contains("점수나 종합지수에 더하지 않고"))
         assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
     }
