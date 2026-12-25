@@ -76,6 +76,48 @@ class AssessmentNarrativePlannerTest {
         assertTrue(plan.professionalInsights.any { it.kind == AssessmentNarrativeInsightKind.CROSS_FACET_INTERACTION })
     }
 
+    @Test fun duplicateResourceFacetIdsRemainSeparatedByMetric() {
+        fun resourceFacet(label: String, metric: EvidenceMetric, prefix: String): AssessmentFacetProfile {
+            val items = (1..3).map { index ->
+                AssessmentEvidenceUnit(
+                    "${prefix}-${index}", "shared-resource", label, "합성 자원 질문",
+                    emptyList(), listOf(3), 3.0, DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                    metric, EvidencePolarity.UNASSESSED, emptySet(), emptyList(), false, false
+                )
+            }
+            return AssessmentFacetProfile(
+                "shared-resource", label, DraftSignalMeaning.PERSONAL_RESOURCE.name, metric,
+                3, 3, 3, 3.0, 0.0, items
+            )
+        }
+
+        val frequency = resourceFacet("자원 활용 빈도", EvidenceMetric.FREQUENCY, "frequency")
+        val impact = resourceFacet("자원 활용 영향", EvidenceMetric.IMPACT, "impact")
+        val profile = profile(listOf(frequency, impact))
+        val plan = AssessmentNarrativePlanner.plan(profile)
+
+        assertEquals(2, plan.generalInsights.size)
+        assertEquals(2, plan.professionalInsights.size)
+        assertEquals(
+            frequency.evidence.map { it.questionId }.toSet(),
+            plan.generalInsights.single { it.title == "자원 활용 빈도" }.evidenceQuestionIds.toSet()
+        )
+        assertEquals(
+            impact.evidence.map { it.questionId }.toSet(),
+            plan.generalInsights.single { it.title == "자원 활용 영향" }.evidenceQuestionIds.toSet()
+        )
+        assertEquals(
+            setOf("resource-distribution:shared-resource:FREQUENCY", "resource-distribution:shared-resource:IMPACT"),
+            plan.professionalInsights.map { it.id }.toSet()
+        )
+
+        val composition = AssessmentNarrativeComposer.compose(profile, plan)
+        assertTrue(composition.generalText.contains("자원 활용 빈도"))
+        assertTrue(composition.generalText.contains("자원 활용 영향"))
+        assertTrue(composition.professionalText.contains("경험 빈도"))
+        assertTrue(composition.professionalText.contains("생활 영향"))
+    }
+
     private fun profile(facets: List<AssessmentFacetProfile>): AssessmentEvidenceProfile {
         val all = facets.flatMap { it.evidence }
         return AssessmentEvidenceProfile("synthetic", "합성 검사", "최근",
