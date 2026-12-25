@@ -1050,7 +1050,7 @@ internal object OneStageScoring {
             }
             OneStageTestId.PSYCHOPATHY -> {
                 val summaries = domains.joinToString(" ") { domain ->
-                    "${domain.domain}에서는 해당 주제와 관련한 응답 경향이 ${responseLevelPhrase(domain.meanSignal)} 나타났어요."
+                    "${domain.domain}에서는 응답에서 해당 주제와 관련한 경향이 ${responseLevelPhrase(domain.meanSignal)} 나타났어요."
                 }
                 "이번 결과는 사람을 좋고 나쁘게 나누려는 것이 아니라, 관계에서 자신의 관점과 다른 사람의 필요를 함께 살피는 방식, 보상과 감정, 행동을 조절하는 경험을 살펴보는 자료예요. ${summaries} 이 결과만으로 사이코패스 여부나 성격장애, 타인에 대한 위험성을 판단할 수는 없습니다."
             }
