@@ -419,6 +419,25 @@ class AssessmentEvidenceTagsTest {
         assertTrue(balanced.generalText.contains("두 방식을 비슷하게 활용하며"))
     }
 
+    @Test fun behaviorReportsUseTheForwardZeroToFourSignalBands() {
+        listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            fun answersFor(signal: Int) = questions.map { question ->
+                question.choices.indexOfFirst { it.signal == signal }
+            }
+
+            val low = OneStageScoring.analyze(test, questions, answersFor(0)).generalText
+            assertTrue("$test: zero endorsement must be low", low.contains("자기보고 신호는 낮은 쪽에 있습니다."))
+            assertFalse("$test: zero endorsement must not be middle", low.contains("자기보고 신호는 중간 범위에 있습니다."))
+
+            val middle = OneStageScoring.analyze(test, questions, answersFor(2)).generalText
+            assertTrue("$test: midpoint must be middle", middle.contains("자기보고 신호는 중간 범위에 있습니다."))
+
+            val high = OneStageScoring.analyze(test, questions, answersFor(4)).generalText
+            assertTrue("$test: maximum endorsement must be high", high.contains("자기보고 신호는 높은 쪽에 있습니다."))
+        }
+    }
+
     @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
         val preferenceSignals = listOf(
             2 to "양의 방향 선호 신호",
