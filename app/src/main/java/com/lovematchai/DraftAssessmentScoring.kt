@@ -571,10 +571,10 @@ internal object DraftAssessmentEngine {
             "ALC-14", "ALC-15", "ALC-16", "ALC-17", "ALC-18", "ALC-19" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "ALC-20" -> scored(listOf(
-                DraftAnswerOption("영향이 없었다", 0), DraftAnswerOption("한 번 있었다", 1),
+                DraftAnswerOption("없었다", 0), DraftAnswerOption("한 번 있었다", 1),
                 DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
                 DraftAnswerOption("6회 이상 있었다", 4)
-            ), EvidenceMetric.IMPACT)
+            ), EvidenceMetric.FREQUENCY)
             "ATE-17", "ATE-18", "ATE-19" ->
                 scored(frequency, EvidenceMetric.FREQUENCY, DraftSignalMeaning.PERSONAL_RESOURCE)
             "ATE-20" -> scored(frequency, EvidenceMetric.FREQUENCY)
@@ -642,7 +642,7 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("없었다", 0), DraftAnswerOption("한 번 있었다", 1),
                 DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
                 DraftAnswerOption("6회 이상 있었다", 4)
-            ), EvidenceMetric.IMPACT)
+            ), EvidenceMetric.FREQUENCY)
             "ALC-12", "ATE-16", "MOOD-13" -> DraftQuestionRule(
                 safetyOptions, meaning = DraftSignalMeaning.SAFETY_CHECK,
                 polarity = DraftScorePolarity.NONE, metric = EvidenceMetric.IMPACT,
