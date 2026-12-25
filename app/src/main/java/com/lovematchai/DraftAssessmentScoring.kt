@@ -747,7 +747,7 @@ internal object DraftAssessmentEngine {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
 
-        bipolarTimingNarrative(domains)?.let { append("\n\n$it") }
+        bipolarTimingNarrative(domains, professional = false)?.let { append("\n\n$it") }
         profileStory(domains, professional = false)?.let { append("\n\n$it") }
         storyText?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
@@ -768,7 +768,7 @@ internal object DraftAssessmentEngine {
             append("\n\n")
         }
 
-        bipolarTimingNarrative(domains)?.let { append("$it\n\n") }
+        bipolarTimingNarrative(domains, professional = true)?.let { append("$it\n\n") }
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
@@ -781,19 +781,40 @@ internal object DraftAssessmentEngine {
 
     }
 
-    private fun bipolarTimingNarrative(domains: List<DraftDomainResult>): String? {
-        val timing = domains.asSequence()
+    private fun bipolarTimingNarrative(
+        domains: List<DraftDomainResult>,
+        professional: Boolean
+    ): String? {
+        val selectedTexts = domains.asSequence()
             .flatMap { it.evidence.asSequence() }
             .firstOrNull { it.questionId == "BIP-17" }
-            ?.selectedTexts?.firstOrNull()
-            ?: return null
+            ?.selectedTexts
+            .orEmpty()
+        if (selectedTexts.isEmpty()) return null
+
+        val samePeriod = selectedTexts.any { it.contains("같은 시기에") }
+        val differentPeriods = selectedTexts.any { it.contains("서로 다른 시기") }
         return when {
-            timing.contains("같은 시기에") ->
-                "여러 변화가 같은 시기에 함께 나타났다는 맥락 응답이 확인됩니다. 서로 다른 시기의 경험을 한 묶음으로 합산하지 않고, 해당 시기의 지속 기간·수면 욕구 변화·주변 관찰·생활 영향을 함께 살펴야 합니다. 이 응답만으로 특정 삽화나 진단을 확정하지 않습니다."
-            timing.contains("서로 다른 시기") ->
-                "변화가 서로 다른 시기에 나타났다는 맥락 응답이 확인됩니다. 각 경험을 하나의 같은 시기 변화로 묶지 않고 시기별로 구분해 해석해야 하며, 지속 기간과 생활 영향도 각각 살펴야 합니다."
-            else ->
-                "여러 변화의 동시 발생 시점을 분명히 확인하기 어렵습니다. 따라서 개별 응답 점수를 하나의 같은 시기 변화로 묶지 않으며, 시기와 지속 기간을 추가로 확인해야 합니다."
+            samePeriod && differentPeriods -> if (professional) {
+                "시기 확인 응답에는 동시 발생과 시기 분리 양상이 함께 포함되어 있습니다. 복수의 변화가 단일 시기에 모두 발생했다고 가정하지 않고, 변화별 시작·종료 시점, 지속 기간, 수면 욕구 변화, 주변 관찰 및 기능 영향을 구분해 확인해야 합니다. 이 맥락 응답만으로 삽화 또는 진단을 확정하지 않습니다."
+            } else {
+                "응답에서는 변화가 같은 시기에 겹친 경우와 서로 다른 시기에 나타난 경우가 모두 확인돼요. 모든 변화를 한 시기의 한 묶음으로 보지 않고, 각 변화가 이어진 기간과 생활 영향을 나누어 살펴보는 편이 정확해요. 이 응답만으로 진단을 단정할 수는 없어요."
+            }
+            samePeriod -> if (professional) {
+                "시기 확인 응답은 여러 변화가 동일 시기에 겹쳤음을 시사하는 맥락 정보입니다. 해당 시기의 지속 기간, 수면 욕구 변화, 주변 관찰 및 기능 영향을 함께 확인해야 하며, 이 응답만으로 삽화 또는 진단을 확정하지 않습니다."
+            } else {
+                "여러 변화가 같은 시기에 함께 나타났다고 답했어요. 당시 기분·에너지·수면·생각·말의 변화가 얼마나 오래 겹쳤는지, 일상에 어떤 영향을 줬는지 함께 살펴야 해요. 이 응답만으로 진단을 단정할 수는 없어요."
+            }
+            differentPeriods -> if (professional) {
+                "시기 확인 응답은 변화가 서로 다른 시기에 나타났음을 시사합니다. 각 시기의 시작·종료 시점과 지속 기간, 수면 욕구 변화 및 기능 영향을 분리해 검토해야 하며, 서로 다른 시기의 경험을 하나의 동시 발생 양상으로 합산하지 않습니다."
+            } else {
+                "변화가 서로 다른 시기에 나타났다고 답했어요. 각 시기를 하나로 묶지 말고, 변화마다 지속 기간과 생활 영향을 따로 살펴보는 편이 정확해요."
+            }
+            else -> if (professional) {
+                "시기 확인 응답만으로 동시 발생 여부를 판단하기 어렵습니다. 개별 변화의 시점과 지속 기간, 수면 욕구 변화, 주변 관찰 및 기능 영향을 추가로 확인해야 하며, 단일 맥락 응답으로 삽화 또는 진단을 추정하지 않습니다."
+            } else {
+                "여러 변화가 언제 함께 나타났는지 분명하지 않다고 답했어요. 시점과 지속 기간을 다시 확인해야 하므로, 현재 응답만으로 같은 시기의 변화로 묶지 않아요."
+            }
         }
     }
 
