@@ -414,7 +414,7 @@ class AssessmentEvidenceTagsTest {
         )
         assertFalse(
             "A uniform profile should not invent a difference between domains",
-            uniform.generalText.contains("전체 영역을 함께 비교하면 $targetDomain의 응답 신호가")
+            uniform.generalText.contains("전체 영역을 함께 비교하면 ${targetDomain}의 응답 신호가")
         )
     }
 
