@@ -18,6 +18,62 @@ class AssessmentNarrativeComposerTest {
         assertNotEquals(composition.generalText, composition.professionalText)
     }
 
+    @Test fun duplicateFacetIdsResolveEachInsightToItsOwnEvidenceProfile() {
+        fun profileFacet(
+            prefix: String,
+            meaning: String,
+            metric: EvidenceMetric,
+            signal: Double
+        ): AssessmentFacetProfile {
+            val evidence = (0 until 3).map { index ->
+                AssessmentEvidenceUnit(
+                    "${prefix}-${index}", "shared", "공통 영역", "합성 질문",
+                    emptyList(), listOf(signal.toInt()), signal, meaning, metric,
+                    EvidencePolarity.UNASSESSED, emptySet(), emptyList(), false, false
+                )
+            }
+            return AssessmentFacetProfile(
+                "shared", "공통 영역", meaning, metric, 3, 3, 3,
+                signal, 0.0, evidence
+            )
+        }
+
+        val symptom = profileFacet(
+            "symptom", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+            EvidenceMetric.FREQUENCY, 4.0
+        )
+        val resource = profileFacet(
+            "resource", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.AGREEMENT, 0.0
+        )
+        val general = AssessmentNarrativeInsight(
+            "pattern:shared", AssessmentNarrativeInsightKind.CORE_PATTERN,
+            "공통 영역", listOf("shared"), symptom.evidence.map { it.questionId },
+            3, AssessmentNarrativeEvidenceLevel.REPEATED_RESPONSES,
+            AssessmentFacetPatternState.CONSISTENT_RESPONSES.name,
+            4.0, 0.0, true, false
+        )
+        val professional = AssessmentNarrativeInsight(
+            "resource-distribution:shared", AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION,
+            "공통 영역", listOf("shared"), resource.evidence.map { it.questionId },
+            3, AssessmentNarrativeEvidenceLevel.REPEATED_RESPONSES,
+            AssessmentFacetPatternState.CONSISTENT_RESPONSES.name,
+            0.0, 0.0, false, true
+        )
+        val profile = AssessmentEvidenceProfile(
+            "assessment-route-118", "합성 검사", "최근", 6, 6, 1.0,
+            listOf(symptom, resource), symptom.evidence + resource.evidence
+        )
+        val plan = AssessmentNarrativePlan(
+            profile.assessmentId, listOf(general), listOf(professional), emptyList()
+        )
+
+        val composition = AssessmentNarrativeComposer.compose(profile, plan)
+        assertTrue(composition.generalText.contains("매우 자주 보고됐어요."))
+        assertTrue(composition.professionalText.contains("동의 정도"))
+        assertFalse(composition.professionalText.contains("경험 빈도"))
+    }
+
     @Test fun symptomExperienceIsNotReframedAsPersonalStrength() {
         val profile = profile(
             "assessment-route-118",
