@@ -7372,3 +7372,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 8b602b826c1ef69484e59a1ed62fdee7e4fe9633
 - 결과 커밋: 5467ca86fc65116648f37802da84962803839e78
 - 검증 상태: 출력 연결 수정 및 커밋 확인. 최신 CI 컴파일·통합 테스트 대기. 이전 run 51825600044에서 매처 진입은 성공했으나 최종 텍스트에 이야기가 누락된 원인을 확인했다.
+
+
+### 2026-12-26 03:06:21 KST — 이야기 문장 수정에 맞춰 통합 테스트 기대 문구 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 검사 이야기 통합 테스트
+- 대형 기능 모듈: 일반 리포트의 가능성 표현 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+- 변경 이유: 일반 문장을 단정형에서 가능성 표현("대응 방식이 달라질 수 있어요")으로 다듬었으므로 테스트도 실제 출력 문구를 확인하도록 조정한다.
+- 변경 내용: 이전 문장 assertion을 현재 Composer가 생성하는 문장으로 변경했다. 분석·매칭 로직은 변경하지 않았다.
+- 기준 커밋: b39d6491bf8642da743568da871523c04a89e435
+- 결과 커밋: 5a0c36030b053e61ab4eb33da4911cd405ad53ef
+- 검증 상태: 테스트 기대값 수정 및 커밋 확인. 최신 CI 실행 대기.
