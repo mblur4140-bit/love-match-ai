@@ -6137,3 +6137,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `c714e7ddf93db1b4a19af5a51ba10f128a94d838`.
 - 결과 소스 커밋: `3d37665bd611a243351af4949e38d30bb0a19757`.
 - 검증 상태: 소스 변경 저장 완료. 단위 테스트 및 CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:34:00 KST — 단일검사 리포트의 영역 비교·강조 중복 통합
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 축·영역별 이야기 서술 및 전체 응답 조합 비교
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `profileContrastSummary`, 일반·전문 리포트 조립
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 같은 두 영역의 비교를 각 영역 문단에서 반복하고, 가장 두드러진 영역을 별도 강조 문단에서 다시 설명하고 있었다.
+- 변경 내용: 영역별 본문은 각 주제의 장면과 답변 맥락에 집중하도록 하고, 축·영역 간 비교는 일반·전문 리포트 각각에서 한 번만 제시하도록 통합했다. 반복되는 강조 문단은 제거하고, 전체 응답 변동 요약은 변동이 집중된 영역과 해석 범위를 설명하도록 변경했다.
+- 보존 사항: NBTI 축 방향, 평균 신호, ADHD·사이코패스 점수, 문항·선택지·태그·채점 기준은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `21c135bfe141bee435083834a65a1f665d22025a`.
+- 결과 소스 커밋: `c6d75067a29a435f2a459865cc099b77f5036912`.
+- 검증 상태: 소스 변경 저장 완료. 단위 테스트 및 CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
