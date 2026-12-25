@@ -5940,3 +5940,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `508468125f80ab002064a62e3ee7695e470a2320`.
 - 수정 커밋: `8dc73285f72fc80c6b9aa812f9fe2de40cf94c2a`.
 - 검증 상태: 현재 파일에서 잘못된 보간 0건, 올바른 보간 2건 확인. CI 재검증 대기.
+
+### 2026-12-25 23:03:44 KST — 정성 맥락 요약 문장 자연스러움 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: 선택 답변 정성 맥락 요약
+- 작은 세부 모듈: `qualitativeEvidenceSummary`의 일반·전문 문장 결합
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 선택 맥락 범주를 연결하는 조사 결합이 일부 단어에서 부자연스러울 수 있어 문장을 자연스럽게 정리했다.
+- 변경 내용: 범주 나열 뒤에 특정 조사를 직접 붙이지 않고, '관련 대응/관련 모습'으로 이어지도록 수정했다.
+- 보존 사항: 선택 답변 분석·범주 판별·점수·태그 및 리포트 구조는 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `56769c949cbf50de3160b31c623ce7916694b9a8`.
+- 수정 커밋: `9e013ed15381339917f5f4666b1a86f1749427c1`.
+- 검증 상태: 정적 문구 확인 완료. CI 재검증 대기.
