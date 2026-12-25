@@ -9077,3 +9077,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `4204e29ce24e9190d16b27cf1234c2e2c8945eb1`.
 - 검증 상태: GitHub 저장소 반영 확인. CI/컴파일 및 전체 응답 프로필 검증 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:16:50.577+09:00 문항 수 회귀 테스트의 검사 라우트·근거 필터 정합성 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 질문 은행 단위 테스트
+- 대형 기능 모듈: 검사별 문항 수 및 점수화 근거 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 문항 수 검증을 실제 라우트 상수와 맥락 전용 문항 구조에 맞춰 정확하게 유지하기 위함.
+- 변경 내용: 감정 표현·공감 검사에 숫자 리터럴 대신 공식 라우트 상수를 사용하고, ADHD 영역별 5문항 검증을 명확화. 기존 안전·시기·발달 맥락 문항을 신규 점수 문항 검증에서 제외.
+- 기준 커밋: `55bd2f55f4f9512812ae1e6729ff80cf36fcd32b`.
+- 변경 커밋: `c3bcf16e3c9d58a8e331943f9892eba99a8a9a1e`.
+- 검증 상태: 테스트 소스 반영 확인. CI 결과 대기.
+- APK: 미빌드.
