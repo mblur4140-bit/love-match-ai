@@ -5085,3 +5085,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: `때문에`가 포함된 문장은 상황 태그에서 제외하고, `피곤할 때`와 `그때` 표현은 상황 태그를 유지하는 단위 테스트 추가.
 - 기준 커밋: `18c7886eda7a3ca678bd92d0083ca1df5a4a1b78`. 테스트 변경 커밋: `fe7a2f6df319125e204ea7f26d121a632cfde921`.
 - 검증: 테스트 소스 저장 및 공식 브랜치 HEAD 반영 확인. CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:56:00 KST — 시간 명사 ‘때’ 판별식의 한글 문장 경계 수정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 21개 검사 질문·일반/전문 리포트(추가 18개 검사는 관리자/디버그 전용 유지). 대형 기능 모듈: 질문 맥락 태깅. 작은 세부 모듈: `AssessmentEvidenceTagger.questionTags`의 `standaloneTimeCue`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 직전 커밋의 정규식은 ‘피곤할 때’처럼 ‘때’ 앞에 한글 어미가 붙는 정상적인 시간 표현도 놓치는 경계 조건이 있었음.
+- 변경 내용: 시간 명사 ‘때’ 앞의 공백을 기준으로 탐지하도록 수정하고, ‘때문에’는 제외하는 조건 및 ‘그때’·‘이때’·‘당시’ 별도 단서는 유지. 점수·채점·리포트 계산은 변경하지 않음.
+- 기준 커밋: `e5cafa668116779190a1e5e43aa2027ecb14bfe7`. 소스 변경 커밋: `30ea98f5679449cb3b85108b8dc0fd7ca2e14f6c`.
+- 검증: GitHub 소스 반영 확인. 회귀 테스트/CI 검증 대기. APK 빌드 없음.
