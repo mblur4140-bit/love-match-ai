@@ -4788,3 +4788,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 동의 척도(전혀 그렇지 않다~매우 그렇다)를 빈도 표현으로 잘못 설명하지 않도록 동의 수준 문장으로 변경. 심리 자원 척도는 자원 활용 진술에 대한 동의로, 증상 경험 척도는 해당 경험 진술에 대한 동의로 구분.
 - 기준 커밋: `b4bab19233edb79d75fb9c8188f258336abedbfa`. 결과 커밋: `2b7b521de9eeeaf7e21d4862d8d10764ab140137`.
 - 검증: 저장 성공. CI 검증 예정.
+
+
+### 2026-12-25 20:05:32 KST — CI 컴파일 오류 수정: Locale import
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트(118–135). 대형 기능 모듈: 결과 문장 숫자 포맷. 작은 세부 모듈: `DraftAssessmentScoring.kt`의 `Locale.US` 참조.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: GitHub Actions 컴파일 로그에서 확인된 `Unresolved reference 'Locale'` 오류를 해결하기 위해 `java.util.Locale` import 추가.
+- 기준 커밋: `e01163f44cabbbecad54a7f7fa5b1b4e0e509b69`. 결과 커밋: `8e15541d0910bd625851febd29edbd8a628015be`.
+- 검증: 수정 저장 성공. 최신 HEAD의 컴파일·단위 테스트 재실행 대기.
