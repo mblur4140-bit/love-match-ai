@@ -8341,3 +8341,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `bd7480d623c977577fe4d8ab2f2a433a0f3298d8`.
 - 검증 상태: 질문 은행 반영 확인. 맥락 전용 규칙과 테스트는 후속 변경 예정.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:34:22.248+09:00 PTSD·양극성 맥락 문항을 점수 산출에서 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE PTSD·양극성 성향 검사 질문·결과 화면
+- 대형 기능 모듈: 검사별 맥락 응답 규칙 및 영역 점수 계산
+- 작은 세부 모듈: `DraftAssessmentEngine.customRule`의 `TR-00`, `BIP-17` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 외상 사건 여부와 증상 동시 발생 여부는 증상 점수와 다른 맥락 정보이므로 점수에 합산하지 않도록 구분.
+- 변경 내용: 두 문항을 `CONTEXT_ONLY` 및 `NONE` 채점 방향으로 연결해 선택 정보는 보고서 해석 맥락에만 사용하고 평균·종합지수에서 제외.
+- 기준 커밋: `743c08feb9e38668dcfec1353c8bff01ca9323d1`.
+- 소스 변경 커밋: `9922657c6c57fdc37e03c2ee59b90918c0c554cf`.
+- 검증 상태: GitHub 파일 반영 확인. 테스트 보완 및 CI 실행 전.
+- APK: 미빌드.
