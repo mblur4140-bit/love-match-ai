@@ -5235,3 +5235,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 질문/선택 답변/질문 ID 및 개별 문항 태그 출력 제거. 응답 패턴·영역 간 비교·안전 확인에서도 문항 ID 제거. "응답 패턴의 일관성 검토"를 "영역 내 응답 차이 검토"로 변경해 신뢰도처럼 오해될 표현을 완화. 18개 검사별 개요 문장과 영역 주제별 설명을 일반·전문 리포트에 추가. 점수·태그·맥락 분석은 내부 계산에 유지.
 - 기준 커밋: `b58ea7e7ea0fa67b4e46f849bfa3e0a095637092`. 소스 변경 커밋: `6eb3e0ad4d23724909572d306762a2a1012ed182`.
 - 검증: GitHub 저장 및 커밋 SHA 확인. 컴파일·단위 테스트 미실행. APK 빌드 없음.
+
+
+### 2026-12-25 21:31:48 KST — 추가 18개 검사 보고서 원문 비노출 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 결과·일반/전문 리포트(라우트 118–135). 대형 기능 모듈: DraftAssessmentEngine 리포트 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 전문 리포트에서 질문·답변 원문과 문항 식별자가 다시 노출되지 않도록 18개 추가 검사 전체에 대한 회귀 검증이 필요함.
+- 변경 내용: 추가 18개 검사 전체를 실제 채점 엔진으로 분석하고, 일반·전문 리포트 모두 질문 원문과 긴 선택지 원문을 포함하지 않는지 검사. 전문 리포트에 문항 ID와 개별 근거 레이블이 없고, 계산된 모든 영역이 서술에 포함되며, 해석 한계가 유지되는지 확인.
+- 기준 커밋: `cdffe5f80013c1433bf290f253b2199c3812f9d7`. 테스트 변경 커밋: `428196f851413c6e5d2864bcbba9156cb5bd8eea`.
+- 검증: 테스트 소스 저장 및 커밋 SHA 확인. 단위 테스트·CI 미실행. APK 빌드 없음.
