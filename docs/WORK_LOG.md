@@ -7654,3 +7654,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob: `bcd829ca17e0fd556c23f2e688b92a82d1cd295c`
 - 결과 커밋: `d14363b737375e4c76bad16050da5ed33cc373f5`
 - 검증 상태: 소스 커밋 저장 확인. 회귀 테스트 및 CI 검증 대기. APK 패키징·실기기 UI 검증 미실시.
+
+
+### 2026-12-26 04:03:09 KST — NBTI·ADHD·사이코패스 저응답 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브 → NBTI·ADHD·사이코패스 검사 결과(라우트 114–116)
+- 대형 기능 모듈: 단일검사 근거량 경계값 및 유형 판정 회귀 검증
+- 작은 세부 모듈: `nbtiType`의 축별 최소 응답 수, `oneStageDomainNarrative`의 영역별 최소 응답 수
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 변경 이유: NBTI 축별 응답 1~2개 및 ADHD·사이코패스 각 영역 응답 1~2개에서 단정 서술이 방지되는지 직접 검증할 테스트가 없었다.
+- 변경 내용: NBTI 네 축 각각 2개 응답에서는 유형을 보류하고, 각각 3개 응답이 모이면 유형 표시를 허용하는 테스트를 추가했다. ADHD·사이코패스 모든 영역에 2개씩만 응답한 경우 일반·전문 리포트 모두 응답 수를 밝히고 빈도형 결론을 생성하지 않는지 검증한다.
+- 기준 파일 blob: `39f17c5e5f733edd64301cfb1895ad605b081bf7`
+- 결과 커밋: `c958387a6605a56edb87669572791e9e59ab9a47`
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 전. APK 패키징·실기기 UI 검증 미실시.
