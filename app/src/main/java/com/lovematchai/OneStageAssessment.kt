@@ -34,7 +34,21 @@ internal enum class OneStageTestId(val title: String, val description: String) {
 
 internal data class OneStageChoice(val label: String, val text: String, val signal: Int)
 internal data class OneStageQuestion(val id: String, val domain: String, val prompt: String, val choices: List<OneStageChoice>)
-private data class OneStageDomainResult(val domain: String, val meanSignal: Double, val selectedTexts: List<String>, val contextTags: Set<String>, val responseMetrics: Set<EvidenceMetric>)
+internal data class OneStageAnswerEvidence(
+    val questionId: String,
+    val prompt: String,
+    val selectedText: String,
+    val questionTags: AssessmentQuestionTags,
+    val choiceTags: AssessmentChoiceTags
+)
+private data class OneStageDomainResult(
+    val domain: String,
+    val meanSignal: Double,
+    val selectedTexts: List<String>,
+    val contextTags: Set<String>,
+    val responseMetrics: Set<EvidenceMetric>,
+    val evidence: List<OneStageAnswerEvidence>
+)
 private data class OneStageResult(val domains: List<OneStageDomainResult>, val generalText: String, val professionalText: String)
 
 internal object OneStageQuestionBank {
@@ -986,7 +1000,16 @@ private object OneStageScoring {
                     meanSignal = items.map { it.second.signal.toDouble() }.average(),
                     selectedTexts = items.map { it.second.text },
                     contextTags = items.flatMap { it.third.first.contextTags }.toSet(),
-                    responseMetrics = items.map { it.third.second.metric }.toSet()
+                    responseMetrics = items.map { it.third.second.metric }.toSet(),
+                    evidence = items.map { item ->
+                        OneStageAnswerEvidence(
+                            questionId = item.first.id,
+                            prompt = item.first.prompt,
+                            selectedText = item.second.text,
+                            questionTags = item.third.first,
+                            choiceTags = item.third.second
+                        )
+                    }
                 )
             }
             .sortedBy { it.domain }
@@ -1042,7 +1065,21 @@ private object OneStageScoring {
                 if (contextLabels.isNotEmpty()) {
                     append("문항은 ${contextLabels.joinToString("·")} 맥락을 포함하며, 선택은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
                 } else append("응답은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
-                d.selectedTexts.take(2).forEach { append("응답 근거: “${it}”\n") }
+                d.evidence.take(2).forEach { item ->
+                    val metricName = when (item.choiceTags.metric) {
+                        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
+                        EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
+                        EvidenceMetric.FREQUENCY -> "빈도"
+                        EvidenceMetric.AGREEMENT -> "동의 정도"
+                        EvidenceMetric.IMPACT -> "생활 영향"
+                        EvidenceMetric.DURATION -> "지속 기간"
+                        EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
+                    }
+                    append("문항 근거 ${item.questionId}: ${item.prompt}\n")
+                    append("선택 응답: “${item.selectedText}”\n")
+                    append("근거 태그: ${item.questionTags.facetLabel} · ${metricName} · ${AssessmentEvidenceTagger.signalDirectionLabel(item.choiceTags.signalDirection)}\n")
+                    append("해석 안내: ${item.choiceTags.interpretationNote}\n")
+                }
                 append("\n")
             }
             append(when (test) {
