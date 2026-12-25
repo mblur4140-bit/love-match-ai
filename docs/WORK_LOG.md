@@ -9635,3 +9635,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 수정 커밋: `59e3b19c62fc65149c9ace9e675036ef0250e688`.
 - 검증 상태: 테스트 소스 변경 및 브랜치 반영 확인. CI 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:52:00+09:00 양극성 BIP-24 지속 기간 질문과 관찰 기간 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 기분 변화 검사 문항은행 및 지속 기간 측정
+- 작은 세부 모듈: `DraftAssessmentBank`의 BIP-24 질문, `DraftAssessmentBankTest.bipolarFollowUpPromptsMatchMonthlyFrequencyScale`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문·선택지·측정 지표 정합성 감사를 계속하는 과정에서 BIP-24가 DURATION 선택지를 사용하지만 질문은 단순히 일정 기간 있었는지만 물으며 관찰 기간도 생략한 점을 확인.
+- 변경 내용: 질문을 최근 12개월 관찰 기간으로 한정하고, 해당 상태가 얼마나 오래 지속되었는지 직접 묻도록 수정. 테스트에 12개월 기준, 지속 기간 질문, DURATION 지표, 5개 기간 선택지 및 실제 불확실성 선택지 문구를 확인하는 검증 추가.
+- 기준 커밋: `86fd9e42fc7d3abd25191a954e202dffa715e7d2`.
+- 소스 변경 커밋: `494e2f12f519f86a87532aba6dd5d69b3fc80e3b`.
+- 테스트 변경 커밋: `fcad4fbff2700c570c7d30249d979c6f7eabe9ca`.
+- 검증 상태: 소스·테스트 변경 및 공식 브랜치 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
