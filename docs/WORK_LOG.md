@@ -10059,3 +10059,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 설계 문서 변경 커밋: `c220da84590a4e95b82697628f431fd36dcc47af`.
 - 검증 상태: GitHub 테스트·문서 반영 확인. 후속 Actions 단위 테스트 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:15:12+09:00 양극성 지속 기간의 무경험·기간 응답 혼합 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 양극성 성향 검사(131) 일반·전문 리포트 단위 테스트
+- 대형 기능 모듈: 기간 응답의 의미 보존 및 서술 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: BIP-13·BIP-24에서 '해당 시기가 없었다' 응답을 짧은 지속 기간과 구별하고, 두 문항 간 무경험·기간 응답이 섞였을 때도 평균값으로 하나의 기간을 단정하지 않는지 확인할 필요.
+- 변경 내용: 두 문항 모두 무경험인 사례와 BIP-13 무경험·BIP-24 4~6일인 혼합 사례를 만들어 일반·전문 리포트의 분리 문구 및 잘못된 짧은 기간 문구 미출력을 검증.
+- 기준 커밋: `9f4a4f759ca3bec9a6f9e2c10f206bd770f98a8b`.
+- 결과 커밋: `ad40c373b86cdd0a7bf96a79f20b6fa308e3ca8b`.
+- 검증 상태: 회귀 테스트 소스 반영 및 부모 커밋 확인. GitHub Actions 결과 대기. 로컬 Gradle 미실행. APK 미빌드.
