@@ -10042,3 +10042,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `d7feb694529707f817b1f166bf2f8e4f4cf5c08f`.
 - 결과 커밋: `2ef4bcd1560a8b9f8d39ae7ca1dc4c9e6df83b33`.
 - 검증 상태: 소스 반영 및 부모 커밋 확인. 회귀 테스트 추가·CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26T08:15:02+09:00 섭식 검사 자원 문항의 facet별 근거 수와 설계 문서 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 섭식 패턴 체크(128) → 일반·전문 리포트
+- 대형 기능 모듈: 검사별 측정 의미·개인 자원 근거 및 이야기 서사 적용 범위
+- 작은 세부 모듈: `ATE-17`~`ATE-19`의 `PERSONAL_RESOURCE/FREQUENCY` 규칙, `AssessmentEvidenceProfileBuilder.fromDraft`, 이야기 매처의 최소 근거 게이트
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md`, `docs/WORK_LOG.md`
+- 발견 내용: 설계 문서는 섭식 검사에 자원 성격 문항이 한 개라고 기록했지만 실제 질문은행과 채점 규칙에는 ATE-17(배고픔·포만감 인식), ATE-18(음식 외 정서 조절), ATE-19(사회적 단서와 무관한 신체 신호 기반 식사) 세 문항이 PERSONAL_RESOURCE/FREQUENCY로 분류되어 있었다. 세 문항은 각각 서로 다른 facet에 하나씩 존재하므로 어떤 자원도 반복 근거 3개를 충족하지 않는다.
+- 변경 내용: 설계 문서를 실제 질문·채점 데이터에 맞춰 세 개의 분리된 단일 문항 자원 facet으로 정정했다. 채점·문항·선택지·이야기 매핑은 변경하지 않았다.
+- 회귀 테스트: ATE-17~19가 각각 FREQUENCY/PERSONAL_RESOURCE인지, 세 facet이 각 1문항 근거로 유지되는지, 이 제한된 근거만으로 강점 이야기나 전환 서사가 생성되지 않는지 검증.
+- 기준 커밋: `d7feb694529707f817b1f166bf2f8e4f4cf5c08f`.
+- 테스트 변경 커밋: `8148c0ea0ddc41dba22d6bb14be851d8ee3d14c3`.
+- 설계 문서 변경 커밋: `c220da84590a4e95b82697628f431fd36dcc47af`.
+- 검증 상태: GitHub 테스트·문서 반영 확인. 후속 Actions 단위 테스트 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
+- APK: 미빌드.
