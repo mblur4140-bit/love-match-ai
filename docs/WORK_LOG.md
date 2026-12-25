@@ -8237,3 +8237,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `5965db1ec82b0539d9aa4804b373da68ab7b2115`.
 - 검증 상태: 테스트 소스 반영 확인. 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:29:54.044+09:00 중복 영역 제목 통합 코드의 Kotlin 문자열 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 결과 화면
+- 대형 기능 모듈: 추가 검사 리포트 서술 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative/professionalNarrative`의 영역 제목 문자열
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 중복 영역 제목 통합 후 CI에서 확인된 Kotlin 컴파일 오류 해결.
+- 변경 내용: 한글 조사 앞의 문자열 보간을 `${name}에서는`으로 명시해 `name에서는`을 변수명으로 해석하던 오류 수정.
+- 기준 커밋: `c22dd9d85553731e9a27a8a5296c5a6f5311a5f0`.
+- 소스 변경 커밋: `0b2a33148f44472974060bc960e0d93267b239be`.
+- 검증 상태: 이전 CI run `51843535878`에서 컴파일 실패 원인을 로그로 확인하고 수정 반영. 후속 CI 재실행 대기.
+- APK: 미빌드.
