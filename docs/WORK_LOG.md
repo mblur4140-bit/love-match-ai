@@ -4698,3 +4698,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 신규 지속 기간 측정값을 결과 섹션 제목 및 근거 메타데이터에 표시.
 - 기준 커밋: `76ae86a1145e49c6b13a24d0f2c11323c87daaf1`. 결과 커밋: `fe46f45c521d7872f6a0236a005ff85c937da80a`.
 - 검증: 저장 성공. CI 컴파일·테스트 예정.
+
+
+### 2026-12-25 20:00:15 KST — 서술 리포트에 응답 기간·지표별 의미 명시
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트(118–135). 대형 기능 모듈: 결과 해석 문장 및 보관 조건. 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `meaningNote`, `assessmentArchiveCanPersist`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 리포트에 검사별 기준 기간을 직접 표기하고, 패턴 점수는 동의 지표인지 빈도·지속·영향 지표인지에 따라 해석 주의 문구를 구분. 보관 허용 조건의 if 식을 괄호로 명확히 표현.
+- 기준 커밋: `cd45ec0e4bb999378765f6591e839c7f297eca35`. scoring 결과: `95d781b4c5c8f70001badcce77fefc806747f0aa`; archive 결과: `10a33e62bda441e9023b069c1181a3e940585e87`.
+- 검증: 두 파일 저장 성공. 컴파일·테스트 예정.
