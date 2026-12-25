@@ -190,18 +190,7 @@ internal data class AssessmentNarrativeEvidence(
  * treating question wording or tags as a diagnosis or causal explanation.
  */
 internal object AssessmentNarrativeEngine {
-    private data class ThemeRule(val keywords: List<String>, val sentence: String)
 
-    private val themes = listOf(
-        ThemeRule(listOf("대화", "연락", "상대", "표정", "친구", "가족", "사람들과"),
-            "사람들과 주고받는 반응을 살피는 선택도 여러 답변에서 함께 나타나요."),
-        ThemeRule(listOf("메모", "순서", "계획", "확인", "준비", "목록", "정리"),
-            "눈에 보이는 순서나 단서를 만들어 흐름을 잡는 방식도 중요한 실마리예요."),
-        ThemeRule(listOf("혼자", "휴식", "멈추", "쉬", "회복", "진정"),
-            "잠시 멈추거나 혼자 정리하는 시간이 선택의 일부로 나타나요."),
-        ThemeRule(listOf("소리", "빛", "자극", "환경", "공간", "감각"),
-            "주변 환경이 어떻게 구성되는지도 이 경험을 이해하는 데 중요한 조건이에요.")
-    )
 
     fun domainStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
         val scored = evidence.filter { it.score != null }
@@ -216,28 +205,30 @@ internal object AssessmentNarrativeEngine {
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
         val contextualContrast = contextContrast(scored)
-        val pattern = when {
-            range >= 3.0 ->
-                "이 주제에서는 선택 폭이 넓게 나타나요. 한 방향으로만 모이지 않고 서로 다른 대응이 함께 보여, 여러 모습을 함께 보는 편이 정확해요."
-            range >= 1.5 ->
-                "기본적인 방향은 있지만 세부 장면에서는 다른 선택도 보여요. 익숙한 방식이 중심에 있으면서도 상황에 따라 조절할 여지가 있어요."
-            else ->
-                "서로 다른 장면에서도 선택 방향이 비슷하게 모입니다. 이 영역에서는 비교적 안정된 선택 기준이 드러납니다."
+        val meaning = scored.first().meaning
+        val metricLabel = when (scored.first().metric) {
+            EvidenceMetric.FREQUENCY -> "경험 빈도"
+            EvidenceMetric.AGREEMENT -> "동의 수준"
+            EvidenceMetric.IMPACT -> "생활 영향"
+            EvidenceMetric.DURATION -> "지속 시간"
+            EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
+            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
+            EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
         }
-        val theme = themes.mapNotNull { rule ->
-            val hits = scored.count { item ->
-                val text = item.selectedText.lowercase()
-                rule.keywords.any(text::contains)
-            }
-            rule.sentence.takeIf { hits >= 2 }?.let { hits to it }
-        }.maxByOrNull { it.first }?.second.orEmpty()
+        val signalLabel = when (meaning) {
+            "PREFERENCE" -> "선호 방향"
+            "PERSONAL_RESOURCE" -> "활용 자원"
+            "PATTERN_ENDORSEMENT" -> "반복 양상"
+            else -> metricLabel
+        }
+        val pattern = when {
+            range >= 3.0 -> "이 영역의 $signalLabel 응답은 문항에 따라 차이가 크게 나타나요. 한 가지 모습으로 묶기보다 어떤 경험에서 차이가 커지는지 나누어 살펴보는 편이 정확해요."
+            range >= 1.5 -> "이 영역의 $signalLabel 응답은 대체로 비슷한 방향을 보이지만, 세부 내용에 따라 차이도 함께 나타나요."
+            else -> "이 영역의 $signalLabel 응답은 여러 문항에서 비슷한 수준으로 모여 있어요."
+        }
         val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
         val distribution = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(scores.minOrNull() ?: 0.0)}~${"%.2f".format(scores.maxOrNull() ?: 0.0)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
-        return if (professional) {
-            "$contextDetail$distribution"
-        } else {
-            "$contextDetail$pattern $theme"
-        }.trim()
+        return if (professional) "$contextDetail$distribution" else "$contextDetail$pattern".trim()
     }
 
     fun profileStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
