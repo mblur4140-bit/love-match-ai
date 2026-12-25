@@ -1050,7 +1050,11 @@ internal object OneStageScoring {
             val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
             val direction = axisDirection(domain.domain, domain.meanSignal)
             val observation = if (balanced && variable) {
-                "두 방식을 비슷한 비중으로 선택했지만, 질문에 따라 선호 방향이 달라졌어요."
+                when (index % 3) {
+                    0 -> "${axisName(domain.domain)}에서는 두 방향을 비슷하게 선택하지만, 질문에 따라 선호 방향이 달라졌어요."
+                    1 -> "한쪽으로 고정되기보다 ${axisName(domain.domain)}에서 상황별 선택 차이가 나타났어요."
+                    else -> "응답을 나누어 보면 ${axisName(domain.domain)}은 장면에 따라 두 방식을 오가요."
+                }
             } else if (balanced) {
                 when (index % 3) {
                     0 -> "두 방식을 비슷하게 활용하며, 상황에 따라 선택이 달라지는 모습이에요."
@@ -1058,7 +1062,11 @@ internal object OneStageScoring {
                     else -> "이번 응답에서는 두 선택 방식이 비슷한 비중으로 확인됐어요."
                 }
             } else if (variable) {
-                "${direction}을 더 편안하게 선택하지만, 질문에 따라 다른 방식도 선택하는 모습이 함께 나타났어요."
+                when (index % 3) {
+                    0 -> "${direction}을 더 편안하게 선택하지만, 질문에 따라 다른 방식도 선택했어요."
+                    1 -> "주된 선호는 ${direction}이지만, 일부 장면에서는 다른 방식도 선택했어요."
+                    else -> "여러 응답을 함께 보면 ${direction}이 두드러지면서도 상황별 조정이 나타났어요."
+                }
             } else {
                 when (index % 3) {
                     0 -> axisPreferenceNarrative(domain.domain, domain.meanSignal)
@@ -1080,7 +1088,12 @@ internal object OneStageScoring {
         val meaning = domainMeaning(test, domain.domain)
         val frequency = responseLevelPhrase(domain.meanSignal)
         val observation = if (variable) {
-            "${meaning}과 관련한 경험은 전체적으로 $frequency. 질문마다 응답 차이가 나타났어요. 따라서 모든 장면에서 같은 모습으로 나타나지는 않았어요."
+            when (index % 4) {
+                0 -> "${meaning}과 관련한 경험은 전체적으로 $frequency. 질문에 따라 응답 차이가 있어요."
+                1 -> "같은 ${meaning}도 상황에 따라 달라졌어요. 전체 응답에서는 $frequency."
+                2 -> "문항을 나누어 보면 ${meaning}은 $frequency. 모든 장면에서 같은 모습이 반복되지는 않았어요."
+                else -> "여러 장면을 종합하면 ${meaning}은 $frequency. 일부 상황에서는 다른 반응도 나타났어요."
+            }
         } else when (index % 4) {
             0 -> "평소 ${meaning}과 관련한 경험은 $frequency."
             1 -> "일상 장면에서 ${meaning}을 다루는 방식은 $frequency."
