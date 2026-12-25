@@ -105,6 +105,40 @@ class AssessmentNarrativeComposerTest {
         assertTrue(text.contains("행동 신호가 매우 높게 나타났어요."))
     }
 
+    @Test fun limitedEvidenceUsesTheFacetProfileMatchingItsEvidenceIds() {
+        fun profileFacet(prefix: String, label: String, meaning: String): AssessmentFacetProfile {
+            val evidence = listOf(
+                AssessmentEvidenceUnit(
+                    "${prefix}-q1", "shared", label, "합성 질문", emptyList(), listOf(1),
+                    1.0, meaning, EvidenceMetric.FREQUENCY, EvidencePolarity.UNASSESSED,
+                    emptySet(), emptyList(), false, false
+                )
+            )
+            return AssessmentFacetProfile(
+                "shared", label, meaning, EvidenceMetric.FREQUENCY,
+                1, 1, 1, 1.0, null, evidence
+            )
+        }
+
+        val symptom = profileFacet("symptom", "증상 경험 프로필", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name)
+        val resource = profileFacet("resource", "개인 자원 프로필", DraftSignalMeaning.PERSONAL_RESOURCE.name)
+        val insight = AssessmentNarrativeInsight(
+            "limited:shared", AssessmentNarrativeInsightKind.LIMITED_EVIDENCE,
+            "공통 영역", listOf("shared"), resource.evidence.map { it.questionId },
+            1, AssessmentNarrativeEvidenceLevel.SINGLE_RESPONSE, "SINGLE_RESPONSE",
+            1.0, null, false, true
+        )
+        val profile = AssessmentEvidenceProfile(
+            "assessment-route-120", "합성 검사", "최근", 2, 2, 1.0,
+            listOf(symptom, resource), symptom.evidence + resource.evidence
+        )
+        val plan = AssessmentNarrativePlan(profile.assessmentId, emptyList(), listOf(insight), emptyList())
+
+        val text = AssessmentNarrativeComposer.compose(profile, plan).professionalText
+        assertTrue(text.contains("개인 자원 프로필"))
+        assertFalse(text.contains("증상 경험 프로필"))
+    }
+
     @Test fun limitedEvidenceAppearsOnlyAsAQualifiedProfessionalNote() {
         val profile = profile(
             "assessment-route-119",
