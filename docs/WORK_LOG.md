@@ -5658,3 +5658,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 단일검사 리포트는 관찰형 문장 '나타났어요'를 확인하도록 수정. 추가 검사 안내는 검사 특성별로 달라지므로 '진단' 단어 강제 대신 안내가 비어 있지 않은지 확인.
 - 기준 커밋: `b5b88b0259618d00af8c629ae65257ec134d4454`. 테스트 변경 커밋: `d7d88ce1766208010d71e3e9947a3a1c20310d61`, `51d64298cd082ddf91558555740b2fece9a1c0ce`.
 - 검증: 이전 CI 1598에서 244개 중 2개 테스트가 실패했고 원인을 확인해 assertion만 보정. 새 CI 재실행 대기. APK 빌드 없음.
+
+### 2026-12-25 22:25:59 KST — 빈도 표현 테스트의 문장 구조 기대값 최종 정리
+- 작업자: ChatGPT
+- 앱 페이지: ADHD·사이코패스 결과 일반·전문 리포트. 대형 기능 모듈: 빈도 구간별 관찰 서술 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 특정 빈도 구간은 '상황에 따라 빈도가 달랐어요'로 표현되므로 모든 구간에 '나타났어요'가 포함된다는 기대값은 부정확함.
+- 변경 내용: 빈도 단계별 표현과 무관하게 공통으로 유지되는 '과 관련한 경험은' 문장 구조를 검증하도록 최종 정리.
+- 기준 커밋: `f5ce1095debaa57a7f8d842bc8e0d4f03a1f5515`. 테스트 수정 커밋: `f060153e231816132974cf6706c8dd29af7897b9`.
+- 검증: GitHub 저장 확인. 최신 CI 단위 테스트 결과 대기. APK 빌드 없음.
