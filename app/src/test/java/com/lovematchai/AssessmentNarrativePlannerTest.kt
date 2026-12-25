@@ -15,11 +15,27 @@ class AssessmentNarrativePlannerTest {
         assertEquals(AssessmentNarrativeInsightKind.LIMITED_EVIDENCE, item.kind)
     }
 
-    @Test fun resourceAndPatternRemainSeparateEvidenceRoles() {
+    @Test fun resourceEvidenceIsNotDuplicatedAsACorePattern() {
         val profile = profile(listOf(facet("resource", "자기조절 자원", DraftSignalMeaning.PERSONAL_RESOURCE.name, listOf(3.0, 3.0, 3.0), 3)))
         val plan = AssessmentNarrativePlanner.plan(profile)
-        assertTrue(plan.generalInsights.any { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
-        assertTrue(plan.generalInsights.any { it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE })
+        assertEquals(1, plan.generalInsights.size)
+        assertEquals(AssessmentNarrativeInsightKind.PERSONAL_RESOURCE, plan.generalInsights.single().kind)
+        assertEquals(1, plan.professionalInsights.size)
+        assertEquals(AssessmentNarrativeInsightKind.PERSONAL_RESOURCE, plan.professionalInsights.single().kind)
+    }
+
+    @Test fun unscoredEvidenceIsNotPresentedAsNarrativeSupport() {
+        val base = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(3.0, 3.0), 3)))
+        val unscored = evidence("unscored", "focus", 0.0).copy(interpretedSignal = null)
+        val updated = base.copy(
+            facets = base.facets.map { it.copy(evidence = it.evidence + unscored) },
+            evidence = base.evidence + unscored
+        )
+        val plan = AssessmentNarrativePlanner.plan(updated)
+        val insight = plan.professionalInsights.single()
+        assertEquals(2, insight.evidenceCount)
+        assertEquals(setOf("focus-0", "focus-1"), insight.evidenceQuestionIds.toSet())
+        assertFalse("unscored" in insight.evidenceQuestionIds)
     }
 
     @Test fun safetyEvidenceIsExcludedFromNarrativeCandidates() {
