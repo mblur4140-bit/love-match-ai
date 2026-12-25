@@ -252,10 +252,10 @@ class AssessmentEvidenceTagsTest {
                 else options.size / 2
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            val matchingHeadings = expectedHeadings.values.filter { result.generalText.contains("$it\\n") }
+            val matchingHeadings = expectedHeadings.values.filter { result.generalText.contains("$it\n") }
             assertTrue("${test.title} should not receive multiple highlight headings", matchingHeadings.size <= 1)
             matchingHeadings.forEach { heading ->
-                assertTrue("${test.title} should use the same meaningful highlight in both reports", result.professionalText.contains("$heading\\n"))
+                assertTrue("${test.title} should use the same meaningful highlight in both reports", result.professionalText.contains("$heading\n"))
             }
         }
     }
@@ -276,5 +276,17 @@ class AssessmentEvidenceTagsTest {
                 }
         }
     }
+
+
+    @Test fun oneStageBalancedProfileDoesNotReceiveForcedHighlight() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val balancedAnswers = questions.map { question ->
+            question.choices.indices.minBy { index -> kotlin.math.abs(question.choices[index].signal) }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, balancedAnswers)
+        assertFalse(result.generalText.contains("당신을 잘 보여주는 특징"))
+        assertFalse(result.professionalText.contains("당신을 잘 보여주는 특징"))
+    }
+
 
 }
