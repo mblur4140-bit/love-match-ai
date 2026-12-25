@@ -418,7 +418,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 Card(colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Color.White else Color(0xFFFFF4DD)), shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.dp, if (Theme2Design.active) Theme2Design.cardOutline else Color(0xFFD9B879))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                         Text(appText("서로 동의했다면 실제 결과와 비교해 보기"), color = Color(0xFF443849), fontWeight = FontWeight.Bold)
-                        Text(appText("상대가 NBTI 러브매치AI 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
+                        Text(appText("상대가 NBTI 종합심리검사 검사를 직접 완료하고, 결과 코드 공유에 동의한 경우에만 입력해 주세요."), color = Color(0xFF766B79), fontSize = 11.sp, lineHeight = 17.sp)
                         OutlinedTextField(
                             value = sharedActualType,
                             onValueChange = { sharedActualType = it.uppercase().filter { ch -> ch in "EISNTFJP" }.take(4) },
@@ -443,7 +443,7 @@ fun GuessOtherNbtiScreen(modifier: Modifier = Modifier, onBack: () -> Unit) {
                 Text(appText("중요한 안내: 이 결과는 질문에 답한 사람의 관찰을 바탕으로 한 추측일 뿐, 상대방이 직접 응시한 NBTI 결과가 아닙니다. 실제 유형·성격·속마음을 확정하거나 진단하지 않으며, 상대방의 자기표현과 동의를 우선해 주세요."), color = Color(0xFF8A707F), fontSize = 11.sp, lineHeight = 17.sp)
                 OutlinedButton(
                     onClick = {
-                        val shareText = "🌷 NBTI 러브매치AI에서 ${selectedContext.label} 관계를 떠올리며 NBTI를 추측해 봤어요.\n관찰 추측: ${completed.likelyType}\n\n이건 실제 검사 결과가 아니라 제 관찰을 바탕으로 한 가설이에요. 직접 검사해 보고 서로의 생각을 비교해 보면 좋겠어요."
+                        val shareText = "🌷 NBTI 종합심리검사에서 ${selectedContext.label} 관계를 떠올리며 NBTI를 추측해 봤어요.\n관찰 추측: ${completed.likelyType}\n\n이건 실제 검사 결과가 아니라 제 관찰을 바탕으로 한 가설이에요. 직접 검사해 보고 서로의 생각을 비교해 보면 좋겠어요."
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_SUBJECT, "우리 서로의 성향 알아보기")

@@ -84,7 +84,7 @@ internal object NoteInboxApi {
             NoteThreadSummary(
                 id = row.optString("thread_id"),
                 partnerId = row.optString("partner_id"),
-                partnerName = row.optString("partner_nickname").ifBlank { "NBTI 러브매치AI 회원" },
+                partnerName = row.optString("partner_nickname").ifBlank { "NBTI 종합심리검사 회원" },
                 preview = row.optString("last_message_preview"),
                 unread = row.optInt("unread_count")
             )

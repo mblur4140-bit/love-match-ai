@@ -6,7 +6,7 @@
 
     <application
         android:allowBackup="false"
-        android:label="NBTI 러브매치AI"
+        android:label="NBTI 종합심리검사"
         android:icon="@drawable/ic_nbti_lovematch"
         android:roundIcon="@drawable/ic_nbti_lovematch"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"

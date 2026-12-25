@@ -152,7 +152,7 @@ internal fun FriendPresenceMonitor(
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("별빛 친구 알림", color = Color(0xFFFFD6A5), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
                     Text("${visibleName}님이 접속했어요!", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text("함께 NBTI 러브매치AI를 탐험해 보세요.", color = Color(0xFFD8CFE3), fontSize = 10.sp)
+                    Text("함께 NBTI 종합심리검사를 탐험해 보세요.", color = Color(0xFFD8CFE3), fontSize = 10.sp)
                 }
             }
         }

@@ -71,7 +71,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     selected = (0 until notices.length()).mapNotNull { notices.optJSONObject(it) }
                         .firstOrNull { it.optString("id") == current.optString("id") }
                 }
-                message = if (notices.length() == 0) "아직 등록된 공지가 없습니다." else "NBTI 러브매치AI의 새로운 소식을 전해드려요."
+                message = if (notices.length() == 0) "아직 등록된 공지가 없습니다." else "NBTI 종합심리검사의 새로운 소식을 전해드려요."
             } catch (e: Exception) { message = e.message ?: "공지사항을 불러오지 못했습니다." }
             finally { busy = false }
         }
@@ -152,7 +152,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                             },Modifier.size(40.dp),rose=notice.optString("category")=="event")
                             else Theme2Art(noticeArt, Modifier.size(58.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                if (!Theme2Design.active) Text("NBTI 러브매치AI · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                if (!Theme2Design.active) Text("NBTI 종합심리검사 · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                                 Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold)
                             }
                         }

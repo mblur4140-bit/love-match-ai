@@ -55,10 +55,10 @@ fun CloudReferralCard(connection: SupabaseConnection) {
                 Button(
                     onClick = {
                         val inviteUrl = ReferralInstallTracker.playStoreInviteUrl(inviteCode)
-                        val messageText = appText("🌷 나와 함께 NBTI 러브매치AI에서 관계 성향을 발견해 봐요.") + "\n\n" + appText("나의 초대 코드:") + " $inviteCode\n$inviteUrl\n\n" + appText("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요.")
+                        val messageText = appText("🌷 나와 함께 NBTI 종합심리검사에서 관계 성향을 발견해 봐요.") + "\n\n" + appText("나의 초대 코드:") + " $inviteCode\n$inviteUrl\n\n" + appText("성향은 나를 가두는 이름이 아니라, 서로를 이해하는 대화의 시작이에요.")
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, "NBTI 러브매치AI 초대")
+                            putExtra(Intent.EXTRA_SUBJECT, "NBTI 종합심리검사 초대")
                             putExtra(Intent.EXTRA_TEXT, messageText)
                         }
                         context.startActivity(Intent.createChooser(send, "친구 초대하기"))

@@ -85,7 +85,7 @@ class LoveMatchFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
-        val title = message.notification?.title ?: message.data["title"] ?: "NBTI 러브매치AI 고객센터"
+        val title = message.notification?.title ?: message.data["title"] ?: "NBTI 종합심리검사 고객센터"
         val body = message.notification?.body ?: message.data["body"] ?: "새로운 고객센터 메시지가 도착했습니다."
         val isAnnouncement = message.data["type"] == "announcement"
         val channelId = if (isAnnouncement) "announcements" else "support_messages"

@@ -10,7 +10,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 internal object Theme2Design {
     // This is the persisted slot ID returned by get_world_theme_render_id; do not alias it.
     const val ID = "theme2"
-    const val BRAND_NAME = "NBTI 러브매치AI"
+    const val BRAND_NAME = "NBTI 종합심리검사"
     val active: Boolean get() = WorldThemeState.selectedId == ID
     val midnight = Color(0xFFF6F0FA)
     val cream = Color(0xFFFFFFFF)
@@ -139,7 +139,7 @@ internal object Theme2Routes {
         17 -> "관계 기록"
         18 -> "러브트레이닝"
         19 -> "관계 이야기"
-        else -> "NBTI 러브매치AI"
+        else -> Theme2Design.BRAND_NAME
     }
     fun parent(tab: Int, pairMode: Boolean = false): Int = when (tab) {
         1, INNER -> SELF

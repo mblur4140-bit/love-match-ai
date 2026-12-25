@@ -399,3 +399,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | N/A — 검사 콘텐츠 설계 문서 | 양극성 기분 변화 자기이해 검사 | BIP-01~BIP-16, 기분·에너지·수면 욕구/생각·활동 속도/자신감·충동적 선택/지속·반복·기능 영향, 비점수 맥락·안전 확인 | `docs/ADDITIONAL_TEST_QUESTION_BANK.md` | 한국판 K-MDQ·HCL-32 타당화 자료 및 국가정신건강정보포털 참고 | 자체 문항 초안. 표준 도구 문항·응답·채점·절단값 복제 및 진단·선별 성능 주장 없음. 전문가 검토·인지면접·파일럿 전. 앱 연결·UI 미구현. |
+
+
+## 브랜드 변경 — NBTI 종합심리검사
+
+- 홈·검사 탐색·로그인/회원가입: `Theme2BrandLockup` → `Theme2Design.BRAND_NAME`, `ic_nbti_lovematch.xml`. 기존 공통 브랜드 연결을 유지하고 이름·심벌만 변경한다.
+- Android 런처 및 공유 카드: `app/src/main/AndroidManifest.xml`의 label과 기존 drawable, `MainActivity.drawBrandHeader` 및 공유 문구. 내부 drawable 이름·앱 패키지·기능 ID를 유지한다.
+- 관리자·공지·고객센터·친구/인연 탐색·쪽지·추천/초대·상대 성향·프리미엄 및 공통 메뉴/알림: 기존 화면의 브랜드 표시 문구만 변경한다. 번역 키와 해당 번역도 함께 갱신한다.

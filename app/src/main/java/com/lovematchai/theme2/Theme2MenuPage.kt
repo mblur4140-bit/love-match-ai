@@ -74,7 +74,7 @@ internal fun Theme2MenuPage(
                             verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                         Text(
-                            "NBTI 러브매치AI  ·  EXPLORE",
+                            "NBTI 종합심리검사  ·  EXPLORE",
                             color = visuals.accent,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.ExtraBold,

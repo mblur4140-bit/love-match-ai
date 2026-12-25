@@ -300,7 +300,7 @@ private fun createLoveDnaShareCard(context: Context, report: LoveDnaReport): Uri
     paint.color = android.graphics.Color.rgb(160, 139, 164)
     paint.textSize = 20f
     paint.typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-    canvas.drawText(appText("NBTI 러브매치AI  ·  마음을 이해하는 관계의 시작"), 112f, 1300f, paint)
+    canvas.drawText(appText("NBTI 종합심리검사  ·  마음을 이해하는 관계의 시작"), 112f, 1300f, paint)
 
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "love_dna_${System.currentTimeMillis()}.png")
@@ -377,7 +377,7 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
         canvas.drawText(pair.first, 100f, y, paint); y += heights[index]
     }
     paint.color = muted; paint.textSize = 24f
-    canvas.drawText("NBTI 러브매치AI · 마음을 이해하는 관계의 시작", 100f, (height - 95).toFloat(), paint)
+    canvas.drawText("NBTI 종합심리검사 · 마음을 이해하는 관계의 시작", 100f, (height - 95).toFloat(), paint)
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "core_${if (professional) "professional" else "general"}_${System.currentTimeMillis()}.png")
     java.io.FileOutputStream(output).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -387,7 +387,7 @@ private fun createCoreReportShareCard(context: Context, report: LoveDnaReport, p
 
 private fun shareCoreReport(context: Context, report: LoveDnaReport, referralCode: String, professional: Boolean) {
     val title = if (professional) "CORE DNA 전문 리포트" else "CORE DNA 일반 리포트"
-    val message = "NBTI 러브매치AI에서 확인한 나의 ${title}입니다.\n초대 코드: $referralCode\n${ReferralInstallTracker.playStoreInviteUrl(referralCode)}"
+    val message = "NBTI 종합심리검사에서 확인한 나의 ${title}입니다.\n초대 코드: $referralCode\n${ReferralInstallTracker.playStoreInviteUrl(referralCode)}"
     val uri = createCoreReportShareCard(context, report, professional)
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"; putExtra(Intent.EXTRA_SUBJECT, title); putExtra(Intent.EXTRA_TEXT, message)
@@ -405,7 +405,7 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
         .joinToString("\n") { "• ${appText(it.dimension.title)}: ${appText(it.tendency)}" }
     val message = buildString {
         appendLine(appText("🌷 요즘의 나를 조금 더 알게 됐어요."))
-        appendLine(appText("NBTI 러브매치AI에서 발견한 나의 관계 성향이에요."))
+        appendLine(appText("NBTI 종합심리검사에서 발견한 나의 관계 성향이에요."))
         appendLine()
         appendLine(highlights)
         appendLine()
@@ -415,7 +415,7 @@ private fun shareLoveDnaResult(context: Context, report: LoveDnaReport, referral
         appendLine(if (AppLanguage.language == "ko") "나의 초대 코드: $referralCode" else "My invite code: $referralCode")
         appendLine(ReferralInstallTracker.playStoreInviteUrl(referralCode))
         appendLine()
-        append(appText("— NBTI 러브매치AI · 마음을 이해하는 관계의 시작"))
+        append(appText("— NBTI 종합심리검사 · 마음을 이해하는 관계의 시작"))
     }
     val sendIntent = runCatching {
         val imageUri = createLoveDnaShareCard(context, report)
@@ -502,7 +502,7 @@ private fun createRelationshipSelfShareCard(
     text(appText("성향은 나를 가두는 이름이 아니라,"), 112f, 1135f, 27f, android.graphics.Color.rgb(130, 108, 139))
     text(appText("서로를 이해하는 대화의 시작입니다."), 112f, 1180f, 27f, android.graphics.Color.rgb(130, 108, 139))
     text(appText("당신의 관계 성향도 발견해 보세요"), 112f, 1250f, 25f, android.graphics.Color.rgb(205, 112, 147), true)
-    text(appText("NBTI 러브매치AI · 마음을 이해하는 관계의 시작"), 112f, 1300f, 20f, android.graphics.Color.rgb(160, 139, 164))
+    text(appText("NBTI 종합심리검사 · 마음을 이해하는 관계의 시작"), 112f, 1300f, 20f, android.graphics.Color.rgb(160, 139, 164))
 
     val directory = File(context.cacheDir, "shared").apply { mkdirs() }
     val output = File(directory, "relationship_story_${System.currentTimeMillis()}.png")
@@ -526,7 +526,7 @@ private fun shareRelationshipSelfResult(
         appendLine("나의 초대 코드: $referralCode")
         appendLine(ReferralInstallTracker.playStoreInviteUrl(referralCode))
         appendLine()
-        append("— NBTI 러브매치AI · 마음을 이해하는 관계의 시작")
+        append("— NBTI 종합심리검사 · 마음을 이해하는 관계의 시작")
     }
     val sendIntent = runCatching {
         val imageUri = createRelationshipSelfShareCard(context, relationship, insight, referralCode)
@@ -893,7 +893,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                     ) { Text("✦", color = MaterialTheme.colorScheme.onPrimaryContainer, fontSize = 23.sp) }
                     Spacer(Modifier.width(9.dp))
                     Column(Modifier.weight(1.2f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text("NBTI 러브매치AI", color = MaterialTheme.colorScheme.onBackground, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
+                        Text("NBTI 종합심리검사", color = MaterialTheme.colorScheme.onBackground, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .6.sp, maxLines = 1)
                         Text("별빛을 따라 나와 관계를 탐험해요", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 9.sp, maxLines = 1)
                     }
                     Row(Modifier.weight(.8f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1731,7 +1731,7 @@ private fun HomeScreen(
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Column {
-                    Text("✦ NBTI 러브매치AI",color=Color(0xFFFFF0C8),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
+                    Text("✦ NBTI 종합심리검사",color=Color(0xFFFFF0C8),fontSize=14.sp,fontWeight=FontWeight.Black,letterSpacing=1.1.sp)
                     Text(worldSceneTitle,color=Color(0xFFE3EAD8),fontSize=10.sp)
                 }
                 Spacer(Modifier.weight(1f))
@@ -3539,7 +3539,7 @@ private fun CompatibilityScreen(
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8FC)),
                     border = BorderStroke(1.dp, Color(0xFFE8C6D8))) {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "NBTI 러브매치AI PAIR REPORT",
+                        Text(if (selectedPairReportKind == "professional") "PROFESSIONAL PAIR REPORT" else "NBTI 종합심리검사 PAIR REPORT",
                             color = Rose, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
                         Text("${selectedFriend.nickname}와의 궁합 결과", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                         when {
@@ -5583,7 +5583,7 @@ private fun CharacterProfileOverviewCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("✦  CHARACTER STATUS", color = Color(0xFFFFE4A6), fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
                 Spacer(Modifier.weight(1f))
-                Text("NBTI 러브매치AI", color = Color(0xFFCBDFE8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text("NBTI 종합심리검사", color = Color(0xFFCBDFE8), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
             if (shopBadge == "star_badge") {
                 Surface(color=Color(0xFF57436A),shape=RoundedCornerShape(50),border=BorderStroke(1.dp,Color(0xFFFFD889))) {
@@ -6396,7 +6396,7 @@ private fun FeatureScreen(modifier: Modifier, title: String, subtitle: String, d
     Box(modifier.fillMaxSize()) {
         FantasyStorybookBackdrop(Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(appText("NBTI 러브매치AI"), color = Color(0xFF365B45), fontWeight = FontWeight.Bold)
+        Text(appText("NBTI 종합심리검사"), color = Color(0xFF365B45), fontWeight = FontWeight.Bold)
         Text(title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text(subtitle, fontSize = 17.sp)
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) { Text(detail, Modifier.padding(20.dp), lineHeight = 25.sp) }
@@ -6666,7 +6666,7 @@ private fun StarlightThemeHomeScreen(
             border = BorderStroke(1.dp, Color(0xFFFFD98B))) {
             Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("✦  NBTI 러브매치AI", color = Color(0xFFFFE8B2), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("✦  NBTI 종합심리검사", color = Color(0xFFFFE8B2), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = onSettings) { Text("⚙", color = Color.White, fontSize = 20.sp) }
                 }
@@ -6751,7 +6751,7 @@ private fun CelestialThemeHomeScreen(
             border = BorderStroke(1.5.dp, Color(0xFFFFD889))) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("💗  NBTI 러브매치AI", color = Color(0xFFFFD889), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("💗  NBTI 종합심리검사", color = Color(0xFFFFD889), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = onNotices) { Text("🔔", fontSize = 19.sp) }
                     TextButton(onClick = onSettings) { Text("⚙", color = Color.White, fontSize = 19.sp) }

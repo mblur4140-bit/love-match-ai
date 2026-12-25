@@ -333,7 +333,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         Text("친구 초대 카드", color = if (Theme2Design.active) Theme2Design.textPrimary else Color(0xFF70445F), fontWeight = FontWeight.ExtraBold,
                             style = MaterialTheme.typography.titleMedium)
                     }
-                    Text("친구에게 NBTI 러브매치AI를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
+                    Text("친구에게 NBTI 종합심리검사를 소개하고 함께 인연을 찾아보세요. 문자나 카카오톡, 다른 소셜 앱으로 보낼 수 있어요.",
                         color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFF765F6D), style = MaterialTheme.typography.bodySmall)
                     if (Theme2Design.active) Theme2OutlineButton("초대 카드 보내기",{showInviteCard=true},Modifier.fillMaxWidth())
                     else Button(
@@ -583,7 +583,7 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                     FriendInviteVectorPreview(Modifier.fillMaxWidth().height(150.dp))
                     Text("나를 알아가는 새로운 방법", style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF9B557C), fontWeight = FontWeight.ExtraBold)
-                    Text("성향을 알아보고, 다양한 상황에서 대화도 연습할 수 있는 NBTI 러브매치AI를 소개합니다. 가볍게 둘러보고 새로운 기능을 경험해 보세요!",
+                    Text("성향을 알아보고, 다양한 상황에서 대화도 연습할 수 있는 NBTI 종합심리검사를 소개합니다. 가볍게 둘러보고 새로운 기능을 경험해 보세요!",
                         style = MaterialTheme.typography.bodyMedium)
                     Text("카카오톡이나 문자, 다른 앱의 공유 메뉴에서 보낼 곳을 선택할 수 있어요.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -613,10 +613,10 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         }
                         canvas.drawText("작은 초대장을 보냅니다", 540f, 420f, titlePaint)
                         canvas.drawText("나를 알아가는 새로운 방법", 540f, 560f, titlePaint)
-                        val lines = listOf("성향을 알아보고, 다양한 상황에서", "대화도 연습할 수 있는", "NBTI 러브매치AI를 소개합니다.", "가볍게 둘러보고 새로운 기능을", "경험해 보세요!")
+                        val lines = listOf("성향을 알아보고, 다양한 상황에서", "대화도 연습할 수 있는", "NBTI 종합심리검사를 소개합니다.", "가볍게 둘러보고 새로운 기능을", "경험해 보세요!")
                         lines.forEachIndexed { index, line -> canvas.drawText(line, 540f, 700f + index * 72f, bodyPaint) }
                         titlePaint.textSize = 58f
-                        canvas.drawText("NBTI 러브매치AI", 540f, 1010f, titlePaint)
+                        canvas.drawText("NBTI 종합심리검사", 540f, 1010f, titlePaint)
                         val directory = File(context.cacheDir, "shared").apply { mkdirs() }
                         val imageFile = File(directory, "love_match_friend_invite.png")
                         FileOutputStream(imageFile).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -625,9 +625,9 @@ fun MemberDiscoveryCard(connection: SupabaseConnection) {
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "image/png"
                             putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_SUBJECT, "NBTI 러브매치AI 초대")
-                            putExtra(Intent.EXTRA_TEXT, "나를 알아가는 새로운 방법, NBTI 러브매치AI를 소개합니다!")
-                            clipData = android.content.ClipData.newUri(context.contentResolver, "NBTI 러브매치AI 초대 카드", uri)
+                            putExtra(Intent.EXTRA_SUBJECT, "NBTI 종합심리검사 초대")
+                            putExtra(Intent.EXTRA_TEXT, "나를 알아가는 새로운 방법, NBTI 종합심리검사를 소개합니다!")
+                            clipData = android.content.ClipData.newUri(context.contentResolver, "NBTI 종합심리검사 초대 카드", uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
                         context.startActivity(Intent.createChooser(send, "초대 카드 보낼 앱 선택"))
