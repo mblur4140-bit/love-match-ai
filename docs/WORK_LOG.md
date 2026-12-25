@@ -6402,3 +6402,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `758cfe28b59aa209a6ae9e38392e9e1a3baf8fa0`.
 - 결과 테스트 커밋: `9f5f07e5baa6ecd75ea0ffd53f0ca84387bbb14c`.
 - 검증 상태: Kotlin assertion 인자 순서 수정 저장 완료. CI 재실행 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 00:44:53 KST — 리포트 합성 테스트 CI 실패 원인 및 수정 검증 이력
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 생성·회귀 테스트 검증 이력
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 합성 응답 및 리포트 서술 회귀 테스트
+- 작은 세부 모듈: `sameMeanDifferentAnswerProfilesKeepTheirEvidenceAcrossEveryOneStageDomain`, `oneStageReportsAvoidRepeatedMetaAnalysisPhrases`
+- 변경 파일: 검증 이력만 추가 — `docs/WORK_LOG.md`
+- 검증 실패 기록: run `51803459568` 및 `51803478680`은 `sameMeanDifferentAnswerProfilesAreRecheckedAcrossEveryOneStageDomain`에서 동일 평균의 두 입력이 반드시 서로 다른 전체 리포트 문자열을 만들어야 한다는 assertion이 실패했다. 이 조건은 모든 영역에서 보장되는 출력 규칙이 아니므로 테스트를 답변 원문과 신호 분포 보존 확인으로 재구성했다.
+- 후속 실패 기록: run `51808845674`는 앱 소스 컴파일까지 통과했으나 테스트 컴파일에서 `assertFalse` 인자 순서가 잘못되어 실패했다. 이를 `assertFalse(message, condition)`으로 수정하고 테스트 커밋 `9f5f07e5baa6ecd75ea0ffd53f0ca84387bbb14c`를 생성했다.
+- 현재 재검증: run `51809070350`, head SHA `9f5f07e5baa6ecd75ea0ffd53f0ca84387bbb14c`, job `160169601546`이 단위 테스트 단계에서 실행 중이다. 결과는 아직 확인되지 않았다.
+- APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
