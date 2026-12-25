@@ -10171,3 +10171,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `2ea69c9c3a598f78f021eb3986d09729ccffbd09`.
 - 결과 커밋: `5b1b9891349d19bee577c89fe74a5385bca7b567`.
 - 검증 상태: 소스 변경 반영 확인. 회귀 테스트 추가 및 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T08:59:38+09:00 KST — 인물 중심 이야기 서술 연결 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 이야기 서술 회귀 테스트
+- 대형 기능 모듈: 이야기형 일반·전문 리포트 문장 자연스러움 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.storyReferencesReadAsPersonCenteredEverydayScenes`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 인물 중심 비유가 일반·전문 리포트에서 어색한 문법으로 다시 연결되는 회귀를 방지.
+- 변경 내용: 일반 리포트가 '인물의 모습'으로 자연스럽게 이어지는지, 전문 리포트가 일상 장면의 비유로 설명되는지, 실제 인물의 일화로 오인하지 않도록 한계 문구가 유지되는지 검증하는 통합 테스트 추가.
+- 기준 커밋: `2ab3678b3c434b9a94228fe9ed900f59d8da2c2f`.
+- 테스트 커밋: `ffa65eb1d1d5ac9124cdc4a287a964aac29e9997`.
+- 검증 상태: 테스트 소스 반영 확인. GitHub Actions 결과 대기; 로컬 Gradle 미실행. APK 미빌드 및 실기기 UI 미검증.
