@@ -6329,3 +6329,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `1bac16b6ff936ca4d4073e71898f4266a13a89ff`.
 - 결과 소스 커밋: `df4a19086ef1a3acc61d8a7f8522443c6be8001f`.
 - 검증 상태: 소스 저장 완료. CI 단위 테스트 및 화면 크기별 그래프 표시 검증 대기. APK 빌드는 수행하지 않았다.
+
+
+### 2026-12-26 00:40:09 KST — NBTI 유형명·메타 문구 제거·합성 응답 회귀 테스트 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 단일검사 리포트 생성 로직의 합성 입력 단위 테스트
+- 대형 기능 모듈: NBTI 유형 표시·답변 근거 기반 리포트 회귀 검증
+- 작은 세부 모듈: `nbtiReportShowsHumanReadableTypeNameForISFJProfile`, `oneStageReportsAvoidRepeatedMetaAnalysisPhrases`, `sameMeanDifferentAnswerProfilesKeepTheirEvidenceAcrossEveryOneStageDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 변경 이유: 기존 전체 단일검사 합성 매트릭스가 평균이 같은 답변 프로필에서 모든 리포트 문자열이 달라져야 한다고 가정해 실패했다. 답변 근거가 다르더라도 영역의 요약 문장이 우연히 같을 수 있어, 해당 테스트는 입력 근거 보존을 확인하고 실제 서술 차이는 별도 목적형 테스트로 검증하도록 구분한다.
+- 변경 내용: NBTI 축 조합이 ISFJ일 때 '친절한 관찰자'와 코드가 일반·전문 리포트에 표시되는지 확인하는 테스트를 추가했다. 세 단일검사에서 반복적인 메타 분석 문구가 리포트에 다시 들어오지 않는지 검사한다. 동일 평균·상이 답변 프로필 테스트는 영역 평균이 같으면서 선택 답변과 원시 신호 분포가 서로 다르게 보존되는지 검사하도록 정리했다.
+- 보존 사항: 테스트 코드만 변경했으며 앱 점수·문항·선택지·태그·리포트 계산 로직은 추가 변경하지 않았다.
+- 기준 커밋: `bcc0280b70815a8adf26cdcffe7d16a80abda763`.
+- 결과 테스트 커밋: `34b3575226e6396f72dff154e97cb72408e70acf`.
+- 검증 상태: 테스트 저장 완료. CI 재실행 대기. APK 빌드·실기기 검증은 수행하지 않았다.
