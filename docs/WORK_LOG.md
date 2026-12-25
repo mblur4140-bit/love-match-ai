@@ -8989,3 +8989,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `fcae08f52eb51017eaa839d255b75e2b1578ed26`.
 - 검증 상태: GitHub 저장소 반영 확인. CI/컴파일 및 전체 응답 프로필 검증 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:13:30.128+09:00 양극성 시기 맥락을 실제 단일 선택 구조와 자연스러운 서술에 맞게 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 기분 변화 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: BIP-17 시기 확인 맥락 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.bipolarTimingNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 소스 재확인 결과 BIP-17은 복수 선택이 아닌 단일 선택 문항이었고, 기존 일반 서술의 '답했어요' 표현도 반복 문구 회귀 기준에 걸리는 것을 확인.
+- 변경 내용: BIP-17의 실제 단일 선택 구조에 맞춰 선택된 맥락 하나만 해석하도록 단순화. 일반 리포트는 '양상이 확인돼요' 등 자연스러운 분석 문장으로 바꾸고, 전문 리포트는 시점·기간·수면 욕구·주변 관찰·기능 영향 중심으로 유지. 진단 단정은 하지 않음.
+- 정정 대상: `8d3b26e8db7416a10f8c62f59ca8b777553f3f35`의 복수 선택 처리 설명은 BIP-17 실제 구조와 달라 이 기록으로 바로잡음.
+- 기준 커밋: `4a0a2339a77ebbccb874b9e32374cf8e92c344d3`.
+- 소스 변경 커밋: `d3073eba8574ddde171f86f7d99398625f7f8c1c`.
+- 검증 상태: 소스 반영 확인. 단일 선택 회귀 테스트 수정 및 CI 대기.
+- APK: 미빌드.
