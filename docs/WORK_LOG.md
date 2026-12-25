@@ -10144,3 +10144,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: `7d5bfbba8044ad2f51f805f727ebd9cdae948769`
 - 검증: 소스 변경 저장 확인. 회귀 테스트 추가 및 실행 전.
 - APK: 빌드하지 않음.
+
+
+## 2026-12-26T08:45:29+09:00 KST — 미채점 영역 전문 리포트 회귀 테스트 추가
+- 작업자: ChatGPT
+- 페이지: 검사 허브 → 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 검사 리포트 생성 회귀 검증
+- 세부 모듈: `DraftAssessmentBankTest.professionalReportOmitsUnscoredSafetyAndUncertainDomainHeadings`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 전문 리포트에서 미채점 안전 확인·판단 불가 영역 제목을 숨기고 별도 안전 안내 및 근거 부족 안내를 보존하는 동작을 회귀 방지해야 함.
+- 변경 내용: 우울감 안전 확인만 응답한 경우 안전 안내가 별도 섹션에 한 번만 나타나고 안전 영역 제목은 나타나지 않는지, 음주 검사에서 판단 불가 응답만 있는 영역도 영역 제목 없이 근거 부족 안내로 처리되는지 테스트 추가.
+- 기준 커밋: `435dd1c5c06f221761e8d65a2525048d0130384e`
+- 결과 커밋: `48a863f42c9499c0833d760ce84af54edd619b05`
+- 검증: 테스트 소스 저장 확인. CI 단위 테스트 결과 대기.
+- APK: 빌드하지 않음.
