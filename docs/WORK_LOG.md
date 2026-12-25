@@ -3731,3 +3731,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 질문은행 문서 커밋: `9ab54802febedd39c92f3a4c426bd0ec1e5d424a`.
 - 결과 커밋: 이 로그 갱신 후 별도 append-only 항목으로 보충.
 - 검증: 질문은행 문서 저장 성공. 전문가 검토·인지면접·파일럿, 앱 구현, Kotlin 컴파일·단위 테스트·APK 빌드·실기기 검증은 미수행.
+
+
+## 2026-12-25 09:25:22 KST — 음주 검사 콘텐츠의 앱 페이지 모듈 지도 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 콘텐츠 설계 문서의 모듈 매핑이며 앱 UI는 변경하지 않음.
+- 대형 기능 모듈: 추가 생활 건강·음주 자기이해 검사 콘텐츠 설계
+- 작은 세부 모듈: ALC-01~ALC-12 및 `docs/ADDITIONAL_TEST_QUESTION_BANK.md` 연결 항목
+- 변경 파일:
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 신규 검사 콘텐츠의 앱 페이지/모듈 추적 규칙에 따라 페이지 지도에 설계 문서 연결을 남긴다.
+- 변경 내용: 음주 습관·음주로 인한 생활 영향 체크 초안의 문항 ID, 측정 영역, 근거 및 미구현 상태를 페이지 모듈 지도에 추가했다.
+- 기준 브랜치/커밋: `theme2-current` / `9ab54802febedd39c92f3a4c426bd0ec1e5d424a` (질문은행 커밋 이후 로그 반영 커밋 `0c31002b6adeb46f71e2e8b33d6c0b7dd479b9c1`).
+- 페이지 지도 커밋: `fd2ab3f0f6c50cbc7786c5a22fac5d104820f5ea`.
+- 결과 커밋: 이 로그 갱신 후 별도 append-only 항목으로 보충.
+- 검증: 페이지 지도 저장 성공. 앱 화면·채점 연결, Kotlin 컴파일·단위 테스트·APK 빌드·실기기 검증은 미수행.
