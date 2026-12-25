@@ -409,7 +409,7 @@ internal object DraftAssessmentEngine {
             id.startsWith("EMP-09") || id.startsWith("EMP-10") ->
                 DraftSignalMeaning.SYMPTOM_EXPERIENCE
             id.startsWith("AUT-") -> DraftSignalMeaning.PATTERN_ENDORSEMENT
-            test.route == 124 && id in setOf("STR-07", "STR-09", "STR-10", "STR-11", "STR-12") ->
+            test.route == 124 && id in setOf("STR-07", "STR-09", "STR-10", "STR-11", "STR-12", "STR-19") ->
                 DraftSignalMeaning.PERSONAL_RESOURCE
             else -> DraftSignalMeaning.SYMPTOM_EXPERIENCE
         }
@@ -468,6 +468,33 @@ internal object DraftAssessmentEngine {
         )
 
         return when (id) {
+            "ALC-13" -> scored(monthlyFrequency, EvidenceMetric.EXPERIENCE_INTENSITY)
+            "ALC-14", "ALC-15", "ALC-16", "ALC-17", "ALC-18", "ALC-19" ->
+                scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
+            "ALC-20" -> scored(listOf(
+                DraftAnswerOption("영향이 없었다", 0), DraftAnswerOption("한 번 있었다", 1),
+                DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
+                DraftAnswerOption("6회 이상 있었다", 4)
+            ), EvidenceMetric.IMPACT)
+            "ATE-17", "ATE-18", "ATE-19", "ATE-20" ->
+                scored(frequency, EvidenceMetric.FREQUENCY)
+            "PAN-18", "PAN-19", "PAN-20", "PAN-21", "PAN-22", "PAN-23" ->
+                scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
+            "PAN-24" -> scored(monthlyFrequency, EvidenceMetric.IMPACT)
+            "BIP-18", "BIP-19", "BIP-20", "BIP-21", "BIP-22", "BIP-23" ->
+                scored(monthlyFrequency, EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+            "BIP-24" -> scored(listOf(
+                DraftAnswerOption("하루 이내", 0), DraftAnswerOption("2~3일", 1),
+                DraftAnswerOption("4~6일", 2), DraftAnswerOption("일주일 이상", 3),
+                DraftAnswerOption("2주 이상", 4), unsure
+            ), EvidenceMetric.DURATION, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+            "AUT-22", "AUT-23" -> scored(listOf(
+                DraftAnswerOption("별도 조정이나 추가 노력이 필요하지 않았다", 0),
+                DraftAnswerOption("가끔 불편했지만 스스로 조정할 수 있었다", 1),
+                DraftAnswerOption("상황에 따라 조정이나 추가 노력이 필요했다", 2),
+                DraftAnswerOption("여러 환경에서 지속적인 조정이나 지원이 필요했다", 3),
+                DraftAnswerOption("일상 주요 영역에서 지속적인 어려움과 지원 필요가 컸다", 4)
+            ), EvidenceMetric.IMPACT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "OCD-13" -> scored(listOf(
                 DraftAnswerOption("하루 15분 미만", 0),
                 DraftAnswerOption("하루 15~30분", 1),
