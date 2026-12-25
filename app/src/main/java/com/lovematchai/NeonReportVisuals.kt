@@ -142,13 +142,21 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
     }
 }
 
-internal data class ReportResponseSignal(val title: String, val mean: Double)
+internal data class ReportResponseSignal(val title: String, val mean: Double, val answered: Int = 1)
 internal fun reportResponseSignals(record: ArchivedAssessmentReport): List<ReportResponseSignal> =
     if (record.route !in setOf(Theme2Routes.ADHD_TEST, Theme2Routes.PSYCHOPATHY_TEST) || record.preview) emptyList()
     else record.sections.mapNotNull { section ->
         section.signal?.takeIf { section.answered>0 && it.isFinite() && it in 0.0..4.0 }
-            ?.let { ReportResponseSignal(section.title,it) }
+            ?.let { ReportResponseSignal(section.title,it,section.answered) }
     }
+
+/** Weight domain means by the number of answered items so the index represents all scored answers. */
+internal fun reportResponseWeightedMean(signals: List<ReportResponseSignal>): Double? {
+    val valid = signals.filter { it.answered > 0 && it.mean.isFinite() && it.mean in 0.0..4.0 }
+    val totalAnswers = valid.sumOf { it.answered }
+    if (totalAnswers == 0) return null
+    return valid.sumOf { it.mean * it.answered } / totalAnswers
+}
 
 internal data class ReportDraftIndexGroup(
     val title: String, val metric: String, val meaning: String,
@@ -410,11 +418,11 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             }
         }
     } else if (professional && signals.isNotEmpty()) {
-        val mean=signals.map { it.mean }.average()
+        val mean=requireNotNull(reportResponseWeightedMean(signals))
         val label=if(record.route==Theme2Routes.PSYCHOPATHY_TEST) "사이코패스 성향 지수" else "영역 종합 응답 지수"
         NeonPanel(accent=accent) {
             if(signals.size>=3) {
-                NeonReportIndexLabel(label,mean,"전체 점수화 영역의 자기보고 평균 · 0–4 척도 환산")
+                NeonReportIndexLabel(label,mean,"전체 점수화 문항 수를 반영한 자기보고 평균 · 0–4 척도 환산")
                 ResponseRadar(signals)
                 signals.forEachIndexed { index, signal ->
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
@@ -427,7 +435,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     }
                 }
             } else NeonReportIndexHero(label,(mean/4.0).toFloat(),accent,
-                "전체 점수화 영역의 자기보고 응답 평균을 0–100 범위로 환산")
+                "전체 점수화 문항 수를 반영한 자기보고 응답 평균을 0–100 범위로 환산")
         }
     } else if (professional && draftGroups.isNotEmpty()) {
         NeonPanel(accent=accent) {

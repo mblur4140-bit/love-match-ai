@@ -1206,13 +1206,19 @@ internal object OneStageScoring {
         val axes = listOf("EI", "SN", "TF", "JP").map { key ->
             domains.firstOrNull { it.domain == key } ?: return null
         }
+        val balanced = axes.mapIndexedNotNull { index, axis ->
+            if (kotlin.math.abs(axis.meanSignal) <= 0.25) listOf("EI", "SN", "TF", "JP")[index] else null
+        }
         val letters = axes.mapIndexed { index, axis ->
-            val positive = axis.meanSignal >= 0.0
-            when (index) {
-                0 -> if (positive) "E" else "I"
-                1 -> if (positive) "S" else "N"
-                2 -> if (positive) "T" else "F"
-                else -> if (positive) "J" else "P"
+            if (kotlin.math.abs(axis.meanSignal) <= 0.25) "?"
+            else {
+                val positive = axis.meanSignal > 0.25
+                when (index) {
+                    0 -> if (positive) "E" else "I"
+                    1 -> if (positive) "S" else "N"
+                    2 -> if (positive) "T" else "F"
+                    else -> if (positive) "J" else "P"
+                }
             }
         }
         val code = letters.joinToString("")
@@ -1226,10 +1232,7 @@ internal object OneStageScoring {
             "ESTJ" to "체계적인 추진가", "ESFJ" to "다정한 조율자",
             "ENFJ" to "사람을 잇는 조력자", "ENTJ" to "비전을 이끄는 전략가"
         )
-        val balanced = axes.mapIndexedNotNull { index, axis ->
-            if (kotlin.math.abs(axis.meanSignal) <= 0.25) listOf("EI", "SN", "TF", "JP")[index] else null
-        }
-        return NbtiType(code, names.getValue(code), balanced)
+        return NbtiType(code, names[code], balanced)
     }
 
     private fun axisName(domain: String) = when (domain) {
@@ -1464,9 +1467,10 @@ internal object OneStageScoring {
         val general = buildString {
             val type = if (test == OneStageTestId.NBTI) nbtiType(domains) else null
             if (type != null) {
-                append("나의 NBTI 유형\n")
-                append("${type.displayName} · ${type.code}\n")
-                if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택이 비슷해, 이 글자의 선호는 아직 뚜렷하지 않습니다.\n")
+                append(if (type.displayName != null) "나의 NBTI 유형\n" else "나의 NBTI 성향 조합\n")
+                if (type.displayName != null) append("${type.displayName} · ${type.code}\n")
+                else append("뚜렷한 선호 축 · ${type.code}\n")
+                if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택 차이가 작아 한쪽 글자로 정하지 않았습니다. ?는 균형에 가까운 축입니다.\n")
                 append("\n")
             }
             append(when (test) {
@@ -1496,8 +1500,9 @@ internal object OneStageScoring {
         val professional = buildString {
             if (test == OneStageTestId.NBTI) {
                 nbtiType(domains)?.let { type ->
-                    append("대표 유형 · ${type.displayName} (${type.code})\n")
-                    if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 균형에 가까워 해당 글자의 선호 강도는 낮습니다.\n")
+                    if (type.displayName != null) append("대표 유형 · ${type.displayName} (${type.code})\n")
+                    else append("뚜렷한 선호 축 조합 · ${type.code}\n")
+                    if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택 차이가 작아 한쪽 글자로 확정하지 않았습니다. ?는 균형에 가까운 축입니다.\n")
                     append("\n")
                 }
             }

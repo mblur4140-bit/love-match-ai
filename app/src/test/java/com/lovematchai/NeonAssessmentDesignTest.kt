@@ -245,8 +245,37 @@ class NeonAssessmentDesignTest {
             ArchivedReportSection("냉담성",2,2,signal=2.0)
         ))
         assertEquals(listOf(3.0,2.0),reportResponseSignals(psych).map { it.mean })
+        assertEquals(listOf(2,2),reportResponseSignals(psych).map { it.answered })
         assertTrue(reportResponseSignals(psych.copy(preview=true)).isEmpty())
         assertEquals(5,Theme2Routes.testCategoryRoutes.map { categoryVector(it.first).accent }.distinct().size)
+    }
+
+    @Test fun psychopathyOverallIndexWeightsEveryAnsweredQuestion() {
+        val signals = listOf(
+            ReportResponseSignal("자기중심성", 4.0, 7),
+            ReportResponseSignal("물질·보상 지향", 0.0, 7),
+            ReportResponseSignal("냉담성", 0.0, 7),
+            ReportResponseSignal("충동성", 0.0, 6)
+        )
+        assertEquals(28.0 / 27.0, requireNotNull(reportResponseWeightedMean(signals)), .0001)
+        assertNotEquals(signals.map { it.mean }.average(),
+            requireNotNull(reportResponseWeightedMean(signals)), .0001)
+        assertNull(reportResponseWeightedMean(emptyList()))
+    }
+
+    @Test fun nbtiBalancedAxesAreNotForcedIntoATypeLetter() {
+        val questions = listOf("EI", "SN", "TF", "JP").mapIndexed { index, axis ->
+            OneStageQuestion("BAL-$axis", axis, "상황을 어떻게 선택하나요?", listOf(
+                OneStageChoice("A", "상황에 맞게 선택한다.", if (index == 0 || index == 3) 0 else 2),
+                OneStageChoice("B", "반대 방식을 선택한다.", if (index == 0 || index == 3) 0 else -2)
+            ))
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, listOf(0, 0, 0, 0))
+        assertTrue(result.generalText.contains("뚜렷한 선호 축 · ?ST?"))
+        assertTrue(result.generalText.contains("EI·JP 축은 양쪽 선택 차이가 작아"))
+        assertFalse(result.generalText.contains("대표 유형 ·"))
+        assertTrue(result.professionalText.contains("뚜렷한 선호 축 조합 · ?ST?"))
+        assertFalse(result.professionalText.contains("친절한 관찰자"))
     }
 
     @Test fun draftReportIndicesNeverMixDifferentMetricOrMeaningGroups() {
