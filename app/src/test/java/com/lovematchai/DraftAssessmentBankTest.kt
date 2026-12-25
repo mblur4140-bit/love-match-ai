@@ -340,7 +340,7 @@ class DraftAssessmentBankTest {
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
                 if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
                     assertEquals(DraftScorePolarity.NONE, rule.polarity)
-                    assertTrue(rule.options.all { it.score == null })
+                    assertTrue(rule.options.any { it.safetyConcern })
                 } else {
                     assertEquals(listOf(0, 1, 2, 3, 4), rule.options.map { it.score })
                     assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
