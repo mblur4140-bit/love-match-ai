@@ -8015,3 +8015,24 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 한계: 테스트는 문항은행 기반 합성 응답임. 실제 사용자 저장 결과, 모든 답변 조합, 실기기 화면 줄바꿈·가독성은 미검증. 자체 제작 검사 도구의 표준화·신뢰도·타당도는 별도 검증되지 않음.
 - 기준 및 결과 커밋: 소스 기준 `3c4513cde4340cef2f672255be0ce17d6ac6005c`; 본 검증 기록은 해당 커밋 이후 별도 로그 커밋으로 append.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:00:13.034+09:00 KST — 21개 검사 리포트 서술형 추가 오류 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI·ADHD·사이코패스 단일검사 결과(114–116), 추가 18개 검사 결과(118–135), 내 리포트(11)의 저장 결과 열람
+- 대형 기능 모듈: 21개 검사 응답 기반 일반·전문 리포트 문장 조립, 영역별 응답 분포 및 영역 간 비교 서술
+- 작은 세부 모듈: `OneStageScoring.profileContrast/profileContrastSummary/narrativeEvidence/analyze`, `AssessmentNarrativeEngine.domainStory/profileStory/contextContrast`, `DraftAssessmentEngine.narrativeEvidence/profileStory/domainNarrative/domainReflection/analyzeCrossDomain`; 테스트 `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: 소스·테스트 변경 없음. 본 검증 기록을 위해 `docs/WORK_LOG.md`만 append.
+- 사용자 요청/이유: 21개 검사 일반·전문 리포트 서술형 오류 재검증. 직전 기록에 남아 있던 영역 간 비교 중복 및 비교 가능성 위반을 실제 생성 경로와 설계 규칙에 대조하고, 전문 리포트의 수치 서술 중복도 확인.
+- 검증 기준: 공식 브랜치 `theme2-current`; 검증 시작 HEAD `7a5630f9d1c07bfa37848a338d00e4167b7fb2f5`. CI가 실행한 소스 커밋 `3c4513cde4340cef2f672255be0ce17d6ac6005c`와 현재 HEAD의 차이는 `docs/WORK_LOG.md` 단일 파일뿐임.
+- 자동화 검증 범위: `DraftAssessmentBank.tests` 전체 18종의 일반·전문 결과 생성/문항 응답/저근거·안전·맥락 테스트, `OneStageTestId.values()`의 NBTI·ADHD·사이코패스 3종 합성 응답 리포트 테스트, 21개 고유 라우트 검증. GitHub Actions Theme 2 validation #1951, run ID `51839500287`, job ID `160266735551`; Kotlin 컴파일 및 `testDebugUnitTest` 성공(`BUILD SUCCESSFUL in 1m 36s`). 테스트 로그에는 총 테스트 개수가 출력되지 않아 개수는 단정하지 않음. APK 패키징 없음.
+- 잔여 오류 1 — 단일검사 교차 영역 요약 중복: `OneStageScoring.analyze`가 `profileContrast` 요약을 일반·전문 리포트에 넣은 뒤 동일한 전체 근거를 `AssessmentNarrativeEngine.profileStory`에도 전달한다. 두 경로는 같은 영역 평균(또는 NBTI 절댓값 선호 강도)으로 높은/낮은 영역을 다시 선정하므로 같은 대비가 제목 없는 두 번째 문장으로 반복될 수 있다. 현재 테스트는 "영역 간 비교" 제목 개수만 확인해 두 번째 문장형 요약을 놓친다. ADHD·사이코패시 영역은 서로 다른 행동 구성개념을 한 점수로 강약 비교하지 않는 별도 검토도 필요하다.
+- 잔여 오류 2 — 추가 18개 검사 비교 가능성 위반: `DraftAssessmentEngine.narrativeEvidence`가 모든 영역에 `comparisonGroup = meaning:metric`을 자동 부여하고, `AssessmentNarrativeEngine.profileStory`는 그 값과 metric만으로 서로 다른 영역을 비교한다. `analyzeCrossDomain`도 명시적 비교 그룹 없이 meaning+metric만으로 비교 쌍을 만든다. 설계 문서 12절은 동일 meaning·metric만으로 비교하지 말고 실제 같은 구성개념으로 검토된 `AssessmentFacetProfile.comparisonGroup`이 명시된 영역만 비교하도록 규정한다. 구체 사례: 라우트 118은 기분·흥미, 몸·생활 리듬, 생각·자기평가, 관계·일상 기능의 서로 다른 네 영역이 모두 기본 `SYMPTOM_EXPERIENCE/FREQUENCY`이고 영역마다 3문항이어서, 현 경로가 이 서로 다른 개념을 하나의 강약 비교 후보로 묶는다. 전문 profileStory 문장은 비교한 두 영역의 이름도 밝히지 않고 평균 차이만 출력한다.
+- 잔여 오류 3 — 전문 영역 내 수치 서술 중복: 추가 검사 `domainNarrative(professional=true)`는 `AssessmentNarrativeEngine.domainStory(..., true)`에서 점수화 응답 수·최솟값·최댓값·평균을 출력한 다음 `domainReflection`이 같은 영역의 최솟값·최댓값 또는 범위를 다시 설명할 수 있다. 라우트 118처럼 각 영역에 3개 점수화 문항이 있는 경우 이 두 서술 경로가 모두 활성화된다. 기존 테스트는 문장 의미 중복이나 동일 범위의 반복을 검출하지 않는다.
+- 보완 테스트 공백: `crossDomainComparisonOnlyComparesMatchingMetricsAndRequiresThreeAnswersPerDomain`은 세 응답을 주는 양성 사례만 확인한다. 실제 `analyzeCrossDomain` 조건은 `scoredCount >= 2`이며, 두 응답만으로 비교 결과가 생성되지 않는 음성 검증은 없다. 같은 metric이지만 다른 구성개념인 영역을 비교하지 않는 음성 테스트도 없다.
+- 기존 보호 조건 재확인: 3개 미만 점수 응답의 단일 영역 확정 서술 억제, NBTI 네 축 각각 3개 근거 확보 전 유형 보류, 안전·맥락 전용 응답의 일반 점수 분리 경로는 관련 코드와 회귀 테스트에서 확인.
+- 검증 한계: 21개 문항은행 기반 고정 합성 응답 시나리오 및 소스 경로 검토임. 모든 가능한 응답 조합, 실제 사용자 저장 결과, 실기기 줄바꿈·가독성은 검증하지 않음. 자체 제작 검사 문항의 표준화·신뢰도·타당도 검증도 별도임.
+- 수정 여부: 이번 요청은 오류 검증이므로 소스·테스트 수정하지 않음. 위 잔여 오류는 미수정 상태로 남김.
+- APK: 미빌드. 실기기 UI: 미검증.
+- 기준 커밋: `7a5630f9d1c07bfa37848a338d00e4167b7fb2f5`; 이 로그 항목 추가 커밋은 후속 확인.
