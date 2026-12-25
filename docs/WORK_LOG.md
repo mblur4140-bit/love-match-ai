@@ -8625,3 +8625,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `74e7ad72b86b038b886ed294f57bc91fe58568ff`.
 - 검증 상태: GitHub 소스 반영 확인. CI 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:56:51.818+09:00 21개 검사 리포트의 선택 답변 비노출 검증 진단 강화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트
+- 대형 기능 모듈: 검사별 서술형 리포트의 질문·선택 답변 비노출 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples`, `oneStageProfessionalReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 전체의 서술형 오류를 재검증하고, 기존 CI 실패에서 어떤 검사·문항·선택 답변이 노출되는지 특정하기 위함.
+- 변경 내용: 추가 18개 검사에서 선택 답변이 일반/전문 리포트에 노출될 경우 검사명·문항 ID·답변을 실패 메시지에 표시하도록 보강. 기존 3개 단일검사도 전문 리포트뿐 아니라 일반 리포트의 답변 비노출을 함께 검증하도록 확대. 채점·문항·리포트 생성 로직은 변경하지 않음.
+- 기준 커밋: `ceb837d138774fbf8d27315b51cb704f3c0c08e5`.
+- 테스트 변경 커밋: `4bb05ef93e802df5208d162b75c42da10399dad3`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 전.
+- APK: 미빌드.
