@@ -5553,3 +5553,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 강한 축 신호에서는 선호 방식이 분명하게 나타나는 표현을 확인하고, 균형 응답에서는 두 방식을 비슷하게 활용하며 상황에 따라 달라진다는 표현을 확인하는 회귀 테스트 추가.
 - 기준 커밋: `4b4c473891cbc25e015d84dbc9032cb9182e88d3`. 테스트 변경 커밋: `c40fda075408d70f4364de659ab87dc8823f4f95`.
 - 검증: GitHub 저장 성공. CI 단위 테스트 실행 결과 대기. 실제 기기 렌더링 미검증. APK 빌드 없음.
+
+
+### 2026-12-25 22:21:12 KST — 단일검사 서술을 관찰형 문장으로 정리
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브의 NBTI·ADHD·사이코패스 결과. 대형 기능 모듈: 일반·전문 리포트 서술 생성. 작은 세부 모듈: `OneStageScoring.responseLevelPhrase`, `general`, `professional`.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자가 응답을 단순히 “보고됐어요”라고 반복 설명하기보다 실제로 드러난 행동·경험을 자연스럽고 분명하게 표현해 달라고 요청.
+- 변경 내용: 빈도 표현을 “드물게/자주 나타났어요”로 바꾸고, 문장 구조를 “관련한 경험은 … 나타났어요”로 정리해 어색한 중복을 제거.
+- 기준 커밋: `8f86ebdb4ba0f483dfe0d2e31e0d882a9837471f`. 소스 변경 커밋: `073448d2269433b1b689ab4b6102556e04d43e46`.
+- 검증: GitHub 저장 성공. CI 단위 테스트 대기 중. APK 빌드 없음.
