@@ -8595,3 +8595,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `8f40730b589fe20cf75290b1d7e9f2614ef3c021`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:56:06.709+09:00 ADHD 기다림·전환 선택지의 측정 단서 명확화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD 검사 진행 화면
+- 대형 기능 모듈: 단일검사 영역별 응답 선택지 서술
+- 작은 세부 모듈: `OneStageQuestionBank.responseDetail`의 `기다림·전환` 신호 1 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 회귀 테스트에서 한 선택지가 기다림·전환 영역의 구체적 측정 단서를 충분히 표현하지 못하는 점 확인.
+- 변경 내용: '다음 단계 안내'를 '다음 일정 안내'로 구체화해 일정 변화와 활동 전환 맥락을 명확히 함. 응답 신호·점수는 유지.
+- 기준 커밋: `15a28a8f534e60978ea4bf40a790b4102e5172c8`.
+- 소스 변경 커밋: `c2f1845e5a8576c0619147fe04e4d00dc678e11e`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 재실행 전.
+- APK: 미빌드.
