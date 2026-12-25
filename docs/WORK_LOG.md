@@ -7520,3 +7520,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `7e692ec6eebbb2963d4c09895a3a28ce50315c7f`
 - 결과 커밋: `e292e5a9ddb038ec3bd03abe976505397eff884e`
 - 검증 상태: 소스 저장 및 커밋 확인. Kotlin 컴파일·단위 테스트는 아직 실행 전이며, APK 패키징 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26 03:32:58 KST — 전문 리포트 상단 벡터 모듈 페이지 지도 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11) 전문 리포트 상세
+- 대형 기능 모듈: 검사별 실제 응답 지수·영역 분포 시각화
+- 작은 세부 모듈: `NeonReportIndexLabel`, `StressFactorNetwork`, `ResponseRadar`, `NeonReportDataVisual`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 변경 이유: 신규·변경된 상단 벡터 세부 모듈의 앱 페이지 연결과 검증 상태를 추적한다.
+- 변경 내용: 스트레스 요인 연결 벡터 및 다영역 상단 그래프의 페이지·모듈 관계와 비인과 해석 원칙, 미검증 상태를 페이지 지도에 추가했다.
+- 기준 커밋: `65d09099233a305551bc079683e3156fe2cb1633`
+- 결과 커밋: `60dd1c423b5978214c91d93b64fc96ceb6bf9ba4`
+- 검증 상태: 문서 저장 및 커밋 확인. 코드 컴파일·단위 테스트는 아직 실행 전.
