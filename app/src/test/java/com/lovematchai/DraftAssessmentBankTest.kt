@@ -34,7 +34,7 @@ class DraftAssessmentBankTest {
         assertEquals(21, routes.toSet().size)
         assertEquals(Theme2Routes.assessmentRoutes, routes.toSet())
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(125, OneStageTestId.values().sumOf { OneStageQuestionBank.questions(it).size })
+        assertEquals(145, OneStageTestId.values().sumOf { OneStageQuestionBank.questions(it).size })
         for (test in DraftAssessmentBank.tests) {
             val answers = test.questions.map { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
