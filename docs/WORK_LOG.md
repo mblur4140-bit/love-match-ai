@@ -9619,3 +9619,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `166de1ac1fe3022f82bbdc35854ce293b1e1a10d`.
 - 검증 상태: 테스트 변경 및 공식 브랜치 HEAD 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:48:00+09:00 외상 후 스트레스 회귀 테스트의 문항별 응답 설명 검증 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 회귀 테스트
+- 대형 기능 모듈: 외상 후 스트레스 검사 질문·응답 척도 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.traumaFollowUpPromptsMatchTheImpactResponseScale`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: CI #2171/#2172 실패 원인을 확인하고 테스트를 실제 앱 응답 생성 방식에 맞게 수정.
+- 실패 원인: 검사 화면은 단일 공통 생활영향 선택지를 쓰지 않고, TR 문항의 측정 영역(domain)에 따라 5개 선택지의 설명을 각각 구성한다. 기존 회귀 테스트가 앱에 존재하지 않는 공통 선택지 문구를 가정해 실패했다. 질문 문구와 IMPACT 지표는 실패 원인이 아니었음.
+- 변경 내용: 공통 선택지 문자열 비교를 제거하고, 5개 점수 구간(0~4), 모든 응답의 영역별 설명 존재 여부, 각 영역의 최고 영향 설명을 검증하도록 변경. 문항·점수 계산·실제 화면 응답은 변경하지 않음.
+- 기준 커밋: `dcf23129f8027f4f08ed4edeaef9192e28b04340`.
+- 테스트 수정 커밋: `59e3b19c62fc65149c9ace9e675036ef0250e688`.
+- 검증 상태: 테스트 소스 변경 및 브랜치 반영 확인. CI 결과 대기.
+- APK: 미빌드.
