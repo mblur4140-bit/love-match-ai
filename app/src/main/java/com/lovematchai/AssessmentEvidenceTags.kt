@@ -236,7 +236,7 @@ internal object AssessmentNarrativeEngine {
         val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
         val distribution = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(scores.minOrNull() ?: 0.0)}~${"%.2f".format(scores.maxOrNull() ?: 0.0)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
         return if (professional) {
-            "$contextDetail$distribution"
+            "$opening$contextDetail$distribution"
         } else {
             "$opening$contextDetail$pattern $theme"
         }.trim()
@@ -276,12 +276,14 @@ internal object AssessmentNarrativeEngine {
             val bucket = buckets.firstOrNull { it.first in item.contextTags } ?: return@mapNotNull null
             bucket.second to score
         }.groupBy({ it.first }, { it.second })
-            .mapNotNull { (scene, scores) -> if (scores.size >= 3) scene to scores.average() else null }
+            .mapNotNull { (scene, scores) -> if (scores.size >= 2) scene to scores.average() else null }
         if (grouped.size < 2) return null
         val low = grouped.minByOrNull { it.second }!!
         val high = grouped.maxByOrNull { it.second }!!
         if (high.second - low.second < 0.75) return null
-        return "${high.first}에서는 응답 신호가 상대적으로 높고, ${low.first}에서는 낮게 나타나요. 같은 주제라도 어떤 장면을 떠올리느냐에 따라 선택의 무게가 달라지는 모습이에요."
+        val lowCount = grouped.first { it.first == low.first }.second
+        val highCount = grouped.first { it.first == high.first }.second
+        return "현재 확인된 응답에서 ${high.first}(${highCount}개)는 상대적으로 높고, ${low.first}(${lowCount}개)는 낮게 나타나요. 장면별 응답 수가 제한적이므로 확정적인 상황 차이라기보다 더 살펴볼 만한 단서로 읽는 것이 정확해요."
     }
 
     private fun dominantScene(evidence: List<AssessmentNarrativeEvidence>): String? {
