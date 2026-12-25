@@ -7562,3 +7562,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `6d41ee6e4b82405bc8bae4e3dc5f7878b5649778`
 - 소스 수정 커밋: `ddff6c5cafd42b2ac84a2fe6fd6c508a454e689c`
 - 검증 상태: 수정 커밋 저장 확인. CI 재검증 대기. APK 패키징 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26 03:49:47 KST — 사이코패스 종합지수 가중 평균 및 NBTI 균형축 표시 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: 단일검사 점수 종합 및 전문 리포트 지수 시각화
+- 작은 세부 모듈: `reportResponseSignals`, `ReportResponseSignal`, `reportResponseWeightedMean`, `NeonReportDataVisual`, `OneStageScoring.nbtiType`, NBTI 일반·전문 유형 요약
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사이코패스 27개 문항의 네 영역(7/7/7/6)을 동일 가중치로 평균하면 전체 문항 기준 지수와 달라질 수 있고, NBTI 균형축에 임의 글자를 부여해 대표 유형이 확정된 것처럼 표시했다.
+- 변경 내용: 영역 평균을 실제 점수화 응답 문항 수로 가중해 전체 지수를 산출한다. NBTI 축 평균의 절댓값이 0.25 이하이면 해당 위치를 '?'로 표시하고, 균형축이 하나라도 있으면 확정 유형명 대신 뚜렷한 축 조합으로 표시한다. 사이코패스 가중 평균과 NBTI 균형축 표시에 대한 회귀 테스트를 추가했다.
+- 기준 커밋: `01dece8986c009b4fb732d9af970450a00dabbd6`
+- 소스·테스트 커밋: `b42db808df4821bdf4fd3fda124b4eaacfcf73a1`
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 테스트/컴파일은 아직 실행 전이며, 후속 코드 검토 후 CI로 검증 예정. APK 패키징 및 실기기 UI 검증 미실시.
