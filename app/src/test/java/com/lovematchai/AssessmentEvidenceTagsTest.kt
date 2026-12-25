@@ -39,6 +39,21 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageProfessionalReportsRetainSelectedQuestionAndChoiceEvidence() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.map { 0 }
+            val result = OneStageScoring.analyze(test, questions, answers)
+            val firstQuestion = questions.first()
+            val firstChoice = firstQuestion.choices.first()
+            assertTrue(result.professionalText.contains(firstQuestion.id))
+            assertTrue(result.professionalText.contains(firstQuestion.prompt))
+            assertTrue(result.professionalText.contains(firstChoice.text))
+            assertTrue(result.professionalText.contains("근거 태그:"))
+            assertTrue(result.professionalText.contains("해석 안내:"))
+        }
+    }
+
     @Test fun allThreeLiveQuestionBanksReceiveQuestionAndResponseTags() {
         val taggedQuestions = OneStageTestId.values().flatMap { test ->
             OneStageQuestionBank.questions(test).map { test to it }
