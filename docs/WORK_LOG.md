@@ -8386,3 +8386,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `c5f552c08d0d48fdb8d00b4e7a83ec8510272205`.
 - 검증 상태: 테스트 소스 반영 확인. 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:38:12.218+09:00 안전·맥락 전용 문항을 기존 점수 회귀 테스트에서 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 우울감·PTSD·양극성 및 기존 추가 검사 결과 화면
+- 대형 기능 모듈: 문항별 점수 규칙과 응답 근거 회귀 테스트
+- 작은 세부 모듈: `DraftAssessmentBankTest.moodAndAnxietyAnswersCollectRicherNarrativeEvidenceWithoutChangingScoring`, `attachmentBurnoutSleepTraumaBpdAndAutismAnswersCollectContextWithoutScoreOrTagRemapping`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 안전 확인·맥락 확인 문항을 추가한 뒤 기존 증상 문항의 5단계 점수 검증이 비점수 항목까지 잘못 적용하지 않도록 테스트 구분.
+- 변경 내용: 증상 점수 문항은 기존 5단계 신호와 문항별 설명을 계속 검증하고, 안전·맥락 전용 문항은 점수 null 및 `NONE` 방향을 별도로 검증하도록 조정.
+- 기준 커밋: `ba6d5b281e8429a12c8c967f15112696ed2ff1f2`.
+- 테스트 변경 커밋: `03753571f4471cff1583f62dc878a69f4cea065f`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전.
+- APK: 미빌드.
