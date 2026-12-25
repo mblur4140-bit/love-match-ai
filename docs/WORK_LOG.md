@@ -8854,3 +8854,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `c133ab54a9fb8ade3e246d379938e531897136b7`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:04:24.657+09:00 소수 응답 영역의 근거 수준별 서술 및 양극성 시기 맥락 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 허브의 ACTIVE 21개 검사 공통 일반·전문 리포트 분석 계층
+- 대형 기능 모듈: 영역별 근거량에 따른 서술 생성, 양극성 기분 변화의 시기별 응답 해석, 동일 영역 내 맥락 대비
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `limitedEvidenceNarrative`, `domainReflection`, `bipolarTimingNarrative`, `testOverview`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 일반·전문 리포트를 분야별 전문가 관점에서 검토한 결과, 1~2개 문항 영역의 유효 응답이 모두 해석 유보 문구로 대체되고 양극성 관련 증상 응답의 동시 발생 시점이 서술에 반영되지 않으며 영역 내 대비 함수가 현재 태그 구조에서 작동하지 않는 문제를 개선.
+- 변경 내용: 1~2개 응답 영역은 반복 특성으로 일반화하지 않으면서 실제 측정 지표와 응답 수준을 제한적으로 서술하도록 변경. 양극성 검사의 BIP-17 동시 발생 맥락을 일반·전문 리포트에 반영해 같은 시기/서로 다른 시기/시점 불명확을 구분. 영역 내부 대비는 동일한 facetLabel 반복 비교 대신 2개 이상 근거가 있는 대인관계·몸/감각·일상 기능·상황 변화 맥락끼리 비교하도록 수정. 자폐 스펙트럼 검사 개요에서 구조화 선호·깊은 관심·반복 활동과 실제 기능 영향을 분리해 안내.
+- 기준 커밋: `fcf2199e23b7dccd8b12d6b6fc6638d3c95fde4c`.
+- 소스 변경 커밋: `2bf0b876e3ee2aa64ac9b7439ff65e913d95e0f3`.
+- 검증 상태: 소스 변경 GitHub 반영 확인. 회귀 테스트 수정 및 CI 실행 전.
+- APK: 미빌드.
