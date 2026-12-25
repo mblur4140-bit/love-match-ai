@@ -187,7 +187,7 @@ internal object DraftAssessmentEngine {
                 scored(listOf(
                     DraftAnswerOption("없었다", 0), DraftAnswerOption("한 차례 있었다", 1),
                     DraftAnswerOption("두 차례 있었다", 2), DraftAnswerOption("세 차례 이상 반복되었다", 3),
-                    DraftAnswerOption("반복되었으나 횟수는 기억하기 어렵다", 4), unsure
+                    DraftAnswerOption("반복되었으나 횟수는 기억하기 어렵다", null), unsure
                 ), EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-13" -> scored(listOf(
                 DraftAnswerOption("해당 시기가 없었다", 0), DraftAnswerOption("하루 이내", 1),
@@ -293,15 +293,10 @@ internal object DraftAssessmentEngine {
         append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
-            val highest = scored.maxByOrNull { it.meanScore!! }
-            val lowest = scored.minByOrNull { it.meanScore!! }
-            highest?.let {
-                append("${it.domain} 영역에서는 ${scorePhrase(it.meanScore!!, it.meaning)} 응답이 상대적으로 더 많이 나타났습니다. ")
-            }
-            if (lowest != null && lowest != highest) {
-                append("${lowest.domain} 영역은 다른 영역에 비해 ${scorePhrase(lowest.meanScore!!, lowest.meaning)} 쪽에 가까웠습니다. ")
-            }
-            append("이는 한 가지 전체 성향으로 단정하기보다, 어떤 경험이 더 자주 또는 덜 자주 나타났는지 영역별로 살펴보는 편이 적절하다는 뜻입니다.")
+            append(scored.joinToString(" ") { domain ->
+                "${domain.domain} 영역에서는 ${scorePhrase(domain.meanScore!!, domain.meaning, domain.metric)} 응답이 확인되었습니다."
+            })
+            append(" 각 영역은 질문의 성격과 측정 방식이 다르므로 서로 다른 지표를 하나의 총점으로 합산하거나 순위로 비교하지 않았습니다.")
         } else {
             append("이번 응답에는 점수로 합산하지 않는 상황·맥락 정보가 포함되어 있습니다. 선택한 맥락은 아래 전문 리포트에서 별도로 확인할 수 있습니다.")
         }
@@ -323,7 +318,7 @@ internal object DraftAssessmentEngine {
             append("${domain.domain} — ${metricLabel(domain.metric)}\n")
             val mean = domain.meanScore
             if (mean != null) {
-                append("이 영역에서 응답한 ${domain.answered}개 문항의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning)} 응답으로 요약됩니다. ")
+                append("이 영역에서 응답한 ${domain.answered}개 문항의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning, domain.metric)} 응답으로 요약됩니다. ")
                 append(meaningNote(domain.meaning))
                 val scores = domain.evidence.mapNotNull { it.interpretedScore }
                 if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
@@ -352,7 +347,7 @@ internal object DraftAssessmentEngine {
         append("검사 해석의 한계\n자체 제작 문항이며 표준화된 규준, 진단 절단점, 임상적 민감도·특이도 또는 검사-재검사 신뢰도가 확립되지 않았습니다. 영역 평균은 응답 패턴을 정리하기 위한 내부 요약값일 뿐 임상 점수나 다른 사람과의 비교값이 아닙니다.")
     }
 
-    private fun scorePhrase(score: Double, meaning: DraftSignalMeaning): String {
+    private fun scorePhrase(score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric): String {
         val band = when {
             score < 0.8 -> 0
             score < 1.6 -> 1
@@ -360,12 +355,18 @@ internal object DraftAssessmentEngine {
             score < 3.2 -> 3
             else -> 4
         }
-        return when (meaning) {
-            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> listOf("거의 보고되지 않은", "드물게 보고된", "상황에 따라 나타난", "비교적 자주 보고된", "자주 보고된")[band]
-            DraftSignalMeaning.PERSONAL_RESOURCE -> listOf("거의 확인되지 않은", "드물게 활용된", "상황에 따라 활용된", "비교적 자주 활용된", "자주 활용된")[band]
-            DraftSignalMeaning.PATTERN_ENDORSEMENT -> listOf("동의가 낮은", "동의가 다소 낮은", "상황에 따라 달라지는", "동의가 비교적 높은", "동의가 높은")[band]
-            else -> "점수로 해석하지 않는"
+        val base = when (meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
+                EvidenceMetric.FREQUENCY -> listOf("거의 보고되지 않은", "드물게 보고된", "상황에 따라 보고된", "비교적 자주 보고된", "자주 보고된")
+                EvidenceMetric.IMPACT -> listOf("영향이 거의 없었던", "영향이 적었던", "영향이 상황에 따라 달랐던", "영향이 비교적 컸던", "영향이 매우 컸던")
+                EvidenceMetric.EXPERIENCE_INTENSITY -> listOf("양·강도가 매우 낮은", "양·강도가 낮은", "양·강도가 중간 정도인", "양·강도가 비교적 높은", "양·강도가 높은")
+                else -> listOf("거의 확인되지 않은", "드물게 확인된", "상황에 따라 확인된", "비교적 자주 확인된", "자주 확인된")
+            }
+            DraftSignalMeaning.PERSONAL_RESOURCE -> listOf("거의 확인되지 않은", "드물게 활용된", "상황에 따라 활용된", "비교적 자주 활용된", "자주 활용된")
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> listOf("동의가 낮은", "동의가 다소 낮은", "상황에 따라 달라지는", "동의가 비교적 높은", "동의가 높은")
+            else -> listOf("점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는", "점수로 해석하지 않는")
         }
+        return base[band]
     }
 
     private fun meaningNote(meaning: DraftSignalMeaning): String = when (meaning) {
