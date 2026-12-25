@@ -6543,3 +6543,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `9e81955e2aaf0c4d2d7be205aee23d1376a7db7d`.
 - 결과 소스 커밋: `929acff7453886eb1003699c472a3f81d202c256`.
 - 검증 상태: 소스·테스트 변경 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:11:17 KST — 앱 페이지·모듈 지도에 통합 서술엔진 연결 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 전체 응답 조합 분석 및 이야기형 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory/contextContrast/profileStory` 및 Draft·OneStage 리포트 호출 경로
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 이야기형 서술엔진을 기존 ACTIVE 21개 검사 리포트 경로에 실제 연결했으므로, 다른 작업자가 확인할 수 있도록 페이지·모듈 추적 지도를 최신화한다.
+- 변경 내용: 21개 검사 상세·리포트 행에 생활 맥락별 응답 대비, 동일 측정 기준 영역 비교, 일반·전문 리포트 통합 서술 모듈과 관련 테스트 파일을 반영했다.
+- 기준 커밋: `15ee56dcb00bc8078c359fadf99eaa5983b4931b`.
+- 결과 커밋: `a235d739b804a9a11e6546c39fa37deee2de9ad2`.
+- 검증 상태: 페이지·모듈 지도 갱신 저장 완료. 최신 코드 CI 재검증 진행 중. APK 빌드·실기기 UI 검증은 수행하지 않았다.
