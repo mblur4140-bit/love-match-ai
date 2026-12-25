@@ -273,7 +273,6 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
             section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }?.let {
                 NeonVectorMeter((it/4.0).toFloat(),accent,cells=16)
-                Text("자체 문항의 응답 경향이며 임상 점수는 아닙니다.", color = n.muted, fontSize = 11.sp)
             }
             (if (professional) section.professionalLines else section.generalLines).forEach { line ->
                 if (record.preview && professional) HorizontalDivider(color = n.outline)
@@ -284,7 +283,7 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     NeonPanel {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             NeonSymbol("notice",Modifier.size(24.dp),tint=n.muted)
-            Text("결과를 이해할 때",color=n.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+            Text("알아둘 점",color=n.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
         }
         if (record.disclaimer.isNotBlank()) {
             Text(record.disclaimer, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
