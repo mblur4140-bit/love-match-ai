@@ -276,14 +276,14 @@ internal object AssessmentNarrativeEngine {
             val bucket = buckets.firstOrNull { it.first in item.contextTags } ?: return@mapNotNull null
             bucket.second to score
         }.groupBy({ it.first }, { it.second })
-            .mapNotNull { (scene, scores) -> if (scores.size >= 2) scene to scores.average() else null }
+            .mapNotNull { (scene, scores) ->
+                if (scores.size >= 2) Triple(scene, scores.average(), scores.size) else null
+            }
         if (grouped.size < 2) return null
         val low = grouped.minByOrNull { it.second }!!
         val high = grouped.maxByOrNull { it.second }!!
         if (high.second - low.second < 0.75) return null
-        val lowCount = grouped.first { it.first == low.first }.second
-        val highCount = grouped.first { it.first == high.first }.second
-        return "현재 확인된 응답에서 ${high.first}(${highCount}개)는 상대적으로 높고, ${low.first}(${lowCount}개)는 낮게 나타나요. 장면별 응답 수가 제한적이므로 확정적인 상황 차이라기보다 더 살펴볼 만한 단서로 읽는 것이 정확해요."
+        return "현재 확인된 응답에서 ${high.first}(${high.third}개)는 상대적으로 높고, ${low.first}(${low.third}개)는 낮게 나타나요. 장면별 응답 수가 제한적이므로 확정적인 상황 차이라기보다 더 살펴볼 만한 단서로 읽는 것이 정확해요."
     }
 
     private fun dominantScene(evidence: List<AssessmentNarrativeEvidence>): String? {
