@@ -406,15 +406,15 @@ internal object DraftAssessmentEngine {
                 }
                 append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
             }
-            append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\\n\\n")
+            append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\n\n")
         }
         if (crossDomain.isNotEmpty()) {
-            append("영역 간 응답 수준 비교\\n")
+            append("영역 간 응답 수준 비교\n")
             crossDomain.forEach { finding ->
                 val comparison = if (finding.state == DraftCrossDomainState.DIFFERENT_LEVEL) "두 영역의 평균 신호 차이는 ${String.format(Locale.US, "%.2f", finding.difference)}점입니다." else "두 영역의 평균 신호 차이가 크지 않았습니다."
-                append("${finding.firstDomain} (${String.format(Locale.US, "%.2f", finding.firstMean)}) ↔ ${finding.secondDomain} (${String.format(Locale.US, "%.2f", finding.secondMean)}): $comparison 근거 문항 ${finding.questionIds.joinToString(", ")}\\n")
+                append("${finding.firstDomain} (${String.format(Locale.US, "%.2f", finding.firstMean)}) ↔ ${finding.secondDomain} (${String.format(Locale.US, "%.2f", finding.secondMean)}): $comparison 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
             }
-            append("이 비교는 동일한 응답 지표를 사용하는 영역의 기술적 대조입니다. 영역 간 인과관계, 심리적 연결 또는 임상적 의미를 입증하지 않습니다.\\n\\n")
+            append("이 비교는 동일한 응답 지표를 사용하는 영역의 기술적 대조입니다. 영역 간 인과관계, 심리적 연결 또는 임상적 의미를 입증하지 않습니다.\n\n")
         }
         domains.forEach { domain ->
             append("${domain.domain} — ${metricLabel(domain.metric)}\n")
