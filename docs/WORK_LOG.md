@@ -9091,3 +9091,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `c3bcf16e3c9d58a8e331943f9892eba99a8a9a1e`.
 - 검증 상태: 테스트 소스 반영 확인. CI 결과 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:17:52.451+09:00 신규 문항의 측정 지표와 자원 방향 정밀 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 채점·근거 분류 엔진
+- 대형 기능 모듈: 신규 문항의 측정 지표·점수 의미 정합성
+- 작은 세부 모듈: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 신규 문항의 응답 척도와 엔진이 해석하는 측정 지표·방향이 일치하도록 정밀 보정하기 위함.
+- 변경 내용: 음주 사건 빈도 문항을 경험 빈도로 분류. 섭식의 몸 신호 인식·감정 대처·사회적 단서 자율 조절 문항은 개인 자원으로 분류하고, 제한 행동 문항은 경험 빈도로 유지. 공황 회복 영향 문항도 질문 표현과 응답 척도에 맞춰 경험 빈도로 정정.
+- 기준 커밋: `21096e61f7727d77a7c7fd1e57db1e2c1271d701`.
+- 변경 커밋: `cf60a45e25fc6cd365b4a8eefff70653092dfbda`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 및 회귀 테스트 결과 대기.
+- APK: 미빌드.
