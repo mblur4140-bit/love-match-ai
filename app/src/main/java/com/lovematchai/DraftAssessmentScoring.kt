@@ -57,6 +57,7 @@ internal data class DraftAssessmentResult(
 )
 
 internal object DraftAssessmentEngine {
+    const val SKIPPED_ANSWER = -2
     private val frequency = listOf(
         DraftAnswerOption("전혀 없었다", 0),
         DraftAnswerOption("드물게 있었다", 1),
@@ -233,6 +234,9 @@ internal object DraftAssessmentEngine {
 
     fun isAnswered(test: DraftTest, question: DraftQuestion, encodedAnswer: Int): Boolean =
         selectedIndexes(test, question, encodedAnswer).isNotEmpty()
+
+    fun isComplete(test: DraftTest, question: DraftQuestion, encodedAnswer: Int): Boolean =
+        encodedAnswer == SKIPPED_ANSWER || isAnswered(test, question, encodedAnswer)
 
     fun analyze(test: DraftTest, answers: List<Int>): DraftAssessmentResult {
         val evidence = test.questions.mapIndexedNotNull { index, question ->
