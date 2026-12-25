@@ -9817,3 +9817,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: `91a29ac74aee7cfb880f2608cd7b2b1714d28bd0`.
 - 검증 상태: 회귀 테스트 소스 반영 확인. CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26 08:05:04+09:00 KST — 질문 문구 태그를 실제 상황 응답으로 오인하는 서술 오류 차단
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 질문·일반/전문 리포트(114–116, 118–135)
+- 대형 기능 모듈: 응답 근거 태깅 및 검사별 서술형 리포트 생성
+- 작은 세부 모듈: `AssessmentEvidenceTagger.questionTags`, `AssessmentNarrativeEngine.domainStory/contextContrast`, `DraftAssessmentEngine.domainNarrative/domainReflection`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 질문 문구에서 자동 추출한 interpersonal/daily_function/body_or_sensory 등의 태그는 질문의 주제 분류일 뿐, 사용자가 실제로 해당 상황에서 보인 응답을 의미하지 않는다. 기존 서술이 이를 상황별 반응 차이로 표현해 근거를 과장할 수 있었다.
+- 변경 내용: 공통 서술 엔진의 prompt-derived context contrast를 제거하고, Draft 리포트의 domainReflection이 같은 태그를 이용해 상황별 점수 차이를 단정하는 경로도 제거했다. 문항 내 응답 분산·점수 범위에 근거한 패턴 설명과 전문가용 분포 수치는 유지한다. 문맥 태그 자체와 채점·응답 저장은 변경하지 않았다.
+- 회귀 테스트: 서로 다른 질문 문구 태그와 점수를 가진 합성 응답에서도 일반·전문 서술이 특정 상황의 사용자 반응 차이를 주장하지 않고, 문항 간 응답 변동만 설명하는지 검증하도록 기존 테스트를 교체했다.
+- 기준 커밋: `3c00dfa4b1e53599ce9dab8f403bcc36dc3e9526`; 소스·테스트 반영 후 커밋: `962c3ffae7b62c6ab1905ae94050db5a23c812be`; 로그 커밋은 후속 기록.
+- 검증 상태: 소스·테스트 diff 저장 확인. 로컬 Gradle 테스트 및 GitHub Actions 결과는 아직 미실행/미확인. APK 빌드 및 실제 기기 UI 검증 미실시.
