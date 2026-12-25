@@ -127,7 +127,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             title = "${domain.domain} · ${metricName}",
                             answered = domain.answered, total = domain.total,
                             generalLines = listOfNotNull(
-                                domain.meanScore?.let { "영역 응답 평균 · ${String.format(java.util.Locale.US, "%.2f", it)}/4" },
+                                domain.meanScore?.let { "점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${String.format(java.util.Locale.US, "%.2f", it)}/4" },
                                 "응답 문항 · ${domain.answered}/${domain.total}"
                             ),
                             professionalLines = domain.evidence.flatMap { item ->
