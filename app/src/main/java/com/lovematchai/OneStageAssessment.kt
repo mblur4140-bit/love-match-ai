@@ -1390,8 +1390,14 @@ internal object OneStageScoring {
         }
 
         val meaning = domainMeaning(test, domain.domain)
-        val frequency = responseLevelPhrase(domain.meanSignal)
-        val observation = "${meaning}은 $frequency."
+        val signalBand = when {
+            domain.meanSignal < -1.2 -> "낮은 쪽"
+            domain.meanSignal < -0.4 -> "다소 낮은 쪽"
+            domain.meanSignal <= 0.4 -> "중간 범위"
+            domain.meanSignal <= 1.2 -> "다소 높은 쪽"
+            else -> "높은 쪽"
+        }
+        val observation = "${meaning}에 관한 자기보고 신호는 $signalBand에 있습니다."
         val context = when (test) {
             OneStageTestId.ADHD -> when (domain.domain) {
                 "주의 유지" -> "흥미가 낮거나 방해 자극이 많은 순간에는 집중을 다시 붙잡는 일이 더 큰 에너지를 요구합니다."
