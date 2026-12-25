@@ -70,6 +70,11 @@ class DraftAssessmentBankTest {
         assertEquals(EvidenceMetric.DURATION,
             DraftAssessmentEngine.ruleFor(ocd, ocd.questions.first { it.id == "OCD-13" }).metric)
 
+        val ocd = DraftAssessmentBank.byRoute(120)!!
+        assertEquals(13, ocd.questions.size)
+        assertEquals(EvidenceMetric.DURATION,
+            DraftAssessmentEngine.ruleFor(ocd, ocd.questions.first { it.id == "OCD-13" }).metric)
+
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val context = alcohol.questions.first { it.id == "ALC-04" }
         assertEquals(DraftAnswerMode.MULTI_SELECT, DraftAssessmentEngine.ruleFor(alcohol, context).mode)
@@ -83,6 +88,9 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(eating, eating.questions.first { it.id == "ATE-16" }).meaning)
 
         val panic = DraftAssessmentBank.byRoute(129)!!
+        assertEquals(17, panic.questions.size)
+        assertEquals(DraftSignalMeaning.CONTEXT_ONLY,
+            DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-17" }).meaning)
         val panicContextRule = DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-16" })
         val panicPeakRule = DraftAssessmentEngine.ruleFor(panic, panic.questions.first { it.id == "PAN-17" })
         assertEquals(DraftSignalMeaning.CONTEXT_ONLY, panicPeakRule.meaning)
@@ -91,6 +99,7 @@ class DraftAssessmentBankTest {
         assertEquals(2, panicContextRule.exclusiveOptionIndexes.size)
 
         val autism = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        assertEquals(17, autism.questions.size)
         val autismImpact = DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-17" })
         assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT, autismImpact.meaning)
         assertEquals(EvidenceMetric.IMPACT, autismImpact.metric)
