@@ -6599,3 +6599,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `761e1e1a1814ce3215b52c6bc8439e0e715e10bb`.
 - 결과 소스 커밋: `2123750466b7bae21387847a23a9e0772ae2a386`.
 - 검증 상태: 소스 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:15:47 KST — 중간 응답 분포 서술 문구 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 리포트
+- 대형 기능 모듈: 응답 분포별 이야기 문장
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory` 중간 변동 패턴 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 중간 변동 구간 문장이 회귀 테스트의 의도된 표현과 달라져, 동일 평균·상이 분포 검증이 실패했다.
+- 변경 내용: 중간 변동을 `기본적인 방향은 있지만 세부 장면에서는 다른 선택도 보여요`로 정리해 안정·중간·넓은 분포를 일관된 표현으로 구분한다.
+- 기준 커밋: `7a38f13dd42943e467efab8a89390ec68a962dc0`.
+- 결과 소스 커밋: `9b4b7b13f4d5ee2abe7946e43975a4b3772eff98`.
+- 검증 상태: 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
