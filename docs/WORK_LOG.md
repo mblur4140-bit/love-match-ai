@@ -4104,3 +4104,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 보관함에서 저장된 과거 기록 수와 별도 15단계 기존 검사 진행을 명확히 표시하고 현재 21개 검사와 별개임을 안내. 종합 요약 탭은 최신 저장 성향을 표시하며 상세 탭은 선택한 과거 스냅샷을 유지. 기존 축·유사 유형·기록 날짜/제목의 네온 배색과 가독성 보완, 결과 없는 상태/저장되지 않는 단일검사·샘플 안내 정확화. 보관함의 관련 없는 칭호/꾸미기 저장 문구 및 다음 칭호 유도만 표시하지 않음; 독립 메뉴·기존 데이터·엔진·저장·RPC·노출/권한 불변. 세부 UI는 B안 기준으로 판단.
 - 기준 공식 브랜치/커밋: `theme2-current` / `3a27d8e7ef85c846f6e6869f748d87215ccba47d`. 직전 validation run 51751859959 완료 성공(공통 21개 질문/리포트 보완 및 신규 응답률 경계 단위 테스트 포함) 확인. 이전 APK run 51744743068/3445, artifact 17832591368은 이전 SHA a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310.
 - 소스·페이지 지도 결과 커밋: `6bbb03dfe56cfe9fa1725e35ab52e767a4a2d0c7`. 비교 API 의도한 2개 경로 확인; 원본 MainActivity Git blob SHA 확인, 소스 비교로 route 11 표시 분기와 해당 보관함 하단의 안내 제외 조건만 변경, 기존 데이터 로딩·다른 route·NBTI/유사 유형 계산 및 선택 콜백 유지. 이번 최종 HEAD의 CI compile+unit test 대기. APK 미생성(사용자 지시), 화면 렌더링 및 실제 기기 UI 미검증.
+
+
+## 2026-12-25 17:14:10 KST — ACTIVE 로그인·홈·검사 허브 및 공통 이동 UI 보완
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: B 시안 디자인 계속, 관리자페이지 제외. 최종 APK 전 사용자용 화면 가독성 및 스타일 정리.
+- 앱 페이지: 로그인/회원가입/재설정/게스트, 홈(0), 검사 허브(117), ACTIVE 공통 상단(11,16,4,5,117 및 21개 검사)·하단(홈·검사·리포트·설정).
+- 대형 기능 모듈: 인증 입력·상태, 주요 검사 카드, 검사 분류, 공통 이동.
+- 작은 세부 모듈: AuthGate 대기·비로그인 표시 분기, Theme2HomeScreen, Theme2TestHubScreen, Theme2TestCategoryRow, Theme2TopBar ACTIVE 분기, Theme2BottomBar, NeonBrand/NeonFeaturedCard/NeonMenuRow/NeonSymbol(신규 nav_test/back 및 선택 tint).
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AuthScreen.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 로그인 상태 확인에도 동일 브랜드/네온 배경, 로그인/가입/재설정 탭 공통 디자인과 접근성, 키보드 여백, 처리/비활성 상태 시각화, 게스트 버튼 통일. 홈 주요 검사(기존 선택 순서 및 권한 유지)의 행별 카드 동일 높이와 좁은 폭(콘텐츠 300dp 미만)/큰 글자(1.25배 초과) 단일 열 적용, 테스트/준비 중 표시와 기록 안내 보완. 검사 허브 5개 분류를 개별 아이콘/펼침 상태/건수로 구분하고 미노출 분류의 초기 선택 보정, 주요/전체 선택 탭 통일. ACTIVE 상단 뒤로·홈 접근성/긴 제목 두 줄 허용, 하단 4개 탭 현 위치를 네온 선택 표시로 구분. 세부 레이아웃은 사용자 미지정 범위에서 B안 및 모바일 편의 기준으로 결정. 기존 로그인·회원가입·게스트 콜백 및 조건, 국가/연령 정책, 21개 검사/질문·채점/저장·노출·이동 구조 유지. 관리자 및 RETIRED/HOLD 독립 페이지는 작업 제외; 기존 관리자 진입 버튼 유지.
+- 기준 공식 브랜치/커밋: `theme2-current` / `1a85347fde343e192ec6c3618167cda09083d8d3`. 직전 validation run 51752505256 완료 성공 확인. 공식 이전 APK run 51744743068/3445 artifact 17832591368, source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
+- 소스·페이지 지도 결과 커밋: `0e472f49b3f89ad5ea5b34146e833f23592bbb32`. 원본 3개 Kotlin blob SHA 로컬 일치 확인, 주요 인증·게스트 콜백 동일 소스 비교, 전체 UI diff 및 변경 대상 비교 API 4개 경로 확인. 로컬 Gradle/Android 도구 없음. 최종 HEAD 자동 compile+unit test 대기; APK 생성하지 않음, 화면 렌더링 및 실제 기기 UI 미검증.
