@@ -6108,3 +6108,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과: Kotlin 컴파일 단계에서 `DraftAssessmentScoring.kt:1018`의 잔여 `index` 참조로 실패했다. 해당 참조는 다음 수정 커밋 `707b377cf8481855b533928dd563f80ec7e224d5`에서 제거했다.
 - 후속 검증: run `51799446185`가 수정 커밋을 대상으로 실행 중이다.
 - APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:31:06 KST — 이야기체 문단 다양성 CI 실패 기록 및 의미 중복 점검 착수
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD·사이코패스 및 추가 검사(118–135) 일반·전문 리포트
+- 대형 기능 모듈: 이야기체 서술 생성, 영역별 해석과 종합 해석의 중복 방지
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `domainNarrative`, `OneStageScoring.oneStageDomainNarrative`, 강조 특징·응답 변동 요약
+- 변경 파일: 검증 기록 및 후속 점검 이력 — `docs/WORK_LOG.md`
+- 변경 이유: 사용자가 이야기식 설명이 여러 영역·종합 문단에서 같은 의미로 반복되는지 확인하고 개선하는 작업에 동의했다. 기존 CI run `51799446185`가 `reportDomainParagraphsUseVariedNarrativeOpenings` 테스트 실패로 종료되어, 단순 도입문 다양성 외에 영역별 본문·강조 특징·종합 해석의 의미 중복을 함께 점검한다.
+- 검증 결과: run `51799446185`, 소스 SHA `707b377cf8481855b533928dd563f80ec7e224d5`; canonical source 검증 성공, Kotlin 컴파일 성공, 255개 단위 테스트 중 254개 통과, 1개 실패(다양한 문단 도입 assertion). APK 빌드·실기기 UI 검증은 수행하지 않았다.
+- 현재 기준 브랜치/HEAD: `theme2-current` / `423ecc31fe50455076dc39bb058fdc010a4d3fdc`.
+- 후속 작업: 일반·전문 리포트에서 영역별 서술과 강조 특징, 영역별 변동 설명과 전체 변동 요약, 교차 영역 대비의 중복을 제거하고 의미가 다른 정보만 남긴다. 실패한 도입 다양성 테스트는 실패 검사 대상을 특정할 수 있도록 진단을 보강한 뒤 수정 결과를 재검증한다.
+- 검증 상태: 실패 결과 기록 완료. 중복 점검 및 수정 전.
