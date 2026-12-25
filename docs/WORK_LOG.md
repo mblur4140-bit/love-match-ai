@@ -4449,3 +4449,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 현재 문항은행 실제 개수 256에 맞춰 단위 테스트 기대값을 정정. 질문 데이터는 변경하지 않음.
 - 기준 커밋: `012b495f950ae9861b523d1e913edfcf7a59a2a7` (테스트 파일 blob); 기준 브랜치 HEAD: `abcc81038682c27112daaa66fdfe8ea699e480eb`. 테스트 수정 커밋: `431d589bc473c735b4f01a18a07406110fc047fb`.
 - 검증: 저장소 문항 선언을 직접 집계해 DraftQuestion 256개, ID 중복 0개 확인. 이 수정 후 단위 테스트 재실행은 아직 수행하지 않음.
+
+
+### 2026-12-25 19:42:55 KST — 21개 검사 공통 질문·응답 근거 태그 모델 추가
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 21개 검사 질문·일반/전문 리포트. 대형 기능 모듈: 공통 검사 근거 메타데이터. 작은 세부 모듈: `AssessmentEvidenceTagger`, `AssessmentQuestionTags`, `AssessmentChoiceTags`.
+- 사용자 요청/이유: 서술형 리포트가 응답 근거를 더 깊이 해석할 수 있도록 질문과 답변에 공통 태그를 적용.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 검사 식별자, 측정 영역/세부 영역, 문항 맥락(대인관계·일상 기능·신체/감각·발달 이력·상황), 응답 기간, 리포트 섹션, 근거 가중치 필드와 응답 측정 방식/척도 위치/기존 신호/해석 주의사항을 정의. 기존 문항의 역채점 방향은 근거 없이 추정하지 않도록 기본값을 UNASSESSED로 설정. NBTI 선호 방향과 나머지 자체보고 신호를 별도 의미로 구분.
+- 기준 커밋: `abcc81038682c27112daaa66fdfe8ea699e480eb`. 결과 커밋: `e26a5154c98a236d4d6230dff1672f65d8913894`.
+- 검증: 파일 생성 성공. 아직 기존 검사 흐름에 연결하거나 Kotlin 컴파일·단위 테스트를 실행하지 않음.
