@@ -584,9 +584,9 @@ internal object DraftAssessmentEngine {
             "BIP-18", "BIP-19", "BIP-20", "BIP-21", "BIP-22", "BIP-23" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-24" -> scored(listOf(
-                DraftAnswerOption("하루 이내", 0), DraftAnswerOption("2~3일", 1),
-                DraftAnswerOption("4~6일", 2), DraftAnswerOption("일주일 이상", 3),
-                DraftAnswerOption("2주 이상", 4), unsure
+                DraftAnswerOption("해당 시기가 없었다", 0), DraftAnswerOption("하루 이내", 1),
+                DraftAnswerOption("2~3일", 2), DraftAnswerOption("4~6일", 3),
+                DraftAnswerOption("일주일 이상", 4), unsure
             ), EvidenceMetric.DURATION, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "AUT-22", "AUT-23" -> scored(listOf(
                 DraftAnswerOption("별도 조정이나 추가 노력이 필요하지 않았다", 0),
