@@ -7358,3 +7358,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: a8cb13fb304f8ef004d514ab87612fc7d3714a00
 - 결과 커밋: b43934746bdaf694a2ad9eba8766b52cfc8bf47a
 - 검증 상태: 소스 수정 및 커밋 확인. Kotlin 컴파일·통합 테스트 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 03:05:34 KST — 조립된 이야기 문장을 일반·전문 출력에 실제 삽입
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 상세·질문·일반/전문 리포트(118–135 및 특수 검사 라우트)
+- 대형 기능 모듈: DraftAssessmentEngine의 일반·전문 리포트 문자열 조립
+- 작은 세부 모듈: generalNarrative.storyText; professionalNarrative.storyText
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt
+- 변경 이유: CI 통합 테스트에서 StoryMatcher는 결과를 반환하지만, 기존 일반·전문 리포트 조립 함수가 storyText 매개변수를 실제 출력 문자열에 삽입하지 않아 이야기가 화면용 텍스트에 반영되지 않는 누락을 확인했다.
+- 변경 내용: 기존 도메인 분석과 안전·미응답 안내를 유지하면서, 일반 리포트는 profileStory 뒤·미응답 안내 앞에 이야기 문단을 추가하고, 전문 리포트도 profileStory 뒤·안전 안내 앞에 전문 이야기 문단을 추가하도록 연결했다.
+- 기준 커밋: 8b602b826c1ef69484e59a1ed62fdee7e4fe9633
+- 결과 커밋: 5467ca86fc65116648f37802da84962803839e78
+- 검증 상태: 출력 연결 수정 및 커밋 확인. 최신 CI 컴파일·통합 테스트 대기. 이전 run 51825600044에서 매처 진입은 성공했으나 최종 텍스트에 이야기가 누락된 원인을 확인했다.
