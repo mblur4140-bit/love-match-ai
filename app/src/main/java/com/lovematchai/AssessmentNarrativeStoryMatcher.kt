@@ -59,13 +59,13 @@ internal object AssessmentNarrativeStoryMatcher {
     ): List<AssessmentNarrativeStoryMatch> {
         val eligibleInsights = plan.generalInsights
             .filter { it.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE }
-            .associateBy { it.facetIds.singleOrNull() ?: return@associateBy "" }
         val resourceFindings = strengths.resourceFindings.associateBy { it.facetId }
         val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy { it.facetId }
         val matches = rules.mapNotNull { rule ->
-            val facet = profile.facets.firstOrNull { it.facetId == rule.facetId } ?: return@mapNotNull null
-            if (facet.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name) return@mapNotNull null
-            val insight = eligibleInsights[rule.facetId] ?: return@mapNotNull null
+            val facet = profile.facets.firstOrNull {
+                it.facetId == rule.facetId && it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
+            } ?: return@mapNotNull null
+            val insight = eligibleInsights.firstOrNull { rule.facetId in it.facetIds } ?: return@mapNotNull null
             val finding = resourceFindings[rule.facetId] ?: return@mapNotNull null
             if (finding.state !in setOf(
                     AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
@@ -124,7 +124,7 @@ internal object AssessmentNarrativeStoryMatcher {
                 facet.facetId != rule.facetId &&
                     facet.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
                     patterns[facet.facetId]?.signalBand == AssessmentSignalBand.LOWER_SIGNAL &&
-                    patterns[facet.facetId]?.scoredEvidenceCount ?: 0 >= 3
+                    (patterns[facet.facetId]?.scoredEvidenceCount ?: 0) >= 3
             }.map { it.facetId }
             return lower.take(1) to AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE.takeIf { lower.isNotEmpty() }
         }
