@@ -9604,3 +9604,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `5b092a5caed7f3fe92fa5e739241223b008e179d`.
 - 검증 상태: 소스 변경 및 공식 브랜치 HEAD 반영 확인. 회귀 테스트 추가 및 CI 검증 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:45:00+09:00 외상 후 스트레스 후속 문항 생활영향 척도 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 회귀 테스트
+- 대형 기능 모듈: 외상 후 스트레스 검사 질문·응답 척도 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.traumaFollowUpPromptsMatchTheImpactResponseScale`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: TR-18~24 질문 수정이 실제 생활영향 선택지 및 측정 지표와 일치하는지 자동 검증하기 위함.
+- 변경 내용: TR-18~24 각각의 불편·일상 영향 질문 표현, IMPACT 측정 지표, 다섯 단계 생활영향 선택지 문구를 함께 확인하는 회귀 테스트 추가.
+- 기준 커밋: `1b88a352ef6b8164261ce912f3cbcc77ea369870`.
+- 테스트 변경 커밋: `166de1ac1fe3022f82bbdc35854ce293b1e1a10d`.
+- 검증 상태: 테스트 변경 및 공식 브랜치 HEAD 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
