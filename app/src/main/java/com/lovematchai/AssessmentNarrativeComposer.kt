@@ -50,8 +50,8 @@ internal object AssessmentNarrativeComposer {
             facet.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                 nbtiPreference(facet.facetLabel, mean, insight.signalRange)
             insight.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE ->
-                resourceNarrative(facet.facetLabel, mean, facet.metric)
-            else -> experienceNarrative(facet.facetLabel, insight, facet.metric, mean)
+                resourceNarrative(facet.facetLabel, mean, facet.metric, profile.assessmentId)
+            else -> experienceNarrative(facet.facetLabel, insight, facet.metric, mean, profile.assessmentId)
         }
         return AssessmentNarrativeSection(insight.id, text)
     }
@@ -131,8 +131,8 @@ internal object AssessmentNarrativeComposer {
         return "$axisName에서는 $preference$variation"
     }
 
-    private fun resourceNarrative(title: String, mean: Double, metric: EvidenceMetric): String {
-        val level = level(mean)
+    private fun resourceNarrative(title: String, mean: Double, metric: EvidenceMetric, assessmentId: String): String {
+        val level = level(mean, assessmentId)
         val action = when {
             level >= 3 -> "여러 응답에서 활용 가능한 개인 자원으로 확인돼요."
             level == 2 -> "필요한 상황에서 힘을 보탤 수 있는 자원으로 나타나요."
@@ -146,9 +146,10 @@ internal object AssessmentNarrativeComposer {
         title: String,
         insight: AssessmentNarrativeInsight,
         metric: EvidenceMetric,
-        mean: Double
+        mean: Double,
+        assessmentId: String
     ): String {
-        val level = level(mean)
+        val level = level(mean, assessmentId)
         val observation = when (metric) {
             EvidenceMetric.FREQUENCY -> listOf("드물게 보고됐어요.", "가끔 보고됐어요.", "중간 정도로 보고됐어요.", "자주 보고됐어요.", "매우 자주 보고됐어요.")[level]
             EvidenceMetric.DURATION -> listOf("지속 기간이 짧게 보고됐어요.", "비교적 짧게 이어졌어요.", "중간 정도의 지속으로 나타났어요.", "오래 이어지는 편으로 보고됐어요.", "지속 기간이 길게 보고됐어요.")[level]
@@ -179,12 +180,23 @@ internal object AssessmentNarrativeComposer {
         else -> "균형에 가까운"
     }
 
-    private fun level(mean: Double): Int = when {
-        mean < 0.8 -> 0
-        mean < 1.6 -> 1
-        mean < 2.4 -> 2
-        mean < 3.2 -> 3
-        else -> 4
+    private fun level(mean: Double, assessmentId: String): Int {
+        if (assessmentId == "assessment-adhd" || assessmentId == "assessment-psychopathy") {
+            return when {
+                mean < 0.4 -> 0
+                mean < 0.8 -> 1
+                mean < 1.2 -> 2
+                mean < 1.6 -> 3
+                else -> 4
+            }
+        }
+        return when {
+            mean < 0.8 -> 0
+            mean < 1.6 -> 1
+            mean < 2.4 -> 2
+            mean < 3.2 -> 3
+            else -> 4
+        }
     }
 
     private fun metricName(metric: EvidenceMetric): String = when (metric) {
