@@ -5648,3 +5648,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 공통 단어 포함 여부 대신 모든 검사에 해당 검사 전용 안내 문구가 비어 있지 않은지 검증하도록 수정.
 - 기준 커밋: `65450365102ed1de15b845327288505703d1c31f`. 테스트 변경 커밋: `b97f6d4e791812e6eec6660bd57e52ca33bd4873`.
 - 검증: GitHub 저장 성공. 후속 CI·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 22:25:14 KST — 최종 리포트 테스트 기대 문구 보정
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 일반·전문 리포트. 대형 기능 모듈: 검사별 서술 및 하단 개별 안내 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 최신 CI에서 실제 문장과 불일치하는 테스트 기대값 2건이 확인됨. 본문은 '...과 관련해 ... 나타났어요' 형태이고, 일부 관계·자기이해 검사의 단일 하단 안내는 진단 관련 문구를 포함하지 않음.
+- 변경 내용: 단일검사 리포트는 관찰형 문장 '나타났어요'를 확인하도록 수정. 추가 검사 안내는 검사 특성별로 달라지므로 '진단' 단어 강제 대신 안내가 비어 있지 않은지 확인.
+- 기준 커밋: `b5b88b0259618d00af8c629ae65257ec134d4454`. 테스트 변경 커밋: `d7d88ce1766208010d71e3e9947a3a1c20310d61`, `51d64298cd082ddf91558555740b2fece9a1c0ce`.
+- 검증: 이전 CI 1598에서 244개 중 2개 테스트가 실패했고 원인을 확인해 assertion만 보정. 새 CI 재실행 대기. APK 빌드 없음.
