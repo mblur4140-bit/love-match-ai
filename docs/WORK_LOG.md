@@ -9105,3 +9105,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `cf60a45e25fc6cd365b4a8eefff70653092dfbda`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 및 회귀 테스트 결과 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:18:01.487+09:00 측정 지표·개인 자원 방향 회귀 검증 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 문항 채점·근거 분류 엔진
+- 대형 기능 모듈: 신규 문항의 측정 지표·점수 의미 정합성
+- 작은 세부 모듈: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 신규 문항의 응답 척도와 엔진이 해석하는 측정 지표·방향이 일치하도록 정밀 보정하기 위함.
+- 변경 내용: 음주·공황 문항의 빈도 척도 정합성과 섭식 문항의 개인 자원/증상 의미 구분을 회귀 테스트에 추가.
+- 기준 커밋: `cf60a45e25fc6cd365b4a8eefff70653092dfbda`.
+- 변경 커밋: `b3df1cb528f45c466dc8482096f21b8fcdc2633f`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 및 회귀 테스트 결과 대기.
+- APK: 미빌드.
