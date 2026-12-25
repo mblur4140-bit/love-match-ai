@@ -110,12 +110,12 @@ internal object AssessmentNarrativeStoryMatcher {
             // do not select one by list order; the evidence-to-story mapping is ambiguous.
             val (facet, evidence) = candidates.singleOrNull() ?: return@rule null
 
-            val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@mapNotNull null
-            if (story.tags.intersect(rule.semanticTags).isEmpty()) return@mapNotNull null
-            if (story.evidenceRequirements != rule.requiredEvidenceRequirements) return@mapNotNull null
+            val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@rule null
+            if (story.tags.intersect(rule.semanticTags).isEmpty()) return@rule null
+            if (story.evidenceRequirements != rule.requiredEvidenceRequirements) return@rule null
 
             val contrast = relatedContrast(profile, rule, facet.metric, patterns)
-            if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) return@mapNotNull null
+            if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) return@rule null
             AssessmentNarrativeStoryMatch(
                 storyId = story.id,
                 facetId = facet.facetId,
