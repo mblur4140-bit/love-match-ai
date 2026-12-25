@@ -354,8 +354,41 @@ internal object DraftAssessmentEngine {
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
             crossDomainFindings = crossDomain, selectedContext = context, generalText = general, professionalText = professional,
-            disclaimer = "이 결과는 자체 제작 자기보고 문항의 탐색적 요약입니다. 표준화·타당도·신뢰도 검증을 마친 임상검사나 진단 결과가 아니며, 점수만으로 질환이나 성격 특성을 확정할 수 없습니다."
+            disclaimer = "자체 제작 자기보고 문항을 바탕으로 한 결과이며, 표준화된 임상 진단검사를 대신하지 않습니다."
         )
+    }
+
+    private fun standoutDomain(domains: List<DraftDomainResult>): DraftDomainResult? {
+        val comparable = domains.filter { it.meanScore != null && it.scoredCount >= 3 }
+            .groupBy { it.meaning to it.metric }
+        return comparable.values.mapNotNull { group ->
+            val ordered = group.sortedByDescending { it.meanScore ?: Double.NEGATIVE_INFINITY }
+            val top = ordered.firstOrNull() ?: return@mapNotNull null
+            val next = ordered.getOrNull(1) ?: return@mapNotNull null
+            if (top.meanScore!! - next.meanScore!! >= 1.5) top else null
+        }.maxByOrNull { it.meanScore ?: Double.NEGATIVE_INFINITY }
+    }
+
+    private fun standoutHeading(test: DraftTest): String = when (test.route) {
+        118 -> "요즘 마음에서 눈여겨볼 부분"
+        119 -> "마음이 민감하게 반응하는 순간"
+        120 -> "생각과 행동에서 반복되는 지점"
+        121 -> "사람들 사이에서 긴장이 커지는 순간"
+        122 -> "관계에서 반복되기 쉬운 모습"
+        123 -> "자신을 바라보는 방식"
+        124 -> "부담이 쌓이는 지점"
+        125 -> "에너지가 소모되는 지점"
+        126 -> "휴식과 회복에서 드러나는 모습"
+        127 -> "음주와 생활에서 살펴볼 부분"
+        128 -> "식사와 몸의 신호에서 눈여겨볼 부분"
+        129 -> "갑작스러운 불안 반응에서 살펴볼 부분"
+        130 -> "기억과 긴장 반응에서 드러나는 모습"
+        131 -> "기분과 에너지 변화에서 눈여겨볼 부분"
+        Theme2Routes.BPD_TEST -> "관계와 감정에서 반복되는 모습"
+        Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 표현하는 방식"
+        Theme2Routes.EMPATHY_TEST -> "당신의 공감이 드러나는 방식"
+        Theme2Routes.AUTISM_TEST -> "일상에서 편안함을 좌우하는 요소"
+        else -> "이번 결과에서 눈에 띄는 부분"
     }
 
     private fun generalNarrative(
@@ -363,30 +396,42 @@ internal object DraftAssessmentEngine {
         crossDomain: List<DraftCrossDomainFinding>, answered: Int, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("이번 결과를 함께 살펴볼게요. 전체 ${test.questions.size}개 문항 가운데 ${answered}개에 답해 주셨고, ${test.instructions} 동안의 경험을 바탕으로 정리했습니다.\n")
-        append("${testOverview(test)}\n")
-        selectedContext?.let { append("말씀해 주신 생활 맥락은 ${it}입니다. 이 배경도 결과를 이해할 때 함께 고려했어요.\n") }
+        append("${test.instructions} 동안의 경험을 바탕으로 ${testOverview(test)}\n")
+        selectedContext?.let { append("선택한 생활 맥락은 ${it}입니다.\n") }
         append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             append(scored.joinToString("\n\n") { domain ->
                 "${domain.domain}에서는\n${friendlyScoreDescription(domain.meanScore!!, domain.meaning, domain.metric)} ${domainFocus(domain.domain)}"
             })
-            append("\n\n각 영역은 서로 다른 경험을 살펴보기 때문에 하나의 점수로 합쳐 우열을 정하지 않았습니다. 어느 영역이 더 높다는 사실만으로 그 이유까지 알 수 있는 것은 아니에요.")
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
-            append("이번 응답에는 점수로 바꾸지 않고 별도로 살펴봐야 하는 상황 정보가 포함되어 있어요. 이런 내용은 숫자로 단순화하지 않고 필요한 안내와 함께 다루겠습니다.")
+            append("점수로 바꾸지 않고 상황을 이해하는 데 필요한 응답도 함께 살펴봤어요.")
         } else {
-            append("현재는 경험의 경향을 설명할 만큼 점수화할 수 있는 응답이 충분하지 않아요. 판단하기 어렵거나 확신이 없는 응답을 억지로 해석하지 않았습니다.")
+            append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
-        crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }.forEach { finding ->
-            append("\n\n${finding.firstDomain}과 ${finding.secondDomain}에서는 응답 양상이 서로 다르게 나타났어요. 두 경험이 각기 다른 상황에서 나타날 수 있다는 뜻으로 이해해 주세요. 어느 한쪽이 다른 쪽의 원인이라고 볼 근거는 아닙니다.")
+
+        standoutDomain(domains)?.let { domain ->
+            append("\n\n${standoutHeading(test)}\n")
+            append("${domain.domain}이 같은 기준으로 살펴본 다른 영역보다 뚜렷하게 높게 나타났어요. ${domainFocus(domain.domain)}")
+            append(when (domain.meaning) {
+                DraftSignalMeaning.PERSONAL_RESOURCE -> " 이 부분은 현재 활용하고 있는 강점으로 연결할 수 있습니다."
+                DraftSignalMeaning.PATTERN_ENDORSEMENT -> " 이 주제가 관계와 일상에서 어떤 모습으로 이어지는지 살펴보면 자신을 이해하는 데 도움이 됩니다."
+                else -> " 이 경험이 두드러지는 생활 장면을 살펴보면 필요한 지원이나 조정 지점을 찾을 수 있습니다."
+            })
         }
-        patterns.filter { it.state == DraftPatternState.VARIABLE }.forEach { finding ->
-            append("\n\n${finding.facetLabel}에서는 응답이 한 방향으로만 모이지 않았어요. 사람은 상황이나 상대, 피로도에 따라 다르게 반응할 수 있습니다. 이 차이를 모순으로 보기보다 어떤 때에 달라지는지 살펴보면 자신을 이해하는 데 도움이 됩니다.")
-        }
-        if (coverage < 0.8) append("\n\n아직 답하지 않은 문항이 있어 일부 내용은 충분히 살펴보지 못했어요. 지금 확인된 응답 범위 안에서만 조심스럽게 해석했습니다.")
-        if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 따로 살펴볼 응답도 포함되어 있어요. 이런 어려움이 지금도 이어지거나 스스로 감당하기 버겁다면 혼자 견디기보다 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
-        append("\n\n이 결과는 당신을 진단하거나 규정하기 위한 것이 아닙니다. 수면과 건강 상태, 스트레스, 주변 환경과 맡은 역할에 따라 경험은 달라질 수 있어요. 지금의 결과를 자신을 이해하는 하나의 출발점으로 활용해 주세요.")
+
+        crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
+            .sortedByDescending { it.difference }.take(1).forEach { finding ->
+                append("\n\n${finding.firstDomain}과 ${finding.secondDomain}에서는 응답 수준이 다르게 나타났어요. 두 영역에서 경험하는 상황과 부담이 서로 다를 수 있음을 보여줍니다.")
+            }
+        patterns.filter { it.state == DraftPatternState.VARIABLE }.map { it.facetLabel }.distinct()
+            .takeIf { it.isNotEmpty() }?.let { labels ->
+                append("\n\n상황에 따라 달라지는 부분\n")
+                append("${labels.joinToString("·")}에서는 응답이 한 방향으로 모이지 않았어요. 상대와 환경, 맡은 역할에 따라 달라지는 모습이 반영되어 있습니다.")
+            }
+        if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
+        if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
+        append("\n\n각 영역에서 나타난 모습을 실제 생활과 연결해 살펴보면 자신에게 필요한 변화와 지원을 찾는 데 도움이 됩니다.")
     }
 
     private fun professionalNarrative(
@@ -394,35 +439,36 @@ internal object DraftAssessmentEngine {
         patterns: List<DraftPatternFinding>, crossDomain: List<DraftCrossDomainFinding>,
         answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("먼저 이번 검사에서 살펴본 내용을 설명드릴게요. ${test.title}은 ${test.instructions} 동안의 경험을 바탕으로 ${testOverview(test)}\n")
+        append("${test.title}은 ${test.instructions} 동안의 경험을 바탕으로 ${testOverview(test)}\n")
         append("전체 ${test.questions.size}개 문항 중 ${answered}개에 답해 주셨습니다. ")
-        selectedContext?.let { append("말씀해 주신 생활 맥락은 ${it}이며, 아래 해석에서도 이 배경을 함께 고려했습니다. ") }
-        append("아래 내용은 응답을 종합해 이해하기 쉽게 풀어 쓴 것으로, 질문이나 선택한 답변을 그대로 보여주는 방식은 사용하지 않습니다.\n\n")
+        selectedContext?.let { append("선택한 생활 맥락은 ${it}입니다. ") }
+        append("아래에서는 영역별 결과와 서로 연결되는 특징을 자세히 살펴봅니다.\n\n")
 
-        if (patterns.isNotEmpty()) {
-            append("응답에서 살펴볼 수 있는 차이\n")
-            patterns.filter { it.state != DraftPatternState.INSUFFICIENT }.forEach { finding ->
-                if (finding.state == DraftPatternState.VARIABLE) {
-                    append("${finding.facetLabel}과 관련해서는 응답이 한결같은 방향으로 모이지 않았어요. 같은 주제라도 경험하는 상황에 따라 다르게 느낄 수 있다는 뜻일 수 있습니다. ")
-                } else {
-                    append("${finding.facetLabel}에서는 살펴본 응답들이 비교적 비슷한 방향을 보였어요. 다만 이것이 성격이 늘 일정하다거나 검사 자체의 신뢰도가 검증되었다는 뜻은 아닙니다. ")
+        standoutDomain(domains)?.let { domain ->
+            append("${standoutHeading(test)}\n")
+            append("${domain.domain}은 같은 측정 기준을 사용하는 다른 영역보다 뚜렷하게 높았습니다. ${domainFocus(domain.domain)} ")
+            append(when (domain.meaning) {
+                DraftSignalMeaning.PERSONAL_RESOURCE -> "이미 활용하고 있는 대처 자원으로 볼 수 있습니다. 이 자원이 어떤 상황에서 효과적인지 구체적으로 살펴보세요.\n\n"
+                DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 주제가 실제 생활에서 어떤 관계와 상황에 연결되는지 살펴보면 반복되는 선택을 이해하는 데 도움이 됩니다.\n\n"
+                else -> "이 경험이 두드러지는 장면과 일상에 미치는 영향을 함께 살펴보면 필요한 지원과 환경 조정이 더 분명해집니다.\n\n"
+            })
+        }
+
+        val variableFacets = patterns.filter { it.state == DraftPatternState.VARIABLE }
+            .map { it.facetLabel }.distinct()
+        if (variableFacets.isNotEmpty()) {
+            append("상황에 따라 달라지는 부분\n")
+            append("${variableFacets.joinToString("·")}에서는 응답이 한 방향으로 모이지 않았습니다. 상대, 환경, 피로도와 맡은 역할에 따라 경험이 달라지는 모습이 반영되어 있습니다.\n\n")
+        }
+
+        crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
+            .sortedByDescending { it.difference }.take(2).takeIf { it.isNotEmpty() }?.let { findings ->
+                append("영역 사이의 차이\n")
+                findings.forEach { finding ->
+                    append("${finding.firstDomain}과 ${finding.secondDomain}은 응답 수준에 차이가 있습니다. 두 영역은 서로 다른 생활 경험을 다루므로, 한 영역의 결과로 다른 영역의 원인을 설명하기보다 각 상황을 구분해 보는 것이 정확합니다.\n")
                 }
                 append("\n")
             }
-            if (patterns.all { it.state == DraftPatternState.INSUFFICIENT }) {
-                append("비교할 수 있는 응답이 충분하지 않아 반복되는 양상을 설명하기는 어렵습니다.\n")
-            }
-            append("이 차이는 응답 안에서 관찰된 경향을 설명하기 위한 것이며, 심리검사의 통계적 신뢰도나 일관성을 판정하는 결과는 아닙니다.\n\n")
-        }
-
-        val meaningfulComparisons = crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
-        if (meaningfulComparisons.isNotEmpty()) {
-            append("서로 다른 생활 영역을 함께 볼 때\n")
-            meaningfulComparisons.forEach { finding ->
-                append("${finding.firstDomain}과 ${finding.secondDomain}은 응답 양상이 달랐어요. 이는 두 영역에서 경험하는 부담이나 편안함이 같지 않을 수 있음을 보여줍니다. 한 영역의 결과로 다른 영역의 원인을 설명할 수는 없으므로, 각각의 생활 장면을 나누어 살펴보는 편이 정확합니다.\n")
-            }
-            append("\n")
-        }
 
         domains.forEach { domain ->
             append("${domain.domain}에서는\n")
@@ -431,33 +477,31 @@ internal object DraftAssessmentEngine {
                 append(friendlyScoreDescription(mean, domain.meaning, domain.metric) + " ")
                 append(domainFocus(domain.domain))
                 if (domain.scoredCount < domain.answered) {
-                    append(" 일부 응답은 판단하기 어렵거나 점수로 바꾸기 어려워 해석에 포함하지 않았습니다.")
+                    append(" 판단하기 어렵거나 점수화하지 않은 응답은 평균에서 제외했습니다.")
                 }
                 if (domain.scoredCount < 3) {
-                    append(" 이 영역은 해석에 활용할 수 있는 응답이 적으므로, 현재 결과만으로 뚜렷한 경향을 말하기는 어렵습니다.")
+                    append(" 이 영역은 확인된 응답이 적어 결과를 구체적으로 설명하기 어렵습니다.")
                 }
                 val scores = domain.evidence.mapNotNull { it.interpretedScore }
                 if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
-                    append(" 다만 이 주제 안에서도 응답 차이가 보여요. 늘 같은 방식으로 경험한다고 보기보다 어떤 상황에서 달라지는지 함께 살펴보는 것이 좋겠습니다.")
+                    append(" 이 영역 안에서도 응답 수준에 차이가 나타났습니다. 경험이 달라지는 상황을 구분해 살펴보세요.")
                 }
             } else if (domain.meaning == DraftSignalMeaning.CONTEXT_ONLY || domain.meaning == DraftSignalMeaning.SAFETY_CHECK) {
-                append("이 내용은 점수로 환산하지 않고 상황을 이해하기 위한 정보로 다루었습니다. 숫자로 표현하지 않는 편이 더 적절한 응답입니다.")
+                append("이 응답은 점수에 합산하지 않고 상황을 이해하는 정보로 반영했습니다.")
             } else {
-                append("판단하기 어렵거나 점수로 해석할 수 없는 응답이어서 이 영역의 경향을 설명하기에는 자료가 충분하지 않습니다.")
+                append("점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다.")
             }
             append("\n\n")
         }
 
         if (safety.isNotEmpty()) {
-            append("따로 살펴볼 필요가 있는 내용\n")
-            append("일부 응답은 일반적인 성향 점수와 분리해 안전·건강과 관련된 확인 정보로 다루었습니다. 개별 답변을 공개하거나 낙인을 붙이지 않습니다. 현재 자신이나 주변 사람의 안전이 걱정되거나 일상 유지가 어려울 정도라면, 혼자 해결하려 하지 말고 의료·정신건강 전문가 또는 지역 지원기관에 바로 도움을 요청해 주세요.\n\n")
+            append("건강과 안전에 관한 응답\n")
+            append("일부 응답은 일반 영역 점수와 분리해 살펴봤습니다. 현재 안전이 걱정되거나 일상 유지가 어려울 정도라면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.\n\n")
         }
         if (coverage < 0.8) {
-            append("이번 결과를 해석할 때 참고할 점\n")
-            append("답하지 않은 문항이 있어 모든 영역을 충분히 확인하지 못했습니다. 현재 확인된 내용만 설명했으며, 비어 있는 응답을 임의로 추정하지 않았습니다.\n\n")
+            append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
         }
-        append("검사 해석의 한계\n")
-        append("이 검사는 자체 제작 자기보고 문항으로, 표준화된 규준이나 진단 기준이 확립된 임상 도구가 아닙니다. 여기에 담긴 설명은 현재 응답을 이해하기 위한 참고 자료이며, 질환의 유무나 심각도를 판정하지 않습니다. 실제 어려움이 지속되거나 생활에 큰 영향을 준다면 전문가와 함께 구체적인 상황을 살펴보는 것이 좋습니다.")
+        append("영역별 결과를 실제 생활에서 관찰한 경험과 연결해 살펴보세요. 필요한 경우 생활 환경이나 지원 방법을 구체적으로 조정할 수 있습니다.")
     }
 
     private fun testOverview(test: DraftTest): String = when (test.route) {
@@ -579,30 +623,57 @@ internal object DraftAssessmentEngine {
             score < 3.2 -> 3
             else -> 4
         }
-        val phrase = when (meaning) {
+        return when (meaning) {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
-                EvidenceMetric.FREQUENCY -> listOf("거의 나타나지 않는", "드물게 나타나는", "상황에 따라 나타나는", "비교적 자주 나타나는", "자주 나타나는")[band]
-                EvidenceMetric.AGREEMENT -> listOf("동의 정도가 매우 낮은", "동의 정도가 낮은", "중간 정도인", "동의 정도가 비교적 높은", "동의 정도가 높은")[band]
-                EvidenceMetric.IMPACT -> listOf("일상에 미치는 영향이 거의 없는", "영향이 적은", "영향이 상황에 따라 다른", "영향이 비교적 큰", "영향이 큰")[band]
-                EvidenceMetric.DURATION -> listOf("지속 기간이 매우 짧은", "지속 기간이 짧은", "며칠 이어지는", "비교적 오래 이어지는", "오래 이어지는")[band]
-                else -> listOf("거의 확인되지 않는", "드물게 확인되는", "상황에 따라 확인되는", "비교적 자주 확인되는", "자주 확인되는")[band]
+                EvidenceMetric.FREQUENCY -> listOf(
+                    "이런 경험은 거의 없었다고 답했어요.", "이런 경험은 드물게 있었다고 답했어요.",
+                    "이런 경험은 때때로 있었다고 답했어요.", "이런 경험은 자주 있었다고 답했어요.",
+                    "이런 경험은 매우 자주 있었다고 답했어요."
+                )[band]
+                EvidenceMetric.IMPACT -> listOf(
+                    "일상에 미치는 영향은 거의 없다고 답했어요.", "일상에 미치는 영향은 크지 않다고 답했어요.",
+                    "일상에 미치는 영향은 상황에 따라 달랐어요.", "일상에 미치는 영향이 꽤 있다고 답했어요.",
+                    "일상에 미치는 영향이 크다고 답했어요."
+                )[band]
+                EvidenceMetric.DURATION -> listOf(
+                    "경험이 이어지는 기간은 짧다고 답했어요.", "경험이 오래 이어지는 경우는 드물다고 답했어요.",
+                    "경험이 며칠 이어지는 경우가 있다고 답했어요.", "경험이 비교적 오래 이어진다고 답했어요.",
+                    "경험이 오래 이어지는 편이라고 답했어요."
+                )[band]
+                else -> listOf(
+                    "이 내용에 대한 동의는 매우 낮았어요.", "이 내용에 대한 동의는 낮았어요.",
+                    "이 내용에는 중간 정도로 동의했어요.", "이 내용에 비교적 높은 동의를 보였어요.",
+                    "이 내용에 높은 동의를 보였어요."
+                )[band]
             }
-            DraftSignalMeaning.PERSONAL_RESOURCE -> when (metric) {
-                EvidenceMetric.AGREEMENT -> listOf("자신의 대처 자원이나 기술을 활용할 수 있다고 느끼는 정도가 매우 낮은", "낮은", "중간 정도인", "비교적 높은", "높은")[band]
-                else -> listOf("거의 활용되지 않는", "드물게 활용되는", "상황에 따라 활용되는", "비교적 자주 활용되는", "자주 활용되는")[band]
-            }
+            DraftSignalMeaning.PERSONAL_RESOURCE -> listOf(
+                "이 자원은 거의 활용하지 않는다고 답했어요.", "이 자원은 드물게 활용한다고 답했어요.",
+                "이 자원은 상황에 따라 활용한다고 답했어요.", "이 자원을 자주 활용한다고 답했어요.",
+                "이 자원을 꾸준히 활용한다고 답했어요."
+            )[band]
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
-                EvidenceMetric.FREQUENCY -> listOf("거의 나타나지 않는", "드물게 나타나는", "간헐적으로 나타나는", "반복해서 나타나는", "자주 나타나는")[band]
-                EvidenceMetric.DURATION -> listOf("지속되지 않거나 매우 짧은", "하루 이내로 짧은", "2~3일 이어지는", "4~6일 이어지는", "일주일 이상 이어지는")[band]
-                EvidenceMetric.IMPACT -> listOf("생활에 미치는 영향이 거의 없는", "영향이 적은", "일부 영향이 있는", "영향이 비교적 큰", "영향이 큰")[band]
-                else -> listOf("동의 정도가 낮은", "동의 정도가 다소 낮은", "상황에 따라 달라지는", "동의 정도가 비교적 높은", "동의 정도가 높은")[band]
+                EvidenceMetric.FREQUENCY -> listOf(
+                    "이런 양상은 거의 나타나지 않는다고 답했어요.", "이런 양상은 드물게 나타난다고 답했어요.",
+                    "이런 양상은 간헐적으로 나타난다고 답했어요.", "이런 양상은 반복해서 나타난다고 답했어요.",
+                    "이런 양상은 자주 나타난다고 답했어요."
+                )[band]
+                EvidenceMetric.DURATION -> listOf(
+                    "이런 경험은 거의 이어지지 않는다고 답했어요.", "이런 경험은 짧게 이어진다고 답했어요.",
+                    "이런 경험은 며칠 이어진다고 답했어요.", "이런 경험은 여러 날 이어진다고 답했어요.",
+                    "이런 경험은 일주일 이상 이어진다고 답했어요."
+                )[band]
+                EvidenceMetric.IMPACT -> listOf(
+                    "생활에 미치는 영향은 거의 없다고 답했어요.", "생활에 미치는 영향은 크지 않다고 답했어요.",
+                    "생활에 일부 영향이 있다고 답했어요.", "생활에 미치는 영향이 꽤 있다고 답했어요.",
+                    "생활에 미치는 영향이 크다고 답했어요."
+                )[band]
+                else -> listOf(
+                    "이 패턴에 대한 동의는 낮았어요.", "이 패턴에 대한 동의는 다소 낮았어요.",
+                    "이 패턴은 상황에 따라 달랐어요.", "이 패턴에 비교적 높은 동의를 보였어요.",
+                    "이 패턴에 높은 동의를 보였어요."
+                )[band]
             }
-            else -> "점수로 해석하지 않는"
-        }
-        return if (meaning == DraftSignalMeaning.PERSONAL_RESOURCE && metric == EvidenceMetric.AGREEMENT) {
-            "이 영역에서는 $phrase 모습이 응답에서 나타났어요."
-        } else {
-            "이 영역과 관련된 경험은 $phrase 모습으로 응답에서 나타났어요."
+            else -> "이 응답은 점수에 합산하지 않았어요."
         }
     }
 
