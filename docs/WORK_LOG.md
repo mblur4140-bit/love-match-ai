@@ -9923,7 +9923,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 상태: 소스 반영 확인. 해당 수정 커밋의 GitHub Actions run #2218 진행 중이며 컴파일·단위 테스트 결과 대기. APK 미빌드, 실기기 UI 미검증.
 
 
-### 2026-12-26T08:??:??+09:00 이야기 대비 영역 라벨의 의미·측정 지표 일치 검증
+### 2026-12-26T08:09:52.570+09:00 이야기 대비 영역 라벨의 의미·측정 지표 일치 검증
 
 - 작업자: ChatGPT
 - 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 조립 계층
