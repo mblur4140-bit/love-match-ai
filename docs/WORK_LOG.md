@@ -7844,3 +7844,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 장면별 평균과 실제 점수화 응답 수를 별도 값으로 유지하고, 문장에는 실제 응답 수를 표시하도록 보정했다.
 - 기준 커밋: `0492daab39ae6e9f2c6ec581781180e91460ccaf`; 직전 소스/테스트 변경 커밋: `e60bf02f1cbdb9c96d6f4a261bb810b72052f5a2`; 수정 커밋: `d142aa7b15c1f48c3b833c00d81e8a0c7a1dfdfb`.
 - 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 결과 대기; APK 및 실기기 UI 미검증.
+
+
+### 2026-12-26T04:29:54 KST — 단일검사 서술 검증 문구 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI·ADHD·사이코패스 검사 결과(114–116)
+- 대형 기능 모듈: 단일검사 일반·전문 리포트 서술 회귀 테스트
+- 작은 세부 모듈: `oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 요청/이유: 테스트가 실제 일반 리포트의 측정 표현인 '자기보고 신호' 대신 생성되지 않는 '응답 신호' 표현을 기대할 수 있음을 확인했다.
+- 변경 내용: 테스트가 실제 생성 문구인 '자기보고 신호'를 확인하도록 조정했다. 리포트 생성 로직과 점수 계산은 변경하지 않았다.
+- 기준 커밋: `197b613a42e7e7cec510270d09a6d13cb9e6d1cf`; 수정 커밋: `0d2023d57e2b479fa0853c96562fbe33171d6f62`.
+- 검증 상태: GitHub 저장 결과 확인. CI 단위 테스트 대기; APK 및 실기기 UI 미검증.
