@@ -695,7 +695,7 @@ internal object DraftAssessmentEngine {
         }
         if (reportDomains.isNotEmpty()) {
             append(reportDomains.groupBy { it.domain }.entries.joinToString("\n\n") { (name, entries) ->
-                "$name에서는\n${domainNarratives(entries, professional = false)}"
+                "${name}에서는\n${domainNarratives(entries, professional = false)}"
             })
         } else if (domains.any { it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
             append("일부 응답은 일반 영역 점수와 분리해 안전 확인 정보로 살펴봤어요.")
@@ -718,7 +718,7 @@ internal object DraftAssessmentEngine {
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
 
         domains.groupBy { it.domain }.forEach { (name, entries) ->
-            append("$name에서는\n")
+            append("${name}에서는\n")
             append(domainNarratives(entries, professional = true))
             append("\n\n")
         }
