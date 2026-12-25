@@ -9907,3 +9907,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `37b24524205ecf2409f802012cb5d40a78a7a717`.
 - 검증 상태: Kotlin 컴파일 오류 원인 확인 및 수정 저장. 수정 후 CI 실행 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:08:47+09:00 Kotlin 이야기 매처 람다 반환 라벨 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기·비유 매칭 인프라
+- 대형 기능 모듈: 개인 자원 근거와 이야기 후보 매칭
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`의 바깥 `rules.mapNotNull rule@` 람다 반환 지점
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`, `docs/WORK_LOG.md`
+- 변경 이유: GitHub Actions 검증 run #2209에서 `return@mapNotNull` 4곳이 `rule@`로 명명된 바깥 람다의 유효하지 않은 반환 라벨로 판정되어 Kotlin 컴파일이 실패함.
+- 변경 내용: 이야기 조회, 태그 불일치, 근거 요구사항 불일치, 스트레스 대비 근거 부재의 네 반환 라벨을 모두 `return@rule`로 맞춤. 후보 내부 `facetCandidate@` 반환과 분석·점수·문항 데이터는 변경하지 않음.
+- 기준 커밋: `770a434e562d0552b4dfd7bda8d9e95012dfed63`.
+- 결과 커밋: `37b24524205ecf2409f802012cb5d40a78a7a717`.
+- 검증 상태: 소스 반영 확인. 해당 수정 커밋의 GitHub Actions run #2218 진행 중이며 컴파일·단위 테스트 결과 대기. APK 미빌드, 실기기 UI 미검증.
