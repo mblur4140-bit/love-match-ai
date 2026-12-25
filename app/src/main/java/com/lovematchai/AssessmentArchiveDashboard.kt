@@ -79,8 +79,8 @@ internal fun assessmentArchiveProgress(
     )
 }
 
-private data class CategoryVector(val art: String, val accent: Color, val highlight: Color)
-private fun categoryVector(name: String): CategoryVector {
+internal data class CategoryVector(val art: String, val accent: Color, val highlight: Color)
+internal fun categoryVector(name: String): CategoryVector {
     val n = NeonAssessmentDesign
     return when (name) {
         "성격과 관계" -> CategoryVector("nbti", n.cyan, Color(0xFF9BFFF3))

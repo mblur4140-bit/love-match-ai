@@ -185,8 +185,8 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                 }
                             }
                         }
-                        OutlinedTextField(value = subject, onValueChange = { subject = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("제목")) }, singleLine = true)
-                        OutlinedTextField(value = body, onValueChange = { body = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("문의 내용")) }, minLines = 4)
+                        OutlinedTextField(value = subject, onValueChange = { subject = it.take(80) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = if(Theme2Design.active) neonInputColors() else OutlinedTextFieldDefaults.colors(), label = { Text(appText("제목")) }, singleLine = true)
+                        OutlinedTextField(value = body, onValueChange = { body = it.take(3000) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = if(Theme2Design.active) neonInputColors() else OutlinedTextFieldDefaults.colors(), label = { Text(appText("문의 내용")) }, minLines = 4)
                         val submitTicket: () -> Unit = {
                             scope.launch {
                                 busy = true
@@ -235,7 +235,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             if (tickets.length() == 0) item {
                 if(Theme2Design.active) Column(Modifier.fillMaxWidth().padding(vertical=12.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    NeonSymbol("mail", Modifier.size(54.dp))
+                    NeonVectorMedallion("mail", Modifier.size(64.dp))
                     Text(appText("아직 접수한 문의가 없습니다."),color=Theme2Design.textSecondary)
                 } else Text(appText("아직 접수한 문의가 없습니다."), color = ink.copy(alpha=.6f))
             }
@@ -262,7 +262,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
             }
             if (selected?.optString("status") != "closed") {
                 item {
-                    OutlinedTextField(value = reply, onValueChange = { reply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), label = { Text(appText("추가 메시지")) }, minLines = 2)
+                    OutlinedTextField(value = reply, onValueChange = { reply = it.take(3000) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = if(Theme2Design.active) neonInputColors() else OutlinedTextFieldDefaults.colors(), label = { Text(appText("추가 메시지")) }, minLines = 2)
                     val submitReply: () -> Unit = {
                         scope.launch {
                             busy = true

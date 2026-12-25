@@ -114,7 +114,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                 if (Theme2Design.active && notices.length()==0 && !busy) {
                     Column(Modifier.fillMaxWidth().padding(vertical=24.dp),horizontalAlignment=androidx.compose.ui.Alignment.CenterHorizontally,
                         verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        NeonSymbol("notice", Modifier.size(62.dp))
+                        NeonVectorMedallion("notice", Modifier.size(76.dp))
                         Text(message,color=Theme2Design.textSecondary,style=MaterialTheme.typography.bodyMedium,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 } else Text(message, color = ink.copy(alpha = .72f), style = MaterialTheme.typography.bodyMedium)

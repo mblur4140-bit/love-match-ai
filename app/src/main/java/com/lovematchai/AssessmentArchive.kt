@@ -7,6 +7,14 @@ import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import android.util.Base64
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -236,10 +244,18 @@ internal class AssessmentArchiveSession(
 internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
     val n = NeonAssessmentDesign
     val accent = n.accent(record.art)
+    NeonReportDataVisual(record, professional)
     NeonPanel(accent = accent) {
-        Text(if (professional) record.professionalHeading else record.generalHeading,
-            color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-        Text(if (professional) record.professionalText else record.generalText, color = n.ink, fontSize = 14.sp, lineHeight = 23.sp)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            NeonVectorMedallion(if(professional) "report_pro" else "book",Modifier.size(43.dp),accent)
+            Text(if (professional) record.professionalHeading else record.generalHeading,
+                color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,modifier=Modifier.weight(1f))
+        }
+        val narrative=if(professional) record.professionalText else record.generalText
+        narrative.split("\n\n").forEachIndexed { i,paragraph ->
+            if(i>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
+            Text(paragraph,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
+        }
     }
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
         color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -247,9 +263,8 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
         NeonPanel {
             NeonResponseMeter(section.title, section.answered, section.total, accent)
             section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
-            section.signal?.let {
-                LinearProgressIndicator(progress = { (it / 4.0).toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth().height(7.dp), color = accent, trackColor = n.outline)
+            section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }?.let {
+                NeonVectorMeter((it/4.0).toFloat(),accent,cells=16)
                 Text("자체 문항의 응답 경향이며 임상 점수는 아닙니다.", color = n.muted, fontSize = 11.sp)
             }
             (if (professional) section.professionalLines else section.generalLines).forEach { line ->
@@ -258,7 +273,13 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             }
         }
     }
-    Text(record.disclaimer, color = n.muted, fontSize = 11.sp, lineHeight = 17.sp)
+    NeonPanel {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            NeonSymbol("notice",Modifier.size(24.dp),tint=n.muted)
+            Text("해석 안내",color=n.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+        }
+        Text(record.disclaimer, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+    }
 }
 
 @Composable
@@ -293,11 +314,9 @@ internal fun AssessmentArchiveScreen(
         key(chosen.id, selectedKind) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (professionalCard) "전문 리포트" else "일반 리포트",
-                    color = n.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                Text(archiveDate(chosen.createdAt) + if (chosen.preview || chosen.sample) " · 테스트 기록" else "",
-                    color = n.muted, fontSize = 12.sp)
-                NeonReportOverview(chosen.title, chosen.art, chosen.answered, chosen.total, chosen.sample, chosen.preview)
+                Text(archiveDate(chosen.createdAt),color=n.muted,fontSize=12.sp)
+                NeonReportOverview(chosen.title, chosen.art, chosen.answered, chosen.total, chosen.sample, chosen.preview,
+                    reportKind=if(professionalCard) "전문 리포트" else "일반 리포트")
                 val access = if (professionalCard) AssessmentReportTabs(connection, chosen.id,
                     preview = chosen.preview || chosen.sample, accent = n.accent(chosen.art),
                     initialProfessional = true, showTabs = false) else true
@@ -336,28 +355,38 @@ internal fun AssessmentArchiveScreen(
         items(cards, key = { it.key }) { card ->
             val r = card.report
             val professional = card.kind == ArchiveReportKind.PROFESSIONAL
-            val accent = n.accent(r.art)
-            Card(onClick = { selectedKind = card.kind.name; selectedId = r.id },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 124.dp),
-                shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = n.surface),
-                border = BorderStroke(1.dp, accent.copy(alpha = .6f))) {
-                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        NeonSymbol(r.art, Modifier.size(29.dp))
-                        Text(card.kind.label, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text(r.title, color = n.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
-                    Text(archiveDate(r.createdAt), color = n.muted, fontSize = 11.sp)
-                    Text(if (professional) { if (AppFeatureFlags.reportAdsEnabled) "매번 광고 후 열기" else "열람 조건 확인" } else "무료 열람",
-                        color = accent, fontSize = 11.sp)
-                    if (r.preview || r.sample) Text("테스트 · 세션 내 기록", color = n.muted, fontSize = 10.sp)
+            val accent = if(professional) n.violet else n.cyan
+            val shape=RoundedCornerShape(15.dp)
+            Column(Modifier.fillMaxWidth().heightIn(min=132.dp).clip(shape)
+                .background(Brush.verticalGradient(listOf(accent.copy(alpha=.16f),n.surface,n.background)))
+                .border(1.dp,Brush.linearGradient(listOf(accent.copy(alpha=.95f),n.outline)),shape)
+                .clickable(role=Role.Button,onClick={ selectedKind=card.kind.name; selectedId=r.id })
+                .padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    NeonVectorMedallion(r.art,Modifier.size(35.dp))
+                    Text(card.kind.label,color=accent,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                    NeonSymbol(if(professional) "report_pro" else "book",Modifier.size(19.dp),tint=accent)
                 }
+                Text(r.title,color=n.ink,fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.Bold)
+                Text(archiveDate(r.createdAt),color=n.muted,fontSize=11.sp)
+                HorizontalDivider(color=accent.copy(alpha=.22f))
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    if(professional && AppFeatureFlags.reportAdsEnabled) NeonSymbol("lock",Modifier.size(15.dp),tint=accent)
+                    Text(if(professional) { if(AppFeatureFlags.reportAdsEnabled) "매번 광고 후 열기" else "열람 조건 확인" } else "무료 열람",
+                        color=accent,fontSize=11.sp,lineHeight=15.sp,modifier=Modifier.weight(1f))
+                    Text("›",color=accent,fontSize=14.sp)
+                }
+                if(r.preview || r.sample) Text("테스트 · 세션 내 기록",color=n.muted,fontSize=10.sp)
             }
         }
         if (!session.loading && cards.isEmpty()) {
             item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                 NeonPanel {
-                    Text("아직 보관된 검사 리포트가 없습니다.", color = n.ink, fontSize = 14.sp)
+                    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                        NeonVectorMedallion("book",Modifier.size(76.dp))
+                        Text("아직 보관된 검사 리포트가 없습니다.",color=n.ink,fontSize=14.sp,textAlign=TextAlign.Center)
+                    }
                     NeonAction("검사 둘러보기", onTests, Modifier.fillMaxWidth())
                 }
             }

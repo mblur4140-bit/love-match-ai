@@ -185,6 +185,44 @@ class NeonAssessmentDesignTest {
         }
     }
 
+
+    @Test fun reportSpectrumUsesStoredSignalsInEngineDirectionAndOmitsInvalidData() {
+        fun section(key:String,value:String,answered:Int=1)=ArchivedReportSection(key,answered,1,
+            commonLines=listOf("자기보고 선택 방향 · "+value))
+        val report=ArchivedAssessmentReport("r",Theme2Routes.NBTI_TEST,"NBTI","nbti",1L,4,4,
+            false,false,"일반","g","전문","p",
+            listOf(section("JP","0.00"),section("TF","-2.00"),section("EI","2.00"),section("SN","0.25")),"참고")
+        val axes=reportPreferenceAxes(report)
+        assertEquals(listOf("EI","SN","TF","JP"),axes.map { it.key })
+        assertEquals(0f,axes[0].position,.0001f)
+        assertEquals(1f,axes[2].position,.0001f)
+        assertEquals(.5f,axes[3].position,.0001f)
+        assertEquals(axes[0].left,axes[0].direction)
+        assertEquals(axes[2].right,axes[2].direction)
+        assertEquals("두 방식 함께",axes[1].direction)
+        val malformed=report.copy(sections=listOf(section("EI","NaN"),section("SN","3"),section("TF","-1",0),section("JP","bad")))
+        assertTrue(reportPreferenceAxes(malformed).isEmpty())
+        assertTrue(reportPreferenceAxes(report.copy(preview=true)).isEmpty())
+        assertTrue(reportPreferenceAxes(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
+    }
+
+    @Test fun reportSignalGraphsOnlyUseValidAdhdSelfReportMeans() {
+        val report=ArchivedAssessmentReport("a",Theme2Routes.ADHD_TEST,"ADHD","adhd",1L,3,3,
+            false,false,"일반","g","전문","p",listOf(
+                ArchivedReportSection("정리",1,1,signal=0.0),
+                ArchivedReportSection("주의",1,1,signal=4.0),
+                ArchivedReportSection("잘못된 값",1,1,signal=Double.NaN),
+                ArchivedReportSection("범위 초과",1,1,signal=4.1),
+                ArchivedReportSection("미응답",0,1,signal=2.0),
+                ArchivedReportSection("없는 값",1,1)
+            ),"참고")
+        assertEquals(listOf(0.0,4.0),reportResponseSignals(report).map { it.mean })
+        assertTrue(reportResponseSignals(report.copy(preview=true)).isEmpty())
+        assertTrue(reportResponseSignals(report.copy(route=Theme2Routes.PSYCHOPATHY_TEST)).isEmpty())
+        assertTrue(reportResponseSignals(report.copy(route=118)).isEmpty())
+        assertEquals(5,Theme2Routes.testCategoryRoutes.map { categoryVector(it.first).accent }.distinct().size)
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

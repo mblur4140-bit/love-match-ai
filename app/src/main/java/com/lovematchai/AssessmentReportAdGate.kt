@@ -247,7 +247,7 @@ internal fun AssessmentReportTabs(
 
     if (requested && !professional) {
         NeonPanel(accent = accent) {
-            Text("전문 리포트 열기", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            NeonGateHeading("전문 리포트 열기","lock",accent)
             when {
                 policyChecking -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -481,7 +481,8 @@ internal fun AssessmentStartOrRetakeAction(
     if (introStyle) AssessmentIntroStartButton(retakeLabel, enabled && !requested) { verifyPolicy() }
     else NeonAction(retakeLabel, { verifyPolicy() }, Modifier.fillMaxWidth(), enabled = enabled && !requested)
     if (requested) {
-        NeonPanel {
+        NeonPanel(accent=n.violet) {
+            NeonGateHeading("재검사 준비","lock",n.violet)
             when {
                 checking -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

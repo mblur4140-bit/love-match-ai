@@ -565,8 +565,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = n.surface),
-                border = BorderStroke(1.dp, n.outline)
+                colors = CardDefaults.cardColors(containerColor = n.surface.copy(alpha=.94f)),
+                border = BorderStroke(1.dp,Brush.linearGradient(listOf(n.cyan.copy(alpha=.65f),n.outline,n.violet.copy(alpha=.52f))))
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(20.dp),
@@ -603,6 +603,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             onValueChange = { nickname = it.take(20) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp), colors = neonInputColors(),
                             label = { Text(appText("닉네임")) }
                         )
                         OutlinedButton(
@@ -649,6 +650,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             onValueChange = { referralCode = it.uppercase().filter { ch -> ch.isLetterOrDigit() }.take(16) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
+                            shape = RoundedCornerShape(14.dp), colors = neonInputColors(),
                             label = { Text(appText("초대 코드 (선택)")) },
                             supportingText = {
                                 Text(if (referralCode.isBlank()) appText("초대 링크로 설치했다면 자동 입력됩니다.") else appText("가입 정보에 함께 등록됩니다."))
@@ -660,7 +662,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         onValueChange = { email = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text(appText("이메일")) }
+                        shape = RoundedCornerShape(14.dp), colors = neonInputColors(),
+                            label = { Text(appText("이메일")) }
                     )
                     if (mode != "reset") {
                         OutlinedTextField(
@@ -669,6 +672,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
+                            shape = RoundedCornerShape(14.dp), colors = neonInputColors(),
                             label = { Text(appText("비밀번호 (8자 이상)")) }
                         )
                     }
@@ -794,11 +798,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         ) { Text(appText("인증 메일 다시 보내기")) }
                     }
                     if (message.isNotBlank()) {
-                        Text(
-                            appText(message),
-                            color = n.cyan,
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                        NeonServiceIntro("notice",appText(message))
                     }
                     if (mode == "login") {
                         Text(

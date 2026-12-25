@@ -1,6 +1,9 @@
 // App page: 로그인·홈·검사 허브·단일검사·결과 리포트·설정·공지사항·고객센터
 package com.lovematchai
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -168,6 +172,8 @@ internal fun NeonSymbol(art: String, modifier: Modifier = Modifier, tint: Color?
                         line(.02f,y,.19f,y)
                     }
                 }
+                "lock" -> {trace{m(-.20f,-.06f);l(-.20f,-.19f);c(-.20f,-.43f,.20f,-.43f,.20f,-.19f);l(.20f,-.06f)};outline(path{m(-.30f,-.06f);l(.30f,-.06f);l(.30f,.30f);l(-.30f,.30f);close()});drawCircle(accent,u*.043f,p(0f,.08f));line(0f,.10f,0f,.21f)}
+                "report_pro" -> {outline(path{m(-.27f,-.34f);l(.16f,-.34f);l(.30f,-.20f);l(.30f,.34f);l(-.27f,.34f);close()});trace{m(.16f,-.34f);l(.16f,-.20f);l(.30f,-.20f)};line(-.15f,.19f,-.15f,.04f);line(0f,.19f,0f,-.09f);line(.15f,.19f,.15f,-.01f)}
                 "book" -> {drawRoundRect(accent, p(-.25f,-.35f),Size(u*.50f,u*.70f),style=Stroke(sw*2));for(i in -1..1)drawLine(accent,p(-.13f,i*.13f),p(.13f,i*.13f),sw*1.5f)}
                 "settings" -> {drawCircle(accent,u*.25f,style=Stroke(sw*2));drawCircle(accent,u*.09f,style=Stroke(sw*2));repeat(8){i->val a=i*Math.PI/4;val x=cos(a).toFloat();val y=sin(a).toFloat();drawLine(accent,p(x*.25f,y*.25f),p(x*.36f,y*.36f),sw*2,cap=StrokeCap.Round)}}
                 else -> {drawCircle(accent,u*.31f,style=Stroke(sw*2));drawPath(path{m(-.17f,0f);l(-.04f,.13f);l(.20f,-.17f)},accent,style=Stroke(sw*2,cap=StrokeCap.Round))}
@@ -198,7 +204,7 @@ internal fun NeonServiceIntro(art: String, description: String, modifier: Modifi
     val n = NeonAssessmentDesign
     NeonPanel(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NeonSymbol(art, Modifier.size(48.dp))
+            NeonVectorMedallion(art, Modifier.size(57.dp))
             Text(description, color = n.ink, style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f))
         }
@@ -208,23 +214,25 @@ internal fun NeonServiceIntro(art: String, description: String, modifier: Modifi
 @Composable
 internal fun NeonBrand(modifier: Modifier = Modifier, compact: Boolean = false) {
     if(compact) Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        NeonSymbol("nbti",Modifier.size(50.dp))
+        NeonVectorMedallion("nbti",Modifier.size(60.dp))
         Column(Modifier.weight(1f)) {
             Text("NBTI",color=NeonAssessmentDesign.ink,fontSize=28.sp,lineHeight=33.sp,fontWeight=FontWeight.Black)
             Text("종합심리검사",color=NeonAssessmentDesign.ink,fontSize=15.sp,lineHeight=20.sp,fontWeight=FontWeight.Bold)
         }
     } else Column(modifier,horizontalAlignment=Alignment.CenterHorizontally){
-        NeonSymbol("nbti",Modifier.size(116.dp));Text("NBTI",color=NeonAssessmentDesign.ink,fontSize=38.sp,fontWeight=FontWeight.Black);Text("종합심리검사",color=NeonAssessmentDesign.ink,fontSize=22.sp,fontWeight=FontWeight.Bold)
+        NeonVectorMedallion("nbti",Modifier.size(128.dp));Text("NBTI",color=NeonAssessmentDesign.ink,fontSize=38.sp,fontWeight=FontWeight.Black);Text("종합심리검사",color=NeonAssessmentDesign.ink,fontSize=22.sp,fontWeight=FontWeight.Bold)
     }
 }
 
 @Composable
 internal fun NeonFeaturedCard(title:String,subtitle:String,art:String,onClick:()->Unit,modifier:Modifier=Modifier,status:String?=null) {
     val a=NeonAssessmentDesign.accent(art);val shape=RoundedCornerShape(17.dp)
-    Column(modifier.heightIn(min=154.dp).clip(shape).background(Brush.linearGradient(listOf(a.copy(alpha=.20f),NeonAssessmentDesign.surface,NeonAssessmentDesign.background)))
-        .border(1.5.dp,a.copy(alpha=.85f),shape).clickable(role=Role.Button,onClick=onClick).padding(12.dp),
+    Column(modifier.heightIn(min=166.dp).clip(shape)
+        .background(Brush.verticalGradient(listOf(a.copy(alpha=.17f),NeonAssessmentDesign.surface,NeonAssessmentDesign.background)))
+        .border(1.25.dp,Brush.linearGradient(listOf(a.copy(alpha=.94f),NeonAssessmentDesign.outline,NeonAssessmentDesign.violet.copy(alpha=.52f))),shape)
+        .clickable(role=Role.Button,onClick=onClick).padding(12.dp),
         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
-        NeonSymbol(art,Modifier.size(66.dp))
+        NeonVectorMedallion(art,Modifier.size(78.dp),a)
         Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.ExtraBold,fontSize=15.sp,textAlign=TextAlign.Center,lineHeight=19.sp)
         Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=12.sp,textAlign=TextAlign.Center,lineHeight=17.sp)
         if(status!=null)Text(status,modifier=Modifier.background(a.copy(alpha=.12f),RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
@@ -235,9 +243,11 @@ internal fun NeonFeaturedCard(title:String,subtitle:String,art:String,onClick:()
 @Composable
 internal fun NeonMenuRow(title:String,subtitle:String,art:String,status:String,onClick:()->Unit,enabled:Boolean=true) {
     val a=NeonAssessmentDesign.accent(art);val shape=RoundedCornerShape(15.dp)
-    Row(Modifier.fillMaxWidth().clip(shape).background(NeonAssessmentDesign.surface).border(1.dp,if(enabled)a.copy(alpha=.55f) else NeonAssessmentDesign.outline,shape)
+    Row(Modifier.fillMaxWidth().clip(shape)
+        .background(Brush.horizontalGradient(listOf(a.copy(alpha=.09f),NeonAssessmentDesign.surface)))
+        .border(1.dp,Brush.horizontalGradient(listOf(if(enabled)a.copy(alpha=.66f) else NeonAssessmentDesign.outline,NeonAssessmentDesign.outline)),shape)
         .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-        NeonSymbol(art,Modifier.size(44.dp))
+        NeonVectorMedallion(art,Modifier.size(47.dp),a)
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
             Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=21.sp)
             Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=12.sp,lineHeight=17.sp)
@@ -256,16 +266,32 @@ internal fun NeonCompletionRing(completed: Int, total: Int, modifier: Modifier =
     accent: Color = NeonAssessmentDesign.cyan, caption: String = "응답 완료") {
     val n = NeonAssessmentDesign
     val ratio = neonCompletionFraction(completed, total)
+    val progress by animateFloatAsState(ratio,animationSpec=tween(500),label="completionRing")
     Box(modifier.size(100.dp).progressSemantics(ratio), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val inset = 9.dp.toPx()
-            val diam = (size.minDimension - 2 * inset).coerceAtLeast(0f)
-            val origin = Offset((size.width - diam) / 2f, (size.height - diam) / 2f)
-            if (diam > 0f) {
-                drawArc(n.outline, -90f, 360f, false, origin, Size(diam, diam),
-                    style = Stroke(8.dp.toPx(), cap = StrokeCap.Round))
-                if (ratio > 0f) drawArc(accent, -90f, 360f * ratio, false, origin, Size(diam, diam),
-                    style = Stroke(8.dp.toPx(), cap = StrokeCap.Round))
+            val u=size.minDimension
+            val diam=u*.72f
+            val r=diam/2f
+            val origin=Offset(center.x-r,center.y-r)
+            if(diam<=0f) return@Canvas
+            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha=.14f),n.background.copy(alpha=.3f),Color.Transparent)),u*.5f)
+            repeat(48) { i ->
+                val angle=(i*7.5-90)*Math.PI/180
+                val dir=Offset(cos(angle).toFloat(),sin(angle).toFloat())
+                val outer=u*.47f
+                val inner=u*(if(i%4==0) .425f else .445f)
+                drawLine(if(i/48f<progress) accent.copy(alpha=.8f) else n.outline,center+dir*inner,center+dir*outer,
+                    if(i%4==0) 1.4.dp.toPx() else .8.dp.toPx(),cap=StrokeCap.Round)
+            }
+            drawCircle(n.outline.copy(alpha=.45f),r*.76f,style=Stroke(1.dp.toPx()))
+            drawArc(n.surfaceSoft,-90f,360f,false,origin,Size(diam,diam),style=Stroke(u*.09f))
+            if(progress>0f) {
+                drawArc(accent.copy(alpha=.15f),-90f,360f*progress,false,origin,Size(diam,diam),style=Stroke(u*.16f,cap=StrokeCap.Round))
+                drawArc(Brush.sweepGradient(listOf(n.cyan,accent,n.violet,n.cyan)),-90f,360f*progress,false,origin,Size(diam,diam),
+                    style=Stroke(u*.09f,cap=StrokeCap.Round))
+                val angle=(progress*360-90)*Math.PI/180
+                val point=center+Offset(cos(angle).toFloat()*r,sin(angle).toFloat()*r)
+                drawCircle(n.ink,u*.025f,point)
             }
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -293,10 +319,12 @@ internal fun NeonAssessmentIntro(title: String, description: String, art: String
 internal fun NeonQuestionChoice(label: String, text: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
     val n = NeonAssessmentDesign
     val shape = RoundedCornerShape(15.dp)
+    val fill by animateColorAsState(if(selected) n.surfaceSoft else n.surface,animationSpec=tween(190),label="choiceFill")
+    val stroke by animateColorAsState(if(selected) accent else n.outline,animationSpec=tween(190),label="choiceStroke")
     Card(modifier = Modifier.fillMaxWidth().clip(shape)
         .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-        shape = shape, colors = CardDefaults.cardColors(containerColor = if (selected) n.surfaceSoft else n.surface),
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else n.outline)) {
+        shape = shape, colors = CardDefaults.cardColors(containerColor = fill),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, Brush.linearGradient(listOf(stroke,if(selected) n.violet else stroke)))) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(13.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(30.dp).background(if (selected) accent else n.background, RoundedCornerShape(50)),
@@ -304,7 +332,11 @@ internal fun NeonQuestionChoice(label: String, text: String, selected: Boolean, 
                 Text(label, color = if (selected) n.background else accent, fontWeight = FontWeight.Bold)
             }
             Text(text, color = n.ink, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.weight(1f))
-            if (selected) Text("✓", color = accent, fontWeight = FontWeight.Bold)
+            if (selected) Canvas(Modifier.size(21.dp)) {
+                val path=Path().apply { moveTo(size.width*.15f,size.height*.52f);lineTo(size.width*.41f,size.height*.77f);lineTo(size.width*.86f,size.height*.22f) }
+                drawPath(path,accent.copy(alpha=.21f),style=Stroke(6.dp.toPx(),cap=StrokeCap.Round))
+                drawPath(path,accent,style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
+            }
         }
     }
 }
@@ -322,9 +354,7 @@ internal fun NeonQuestionProgress(domain: String, index: Int, answered: Int, tot
                 Text("진행 현황 ›", color = accent, fontSize = 12.sp, textAlign = TextAlign.End)
             }
         }
-        LinearProgressIndicator(progress = neonCompletionFraction(answered, total),
-            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(8.dp)),
-            color = accent, trackColor = n.outline)
+        NeonVectorMeter(neonCompletionFraction(answered,total),accent,cells=total.coerceIn(1,24))
         Text("선택 완료 $answered / $total", color = n.muted, fontSize = 11.sp, modifier = Modifier.align(Alignment.End))
     }
 }
@@ -356,10 +386,10 @@ internal fun NeonProgressPage(title: String, art: String, answered: Int, total: 
     val n = NeonAssessmentDesign
     val accent = n.accent(art)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        NeonSymbol(art, Modifier.size(84.dp))
+        NeonVectorMedallion(art, Modifier.size(96.dp),accent)
         Text(title, color = n.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
         Text("검사 진행 현황", color = n.muted, fontSize = 14.sp)
-        NeonCompletionRing(answered, total, Modifier.size(176.dp), accent, "선택 완료")
+        NeonCompletionRing(answered, total, Modifier.size(194.dp), accent, "선택 완료")
         NeonPanel(accent = accent) {
             Text("선택 완료 · $answered / $total", color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text("남은 문항 · ${(total - answered).coerceAtLeast(0)}개", color = n.muted)
@@ -374,15 +404,15 @@ internal fun NeonProgressPage(title: String, art: String, answered: Int, total: 
 /** The overview counts records only. Preview responses never become diagnostic results. */
 @Composable
 internal fun NeonReportOverview(title: String, art: String, completed: Int, total: Int,
-    sample: Boolean, previewOnly: Boolean = false) {
+    sample: Boolean, previewOnly: Boolean = false, reportKind: String? = null) {
     val n = NeonAssessmentDesign
     val accent = n.accent(art)
-    Text(if (sample || previewOnly) "분석 리포트 · 테스트" else "분석 리포트",
+    Text(listOfNotNull(reportKind ?: "분석 리포트", if(sample || previewOnly) "테스트" else null).joinToString(" · "),
         color = n.ink, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
     NeonPanel(accent = accent) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NeonSymbol(art, Modifier.size(50.dp))
+            NeonVectorMedallion(art, Modifier.size(76.dp),accent)
             Text(title, color = n.ink, fontSize = 17.sp, lineHeight = 23.sp,
                 fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
         }
@@ -425,9 +455,7 @@ internal fun NeonResponseMeter(domain: String, completed: Int, total: Int, accen
     val n = NeonAssessmentDesign
     Text(domain, color = n.ink, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
     Text("$completed / $total 문항 응답", color = n.muted, fontSize = 13.sp)
-    LinearProgressIndicator(progress = neonCompletionFraction(completed, total),
-        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(8.dp)),
-        color = accent, trackColor = n.outline)
+    NeonVectorMeter(neonCompletionFraction(completed,total),accent,cells=total.coerceIn(1,30))
 }
 
 @Composable
@@ -440,11 +468,12 @@ internal fun NeonReportTabs(labels: List<String>, selected: Int, onSelect: (Int)
             val chosen = selected == i
             val shape = RoundedCornerShape(10.dp)
             Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(shape)
-                .background(if (chosen) accent.copy(alpha = .16f) else Color.Transparent)
-                .border(1.dp, if (chosen) accent.copy(alpha = .7f) else Color.Transparent, shape)
+                .background(if(chosen) Brush.horizontalGradient(listOf(NeonAssessmentDesign.cyan,NeonAssessmentDesign.blue,accent))
+                    else Brush.horizontalGradient(listOf(n.surface,n.surface)))
+                .border(1.dp, if(chosen) n.ink.copy(alpha=.58f) else Color.Transparent, shape)
                 .selectable(selected = chosen, role = Role.Tab, onClick = { onSelect(i) })
                 .padding(vertical = 10.dp, horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(label, color = if (chosen) accent else n.muted, textAlign = TextAlign.Center,
+                Text(label, color = if (chosen) n.background else n.muted, textAlign = TextAlign.Center,
                     fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
             }
         }

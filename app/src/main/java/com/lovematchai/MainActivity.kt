@@ -28,6 +28,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.RepeatMode
@@ -1075,7 +1076,15 @@ fun LoveMatchApp(initialTab: Int = 0) {
                         }
                     }
                 ) { padding ->
-                    Box(Modifier.padding(padding).fillMaxSize()) {
+                    // Animate only the approved Theme 2 user routes, without retaining a second screen.
+                    val animatedRoute=Theme2Design.active && (selectedTab==0 || Theme2Routes.usesTransparentHeader(selectedTab))
+                    val entryOpacity=remember(selectedTab,animatedRoute) { Animatable(if(animatedRoute) .80f else 1f) }
+                    LaunchedEffect(entryOpacity) {
+                        if(animatedRoute) entryOpacity.animateTo(1f,tween(220))
+                    }
+                    Box(Modifier.padding(padding).fillMaxSize().then(
+                        if(animatedRoute) Modifier.graphicsLayer { alpha=entryOpacity.value } else Modifier
+                    )) {
                         if (Theme2Design.active) {
                             if (!transparentHeader) Theme2Backdrop(Modifier.matchParentSize(), selectedTab)
                         } else FantasyStorybookBackdrop(Modifier.matchParentSize())

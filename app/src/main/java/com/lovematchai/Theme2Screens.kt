@@ -432,22 +432,29 @@ private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? =
 internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.bottomSelected(selectedTab), onSelect: (Int) -> Unit) {
     val n=NeonAssessmentDesign
     val active=Theme2Routes.bottomSelected(selectedTab,listOf(selectedRoot))
-    Surface(color=n.background, shape=RoundedCornerShape(topStart=17.dp,topEnd=17.dp),border=BorderStroke(1.dp,n.outline)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=5.dp).selectableGroup(),
+    val navShape=RoundedCornerShape(topStart=21.dp,topEnd=21.dp)
+    Surface(color=Color.Transparent,shape=navShape,border=BorderStroke(1.dp,
+        Brush.verticalGradient(listOf(n.blue.copy(alpha=.55f),n.outline.copy(alpha=.52f))))) {
+        Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(n.surfaceSoft.copy(alpha=.88f),n.background.copy(alpha=.96f))))
+            .padding(horizontal=7.dp,vertical=5.dp).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(Triple(0,"home","홈"),Triple(Theme2Routes.TESTS,"nav_test","검사"),Triple(11,"book","리포트"),Triple(16,"settings","설정")).forEach{(tab,art,label)->
                 val selected=active==tab
                 val shape = RoundedCornerShape(12.dp)
                 val tint = if (selected) n.cyan else n.muted
                 Column(Modifier.weight(1f).heightIn(min=54.dp).clip(shape)
-                    .background(if (selected) n.cyan.copy(alpha = .12f) else Color.Transparent)
-                    .border(1.dp, if (selected) n.cyan.copy(alpha = .46f) else Color.Transparent, shape)
+                    .background(Brush.verticalGradient(if(selected) listOf(n.cyan.copy(alpha=.15f),n.violet.copy(alpha=.10f))
+                        else listOf(Color.Transparent,Color.Transparent)))
+                    .border(1.dp, if (selected) n.cyan.copy(alpha = .4f) else Color.Transparent, shape)
                     .selectable(selected=selected,role=Role.Tab,onClick={onSelect(tab)})
                     .padding(vertical = 4.dp, horizontal = 2.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
                     NeonSymbol(art,Modifier.size(26.dp), tint = tint)
                     Text(label,color=tint,fontSize=12.sp,lineHeight=16.sp,textAlign=TextAlign.Center,
                         fontWeight=if(selected)FontWeight.ExtraBold else FontWeight.Medium)
+                    Box(Modifier.padding(top=3.dp).width(22.dp).height(2.dp).clip(CircleShape)
+                        .background(if(selected) Brush.horizontalGradient(listOf(n.cyan,n.violet))
+                            else Brush.horizontalGradient(listOf(Color.Transparent,Color.Transparent))))
                 }
             }
         }
@@ -510,7 +517,7 @@ internal fun Theme2HomeScreen(
                 }
             }
         }
-        if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
+        if(visibility.visible.isEmpty()) NeonServiceIntro("nav_test","현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.")
         NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
         NeonMenuRow("나의 리포트","검사 결과와 과거 기록","book","›",onReports)
         Text("자기이해를 위한 자체 문항이며 의학적 진단을 대신하지 않습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
@@ -535,7 +542,7 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(
             val e=AssessmentMenuCatalog.entry(route)
             NeonMenuRow(e.title,e.description,e.art,if(e.draft && !canPreview)"준비 중 ›" else "시작 ›",{onAssessment(route)})
         }
-        if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
+        if(visibility.visible.isEmpty()) NeonServiceIntro("nav_test","현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.")
         if(!all)visibility.featured.filter { it in visibility.visible }.forEach{row(it)}
         else categories.forEach{(title,routes)->
             Theme2TestCategoryRow(title, routes.size, expanded == title) {
@@ -555,24 +562,18 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(
 @Composable
 private fun Theme2TestCategoryRow(title: String, count: Int, expanded: Boolean, onClick: () -> Unit) {
     val n = NeonAssessmentDesign
-    val art = when (title) {
-        "성격과 관계" -> "nbti"
-        "주의력과 행동" -> "adhd"
-        "마음 건강" -> "mood"
-        "심리 특성과 대처" -> "stress"
-        "생활 습관" -> "sleep"
-        else -> "nav_test"
-    }
-    val accent = n.accent(art)
+    val category=categoryVector(title)
+    val art=category.art
+    val accent=category.accent
     val shape = RoundedCornerShape(14.dp)
     Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(shape)
-        .background(if (expanded) n.surfaceSoft else n.surface)
-        .border(1.dp, if (expanded) accent else n.outline, shape)
+        .background(Brush.horizontalGradient(listOf(accent.copy(alpha=if(expanded) .18f else .09f),n.surface)))
+        .border(1.dp, Brush.horizontalGradient(listOf(accent.copy(alpha=if(expanded) .9f else .48f),n.outline)), shape)
         .clickable(role = Role.Button, onClick = onClick)
         .semantics { stateDescription = if (expanded) "펼쳐짐" else "접힘" }
         .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        NeonSymbol(art, Modifier.size(35.dp))
+        NeonVectorMedallion(art,Modifier.size(44.dp),accent)
         Text(title, modifier = Modifier.weight(1f), color = n.ink, fontSize = 15.sp,
             lineHeight = 20.sp, fontWeight = FontWeight.Bold)
         Text("${count}개", color = n.muted, fontSize = 12.sp)
@@ -1312,7 +1313,7 @@ internal fun Theme2SettingsScreen(accountEmail: String, sound: Boolean, onSound:
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         NeonPanel {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonSymbol("sound", Modifier.size(42.dp))
+                NeonVectorMedallion("sound",Modifier.size(49.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("효과음", color = n.ink, fontWeight = FontWeight.Bold)
                     Text("앱의 효과음 재생", color = n.muted, fontSize = 13.sp)
@@ -1323,7 +1324,7 @@ internal fun Theme2SettingsScreen(accountEmail: String, sound: Boolean, onSound:
         }
         NeonPanel {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonSymbol("account", Modifier.size(42.dp))
+                NeonVectorMedallion("account",Modifier.size(49.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("로그인 계정", color = n.ink, fontWeight = FontWeight.Bold)
                     Text(accountEmail.ifBlank { "계정 정보를 확인할 수 없습니다." }, color = n.muted, fontSize = 13.sp)
