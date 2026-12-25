@@ -497,6 +497,35 @@ class DraftAssessmentBankTest {
         assertFalse(result.professionalText.contains("관련 생활 맥락 2개"))
     }
 
+    @Test fun eatingAndBipolarPromptsMatchTheirFrequencyAndImpactScales() {
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        val eatingQuestion = eating.questions.single { it.id == "ATE-04" }
+        assertTrue("ATE-04 must explicitly ask how often the difficulty occurs",
+            eatingQuestion.prompt.contains("얼마나 자주"))
+        assertEquals(EvidenceMetric.FREQUENCY,
+            DraftAssessmentEngine.ruleFor(eating, eatingQuestion).metric)
+
+        val bipolar = DraftAssessmentBank.byRoute(131)!!
+        (1..12).map { "BIP-%02d".format(it) }.plus("BIP-14").forEach { id ->
+            val question = bipolar.questions.single { it.id == id }
+            val rule = DraftAssessmentEngine.ruleFor(bipolar, question)
+            assertTrue("$id must ask for the number of distinct occurrences",
+                question.prompt.contains("몇 차례"))
+            assertEquals("$id counts episodes/observations",
+                EvidenceMetric.FREQUENCY, rule.metric)
+            assertTrue("$id response labels must represent occurrence counts",
+                rule.options.filter { it.score != null }.all {
+                    it.text.contains("없었다") || it.text.contains("차례") || it.text.contains("반복")
+                })
+        }
+
+        val impactQuestion = bipolar.questions.single { it.id == "BIP-15" }
+        assertTrue("BIP-15 must ask about degree of impact",
+            impactQuestion.prompt.contains("어느 정도로"))
+        assertEquals(EvidenceMetric.IMPACT,
+            DraftAssessmentEngine.ruleFor(bipolar, impactQuestion).metric)
+    }
+
     @Test fun engineAlignedQuestionCountsCoverEveryMeasurementFacet() {
         val expectedDraftCounts = mapOf(
             118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
