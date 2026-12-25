@@ -9361,3 +9361,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `97630b3e1a9560682e5e3a07768f6ada7e553e66`.
 - 검증 상태: GitHub 저장소 반영 확인. 최종 CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:58:38.469+09:00 측정 지표에 맞춘 문항 해석 안내문 개선
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점·응답 근거 안내 공통 엔진
+- 대형 기능 모듈: 개별·영역별 채점 규칙의 해석 안내문 생성
+- 작은 세부 모듈: `DraftAssessmentEngine.interpretationFor`, `domainSpecificRule`, `customRule.scored`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 문항별 응답 척도와 리포트 근거 안내가 서로 다른 의미로 설명되지 않도록 하기 위함.
+- 변경 내용: 빈도·동의·생활영향·지속기간·경험강도 지표별로 높은 응답이 의미하는 바를 분리해 설명하도록 공통 해석 안내 생성기를 추가. 영역별 기본 규칙과 개별 문항 규칙 모두 동일한 안내 생성기를 사용. 공감 동의 척도 및 외상 후 스트레스 생활영향 척도의 안내 문구 회귀 테스트 추가.
+- 기준 커밋: `d2dd718cd63d68b92ec08f82cf3ef93cf62c45bb`.
+- 소스·테스트 변경 커밋: `27a9db00a7e20815984f48277c7f0240f09e0738`.
+- 검증 상태: GitHub 저장소 반영 확인. Kotlin 컴파일 및 CI 결과 대기.
+- APK: 미빌드.
