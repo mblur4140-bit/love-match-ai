@@ -3986,3 +3986,31 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `98f20390872bc8019f77b4c810c987f1c9ed3280`. 이전 공식 APK run 51743514214 / 3444, artifact 17832676113, source SHA 일치 및 validation run 51743514223 성공 확인.
 - 소스·문서·테스트 결과 커밋: `61cd461e7013f3f16f021d1c67ed360bfcd6d387`.
 - 검증 상태: 모든 21개 레이블/경로 그룹의 고유성 및 기존 문항 원문 204개와 단일검사 질문·scoring 불변을 소스 비교 확인. 18개 초안 208문항, 임시 4문항, 기존 125문항 확인. 경로·응답·권한 자동 테스트 갱신. 로그 포함 최종 HEAD CI/정식 APK 빌드·구조 및 실기기 UI 검증 대기.
+
+
+## 2026-12-25 16:19:41 KST — 관리자 검사 21개 노출 및 대표 4개 설정, 중간 APK 빌드 중단
+
+- 작업자: ChatGPT
+- 앱 페이지: 관리자페이지 검사 노출 탭, 홈, 검사 허브; N/A — 백엔드/검증/빌드 규칙.
+- 대형 기능 모듈: 전체 운영 검사 노출, 홈 대표 검사 순서, 공통 메뉴 데이터, 서버 권한·캐시, 최종 빌드 workflow.
+- 작은 세부 모듈: AssessmentVisibility, AssessmentMenuCatalog, AssessmentVisibilityCache, AssessmentVisibilityAdminPanel, CloudAdminApi.assessmentVisibility/saveAssessmentVisibility, Theme2HomeScreen, Theme2TestHubScreen, LoveMatchApp.openTheme2/서버 갱신, get_assessment_visibility, admin_set_assessment_visibility, AssessmentVisibilityTest.
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/AssessmentVisibility.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentVisibilityAdminPanel.kt`
+  - `app/src/main/java/com/lovematchai/AdminCenter.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentVisibilityTest.kt`
+  - `supabase/migrations/20261225071716_assessment_visibility_settings.sql`
+  - `.github/workflows/android.yml`
+  - `.github/workflows/theme2-validation.yml`
+  - `AI_WORK_RULES.md`
+  - `PROJECT_RULES.md`
+  - `docs/PROJECT_RULES.md`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 21개 검사 중 홈 대표 4개 선택 및 개별 메뉴 공개/숨김을 관리자 페이지에서 운영하고 이전 합의대로 최종 작업 완료 전까지 APK를 빌드하지 않음.
+- 변경 내용: 최고관리자·운영관리자 검사 노출 탭, 21개 검사별 스위치, 공개 검사 중 대표 4개 선택·순서 이동·일괄 저장/취소, 공개가 4개 미만이면 그 수만큼 대표 선택(0개 포함). 숨김 항목은 홈·주요/전체 검사 목록과 일반 진입에서 제외; 빈 카테고리 제거. 관리자 테스트는 숨김 항목도 진입 가능. 질문·리포트·개인 데이터 및 초안의 실제 공개 권한은 바꾸지 않음. 서버 전역 설정을 시작·화면 이동·포그라운드·홈/검사 60초 주기로 읽고 마지막 확인 설정을 로컬 캐시. 최초 미수신 시 숨김 상태, 오프라인에서는 마지막 확인 상태 유지. 기본 21개 노출, 기존 대표 114/115/118/132 유지.
+- 서버: 실제 love-match-ai Supabase에 migration 20261225071716_assessment_visibility_settings 적용 성공. private RLS 및 직접 접근 제한, 기존 private.require_admin으로 최고·운영 관리자만 변경, 공개 정보만 read RPC, 변경 감사 로그. 익명 조회·쓰기 권한 없음, 인증 일반 사용자 조회/쓰기 거절, 관리자 임시 저장·순서·중복/숨김 ID 거절 및 전체 숨김 테스트를 트랜잭션 롤백으로 수행; 기본값 복원 확인. Security advisor의 private 테이블 RLS 정책 없음 안내는 의도적으로 직접 접근을 차단한 구조이며 공개 wrapper는 invoker. 기존 경고와 타 기능 변경 없음.
+- 기준 브랜치/커밋: theme2-current / a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310. 이전 validation run 51744743021 성공, 공식 APK run 51744743068/3445 성공, artifact 17832591368, source SHA 이름 일치 확인; APK 내부/실기기 미검증.
+- 소스·테스트·문서·workflow 결과 커밋: 3b656908166b50473200d93ef5dda86d38185368. 비교 API로 의도한 13개 경로 변경만 확인. 공식 APK workflow 자동 push 트리거 제거(수동 실행만), validation은 push/수동에서 :app:testDebugUnitTest만 실행하고 assembleDebug 및 APK 업로드 제거. 규칙 문서 갱신. 신규 단위 테스트 추가; 로컬 Android/Gradle 도구 부재, 최종 HEAD 자동 단위 검증 대기. APK 및 실기기 UI 검증은 최종 요청 시 수행.
