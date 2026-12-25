@@ -187,7 +187,7 @@ internal object AssessmentNarrativeComposer {
         mean: Double,
         assessmentId: String
     ): String {
-        val level = level(mean, assessmentId)
+        val level = level(mean)
         val observation = when (metric) {
             EvidenceMetric.FREQUENCY -> listOf("드물게 보고됐어요.", "가끔 보고됐어요.", "중간 정도로 보고됐어요.", "자주 보고됐어요.", "매우 자주 보고됐어요.")[level]
             EvidenceMetric.DURATION -> listOf("지속 기간이 짧게 보고됐어요.", "비교적 짧게 이어졌어요.", "중간 정도의 지속으로 나타났어요.", "오래 이어지는 편으로 보고됐어요.", "지속 기간이 길게 보고됐어요.")[level]
