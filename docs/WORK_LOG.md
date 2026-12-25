@@ -3884,3 +3884,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 질문은행 문서 커밋: `20bbd258a8d9d3571f29c22da8cc0abbaf7e476a`.
 - 결과 커밋: 이 로그 갱신 후 별도 append-only 항목으로 보충.
 - 검증: 질문은행 문서 저장 성공. 전문가 검토·인지면접·파일럿, 앱 구현, Kotlin 컴파일·단위 테스트·APK 빌드·실기기 검증은 미수행.
+
+
+## 2026-12-25 09:31:08 KST KST — 양극성 기분 변화 검사 콘텐츠의 앱 페이지 모듈 지도 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 콘텐츠 설계 문서의 모듈 매핑이며 앱 UI는 변경하지 않음.
+- 대형 기능 모듈: 추가 마음 건강·양극성 기분 변화 자기이해 검사 콘텐츠 설계
+- 작은 세부 모듈: BIP-01~BIP-16 및 `docs/ADDITIONAL_TEST_QUESTION_BANK.md` 연결 항목
+- 변경 파일:
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 신규 검사 콘텐츠를 앱 페이지·모듈 3단계 추적 규칙에 맞춰 기록한다.
+- 변경 내용: 양극성 기분 변화 검사 초안의 문항 ID, 네 측정 영역, 비점수 맥락·안전 확인, 참고 근거 및 미구현 상태를 페이지 모듈 지도에 추가했다.
+- 기준 브랜치/커밋: `theme2-current` / `20bbd258a8d9d3571f29c22da8cc0abbaf7e476a` (질문은행 저장 후 로그 커밋 `8610a6cdf0df15aa55f5630d2f724a6f8b6e476b`).
+- 페이지 지도 커밋: `0a376fa3fcb1983bec22078136deb9e2cf3f9567`.
+- 결과 커밋: 이 로그 갱신 후 별도 append-only 항목으로 보충.
+- 검증: 페이지 지도 저장 성공. 앱 화면·채점 연결, Kotlin 컴파일·단위 테스트·APK 빌드·실기기 검증은 미수행.
