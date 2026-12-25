@@ -129,7 +129,7 @@ internal object AssessmentNarrativeComposer {
         val variation = if (range != null && range >= 2.0) {
             " 응답 안에는 선택 폭도 있어, 한 가지 방식만으로 설명하기보다 여러 선택을 함께 보는 편이 정확해요."
         } else ""
-        return "$axisName에서는 $preference$variation"
+        return "${axisName}에서는 $preference$variation"
     }
 
     private fun resourceNarrative(title: String, mean: Double, metric: EvidenceMetric, assessmentId: String): String {
@@ -140,7 +140,7 @@ internal object AssessmentNarrativeComposer {
             else -> "현재 응답만으로는 이 자원이 안정적으로 활용된다고 보기 어려워요."
         }
         val basis = if (metric == EvidenceMetric.AGREEMENT) "자원이나 기술을 활용한다는 응답" else "자원이나 기술을 활용한 경험"
-        return "$title에서는 $basis이 반복해서 확인됐어요. $action"
+        return "${title}에서는 ${basis}이 반복해서 확인됐어요. $action"
     }
 
     private fun experienceNarrative(
@@ -172,7 +172,7 @@ internal object AssessmentNarrativeComposer {
             insight.analysisState == AssessmentFacetPatternState.OPPOSING_RESPONSES.name) {
             "여러 응답을 함께 놓고 보면, "
         } else ""
-        return "$title에서는 $framing$observation$consistency"
+        return "${title}에서는 $framing$observation$consistency"
     }
 
     private fun preferencePosition(mean: Double): String = when {
