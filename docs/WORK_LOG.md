@@ -4743,3 +4743,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 음주 상황과 공황 유발 맥락의 복수 선택에서 '해당 없음'·'판단하기 어려움'을 다른 항목과 동시에 선택하지 못하도록 상호 배타 규칙 추가. 해당 항목을 선택하면 기존 선택 해제, 일반 항목을 선택하면 배타 항목 해제.
 - 기준 커밋: `e16c04cef38a9906d3112b85919e41a7caf67beb`. scoring 결과: `73a989fb1b9cf3925f9ebac78f928b54ab07e6b6`; 화면 결과: `2294d79b533bc392d3cbd3cb8bc21b9a9baa9157`.
 - 검증: 저장 성공. 단위 테스트 및 컴파일 예정.
+
+
+### 2026-12-25 20:02:16 KST — 복수 선택의 상호 배타 응답 테스트
+- 작업자: ChatGPT
+- 앱 페이지: 음주·공황 검사 질문(127, 129). 대형 기능 모듈: 복수 선택 맥락 입력. 작은 세부 모듈: `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: ALC-04와 PAN-16에서 해당 없음·판단 어려움이 상호 배타 선택지로 정의되어 있는지 테스트 추가.
+- 기준 커밋: `b4bab19233edb79d75fb9c8188f258336abedbfa`. 결과 커밋: `cb0b80328b1ae9ccf46d200ee23c530c570b2afe`.
+- 검증: 테스트 소스 저장 성공. CI 예정.
