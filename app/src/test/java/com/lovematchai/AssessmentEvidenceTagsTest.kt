@@ -16,7 +16,12 @@ class AssessmentEvidenceTagsTest {
             assertEquals(question.domain, tags.facetLabel)
             assertTrue(tags.facetId.isNotBlank())
             assertTrue(tags.contextTags.isNotEmpty())
-            assertEquals(EvidencePolarity.UNASSESSED, tags.polarity)
+            val expectedPolarity = when (DraftAssessmentEngine.ruleFor(test, question).polarity) {
+                DraftScorePolarity.FORWARD -> EvidencePolarity.POSITIVE
+                DraftScorePolarity.REVERSE -> EvidencePolarity.NEGATIVE
+                DraftScorePolarity.NONE -> EvidencePolarity.MIXED
+            }
+            assertEquals(expectedPolarity, tags.polarity)
             assertEquals(test.instructions, tags.timeframe)
             assertEquals(question.domain, tags.reportSection)
             assertEquals(1.0, tags.evidenceWeight, 0.0)
