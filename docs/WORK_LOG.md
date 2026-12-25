@@ -9802,3 +9802,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: `7574120fbc79b0fd18e19b1824c6f4ce63c76e86`.
 - 검증 상태: 소스 반영 확인. 회귀 테스트 및 CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:04:28.550+09:00 중복 개인 자원 facet의 측정 지표별 분리 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술 계획 계층 단위 테스트
+- 대형 기능 모듈: 개인 자원 통찰과 응답 프로필 연결 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.duplicateResourceFacetIdsRemainSeparatedByMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 동일 facet ID·PERSONAL_RESOURCE 의미를 공유하지만 측정 지표가 다른 프로필이 일반·전문 리포트에서 각각 유지되는지 검증하기 위함.
+- 변경 내용: FREQUENCY와 IMPACT를 가진 합성 개인 자원 프로필을 구성하고, 통찰 수·근거 문항 ID·지표별 통찰 ID·최종 서술의 영역명과 측정 용어가 각각 분리되는 회귀 테스트 추가.
+- 기준 커밋: `55a07b3db1714c9d0f17f930f3771abd06343e7f`.
+- 결과 커밋: `91a29ac74aee7cfb880f2608cd7b2b1714d28bd0`.
+- 검증 상태: 회귀 테스트 소스 반영 확인. CI 실행 전.
+- APK: 미빌드.
