@@ -145,7 +145,7 @@ internal object AssessmentEvidenceTagger {
         }
         val explicitSituationCue = listOf("상황", "경우", "만약", "예상하지 못한").any(prompt::contains)
         // Match "때" as a temporal noun (e.g. "어려울 때"), not the causal suffix "때문에".
-        val standaloneTimeCue = Regex("(?<![가-힣])때(?!문)").containsMatchIn(prompt) ||
+        val standaloneTimeCue = Regex("(?<=\\s)때(?!문)").containsMatchIn(prompt) ||
             listOf("그때", "이때", "당시").any(prompt::contains)
         if (explicitSituationCue || standaloneTimeCue) {
             context += "situational_context"
