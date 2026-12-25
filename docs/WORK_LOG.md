@@ -4572,3 +4572,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 시작 화면에서 선택한 관계/역할 맥락을 분석 결과와 일반·전문 리포트에 보존하도록 연결. 선택 맥락은 점수에 합산하지 않고 결과의 해석 범위로만 표시.
 - 기준 커밋: `ab7b121144e4157a63990ec53d3422a668c57d24`. 결과 커밋: `127c082b9d7ccda3c494266fd050ae8e9684470c`.
 - 검증: 저장 성공. UI 통합 후 테스트 예정.
+
+
+### 2026-12-25 19:53:25 KST — 검사 결과에서 재검사·복수 선택 화면 전환 보정
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 상세·질문·리포트(118–135). 대형 기능 모듈: 검사 진행 상태 및 재검사 내비게이션. 작은 세부 모듈: `DraftAssessmentScreen` 결과 CTA 및 복수 선택 체크박스 행.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: Draft 화면에 존재하지 않는 상태 변수 참조를 제거하고, 샘플 결과 후 안내 화면 복귀/실제 결과 후 다음 검사 시작 흐름을 기존 index 상태로 구현. 복수 선택 체크박스가 한 번의 클릭에 중복 토글되지 않도록 행 클릭을 제거.
+- 기준 커밋: `67b18fe777fac99b526be2967364acf445fcecc2`. 결과 커밋: `824ba11a268564d3fa27f0c26d6a377d6fd67456`.
+- 검증: 저장 성공. 컴파일·UI 테스트는 아직 미실행.
