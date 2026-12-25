@@ -6828,3 +6828,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 39b2891990f7c91ae10c7b48f93d5502866766eb.
 - 결과 커밋: e4dec0508305cca29f62d93f39e2eb707aea14c2.
 - 검증 상태: 수정 커밋의 CI 재실행 대기. 기존 planner CI run은 이전 테스트 fixture를 포함하므로 성공으로 간주하지 않는다. APK 빌드·실기기 검증 미실시.
+
+
+### 2026-12-26 02:02:34.790 KST — 서술 계획기 근거 중복 및 미채점 응답 제외
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 계획 계층
+- 대형 기능 모듈: 응답 근거 분석 결과의 일반·전문 리포트 주제 선정
+- 작은 세부 모듈: AssessmentNarrativePlanner.plan, CORE_PATTERN/PERSONAL_RESOURCE 후보 분리, evidenceQuestionIds 구성
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt; app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt; docs/WORK_LOG.md
+- 변경 이유: 동일한 PERSONAL_RESOURCE 근거가 CORE_PATTERN과 PERSONAL_RESOURCE로 중복 등록되어 리포트에서 같은 의미가 반복될 수 있었다. 또한 분석 점수는 없는 응답까지 주제의 근거 문항 목록에 포함될 여지가 있었다.
+- 변경 내용: PERSONAL_RESOURCE 영역은 자원 분석 주제에서만 다루고 일반 패턴 후보에서는 제외했다. 모든 주제의 근거 문항 ID는 점수화된(interpretedSignal 존재) 응답만 포함하도록 제한했다. 자원 주제 중복 방지와 미채점 응답 제외 테스트를 추가했다.
+- 기준 커밋: 1cb09b2e5f19ad4f2b31724bef4d49bb8965f180.
+- 결과 소스 커밋: f00332ff7624237730b885ca844fd63956b93a82.
+- 검증 상태: 코드·테스트 변경 저장 완료. 새 커밋의 GitHub Actions 단위 테스트 대기. 직전 커밋 1cb09b2e5f19ad4f2b31724bef4d49bb8965f180의 Theme 2 validation은 성공(278개 테스트 실행 워크플로 전체 성공 확인). APK 빌드·실기기 검증 미실시.
