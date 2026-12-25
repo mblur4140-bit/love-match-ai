@@ -494,13 +494,7 @@ internal object DraftAssessmentEngine {
             "ATE-01", "ATE-02", "ATE-04", "ATE-05", "ATE-06", "ATE-07", "ATE-08",
             "ATE-09", "ATE-10", "ATE-11", "ATE-12", "ATE-13", "ATE-14", "ATE-15" ->
                 scored(frequency, EvidenceMetric.FREQUENCY)
-            "ATE-03" -> scored(listOf(
-                DraftAnswerOption("배고픔 신호를 알아차리기 매우 어려웠다", 0),
-                DraftAnswerOption("알아차려도 먹을 시점이나 양을 조절하기 어려웠다", 1),
-                DraftAnswerOption("상황에 따라 알아차리거나 놓치는 차이가 있었다", 2),
-                DraftAnswerOption("대체로 알아차리고 식사에 반영할 수 있었다", 3),
-                DraftAnswerOption("대부분 알아차리고 내 몸에 맞게 조절할 수 있었다", 4)
-            ), EvidenceMetric.ENDORSED_BEHAVIOR, DraftSignalMeaning.PERSONAL_RESOURCE)
+            "ATE-03" -> scored(frequency, EvidenceMetric.FREQUENCY)
             "PAN-01", "PAN-02", "PAN-03", "PAN-04", "PAN-05", "PAN-06", "PAN-07",
             "PAN-08", "PAN-09", "PAN-10", "PAN-11", "PAN-12", "PAN-13", "PAN-14", "PAN-15" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
