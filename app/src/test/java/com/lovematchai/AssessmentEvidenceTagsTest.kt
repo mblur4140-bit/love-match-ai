@@ -32,6 +32,9 @@ class AssessmentEvidenceTagsTest {
                 assertEquals(option.score, answerTags.rawSignal)
                 assertEquals(DraftAssessmentEngine.ruleFor(test, question).metric, answerTags.metric)
                 assertTrue(answerTags.interpretationNote.isNotBlank())
+                if (option.score == null && DraftAssessmentEngine.ruleFor(test, question).meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE) {
+                    assertEquals("uncertain_response_not_scored", answerTags.signalDirection)
+                }
             }
         }
     }
