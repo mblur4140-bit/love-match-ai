@@ -580,3 +580,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | NBTI 성향 검사(각 검사 완료 후 전문 리포트), ADHD 성향 체크(각 검사 완료 후 전문 리포트), 사이코패스 성향 체크(각 검사 완료 후 전문 리포트) | 단일 단계 검사 응답 근거 집계·태그 해석·전문 서술 생성 | `OneStageAnswerEvidence`, `OneStageDomainResult.evidence`, `OneStageScoring.analyze`의 질문·선택 응답 근거 출력, `AssessmentEvidenceTagger.polarityLabel`, `signalDirectionLabel` | `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt` | 각 검사 카드 → 독립 단일검사 → 완료 결과의 전문 리포트 탭 | 질문 ID·원문·선택 답변을 보존하고, 질문 영역·채점 극성 평가 상태·기준 기간·답변 측정 지표·응답 신호·질문 맥락·해석 안내를 전문 리포트에 연결. NBTI 선호 방향과 ADHD/사이코패스 행동 경험을 별도 지표로 표시. CI 컴파일·단위 테스트 검증 대기; 실제 기기 화면 검증 전. |
+
+
+## 2026-12-26 — 21개 검사 개인 가능성 발견형 리포트 엔진 재설계 기준
+
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135).
+- 대형 기능 모듈: 기존 질문·답변·채점 경로를 유지하면서 응답 근거 정규화, 개인 패턴 분석, 비교 가능한 영역 조합 분석, 강점·양면성 해석, 이야기형 서술 계획 및 일반/전문 리포트 조립을 분리한다.
+- 작은 세부 모듈: OneStageQuestionBank / OneStageScoring.analyze, DraftAssessmentBank / DraftAssessmentEngine.analyze, AssessmentEvidenceTagger, AssessmentNarrativeEvidence, AssessmentNarrativeEngine, OneStageAssessmentScreen, DraftAssessmentScreen, AssessmentReportTabs, AssessmentReportContent.
+- 상세 설계·21개 검사별 질문 수와 영역 매핑·현행 엔진 한계·새 계층·검사별 안전 보호·구현 단계·합성 응답 검증 기준: docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md.
+- 현재 소스 확인 기준: NBTI 80, ADHD 18, 사이코패스 성향 27, 추가 18개 검사 256, 총 381문항. 이 매핑은 기존 질문은행 확인 결과이며 질문·선택지·순서·채점 규칙 변경 승인이 아니다.
+- 작업 경계: 새 분석 계층은 리포트 전용 파생 결과로 설계한다. 점수·유형·문항·저장·광고·권한·안전 처리 변경은 별도 회귀 검증 없이 수행하지 않는다. 이 단계에서는 소스 구현 및 APK 빌드를 하지 않았다.
