@@ -5045,3 +5045,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 3개 독립 단일검사의 질문·선택 응답 근거가 전문 리포트 탭으로 이어지는 실제 관계, 출력 태그 종류, 구현 파일, 검증 상태를 누적 기록.
 - 기준 커밋: `978b1e186d7439181ca03b52b45fd80aa0301b94`. 지도 변경 커밋: `1f920e17b783c88b9020bc3dfa46b214d5d34e6a`.
 - 검증: 지도 저장 성공. 최신 코드 커밋 `8345cb6a68bd36e7cd0c024402f2f16904fbba90`의 CI는 queued 상태. APK 빌드 없음.
+
+
+### 2026-12-25 20:50:06 KST — 단일 단계 응답 방향 태그의 리포트 라벨 누락 수정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크(각 검사 완료 후 전문 리포트). 대형 기능 모듈: 단일 단계 검사 응답 근거 태그의 사람이 읽을 수 있는 라벨 변환. 작은 세부 모듈: `AssessmentEvidenceTagger.signalDirectionLabel`, `forOneStageChoice`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 질문·답변 태그가 전문 서술 리포트에서 실제로 읽히고 활용되는지 이어서 검증하던 중, 단일 단계 검사(NBTI·ADHD·사이코패스)가 생성하는 네 가지 응답 방향 식별자가 라벨 변환표에 없어 모두 “해석 방향 미분류”로 표시되는 결함을 확인.
+- 변경 내용: NBTI 양의 방향·음의 방향·균형/상황 의존 선호와 ADHD/사이코패스 자기보고 행동 경험 신호를 각각 구분하는 한국어 라벨을 추가. 해당 라벨을 확인하는 회귀 테스트 추가. 기존 점수·채점·결과 산식은 변경하지 않음.
+- 기준 커밋: `c616e5646a782b955768344c73a5385da62ece1c`. 라벨 소스 커밋: `ec0a1485355fb67e3d42d68d32f695ef5480dba1`. 테스트 커밋: `9b0cf7f0ebd4a7f05bacb2c5393878974683a55a`.
+- 검증: GitHub 저장 성공. 새 CI 컴파일·단위 테스트 결과 대기. 기존 CI run `51780279863`은 이전 HEAD 대상이며 별도 상태 확인 필요. APK 빌드 없음.
