@@ -156,7 +156,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 else "응답 결과는 내 리포트 보관함에서 다시 확인할 수 있습니다.",
                 color = n.muted, fontSize = 12.sp
             )
-            AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
+            AssessmentStartOrRetakeAction(connection, needsRetakeGate = !sample && record.answered > 0, preview = sample,
                 firstLabel = "검사 시작하기", retakeLabel = if(sample) "다시 테스트하기" else "검사 다시 하기",
                 onStart = {
                     if (record.answered > 0 || sample) archive.add(record)
