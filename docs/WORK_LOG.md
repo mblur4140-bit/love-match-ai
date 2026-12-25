@@ -8580,3 +8580,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `aeb79f5221b51cc766cb230b28f5845c2a82d2a4`.
 - 검증 상태: CI 컴파일 오류 원인을 확인해 수정 반영. 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:55:47.808+09:00 맥락 전용 응답의 선택 문구 직접 인용 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 일반·전문 리포트
+- 대형 기능 모듈: 비점수 맥락 정보의 결과 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.contextOnlyNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 보고서가 문항이나 선택 답변을 그대로 인용하지 않도록 하는 공통 원칙과, 신규 맥락 문항의 결과 표현을 일치시킴.
+- 변경 내용: 맥락 전용 문항에서 선택한 보기 문구를 그대로 나열하지 않고, 관련 생활 맥락을 몇 개 확인했으며 점수·종합지수에는 합산하지 않았다는 요약으로 변경.
+- 기준 커밋: `72e0d157db79af4281608592cdb0d7013fd3cc4b`.
+- 소스 변경 커밋: `8f40730b589fe20cf75290b1d7e9f2614ef3c021`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 재실행 전.
+- APK: 미빌드.
