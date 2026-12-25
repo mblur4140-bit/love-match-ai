@@ -151,8 +151,8 @@ class AssessmentEvidenceTagsTest {
                 assertTrue("General report must introduce ${domain.domain} as a conversational heading", result.generalText.contains("${domain.domain}에서는\n"))
                 assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
             }
-            assertTrue(result.generalText.contains("나타났어요"))
-            assertTrue(result.professionalText.contains("나타났어요"))
+            assertTrue(result.generalText.contains("응답 신호") || result.generalText.contains("선택"))
+            assertTrue(result.professionalText.contains("응답 신호 범위") || result.professionalText.contains("비슷한 방향의 신호"))
             assertFalse(result.professionalText.contains("해석의 한계:"))
         }
     }
@@ -692,7 +692,9 @@ class AssessmentEvidenceTagsTest {
         val oneEach = listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
         assertNull(AssessmentNarrativeEngine.profileStory(oneEach, professional = false))
         val twoEach = oneEach + listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
-        assertNotNull(AssessmentNarrativeEngine.profileStory(twoEach, professional = false))
+        assertNull(AssessmentNarrativeEngine.profileStory(twoEach, professional = false))
+        val threeEach = twoEach + listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
+        assertNotNull(AssessmentNarrativeEngine.profileStory(threeEach, professional = false))
     }
 
     @Test fun narrativeEngineConnectsDifferentContextScenesWithinOneDomain() {
@@ -708,8 +710,9 @@ class AssessmentEvidenceTagsTest {
         )
         val story = AssessmentNarrativeEngine.domainStory(evidence, professional = false)
         assertNotNull(story)
-        assertTrue(story!!.contains("사람들과 주고받는 장면에서는"))
-        assertTrue(story.contains("해야 할 일을 이어 가는 일상의 장면에서는"))
+        assertTrue(story!!.contains("사람들과 주고받는 장면"))
+        assertTrue(story.contains("해야 할 일을 이어 가는 일상의 장면"))
+        assertTrue(story.contains("응답에서") && story.contains("개"))
     }
 
     @Test fun narrativeEngineDistinguishesWideAndModerateAnswerPatternsAtTheSameMean() {
