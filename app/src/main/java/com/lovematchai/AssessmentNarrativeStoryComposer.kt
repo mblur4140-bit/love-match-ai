@@ -38,8 +38,8 @@ internal object AssessmentNarrativeStoryComposer {
         val contrastLabels = profile.facets
             .filter {
                 it.facetId in match.contrastFacetIds &&
-                    it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
-                    it.metric == match.metric
+                    it.meaning == match.contrastMeaning &&
+                    it.metric == match.contrastMetric
             }
             .map { it.facetLabel }
             .distinct()
