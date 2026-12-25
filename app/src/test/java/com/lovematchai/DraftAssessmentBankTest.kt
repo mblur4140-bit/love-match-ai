@@ -350,6 +350,27 @@ class DraftAssessmentBankTest {
         assertNull(safetyDomain.meanScore)
     }
 
+    @Test fun professionalReportOmitsUnscoredSafetyAndUncertainDomainHeadings() {
+        val depression = DraftAssessmentBank.byRoute(118)!!
+        val safetyAnswers = MutableList(depression.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val safetyQuestion = depression.questions.single { it.id == "MOOD-13" }
+        safetyAnswers[depression.questions.indexOf(safetyQuestion)] = 1
+
+        val safetyResult = DraftAssessmentEngine.analyze(depression, safetyAnswers)
+        assertTrue(safetyResult.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
+        assertFalse(safetyResult.professionalText.contains("안전 확인에서는"))
+        assertEquals(1, "건강과 안전에 관한 응답".toRegex().findAll(safetyResult.professionalText).count())
+
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        val uncertainQuestion = alcohol.questions.first { it.id == "ALC-02" }
+        val uncertainAnswers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        uncertainAnswers[alcohol.questions.indexOf(uncertainQuestion)] = 5
+
+        val uncertainResult = DraftAssessmentEngine.analyze(alcohol, uncertainAnswers)
+        assertTrue(uncertainResult.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
+        assertFalse(uncertainResult.professionalText.contains("${uncertainQuestion.domain}에서는"))
+    }
+
     @Test fun uncertainResponsesRemainAnsweredButDoNotCreateScores() {
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
