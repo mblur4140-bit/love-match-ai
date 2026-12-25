@@ -5495,3 +5495,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 해당 항목의 실제 기준 커밋은 `76dd3afa94293e47c035332dd5ab0c76a3ec46ad`, 소스 변경 커밋은 `c2e2d1ccfd5a6b6817b6f8f87d27cdf3c5655752`임을 보충 기록. 이전 항목은 append-only 원칙에 따라 그대로 보존.
 - 기준 커밋: `a83052237c6769a51dfabf9a6345f4f387126c4e`. 로그 정정 커밋: 기록 완료 후 확인.
 - 검증: 현재 공식 브랜치 파일의 실제 커밋 계보를 조회해 SHA 확인. 코드 변경 없음.
+
+
+### 2026-12-25 22:19:30 KST — 검증 차단 회귀 테스트의 API 이름 동기화
+- 작업자: ChatGPT
+- 앱 페이지: N/A (검사 샘플 미리보기 권한 API를 확인하는 단위 테스트 수정이며 화면 변경 없음). 대형 기능 모듈: 추가 검사 샘플 미리보기 접근 정책. 작은 세부 모듈: `NeonAssessmentDesignTest.normalDebugUserCanCompleteEveryVisibleTestForDashboardWithoutCountingSamples`.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 리포트 문구 수정 검증 중 CI 단위 테스트 컴파일이 기존 테스트의 오래된 `canPreview` 함수명 때문에 중단됨. 실제 구현의 `canPreviewSample`과 테스트 호출이 불일치함을 확인.
+- 변경 내용: 테스트의 두 호출을 현재 API `DraftAssessmentBank.canPreviewSample(isAdmin, isDebugBuild)`에 맞춰 수정. 제품 동작·접근 정책은 변경하지 않음.
+- 기준 커밋: `a83052237c6769a51dfabf9a6345f4f387126c4e`. 테스트 변경 커밋: `1a028093d48ba6968df2d1a4cd8a04d41e8cecfd`.
+- 검증: GitHub 파일 저장 성공. 수정 후 CI 재실행 결과 대기 중. APK 빌드 없음.
