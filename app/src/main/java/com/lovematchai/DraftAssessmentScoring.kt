@@ -1029,7 +1029,7 @@ internal object DraftAssessmentEngine {
         if (selectedContext.isEmpty()) {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
         }
-        return "이 영역에서 선택한 상황은 ${selectedContext.joinToString(" · ")}예요. 이 정보는 점수나 종합지수에 더하지 않고, 결과를 이해하는 맥락으로만 사용했어요."
+        return "이 영역에서는 관련 생활 맥락 ${selectedContext.size}개를 함께 확인했어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
     }
 
     private fun domainReflection(domain: DraftDomainResult): String? {
