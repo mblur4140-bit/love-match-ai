@@ -9482,3 +9482,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `81a48550065ab65f38ea002dac21616e8dcd264f`.
 - 검증 상태: GitHub Actions 실행 #2148 (`51857240946`)에서 canonical source 확인 및 `:app:testDebugUnitTest` 포함 전체 validation 성공(Build SUCCESSFUL). APK 패키징은 실행하지 않음. 21개 검사 전반의 의미 정합성 감사는 계속 진행.
 - APK: 미빌드.
+
+### 2026-12-26T07:32:08.004+09:00 음주 검사 결과 발생 횟수 문항의 측정 지표 정정 및 단일검사 표시 경로 재확인
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·질문·진행률·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 문항별 채점 규칙과 응답 근거 지표 정합성
+- 작은 세부 모듈: `DraftAssessmentEngine.customRule`의 `ALC-11`, `ALC-20`; `engineAlignedQuestionCountsCoverEveryMeasurementFacet`; `OneStageQuestionBank.contextualize` 및 `OneStageAssessmentScreen` 질문 공급 경로
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사에서 질문·선택지·측정 지표·점수 방향을 실제 앱 표시 경로 기준으로 대조하고 확인된 오류를 수정.
+- 변경 내용: ALC-11과 ALC-20은 질문 및 응답 선택지가 음주로 인한 결과의 발생 횟수를 묻지만 기존 측정 지표가 IMPACT로 지정되어 있었다. 두 문항의 지표를 FREQUENCY로 정정하고 ALC-20의 0점 선택지 문구도 횟수 응답과 일치하도록 '없었다'로 수정했다. 회귀 테스트에서 ALC-11·ALC-13·ALC-20의 질문 문구와 FREQUENCY 지표를 함께 검증하도록 갱신했다.
+- 감사 정정: ADHD·사이코패스 단일검사의 원본 `OneStageQuestionBank.all`에 있는 일부 공통 템플릿 문구는 `OneStageAssessmentScreen`에서 직접 노출되지 않는다. 실제 UI는 `OneStageQuestionBank.questions(test)`를 거쳐 `contextualize`가 질문별 `responseFocus`와 영역별 `responseDetail`을 조합한 선택지를 사용한다. 따라서 원본 템플릿의 반복만으로 화면 표시 오류라고 판단하지 않으며, 기존 `oneStageResponseOptionsMatchEachMeasuredDomain` 테스트가 표시용 선택지의 영역 키워드와 신호 0~4를 검사한다. 이전 ADHD-03 수정은 원본 템플릿 정합성을 개선했지만 contextualize 경로의 표시 문구 자체를 변경하지는 않는다.
+- 기준 커밋: `a2f3cf16f6bc3d2d85c203359545b77075a7e7bc`.
+- 소스 변경 커밋: `3557a12182e212efefbd5f0b5ce645469cdb64e2`.
+- 테스트 변경 커밋: `2df62f67e3d39e1a0b06fcbea186ce65a892be32`.
+- 검증 상태: 최신 브랜치에서 소스와 회귀 테스트 변경 내용 확인 완료. 해당 커밋 이후 CI 실행 결과 대기. 실제 APK 빌드 및 실기기 UI 검증은 하지 않음.
+- APK: 미빌드.
