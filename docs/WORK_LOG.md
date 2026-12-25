@@ -4779,3 +4779,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 18개 검사 256문항의 응답·분석·리포트 연결 범위, 신규 모듈, 보관/재검사 연결, 기존 관리자·디버그 접근 제한 및 미검증 자체 문항 주의사항을 페이지 지도에 추가.
 - 기준 커밋: `1105968d9d4e6c3020638c33e35c67db65c12ff7`. 지도 결과: `832a50917b719828a957c77ea8db6729ee08823d`.
 - 검증: 문서 저장 성공. CI 및 회귀 테스트 결과는 후속 확인 예정.
+
+
+### 2026-12-25 20:05:04 KST — 동의 척도와 빈도 척도의 서술 표현 분리
+- 작업자: ChatGPT
+- 앱 페이지: 애착·자존감·경계선 성격 특성·감정 표현·공감·자폐 특성 및 기타 추가 검사(122–135). 대형 기능 모듈: 점수 구간의 언어화·전문 해석. 작은 세부 모듈: `DraftAssessmentEngine.scorePhrase`, `meaningNote`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 동의 척도(전혀 그렇지 않다~매우 그렇다)를 빈도 표현으로 잘못 설명하지 않도록 동의 수준 문장으로 변경. 심리 자원 척도는 자원 활용 진술에 대한 동의로, 증상 경험 척도는 해당 경험 진술에 대한 동의로 구분.
+- 기준 커밋: `b4bab19233edb79d75fb9c8188f258336abedbfa`. 결과 커밋: `2b7b521de9eeeaf7e21d4862d8d10764ab140137`.
+- 검증: 저장 성공. CI 검증 예정.
