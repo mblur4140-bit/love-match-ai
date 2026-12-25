@@ -371,11 +371,16 @@ internal object DraftAssessmentEngine {
         val base = when (meaning) {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
                 EvidenceMetric.FREQUENCY -> listOf("거의 보고되지 않은", "드물게 보고된", "상황에 따라 보고된", "비교적 자주 보고된", "자주 보고된")
+                EvidenceMetric.AGREEMENT -> listOf("동의가 매우 낮은", "동의가 낮은", "중간 정도로 동의한", "동의가 비교적 높은", "동의가 높은")
                 EvidenceMetric.IMPACT -> listOf("영향이 거의 없었던", "영향이 적었던", "영향이 상황에 따라 달랐던", "영향이 비교적 컸던", "영향이 매우 컸던")
                 EvidenceMetric.EXPERIENCE_INTENSITY -> listOf("양·강도가 매우 낮은", "양·강도가 낮은", "양·강도가 중간 정도인", "양·강도가 비교적 높은", "양·강도가 높은")
                 else -> listOf("거의 확인되지 않은", "드물게 확인된", "상황에 따라 확인된", "비교적 자주 확인된", "자주 확인된")
             }
-            DraftSignalMeaning.PERSONAL_RESOURCE -> listOf("거의 확인되지 않은", "드물게 활용된", "상황에 따라 활용된", "비교적 자주 활용된", "자주 활용된")
+            DraftSignalMeaning.PERSONAL_RESOURCE -> if (metric == EvidenceMetric.AGREEMENT) {
+                listOf("자원·기술에 대한 동의가 매우 낮은", "자원·기술에 대한 동의가 낮은", "상황에 따라 동의가 달라지는", "자원·기술에 대한 동의가 비교적 높은", "자원·기술에 대한 동의가 높은")
+            } else {
+                listOf("거의 확인되지 않은", "드물게 활용된", "상황에 따라 활용된", "비교적 자주 활용된", "자주 활용된")
+            }
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
                 EvidenceMetric.FREQUENCY -> listOf("거의 보고되지 않은", "드물게 보고된", "간헐적으로 보고된", "반복해서 보고된", "여러 차례 보고된")
                 EvidenceMetric.DURATION -> listOf("지속 시기가 없거나 매우 짧은", "하루 이내로 짧은", "2~3일 이어진", "4~6일 이어진", "일주일 이상 이어진")
@@ -388,8 +393,16 @@ internal object DraftAssessmentEngine {
     }
 
     private fun meaningNote(meaning: DraftSignalMeaning, metric: EvidenceMetric): String = when (meaning) {
-        DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "높은 값은 해당 경험을 더 자주 또는 더 크게 보고했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
-        DraftSignalMeaning.PERSONAL_RESOURCE -> "높은 값은 해당 자원이나 기술을 더 자주 활용한다고 보고했다는 뜻이며, 개인의 우열을 의미하지 않습니다. "
+        DraftSignalMeaning.SYMPTOM_EXPERIENCE -> if (metric == EvidenceMetric.AGREEMENT) {
+            "높은 값은 해당 경험을 설명하는 문장에 더 동의했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
+        } else {
+            "높은 값은 해당 경험을 더 자주 또는 더 크게 보고했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
+        }
+        DraftSignalMeaning.PERSONAL_RESOURCE -> if (metric == EvidenceMetric.AGREEMENT) {
+            "높은 값은 해당 자원이나 기술을 활용한다는 진술에 더 동의했다는 뜻이며, 개인의 우열을 의미하지 않습니다. "
+        } else {
+            "높은 값은 해당 자원이나 기술을 더 자주 활용한다고 보고했다는 뜻이며, 개인의 우열을 의미하지 않습니다. "
+        }
         DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (metric == EvidenceMetric.AGREEMENT) {
             "높은 값은 해당 경험이나 패턴에 더 동의했다는 뜻이며, 문제나 장애의 정도를 의미하지 않습니다. "
         } else {
