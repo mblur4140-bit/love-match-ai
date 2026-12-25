@@ -7176,3 +7176,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: f9add45051b702ec947e93fdfbe9c7a1e1ede057
 - 결과 커밋: b35540f36f402584b0813953b97179a09c44ac12
 - 검증 상태: 테스트 파일 생성 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:51:22 KST — 이야기 자료별 어려움 발생 조건 구체화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 자료 라이브러리
+- 대형 기능 모듈: 검사별 태그 기반 이야기 자료의 조건 메타데이터
+- 작은 세부 모듈: AssessmentNarrativeStoryCatalog.difficultyFor; AssessmentNarrativeStory.difficulty
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt
+- 사용자 요청/이유: 약점이 나타나는 조건과 강점 전환 조건을 일반적인 표현이 아니라 실제 생활 장면으로 구체화한다.
+- 변경 내용: 26개 이야기 각각에 정보 부족, 시작 지연, 방해 환경, 관계 경계, 예기치 않은 변화, 자기비판, 소진, 감정 언어화 등 서로 다른 어려움 발생 장면을 정의했다. 기존 activationCondition·additionalBenefit와 연결해 동일 문장 반복을 줄이고 3단계 전환 흐름을 구체화했다.
+- 기준 커밋: 0f0019be60c75e6ea5643379074e7f20c15b51b8
+- 결과 커밋: 964f0400a3321636e69a850d3677c054e3214c9b
+- 검증 상태: 카탈로그 수정 및 커밋 확인. CI 단위 테스트 대기. APK 빌드/실기기 검증 미실시.
