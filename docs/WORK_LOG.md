@@ -6227,3 +6227,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `edca701469655bdcabf81d674b8c9113260952a1`.
 - 결과 테스트 커밋: `5d8e9724f0fdf0605bcde42af385eaa0dab63e17`.
 - 검증 상태: 테스트 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:38:00 KST — 단일검사 비교 요약 assertion의 줄바꿈 이스케이프 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 단위 테스트
+- 대형 기능 모듈: 단일검사 영역 비교 요약 검증
+- 작은 세부 모듈: `sameOneStageAnswersAreInterpretedThroughTheFullResponseProfile`의 제목·본문 확인
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 테스트 문구를 갱신하는 과정에서 Kotlin 문자열의 줄바꿈 이스케이프가 두 번 처리되어 실제 줄바꿈과 일치하지 않는 것을 발견했다.
+- 변경 내용: 비교 제목 assertion을 실제 줄바꿈 문자와 일치하도록 이스케이프를 바로잡았다.
+- 보존 사항: 앱 소스·점수·문항·응답 및 리포트 출력은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `0ad105de34e3e08d2428b08dc0967ccd93fbc222`.
+- 결과 테스트 커밋: `447860528fce94cd9d22bc5e87bb697b59566fce`.
+- 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기.
