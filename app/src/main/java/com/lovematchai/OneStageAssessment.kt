@@ -1200,6 +1200,38 @@ internal object OneStageQuestionBank {
 }
 
 internal object OneStageScoring {
+    private data class NbtiType(val code: String, val displayName: String, val balancedAxes: List<String>)
+
+    private fun nbtiType(domains: List<OneStageDomainResult>): NbtiType? {
+        val axes = listOf("EI", "SN", "TF", "JP").map { key ->
+            domains.firstOrNull { it.domain == key } ?: return null
+        }
+        val letters = axes.mapIndexed { index, axis ->
+            val positive = axis.meanSignal >= 0.0
+            when (index) {
+                0 -> if (positive) "E" else "I"
+                1 -> if (positive) "S" else "N"
+                2 -> if (positive) "T" else "F"
+                else -> if (positive) "J" else "P"
+            }
+        }
+        val code = letters.joinToString("")
+        val names = mapOf(
+            "ISTJ" to "차분한 책임가", "ISFJ" to "친절한 관찰자",
+            "INFJ" to "깊이 보는 조언자", "INTJ" to "전략적인 설계자",
+            "ISTP" to "침착한 해결사", "ISFP" to "섬세한 감성가",
+            "INFP" to "따뜻한 이상가", "INTP" to "호기심 많은 분석가",
+            "ESTP" to "대담한 실행가", "ESFP" to "활기찬 표현가",
+            "ENFP" to "자유로운 영감가", "ENTP" to "재치 있는 발상가",
+            "ESTJ" to "체계적인 추진가", "ESFJ" to "다정한 조율자",
+            "ENFJ" to "사람을 잇는 조력자", "ENTJ" to "비전을 이끄는 전략가"
+        )
+        val balanced = axes.mapIndexedNotNull { index, axis ->
+            if (kotlin.math.abs(axis.meanSignal) <= 0.25) listOf("EI", "SN", "TF", "JP")[index] else null
+        }
+        return NbtiType(code, names.getValue(code), balanced)
+    }
+
     private fun axisName(domain: String) = when (domain) {
         "EI" -> "에너지와 교류 방식"
         "SN" -> "정보를 받아들이는 방식"
@@ -1406,9 +1438,9 @@ internal object OneStageScoring {
         if (signals.isEmpty()) return null
         val summary = signals.joinToString("·")
         return if (professional) {
-            "문항별 선택 내용을 종합하면 $summary 관련 대응이 이 영역의 선택 패턴을 설명하는 단서로 나타납니다."
+            "이 영역에서는 $summary 선택이 함께 확인됩니다."
         } else {
-            "응답 맥락에는 $summary 관련 모습도 함께 드러났어요."
+            "$summary 모습이 선택에서 드러나요."
         }
     }
 
@@ -1443,36 +1475,16 @@ internal object OneStageScoring {
         if (test == OneStageTestId.NBTI) {
             val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
             val direction = axisDirection(domain.domain, domain.meanSignal)
-            val observation = if (balanced && variable) {
-                when (index % 3) {
-                    0 -> "${axisName(domain.domain)}에서는 두 방향을 비슷하게 선택하지만, 질문에 따라 선호 방향이 달라졌어요."
-                    1 -> "한쪽으로 고정되기보다 ${axisName(domain.domain)}에서 상황별 선택 차이가 나타났어요."
-                    else -> "응답을 나누어 보면 ${axisName(domain.domain)}은 장면에 따라 두 방식을 오가요."
-                }
-            } else if (balanced) {
-                when (index % 3) {
-                    0 -> "두 방식을 비슷하게 활용하며, 상황에 따라 선택이 달라지는 모습이에요."
-                    1 -> "한쪽으로 고정되기보다 주제와 환경에 맞춰 두 방식을 오가는 편이에요."
-                    else -> "이번 응답에서는 두 선택 방식이 비슷한 비중으로 확인됐어요."
-                }
-            } else if (variable) {
-                when (index % 3) {
-                    0 -> "${direction}을 더 편안하게 선택하지만, 질문에 따라 다른 방식도 선택했어요."
-                    1 -> "주된 선호는 ${direction}이지만, 일부 장면에서는 다른 방식도 선택했어요."
-                    else -> "여러 응답을 함께 보면 ${direction}이 두드러지면서도 상황별 조정이 나타났어요."
-                }
+            val observation = if (balanced) {
+                "두 방식을 비슷하게 활용하며, 상황에 맞춰 선택의 무게를 조절합니다."
             } else {
-                when (index % 3) {
-                    0 -> axisPreferenceNarrative(domain.domain, domain.meanSignal)
-                    1 -> "${direction}이 더 자연스럽게 선택됐어요."
-                    else -> "이번 응답에서 ${direction}이 상대적으로 분명하게 드러났어요."
-                }
+                "${direction}을 더 편안하게 선택하는 모습이 나타납니다."
             }
             val context = when (domain.domain) {
-                "EI" -> "대화 전후의 에너지 변화와 혼자 정리할 때의 효율을 비교해 보세요."
-                "SN" -> "구체적인 사실과 앞으로의 가능성 중 어떤 정보가 판단에 더 큰 도움을 주는지 살펴보세요."
-                "TF" -> "원칙을 적용한 결과와 사람에게 미친 영향을 함께 고려했을 때 판단이 어떻게 달라지는지 확인해 보세요."
-                else -> "계획을 세웠을 때와 상황에 맞춰 조정했을 때 어느 쪽에서 부담이 줄어드는지 비교해 보세요."
+                "EI" -> "사람들과 이야기를 나누는 시간과 혼자 생각을 정리하는 시간은 서로 다른 방식으로 에너지를 채워 줍니다."
+                "SN" -> "구체적인 사례를 살피는 시선과 가능성을 연결하는 시선은 정보를 이해하는 서로 다른 출발점입니다."
+                "TF" -> "일관된 기준을 지키는 일과 사람에게 미칠 영향을 살피는 일은 판단에서 함께 작동할 수 있습니다."
+                else -> "계획을 세우는 힘과 상황에 맞춰 조정하는 힘은 하루의 흐름을 만드는 두 가지 방식입니다."
             }
                 val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
             val scene = oneStageStoryScene(test, domain.domain)
@@ -1482,19 +1494,7 @@ internal object OneStageScoring {
 
         val meaning = domainMeaning(test, domain.domain)
         val frequency = responseLevelPhrase(domain.meanSignal)
-        val observation = if (variable) {
-            when (index % 4) {
-                0 -> "${meaning}과 관련한 경험은 전체적으로 $frequency. 질문에 따라 응답 차이가 있어요."
-                1 -> "같은 ${meaning}도 상황에 따라 달라졌어요. 질문에 따라 응답 차이가 있어요. 전체 응답에서는 $frequency."
-                2 -> "문항을 나누어 보면 ${meaning}은 $frequency. 질문에 따라 응답 차이가 있어요."
-                else -> "여러 장면을 종합하면 ${meaning}은 $frequency. 질문에 따라 응답 차이가 있어요."
-            }
-        } else when (index % 4) {
-            0 -> "평소 ${meaning}과 관련한 경험은 $frequency."
-            1 -> "일상 장면에서 ${meaning}을 다루는 방식은 $frequency."
-            2 -> "여러 질문을 함께 보면 ${meaning}과 관련한 경험은 $frequency."
-            else -> "이번 응답에서는 ${meaning}과 관련해 $frequency."
-        }
+        val observation = "${meaning}은 $frequency."
         val context = when (test) {
             OneStageTestId.ADHD -> when (domain.domain) {
                 "주의 유지" -> "주의가 흐트러지는 순간과 다시 집중하는 데 도움이 되는 조건을 구분해 보세요."
@@ -1515,25 +1515,19 @@ internal object OneStageScoring {
         val scene = oneStageStoryScene(test, domain.domain)
         val narrative = listOfNotNull(scene, observation, qualitative).joinToString(" ")
         if (!professional) return "$narrative $context"
-        val deeperContext = when (test) {
-            OneStageTestId.ADHD -> "과제 구조, 주변 자극, 시작 시점 중 한 요소씩 조정해 변화가 생기는지 확인하면 실제로 효과적인 지원을 구분할 수 있습니다."
-            else -> "한 번의 반응만으로 사람 전체를 규정하기보다 비슷한 선택이 반복되는 관계와 상황, 상대에게 미친 결과를 함께 비교하는 것이 중요합니다."
-        }
-        return if (index % 2 == 0) "$narrative $context $deeperContext"
-            else "$context $narrative $deeperContext"
+        val livedDetail = if (variable) when (test to domain.domain) {
+            OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
+            OneStageTestId.ADHD to "정리·작업기억" -> "여러 단계를 한꺼번에 챙길 때와 순서대로 처리할 때 부담이 다르게 나타납니다."
+            OneStageTestId.ADHD to "시작·마무리" -> "일을 시작하는 순간과 끝까지 이어 가는 순간에 필요한 도움이 서로 다를 수 있습니다."
+            OneStageTestId.ADHD to "활동 조절" -> "움직일 수 있는 환경과 오래 머물러야 하는 환경에서 몸의 리듬이 달라집니다."
+            OneStageTestId.ADHD to "즉각 반응·충동 조절" -> "시간에 쫓기거나 감정이 커질 때와 여유가 있을 때 반응의 속도가 달라집니다."
+            OneStageTestId.PSYCHOPATHY to "자기중심성" -> "내 목표와 상대의 필요가 부딪힐 때 어떤 쪽에 무게를 두는지 차이가 나타납니다."
+            OneStageTestId.PSYCHOPATHY to "물질·보상 지향" -> "눈앞의 보상과 이후의 결과를 따져 보는 정도가 상황에 따라 달라집니다."
+            OneStageTestId.PSYCHOPATHY to "냉담성" -> "상대의 감정을 알아차리는 일과 그 감정에 맞춰 행동하는 일 사이에 간격이 생기기도 합니다."
+            else -> "바로 행동할 수 있는 순간과 잠시 멈출 수 있는 순간에 선택이 달라집니다."
+        } else null
+        return listOfNotNull(narrative, context, livedDetail).joinToString(" ")
     }
-
-    private fun domainsWithResponseVariation(domains: List<OneStageDomainResult>): List<String> =
-        domains.mapNotNull { domain ->
-            val hasComparableVariation = domain.evidence
-                .filter { it.choiceTags.rawSignal != null }
-                .groupBy { it.choiceTags.metric }
-                .values.any { items ->
-                    val signals = items.mapNotNull { it.choiceTags.rawSignal }
-                    signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
-                }
-            if (hasComparableVariation) domain.domain else null
-        }
 
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
         OneStageTestId.NBTI -> "응답에서 나타난 선호를 정리한 결과이며, 실제 선택은 환경과 경험에 따라 달라질 수 있습니다."
@@ -1579,10 +1573,17 @@ internal object OneStageScoring {
 
         val contrast = profileContrast(test, domains)
         val general = buildString {
+            val type = if (test == OneStageTestId.NBTI) nbtiType(domains) else null
+            if (type != null) {
+                append("나의 NBTI 유형\n")
+                append("${type.displayName} · ${type.code}\n")
+                if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택이 비슷해, 이 글자의 선호는 아직 뚜렷하지 않습니다.\n")
+                append("\n")
+            }
             append(when (test) {
-                OneStageTestId.NBTI -> "사람마다 편안한 길은 조금씩 달라요. 네 가지 선택의 갈림길에서 이번 답변이 어느 쪽으로 발걸음을 옮겼는지 따라가 볼게요.\n\n"
-                OneStageTestId.ADHD -> "하루는 집중하고, 기억하고, 시작하고, 멈추는 작은 장면들로 이어져요. 어떤 순간에 흐름이 이어지고 어디서 잠깐 끊기는지 살펴봤어요.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "사람 사이의 선택에는 내 기준과 상대의 사정, 감정과 보상이 함께 등장하죠. 이번 답변에서 그 순간을 어떻게 지나가는지 살펴봤어요.\n\n"
+                OneStageTestId.NBTI -> "당신이 편안함을 느끼는 방식은 네 가지 선택의 조합에서 드러납니다.\n\n"
+                OneStageTestId.ADHD -> "일상의 흐름을 따라가며 집중과 실행이 어떻게 이어지는지 살펴봅니다.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "관계에서 마주하는 선택과 그 안에 담긴 기준을 살펴봅니다.\n\n"
             })
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
@@ -1603,6 +1604,13 @@ internal object OneStageScoring {
         }
 
         val professional = buildString {
+            if (test == OneStageTestId.NBTI) {
+                nbtiType(domains)?.let { type ->
+                    append("대표 유형 · ${type.displayName} (${type.code})\n")
+                    if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 균형에 가까워 해당 글자의 선호 강도는 낮습니다.\n")
+                    append("\n")
+                }
+            }
             append(when (test) {
                 OneStageTestId.NBTI -> "네 가지 선호 축에서 반복된 선택과 장면에 따라 달라진 선택을 구분해, 각 방식이 편안하게 작동하는 조건을 살펴봅니다.\n\n"
                 OneStageTestId.ADHD -> "집중과 실행 조절을 생활 장면별로 나누어, 흐름이 이어지는 조건과 부담이 커지는 조건을 구체적으로 살펴봅니다.\n\n"
@@ -1617,11 +1625,6 @@ internal object OneStageScoring {
                 append("영역 간 비교\n")
                 append(profileContrastSummary(test, it))
                 append("\n\n")
-            }
-            val variableDomains = domainsWithResponseVariation(domains)
-            if (variableDomains.isNotEmpty()) {
-                append("상황에 따라 달라지는 부분\n")
-                append("응답 차이는 ${variableDomains.joinToString("·")} 영역에 집중되어 있습니다. 모든 주제에 같은 반응을 적용하지 않고, 차이가 나타난 장면의 조건을 구분해 읽는 것이 정확합니다.\\n\\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "최근 선택에서 편안함을 느꼈던 조건과 에너지가 소모됐던 조건을 비교해 보세요."
