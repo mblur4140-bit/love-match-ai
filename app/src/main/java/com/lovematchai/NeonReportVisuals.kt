@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.roundToInt
 
 /** Pure canvas ornament: orbital highlights are decorative, never measures of a result. */
 @Composable
@@ -142,11 +143,90 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
 
 internal data class ReportResponseSignal(val title: String, val mean: Double)
 internal fun reportResponseSignals(record: ArchivedAssessmentReport): List<ReportResponseSignal> =
-    if (record.route != Theme2Routes.ADHD_TEST || record.preview) emptyList()
+    if (record.route !in setOf(Theme2Routes.ADHD_TEST, Theme2Routes.PSYCHOPATHY_TEST) || record.preview) emptyList()
     else record.sections.mapNotNull { section ->
         section.signal?.takeIf { section.answered>0 && it.isFinite() && it in 0.0..4.0 }
             ?.let { ReportResponseSignal(section.title,it) }
     }
+
+internal data class ReportDraftIndexGroup(
+    val title: String, val metric: String, val meaning: String,
+    val mean: Double, val signals: List<ReportResponseSignal>
+)
+
+/** Aggregate only domains with the same metric and interpretation meaning. */
+internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<ReportDraftIndexGroup> {
+    if (record.route !in Theme2Routes.draftRoutes || record.preview) return emptyList()
+    val valid = record.sections.mapNotNull { section ->
+        val mean = section.signal?.takeIf { section.answered > 0 && it.isFinite() && it in 0.0..4.0 }
+            ?: return@mapNotNull null
+        val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
+            ?.takeIf { it.size == 2 } ?: return@mapNotNull null
+        val count = section.generalLines.firstOrNull { it.startsWith("점수화 가능한 응답 ") }
+            ?.substringAfter("점수화 가능한 응답 ")?.substringBefore("개")?.toIntOrNull()
+            ?.takeIf { it > 0 } ?: section.answered
+        Triple(section, descriptor, mean to count)
+    }
+    return valid.groupBy { it.second[0] to it.second[1] }.mapNotNull { (key, rows) ->
+        val weight = rows.sumOf { it.third.second }
+        if (weight <= 0) return@mapNotNull null
+        val mean = rows.sumOf { it.third.first * it.third.second } / weight
+        val meaning = key.second
+        val label = when {
+            meaning.contains("심리적 자원") -> "${record.title} 자원 지수"
+            meaning.contains("패턴") -> "${record.title} 패턴 지수"
+            else -> "${record.title} 지수"
+        }
+        ReportDraftIndexGroup(label, key.first, meaning, mean,
+            rows.map { ReportResponseSignal(it.first.title.substringBefore(" · "), it.third.first) })
+    }.sortedBy { it.title }
+}
+
+@Composable
+private fun NeonIndexOrb(fraction: Float, accent: Color, valueLabel: String) {
+    val n = NeonAssessmentDesign
+    Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val r = size.minDimension * .39f
+            val stroke = size.minDimension * .055f
+            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha=.20f), Color.Transparent)), r*1.35f)
+            drawCircle(n.outline.copy(alpha=.75f), r, style=Stroke(stroke*.55f))
+            drawCircle(n.blue.copy(alpha=.12f), r*.78f, style=Stroke(stroke*.5f))
+            for (i in 0 until 48) {
+                val angle = Math.toRadians(i*7.5)
+                val inner = r*1.12f
+                val outer = r*(if(i%4==0) 1.23f else 1.17f)
+                val a = Offset(center.x+cos(angle).toFloat()*inner,center.y+sin(angle).toFloat()*inner)
+                val b = Offset(center.x+cos(angle).toFloat()*outer,center.y+sin(angle).toFloat()*outer)
+                drawLine(if(i%4==0) accent.copy(alpha=.85f) else n.outline, a,b, if(i%4==0) 1.3.dp.toPx() else .7.dp.toPx())
+            }
+            val sweep = 360f * fraction.coerceIn(0f,1f)
+            drawArc(Brush.sweepGradient(listOf(n.cyan,n.blue,n.violet,n.cyan)),
+                -90f,sweep,false,Offset(center.x-r,center.y-r),Size(r*2,r*2),
+                style=Stroke(stroke,cap=StrokeCap.Round))
+            val angle = Math.toRadians((-90f+sweep).toDouble())
+            val node=Offset(center.x+cos(angle).toFloat()*r,center.y+sin(angle).toFloat()*r)
+            drawCircle(accent.copy(alpha=.30f),stroke*1.25f,node)
+            drawCircle(Color.White,stroke*.38f,node)
+            drawOval(accent.copy(alpha=.20f),Offset(center.x-r*1.15f,center.y-r*.34f),
+                Size(r*2.3f,r*.68f),style=Stroke(1.dp.toPx()))
+        }
+        Text(valueLabel,color=n.ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+private fun NeonReportIndexHero(
+    title: String, fraction: Float, accent: Color, detail: String
+) {
+    val n=NeonAssessmentDesign
+    Column(Modifier.fillMaxWidth().padding(vertical=6.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        NeonIndexOrb(fraction,accent,"${(fraction.coerceIn(0f,1f)*100).roundToInt()}%")
+        Text(title,color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+        Text(detail,color=n.muted,fontSize=11.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
+    }
+}
 
 @Composable
 private fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
@@ -238,6 +318,42 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
     val accent=n.accent(record.art)
     val axes=reportPreferenceAxes(record)
     val signals=reportResponseSignals(record)
+    val draftGroups=reportDraftIndexGroups(record)
+    if (professional && axes.isNotEmpty()) {
+        val top = axes.sortedByDescending { kotlin.math.abs(it.mean) }.take(2)
+        NeonPanel(accent=accent) {
+            Text("상위 성향 2개",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                top.forEachIndexed { index, axis ->
+                    Column(Modifier.weight(1f).background(n.surfaceSoft.copy(alpha=.72f),RoundedCornerShape(16.dp)).padding(12.dp),
+                        verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Text("${index+1}위 · ${axis.key}",color=n.cyan,fontSize=11.sp,fontWeight=FontWeight.Bold)
+                        Text(axis.direction,color=n.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(axis.title,color=n.muted,fontSize=11.sp)
+                    }
+                }
+            }
+        }
+    } else if (professional && signals.isNotEmpty()) {
+        val mean=signals.map { it.mean }.average()
+        val label=if(record.route==Theme2Routes.PSYCHOPATHY_TEST) "사이코패스 성향 지수" else "영역 종합 응답 지수"
+        NeonPanel(accent=accent) {
+            NeonReportIndexHero(label,(mean/4.0).toFloat(),accent,
+                "전체 점수화 영역의 자기보고 응답 평균을 0–100 범위로 환산")
+            if(signals.size>=3) ResponseRadar(signals)
+        }
+    } else if (professional && draftGroups.isNotEmpty()) {
+        NeonPanel(accent=accent) {
+            Text("전체 문항 측정 지수",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+            draftGroups.forEachIndexed { index, group ->
+                if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
+                NeonReportIndexHero(group.title,(group.mean/4.0).toFloat(),accent,
+                    "${group.metric} · ${group.mean.let { String.format(java.util.Locale.US,"%.2f",it) }}/4 · ${group.mean.let { (it/4.0*100).roundToInt() }}%")
+                if(group.signals.size>=3) ResponseRadar(group.signals)
+            }
+            Text("서로 다른 측정 의미·척도는 하나의 점수로 합산하지 않았습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
+        }
+    }
     NeonPanel(accent=accent) {
         when {
             axes.isNotEmpty() -> {
