@@ -53,11 +53,15 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     val questionPhase=test!=null && canPreview && index>=0 && !finished && !showProgress
     Column(Modifier.fillMaxSize().then(if(questionPhase)Modifier else Modifier.verticalScroll(pageScroll)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         if(test==null || !canPreview || index<0 && !finished){
-            NeonAssessmentIntro(title, test?.instructions.orEmpty(), art)
-            NeonPanel {
-                Text(if(test==null || !canPreview)"검사 준비 중" else "문항 ${test.questions.size}개",color=n.cyan,fontWeight=FontWeight.Bold)
-                Text(if(test==null)"현재 질문은행에 문항이 없습니다." else if(mock)"임시 질문 또는 미확정 선택지를 사용하는 화면 테스트입니다. A~E는 가상 선택값이며 실제 성향·건강 상태를 판정하지 않습니다." else "자체 제작 초안으로 전문가 검토와 타당도 검증 전입니다. 진단, 위험도 판정 또는 검증된 선별검사가 아닙니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
-            }
+            if(test != null) AssessmentIntroShowcase(test.route) else NeonAssessmentIntro(title, "", art)
+            AssessmentIntroDetails(
+                if(test==null || !canPreview) "검사 준비 중" else "${test.questions.size}개 문항",
+                if(test==null) "현재 질문은행에 문항이 없습니다." else if(mock) "임시 질문 또는 미확정 선택지 · A~E 가상 응답"
+                else test.instructions,
+                if(test==null) "" else if(mock) "화면 테스트용이며 실제 성향이나 건강 상태를 판정하지 않습니다."
+                else "자체 제작 초안으로 전문가 검토·타당도 검증 전이며 진단이나 위험도 판정에 쓰지 않습니다.",
+                accent)
+
             if(test!=null && canPreview){
                 Text("실제 경험을 입력할 필요 없이 가상의 응답을 선택할 수 있어요. 불편하면 언제든 테스트를 중단하세요.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
                 if(test.contextOptions.isNotEmpty()){
@@ -71,7 +75,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 val completedBefore = assessmentHasCompletedBefore(archive.records, test.route)
                 AssessmentStartOrRetakeAction(connection,
                     needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
-                    preview = true, firstLabel = "검사 시작",
+                    preview = true, firstLabel = "검사 시작하기", introStyle = true,
                     enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
                     onStart = { attemptAuthorized = true; index = 0; sample = false })
                 OutlinedButton(onClick={

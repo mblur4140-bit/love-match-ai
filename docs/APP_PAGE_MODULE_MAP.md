@@ -534,3 +534,9 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 홈(0)·검사 허브(117)·21개 검사 질문 및 결과(114–116,118–135)·내 리포트(11). 대형 기능 모듈: 사용자 테스트 진입 및 공개 검사 진척도. 세부 모듈: `Theme2HomeScreen`, `Theme2TestHubScreen`, `DraftAssessmentScreen`, `assessmentArchiveTestCompletion`, `assessmentArchiveProgress`, `AssessmentArchiveScreen`. 공식 디버그 테스트 APK에 일반 계정으로 로그인해도 기존 canPreview(false,true) 권한으로 공개된 초안 검사 문항·일반/전문 리포트·재검사를 진행할 수 있음; 일반적인 검사 시작/재검사 버튼을 사용, 홈에 관리자 전용 표시를 두지 않음. 임시 문항·비진단 안내는 유지.
 - 테스트 APK에서는 직접 질문 흐름을 완료한 비샘플 초안 결과도 동일 원형/분야별 진척도 및 응답·재검사 수에 세션 범위로 집계. 자동 샘플·비노출·중복 route 및 비정상 기록 제외. 테스트 기록은 여전히 영구 저장·실제 검증 결과가 아니며 배포용 릴리스의 기존 제한과 완료율 계산을 유지. 기존 광고·저장·21개 노출 설정 변경 없음.
 - 구현 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `DraftAssessmentScreen.kt`, `AssessmentArchive.kt`, `AssessmentArchiveDashboard.kt` (같은 Kotlin 패키지 경로). 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 일반 디버그 계정·21/21 테스트 완료·샘플/숨김 제외·실제 릴리스 3개 완료 구분 테스트.
+
+### 2026-12-25 — ACTIVE 21개 검사 시작 화면 사용자 시안 B 정밀 통일
+
+- 앱 페이지: 21개 검사(114–116,118–135) 시작/안내 내부 상태. 대형 기능 모듈: 검사 목적 소개·주제 카드·시작 진입. 세부 모듈: `AssessmentIntroCatalog`, `AssessmentIntroShowcase`, `AssessmentHeroVector`, `IntroFeatureCard`, `AssessmentIntroDetails`, `AssessmentIntroStartButton`, `OneStageAssessmentScreen` 및 `DraftAssessmentScreen` 시작 분기, `AssessmentStartOrRetakeAction` 소개 화면 버튼 표시 인자. 기존 투명 상단·검사별 네온 심벌 유지, 사용자 시안처럼 확대한 궤도 광원 벡터/두 줄 핵심 제목/목적 설명/4개 요약 아이콘 카드/대형 청록·보라 그라데이션 CTA. 네이티브 Canvas 및 화면 폭·글자 크기에 맞춰 4열 또는 2열. 21개별 실제 문항 주제 중심의 내용이며 임시 1문항에는 실제 주제와 기능 테스트 단계만 표시. 필수 문항 수·상황 선택·비진단/임시 문항 안내·기존 시작/다시 하기 및 광고·권한·문항/결과 흐름 유지.
+- 구현 파일: `app/src/main/java/com/lovematchai/AssessmentIntroShowcase.kt`(신규), `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AssessmentReportAdGate.kt` (동일 Kotlin 패키지 경로).
+- 테스트: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 21개 고유 소개·4개 카드·심벌 및 임시 검사 정보 검증.

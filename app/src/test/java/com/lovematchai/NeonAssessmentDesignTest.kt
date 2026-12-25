@@ -164,6 +164,27 @@ class NeonAssessmentDesignTest {
         assertEquals(0, hidden.completed)
     }
 
+    @Test fun everyAssessmentHasAnIntroHeadlineDescriptionAndFourInformationCards() {
+        val specs = AssessmentIntroCatalog.entries
+        assertEquals(Theme2Routes.assessmentRoutes, specs.keys)
+        assertEquals(21, specs.size)
+        assertEquals(21, specs.values.map { it.headline }.distinct().size)
+        specs.forEach { (route, spec) ->
+            assertTrue("headline $route", spec.headline.isNotBlank())
+            assertTrue("name $route", spec.name.isNotBlank())
+            assertTrue("description $route", spec.description.isNotBlank())
+            assertEquals("four topic cards $route", 4, spec.features.size)
+            assertEquals(4, spec.features.map { it.label }.distinct().size)
+            assertTrue(spec.features.all { it.label.isNotBlank() && it.art.isNotBlank() })
+            assertNotEquals("test", assessmentArt(route))
+        }
+        DraftAssessmentBank.placeholderRoutes.forEach { route ->
+            assertTrue(specs.getValue(route).description.contains("임시 문항"))
+            assertEquals(listOf("문항 응답", "응답 요약", "리포트"),
+                specs.getValue(route).features.drop(1).map { it.label })
+        }
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

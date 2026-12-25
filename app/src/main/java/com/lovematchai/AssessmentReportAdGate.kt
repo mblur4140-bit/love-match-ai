@@ -298,6 +298,7 @@ internal fun AssessmentStartOrRetakeAction(
     firstLabel: String,
     enabled: Boolean = true,
     retakeLabel: String = "검사 다시 하기",
+    introStyle: Boolean = false,
     onStart: () -> Unit
 ) {
     val n = NeonAssessmentDesign
@@ -472,11 +473,13 @@ internal fun AssessmentStartOrRetakeAction(
     }
 
     if (!needsRetakeGate) {
-        NeonAction(firstLabel, { if (canStart) start() }, Modifier.fillMaxWidth(), enabled = enabled)
+        if (introStyle) AssessmentIntroStartButton(firstLabel, enabled) { if (canStart) start() }
+        else NeonAction(firstLabel, { if (canStart) start() }, Modifier.fillMaxWidth(), enabled = enabled)
         return
     }
 
-    NeonAction(retakeLabel, { verifyPolicy() }, Modifier.fillMaxWidth(), enabled = enabled && !requested)
+    if (introStyle) AssessmentIntroStartButton(retakeLabel, enabled && !requested) { verifyPolicy() }
+    else NeonAction(retakeLabel, { verifyPolicy() }, Modifier.fillMaxWidth(), enabled = enabled && !requested)
     if (requested) {
         NeonPanel {
             when {

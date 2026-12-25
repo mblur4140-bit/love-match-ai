@@ -1052,19 +1052,17 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
     Theme2InterceptBack(started && !finished) { if(showProgress)showProgress=false else if(index>0)index-- else started=false }
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         when {
-            !started -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)){
-                NeonAssessmentIntro(test.title, test.description, art)
-                NeonPanel(accent=accent){
-                    Text("${questions.size}개 질문 · 한 번에 완료",color=n.ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
-                    Text("정답은 없습니다. 실제 생활에서 나에게 가까운 선택을 골라 주세요.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
-                    Text("자기이해를 위한 자체 문항입니다. 임상 진단이나 공식 표준검사를 대신하지 않습니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
-                    Text("살펴볼 영역",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                    Text(questions.map{it.domain}.distinct().joinToString(" · "),color=n.ink,fontSize=12.sp,lineHeight=19.sp)
-                }
+            !started -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)){
+                AssessmentIntroShowcase(route)
+                AssessmentIntroDetails(
+                    "${questions.size}개 문항 · ${questions.map{it.domain}.distinct().size}개 영역",
+                    "정답은 없습니다. 나에게 가까운 선택을 골라 주세요.",
+                    "자기이해용 자체 문항이며 임상 진단이나 공식 표준검사를 대신하지 않습니다.",accent)
+
                 if (archive.loading) Text("이전 검사 기록 확인 중…", color = n.muted, fontSize = 12.sp)
                 AssessmentStartOrRetakeAction(connection,
                     needsRetakeGate = assessmentRetakeNeedsGate(completedBefore, attemptAuthorized),
-                    preview = false, firstLabel = "검사 시작하기  ›", enabled = !archive.loading,
+                    preview = false, firstLabel = "검사 시작하기", enabled = !archive.loading, introStyle = true,
                     onStart = { attemptAuthorized = true; started = true; sample = false })
                 if(BuildConfig.DEBUG){
                     TextButton(onClick={
