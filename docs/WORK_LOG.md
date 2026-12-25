@@ -4752,3 +4752,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: ALC-04와 PAN-16에서 해당 없음·판단 어려움이 상호 배타 선택지로 정의되어 있는지 테스트 추가.
 - 기준 커밋: `b4bab19233edb79d75fb9c8188f258336abedbfa`. 결과 커밋: `cb0b80328b1ae9ccf46d200ee23c530c570b2afe`.
 - 검증: 테스트 소스 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:02:44 KST — 양극성 빈도 선택지 변경에 따른 불확실 응답 테스트 정합
+- 작업자: ChatGPT
+- 앱 페이지: 양극성 기분 변화 검사(131). 대형 기능 모듈: 에피소드 빈도 응답 검증. 작은 세부 모듈: `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`의 BIP-01 불확실 선택지 인덱스.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 발생 횟수 단계가 0–4로 정렬되도록 응답 선택지를 확장한 변경에 맞춰, 횟수 기억 불확실 선택지가 점수 제외인지 검증하는 인덱스 수정.
+- 기준 커밋: `b4bab19233edb79d75fb9c8188f258336abedbfa`. 결과 커밋: `630ba2bc2f1a9c2689b7a4fdcfa8feed031be527`.
+- 검증: 테스트 소스 저장 성공. CI 예정.
