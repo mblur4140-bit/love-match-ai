@@ -3963,3 +3963,26 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `46eaf419605ee7d02af675c49c9ff22638f5eda9`.
 - 소스·문서·테스트 결과 커밋: `ca0f56183f539a756d1d80c3179206c691a9e77f`.
 - 검증 상태: 기준 HEAD, 성공 APK run 51735193519 (3443), artifact 17828621977 및 SHA 확인. 원본 단일검사 문항/채점 코드 변경 없음 대조 및 초안 ID·개수 204 확인, 네온 경로 118~132 확인. 신규 단위 테스트 추가했으나 로컬 Kotlin/Gradle 도구 부재로 실행하지 못함. 최종 로그 포함 커밋의 CI·APK 구조 및 실기기 검증 대기. 기존 성공본을 보존하고 미확인 새 APK는 전달하지 않음.
+
+
+## 2026-12-25 16:07:07 KST — 21개 검사 전체 질문·리포트 테스트 가능하도록 임시 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브, 기존 및 추가 단일검사 질문·리포트.
+- 대형 기능 모듈: 21개 검사 경로, 문항 검토·네온 리포트 UI 테스트.
+- 작은 세부 모듈: Theme2Routes.testCategoryRoutes/draftRoutes, Theme2HomeScreen, Theme2TestHubScreen, DraftAssessmentBank.previewOptions/usesMockOptions/canPreview/answeredIndexes, DraftAssessmentScreen, OneStageAssessmentScreen, DraftAssessmentBankTest, Theme2DesignIsolationTest.
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 질문 없는 검사에는 임의 테스트 문항 1개씩 추가하고, 21개 검사 전부 질문 화면·기존 스타일 리포트를 일단 테스트할 수 있도록 연결.
+- 변경 내용: 기존 125개 단일검사 실제 문항 및 scoring 코드, 기존 추가 질문은행 14개 204문항 원문 유지. 문항 없는 경계선 성격 특성·감정 표현·공감 능력·자폐 스펙트럼 특성에 각 1개 QA 임시 문항, 기존 미확정 4개(음주·섭식·공황·양극성) 및 QA 4개에 임시 A~E 선택지 연결. 총 21개 검사 경로/333문항(기존 329+QA 4), 추가 검사 18개 208문항. 가상 선택지/응답은 임상 해석·점수·진단을 하지 않으며 실제 설문과 구분. 디버그 APK 또는 관리자에서 초안 테스트 접근 허용, 일반 배포 사용자에게는 준비 중 유지. 기존 네온 원형 진행도/일반·전문 리포트/영역별 응답 카드로 테스트 결과 표시, 모든 21개에 디버그 가상 샘플 리포트 미리보기(기존 3개에는 디버그만), 실제 문항·선택 흐름 및 저장 정책 유지. 임시 검사 결과 별도 저장/백엔드 업로드 추가 없음.
+- 기준 브랜치/커밋: `theme2-current` / `98f20390872bc8019f77b4c810c987f1c9ed3280`. 이전 공식 APK run 51743514214 / 3444, artifact 17832676113, source SHA 일치 및 validation run 51743514223 성공 확인.
+- 소스·문서·테스트 결과 커밋: `61cd461e7013f3f16f021d1c67ed360bfcd6d387`.
+- 검증 상태: 모든 21개 레이블/경로 그룹의 고유성 및 기존 문항 원문 204개와 단일검사 질문·scoring 불변을 소스 비교 확인. 18개 초안 208문항, 임시 4문항, 기존 125문항 확인. 경로·응답·권한 자동 테스트 갱신. 로그 포함 최종 HEAD CI/정식 APK 빌드·구조 및 실기기 UI 검증 대기.
