@@ -41,7 +41,7 @@ internal object AssessmentNarrativeStoryComposer {
         val challenge = when (match.contrastKind) {
             AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                 contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                    "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. $difficulty에서는 그 부담이 커질 수 있지만,"
+                    "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. ${difficulty}에서는 그 부담이 커질 수 있지만,"
                 }
             AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                 contrastLabels.takeIf { it.isNotEmpty() }?.let {
