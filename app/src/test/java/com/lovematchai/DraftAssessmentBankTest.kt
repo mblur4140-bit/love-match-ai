@@ -143,6 +143,20 @@ class DraftAssessmentBankTest {
         assertNull(safetyDomain.meanScore)
     }
 
+    @Test fun uncertainResponsesRemainAnsweredButDoNotCreateScores() {
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val quantityIndex = alcohol.questions.indexOfFirst { it.id == "ALC-02" }
+        answers[quantityIndex] = 5 // "잘 모르겠다 / 판단하기 어렵다"
+        val result = DraftAssessmentEngine.analyze(alcohol, answers)
+        assertEquals(1, result.answered)
+        assertEquals(0.0, result.coverage, 0.0001)
+        val quantity = result.domains.single()
+        assertEquals(0, quantity.scoredCount)
+        assertNull(quantity.meanScore)
+        assertTrue(result.professionalText.contains("점수 산출이 가능한 값이 아니어서 평균에서 제외"))
+    }
+
     @Test fun draftAccessRemainsAdminOrDebugOnly() {
         assertTrue(DraftAssessmentBank.canPreview(false, true))
         assertTrue(DraftAssessmentBank.canPreview(true, false))
