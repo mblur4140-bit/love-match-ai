@@ -5185,3 +5185,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전문 리포트의 문항 ID·질문 원문·선택 답변·개별 질문/응답 태그·문항별 해석 안내 나열과 대표 응답 사례 출력 함수를 제거. 보관 리포트의 일반/전문 영역별 선택 답변 발췌 줄도 비움. 질문·답변 데이터와 태그는 내부 점수·영역·맥락·동일 지표 응답 패턴 분석에 계속 사용하며 기존 점수 및 저장 구조는 유지. 전문 리포트 제목을 종합 분석 중심으로 변경.
 - 기준 커밋: `98b0adfdb17bb89459f8e74a3f1a8f7505d9e4eb`. 소스 변경 커밋: `cbcd2b8766567b60179898b9605bb48582a8a24a`.
 - 검증: GitHub 소스 저장 완료. 회귀 테스트 갱신 및 CI 검증 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:13:47 KST — 질문·선택 답변 예시 비노출 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사 결과·전문 리포트, ADHD 성향 체크 결과·전문 리포트, 사이코패스 성향 체크 결과·전문 리포트. 대형 기능 모듈: 단일 단계 검사 전문 서술 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageProfessionalReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 기존 테스트는 질문 ID·문장·선택 답변을 전문 리포트에 포함하는 것을 기대했으므로, 새 비노출 정책과 반대였음.
+- 변경 내용: NBTI·ADHD·사이코패스 각 검사에서 문항 원문과 충분히 긴 선택 답변이 전문 리포트에 나타나지 않고, 문항/선택 응답/개별 태그/해석 안내 레이블이 출력되지 않는지 검증. 응답 패턴 종합 분석 문장은 유지되는지 확인.
+- 기준 커밋: `947de529b42f832f45fbfb9a41c13ab67ac696aa`. 테스트 변경 커밋: `66d55ac91518b4ebb2425f38849184be162a4c7c`.
+- 검증: 회귀 테스트 소스 저장 완료. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
