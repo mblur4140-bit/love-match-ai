@@ -5165,3 +5165,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 점수화 가능한 응답이 3개 이상이고 신호 범위 차이가 2 이상인 영역을 확인해, 일반 리포트에 문항별 응답 폭과 상황별 차이 가능성을 짧게 덧붙임. 기존 요약 구조와 진단 한계 문장은 유지. 세 검사 모두 해당 조건에서 일반 리포트에 응답 폭 설명이 반영되는지 회귀 테스트 추가.
 - 기준 커밋: `a845637389bef0fd7a3cea044294d0615ae2e827`. 소스 변경 커밋: `a04a8ee7d12f97a93e619741774c730ac6a6747e`. 테스트 변경 커밋: `b69a57aab7dae69cd7e5b812456a0b93a2be776c`.
 - 검증: 소스·테스트 공식 브랜치 반영 확인. 이전 전문 리포트 패턴 테스트 CI 진행 중이며, 이번 변경 CI 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:08:08 KST — 서로 다른 측정 지표 간 응답 신호 비교 방지
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과·일반 및 전문 리포트. 대형 기능 모듈: 단일 단계 검사 결과 해석. 작은 세부 모듈: `generalVariationNote`, `representativeEvidence`, 전문 리포트의 `metricGroups`.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 기존 응답 폭 요약은 한 영역 안의 서로 다른 측정 지표(예: 빈도·영향·동의 정도)의 rawSignal 숫자를 같은 척도인 것처럼 함께 비교할 수 있었음. 지표가 다르면 숫자 범위의 직접 비교는 해석상 타당하지 않음.
+- 변경 내용: 일반·전문 리포트의 응답 폭 계산을 동일 `EvidenceMetric` 그룹 내부로 한정. 대표 응답 선택도 응답 신호가 있는 가장 큰 동일 지표 그룹에서만 최저·중앙·최고를 뽑고, 같은 지표 안에 충분한 사례가 없으면 임의의 숫자 비교를 하지 않고 최대 3개 근거를 그대로 제시. 회귀 테스트의 비교 가능 조건도 동일 지표 기준으로 맞춤.
+- 기준 커밋: `e9a9228b18394f992c3bc3fafae1e8515470ea72`. 소스 변경 커밋: `604dbec6e2df284ece387a3d2d69df1f1e5ccd3c`. 테스트 변경 커밋: `29ae4cd5b04f048bca83e8635d7668592c986f78`.
+- 검증: 소스·테스트 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
