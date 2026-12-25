@@ -4122,3 +4122,22 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 로그인 상태 확인에도 동일 브랜드/네온 배경, 로그인/가입/재설정 탭 공통 디자인과 접근성, 키보드 여백, 처리/비활성 상태 시각화, 게스트 버튼 통일. 홈 주요 검사(기존 선택 순서 및 권한 유지)의 행별 카드 동일 높이와 좁은 폭(콘텐츠 300dp 미만)/큰 글자(1.25배 초과) 단일 열 적용, 테스트/준비 중 표시와 기록 안내 보완. 검사 허브 5개 분류를 개별 아이콘/펼침 상태/건수로 구분하고 미노출 분류의 초기 선택 보정, 주요/전체 선택 탭 통일. ACTIVE 상단 뒤로·홈 접근성/긴 제목 두 줄 허용, 하단 4개 탭 현 위치를 네온 선택 표시로 구분. 세부 레이아웃은 사용자 미지정 범위에서 B안 및 모바일 편의 기준으로 결정. 기존 로그인·회원가입·게스트 콜백 및 조건, 국가/연령 정책, 21개 검사/질문·채점/저장·노출·이동 구조 유지. 관리자 및 RETIRED/HOLD 독립 페이지는 작업 제외; 기존 관리자 진입 버튼 유지.
 - 기준 공식 브랜치/커밋: `theme2-current` / `1a85347fde343e192ec6c3618167cda09083d8d3`. 직전 validation run 51752505256 완료 성공 확인. 공식 이전 APK run 51744743068/3445 artifact 17832591368, source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
 - 소스·페이지 지도 결과 커밋: `0e472f49b3f89ad5ea5b34146e833f23592bbb32`. 원본 3개 Kotlin blob SHA 로컬 일치 확인, 주요 인증·게스트 콜백 동일 소스 비교, 전체 UI diff 및 변경 대상 비교 API 4개 경로 확인. 로컬 Gradle/Android 도구 없음. 최종 HEAD 자동 compile+unit test 대기; APK 생성하지 않음, 화면 렌더링 및 실제 기기 UI 미검증.
+
+
+## 2026-12-25 17:20:26 KST — ACTIVE 세부 화면 시안 B 투명 상단 메뉴
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 상단을 시안처럼 투명하게 하고 전체 배경 위에 뒤로가기·제목·홈 아이콘이 자연스럽게 표시되도록 수정 승인.
+- 앱 페이지: 검사 허브(117), 21개 검사 상세/문항/결과(114–116,118–135), 내 리포트(11), 설정(16), 공지(5), 고객센터(4). 홈(0) 기존 상단 메뉴 없음 유지; 관리자(7) 및 RETIRED/HOLD 제외.
+- 대형 기능 모듈: 공통 내비게이션·배경.
+- 작은 세부 모듈: Theme2Routes.usesTransparentHeader, Theme2TopBar ACTIVE 분기, MainActivity LoveMatchTheme 내부 공통 Box/Scaffold/배경 분기, NeonAssessmentDesignTest.onlyActiveUserDetailRoutesUseTransparentHeader.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: ACTIVE 26개 세부 라우트에만 동일 투명 헤더 판정 적용. 상단 Row 별도 불투명 배경 제거; 기존 네온 배경을 공통 Box의 최하단에서 1회 그려 제목과 본문에 이어지도록 하고 그 라우트의 Scaffold 컨테이너를 투명화. 해당 라우트 본문에서 중복 배경을 그리지 않음. 기존 콘텐츠 색상은 원래 Scaffold 배경 기준으로 유지. 상단 제목·뒤로·홈·관리자 진입, 터치 크기·안전 여백, 하단 4탭 및 검사 중 슬라이드 숨김, 모든 화면 라우팅/권한/데이터 및 로그인 동작 보존. 홈/관리자/미사용·보류 화면은 기존 배경·상단 분기 유지. 통합 배경 범위는 B안 요구를 구현하기 위한 세부 판단.
+- 기준 공식 브랜치/커밋: `theme2-current` / `b8ee086723faa06a2e678a10258f13839f7d9126`. 직전 validation run 51753495816 완료 성공 확인. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 변경 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `8fe5b4060788d02fc2c6b3b29469dbfab1d8ff34`. 비교 API 의도한 5개 경로만 변경 확인; 공식 원본 blob에서 변경, 기존 MainActivity 하단 메뉴/슬라이드 애니메이션과 페이지 라우팅 본문을 변경 전후 문자열 비교로 동일 확인. 신규 단위 테스트: 투명화 라우트 집합 및 제외 라우트, 검사 하단 숨김/루트 하단 노출. 최종 HEAD 자동 compile+unit test 대기. APK 미생성, 화면 렌더링 및 실기기 UI 미검증.
