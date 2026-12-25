@@ -6242,3 +6242,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `0ad105de34e3e08d2428b08dc0967ccd93fbc222`.
 - 결과 테스트 커밋: `447860528fce94cd9d22bc5e87bb697b59566fce`.
 - 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기.
+
+
+### 2026-12-25 23:38:20 KST — 중복 제거 후 1차 CI 회귀 결과 및 후속 수정 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 생성 단위 테스트
+- 대형 기능 모듈: 리포트 서술 생성 및 회귀 검증
+- 작은 세부 모듈: `sameOneStageAnswersAreInterpretedThroughTheFullResponseProfile`, `reportDomainParagraphsUseVariedNarrativeOpenings`
+- 변경 파일: 검증 이력 — `docs/WORK_LOG.md`
+- 검증 대상: run `51800397766` (SHA `823db003711086bc8a0b407e022fd5f8b5524c9e`), run `51800549246` (SHA `3d7a317533d51eb2458147b66af6a2770a340f4b`).
+- 결과: 두 실행 모두 Kotlin 컴파일 성공, 256개 테스트 중 254개 통과·2개 실패. 첫 실패는 단일검사 영역 비교 출력 형식 변경 후 기존 assertion을 갱신하지 않은 테스트 기대값 문제였다. 두 번째는 추가 검사 전문 리포트의 문단 도입 다양성 테스트로, 점수화되지 않은 상황 정보 문단까지 포함한 검증 범위와 공통 도입문이 원인 후보였다.
+- 후속 수정: 비교 assertion을 새 출력 형식으로 갱신하고, 점수화된 영역의 이야기 도입만 검사하도록 테스트 범위를 명확히 했다. 전문 리포트는 영역별 고유 장면을 첫 문장으로 먼저 제시하도록 수정했다.
+- 검증 상태: 위 두 실행은 수정 전 소스를 대상으로 한 실패이며, 후속 커밋에서 재검증 중이다. APK 빌드·실기기 UI 검증은 수행하지 않았다.
