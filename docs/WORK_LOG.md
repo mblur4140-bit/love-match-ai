@@ -7344,3 +7344,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 0c5b2de3322fd007dd9e0c892a49530665a3cd23
 - 결과 커밋: 8d7f82a6765a2be22fed91b3f684759a9ccb333d
 - 검증 상태: 테스트 코드 수정 및 커밋 확인. 최신 CI 실행 대기. 이전 run 51825222732에서는 두 실제 이야기 출력 테스트가 실패했으며 원인 분리 검증을 진행한다.
+
+
+### 2026-12-26 03:04:16 KST — 이야기 전환 문장 자연스러운 한국어 흐름 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 문장 조립 계층
+- 대형 기능 모듈: 어려움 대조와 자원 활성 조건을 잇는 일반 리포트 문장
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose의 challenge/general 문자열
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+- 변경 이유: 어려움 조건 뒤에 쉼표로 문장이 끊기던 표현을 완결된 문장으로 바꾸고, 자원 활성 조건과 추가 이점을 자연스럽게 연결한다. 같은 수정에서 LESS_ESTABLISHED_RESOURCE 분기의 한국어 조사 보간 오류도 함께 방지한다.
+- 변경 내용: 부담 대조는 부담이 커지는 장면을 완결형으로 설명하고, 다음 문장에서 활성 조건과 자원 활용을 연결하도록 수정했다. 자원 대조는 대응 선택지가 제한될 수 있는 장면으로 표현하며, 근거가 없으면 대조 문장을 생략한다.
+- 기준 커밋: a8cb13fb304f8ef004d514ab87612fc7d3714a00
+- 결과 커밋: b43934746bdaf694a2ad9eba8766b52cfc8bf47a
+- 검증 상태: 소스 수정 및 커밋 확인. Kotlin 컴파일·통합 테스트 대기. APK 빌드/실기기 검증 미실시.
