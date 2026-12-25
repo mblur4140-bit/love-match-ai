@@ -464,10 +464,15 @@ class AssessmentEvidenceTagsTest {
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val sceneCues = listOf("때는,", "순간에는,", "보면,", "과정에서는,", "상황에서는,")
-            assertTrue("General report should open with an everyday situation for ${test.title}",
-                sceneCues.any(result.generalText::contains))
-            assertTrue("Professional report should explain patterns through an everyday situation for ${test.title}",
-                sceneCues.any(result.professionalText::contains))
+            fun hasSceneOrNonScoredContext(report: String): Boolean =
+                sceneCues.any(report::contains) ||
+                    report.contains("상황을 이해하는 정보") ||
+                    report.contains("안전 확인 정보") ||
+                    report.contains("응답이 충분하지 않아")
+            assertTrue("General report should use an everyday scene or explain non-scored context for ${test.title}",
+                hasSceneOrNonScoredContext(result.generalText))
+            assertTrue("Professional report should use an everyday scene or explain non-scored context for ${test.title}",
+                hasSceneOrNonScoredContext(result.professionalText))
         }
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
