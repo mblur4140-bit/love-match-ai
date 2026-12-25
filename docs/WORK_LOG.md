@@ -8178,3 +8178,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `b6ac58716b0370305bd77b142cb0d270a12b65d3`.
 - 검증 상태: 테스트 소스 반영 확인. 실행 전이며, 후속 채점 규칙 대조에서 ATE-03의 기존 개인 자원형 채점이 새 질문 방향과 불일치하는 점을 추가 확인함.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:25:17.241+09:00 ATE-03 질문 방향과 채점 의미 일치
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 식습관 검사 진행 화면 및 결과 리포트
+- 대형 기능 모듈: 추가 검사 점수 규칙과 영역별 해석 근거
+- 작은 세부 모듈: `DraftAssessmentEngine.ruleFor`의 `ATE-03` 규칙
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 배고픔 신호 인식의 어려움 빈도를 묻도록 수정한 ATE-03 질문과 기존 개인 자원형 선택지·채점 방향이 서로 반대였던 문제 해결.
+- 변경 내용: ATE-03을 일반적인 개인 자원 긍정형 5단계에서 증상 경험 빈도형 5단계로 전환. 질문이 묻는 어려움의 빈도와 점수 방향을 일치시킴.
+- 기준 커밋: `11e650a47d792dbb8327e98bdd1e4256dcdebb23`.
+- 소스 변경 커밋: `93f8f93144bafe2830a68c79d593dc5167bcb7d2`.
+- 검증 상태: GitHub 파일 반영 확인. 새 회귀 테스트는 이 규칙과 일치하도록 작성되어 있으며, 전체 테스트 실행 전.
+- APK: 미빌드. 실기기 UI: 미검증.
