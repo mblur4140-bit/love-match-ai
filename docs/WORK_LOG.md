@@ -8733,3 +8733,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `19fc21c80a5b20c87112dae161248b07afe64055`.
 - 검증 상태: 소스·테스트 GitHub 반영 확인. CI 실행 및 통과 여부 대기 중.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:00:51.168+09:00 단일검사 응답 신호 회귀 테스트 진단 정보 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD·사이코패스 검사 진행 화면
+- 대형 기능 모듈: 단일검사 응답 선택지의 신호 범위 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageResponseOptionsMatchEachMeasuredDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 사용자 요청/이유: CI 실패 시 어느 질문의 응답 신호가 어긋났는지 구체적으로 진단할 수 있도록 테스트 메시지 개선.
+- 변경 내용: 정렬된 리스트 비교 대신 선택지 5개 여부와 신호 집합 {0,1,2,3,4}을 별도로 확인하고 실패 시 문항 ID와 실제 신호 목록을 출력하도록 변경.
+- 기준 커밋: `c0b1da2d045e607a27eddb10c359b4e130e4dd70`.
+- 테스트 변경 커밋: `44c9564115783e0e632e0c1c8f22f3e371c6a21e`.
+- 검증 상태: 테스트 소스 반영 확인. 재실행 전.
+- APK: 미빌드.
