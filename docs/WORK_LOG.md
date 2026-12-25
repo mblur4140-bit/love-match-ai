@@ -5215,3 +5215,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전문 리포트에 기존 반복 레이블이 출력되지 않는지 확인하도록 assertion을 수정.
 - 기준 커밋: `5c251d134095501543954b8558249b66cf1a58b1`. 테스트 변경 커밋: `da0fc90114a21af20070bd9782d346bfa70bd433`.
 - 검증: 회귀 테스트 소스 수정 완료. CI 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:30:05 KST — ADHD·사이코패스 일반·전문 리포트의 실제 영역 결과 개인화
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크 결과·일반/전문 리포트, 사이코패스 성향 체크 결과·일반/전문 리포트. 대형 기능 모듈: 단일 단계 검사 결과 분석 및 서술 리포트. 작은 세부 모듈: `OneStageScoring.analyze`의 ADHD·PSYCHOPATHY 일반 영역 요약, `responseLevelPhrase`, 전문 영역별 해석.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 기존 ADHD·사이코패스 일반 리포트가 상위 두 영역만 언급하고 전문 리포트는 실제 영역별 점수 신호를 해석하지 않아 개인화가 부족했음.
+- 변경 내용: ADHD 여섯 영역과 사이코패스 네 영역 모두의 실제 응답 신호 수준을 일반 리포트에 반영. 전문 리포트도 각 영역의 평균 신호를 응답 수준 문장으로 변환해 영역별 의미와 함께 설명. 진단·원인·위험성으로 확대 해석하지 않는 한계 표현 유지.
+- 기준 커밋: `8c21bd5a59e2fc27879aa7f33a895347a9ce12bb`. 소스 변경 커밋: `3e87c555261fd7876b898c3b1a474626654b4c5a`.
+- 검증: GitHub 저장 및 커밋 SHA 확인. 단위 테스트·CI 미실행. APK 빌드 없음.
