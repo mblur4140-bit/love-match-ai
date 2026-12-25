@@ -5115,3 +5115,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전체 256문항의 모든 선택지에 대해 질문별 규칙을 한 번 읽고, 태그 방향이 안전 확인·맥락 전용·불확실 응답·역방향·정방향 규칙과 정확히 일치하는지 검사. 기존 원점수 보존, 측정 지표, 선택 위치 검증도 유지.
 - 기준 커밋: `304628dbb361c5458803fc6d28b4db53858d2633`. 테스트 변경 커밋: `5ae234195290923f981202b02df1c40246265a3b`.
 - 검증: 회귀 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:00:47 KST — 전문 리포트 대표 응답 근거를 신호 범위 기준으로 선택
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 검사 결과·전문 리포트, ADHD 검사 결과·전문 리포트, 사이코패스 검사 결과·전문 리포트. 대형 기능 모듈: 단일 단계 검사 결과 분석 및 전문 서술 생성. 작은 세부 모듈: `OneStageScoring.representativeEvidence` 및 영역별 근거 출력.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 영역별 전문 리포트가 문항 순서상 첫 두 응답만 보여 주어, 전체 응답 점수와 별개로 사례 근거가 대표성을 잃을 수 있었음.
+- 변경 내용: 영역별 선택 답변 근거가 3개를 초과하면 응답 신호의 낮은 값·중앙값·높은 값을 대표 사례로 골라 출력. 원래 점수 평균, 질문·답변 태그, 전체 응답 데이터는 변경하지 않음. 선택 결과를 검증하는 회귀 테스트 추가.
+- 기준 커밋: `610dc90ad7cd0ddf38be42f797cd7fcbc102d622`. 소스 변경 커밋: `18279ca4791bc75d9dba7f2cb536df39d2c9f0fc`. 테스트 변경 커밋: `446426be8d00520f1cd002ee99fe6f1aefd3afce`.
+- 검증: 소스 및 테스트의 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
