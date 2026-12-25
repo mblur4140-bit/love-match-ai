@@ -59,7 +59,8 @@ internal data class DraftPatternFinding(
     val state: DraftPatternState,
     val evidenceCount: Int,
     val scoreRange: Double?,
-    val questionIds: List<String>
+    val questionIds: List<String>,
+    val opposingQuestionIds: List<String>
 )
 
 internal enum class DraftCrossDomainState { SIMILAR_LEVEL, DIFFERENT_LEVEL }
@@ -379,6 +380,7 @@ internal object DraftAssessmentEngine {
         }
         patterns.filter { it.state == DraftPatternState.VARIABLE }.forEach { finding ->
             append("\n\n${finding.facetLabel} 영역에서는 응답 간 차이가 함께 나타났습니다. 한 가지 성향으로 단정하기보다 문항별 상황과 경험을 나누어 살펴볼 필요가 있습니다.")
+            if (finding.opposingQuestionIds.isNotEmpty()) append(" 일부 문항에서는 서로 다른 수준의 응답이 함께 확인되어, 상황에 따른 차이인지 추가로 살펴볼 필요가 있습니다.")
         }
         if (coverage < 0.8) append("\n\n응답하지 않은 문항이 있어 해석 범위가 제한됩니다. 현재 결과는 완료된 문항의 내용만 반영합니다.")
         if (safety.isNotEmpty()) append("\n\n일부 응답은 일반 점수와 분리해 안전 확인 항목으로 표시했습니다. 해당 내용이 현재도 이어지거나 걱정된다면 의료·정신건강 전문가와 상의하는 것이 좋습니다.")
@@ -404,7 +406,8 @@ internal object DraftAssessmentEngine {
                     DraftPatternState.VARIABLE -> "비교 가능한 응답 ${finding.evidenceCount}개 사이에 최대 ${String.format(Locale.US, "%.1f", finding.scoreRange ?: 0.0)}점 차이가 나타났습니다. 동일 영역 안에서도 경험이 달라질 수 있어 단일한 특성으로 단정하지 않습니다."
                     DraftPatternState.INSUFFICIENT -> "비교 가능한 응답이 ${finding.evidenceCount}개로 적어 반복 패턴을 판단하기 어렵습니다."
                 }
-                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
+                val opposing = if (finding.opposingQuestionIds.isNotEmpty()) " 낮은 수준과 높은 수준의 응답이 함께 확인된 문항은 ${finding.opposingQuestionIds.joinToString(", ")}이며, 이를 불성실 응답이나 거짓 응답으로 판단하지 않고 상황·맥락 차이 가능성으로 남겨 둡니다." else ""
+                append("${finding.facetLabel} (${metricLabel(finding.metric)}): $summary$opposing 근거 문항 ${finding.questionIds.joinToString(", ")}\n")
             }
             append("이 패턴 검토는 응답 내부의 차이를 설명하기 위한 탐색적 요약이며, 통계적으로 검증된 일관성·신뢰도 지표가 아닙니다.\n\n")
         }
@@ -475,7 +478,14 @@ internal object DraftAssessmentEngine {
                     state = state,
                     evidenceCount = scores.size,
                     scoreRange = range.takeIf { scores.size >= 2 },
-                    questionIds = items.map { it.questionId }
+                    questionIds = items.map { it.questionId },
+                    opposingQuestionIds = items.filter { item ->
+                        val score = item.interpretedScore ?: return@filter false
+                        score <= 1.0 || score >= 3.0
+                    }.filter { item ->
+                        val score = item.interpretedScore ?: return@filter false
+                        score <= 1.0 || score >= 3.0
+                    }.map { it.questionId }
                 )
             }
             .sortedWith(compareBy<DraftPatternFinding>({ it.facetLabel }, { it.meaning.name }, { it.metric.name }))
