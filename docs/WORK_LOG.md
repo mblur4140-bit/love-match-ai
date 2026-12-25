@@ -8401,3 +8401,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `03753571f4471cff1583f62dc878a69f4cea065f`.
 - 검증 상태: 테스트 소스 반영 확인. 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:40:55.469+09:00 PTSD 외상 맥락 항목의 기존 점수 테스트 제외 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE PTSD 검사 질문·결과 화면 및 관련 회귀 테스트
+- 대형 기능 모듈: PTSD 질문 응답 근거와 점수 비합산 맥락 처리 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.attachmentBurnoutSleepTraumaBpdAndAutismAnswersCollectContextWithoutScoreOrTagRemapping`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: PTSD 사건 맥락 질문을 비점수 항목으로 추가한 뒤 기존 증상 점수 회귀 테스트가 이 항목을 증상 문항으로 취급하던 문제 수정.
+- 변경 내용: `CONTEXT_ONLY`와 `SAFETY_CHECK`를 모두 비점수 문항으로 분리해 검사하고, 점수 문항만 기존 5단계 설명·점수 검증에 포함하도록 조정.
+- 기준 커밋: `d47ac2697900c48e01ed879b6de8aafe0eceef36`.
+- 테스트 변경 커밋: `3063b6dc048ec61e30844b2aa7c476754fc4253c`.
+- 검증 상태: 테스트 소스 반영 확인. 재실행 전.
+- APK: 미빌드.
