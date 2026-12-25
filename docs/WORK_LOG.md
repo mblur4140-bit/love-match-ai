@@ -9831,3 +9831,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 회귀 테스트: 서로 다른 질문 문구 태그와 점수를 가진 합성 응답에서도 일반·전문 서술이 특정 상황의 사용자 반응 차이를 주장하지 않고, 문항 간 응답 변동만 설명하는지 검증하도록 기존 테스트를 교체했다.
 - 기준 커밋: `3c00dfa4b1e53599ce9dab8f403bcc36dc3e9526`; 소스·테스트 반영 후 커밋: `962c3ffae7b62c6ab1905ae94050db5a23c812be`; 로그 커밋은 후속 기록.
 - 검증 상태: 소스·테스트 diff 저장 확인. 로컬 Gradle 테스트 및 GitHub Actions 결과는 아직 미실행/미확인. APK 빌드 및 실제 기기 UI 검증 미실시.
+
+
+### 2026-12-26T08:06:16+09:00 개인 자원 이야기 매처·서술 조립기의 측정 지표별 근거 연결 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 이야기 매칭·서술 인프라
+- 대형 기능 모듈: 개인 자원 근거 프로필과 강점 이야기의 정확한 연결
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`, `relatedContrast`, `AssessmentNarrativeStoryMatch.metric`, `AssessmentNarrativeStoryComposer.compose`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`, `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 응답 근거·선택지·리포트 연결 감사를 계속하며, 동일 facet ID 아래 측정 지표가 다른 개인 자원 프로필이 있을 때 이야기 매처와 서술 조립기가 facet ID만으로 결과를 선택하는 불일치를 수정.
+- 변경 내용: 이야기 매치 결과에 EvidenceMetric을 보존하고, 매처가 facet ID·PERSONAL_RESOURCE 의미·측정 지표·실제 근거 문항 ID에 모두 일치하는 finding 및 통찰만 연결하도록 수정했다. 동일 이야기 규칙에 여러 지표 프로필이 동시에 적합하면 목록 순서로 임의 선택하지 않고 해당 이야기를 보류한다. 교차 영역 패턴 조회도 facet ID·meaning·metric 복합 키를 사용하고, 자원 간 비교는 동일 metric 안에서만 수행한다. 서술 조립기는 매치에 기록된 metric과 정확히 일치하는 facet만 사용한다. 중첩 람다의 반환 레이블도 명시해 컴파일 모호성을 제거했다.
+- 회귀 테스트: 같은 facet ID에 AGREEMENT 고득점 자원과 FREQUENCY 저득점 자원을 함께 둔 합성 사례에서 AGREEMENT 응답 문항만 이야기 근거로 선택되고 서술에도 올바른 자원 프로필이 연결되는지 검증.
+- 기준 커밋: `d6226ca39df02ac4a78e93c955f56eaf2bded1b0`.
+- 소스 변경 커밋: `a7ad60cc348c2e6c643672c6674a6cc6caeb4aab`, `7b76ed0de79fa1cfbb0719de16bab66280fafc06`, `7bc50d67f2bc4ae71559c76044eb0958d0ea536a`.
+- 테스트 변경 커밋: `648a80a92f299caa4fbaf1db87195de4401f12a3`.
+- 검증 상태: GitHub 소스·테스트 저장 확인. GitHub Actions 단위 테스트 실행 결과 대기. 로컬 Gradle 실행은 하지 않음. APK 빌드 및 실기기 UI 검증 미실시.
+- APK: 미빌드.
