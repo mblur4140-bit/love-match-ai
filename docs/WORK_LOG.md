@@ -7982,3 +7982,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `28010338ac26e4a02fecebf01f8fa9d9538e5fc5`.
 - 수정 커밋: `416ef28ebfa3b0924c9e0c64dfcf4c4e45949b3a`.
 - 검증 상태: 저장 및 공식 브랜치 반영 확인. 후속 CI 재검증 대기; APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T04:53:47.705+09:00 KST — 21개 검사 리포트 서술 수정 CI 최종 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135)
+- 대형 기능 모듈: 21개 검사 공통 리포트 서술 생성 및 회귀 테스트
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative/domainReflection/storyLevel`, `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`
+- 변경 파일: 검증 기록 `docs/WORK_LOG.md`만 추가.
+- 검증 대상 소스 커밋: `416ef28ebfa3b0924c9e0c64dfcf4c4e45949b3a`.
+- GitHub Actions: Theme 2 validation #1949, run ID `51839141278`, job ID `160265592137`; 실행 결과 성공. `2026-12-25T19:53:05.2667411Z > Task :app:testDebugUnitTest | 2026-12-25T19:53:05.3504879Z BUILD SUCCESSFUL in 1m 51s`
+- 확인 내용: 앞선 3개 실패 중 저근거 일반/전문 문구 기대값, 저근거 시 장면 생략 허용, 경험 강도·동의 지표 표현 테스트를 보정한 뒤 전체 `testDebugUnitTest` 태스크가 성공함. Kotlin 컴파일 및 전체 단위 테스트 통과.
+- 검증 범위 한계: 21개 검사 문항은행 기반 합성 응답 회귀 테스트임. 실제 사용자 저장 리포트, 모든 가능한 답변 조합, 실기기 화면의 줄바꿈·가독성은 검증하지 않음.
+- APK 빌드: 미실시(중간 검증 정책에 따라 APK 패키징 없음).
+- 로그 기준 커밋: `15cbfc6aea4bce76e61d3e8852b8a2be4ff19b93`; 이 항목 추가 후 결과 커밋은 후속 확인.
