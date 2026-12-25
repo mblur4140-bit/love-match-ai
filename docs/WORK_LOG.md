@@ -9697,3 +9697,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: ae0e5f057ef74c3d38ed949bca2a98627a71daed.
 - 검증 상태: 회귀 테스트 소스 반영. CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:59:29.032+09:00 서술 생성기 전체 통찰 분기에서 다중 프로필 선택 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 일반·전문 리포트 서술 생성 계층
+- 대형 기능 모듈: 전문 리포트 응답 분포·제한 근거 해석
+- 작은 세부 모듈: AssessmentNarrativeComposer.composeProfessional의 RESPONSE_DISTRIBUTION 및 LIMITED_EVIDENCE facet 조회
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 다중 프로필 선택 수정 후 전문 리포트의 응답 분포·제한 근거 분기에도 기존 단일 facet 조회가 남아 있어 새 자료형과 불일치하는 부분을 확인.
+- 변경 내용: 두 분기에서도 통찰의 evidenceQuestionIds와 일치하는 facet 프로필을 선택하도록 통일.
+- 기준 커밋: 2768405ab9989adca97c2df1ac5279a818ce0f4e.
+- 결과 커밋: 4e8ab44cded186d341304dbb951af2273ea57956.
+- 검증 상태: 정적 코드 확인. CI 재실행 결과 대기.
+- APK: 미빌드.
