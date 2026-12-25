@@ -424,9 +424,9 @@ internal object DraftAssessmentEngine {
         append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
-            append(scored.joinToString("\n\n") { domain ->
-                "${domain.domain}에서는\n${friendlyScoreDescription(domain.meanScore!!, domain.meaning, domain.metric)} ${domainFocus(domain.domain)}"
-            })
+            append(scored.mapIndexed { index, domain ->
+                "${domain.domain}에서는\n${domainNarrative(domain, index, professional = false)}"
+            }.joinToString("\n\n"))
         } else if (domains.any { it.meaning == DraftSignalMeaning.CONTEXT_ONLY || it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
             append("점수로 바꾸지 않고 상황을 이해하는 데 필요한 응답도 함께 살펴봤어요.")
         } else {
@@ -495,27 +495,9 @@ internal object DraftAssessmentEngine {
                 append("\n")
             }
 
-        domains.forEach { domain ->
+        domains.forEachIndexed { index, domain ->
             append("${domain.domain}에서는\n")
-            val mean = domain.meanScore
-            if (mean != null) {
-                append(friendlyScoreDescription(mean, domain.meaning, domain.metric) + " ")
-                append(domainFocus(domain.domain))
-                if (domain.scoredCount < domain.answered) {
-                    append(" 판단하기 어렵거나 점수화하지 않은 응답은 평균에서 제외했습니다.")
-                }
-                if (domain.scoredCount < 3) {
-                    append(" 이 영역은 확인된 응답이 적어 결과를 구체적으로 설명하기 어렵습니다.")
-                }
-                val scores = domain.evidence.mapNotNull { it.interpretedScore }
-                if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
-                    append(" 이 영역 안에서도 응답 수준에 차이가 나타났습니다. 경험이 달라지는 상황을 구분해 살펴보세요.")
-                }
-            } else if (domain.meaning == DraftSignalMeaning.CONTEXT_ONLY || domain.meaning == DraftSignalMeaning.SAFETY_CHECK) {
-                append("이 응답은 점수에 합산하지 않고 상황을 이해하는 정보로 반영했습니다.")
-            } else {
-                append("점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다.")
-            }
+            append(domainNarrative(domain, index, professional = true))
             append("\n\n")
         }
 
@@ -580,6 +562,60 @@ internal object DraftAssessmentEngine {
         domain.contains("감각") -> "감각 자극과 주변 환경에 반응하는 경험을 살펴보는 영역입니다."
         domain.contains("발달") -> "발달 시기와 현재 생활 맥락을 함께 확인해야 하는 영역입니다."
         else -> "이 영역은 ${domain}에 관한 응답 경향을 살펴봅니다."
+    }
+
+    private fun domainNarrative(
+        domain: DraftDomainResult, index: Int, professional: Boolean
+    ): String {
+        val mean = domain.meanScore ?: return when (domain.meaning) {
+            DraftSignalMeaning.CONTEXT_ONLY -> "점수에 합산하지 않고 상황을 이해하는 정보로 반영했습니다."
+            DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
+            else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
+        }
+        val score = scorePhrase(mean, domain.meaning, domain.metric)
+        val focus = domainFocus(domain.domain)
+        val opening = when (index % 5) {
+            0 -> "$focus ${domain.domain}에서는 $score 응답이 확인됐어요."
+            1 -> "응답을 먼저 보면 ${domain.domain}에서 $score 경험이 보고됐어요. $focus"
+            2 -> "일상 장면을 기준으로 살펴보면, ${domain.domain}과 관련한 경험은 $score 모습으로 나타났어요. $focus"
+            3 -> "이번 영역에서 확인된 응답은 $score 내용입니다. $focus"
+            else -> "$focus 응답을 종합하면 $score 경험이 확인됐어요."
+        }
+        if (!professional) return opening
+
+        val scores = domain.evidence.mapNotNull { it.interpretedScore }
+        val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
+        val detail = when {
+            domain.scoredCount < 3 ->
+                "점수화된 응답이 많지 않아 이 영역은 현재 확인된 내용까지만 해석했습니다."
+            range >= 2.0 ->
+                "한 영역 안에서도 응답 차이가 큽니다. 경험이 달라지는 상황을 나누어 보면 어떤 조건이 반응을 바꾸는지 더 선명해집니다."
+            domain.scoredCount < domain.answered ->
+                "판단하기 어렵거나 점수화하지 않은 응답은 평균에서 제외했습니다. 따라서 이 해석은 점수화된 응답을 중심으로 읽어야 합니다."
+            else -> domainReflection(domain)
+        }
+        return if (index % 3 == 1) "$detail $opening" else "$opening $detail"
+    }
+
+    private fun domainReflection(domain: DraftDomainResult): String = when {
+        domain.domain.contains("관계") || domain.domain.contains("친밀감") || domain.domain.contains("대화") ->
+            "상대와의 거리, 대화 주제, 갈등 여부에 따라 실제 반응이 어떻게 달라지는지 비교해 보세요."
+        domain.domain.contains("기분") || domain.domain.contains("흥미") || domain.domain.contains("감정") ->
+            "하루 중 시점과 수면·활동량에 따라 경험이 달라지는지도 함께 살펴보면 좋습니다."
+        domain.domain.contains("집중") || domain.domain.contains("생각") || domain.domain.contains("주의") ->
+            "과제의 길이와 방해 자극, 시작 조건을 나누어 보면 집중과 사고에 영향을 주는 요인을 찾기 쉽습니다."
+        domain.domain.contains("수면") || domain.domain.contains("휴식") || domain.domain.contains("회복") ->
+            "잠들기 전 환경과 기상 후 컨디션을 함께 살피면 휴식이 회복으로 이어지는 조건을 구분할 수 있습니다."
+        domain.domain.contains("충동") || domain.domain.contains("행동") || domain.domain.contains("조절") ->
+            "즉시 반응해야 하는 상황과 잠시 멈출 여유가 있는 상황을 비교하면 선택을 조정할 단서를 찾을 수 있습니다."
+        domain.domain.contains("자기") || domain.domain.contains("가치") || domain.domain.contains("평가") ->
+            "실수나 비교, 타인의 피드백을 접한 뒤 자기평가가 어떻게 달라지는지 살펴보세요."
+        domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
+            "이 자원이 실제로 효과를 내는 조건과 활용하기 어려운 조건을 구분하면 강점이 발휘되는 환경을 찾기 쉽습니다."
+        domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+            "이 양상이 반복되는 장면과 그렇지 않은 장면을 비교하면 선택에 영향을 주는 맥락이 선명해집니다."
+        else ->
+            "이 경험이 나타난 구체적인 장면과 이후 일상에 미친 영향을 함께 살펴보면 해석이 더 분명해집니다."
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
