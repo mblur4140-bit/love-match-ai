@@ -949,7 +949,7 @@ internal object DraftAssessmentEngine {
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
         }
-        return listOfNotNull(personalizedStory, detail).joinToString(" ")
+        return listOfNotNull(scene, personalizedStory, detail).joinToString(" ")
     }
 
     private fun contextOnlyNarrative(domain: DraftDomainResult): String {
