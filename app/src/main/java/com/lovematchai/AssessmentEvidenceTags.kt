@@ -215,7 +215,6 @@ internal object AssessmentNarrativeEngine {
             } ?: return null
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
-        val scene = dominantScene(scored)
         val contextualContrast = contextContrast(scored)
         val pattern = when {
             range >= 3.0 ->
@@ -232,13 +231,12 @@ internal object AssessmentNarrativeEngine {
             }
             rule.sentence.takeIf { hits >= 2 }?.let { hits to it }
         }.maxByOrNull { it.first }?.second.orEmpty()
-        val opening = if (scene == null) "" else "$scene "
         val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
         val distribution = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(scores.minOrNull() ?: 0.0)}~${"%.2f".format(scores.maxOrNull() ?: 0.0)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
         return if (professional) {
-            "$opening$contextDetail$distribution"
+            "$contextDetail$distribution"
         } else {
-            "$opening$contextDetail$pattern $theme"
+            "$contextDetail$pattern $theme"
         }.trim()
     }
 
