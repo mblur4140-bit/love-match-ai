@@ -80,6 +80,34 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+    @Test fun eatingResourceItemsRemainSeparateLimitedEvidenceFacets() {
+        val test = DraftAssessmentBank.byRoute(128)!!
+        val resourceQuestions = test.questions.filter { question ->
+            DraftAssessmentEngine.ruleFor(test, question).meaning == DraftSignalMeaning.PERSONAL_RESOURCE
+        }
+
+        assertEquals(listOf("ATE-17", "ATE-18", "ATE-19"), resourceQuestions.map { it.id }.sorted())
+        resourceQuestions.forEach { question ->
+            assertEquals(EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(test, question).metric)
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, List(test.questions.size) { 0 })
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val resourceFacets = profile.facets.filter {
+            it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
+        }
+
+        assertEquals(3, resourceFacets.size)
+        assertEquals(
+            setOf("식사 리듬과 몸의 신호", "감정과 식사의 관계", "외부·사회적 단서의 영향"),
+            resourceFacets.map { it.facetLabel }.toSet()
+        )
+        assertTrue(resourceFacets.all { it.totalQuestions == 1 && it.scoredResponses == 1 })
+        assertTrue(AssessmentNarrativeStoryMatcher.match(profile).isEmpty())
+        assertFalse(result.generalText.contains("전환 조건:"))
+        assertFalse(result.professionalText.contains("실제 인물의 일화"))
+    }
+
     @Test fun symptomOnlyAssessmentDoesNotReceiveAResourceStory() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val answers = test.questions.map { 0 }
