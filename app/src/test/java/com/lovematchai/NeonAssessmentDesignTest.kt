@@ -71,8 +71,11 @@ class NeonAssessmentDesignTest {
         assertTrue(assessmentArchiveCanPersist(first))
         assertFalse(assessmentArchiveCanPersist(record("preview", 30L, preview = true)))
         assertFalse(assessmentArchiveCanPersist(record("sample", 40L, sample = true)))
-        assertFalse(assessmentArchiveCanPersist(first.copy(route = 118)))
-        assertFalse(assessmentArchiveCanPersist(first.copy(answered = 1)))
+        assertTrue(assessmentArchiveCanPersist(first.copy(route = 118)))
+        assertTrue(assessmentArchiveCanPersist(first.copy(route = 135)))
+        assertTrue(assessmentArchiveCanPersist(first.copy(answered = 1)))
+        assertFalse(assessmentArchiveCanPersist(first.copy(answered = 0)))
+        assertFalse(assessmentArchiveCanPersist(first.copy(route = 117)))
     }
 
     @Test fun retakeGateDependsOnCompletedRealOrDraftAttemptAndCurrentGrant() {
