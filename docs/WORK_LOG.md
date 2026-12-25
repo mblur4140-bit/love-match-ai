@@ -4518,3 +4518,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 공통 A~E 가상 선택지를 제거하고 각 문항의 `DraftAssessmentEngine` 응답 정의를 조회하도록 변경. 다중 선택 항목도 응답 완료로 판정하도록 연결. 관리자/디버그 접근 게이트는 유지.
 - 기준 커밋: `fe9b7ee9d9af315f42302050723d1f65226b67d8`. 결과 커밋: `c48385e1ef9a8b4d477ffe8eb6adf4a92ea86a7d`.
 - 검증: 저장 성공. 화면 연결 및 테스트 수정 전으로 컴파일 검증 미실행.
+
+
+### 2026-12-25 19:50:39 KST — 질문별 채점 방향과 응답 태그 연결
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 추가 18개 검사 질문·일반/전문 리포트(118–135). 대형 기능 모듈: 응답 신호 메타데이터와 채점 규칙 연결. 작은 세부 모듈: `AssessmentEvidenceTagger.forDraftChoice`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 선택 응답 태그가 테스트 공통 선택지 목록이 아니라 문항별 응답 규칙에서 측정 방식·점수 신호·정방향/역방향/맥락 전용/안전 확인 의미를 가져오도록 변경.
+- 기준 커밋: `c48385e1ef9a8b4d477ffe8eb6adf4a92ea86a7d`. 결과 커밋: `d6eee8de5bb880299f6480ac8db10c0d2878e5f4`.
+- 검증: 저장 성공. 화면/테스트 연결 후 컴파일 검증 예정.
