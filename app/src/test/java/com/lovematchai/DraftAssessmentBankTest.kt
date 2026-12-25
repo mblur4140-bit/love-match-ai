@@ -211,6 +211,36 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+
+        fun resultFor(bip13: String, bip24: String): DraftAssessmentResult {
+            val answers = test.questions.map { question ->
+                val options = DraftAssessmentEngine.optionsFor(test, question)
+                val selectedText = when (question.id) {
+                    "BIP-13" -> bip13
+                    "BIP-24" -> bip24
+                    else -> null
+                }
+                if (selectedText == null) options.lastIndex
+                else options.indexOfFirst { it.text == selectedText }
+            }
+            assertTrue("Every selected duration option must exist", answers.all { it >= 0 })
+            return DraftAssessmentEngine.analyze(test, answers)
+        }
+
+        val noEpisode = resultFor("해당 시기가 없었다", "해당 시기가 없었다")
+        assertTrue(noEpisode.generalText.contains("최근 12개월 동안 해당 시기가 없었다고 답했어요."))
+        assertTrue(noEpisode.professionalText.contains("해당 시기가 없었다는 응답이 확인됩니다."))
+        assertFalse(noEpisode.generalText.contains("그 장면이 오래 이어지는 일은 드물었어요."))
+        assertFalse(noEpisode.professionalText.contains("그 장면이 오래 이어지는 일은 드물었어요."))
+
+        val mixed = resultFor("해당 시기가 없었다", "4~6일")
+        assertTrue(mixed.generalText.contains("해당 시기가 없었다는 답과 실제 기간을 선택한 답이 함께 있어"))
+        assertTrue(mixed.professionalText.contains("해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어"))
+        assertFalse(mixed.generalText.contains("대체로 짧게 지나가는 장면이었어요."))
+    }
+
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
         val answers = test.questions.map { question ->
