@@ -642,6 +642,24 @@ internal object DraftAssessmentEngine {
         )
     }
 
+    private fun narrativeEvidence(domain: DraftDomainResult): List<AssessmentNarrativeEvidence> =
+        domain.evidence.map { item ->
+            AssessmentNarrativeEvidence(
+                domain = domain.domain,
+                prompt = item.prompt,
+                selectedText = item.selectedTexts.joinToString(" "),
+                score = item.interpretedScore,
+                meaning = item.meaning.name,
+                metric = item.metric,
+                contextTags = item.contextTags,
+                comparisonGroup = "${item.meaning.name}:${item.metric.name}",
+                comparisonValue = item.interpretedScore
+            )
+        }
+
+    private fun profileStory(domains: List<DraftDomainResult>, professional: Boolean): String? =
+        AssessmentNarrativeEngine.profileStory(domains.flatMap(::narrativeEvidence), professional)
+
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
         safety: List<DraftAnswerEvidence>
@@ -658,6 +676,7 @@ internal object DraftAssessmentEngine {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
 
+        profileStory(domains, professional = false)?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
         if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
 
@@ -675,6 +694,7 @@ internal object DraftAssessmentEngine {
             append("\n\n")
         }
 
+        profileStory(domains, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전에 관한 응답\n")
             append("일부 응답은 일반 영역 점수와 분리해 살펴봤습니다. 현재 안전이 걱정되거나 일상 유지가 어려울 정도라면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.\n\n")
@@ -912,7 +932,8 @@ internal object DraftAssessmentEngine {
         val opening = "$scene $story"
         val qualitative = storyEvidenceBridge(domain, professional)
         val contextualOpening = listOfNotNull(opening, qualitative).joinToString(" ")
-        if (!professional) return contextualOpening
+        val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
+        if (!professional) return listOfNotNull(contextualOpening, personalizedStory).joinToString(" ")
         val detail = when {
             domain.scoredCount < 3 ->
                 "아직 함께 살펴볼 수 있는 점수 응답이 많지 않아, 지금 확인된 장면까지만 이야기할 수 있습니다."
@@ -921,7 +942,7 @@ internal object DraftAssessmentEngine {
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
         }
-        return "$contextualOpening $detail"
+        return listOfNotNull(contextualOpening, personalizedStory, detail).joinToString(" ")
     }
 
     private fun domainReflection(domain: DraftDomainResult): String = when {

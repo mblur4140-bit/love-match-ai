@@ -167,3 +167,103 @@ internal object AssessmentEvidenceTagger {
 
 
 }
+
+
+/**
+ * Report-only evidence passed to the narrative layer. It never changes scoring.
+ */
+internal data class AssessmentNarrativeEvidence(
+    val domain: String,
+    val prompt: String,
+    val selectedText: String,
+    val score: Double?,
+    val meaning: String,
+    val metric: EvidenceMetric,
+    val contextTags: Set<String>,
+    val comparisonGroup: String,
+    val comparisonValue: Double?
+)
+
+/**
+ * Converts the whole response profile into readable observations.
+ * It compares only evidence with the same meaning and metric and avoids
+ * treating question wording or tags as a diagnosis or causal explanation.
+ */
+internal object AssessmentNarrativeEngine {
+    private data class ThemeRule(val keywords: List<String>, val sentence: String)
+
+    private val themes = listOf(
+        ThemeRule(listOf("대화", "연락", "상대", "표정", "친구", "가족", "사람들과"),
+            "사람들과 주고받는 반응을 살피는 선택도 여러 답변에서 함께 나타나요."),
+        ThemeRule(listOf("메모", "순서", "계획", "확인", "준비", "목록", "정리"),
+            "눈에 보이는 순서나 단서를 만들어 흐름을 잡는 방식도 중요한 실마리예요."),
+        ThemeRule(listOf("혼자", "휴식", "멈추", "쉬", "회복", "진정"),
+            "잠시 멈추거나 혼자 정리하는 시간이 선택의 일부로 나타나요."),
+        ThemeRule(listOf("소리", "빛", "자극", "환경", "공간", "감각"),
+            "주변 환경이 어떻게 구성되는지도 이 경험을 이해하는 데 중요한 조건이에요.")
+    )
+
+    fun domainStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
+        val scored = evidence.filter { it.score != null }
+        if (scored.size < 2) return null
+        val scores = scored.mapNotNull { it.score }
+        val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
+        val scene = dominantScene(scored)
+        val pattern = when {
+            range >= 3.0 ->
+                "이 주제에서는 여러 장면의 선택 폭이 넓게 나타나요. 한 가지 방식으로 늘 반응하기보다, 만나는 상황에 따라 다른 대응이 함께 드러나는 모습이에요."
+            range >= 1.5 ->
+                "기본적인 방향은 있지만 세부 장면에서는 다른 선택도 보여요. 익숙한 방식이 중심에 있으면서도 상황에 따라 조절할 여지가 있는 편이에요."
+            else ->
+                "질문 속 장면이 달라져도 선택이 비슷하게 모여요. 이 주제에서는 비교적 익숙하고 일관된 대응 방식이 반복되는 모습이에요."
+        }
+        val theme = themes.mapNotNull { rule ->
+            val hits = scored.count { item ->
+                val text = item.selectedText.lowercase()
+                rule.keywords.any(text::contains)
+            }
+            rule.sentence.takeIf { hits >= 2 }?.let { hits to it }
+        }.maxByOrNull { it.first }?.second.orEmpty()
+        val opening = if (scene == null) "" else "$scene "
+        return if (professional) {
+            "$opening$pattern $theme 이 해석은 실제 선택 응답에서 확인된 반복과 차이를 바탕으로 하며, 답변에 없는 원인이나 동기를 덧붙이지 않습니다."
+        } else {
+            "$opening$pattern $theme"
+        }.trim()
+    }
+
+    fun profileStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
+        val comparable = evidence.filter { it.comparisonValue != null }
+            .groupBy { it.comparisonGroup to it.metric }
+            .values.mapNotNull { group ->
+                val domains = group.groupBy { it.domain }.mapNotNull { (domain, items) ->
+                    val values = items.mapNotNull { it.comparisonValue }
+                    if (values.isEmpty()) null else domain to values.average()
+                }
+                if (domains.size < 2) null else {
+                    val low = domains.minByOrNull { it.second }!!
+                    val high = domains.maxByOrNull { it.second }!!
+                    Triple(low, high, high.second - low.second)
+                }
+            }
+        val contrast = comparable.maxByOrNull { it.third } ?: return null
+        if (contrast.third < 0.75 || contrast.first.first == contrast.second.first) return null
+        val summary = "전체 답변을 함께 보면 ${contrast.second.first}에서는 응답 신호가 상대적으로 높고, ${contrast.first.first}에서는 낮게 나타나요. 모든 상황에서 같은 강도로 반응하는 것이 아니라 주제에 따라 두드러지는 모습이 다르다는 점이 이 결과의 특징이에요."
+        return if (professional) {
+            "$summary 서로 다른 측정 주제를 원인과 결과로 연결하지 않고, 같은 기준으로 비교할 수 있는 영역 안에서만 살펴본 차이예요."
+        } else summary
+    }
+
+    private fun dominantScene(evidence: List<AssessmentNarrativeEvidence>): String? {
+        val scenes = listOf(
+            "interpersonal" to "사람들과 주고받는 장면을 떠올려 보면,",
+            "daily_function" to "해야 할 일을 이어 가는 일상의 장면에서는,",
+            "body_or_sensory" to "몸의 상태나 주변 자극을 마주하는 장면에서는,",
+            "situational_context" to "예상과 조건이 달라지는 순간에는,"
+        )
+        return scenes.mapNotNull { (tag, label) ->
+            val count = evidence.count { tag in it.contextTags }
+            if (count >= 2) count to label else null
+        }.maxByOrNull { it.first }?.second
+    }
+}

@@ -1468,6 +1468,22 @@ internal object OneStageScoring {
         }
     }
 
+    private fun narrativeEvidence(
+        test: OneStageTestId, domain: OneStageDomainResult
+    ): List<AssessmentNarrativeEvidence> = domain.evidence.map { item ->
+        AssessmentNarrativeEvidence(
+            domain = domain.domain,
+            prompt = item.prompt,
+            selectedText = item.selectedText,
+            score = item.choiceTags.rawSignal?.toDouble(),
+            meaning = if (test == OneStageTestId.NBTI) "PREFERENCE" else "BEHAVIOR",
+            metric = item.choiceTags.metric,
+            contextTags = item.questionTags.contextTags,
+            comparisonGroup = test.name,
+            comparisonValue = if (test == OneStageTestId.NBTI) kotlin.math.abs(domain.meanSignal) else domain.meanSignal
+        )
+    }
+
     private fun oneStageDomainNarrative(
         test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
     ): String {
@@ -1488,7 +1504,8 @@ internal object OneStageScoring {
             }
                 val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
             val scene = oneStageStoryScene(test, domain.domain)
-            val narrative = listOfNotNull(scene, observation, qualitative).joinToString(" ")
+            val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
+            val narrative = listOfNotNull(scene, observation, qualitative, personalizedStory).joinToString(" ")
             return if (professional) "$narrative $context" else narrative
         }
 
@@ -1513,7 +1530,8 @@ internal object OneStageScoring {
         }
         val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
         val scene = oneStageStoryScene(test, domain.domain)
-        val narrative = listOfNotNull(scene, observation, qualitative).joinToString(" ")
+        val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
+        val narrative = listOfNotNull(scene, observation, qualitative, personalizedStory).joinToString(" ")
         if (!professional) return "$narrative $context"
         val livedDetail = if (variable) when (test to domain.domain) {
             OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
@@ -1572,6 +1590,7 @@ internal object OneStageScoring {
             .sortedBy { it.domain }
 
         val contrast = profileContrast(test, domains)
+        val completeEvidence = domains.flatMap { narrativeEvidence(test, it) }
         val general = buildString {
             val type = if (test == OneStageTestId.NBTI) nbtiType(domains) else null
             if (type != null) {
@@ -1596,6 +1615,7 @@ internal object OneStageScoring {
                 append(profileContrastSummary(test, it))
                 append("\n\n")
             }
+            AssessmentNarrativeEngine.profileStory(completeEvidence, professional = false)?.let { append("$it\n\n") }
             append(when (test) {
                 OneStageTestId.NBTI -> "\n\n이 결과를 일과 관계에서 편안함을 느끼는 조건을 찾는 데 활용해 보세요."
                 OneStageTestId.ADHD -> "\n\n어려움이 생활에 계속 영향을 준다면, 구체적인 경험을 정리해 전문가와 상의하는 것도 도움이 됩니다."
@@ -1626,6 +1646,7 @@ internal object OneStageScoring {
                 append(profileContrastSummary(test, it))
                 append("\n\n")
             }
+            AssessmentNarrativeEngine.profileStory(completeEvidence, professional = true)?.let { append("$it\n\n") }
             append(when (test) {
                 OneStageTestId.NBTI -> "최근 선택에서 편안함을 느꼈던 조건과 에너지가 소모됐던 조건을 비교해 보세요."
                 OneStageTestId.ADHD -> "어려움이 생활에 계속 영향을 준다면 구체적인 경험을 정리해 전문가와 상의해 보세요."

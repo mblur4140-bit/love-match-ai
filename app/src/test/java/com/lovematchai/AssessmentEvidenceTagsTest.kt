@@ -625,6 +625,29 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+    @Test fun narrativeEngineDistinguishesWideAndModerateAnswerPatternsAtTheSameMean() {
+        fun evidence(scores: List<Double>) = scores.map { score ->
+            AssessmentNarrativeEvidence(
+                domain = "주의 유지",
+                prompt = "하던 일에 집중할 때 어떤가요?",
+                selectedText = "메모와 순서를 활용한다.",
+                score = score,
+                meaning = "BEHAVIOR",
+                metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+                contextTags = setOf("daily_function", "situational_context"),
+                comparisonGroup = "ADHD",
+                comparisonValue = 2.0
+            )
+        }
+        val wide = AssessmentNarrativeEngine.domainStory(evidence(listOf(0.0, 2.0, 4.0)), professional = false)
+        val moderate = AssessmentNarrativeEngine.domainStory(evidence(listOf(1.0, 2.0, 3.0)), professional = false)
+        assertNotNull(wide)
+        assertNotNull(moderate)
+        assertNotEquals(wide, moderate)
+        assertTrue(wide!!.contains("선택 폭이 넓게"))
+        assertTrue(moderate!!.contains("기본적인 방향은 있지만"))
+    }
+
     @Test fun sameMeanDifferentAnswerProfilesKeepTheirEvidenceAcrossEveryOneStageDomain() {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
@@ -690,6 +713,11 @@ class AssessmentEvidenceTagsTest {
                     "${test.name}/$targetDomain must retain the distinct answer-signal distribution",
                     outerDomain.evidence.map { it.choiceTags.rawSignal },
                     innerDomain.evidence.map { it.choiceTags.rawSignal }
+                )
+                assertNotEquals(
+                    "${test.name}/$targetDomain must tell different stories for different answer distributions with the same mean",
+                    outer.generalText,
+                    inner.generalText
                 )
             }
         }
