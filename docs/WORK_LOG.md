@@ -7727,3 +7727,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `22f63e5c32c6d137ecb2bbbb80a4d5440ba07163`, `4d9974e67038cabc9b4bcfbf22bf0b524f5b59ac`
 - 로그 작성 시점 기준 결과 커밋: `4d9974e67038cabc9b4bcfbf22bf0b524f5b59ac`
 - 검증 상태: 테스트 fixture 저장 확인. CI 실행 대기; APK 미빌드.
+
+
+### 2026-12-26 04:17:33.627 KST — 리포트 수정 CI 컴파일 오류 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과 — 공통 서술 엔진 및 단일검사 결과
+- 대형 기능 모듈: 근거 맥락 집계와 자기보고 지수 문장 생성
+- 작은 세부 모듈: `AssessmentNarrativeEngine.contextContrast`, `OneStageAssessment.oneStageDomainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI 1907 컴파일 로그에서 `mapNotNull` 분기 누락 및 Kotlin 문자열 보간 변수명 인식 오류를 확인함.
+- 변경 내용: 3개 이상 맥락 응답 조건에 명시적 `else null`을 복구하고, 신호 수준 문자열의 보간 경계를 명시함.
+- 기준 커밋: 4a4ba15df2eedc3589ff546ad6e7962d95a0fae7
+- 결과 소스 커밋: `8eff84184f5809ffd71e43c38efad78dce8dc2da`, `f13ae144babe7468aa98f07e40f70ff3978858da`
+- 로그 작성 시점 기준 결과 커밋: `f13ae144babe7468aa98f07e40f70ff3978858da`
+- 검증 상태: 컴파일 오류 수정 저장. 후속 CI 결과 대기; APK 미빌드.
