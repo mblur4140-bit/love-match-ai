@@ -76,6 +76,33 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageProfessionalReportsSelectEvidenceAcrossSignalRange() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
+            var checkedExpandedDomain = false
+
+            result.domains.forEach { domain ->
+                if (domain.evidence.size <= 3) return@forEach
+                val ordered = domain.evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
+                val expected = listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
+                    .distinctBy { it.questionId }
+                expected.forEach { item ->
+                    assertTrue("Missing representative evidence ${item.questionId}", result.professionalText.contains(item.questionId))
+                }
+                val omitted = domain.evidence.firstOrNull { candidate ->
+                    expected.none { it.questionId == candidate.questionId }
+                }
+                if (omitted != null) {
+                    assertFalse("Non-representative evidence should not be selected arbitrarily: ${omitted.questionId}",
+                        result.professionalText.contains(omitted.questionId))
+                    checkedExpandedDomain = true
+                }
+            }
+            assertTrue("Expected at least one domain with representative evidence selection", checkedExpandedDomain)
+        }
+    }
+
     @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
         val preferenceSignals = listOf(
             2 to "양의 방향 선호 신호",
