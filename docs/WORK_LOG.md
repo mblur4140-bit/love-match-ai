@@ -8700,3 +8700,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 문서 변경 커밋: `7454514fa48913c56cdc75843c6372332c236176`.
 - 검증 상태: 문서 내 총계 참조 3곳 정합성 확인. 자동 테스트 검증 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:59:24+09:00 다중 선택 맥락 문항의 리포트 건수 산정 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 음주 습관·생활 영향 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 맥락 전용 응답의 서술형 요약
+- 작은 세부 모듈: `DraftAssessmentEngine.contextOnlyNarrative`; `DraftAssessmentBankTest.multiSelectContextNarrativeCountsAnsweredQuestionsNotSelectedOptions`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 21개 검사 리포트 서술형 오류 검증 중 복수 선택 문항의 선택지 수를 확인한 생활 맥락 수처럼 표시할 수 있는 건수 오류를 수정.
+- 변경 내용: 선택된 보기의 고유 개수가 아니라 실제 응답한 맥락 문항 수(`domain.answered`)를 사용하고, 표현도 '맥락 확인 응답 N건'으로 명확히 변경. ALC-04에서 보기 2개를 선택해도 1건으로 표시되는 일반·전문 리포트 회귀 테스트 추가.
+- 기준 커밋: `fde325e2514764ccf3e7fd9e52cf85d87e0afac2`.
+- 소스 변경 커밋: `22205dbfb057a7dd1ca4430c58b74a084b245433`.
+- 테스트 변경 커밋: `9dd6f7fe13c154feb1231e0472f74516a000738d`.
+- 로그 작성 전 확인 HEAD: `9dd6f7fe13c154feb1231e0472f74516a000738d`.
+- 검증 상태: 소스·테스트 GitHub 반영 확인. CI 실행 및 테스트 통과 여부 대기 중.
+- APK: 미빌드.
