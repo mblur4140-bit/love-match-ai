@@ -1,0 +1,60 @@
+// App page: 검사 허브·21개 검사 질문·일반/전문 리포트
+package com.lovematchai
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class AssessmentEvidenceTagsTest {
+    @Test fun allDraftAssessmentQuestionsAndChoicesReceiveCautiousEvidenceTags() {
+        val questions = DraftAssessmentBank.tests.flatMap { test ->
+            test.questions.map { test to it }
+        }
+        assertEquals(256, questions.size)
+        questions.forEach { (test, question) ->
+            val tags = AssessmentEvidenceTagger.forDraft(test, question)
+            assertEquals("assessment-route-${test.route}", tags.assessmentId)
+            assertEquals(question.domain, tags.facetLabel)
+            assertTrue(tags.facetId.isNotBlank())
+            assertTrue(tags.contextTags.isNotEmpty())
+            assertEquals(EvidencePolarity.UNASSESSED, tags.polarity)
+            assertEquals(test.instructions, tags.timeframe)
+            assertEquals(question.domain, tags.reportSection)
+            assertEquals(1.0, tags.evidenceWeight, 0.0)
+
+            test.options.forEachIndexed { index, _ ->
+                val choiceTags = AssessmentEvidenceTagger.forDraftChoice(test, index)
+                assertEquals(index, choiceTags.scalePosition)
+                assertNull(choiceTags.rawSignal)
+                assertEquals("unscored_response_position", choiceTags.signalDirection)
+                assertTrue(choiceTags.interpretationNote.isNotBlank())
+            }
+        }
+    }
+
+    @Test fun allThreeLiveQuestionBanksReceiveQuestionAndResponseTags() {
+        val taggedQuestions = OneStageTestId.values().flatMap { test ->
+            OneStageQuestionBank.questions(test).map { test to it }
+        }
+        assertEquals(125, taggedQuestions.size)
+        taggedQuestions.forEach { (test, question) ->
+            val questionTags = AssessmentEvidenceTagger.forOneStage(test, question)
+            assertEquals("assessment-${test.name.lowercase()}", questionTags.assessmentId)
+            assertEquals(question.domain, questionTags.facetLabel)
+            assertTrue(questionTags.contextTags.contains("self_report"))
+            assertEquals(EvidencePolarity.UNASSESSED, questionTags.polarity)
+            assertTrue(questionTags.timeframe.isNotBlank())
+
+            question.choices.forEach { choice ->
+                val answerTags = AssessmentEvidenceTagger.forOneStageChoice(test, choice)
+                assertNotNull(answerTags.metric)
+                assertEquals(choice.signal, answerTags.rawSignal)
+                assertTrue(answerTags.interpretationNote.isNotBlank())
+                if (test == OneStageTestId.NBTI) {
+                    assertEquals(EvidenceMetric.DIRECTIONAL_PREFERENCE, answerTags.metric)
+                } else {
+                    assertEquals(EvidenceMetric.ENDORSED_BEHAVIOR, answerTags.metric)
+                }
+            }
+        }
+    }
+}
