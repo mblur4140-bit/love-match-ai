@@ -163,6 +163,21 @@ class AssessmentEvidenceTagsTest {
 
 
     @Test fun oneStageResponseOptionsMatchEachMeasuredDomain() {
+        val nbti = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        assertEquals(80, nbti.size)
+        val nbtiAxes = listOf("EI", "SN", "TF", "JP")
+        nbtiAxes.forEach { axis ->
+            val axisQuestions = nbti.filter { it.domain == axis }
+            assertEquals("$axis must have twenty questions", 20, axisQuestions.size)
+            axisQuestions.forEach { question ->
+                val signals = question.choices.map { it.signal }
+                assertEquals("${question.id} must represent both directions and the balanced midpoint", setOf(-2, -1, 0, 1, 2), signals.toSet())
+                assertTrue("${question.id} must connect every answer to its own daily-life context",
+                    question.choices.all { it.text.startsWith("선택 맥락 · ") })
+                assertEquals("${question.id} must not duplicate answer signals", 5, signals.distinct().size)
+            }
+        }
+
         val adhd = OneStageQuestionBank.questions(OneStageTestId.ADHD)
         assertEquals(30, adhd.size)
         val adhdKeywords = mapOf(
