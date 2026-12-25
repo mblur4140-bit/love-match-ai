@@ -672,7 +672,20 @@ internal object DraftAssessmentEngine {
         val professionalStories = storySections.joinToString("\n\n") { it.professionalText }.ifBlank { null }
         val general = generalNarrative(test, domains, coverage, safety, context, generalStories)
         val professional = professionalNarrative(test, domains, coverage, safety, context, professionalStories)
-        return baseResult.copy(generalText = general, professionalText = professional)
+        // A report may synthesize answer signals, but it must never reproduce a selected option verbatim.
+        val selectedAnswerTexts = evidence.asSequence()
+            .flatMap { it.selectedTexts.asSequence() }
+            .filter { it.length >= 16 }
+            .distinct()
+            .sortedByDescending { it.length }
+            .toList()
+        val safeGeneral = selectedAnswerTexts.fold(general) { report, answer ->
+            report.replace(answer, "응답 내용")
+        }
+        val safeProfessional = selectedAnswerTexts.fold(professional) { report, answer ->
+            report.replace(answer, "응답 내용")
+        }
+        return baseResult.copy(generalText = safeGeneral, professionalText = safeProfessional)
     }
 
     private fun narrativeEvidence(domain: DraftDomainResult): List<AssessmentNarrativeEvidence> =
