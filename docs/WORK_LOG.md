@@ -4206,3 +4206,24 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 최초 실검사는 무료. 완료 기록 보관이 있는 동일 검사에 재진입할 때 및 결과 하단 다시 하기에서 서버 광고 정책 확인 후, 전체 광고 허용 시 명시적 보상형 광고 시청·SDK 보상 획득 및 광고 닫힘 후만 새 검사 시작. 국가 광고 OFF/관리자 테스트 광고 OFF/전체 광고 OFF는 무료 재검사. 전문 리포트 전용 ON/OFF와는 독립, 기존 보상형 광고 단위 ID 및 테스트 모드 사용; 초안·샘플·디버그 테스트는 Google 테스트 광고 사용. 광고 로딩 실패/시간 초과/중도 종료 시 기존 결과/답안을 보존하고 재시도; 이미 시작 승인된 같은 시도 내 시작 화면 복귀/문항 이동에는 중복 요구하지 않으며 완료 후 다음 재검사는 새 승인. 재검사 시 원래 기록은 보관하고 새 응답/새 기록 생성; 기존 문항은행(동일 질문 사용 가능)·채점과 정책 보존. 샘플 미리보기는 실제 완료 기록으로 세지 않으며 검증 전 18개 초안은 세션 테스트·권한 그대로 유지. 사용자에게 적합한 위치로 검사 시작/결과 하단 및 보관함 상세에 버튼 배치, 보관함에서 숨겨진 검사/권한 제한 검사는 버튼 제외. 전문 리포트 광고와 재검사 광고 동시 로딩 충돌 방지 공유 점유. 기존 서버/광고 단위 및 운영 스위치 값 변경하지 않음, 별도 재검사 서버 스위치는 신설하지 않고 전체 광고 정책 적용. 관리자 다른 기능 및 미사용 메뉴 변화 없음.
 - 기준 공식 브랜치/커밋: `theme2-current` / `c19de42292486d53dd3a5e09309f8194c39b785e`. 직전 보관함 validation run 51757043856 완료 성공. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이므로 이번 수정 미포함.
 - 소스·테스트·페이지 지도 결과 커밋: `915be239799da169e6f1c0bf00bd89865378e340`. 비교 API 의도한 8개 경로 일치, OneStage 질문/채점 구간 동일 문자열 비교; 실검사/샘플/미완료/초안/다른 검사 완료 판정 및 시도별 중복 잠금 테스트 추가. 최종 HEAD compile+unit test 대기; 실제 SDK 시청/재검사 화면 이동 및 실기기 검증 미수행, APK 미생성.
+
+
+## 2026-12-25 18:01:50 KST — ACTIVE 전문 리포트 매 열람 보상형 광고
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 전문 리포트를 보관함이나 다른 검사 결과 화면에서 반복 열람할 때도 매번 광고 시청 후 열고, 관리자에서 이를 끌 수 있도록 하던 작업 재개.
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116,118–135), 내 리포트(11)의 해당 전문 카드 상세, 관리자(7)의 광고 설정 안내만.
+- 대형 기능 모듈: 일반/전문 결과 선택, 보관함 전문 상세 열람, 보상형 광고 게이트 및 관리자 기존 광고 정책.
+- 작은 세부 모듈: AssessmentReportTabs/assessmentReportCanOpen, OneStageAssessmentScreen/DraftAssessmentScreen 결과 호출, AssessmentArchiveScreen 전문 카드·상세, AssessmentArchiveSession 과거 영구 해제 기록 생성 중단, AdminCenterScreen 전문 광고 스위치 설명, NeonAssessmentDesignTest 열람 정책 검증.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+  - `app/src/main/java/com/lovematchai/AdminCenter.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 전문 탭을 처음 선택하거나 일반 탭으로 나갔다가 다시 선택하거나 보관함 상세를 다시 열 때 매번 기존 광고 설정을 재조회. ON이면 명시적 동의와 SDK 보상 및 광고 닫힘 후만 현재의 전문 내용을 표시; 이전 열람에서 획득한 권한이나 저장된 unlocked 플래그는 더 이상 표시 권한으로 사용하지 않음. 보상은 현재 화면 구성/열람에만 유효하며 일반 탭 이동·상세 이탈·재생성 시 소멸하고, 스크롤·같은 화면에서의 일반 재구성에는 광고 반복 없음. 일반 탭 전환에서 로딩 취소 및 시도 번호 갱신으로 늦은 SDK 콜백의 새 열람 권한 부여 방지. 이전 저장 데이터와 암호화 형식의 unlocked 필드는 호환성을 위해 그대로 읽고 보존하되 새로운 영구 보상 기록은 생성하지 않음. 기존 전문 또는 전체 광고 OFF 및 국가/관리자 광고 정책은 매 열람 직접 열기, 설정 조회 실패 또는 광고 미완료 시 전문 내용 잠금 및 재시도, 일반 내용/기록 보존. 기존 관리자 광고 스위치 및 서버 RPC 값은 변경하지 않고 ON/OFF 효과 안내 갱신. 기존 재검사 광고 흐름/질문·채점/초안 및 샘플 테스트 광고/공개 설정 보존, 과거 HOLD/RETIRED 독립 기능 및 레거시 리포트 권한 변경 없음. 화면 재생성(활동 재생성 포함)은 새 열람으로 취급하는 세부 판단.
+- 기준 공식 브랜치/커밋: `theme2-current` / `040fc075bf1d7b93487c5a5ece506e685767591f`. 직전 validation run 51758089420 성공 확인. 이전 공식 APK run 51744743068/3445 artifact 17832591368 (만료 아님), source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 이번 변경은 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `4613e95e57325deb5a7fd4a9fd79990b4e225a56`. 비교 API 의도한 7개 경로 확인 및 커밋별 원문 재조회 동일 확인. 전문 광고 게이트 이후 기존 재검사 함수 전체 동일 문자열 비교, 3개 기존 영구 권한 소비 호출 제거 확인. 열람 단위 보상/미요청/새 방문/관리자 OFF/미확인 정책 단위 테스트 확장. 실제 CI compile+unit test는 최종 HEAD push 후 확인 대상; 로컬 Gradle/Android SDK 없음. APK 미생성(최종 요청 시 수동 빌드), 실제 SDK·서버 스위치·실기기 UI 미검증.
