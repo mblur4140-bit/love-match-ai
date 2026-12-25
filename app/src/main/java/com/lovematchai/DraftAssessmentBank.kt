@@ -237,6 +237,29 @@ internal object DraftAssessmentBank {
             DraftQuestion("BIP-15", "변화 시기의 지속·반복·기능 영향", "최근 12개월 동안 평소와 다른 기분·활동 변화 때문에 수면 리듬, 업무·학업, 돈 관리, 약속 또는 관계에서 예상하지 못한 어려움이나 갈등이 생긴 적이 있었나요?"),
             DraftQuestion("BIP-16", "변화 시기의 지속·반복·기능 영향", "최근 12개월 동안 에너지와 활동이 평소보다 높아진 시기와는 별도로, 기분과 에너지가 평소보다 크게 낮아져 일상에 영향을 준 시기가 있었나요? 있었다면 두 변화가 어떤 순서로 나타났는지 맥락만 기록하며 우울 증상 점수로 합산하지 않습니다."),
         )),
+        DraftTest(Theme2Routes.BPD_TEST, "경계선 성격 특성", "테스트용 임시 문항", "bpd", emptyList(), emptyList(), listOf(
+            DraftQuestion("QA-BPD-01", "감정과 관계", "가까운 사람과 의견이 다를 때 잠시 마음을 정리하고 대화하는 방식이 편한가요?"),
+        )),
+        DraftTest(Theme2Routes.EMOTION_TEST, "감정 표현", "테스트용 임시 문항", "nbti", emptyList(), emptyList(), listOf(
+            DraftQuestion("QA-EMOTION-01", "감정 표현", "기쁜 일이나 속상한 일이 있을 때 그 감정을 말로 표현하는 편인가요?"),
+        )),
+        DraftTest(Theme2Routes.EMPATHY_TEST, "공감 능력", "테스트용 임시 문항", "bpd", emptyList(), emptyList(), listOf(
+            DraftQuestion("QA-EMPATHY-01", "관점과 마음 이해", "친구가 고민을 이야기할 때 먼저 친구의 느낌을 들어보려고 하나요?"),
+        )),
+        DraftTest(Theme2Routes.AUTISM_TEST, "자폐 스펙트럼 특성", "테스트용 임시 문항", "nbti", emptyList(), emptyList(), listOf(
+            DraftQuestion("QA-AUTISM-01", "일정과 환경 선호", "새로운 일정이 생길 때 순서와 환경을 미리 안내받는 편이 편안한가요?"),
+        )),
     )
     fun byRoute(route:Int):DraftTest? = tests.firstOrNull { it.route == route }
+    // Unfinalized choices are deliberately synthetic for navigation/report testing.
+    // Do not derive diagnostic meaning or a clinical score from these labels.
+    val placeholderRoutes = setOf(Theme2Routes.BPD_TEST, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST, Theme2Routes.AUTISM_TEST)
+    private val mockOptions = listOf("테스트 선택 A", "테스트 선택 B", "테스트 선택 C", "테스트 선택 D", "테스트 선택 E")
+    fun previewOptions(test:DraftTest):List<String> = test.options.ifEmpty { mockOptions }
+    fun usesMockOptions(test:DraftTest):Boolean = test.options.isEmpty()
+    fun canPreview(isAdmin:Boolean,isDebugBuild:Boolean):Boolean = isAdmin || isDebugBuild
+
+    // Returning only selected indexes makes the preview report an honest UI-flow summary.
+    fun answeredIndexes(test:DraftTest,answers:List<Int>):List<Int> =
+        test.questions.indices.filter { (answers.getOrNull(it) ?: -1) in previewOptions(test).indices }
 }

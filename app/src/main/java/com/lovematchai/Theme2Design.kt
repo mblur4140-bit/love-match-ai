@@ -73,11 +73,21 @@ internal object Theme2Routes {
     const val TESTS = 117
 
     const val BPD_TEST = 132
-    val draftRoutes = (118..BPD_TEST).toSet()
+    const val EMOTION_TEST = 133
+    const val EMPATHY_TEST = 134
+    const val AUTISM_TEST = 135
+    val draftRoutes = (118..AUTISM_TEST).toSet()
+    val testCategoryRoutes = listOf(
+        "성격과 관계" to listOf(NBTI_TEST,122,123,EMOTION_TEST,EMPATHY_TEST),
+        "주의력과 행동" to listOf(ADHD_TEST,120,AUTISM_TEST),
+        "마음 건강" to listOf(118,119,129,121,130,131),
+        "심리 특성과 대처" to listOf(PSYCHOPATHY_TEST,BPD_TEST,124),
+        "생활 습관" to listOf(125,126,127,128)
+    )
     val assessmentRoutes = setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) + draftRoutes
     fun usesNeon(tab:Int) = tab in assessmentRoutes || tab in setOf(0, TESTS, 11, 16)
     val primary = listOf(0, TESTS, 11, 16)
-    val presentationOnly = (100..BPD_TEST).toSet()
+    val presentationOnly = (100..AUTISM_TEST).toSet()
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.

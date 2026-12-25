@@ -417,3 +417,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 단일검사·결과 | 기존 NBTI·ADHD·사이코패스 문항/리포트 | OneStageAssessmentScreen, NeonCompletionRing | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 기존 문항·채점·서술 유지, 벡터 레이아웃 변경 |
 | 추가 검사 검토 | 문항 초안 테스트 및 비진단 응답 요약 | DraftAssessmentBank, DraftAssessmentScreen | `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 14개 204문항, 관리자 검토 전용; 10개 응답 흐름, 4개 문항 열람만 |
 | 공통 내비게이션·설정·기존 리포트 보관함 | 실제 진입 및 기록 시각화 | Theme2Routes, Theme2TopBar, Theme2BottomBar, Theme2SettingsScreen, ReportInventoryScreen, GrowthJourneySummaryCard | `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt` | 메뉴/인증/저장 정책 유지; 검사 초안 경로 118~131, 준비 중 상세 132 |
+
+
+## 2026-12-25 — 21개 검사 전체 질문·리포트 UI 테스트 연결
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 상태 |
+|---|---|---|---|---|
+| 홈·검사 허브 | 기존 21개 검사 탐색 | Theme2Routes.testCategoryRoutes, Theme2HomeScreen, Theme2TestHubScreen | `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt` | 5개 분야 21개 고유 경로, 기존 메뉴 유지 |
+| 추가 검사 질문·리포트 | 테스트용 문항 및 응답 흐름 | DraftAssessmentBank.previewOptions, usesMockOptions, canPreview, answeredIndexes; DraftAssessmentScreen | `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 기존 14개 204문항 보존; 경계선 성격 특성·감정 표현·공감 능력·자폐 스펙트럼 특성 각각 임시 문항 1개; 18개 208문항. 응답 미확정 4개 및 임시 문항 4개에는 가상 A~E 선택지. 관리자 또는 디버그 APK에서 테스트만 허용, 일반 출시 심리검사로 공개하지 않음. |
+| 기존 단일검사 질문·리포트 | 샘플 리포트 미리보기 | OneStageAssessmentScreen | `app/src/main/java/com/lovematchai/OneStageAssessment.kt` | 기존 125문항 및 scoring 불변, 디버그 APK에서 가상 샘플 결과 확인 |
+| N/A — 검증 | 메뉴와 문항·테스트 권한 검증 | DraftAssessmentBankTest, Theme2DesignIsolationTest | `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` | 전체 route IDs, 기존/임시 문항 수, 더미 응답 및 미응답 구분, 디버그/관리자 제한 테스트 추가 |

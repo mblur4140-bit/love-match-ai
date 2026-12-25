@@ -17,79 +17,109 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Draft banks are visible as preparation topics; only administrators can preview unpublished content. */
+/** Preview screens are available to administrators and in debug APKs, never a validated diagnosis. */
 @Composable
 internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,onBack:()->Unit) {
     val n=NeonAssessmentDesign
-    val title=test?.title ?: "경계선 성격 특성 체크"
-    val art=test?.art ?: "bpd"
+    val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
+    val title=test?.title ?: "검사 준비 중"
+    val art=test?.art ?: "nbti"
+    val options=test?.let(DraftAssessmentBank::previewOptions).orEmpty()
+    val mock=test?.let(DraftAssessmentBank::usesMockOptions) ?: false
+    val skipLabel="해당 없음 / 판단하기 어려움 / 답하지 않음"
     var index by rememberSaveable(test?.route) { mutableIntStateOf(-1) }
     var context by rememberSaveable(test?.route) { mutableStateOf("") }
     var answers by rememberSaveable(test?.route) { mutableStateOf(List(test?.questions?.size ?: 0){-1}) }
     var finished by rememberSaveable(test?.route) { mutableStateOf(false) }
     var detail by rememberSaveable(test?.route) { mutableStateOf(false) }
-    Theme2InterceptBack(index>=0 && !finished) { if(index>0)index-- else index=-1 }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
-        if(test==null || !isAdmin || index<0 && !finished){
+    var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
+    val scroll=rememberScrollState()
+    LaunchedEffect(index,finished) { scroll.scrollTo(0) }
+    fun reset(){
+        index=-1;context="";answers=List(test?.questions?.size ?: 0){-1};finished=false;detail=false;sample=false
+    }
+    Theme2InterceptBack(index>=0 && !finished) { if(index>0)index-- else reset() }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+        if(test==null || !canPreview || index<0 && !finished){
             Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
                 NeonSymbol(art,Modifier.size(140.dp))
                 Text(title,color=n.ink,fontSize=24.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-                Text(if(test==null)"감정과 관계에서 나타나는 반응" else test.instructions,color=n.muted,fontSize=14.sp,textAlign=TextAlign.Center)
+                Text(test?.instructions.orEmpty(),color=n.muted,fontSize=14.sp,textAlign=TextAlign.Center)
             }
             NeonPanel {
-                Text(if(test==null)"문항 준비 중" else if(isAdmin)"관리자 검토용 문항 · ${test.questions.size}개" else "검사 준비 중",color=n.cyan,fontWeight=FontWeight.Bold)
-                Text(if(test==null)"현재 질문은행에 확정된 문항이 없습니다." else "자체 제작 초안으로 전문가 검토와 타당도 검증 전입니다. 진단, 위험도 판정 또는 검증된 선별검사가 아닙니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
+                Text(if(test==null || !canPreview)"검사 준비 중" else "테스트용 문항 · ${test.questions.size}개",color=n.cyan,fontWeight=FontWeight.Bold)
+                Text(if(test==null)"현재 질문은행에 문항이 없습니다." else if(mock)"임시 질문 또는 미확정 선택지를 사용하는 화면 테스트입니다. A~E는 가상 선택값이며 실제 성향·건강 상태를 판정하지 않습니다." else "자체 제작 초안으로 전문가 검토와 타당도 검증 전입니다. 진단, 위험도 판정 또는 검증된 선별검사가 아닙니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
             }
-            if(test!=null && isAdmin){
-                Text("불편하면 언제든 검토를 중단할 수 있습니다. 즉시 안전이 걱정되는 상황이라면 검사 대신 가까운 사람이나 응급 의료 서비스의 도움을 요청하세요.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
-                if(test.options.isEmpty()){
-                    Text("문항 검토 (응답·안전 분기 확정 전)",color=n.ink,fontWeight=FontWeight.Bold)
-                    test.questions.forEach { q -> NeonPanel { Text(q.domain,color=n.cyan,fontSize=11.sp);Text(q.prompt,color=n.ink,fontSize=13.sp,lineHeight=19.sp) } }
-                } else {
-                    if(test.contextOptions.isNotEmpty()){
-                        Text(if(test.route==130)"힘들었던 경험의 자세한 내용은 입력하지 마세요. 떠올리기 어렵다면 시작하지 않아도 됩니다." else "기준으로 삼을 상황을 하나 선택해 주세요.",color=n.muted,fontSize=13.sp)
-                        test.contextOptions.forEach{ option ->
-                            NeonMenuRow(option,"","nbti",if(context==option)"선택됨" else "선택",{context=option})
-                        }
-                        TextButton(onClick=onBack){Text("해당 없음 / 판단 어려움 / 답하고 싶지 않음",color=n.muted)}
+            if(test!=null && canPreview){
+                Text("실제 경험을 입력할 필요 없이 가상의 응답을 선택할 수 있어요. 불편하면 언제든 테스트를 중단하세요.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
+                if(test.contextOptions.isNotEmpty()){
+                    Text("테스트 상황을 선택해 주세요. 실제 개인 경험을 제공할 필요는 없습니다.",color=n.muted,fontSize=13.sp)
+                    (listOf("테스트용 가상 상황")+test.contextOptions).forEach{ option ->
+                        NeonMenuRow(option,"","nbti",if(context==option)"선택됨" else "선택",{context=option})
                     }
-                    NeonAction("문항 검토 시작", { index=0 },Modifier.fillMaxWidth(),test.contextOptions.isEmpty() || context.isNotEmpty())
+                }
+                NeonAction("질문 테스트 시작", { index=0;sample=false },Modifier.fillMaxWidth(),test.contextOptions.isEmpty() || context.isNotEmpty())
+                OutlinedButton(onClick={
+                    answers=test.questions.indices.map{it % options.size}
+                    sample=true;finished=true;detail=false
+                },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
+                    Text("샘플 응답으로 리포트 미리보기")
                 }
             }
             TextButton(onClick=onBack,modifier=Modifier.fillMaxWidth()){Text("검사 목록으로",color=n.cyan)}
         } else if(test!=null && finished){
-            val answered=answers.count{it in test.options.indices}
-            NeonPanel(accent=n.cyan){
+            val validIndexes=DraftAssessmentBank.answeredIndexes(test,answers).toSet()
+            val answered=validIndexes.size
+            Text("분석 리포트 · 테스트",color=n.ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold)
+            NeonPanel(accent=n.accent(art)){
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                     NeonCompletionRing(answered,test.questions.size)
-                    Column(Modifier.weight(1f)){Text("응답 요약",color=n.ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold);Text("${answered}개 응답 · ${test.questions.size-answered}개 미응답",color=n.muted,fontSize=12.sp)}
+                    Column(Modifier.weight(1f)){
+                        Text(title,color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
+                        Text("${answered}개 응답 · ${test.questions.size-answered}개 미응답",color=n.muted,fontSize=12.sp)
+                        if(sample) Text("가상 샘플 응답",color=n.cyan,fontSize=12.sp,fontWeight=FontWeight.Bold)
+                    }
                 }
-                Text("문항별 응답 기록만 표시합니다. 임상적 의미, 총점, 위험 등급은 산출하지 않습니다.",color=n.muted,fontSize=12.sp)
+                Text("응답 완료율과 선택 내역만 표시합니다. 점수, 증상 수준, 위험 등급 및 진단은 산출하지 않습니다.",color=n.muted,fontSize=12.sp)
             }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                listOf("일반 리포트" to false,"상세 응답" to true).forEach{(label,v)->Text(label,modifier=Modifier.weight(1f).background(if(detail==v)n.surfaceSoft else n.surface,RoundedCornerShape(12.dp)).clickable{detail=v}.padding(12.dp),color=if(detail==v)n.cyan else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)}
+                listOf("일반 리포트" to false,"전문 리포트" to true).forEach{(label,v)->
+                    Text(label,modifier=Modifier.weight(1f).background(if(detail==v)n.surfaceSoft else n.surface,RoundedCornerShape(12.dp)).clickable{detail=v}.padding(12.dp),color=if(detail==v)n.cyan else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
+                }
             }
+            Text(if(detail)"응답 근거 · 질문별 선택" else "영역별 응답 요약",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
             test.questions.indices.groupBy{test.questions[it].domain}.forEach{(domain,indices)->
                 NeonPanel{
                     Text(domain,color=n.ink,fontWeight=FontWeight.Bold)
-                    val valid=indices.filter{answers[it] in test.options.indices}
+                    val valid=indices.filter{it in validIndexes}
                     Text("${valid.size} / ${indices.size}개 응답",color=n.muted,fontSize=12.sp)
                     LinearProgressIndicator(progress=valid.size.toFloat()/indices.size,modifier=Modifier.fillMaxWidth(),color=n.cyan,trackColor=n.outline)
-                    if(detail) indices.forEach{ i -> Text(test.questions[i].prompt,color=n.ink,fontSize=12.sp);Text(test.options.getOrNull(answers[i]) ?: "미응답 / 판단 어려움",color=n.muted,fontSize=11.sp) }
-                    else test.options.forEachIndexed{ i,option -> val count=valid.count{answers[it]==i};if(count>0)Text("$option · ${count}개",color=n.muted,fontSize=12.sp) }
+                    if(detail) indices.forEach{ i -> Text(test.questions[i].prompt,color=n.ink,fontSize=12.sp);Text(options.getOrNull(answers.getOrNull(i) ?: -1) ?: "미응답 / 판단 어려움",color=n.muted,fontSize=11.sp) }
+                    else options.forEachIndexed{ i,option -> val count=valid.count{answers.getOrNull(it)==i};if(count>0)Text("$option · ${count}개",color=n.muted,fontSize=12.sp) }
                 }
             }
+            NeonPanel(accent=n.accent(art)){
+                Text(if(detail)"응답 기록 활용 안내" else "테스트 결과 요약",color=n.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
+                Text("총 ${test.questions.size}개 문항 중 ${answered}개에 선택 응답이 기록되었습니다. 이 결과는 분석 화면의 동작을 확인하기 위한 임시 기록이며 개인의 실제 성향이나 건강 상태를 해석하지 않습니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
+            }
+            OutlinedButton(onClick={reset()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){Text("다시 테스트하기")}
             NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
         } else if(test!=null){
-            val q=test.questions[index]
-            Text("${index+1} / ${test.questions.size} · ${q.domain}",color=n.cyan,fontWeight=FontWeight.Bold)
-            LinearProgressIndicator(progress=(index+1).toFloat()/test.questions.size,modifier=Modifier.fillMaxWidth(),color=n.cyan,trackColor=n.outline)
-            NeonPanel(accent=n.blue){Text(q.prompt,color=n.ink,fontSize=18.sp,lineHeight=26.sp,fontWeight=FontWeight.Bold)}
-            (test.options+"해당 없음 / 판단하기 어려움 / 답하지 않음").forEachIndexed{ i,option ->
-                NeonMenuRow(option,"","test",if(answers[index]==i)"선택됨" else "선택",{answers=answers.toMutableList().also{it[index]=i}})
+            val q=test.questions.getOrNull(index)
+            if(q==null){
+                Text("문항을 다시 시작해 주세요.",color=n.ink)
+                NeonAction("처음으로",{reset()},Modifier.fillMaxWidth())
+            }else{
+                Text("${index+1} / ${test.questions.size} · ${q.domain}",color=n.cyan,fontWeight=FontWeight.Bold)
+                LinearProgressIndicator(progress=(index+1).toFloat()/test.questions.size,modifier=Modifier.fillMaxWidth(),color=n.cyan,trackColor=n.outline)
+                if(mock) Text("UI 테스트 전용 선택값",color=n.muted,fontSize=12.sp)
+                NeonPanel(accent=n.blue){Text(q.prompt,color=n.ink,fontSize=18.sp,lineHeight=26.sp,fontWeight=FontWeight.Bold)}
+                (options+skipLabel).forEachIndexed{ i,option ->
+                    NeonMenuRow(option,"","test",if(answers.getOrNull(index)==i)"선택됨" else "선택",{answers=answers.toMutableList().also{if(index in it.indices)it[index]=i}})
+                }
+                NeonAction(if(index==test.questions.lastIndex)"리포트 확인하기" else "다음 질문",{if(index==test.questions.lastIndex){finished=true;detail=false}else index++},Modifier.fillMaxWidth(),(answers.getOrNull(index) ?: -1)>=0)
+                TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
             }
-            NeonAction(if(index==test.questions.lastIndex)"응답 결과 보기" else "다음 질문",{if(index==test.questions.lastIndex)finished=true else index++},Modifier.fillMaxWidth(),answers[index]>=0)
-            TextButton(onClick={index=-1;answers=List(test.questions.size){-1};context=""}){Text("검사 중단",color=n.muted)}
         }
     }
 }

@@ -1032,6 +1032,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
     var index by rememberSaveable(test) { mutableIntStateOf(0) }
     var answers by rememberSaveable(test) { mutableStateOf(List(questions.size) { -1 }) }
     var professional by rememberSaveable(test) { mutableStateOf(false) }
+    var sample by rememberSaveable(test) { mutableStateOf(false) }
     val current=questions.getOrNull(index)
     val result=remember(test,answers,finished){if(finished)OneStageScoring.analyze(test,questions,answers) else null}
     val n=NeonAssessmentDesign
@@ -1051,10 +1052,19 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                     Text("살펴볼 영역",color=accent,fontWeight=FontWeight.Bold,fontSize=12.sp)
                     Text(questions.map{it.domain}.distinct().joinToString(" · "),color=n.ink,fontSize=12.sp,lineHeight=19.sp)
                 }
-                NeonAction("검사 시작하기  ›",{started=true},Modifier.fillMaxWidth())
+                NeonAction("검사 시작하기  ›",{started=true;sample=false},Modifier.fillMaxWidth())
+                if(BuildConfig.DEBUG){
+                    TextButton(onClick={
+                        answers=questions.mapIndexed{i,q->i % q.choices.size.coerceAtLeast(1)}
+                        sample=true;professional=false;started=true;finished=true
+                    },modifier=Modifier.fillMaxWidth()) {
+                        Text("샘플 응답으로 리포트 미리보기",color=accent)
+                    }
+                }
             }
             finished && result!=null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                Text("분석 리포트",color=n.ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold)
+                Text(if(sample)"분석 리포트 · 테스트" else "분석 리포트",color=n.ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold)
+                if(sample) Text("가상의 샘플 응답으로 만든 화면 테스트입니다. 실제 검사 결과가 아닙니다.",color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold)
                 NeonPanel(accent=accent){
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
                         NeonCompletionRing(answers.count{it>=0},questions.size)
@@ -1089,10 +1099,11 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                     }
                 }
                 NeonPanel(accent=accent){
-                    Text(if(professional)"응답 근거와 영역별 해석" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
+                    Text(if(professional)"응답 근거와 영역별 해석" else if(sample)"샘플 응답 요약" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
                     Text(if(professional)result.professionalText else result.generalText,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
                 }
                 Text("자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=17.sp)
+                if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;professional=false;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
                 NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }
             current!=null -> {

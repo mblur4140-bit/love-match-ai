@@ -505,6 +505,7 @@ internal fun Theme2HomeScreen(
     onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean
 ) {
     val n=NeonAssessmentDesign
+    val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             NeonBrand(Modifier.weight(1f),compact=true)
@@ -517,8 +518,8 @@ internal fun Theme2HomeScreen(
             NeonFeaturedCard("ADHD","주의·실행 습관","adhd",onAdhd,Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            NeonFeaturedCard("우울감 검사","기분·일상 활력","mood",{onDraft(118)},Modifier.weight(1f),if(isAdmin)"문항 검토" else "준비 중")
-            NeonFeaturedCard("경계선 성격 특성","감정·관계 패턴","bpd",{onDraft(Theme2Routes.BPD_TEST)},Modifier.weight(1f),"준비 중")
+            NeonFeaturedCard("우울감 검사","기분·일상 활력","mood",{onDraft(118)},Modifier.weight(1f),if(canPreview)"테스트" else "준비 중")
+            NeonFeaturedCard("경계선 성격 특성","감정·관계 패턴","bpd",{onDraft(Theme2Routes.BPD_TEST)},Modifier.weight(1f),if(canPreview)"테스트" else "준비 중")
         }
         NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
         NeonMenuRow("나의 리포트","검사 결과 및 기존 기록","book","›",onReports)
@@ -538,13 +539,27 @@ internal fun Theme2TestHubScreen(onNbti:()->Unit,onAdhd:()->Unit,onPsychopathy:(
     val adhd=Entry("ADHD 성향 체크","주의력과 실행 습관","adhd",onAdhd)
     val mood=d(118,"기분과 의욕, 일상 활력")
     val bpd=Entry("경계선 성격 특성","감정과 관계 반응","bpd",{onDraft(Theme2Routes.BPD_TEST)},true)
-    val categories=listOf(
-        "성격과 관계" to listOf(nbti,d(122,"가까운 관계에서 느끼는 거리와 편안함"),d(123,"자기 평가와 자기 존중"),Entry("감정 표현","감정을 전하는 방식","nbti"),Entry("공감 능력","관점과 마음 이해","bpd")),
-        "주의력과 행동" to listOf(adhd,d(120,"반복되는 생각과 행동"),Entry("자폐 스펙트럼 특성","감각과 소통","nbti")),
-        "마음 건강" to listOf(mood,d(119,"걱정과 긴장"),d(129,"갑작스러운 불안 반응"),d(121,"사람들 앞에서 느끼는 부담"),d(130,"힘든 경험 이후의 반응"),d(131,"기분과 에너지 변화")),
-        "심리 특성과 대처" to listOf(Entry("사이코패스 관련 성향","대인관계와 감정 반응","bpd",onPsychopathy),bpd,d(124,"부담감과 대처")),
-        "생활 습관" to listOf(d(125,"소진감과 회복"),d(126,"수면의 질과 리듬"),d(127,"음주와 생활 영향"),d(128,"식습관과 생활 영향"))
+    val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
+    val descriptions=mapOf(
+        122 to "가까운 관계에서 느끼는 거리와 편안함",123 to "자기 평가와 자기 존중",
+        Theme2Routes.EMOTION_TEST to "감정을 전하는 방식",Theme2Routes.EMPATHY_TEST to "관점과 마음 이해",
+        120 to "반복되는 생각과 행동",Theme2Routes.AUTISM_TEST to "감각과 소통",
+        119 to "걱정과 긴장",129 to "갑작스러운 불안 반응",121 to "사람들 앞에서 느끼는 부담",
+        130 to "힘든 경험 이후의 반응",131 to "기분과 에너지 변화",124 to "부담감과 대처",
+        125 to "소진감과 회복",126 to "수면의 질과 리듬",127 to "음주와 생활 영향",128 to "식습관과 생활 영향"
     )
+    val categories=Theme2Routes.testCategoryRoutes.map { (title,routes) ->
+        title to routes.map { route ->
+            when(route){
+                Theme2Routes.NBTI_TEST -> nbti
+                Theme2Routes.ADHD_TEST -> adhd
+                Theme2Routes.PSYCHOPATHY_TEST -> Entry("사이코패스 관련 성향","대인관계와 감정 반응","bpd",onPsychopathy)
+                118 -> mood
+                Theme2Routes.BPD_TEST -> bpd
+                else -> d(route,descriptions[route].orEmpty())
+            }
+        }
+    }
     var all by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf("성격과 관계") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -553,13 +568,13 @@ internal fun Theme2TestHubScreen(onNbti:()->Unit,onAdhd:()->Unit,onPsychopathy:(
                 Text(label,modifier=Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(all==v)n.action else Brush.horizontalGradient(listOf(n.surface,n.surfaceSoft))).clickable{all=v}.padding(12.dp),color=if(all==v)n.background else n.ink,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
             }
         }
-        val row:@Composable (Entry)->Unit={e->NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(isAdmin && e!=bpd)"검토 ›" else "준비 중 ›" else if(e.action!=null)"시작 ›" else "준비 중",e.action ?: {},e.action!=null)}
+        val row:@Composable (Entry)->Unit={e->NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(canPreview)"테스트 ›" else "준비 중 ›" else if(e.action!=null)"시작 ›" else "준비 중",e.action ?: {},e.action!=null)}
         if(!all)listOf(nbti,adhd,mood,bpd).forEach{row(it)}
         else categories.forEach{(title,entries)->
             NeonMenuRow(title,"${entries.size}개 주제","test",if(expanded==title)"⌃" else "⌄",{expanded=if(expanded==title)"" else title})
             if(expanded==title)entries.forEach{row(it)}
         }
-        Text("검증 전 문항은 관리자 검토용입니다.",color=n.muted,fontSize=11.sp)
+        Text(if(canPreview)"검증 전 문항과 결과는 화면·기능 테스트 전용입니다." else "검증 전 문항은 관리자 검토용입니다.",color=n.muted,fontSize=11.sp)
     }
 }
 
