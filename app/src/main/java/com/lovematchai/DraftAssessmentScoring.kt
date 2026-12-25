@@ -130,8 +130,24 @@ internal object DraftAssessmentEngine {
     }
 
     private fun customRule(id: String): DraftQuestionRule? {
-        fun scored(options: List<DraftAnswerOption>, metric: EvidenceMetric, meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE) =
-            DraftQuestionRule(options, meaning = meaning, metric = metric)
+        fun scored(
+            options: List<DraftAnswerOption>,
+            metric: EvidenceMetric,
+            meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE
+        ): DraftQuestionRule {
+            val note = when (meaning) {
+                DraftSignalMeaning.SYMPTOM_EXPERIENCE ->
+                    "해당 경험의 빈도·강도·생활 영향에 관한 자기보고 신호이며 진단을 뜻하지 않습니다."
+                DraftSignalMeaning.PERSONAL_RESOURCE ->
+                    "심리적 자원이나 기술을 활용하는 정도에 관한 자기보고 신호입니다."
+                DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                    "경험 패턴의 빈도·지속·동의에 관한 응답이며 임상 진단이나 중증도 점수가 아닙니다."
+                else -> "이 응답은 점수나 유형 판정에 사용하지 않습니다."
+            }
+            return DraftQuestionRule(
+                options = options, meaning = meaning, metric = metric, interpretation = note
+            )
+        }
         fun context(
             options: List<String>,
             mode: DraftAnswerMode = DraftAnswerMode.SINGLE_CHOICE,
