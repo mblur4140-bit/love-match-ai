@@ -7,11 +7,11 @@ import org.junit.Test
 class DraftAssessmentBankTest {
     @Test fun allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions() {
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(256, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(257, DraftAssessmentBank.tests.sumOf { it.questions.size })
         assertEquals((118..135).toSet(), DraftAssessmentBank.tests.map { it.route }.toSet())
         val ids = DraftAssessmentBank.tests.flatMap { it.questions }.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
-        assertEquals(12, DraftAssessmentBank.byRoute(118)?.questions?.size)
+        assertEquals(13, DraftAssessmentBank.byRoute(118)?.questions?.size)
         assertTrue(DraftAssessmentBank.tests.all { test ->
             test.questions.all { question ->
                 question.prompt.isNotBlank() && question.domain.isNotBlank() &&
@@ -49,6 +49,16 @@ class DraftAssessmentBankTest {
     }
 
     @Test fun reverseScoringContextAndSafetyItemsAreExplicit() {
+        val depression = DraftAssessmentBank.byRoute(118)!!
+        val depressionSafety = depression.questions.single { it.id == "MOOD-13" }
+        assertEquals(DraftSignalMeaning.SAFETY_CHECK,
+            DraftAssessmentEngine.ruleFor(depression, depressionSafety).meaning)
+        val depressionAnswers = depression.questions.map { if (it.id == "MOOD-13") 1 else 0 }
+        val depressionResult = DraftAssessmentEngine.analyze(depression, depressionAnswers)
+        assertEquals(listOf("MOOD-13"), depressionResult.safetyFlags.map { it.questionId })
+        assertNull(depressionResult.domains.single { domain ->
+            domain.evidence.any { it.questionId == "MOOD-13" }
+        }.meanScore)
         val selfEsteem = DraftAssessmentBank.byRoute(123)!!
         val negative = selfEsteem.questions.first { it.id == "SE-04" }
         val positive = selfEsteem.questions.first { it.id == "SE-01" }
