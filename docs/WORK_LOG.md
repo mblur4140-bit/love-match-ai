@@ -4984,3 +4984,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존 패턴 분석 테스트에 양방향 근거 문항 수, 전문 리포트의 양쪽 응답 설명 및 비난 금지 문구, 일반 리포트의 상황 차이 안내 assertion 추가.
 - 기준 커밋: `178046b59cc23c470db450973fa082efff7afa4f`. 테스트 변경 커밋: `deb5d690a4fd6614719a0e50c7a93dc304ef53bc`.
 - 검증: 테스트 소스 저장 성공. CI 컴파일·단위 테스트 실행 예정. APK 빌드 없음.
+
+
+### 2026-12-25 20:41:18 KST — 영역별 점수 근거 범위 표시
+- 작업자: ChatGPT
+- 사용자 요청/이유: 리포트의 해석 근거가 어느 정도 확보되었는지 사용자가 직접 확인할 수 있도록 전체 영역 문항 중 실제 점수에 반영된 응답 범위를 분리해 표시.
+- 앱 페이지: 추가 18개 검사 전문 리포트(118–135). 대형 기능 모듈: 응답 근거의 충분성·범위 설명. 작은 세부 모듈: `DraftDomainResult.scoredCoverage`, `DraftAssessmentEngine.analyze`, `professionalNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 영역별 점수화 응답 수를 해당 영역 전체 문항 수로 나눈 점수 자료 범위를 계산해 전문 리포트에 표시. 이 값은 검사 신뢰도·정확도 점수가 아님을 명시하고, 점수 근거가 3개 미만인 영역은 제한적으로 해석하도록 안내. 회귀 테스트에 계산값과 리포트 반영 확인 추가.
+- 기준 커밋: `914d24f16838d25133082a516cd29159ad468c89`. 소스 변경 커밋: `867345c57b1e25b80ba979ebf4d7fba56fdd9d6d`. 테스트 커밋: `ac928f81dc7d8c5726a8ed9f28a6743527be0763`.
+- 검증: 소스·테스트 저장 성공. CI 검증 대기. APK 빌드 없음.
