@@ -85,7 +85,7 @@ internal object AssessmentEvidenceProfileBuilder {
                 AssessmentEvidenceUnit(
                     questionId = item.questionId,
                     facetId = item.questionTags.facetId,
-                    facetLabel = reportFacetLabel(test, item.questionId, item.questionTags.facetLabel),
+                    facetLabel = item.questionTags.facetLabel,
                     prompt = item.prompt,
                     selectedResponses = listOf(item.selectedText),
                     rawSignals = listOfNotNull(item.choiceTags.rawSignal),
@@ -167,7 +167,7 @@ internal object AssessmentEvidenceProfileBuilder {
             val tags = AssessmentEvidenceTagger.forDraft(test, first)
             AssessmentFacetProfile(
                 facetId = key.first,
-                facetLabel = reportFacetLabel(test, first.id, tags.facetLabel),
+                facetLabel = tags.facetLabel,
                 meaning = key.second,
                 metric = key.third,
                 totalQuestions = facetQuestions.size,
@@ -192,13 +192,6 @@ internal object AssessmentEvidenceProfileBuilder {
             selectedContext = result.selectedContext
         )
     }
-
-    private fun reportFacetLabel(test: DraftTest, questionId: String, original: String): String =
-        if (test.route == Theme2Routes.EMPATHY_TEST && questionId in setOf("EMP-17", "EMP-18")) {
-            "공감 상황의 감정 구분·대처 자원"
-        } else {
-            original
-        }
 
     private fun testTimeframe(test: OneStageTestId): String = when (test) {
         OneStageTestId.NBTI -> "평소의 선호와 일상 선택"
