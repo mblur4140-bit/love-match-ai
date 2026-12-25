@@ -249,6 +249,12 @@ class AssessmentEvidenceTagsTest {
                 result.professionalText.split("영역 간 비교").size - 1 <= 1)
             assertFalse(result.generalText.contains("전체 영역을 함께 비교하면"))
             assertFalse(result.professionalText.contains("전체 영역을 함께 비교하면"))
+            assertFalse(result.generalText.contains("전체 답변을 함께 보면"))
+            assertFalse(result.professionalText.contains("전체 답변을 함께 보면"))
+            if (test != OneStageTestId.NBTI) {
+                assertFalse(result.generalText.contains("영역 간 비교"))
+                assertFalse(result.professionalText.contains("영역 간 비교"))
+            }
         }
     }
 
@@ -679,25 +685,39 @@ class AssessmentEvidenceTagsTest {
     }
 
 
-    @Test fun profileStoryRequiresTwoEvidenceItemsPerComparedDomain() {
-        fun item(domain: String, score: Double) = AssessmentNarrativeEvidence(
-            domain = domain,
-            prompt = "일상에서 어떤 선택을 하나요?",
-            selectedText = "선택을 살펴본다.",
-            score = score,
-            meaning = "BEHAVIOR",
-            metric = EvidenceMetric.ENDORSED_BEHAVIOR,
-            contextTags = setOf("daily_function"),
-            comparisonGroup = "ADHD",
-            comparisonValue = score
-        )
+    @Test fun profileStoryRequiresThreeEvidenceItemsPerExplicitlyComparableDomain() {
+        fun item(domain: String, score: Double, group: String? = "reviewed-shared-construct", meaning: String = "BEHAVIOR") =
+            AssessmentNarrativeEvidence(
+                domain = domain,
+                prompt = "일상에서 어떤 선택을 하나요?",
+                selectedText = "선택을 살펴본다.",
+                score = score,
+                meaning = meaning,
+                metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+                contextTags = setOf("daily_function"),
+                comparisonGroup = group,
+                comparisonValue = score
+            )
         val oneEach = listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
         assertNull(AssessmentNarrativeEngine.profileStory(oneEach, professional = false))
         val twoEach = oneEach + listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
         assertNull(AssessmentNarrativeEngine.profileStory(twoEach, professional = false))
         val threeEach = twoEach + listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
         assertNotNull(AssessmentNarrativeEngine.profileStory(threeEach, professional = false))
+
+        val unapprovedGroups = threeEach.mapIndexed { index, evidence ->
+            evidence.copy(comparisonGroup = if (index % 2 == 0) "construct-a" else "construct-b")
+        }
+        assertNull(AssessmentNarrativeEngine.profileStory(unapprovedGroups, professional = false))
+        val unapprovedMeaning = threeEach.mapIndexed { index, evidence ->
+            evidence.copy(meaning = if (index % 2 == 0) "BEHAVIOR" else "SYMPTOM")
+        }
+        assertNull(AssessmentNarrativeEngine.profileStory(unapprovedMeaning, professional = false))
+        assertNull(AssessmentNarrativeEngine.profileStory(
+            threeEach.map { it.copy(comparisonGroup = null) }, professional = false
+        ))
     }
+
 
     @Test fun narrativeEngineConnectsDifferentContextScenesWithinOneDomain() {
         val evidence = listOf(

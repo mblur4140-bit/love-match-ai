@@ -274,50 +274,46 @@ class DraftAssessmentBankTest {
     }
 
 
-    @Test fun crossDomainComparisonOnlyComparesMatchingMetricsAndRequiresThreeAnswersPerDomain() {
-        val candidate = DraftAssessmentBank.tests.asSequence().mapNotNull { test ->
-            val eligible = test.questions.filter { question ->
+    @Test fun professionalDomainRangeIsReportedOnlyOnce() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
-                rule.mode == DraftAnswerMode.SINGLE_CHOICE && rule.polarity != DraftScorePolarity.NONE &&
-                    rule.options.count { it.score != null } >= 2
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT)
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                else rule.options.indices.lastOrNull { rule.options[it].score != null }
+                    ?: DraftAssessmentEngine.SKIPPED_ANSWER
             }
-            val pair = eligible.groupBy { question ->
-                val rule = DraftAssessmentEngine.ruleFor(test, question)
-                Triple(question.domain, rule.meaning, rule.metric)
-            }.entries.groupBy { it.key.second to it.key.third }
-                .values.firstNotNullOfOrNull { entries ->
-                    entries.filter { it.value.size >= 3 }.takeIf { it.size >= 2 }?.take(2)
-                }
-            pair?.let { test to it }
-        }.first()
-        val (test, pair) = candidate
-        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
-        pair.forEachIndexed { domainIndex, entry ->
-            entry.value.take(3).forEach { question ->
-                val rule = DraftAssessmentEngine.ruleFor(test, question)
-                val scored = rule.options.mapIndexedNotNull { index, option ->
-                    option.score?.let { index to if (rule.polarity == DraftScorePolarity.REVERSE) 4 - it else it }
-                }
-                val selected = if (domainIndex == 0) scored.minBy { it.second }.first else scored.maxBy { it.second }.first
-                answers[test.questions.indexOf(question)] = selected
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val expectedDistributions = result.domains.count { domain ->
+                domain.evidence.filter { it.interpretedScore != null }
+                    .groupBy { it.meaning to it.metric }.values.any { it.size >= 3 }
             }
+            val actualDistributions = Regex("동일한 측정 기준의 점수화 응답 \\d+개는")
+                .findAll(result.professionalText).count()
+            assertEquals("${test.title} should report one distribution per sufficiently answered domain",
+                expectedDistributions, actualDistributions)
+            assertFalse("${test.title} should not repeat the same min/max range in a reflection paragraph",
+                result.professionalText.contains("같은 영역 안에서도"))
         }
+    }
 
-        val result = DraftAssessmentEngine.analyze(test, answers)
-        val finding = result.crossDomainFindings.firstOrNull {
-            it.state == DraftCrossDomainState.DIFFERENT_LEVEL
-        }
 
-        assertNotNull(finding)
-        assertEquals(3, finding!!.firstEvidenceCount)
-        assertEquals(3, finding.secondEvidenceCount)
-        assertTrue(finding.difference >= 1.5)
-        assertTrue(result.professionalText.contains("동일한 측정 기준을 적용한 두 영역의 평균 차이는"))
-        result.domains.filter { it.total > 0 }.forEach { domain ->
-            assertEquals(domain.scoredCount.toDouble() / domain.total, domain.scoredCoverage, 0.0001)
+    @Test fun draftAssessmentsDoNotCompareUnreviewedDomainsEvenWhenMetricsMatch() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                } else {
+                    rule.options.indices.lastOrNull { rule.options[it].score != null }
+                        ?: DraftAssessmentEngine.SKIPPED_ANSWER
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue("${test.title} must not compare unreviewed facets", result.crossDomainFindings.isEmpty())
+            assertFalse(result.generalText.contains("전체 답변을 함께 보면"))
+            assertFalse(result.professionalText.contains("동일한 측정 기준을 적용한 두 영역의 평균 차이는"))
         }
-        assertTrue(result.generalText.contains(finding.firstDomain))
-        assertTrue(result.generalText.contains(finding.secondDomain))
     }
 
 

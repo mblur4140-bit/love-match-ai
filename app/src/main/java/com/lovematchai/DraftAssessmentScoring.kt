@@ -660,8 +660,10 @@ internal object DraftAssessmentEngine {
                 meaning = item.meaning.name,
                 metric = item.metric,
                 contextTags = item.contextTags,
-                comparisonGroup = "${item.meaning.name}:${item.metric.name}",
-                comparisonValue = item.interpretedScore
+                // No draft facet has an approved cross-domain comparison group yet.
+                // Matching response metrics alone do not establish matching constructs.
+                comparisonGroup = null,
+                comparisonValue = null
             )
         }
 
@@ -983,7 +985,7 @@ internal object DraftAssessmentEngine {
         return "이 영역에서 선택한 상황은 ${selectedContext.joinToString(" · ")}예요. 이 정보는 점수나 종합지수에 더하지 않고, 결과를 이해하는 맥락으로만 사용했어요."
     }
 
-    private fun domainReflection(domain: DraftDomainResult): String {
+    private fun domainReflection(domain: DraftDomainResult): String? {
         val scored = domain.evidence.filter { it.interpretedScore != null }
         val facetProfiles = scored.groupBy { it.questionTags.facetLabel }
             .mapNotNull { (label, items) ->
@@ -997,14 +999,9 @@ internal object DraftAssessmentEngine {
         if (high != null && low != null && high.first != low.first && high.second - low.second >= 1.0) {
             return "세부 주제 사이에는 차이가 있습니다. ${high.first}의 $metric 응답이 ${low.first}보다 상대적으로 높게 모였으며, 두 주제를 같은 수준으로 묶기보다 각각 구분해 이해하는 편이 정확합니다."
         }
-        val values = scored.mapNotNull { it.interpretedScore }
-        val min = values.minOrNull() ?: return "이 영역은 비교할 수 있는 점수 응답이 충분하지 않습니다."
-        val max = values.maxOrNull() ?: min
-        return if (max - min >= 2.0) {
-            "같은 영역 안에서도 $metric 응답이 ${"%.1f".format(min)}에서 ${"%.1f".format(max)}까지 넓게 나뉩니다. 한 가지 모습으로 묶기보다 문항에서 다룬 상황에 따라 차이가 나타난 것으로 읽을 수 있습니다."
-        } else {
-            "세부 문항의 $metric 응답은 ${"%.1f".format(min)}~${"%.1f".format(max)} 범위에 모여 있습니다. 이 영역에서는 서로 다른 상황에서도 응답 수준이 비교적 비슷하게 유지됐습니다."
-        }
+        // The professional domainStory already reports count, min/max and mean.
+        // Add only a genuinely new within-domain facet contrast; never repeat the range.
+        return null
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
@@ -1038,29 +1035,9 @@ internal object DraftAssessmentEngine {
             .sortedWith(compareBy<DraftPatternFinding>({ it.facetLabel }, { it.meaning.name }, { it.metric.name }))
 
     private fun analyzeCrossDomain(domains: List<DraftDomainResult>): List<DraftCrossDomainFinding> {
-        val comparable = domains.filter { it.meanScore != null && it.scoredCount >= 2 }
-            .groupBy { it.meaning to it.metric }
-        return comparable.values.flatMap { group ->
-            val ordered = group.sortedBy { it.domain }
-            buildList {
-                for (firstIndex in 0 until ordered.size) {
-                    for (secondIndex in firstIndex + 1 until ordered.size) {
-                        val first = ordered[firstIndex]
-                        val second = ordered[secondIndex]
-                        val difference = kotlin.math.abs(first.meanScore!! - second.meanScore!!)
-                        add(DraftCrossDomainFinding(
-                            firstDomain = first.domain, secondDomain = second.domain,
-                            meaning = first.meaning, metric = first.metric,
-                            firstMean = first.meanScore, secondMean = second.meanScore,
-                            difference = difference,
-                            state = if (difference >= 1.5) DraftCrossDomainState.DIFFERENT_LEVEL else DraftCrossDomainState.SIMILAR_LEVEL,
-                            firstEvidenceCount = first.scoredCount, secondEvidenceCount = second.scoredCount,
-                            questionIds = first.evidence.map { it.questionId } + second.evidence.map { it.questionId }
-                        ))
-                    }
-                }
-            }
-        }.sortedWith(compareBy<DraftCrossDomainFinding>({ it.firstDomain }, { it.secondDomain }))
+        // DraftDomainResult currently has no reviewed comparisonGroup metadata.
+        // Do not infer comparability from meaning/metric: distinct facets can share both.
+        return emptyList()
     }
 
     private fun friendlyScoreDescription(

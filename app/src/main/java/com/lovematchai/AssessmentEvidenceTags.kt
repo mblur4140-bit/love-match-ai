@@ -180,7 +180,7 @@ internal data class AssessmentNarrativeEvidence(
     val meaning: String,
     val metric: EvidenceMetric,
     val contextTags: Set<String>,
-    val comparisonGroup: String,
+    val comparisonGroup: String?,
     val comparisonValue: Double?
 )
 
@@ -241,8 +241,8 @@ internal object AssessmentNarrativeEngine {
     }
 
     fun profileStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
-        val comparable = evidence.filter { it.comparisonValue != null }
-            .groupBy { it.comparisonGroup to it.metric }
+        val comparable = evidence.filter { it.comparisonGroup != null && it.comparisonValue != null }
+            .groupBy { Triple(it.comparisonGroup, it.meaning, it.metric) }
             .values.mapNotNull { group ->
                 val domains = group.groupBy { it.domain }.mapNotNull { (domain, items) ->
                     val values = items.mapNotNull { it.comparisonValue }

@@ -1300,16 +1300,17 @@ internal object OneStageScoring {
     private fun profileContrast(
         test: OneStageTestId, domains: List<OneStageDomainResult>
     ): OneStageProfileContrast? {
+        // Only NBTI's four axes share a common directional-preference construct.
+        // ADHD and psychopathy domains are distinct constructs and must not be ranked.
+        if (test != OneStageTestId.NBTI) return null
         val eligible = domains.filter { it.evidence.size >= 3 }
         if (eligible.size < 2) return null
-        val value: (OneStageDomainResult) -> Double = { domain ->
-            if (test == OneStageTestId.NBTI) kotlin.math.abs(domain.meanSignal) else domain.meanSignal
-        }
+        val value: (OneStageDomainResult) -> Double = { domain -> kotlin.math.abs(domain.meanSignal) }
         val ordered = eligible.sortedBy(value)
         val weaker = ordered.first()
         val stronger = ordered.last()
         val difference = value(stronger) - value(weaker)
-        val threshold = if (test == OneStageTestId.NBTI) 0.5 else 0.75
+        val threshold = 0.5
         if (difference < threshold) return null
         return OneStageProfileContrast(stronger.domain, weaker.domain, difference)
     }
@@ -1356,8 +1357,10 @@ internal object OneStageScoring {
             meaning = if (test == OneStageTestId.NBTI) "PREFERENCE" else "BEHAVIOR",
             metric = item.choiceTags.metric,
             contextTags = item.questionTags.contextTags,
-            comparisonGroup = test.name,
-            comparisonValue = if (test == OneStageTestId.NBTI) kotlin.math.abs(domain.meanSignal) else domain.meanSignal
+            // Axis/domain scores are not cross-compared here; NBTI axis contrast has
+            // its own explicit, test-specific path in profileContrast.
+            comparisonGroup = null,
+            comparisonValue = null
         )
     }
 
@@ -1483,7 +1486,6 @@ internal object OneStageScoring {
             .sortedBy { it.domain }
 
         val contrast = profileContrast(test, domains)
-        val completeEvidence = domains.flatMap { narrativeEvidence(test, it) }
         val general = buildString {
             val type = if (test == OneStageTestId.NBTI) nbtiType(domains) else null
             if (type != null) {
@@ -1511,7 +1513,6 @@ internal object OneStageScoring {
                 append(profileContrastSummary(test, it))
                 append("\n\n")
             }
-            AssessmentNarrativeEngine.profileStory(completeEvidence, professional = false)?.let { append("$it\n\n") }
             append(when (test) {
                 OneStageTestId.NBTI -> "\n\n이 결과를 일과 관계에서 편안함을 느끼는 조건을 찾는 데 활용해 보세요."
                 OneStageTestId.ADHD -> "\n\n어려움이 생활에 계속 영향을 준다면, 구체적인 경험을 정리해 전문가와 상의하는 것도 도움이 됩니다."
@@ -1546,7 +1547,6 @@ internal object OneStageScoring {
                 append(profileContrastSummary(test, it))
                 append("\n\n")
             }
-            AssessmentNarrativeEngine.profileStory(completeEvidence, professional = true)?.let { append("$it\n\n") }
             append(when (test) {
                 OneStageTestId.NBTI -> "최근 선택에서 편안함을 느꼈던 조건과 에너지가 소모됐던 조건을 비교해 보세요."
                 OneStageTestId.ADHD -> "어려움이 생활에 계속 영향을 준다면 구체적인 경험을 정리해 전문가와 상의해 보세요."
