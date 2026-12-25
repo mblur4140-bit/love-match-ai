@@ -9271,3 +9271,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스·테스트 변경 커밋: `0a1e49002e4187ebe5eba3903ea117318996598e`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 실행 및 테스트 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:50:49.209+09:00 동의 척도 검사 4종의 측정 지표 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 추가 검사 채점·근거 분류 공통 엔진
+- 대형 기능 모듈: 경계선 성격 특성·감정 표현·공감·자폐 스펙트럼 검사 응답 척도 해석
+- 작은 세부 모듈: `DraftAssessmentEngine.domainSpecificRule`, `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 각 문항의 선택지 문구와 엔진 측정 지표가 일치하도록 검사별 채점 연결을 검증하기 위함.
+- 변경 내용: 실제 선택지가 '전혀 나와 다르다~매우 나와 가깝다' 또는 '전혀 그렇지 않다~매우 그렇다'인 BPD·감정 표현·공감·자폐 스펙트럼 검사 기본 문항을 FREQUENCY/IMPACT가 아닌 AGREEMENT로 해석하도록 수정. 공감 검사 EMP-09·10의 불편감 문항도 실제 동의 척도에 맞춰 AGREEMENT로 수정하고 SYMPTOM_EXPERIENCE 의미는 유지. AUT-22·23 등 별도 생활영향 선택지를 갖는 문항은 기존 IMPACT 개별 규칙을 유지. 검사별 지표 연결을 고정하는 테스트 추가.
+- 기준 커밋: `6f743fa5a0073b48f790bead8428f82920c9839d`.
+- 소스·테스트 변경 커밋: `814110326231533b1f15ee283c9d483774ef2412`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
