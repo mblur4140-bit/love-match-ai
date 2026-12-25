@@ -567,8 +567,10 @@ class DraftAssessmentBankTest {
         assertEquals(EvidenceMetric.AGREEMENT,
             DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-01" }).metric)
         val emp08 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-08" })
-        assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, emp08.meaning)
-        assertEquals(DraftScorePolarity.REVERSE, emp08.polarity)
+        assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT, emp08.meaning)
+        assertEquals(EvidenceMetric.AGREEMENT, emp08.metric)
+        assertEquals(DraftScorePolarity.FORWARD, emp08.polarity)
+        assertTrue(emp08.interpretation.contains("반복되는 경험이나 선호 패턴"))
         listOf("EMP-17", "EMP-18").forEach { id ->
             val rule = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == id })
             assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, rule.meaning)
