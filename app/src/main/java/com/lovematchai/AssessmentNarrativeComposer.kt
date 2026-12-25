@@ -68,10 +68,24 @@ internal object AssessmentNarrativeComposer {
                 val range = insight.signalRange ?: facet.signalRange
                 val metric = metricName(facet.metric)
                 val spread = range?.let { " 응답 범위는 ${format(it)}였어요." }.orEmpty()
+                val consistency = when (insight.analysisState) {
+                    AssessmentFacetPatternState.CONSISTENT_RESPONSES.name ->
+                        " 응답 신호는 비교적 한 방향으로 모였어요."
+                    AssessmentFacetPatternState.VARIABLE_RESPONSES.name ->
+                        " 응답 폭이 넓어 평균만으로는 세부 차이를 모두 설명하기 어려워요."
+                    AssessmentFacetPatternState.OPPOSING_RESPONSES.name ->
+                        " 서로 반대 방향의 응답도 함께 있어 평균 하나로 요약하면 차이가 가려질 수 있어요."
+                    AssessmentFacetPatternState.LIMITED_CONSISTENT_RESPONSES.name,
+                    AssessmentFacetPatternState.LIMITED_VARIABLE_RESPONSES.name,
+                    AssessmentFacetPatternState.LIMITED_OPPOSING_RESPONSES.name,
+                    AssessmentFacetPatternState.SINGLE_RESPONSE.name ->
+                        " 응답 수가 적어 분포 해석은 제한적이에요."
+                    else -> ""
+                }
                 if (facet.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
-                    "${facet.facetLabel} 축에는 ${preferencePosition(mean)} 선호가 담겼어요. ${insight.evidenceCount}개 응답의 평균 신호는 ${format(mean)}이고,$spread"
+                    "${facet.facetLabel} 축에는 ${preferencePosition(mean)} 선호가 담겼어요. ${insight.evidenceCount}개 응답의 평균 신호는 ${format(mean)}이고,$spread$consistency"
                 } else {
-                    "${facet.facetLabel}에서는 ${metric}을 살펴본 ${insight.evidenceCount}개 응답의 평균 신호가 ${format(mean)}였어요.$spread"
+                    "${facet.facetLabel}에서는 ${metric}을 살펴본 ${insight.evidenceCount}개 응답의 평균 신호가 ${format(mean)}였어요.$spread$consistency"
                 }
             }
             AssessmentNarrativeInsightKind.CROSS_FACET_INTERACTION -> {
@@ -90,7 +104,8 @@ internal object AssessmentNarrativeComposer {
                         "현재 응답 수에서는 두 영역의 신호 차이가 보이지만, 근거가 제한적이에요."
                     else -> return null
                 }
-                "${first.facetLabel}과 ${second.facetLabel}을 같은 기준으로 비교하면 $relation 두 결과의 차이만으로 한쪽이 다른 쪽의 원인이라고 볼 수는 없어요."
+                val difference = kotlin.math.abs((first.meanSignal ?: return null) - (second.meanSignal ?: return null))
+                "${first.facetLabel}과 ${second.facetLabel}을 같은 기준으로 비교하면 $relation 평균 신호 차이는 ${format(difference)}예요. 이 차이만으로 한쪽이 다른 쪽의 원인이라고 볼 수는 없어요."
             }
             AssessmentNarrativeInsightKind.LIMITED_EVIDENCE -> {
                 val count = insight.evidenceCount
