@@ -187,22 +187,24 @@ class DraftAssessmentBankTest {
         val test = DraftAssessmentBank.byRoute(131)!!
         val timingQuestion = test.questions.first { it.id == "BIP-17" }
         val cases = listOf(
-            0 to "같은 시기에 함께 나타났다는 맥락 응답",
-            1 to "서로 다른 시기에 나타났다는 맥락 응답",
-            2 to "동시 발생 시점을 분명히 확인하기 어렵습니다"
+            Triple(setOf(0), "같은 시기에 함께 나타났다고 답했어요", "동일 시기에 겹쳤음을 시사하는 맥락 정보"),
+            Triple(setOf(1), "서로 다른 시기에 나타났다고 답했어요", "서로 다른 시기에 나타났음을 시사합니다"),
+            Triple(setOf(2), "언제 함께 나타났는지 분명하지 않다고 답했어요", "동시 발생 여부를 판단하기 어렵습니다"),
+            Triple(setOf(0, 1), "같은 시기에 겹친 경우와 서로 다른 시기에 나타난 경우가 모두 확인돼요",
+                "동시 발생과 시기 분리 양상이 함께 포함되어 있습니다")
         )
-        cases.forEach { (choice, expected) ->
+        cases.forEach { (choices, expectedGeneral, expectedProfessional) ->
             val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
-            answers[test.questions.indexOf(timingQuestion)] = choice
+            answers[test.questions.indexOf(timingQuestion)] =
+                DraftAssessmentEngine.encodeSelection(test, timingQuestion, choices)
             val result = DraftAssessmentEngine.analyze(test, answers)
-            assertTrue(result.generalText.contains(expected))
-            assertTrue(result.professionalText.contains(expected))
-            assertFalse(result.generalText.contains(timingQuestion.let {
-                DraftAssessmentEngine.optionsFor(test, it)[choice].text
-            }))
-            assertFalse(result.professionalText.contains(timingQuestion.let {
-                DraftAssessmentEngine.optionsFor(test, it)[choice].text
-            }))
+            assertTrue(result.generalText.contains(expectedGeneral))
+            assertTrue(result.professionalText.contains(expectedProfessional))
+            choices.forEach { choice ->
+                val selectedText = DraftAssessmentEngine.optionsFor(test, timingQuestion)[choice].text
+                assertFalse(result.generalText.contains(selectedText))
+                assertFalse(result.professionalText.contains(selectedText))
+            }
         }
     }
 
