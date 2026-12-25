@@ -365,8 +365,9 @@ internal object DraftAssessmentEngine {
             val ordered = group.sortedByDescending { it.meanScore ?: Double.NEGATIVE_INFINITY }
             val top = ordered.firstOrNull() ?: return@mapNotNull null
             val next = ordered.getOrNull(1) ?: return@mapNotNull null
-            if (top.meanScore!! - next.meanScore!! >= 1.5) top else null
-        }.maxByOrNull { it.meanScore ?: Double.NEGATIVE_INFINITY }
+            val separation = top.meanScore!! - next.meanScore!!
+            if (separation >= 1.5) top to separation else null
+        }.maxByOrNull { it.second }?.first
     }
 
     private fun standoutHeading(test: DraftTest): String = when (test.route) {
