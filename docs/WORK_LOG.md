@@ -7204,3 +7204,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 5f525fb61540eddce8cd599bf2ca161e03159c1d
 - 결과 커밋: 3c0833e0b9c2ee10eedb2e22ad4bbb0738deacb2
 - 검증 상태: 테스트 코드 수정 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 02:53:04 KST — 앱 페이지·모듈 지도에 실제 이야기 연결 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 18개 검사 상세·질문·일반/전문 리포트(118–135 및 특수 검사 라우트)
+- 대형 기능 모듈: 응답 근거 기반 이야기 매칭 및 리포트 서술 조립
+- 작은 세부 모듈: DraftAssessmentEngine.analyze; AssessmentEvidenceProfileBuilder.fromDraft; AssessmentNarrativeStoryMatcher; AssessmentNarrativeStoryComposer; generalNarrative; professionalNarrative
+- 변경 파일: docs/APP_PAGE_MODULE_MAP.md
+- 사용자 요청/이유: 신규 이야기 서술 계층이 실제 어느 앱 페이지·기능 모듈에 연결되었는지 이후 AI가 확인할 수 있도록 페이지 지도를 갱신한다.
+- 변경 내용: 실제 연결된 코드·테스트 파일, 일반/전문 출력 차이, 근거 충족 시에만 출력하는 조건을 기록했다. 21개 검사 전체에 강점 이야기를 강제하지 않고 현재 실제 PERSONAL_RESOURCE 문항이 확인된 검사군만 전환 서사를 허용한다는 경계를 명시했다.
+- 기준 커밋: b5e441e76bf015a51de1e7a24f51e19e72acd9e2
+- 결과 커밋: 72dc66827434b4ec5bd3eac23cbc54b3ca4f8062
+- 검증 상태: 페이지 지도 수정 및 커밋 확인. 최신 CI 결과 대기. APK 빌드/실기기 검증 미실시.
