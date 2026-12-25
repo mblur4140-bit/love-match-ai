@@ -8163,3 +8163,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `bfb20b8d044a501610175f09d429b88d88ebd83d`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 아직 실행 전.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:25:03.620+09:00 검사 선택지·문항 불일치 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD·사이코패스·식습관 검사 질문 화면
+- 대형 기능 모듈: 검사 문항 은행과 응답 선택지의 의미·채점 연결 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest`의 단일검사 선택지 정합성 및 ATE-03 개발 메모 검사
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 사용자 요청/이유: 수정한 문항·선택지 의미가 향후 회귀로 다시 어긋나거나 내부 메모가 노출되는 것을 방지.
+- 변경 내용: ADHD·사이코패스 선택지의 5개 응답 신호와 문구 고유성, 다른 영역의 범용 문구 잔존 여부를 검사하고, ATE-03의 개발 메모 제거 및 질문 방향·채점 규칙을 확인하는 테스트 추가.
+- 기준 커밋: `85836e180c9a0ed2cc82500cd46ae8b0d74eb4c5`.
+- 테스트 변경 커밋: `b6ac58716b0370305bd77b142cb0d270a12b65d3`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전이며, 후속 채점 규칙 대조에서 ATE-03의 기존 개인 자원형 채점이 새 질문 방향과 불일치하는 점을 추가 확인함.
+- APK: 미빌드. 실기기 UI: 미검증.
