@@ -5385,3 +5385,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 리포트 본문에서 줄바꿈으로 구분된 첫 줄을 강조 제목으로 분리해 18sp ExtraBold, 검사별 강조색으로 표시하고 본문은 14sp로 유지.
 - 기준 커밋: `d530857009608fa25b575afcdbdeabad570bf305`. 소스/테스트 변경 커밋: `817f72532980f029f0e065f6308f2efe9d4003f3`.
 - 검증: GitHub 파일 저장 성공. 이 시점에는 CI·실기기 화면 검증 전이며 APK 빌드 없음.
+
+### 2026-12-25 21:59:16 KST — 분야 제목을 크게 표시하고 대화형 리포트 구성으로 개선
+- 작업자: ChatGPT
+- 앱 페이지: 단. 대형 기능 모듈: 일. 작은 세부 모듈:  .
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자가 분야명을 본문보다 더 크게 표시하고 “관계에서는 …”처럼 제목에서 자연스럽게 이야기가 이어지도록 수정 요청.
+- 변경 내용: NBTI·ADHD·사이코패스 일반 리포트를 분야별 제목과 결과 설명으로 재구성. 전문 리포트도 분야 제목을 “...에서는” 형태로 바꾸고 친절한 설명 본문을 바로 연결. 질문·선택 답변 원문 비노출과 비진단 안내 유지.
+- 기준 커밋: `7b06e7d27ae6f7a61fbfc60312907be0b0476cb0`. 소스/테스트 변경 커밋: `99da6ee5ccd0ac533acb341974ae748b195c6765`.
+- 검증: GitHub 파일 저장 성공. 이 시점에는 CI·실기기 화면 검증 전이며 APK 빌드 없음.
