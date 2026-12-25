@@ -106,8 +106,16 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                                 if (count > 0) "$option · ${count}개" else null
                             },
                             professionalLines = indices.map { i ->
-                                "문항 ${i + 1} · ${test.questions[i].prompt}\n" +
-                                    (options.getOrNull(answers.getOrNull(i) ?: -1) ?: "미응답 / 판단 어려움")
+                                val question = test.questions[i]
+                                val answerIndex = answers.getOrNull(i) ?: -1
+                                val questionTags = AssessmentEvidenceTagger.forDraft(test, question)
+                                val answerTags = AssessmentEvidenceTagger.forDraftChoice(test, answerIndex)
+                                val contextLabels = questionTags.contextTags.filter { it != "self_report" }.joinToString("·")
+                                val responsePosition = answerTags.scalePosition?.let { "단계 ${it + 1}" } ?: "미응답"
+                                "문항 ${i + 1} · ${question.prompt}\n" +
+                                    (options.getOrNull(answerIndex) ?: "미응답 / 판단 어려움") +
+                                    "\n근거 태그: ${questionTags.facetLabel} · ${contextLabels.ifBlank { "일반 경험" }}" +
+                                    "\n응답 태그: ${answerTags.metric} · ${responsePosition} · 채점 방향 미확정"
                             }
                         )
                     }, disclaimer = "테스트 전용 기록입니다. 임상 진단이나 개인 성향의 검증된 분석 결과가 아닙니다."
