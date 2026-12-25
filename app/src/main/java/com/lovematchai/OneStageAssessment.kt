@@ -960,6 +960,14 @@ internal object OneStageScoring {
         }
     }
 
+    private fun responseLevelPhrase(signal: Double): String = when {
+        signal < 0.8 -> "응답에서 드물게 나타난"
+        signal < 1.6 -> "응답에서 간헐적으로 나타난"
+        signal < 2.4 -> "상황에 따라 나타난"
+        signal < 3.2 -> "비교적 자주 나타난"
+        else -> "자주 나타난"
+    }
+
     private fun domainMeaning(test: OneStageTestId, domain: String): String = when (test) {
         OneStageTestId.ADHD -> when (domain) {
             "주의 유지" -> "해야 할 일에 주의를 붙들어 두고 다른 자극에서 다시 돌아오는 과정"
@@ -1035,12 +1043,16 @@ internal object OneStageScoring {
                 "이번 응답을 종합하면 ${sentences.joinToString(" ")} 이는 고정된 성격을 판정하는 결과가 아니라, 여러 일상 상황에서 어떤 선택이 상대적으로 편안한지 보여주는 참고 자료입니다. 환경과 역할, 컨디션에 따라 다른 방식도 충분히 나타날 수 있습니다."
             }
             OneStageTestId.ADHD -> {
-                val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 그리고 ") { "${it.domain} 영역" }
-                "이번 응답에서는 ${examples}에 관한 생활 경험을 우선 살펴볼 만합니다. 이는 주의와 실행 과정에서 어떤 상황이 부담스럽게 느껴지는지 돌아보는 단서입니다. 수면, 스트레스, 불안, 업무량, 환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다."
+                val summaries = domains.joinToString(" ") { domain ->
+                    "${domain.domain}에서는 ${responseLevelPhrase(domain.meanSignal)} 생활 경험이 보고되었습니다."
+                }
+                "이번 응답은 주의 유지, 정보 정리, 과제 시작과 마무리, 활동·충동 조절, 기다림과 전환의 여섯 과정을 함께 살펴봅니다. ${summaries} 이는 응답자가 보고한 생활 경험의 분포이며, 수면·스트레스·불안·업무량·환경 변화도 비슷한 어려움에 영향을 줄 수 있으므로 이 결과만으로 ADHD 여부를 판단할 수 없습니다."
             }
             OneStageTestId.PSYCHOPATHY -> {
-                val examples = domains.sortedByDescending { it.meanSignal }.take(2).joinToString(" 및 ") { it.domain }
-                "이번 응답에서 상대적으로 더 살펴볼 영역은 ${examples}입니다. 이 검사는 대인관계와 감정 반응, 보상 및 행동 선택을 돌아보는 자기보고 자료입니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다."
+                val summaries = domains.joinToString(" ") { domain ->
+                    "${domain.domain}에서는 해당 주제와 관련한 응답 신호가 ${responseLevelPhrase(domain.meanSignal)} 나타났습니다."
+                }
+                "이번 응답은 자기중심성, 보상 지향, 정서적 반응, 충동 조절이라는 네 가지 행동 주제를 함께 살펴봅니다. ${summaries} 각 영역은 서로 다른 행동 주제이므로 하나의 성격 판정으로 합치지 않습니다. 이 결과는 사이코패스 여부, 성격장애, 타인에 대한 위험성이나 미래 행동을 판정하지 않습니다."
             }
         }
 
@@ -1057,10 +1069,15 @@ internal object OneStageScoring {
                         append("${axisName(d.domain)}에서 ${axisDirection(d.domain, d.meanSignal)}이 비교적 두드러졌습니다. ")
                         append("이 축의 응답은 한쪽 방식만 가능하다는 뜻이 아니라, 익숙하거나 부담이 적은 접근이 어느 쪽에 가까운지 보여줍니다.\n")
                     }
-                    else -> {
-                        append("${domainMeaning(test, d.domain)}을 살펴보는 영역입니다. ")
-                        append("")
+                    OneStageTestId.ADHD -> {
+                        append("${domainMeaning(test, d.domain)}을 살펴보는 영역으로, 관련 생활 경험이 ${responseLevelPhrase(d.meanSignal)} 응답 신호로 나타났습니다. ")
+                        append("이는 해당 과정의 어려움이 보고된 정도를 요약한 것이며, 원인이나 진단을 뜻하지 않습니다. ")
                     }
+                    OneStageTestId.PSYCHOPATHY -> {
+                        append("${domainMeaning(test, d.domain)}을 살펴보는 영역으로, 해당 주제와 연결된 선택 경향이 ${responseLevelPhrase(d.meanSignal)} 나타났습니다. ")
+                        append("이는 자기보고 응답의 경향을 설명할 뿐 도덕성, 고정된 성격 또는 위험성을 판단하지 않습니다. ")
+                    }
+                    else -> Unit
                 }
                 val contextLabels = d.contextTags.mapNotNull { tag ->
                     when (tag) {
