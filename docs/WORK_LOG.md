@@ -4842,3 +4842,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 불확실 응답은 응답한 문항으로는 집계하지만 점수 평균에서는 제외되는지 검증. 정방향·역방향·패턴·자원 문항의 불확실 선택이 모두 미채점 태그로 표시되는지 테스트.
 - 기준 커밋: `b242339f2d7d6494f173e14128b1074f006bc0b3`. evidence test 결과: `e119b50f8c81d95723880da9bba5050db0cba17b`; bank test 결과: `66c4257d8ece5c66e09973b46ac9004779ea7087`.
 - 검증: 테스트 소스 저장 성공. CI 실행 예정.
+
+
+### 2026-12-25 20:11:31 KST — 불확실 응답률 테스트 기대값 정정
+- 작업자: ChatGPT
+- 앱 페이지: 음주 검사 질문·결과(127). 대형 기능 모듈: 응답률 계산 검증. 작은 세부 모듈: `DraftAssessmentBankTest.uncertainResponsesRemainAnsweredButDoNotCreateScores`.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 문항 1개에만 답한 경우의 응답률 기대값을 0%에서 전체 문항 중 1개 비율로 정정. 불확실 응답도 응답률에는 포함된다는 기준 반영.
+- 기준 커밋: `66c4257d8ece5c66e09973b46ac9004779ea7087`. 결과 커밋: `a4d6aba8be18ab2cd5bb30a4d1db3c97ccd474fe`.
+- 검증: 테스트 소스 저장 성공. CI 예정.
