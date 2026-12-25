@@ -4680,3 +4680,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 빈도·영향과 구분되는 지속 기간 측정 지표 추가. 양극성 기분 변화 문항의 며칠 이상 지속 여부를 빈도/증상 점수와 혼동하지 않도록 준비.
 - 기준 커밋: `ae24c5fac78eb1323ac44c1d95071577eebcf886`. 결과 커밋: `208a0acdcdccdc89a9734c79a2ee93bb12a33f3c`.
 - 검증: 저장 성공. 관련 when 표현 및 테스트 연결 후 컴파일 예정.
+
+
+### 2026-12-25 19:58:50 KST — 양극성 기분 변화 문항의 빈도·지속·영향 해석 분리
+- 작업자: ChatGPT
+- 앱 페이지: 양극성 기분 변화 검사 질문·전문 리포트(131). 대형 기능 모듈: 에피소드 관련 자기보고 응답 정의·측정. 작은 세부 모듈: `BIP-01..15` 응답 규칙 및 `BIP-13` 질문 문장.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 기분 변화 발생 빈도(BIP-01..12), 가장 긴 지속 기간(BIP-13), 주변인의 관찰(BIP-14), 생활 영향(BIP-15)을 서로 다른 측정 지표로 유지. 불확실한 발생 횟수는 점수에서 제외하고, BIP-13 문장을 지속 기간 선택지와 일치하도록 수정. 일반 리포트는 지표명과 함께 각 영역을 서술.
+- 기준 커밋: `44544da5efac55d38105828712012c7b6ad794d6`. scoring 결과: `17ffc8defcb0c83ace9353435bb220d68eede936`; 질문 문장 결과: `f47c003fdcc4125631059569c0f5514f9e7796c9`.
+- 검증: 두 파일 저장 성공. 컴파일·테스트는 전체 통합 후 예정.
