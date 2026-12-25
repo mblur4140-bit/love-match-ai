@@ -5912,3 +5912,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `16e9b915dff36a3ba17640340bc1e7b6fa05596d`.
 - 소스·테스트 커밋: `9b66e4c47a6be6cb2e131ae9a3227afb00e5c8d3`.
 - 검증 상태: 같은 점수(2.0)라도 선택 답변의 세부 맥락에 따라 리포트 요약이 달라지고 원문 답변은 직접 노출되지 않는지 확인하는 단위 테스트를 추가했다. CI 실행 대기. APK 빌드는 수행하지 않았다.
+
+### 2026-12-25 23:02:33 KST — 단일 검사 리포트의 응답 차이 서술 및 문단 도입 다양화
+
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 성향 검사, ADHD 성향 체크, 사이코패스 성향 체크의 일반·전문 리포트
+- 대형 기능 모듈: 단일 검사 영역별 응답 패턴 분석·서술 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, NBTI 축별 `observation`, ADHD/사이코패스 응답 변동 서술
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI에서 기존 단위 테스트 2건이 실패했다. 동일 영역 내 질문별 응답 차이를 문장으로 드러내지 못하는 문구 불일치와, 변동 응답일 때 모든 영역의 문단 도입이 같은 문장으로 반복되는 문제가 확인됐다.
+- 변경 내용: NBTI의 균형·변동 응답과 ADHD/사이코패스의 문항별 응답 변동에 대해 영역 순서에 따라 서로 다른 자연스러운 도입 문장을 사용한다. ADHD/사이코패스 변동 서술에는 질문별 차이를 명시하는 문구를 포함한다.
+- 보존 사항: 기존 문항, 선택지, signal 값, 점수 집계, 태그, 영역별 평균 및 변동 판정 기준은 변경하지 않았다. 리포트 문장 생성만 수정했다.
+- 기준 브랜치/커밋: `theme2-current` / `d7e2b3e01a89e2fcbe513ce988d650858a800de0`.
+- 소스 커밋: `ba0287d3bdce63cfc623cf2b523217b1c97a1933`.
+- 검증 상태: 실패한 두 테스트의 기대 동작을 코드와 대조해 수정했다. CI 재실행 대기. APK 빌드는 수행하지 않았다.
