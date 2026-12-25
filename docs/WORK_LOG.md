@@ -9048,3 +9048,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 복원 커밋: `270ae2fb24d68d093a45011c39e347f227601faa`.
 - 검증 상태: 문항 은행 반영 확인. 전체 CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:15:20.539+09:00 검사 엔진 영역별 문항 수·측정 지표 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 질문 은행·채점 엔진 단위 테스트
+- 대형 기능 모듈: 영역별 문항 수, 측정 지표 및 채점 근거 정합성
+- 작은 세부 모듈: `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 문항을 추가한 뒤 단순 총계가 아니라 각 검사의 측정 영역별 근거 수와 점수 규칙이 실제 엔진 설계와 일치하는지 회귀 검증하기 위함.
+- 변경 내용: 18개 검사별 목표 문항 수, ADHD 30문항, 사이코패스 35문항, NBTI 80문항, 총 526문항을 확인하고 신규 음주·공황·양극성·자폐·스트레스 문항의 측정 지표 및 점수 가능 여부를 검사하는 테스트 추가.
+- 기준 커밋: `e3104c63c217a65acc02554c12cba9b77e4db959`.
+- 변경 커밋: `46030d429eb7812b062db3fd8513f1b8551b09f5`.
+- 검증 상태: 테스트 소스 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
