@@ -90,6 +90,11 @@ class DraftAssessmentBankTest {
         assertNull(contextEvidence.interpretedScore)
 
         val relationship = DraftAssessmentBank.byRoute(122)!!
+        assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT,
+            DraftAssessmentEngine.ruleFor(relationship, relationship.questions.first()).meaning)
+        val bpd = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT,
+            DraftAssessmentEngine.ruleFor(bpd, bpd.questions.first()).meaning)
         val relationshipResult = DraftAssessmentEngine.analyze(
             relationship,
             relationship.questions.map { 0 },
