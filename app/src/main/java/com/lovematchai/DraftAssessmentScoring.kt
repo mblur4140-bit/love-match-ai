@@ -643,8 +643,8 @@ internal object DraftAssessmentEngine {
             evidenceProfile,
             AssessmentNarrativeStoryMatcher.match(evidenceProfile)
         )
-        val generalStories = storySections.joinToString("\\n\\n") { it.generalText }.ifBlank { null }
-        val professionalStories = storySections.joinToString("\\n\\n") { it.professionalText }.ifBlank { null }
+        val generalStories = storySections.joinToString("\n\n") { it.generalText }.ifBlank { null }
+        val professionalStories = storySections.joinToString("\n\n") { it.professionalText }.ifBlank { null }
         val general = generalNarrative(test, domains, coverage, safety, context, generalStories)
         val professional = professionalNarrative(test, domains, coverage, safety, context, professionalStories)
         return baseResult.copy(generalText = general, professionalText = professional)
