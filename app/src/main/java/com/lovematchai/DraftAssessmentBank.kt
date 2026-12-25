@@ -301,7 +301,7 @@ internal object DraftAssessmentBank {
     fun byRoute(route:Int):DraftTest? = tests.firstOrNull { it.route == route }
     // Unfinalized choices are deliberately synthetic for navigation/report testing.
     // Do not derive diagnostic meaning or a clinical score from these labels.
-    val placeholderRoutes = setOf(Theme2Routes.BPD_TEST, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST, Theme2Routes.AUTISM_TEST)
+    val placeholderRoutes = emptySet<Int>()
     private val mockOptions = listOf("테스트 선택 A", "테스트 선택 B", "테스트 선택 C", "테스트 선택 D", "테스트 선택 E")
     fun previewOptions(test:DraftTest):List<String> = test.options.ifEmpty { mockOptions }
     fun usesMockOptions(test:DraftTest):Boolean = test.options.isEmpty()
