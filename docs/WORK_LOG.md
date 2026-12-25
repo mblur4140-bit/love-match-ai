@@ -10073,3 +10073,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `9f4a4f759ca3bec9a6f9e2c10f206bd770f98a8b`.
 - 결과 커밋: `ad40c373b86cdd0a7bf96a79f20b6fa308e3ca8b`.
 - 검증 상태: 회귀 테스트 소스 반영 및 부모 커밋 확인. GitHub Actions 결과 대기. 로컬 Gradle 미실행. APK 미빌드.
+
+
+### 2026-12-26T08:17:02+09:00 KST — 양극성 지속 기간의 부분 무경험 응답 과잉 일반화 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 양극성 성향 검사(131) 일반·전문 리포트
+- 대형 기능 모듈: 기간 응답 근거 보존 및 일반·전문 서술 합성
+- 작은 세부 모듈: `DraftAssessmentEngine.bipolarDurationNoEpisodeNarrative`, `DraftAssessmentBankTest.bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: BIP-13과 BIP-24 중 한 문항만 '해당 시기가 없었다'이고 다른 문항은 '잘 모르겠다 / 판단하기 어렵다'인 경우에도 기존 서술이 최근 12개월 전체에 해당 시기가 없었다고 일반화할 수 있었다.
+- 변경 내용: 두 지속 기간 문항 모두 무경험으로 응답한 경우에만 전체 무경험 문구를 사용한다. 한 문항은 무경험이고 다른 문항은 판단 불가이면 그 차이를 명시하며 전체 기간을 단정하지 않는다. 다른 문항이 미응답인 경우도 부분 근거로 분리한다. 실제 기간 응답이 함께 있으면 기존 혼합 응답 서술을 유지한다.
+- 회귀 테스트: 기존 양쪽 무경험 및 무경험+실제 기간 사례에 더해, 무경험+판단 불가 사례에서 일반·전문 리포트가 전체 무경험으로 단정하지 않는지 검증하도록 추가했다.
+- 기준 소스 커밋: `ad40c373b86cdd0a7bf96a79f20b6fa308e3ca8b` (이후 브랜치의 추가 2개 커밋은 문서 로그만 변경하여 소스 기준은 동일).
+- 테스트 커밋: `b6c9b0d2113b49e0af5e7f7e165a17fd8fe3701e`.
+- 소스 커밋: `a228388b2c9325bcb86d1f92583c2a366e58d746`.
+- 검증 상태: GitHub에 테스트 및 소스 반영 확인. 신규 변경분의 CI 컴파일·단위 테스트 결과 대기. 직전 기준 소스 커밋 `ad40c373`에 대한 CI #2244도 실행 중이었으며, 신규 커밋의 Actions 결과는 별도 확인 필요. 로컬 Gradle 미실행. APK 미빌드 및 실기기 UI 미검증.
