@@ -9712,3 +9712,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: 4e8ab44cded186d341304dbb951af2273ea57956.
 - 검증 상태: 정적 코드 확인. CI 재실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:59:55.547+09:00 제한 근거 통찰의 다중 facet 프로필 조회 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 일반·전문 리포트 서술 생성 계층
+- 대형 기능 모듈: 전문 리포트 제한 근거 서술
+- 작은 세부 모듈: AssessmentNarrativeComposer.composeProfessional의 LIMITED_EVIDENCE 분기
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: Composer 전체 분기 재검토 중 LIMITED_EVIDENCE 경로에 이전 단일 facet 조회가 한 곳 남아 있음을 확인.
+- 변경 내용: 제한 근거 문장도 evidenceQuestionIds에 일치하는 facet 프로필을 선택하도록 변경.
+- 기준 커밋: 62228d3dc0511a8b983b299a18bad2e7e18d14a9.
+- 결과 커밋: 49be13fdeb3a63da6f6985214fc0e52b6f945ce3.
+- 검증 상태: 정적 조회 검사 후 CI 대기.
+- APK: 미빌드.
