@@ -46,6 +46,7 @@ internal data class DraftDomainResult(
     val scoredCount: Int,
     val answered: Int,
     val total: Int,
+    val scoredCoverage: Double,
     val evidence: List<DraftAnswerEvidence>
 )
 
@@ -336,7 +337,9 @@ internal object DraftAssessmentEngine {
                 domain = key.first, meaning = key.second, metric = key.third,
                 meanScore = scored.takeIf { it.isNotEmpty() }?.average(),
                 scoredCount = scored.size,
-                answered = items.size, total = total, evidence = items
+                answered = items.size, total = total,
+                scoredCoverage = if (total == 0) 0.0 else scored.size.toDouble() / total,
+                evidence = items
             )
         }.sortedWith(compareBy<DraftDomainResult>({ it.domain }, { it.meaning.name }, { it.metric.name }))
         val safety = evidence.filter { it.safetyConcern }
@@ -426,6 +429,8 @@ internal object DraftAssessmentEngine {
                 append("이 영역에서 점수화 가능한 ${domain.scoredCount}개 응답의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning, domain.metric)} 응답으로 요약됩니다. ")
                 if (domain.scoredCount < domain.answered) append("판단이 어렵거나 점수에 해당하지 않는 선택은 평균에서 제외했습니다. ")
                 append(meaningNote(domain.meaning, domain.metric))
+                append(" 전체 해당 영역 문항 ${domain.total}개 중 ${domain.scoredCount}개 응답이 점수에 반영되어, 점수 자료 범위는 ${(domain.scoredCoverage * 100).toInt()}%입니다. 이는 검사 신뢰도나 정확도 점수가 아닙니다. ")
+                if (domain.scoredCount < 3) append("점수 근거가 적어 이 영역의 해석은 제한적으로 다뤄야 합니다. ")
                 val scores = domain.evidence.mapNotNull { it.interpretedScore }
                 if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
                     append("다만 같은 영역 안에서도 문항별 응답 차이가 보여, 이 주제를 한 가지 방식으로만 설명하기는 어렵습니다. ")
