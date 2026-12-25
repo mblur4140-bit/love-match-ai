@@ -1317,134 +1317,6 @@ internal object OneStageScoring {
         "${contrast.strongerDomain}과 ${contrast.weakerDomain}의 응답 신호가 서로 달랐어요. 두 영역은 다른 행동 주제를 다루므로 각각의 상황 안에서 이해하는 것이 정확해요."
     }
 
-    private fun oneStageQualitativeEvidenceSummary(
-        test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
-    ): String? {
-        val details = domain.evidence.mapNotNull { evidence ->
-            evidence.selectedText.substringAfter(" · ", missingDelimiterValue = "")
-                .substringAfter(": ", missingDelimiterValue = "")
-                .takeIf { it.isNotBlank() }
-        }
-        if (details.size < 2) return null
-
-        val rules = when (test) {
-            OneStageTestId.NBTI -> when (domain.domain) {
-                "EI" -> listOf(
-                    "대화로 생각을 확장하고 활력을 얻음" to listOf("대화에서 즉시", "교류 자체"),
-                    "소수와 대화한 뒤 혼자 정리" to listOf("소수와 먼저", "혼자 다듬는"),
-                    "대화와 혼자 정리의 균형" to listOf("상대와 주제", "균형"),
-                    "혼자 구성한 뒤 핵심을 공유" to listOf("혼자 생각을 구성", "대화 전 준비"),
-                    "혼자 회복한 뒤 교류" to listOf("조용한 시간", "에너지를 회복")
-                )
-                "SN" -> listOf(
-                    "사실·사례와 실제 적용 확인" to listOf("확인할 수 있는 사실", "실제 사례"),
-                    "구체적 사례에서 의미로 확장" to listOf("구체적인 사례", "의미까지"),
-                    "세부 정보와 전체 맥락을 함께 확인" to listOf("세부 정보", "전체 맥락"),
-                    "정보 사이의 구조와 패턴 연결" to listOf("서로 연결", "반복되는 구조"),
-                    "숨은 패턴과 새로운 가능성 탐색" to listOf("숨은 패턴", "새로운 가능성")
-                )
-                "TF" -> listOf(
-                    "일관된 기준과 논리적 근거 우선" to listOf("일관되게 적용", "논리와 결과"),
-                    "원칙과 사람에게 미칠 영향 조정" to listOf("원칙을 중심", "영향을 함께"),
-                    "객관적 기준과 사람의 상황을 균형 있게 검토" to listOf("비슷한 비중"),
-                    "관계와 당사자 영향을 먼저 고려" to listOf("관계와 당사자", "조정"),
-                    "감정·가치·관계 맥락을 깊이 고려" to listOf("감정과 가치", "관계의 맥락")
-                )
-                else -> listOf(
-                    "목표·순서·마감을 미리 정해 진행" to listOf("목표와 순서", "마감 시점"),
-                    "큰 일정은 정하고 세부 과정은 조정" to listOf("큰 일정", "변경할 여지"),
-                    "계획과 상황 조정을 함께 활용" to listOf("계획으로 고정", "새 정보"),
-                    "선택지를 열어두고 진행 중 조정" to listOf("선택지를 열어", "순서와 방법을 바꾼다"),
-                    "현장 상황과 흥미에 따라 즉흥적으로 결정" to listOf("현장 상황", "변화 자체")
-                )
-            }
-            OneStageTestId.ADHD -> when (domain.domain) {
-                "주의 유지" -> listOf(
-                    "메모·표시·짧은 휴식 활용" to listOf("밑줄", "메모", "짧은 휴식"),
-                    "흥미·과제 조건에 따른 집중 변화" to listOf("흥미", "과제 방식"),
-                    "흐름이 끊긴 뒤 복귀하는 부담" to listOf("흐름이 끊", "다시 돌아오는"),
-                    "외부 요약·재설명 활용" to listOf("외부 요약", "재설명"),
-                    "집중 흐름의 안정적 유지" to listOf("흐름을 안정적으로 이어")
-                )
-                "정리·작업기억" -> listOf(
-                    "목록·알림·정해 둔 위치 활용" to listOf("목록", "알림", "정해 둔 자리"),
-                    "여러 단계의 순서와 기억 관리" to listOf("순서", "기억"),
-                    "중단 뒤 이전 단계 재확인" to listOf("멈추면", "이전 단계", "다시 확인"),
-                    "외부 체크리스트·타인 확인 활용" to listOf("체크리스트", "다른 사람의 확인")
-                )
-                "시작·마무리" -> listOf(
-                    "첫 단계·짧은 목표로 시작" to listOf("첫 단계", "짧은 시간 목표"),
-                    "흥미·마감 조건에 따른 시작 변화" to listOf("흥미", "마감"),
-                    "중간 단계 누락과 재정리" to listOf("중간 단계", "다시 정리"),
-                    "외부 확인·마감 압박 활용" to listOf("마감 압박", "외부 확인")
-                )
-                "활동 조절" -> listOf(
-                    "짧은 움직임·휴식 활용" to listOf("짧은 움직임", "휴식"),
-                    "상황이 길어질 때의 초조" to listOf("길어지", "지루"),
-                    "자세·자리 이동 욕구" to listOf("자세", "자리"),
-                    "움직임 제한 상황의 부담" to listOf("움직임을 제한", "활동 흐름")
-                )
-                "즉각 반응·충동 조절" -> listOf(
-                    "반응 전 멈춤과 결과 확인" to listOf("멈추고", "결과"),
-                    "기준을 정해 반응 조절" to listOf("기준", "반응을 조절"),
-                    "감정·긴급성에 따른 반응 변화" to listOf("감정", "긴급성", "보상"),
-                    "선행 행동 뒤 수습·수정" to listOf("수습", "수정"),
-                    "즉각 반응으로 인한 후속 부담" to listOf("즉각적인 반응", "후속 부담")
-                )
-                else -> listOf(
-                    "예고·타이머·다음 단계 안내" to listOf("예고", "타이머", "안내"),
-                    "흥미·예측 가능성에 따른 전환" to listOf("예측 가능성", "흥미도"),
-                    "전환 뒤 다시 집중" to listOf("전환 후", "다시 집중"),
-                    "기다림·전환에서의 부담" to listOf("기다림", "갑작스러운 전환")
-                )
-            }
-            OneStageTestId.PSYCHOPATHY -> when (domain.domain) {
-                "자기중심성" -> listOf(
-                    "상호 합의와 필요를 함께 고려" to listOf("함께 확인", "합의점"),
-                    "기본 배려와 책임 범위 조정" to listOf("기본 배려", "책임", "여유"),
-                    "관계·상황 맥락을 살핀 뒤 조정" to listOf("관계와 상황", "조정"),
-                    "자기 목표·편의를 먼저 두는 선택" to listOf("목표", "편의", "우선")
-                )
-                "물질·보상 지향" -> listOf(
-                    "공정성과 장기 결과를 함께 고려" to listOf("공정성", "장기"),
-                    "예산·책임·주변 부담 확인" to listOf("예산", "책임", "주변 사람"),
-                    "이익과 비용 비교" to listOf("이익", "비용", "비교"),
-                    "즉각 보상·인정에 기울어짐" to listOf("눈앞의 보상", "인정"),
-                    "빠른 이익을 우선" to listOf("빠른 이익", "우선")
-                )
-                "냉담성" -> listOf(
-                    "감정 신호를 알아차리고 공감" to listOf("감정 신호", "공감"),
-                    "감정 인정과 관계 경계" to listOf("인정", "경계"),
-                    "상대가 원하는 반응 확인" to listOf("원하는 반응", "확인"),
-                    "사실·해결책에 먼저 집중" to listOf("사실 확인", "해결책"),
-                    "상대 감정을 뒤로 미룸" to listOf("뒤로 미루", "감정")
-                )
-                else -> listOf(
-                    "결과·대안을 먼저 확인" to listOf("결과", "대안"),
-                    "멈춰 손익·관계 영향 살피기" to listOf("멈춰", "손익"),
-                    "시간 압박·감정에 따른 반응" to listOf("시간 압박", "감정"),
-                    "먼저 행동한 뒤 수정" to listOf("먼저 행동", "수정"),
-                    "즉시 행동으로 인한 손해·갈등" to listOf("즉시 행동", "손해", "갈등")
-                )
-            }
-            else -> emptyList()
-        }
-        val signals = rules.mapIndexedNotNull { index, (label, keywords) ->
-            val hits = details.count { detail -> keywords.any { keyword -> detail.contains(keyword) } }
-            if (hits > 0) Triple(label, hits, index) else null
-        }.sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.third })
-            .take(2)
-            .map { it.first }
-        if (signals.isEmpty()) return null
-        val summary = signals.joinToString("·")
-        return if (professional) {
-            "이 영역에서는 $summary 선택이 함께 확인됩니다."
-        } else {
-            "$summary 모습이 선택에서 드러나요."
-        }
-    }
-
-
     private fun oneStageStoryScene(test: OneStageTestId, domain: String): String = when (test) {
         OneStageTestId.NBTI -> when (domain) {
             "EI" -> "사람들과 에너지를 주고받는 장면을 따라가 보면,"
@@ -1502,10 +1374,9 @@ internal object OneStageScoring {
                 "TF" -> "일관된 기준을 지키는 일과 사람에게 미칠 영향을 살피는 일은 판단에서 함께 작동할 수 있습니다."
                 else -> "계획을 세우는 힘과 상황에 맞춰 조정하는 힘은 하루의 흐름을 만드는 두 가지 방식입니다."
             }
-                val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
-            val scene = oneStageStoryScene(test, domain.domain)
+                val scene = oneStageStoryScene(test, domain.domain)
             val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
-            val narrative = listOfNotNull(scene, observation, qualitative, personalizedStory).joinToString(" ")
+            val narrative = listOfNotNull(scene, observation, personalizedStory).joinToString(" ")
             return if (professional) "$narrative $context" else narrative
         }
 
@@ -1528,7 +1399,6 @@ internal object OneStageScoring {
                 else -> "즉시 행동하고 싶은 마음과 잠깐 멈춰 결과를 살피는 마음 사이에 선택의 갈림길이 생깁니다."
             }
         }
-        val qualitative = oneStageQualitativeEvidenceSummary(test, domain, professional)
         val scene = oneStageStoryScene(test, domain.domain)
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
         val narrative = listOfNotNull(scene, observation, qualitative, personalizedStory).joinToString(" ")

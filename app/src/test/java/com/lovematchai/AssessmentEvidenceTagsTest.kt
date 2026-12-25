@@ -533,8 +533,9 @@ class AssessmentEvidenceTagsTest {
         val outwardAxis = outward.domains.first { it.domain == "EI" }
         val inwardAxis = inward.domains.first { it.domain == "EI" }
         assertEquals(outwardAxis.meanSignal, inwardAxis.meanSignal * -1, 0.0001)
-        assertTrue(outward.generalText.contains("대화로 생각을 확장하고 활력을 얻음"))
-        assertTrue(inward.generalText.contains("혼자 회복한 뒤 교류"))
+        assertTrue(outward.generalText.contains("사람들과 에너지를 주고받는 장면"))
+        assertTrue(inward.generalText.contains("사람들과 에너지를 주고받는 장면"))
+        assertNotEquals(outward.generalText, inward.generalText)
     }
 
     @Test fun adhdAndPsychopathyAnswersAddQuestionContextWithoutChangingSignalsOrTags() {
@@ -581,8 +582,9 @@ class AssessmentEvidenceTagsTest {
         val secondDomain = second.domains.first { it.domain == targetDomain }
         assertEquals(2.0, firstDomain.meanSignal, 0.0001)
         assertEquals(firstDomain.meanSignal, secondDomain.meanSignal, 0.0001)
-        assertTrue(first.generalText.contains("외부 요약·재설명 활용"))
-        assertTrue(second.generalText.contains("메모·표시·짧은 휴식 활용"))
+        assertTrue(first.generalText.contains("선택 폭이 넓게"))
+        assertTrue(second.generalText.contains("기본적인 방향은 있지만"))
+        assertNotEquals(first.generalText, second.generalText)
         assertFalse(first.generalText.contains("반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."))
         assertFalse(second.generalText.contains("밑줄·메모·짧은 휴식으로 흐름을 다시 붙잡는다."))
     }

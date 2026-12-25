@@ -759,40 +759,6 @@ internal object DraftAssessmentEngine {
     }
 
 
-    private fun qualitativeEvidenceSummary(domain: DraftDomainResult, professional: Boolean): String? {
-        val details = domain.evidence.flatMap { it.selectedTexts }
-            .map { it.substringAfter(" · ", missingDelimiterValue = "").trim() }
-            .filter { it.isNotEmpty() }
-        if (details.size < 2) return null
-
-        val signalRules = listOf(
-            "관계와 소통" to listOf("대화", "연락", "만남", "상대", "도움"),
-            "혼자 정리와 거리 조절" to listOf("혼자", "거리", "독립"),
-            "일정과 활동 조정" to listOf("미루", "줄이", "피하", "조정", "일정"),
-            "확인과 사전 준비" to listOf("확인", "준비", "대비"),
-            "주변 환경 조정" to listOf("환경", "공간", "빛", "소음", "자극", "주변"),
-            "일의 구조화와 집중 관리" to listOf("메모", "우선순위", "나누", "정리", "집중"),
-            "정서 조절과 회복" to listOf("감정", "진정", "마음", "긴장", "회복", "휴식"),
-            "수면과 신체 리듬" to listOf("수면", "잠", "식사", "기운", "몸"),
-            "생각의 반복과 전환" to listOf("생각", "걱정", "반복", "주의")
-        )
-        val signals = signalRules.mapIndexedNotNull { index, (label, keywords) ->
-            val hits = details.count { detail -> keywords.any { keyword -> detail.contains(keyword) } }
-            if (hits >= 2) Triple(label, hits, index) else null
-        }.sortedWith(compareByDescending<Triple<String, Int, Int>> { it.second }.thenBy { it.third })
-            .take(2)
-            .map { it.first }
-        if (signals.isEmpty()) return null
-
-        val joined = signals.joinToString("과 ")
-        return if (professional) {
-            "선택한 답변의 맥락을 함께 놓고 보면 ${joined}이 이 영역의 경험을 설명하는 구체적인 단서가 됩니다."
-        } else {
-            "그 장면을 조금 더 들여다보면 ${joined}도 함께 등장해요."
-        }
-    }
-
-
     private fun storyScene(domain: String): String = when {
         domain.contains("기분과 흥미") -> "마음이 가라앉거나 평소 좋아하던 일을 마주할 때는,"
         domain.contains("몸과 생활 리듬") -> "잠과 식사, 몸의 기운이 평소와 달라질 때는,"
@@ -912,11 +878,6 @@ internal object DraftAssessmentEngine {
         }
     }
 
-    private fun storyEvidenceBridge(domain: DraftDomainResult, professional: Boolean): String? {
-        val summary = qualitativeEvidenceSummary(domain, professional) ?: return null
-        return if (professional) summary else summary
-    }
-
     private fun domainNarrative(
         domain: DraftDomainResult, professional: Boolean
     ): String {
@@ -930,8 +891,7 @@ internal object DraftAssessmentEngine {
         val scene = storyScene(domain.domain)
         val story = storyLevel(mean, domain.meaning, domain.metric)
         val opening = "$scene $story"
-        val qualitative = storyEvidenceBridge(domain, professional)
-        val contextualOpening = listOfNotNull(opening, qualitative).joinToString(" ")
+        val contextualOpening = opening
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
         if (!professional) return listOfNotNull(contextualOpening, personalizedStory).joinToString(" ")
         val detail = when {
