@@ -5760,3 +5760,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 일반·전문 리포트의 반복 표현 검사 목록에 설문 보고형 표현 3종을 추가.
 - 기준 커밋: `c95325c475acbaece6ebe98c9ca27b20884015ee`. 테스트 변경 커밋: `5f88d5345633c45fc1e862c523ab987a05f9d7e7`.
 - 검증: GitHub 저장 성공. 새 CI·단위 테스트 대기. APK 빌드 없음.
+
+### 2026-12-25 22:33:05 KST — 검사 소개 문구의 설문 보고형 표현 정리
+- 작업자: ChatGPT
+- 앱 페이지: 우울감·기분 변화 검사 일반·전문 리포트. 대형 기능 모듈: 검사별 결과 개요 문장. 작은 세부 모듈: `DraftAssessmentEngine.testOverview`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 설문 보고형 표현 금지 회귀 테스트를 추가한 뒤, 우울감 검사 개요에 '보고된 변화'가 남아 있음을 확인.
+- 변경 내용: '보고된 변화'를 '나타난 변화'로 바꿔 관찰형 서술과 일치시킴.
+- 기준 커밋: `5a27432ccf387dfd2194b423575d314337deff7a`. 소스 변경 커밋: `018c5b03f6748650db5320da0cdabe46a1421b3e`.
+- 검증: GitHub 저장 성공. 새 CI·단위 테스트 대기. APK 빌드 없음.
