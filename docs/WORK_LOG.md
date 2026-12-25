@@ -4851,3 +4851,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 문항 1개에만 답한 경우의 응답률 기대값을 0%에서 전체 문항 중 1개 비율로 정정. 불확실 응답도 응답률에는 포함된다는 기준 반영.
 - 기준 커밋: `66c4257d8ece5c66e09973b46ac9004779ea7087`. 결과 커밋: `a4d6aba8be18ab2cd5bb30a4d1db3c97ccd474fe`.
 - 검증: 테스트 소스 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:12:05 KST — 안전·맥락 응답의 숫자 신호 완전 분리
+- 작업자: ChatGPT
+- 앱 페이지: 음주·섭식·공황·양극성 검사 응답 및 21개 검사 태그. 대형 기능 모듈: 점수 비합산 응답 메타데이터. 작은 세부 모듈: `AssessmentEvidenceTagger.forDraftChoice`, `DraftAssessmentEngine.analyze`, `AssessmentEvidenceTagsTest`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 안전 확인 선택지의 '없었다' 응답에 0점이 정의되어 있더라도 실제 점수 신호로 노출하지 않도록 변경. 맥락·안전 항목은 점수 배열과 rawSignal에서 제외하고 전용 신호 방향으로 표시.
+- 기준 커밋: `f541b7f822043833fbfbbdabb832dc49eedd42ee`. tagger 결과: `14753742d3e7cf3345f6d781d1d72e51076a2d2a`; scoring 결과: `cb085d3dae6a122954bad05ad5259497f8e2c996`; test 결과: `b1155aeae0dc5641dc03031534eadfd4291e794c`.
+- 검증: 저장 성공. CI 예정.
