@@ -4896,3 +4896,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 실사용 재검사 흐름으로 전환한 뒤 더 이상 설정되지 않던 임시 승인 상태를 제거하고, 보관된 실제 완료 기록만 재검사 게이트 판단에 사용.
 - 기준 커밋: `f7ea8bc1d4a215fa051718c7fe15886c9d87e778`. 결과 커밋: `6d7a671168bba019c89d4d7c838ef361f6d139a7`.
 - 검증: 저장 성공. CI 예정.
+
+
+### 2026-12-25 20:16:20 KST — 추가 검사 재검사마다 새 결과 ID·시각 생성
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 결과·내 리포트(11). 대형 기능 모듈: 검사 시도별 기록 식별·암호화 보관. 작은 세부 모듈: `DraftAssessmentScreen.reportId`, `reportCreatedAt`, `LaunchedEffect(record.id)`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 같은 검사 화면에서 재검사할 때 이전 UUID/생성 시각을 재사용하지 않고 시도마다 새 ID와 시각 생성. 결과 화면 진입 효과가 새 기록을 별도 카드로 보관하도록 보장. 샘플 결과와 실제 검사 시도도 서로 다른 ID 사용.
+- 기준 커밋: `6d7a671168bba019c89d4d7c838ef361f6d139a7`. 결과 커밋: `d2be9ef323828b92d3da6733fc256d50aa5d0991`.
+- 검증: 저장 성공. 전체 CI 및 기록 카드 회귀 확인 예정.
