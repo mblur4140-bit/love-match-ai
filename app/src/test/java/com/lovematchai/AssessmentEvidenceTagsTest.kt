@@ -86,8 +86,8 @@ class AssessmentEvidenceTagsTest {
                 val selected = DraftAssessmentEngine.selectedIndexes(test, question, answers[index])
                     .map { DraftAssessmentEngine.optionsFor(test, question)[it].text }
                 selected.filter { it.length >= 16 }.forEach { selectedText ->
-                    assertFalse("General report must not quote a selected answer", result.generalText.contains(selectedText))
-                    assertFalse("Professional report must not quote a selected answer", result.professionalText.contains(selectedText))
+                    assertFalse("General report must not quote selected answer for ${test.title}/${question.id}: $selectedText", result.generalText.contains(selectedText))
+                    assertFalse("Professional report must not quote selected answer for ${test.title}/${question.id}: $selectedText", result.professionalText.contains(selectedText))
                 }
                 assertFalse(result.professionalText.contains(question.id))
             }
@@ -125,7 +125,11 @@ class AssessmentEvidenceTagsTest {
                 val selectedText = question.choices[answers[index]].text
                 if (selectedText.length >= 16) {
                     assertFalse(
-                        "Professional report must not quote a selected answer for ${test.name}",
+                        "General report must not quote selected answer for ${test.name}/${question.id}: $selectedText",
+                        result.generalText.contains(selectedText)
+                    )
+                    assertFalse(
+                        "Professional report must not quote selected answer for ${test.name}/${question.id}: $selectedText",
                         result.professionalText.contains(selectedText)
                     )
                 }
