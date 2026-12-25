@@ -5275,3 +5275,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 첫 검증에서 `DraftAssessmentScoring.kt` 영역별 전문 리포트 반복문 종료부의 중복 줄바꿈·괄호 구조로 컴파일 오류가 발생했음을 기록. 해당 구문은 후속 소스 커밋 `33bdb9665a42cd4b631d51ab58f2afef695ee752`에서 수정했고, 재검증 run `51785767615` 진행 중.
 - 기준 커밋: `f52a5f3cf6b2bd48bd9643ad81fd6161961e5471`. 로그 변경 커밋은 이번 업데이트 결과로 확인.
 - 검증: 1차 run `51785527171`의 Gradle 단위 테스트 단계 실패 및 컴파일 오류 로그 확인. APK 빌드 없음.
+
+
+### 2026-12-25 21:39:31 KST — 단일 단계 3개 검사 리포트의 친절한 전문가 서술 적용
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 상세 및 각 검사 일반/전문 리포트. 대형 기능 모듈: 단일 단계 검사 결과 해석·리포트 생성. 작은 세부 모듈: `OneStageScoring.analyze`의 `general`·`professional` 내러티브 생성.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자는 검사 결과를 전문가가 당사자에게 쉽고 친절하게 설명하는 말투로 개선해 달라고 요청함.
+- 변경 내용: NBTI는 선호를 고정 유형이 아닌 편안한 선택 경향으로 설명하고, ADHD는 일상 실행 경험과 환경적 지원을 연결하며, 사이코패스 관련 성향은 낙인·위험성 판정을 피하면서 관계·행동 선택을 설명하도록 일반·전문 서술을 대화형 문장으로 개편. 질문·선택 답변 직접 노출 및 진단 단정은 계속 금지.
+- 기준 커밋: `d65cf406686415864490eead1535de223bb1e4d7`. 소스 변경 커밋: `d4345b44a54607576d82e631b0923378dbd1fbcf`.
+- 검증: GitHub 저장 성공 및 공식 브랜치 커밋 생성 확인. 단위 테스트·CI는 아직 실행 전. APK 빌드 없음.
