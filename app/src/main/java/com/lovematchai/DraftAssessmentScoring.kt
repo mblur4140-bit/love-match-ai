@@ -287,7 +287,7 @@ internal object DraftAssessmentEngine {
         test: DraftTest, domains: List<DraftDomainResult>, answered: Int, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
-        append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. ")
+        append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. 기준 기간은 ${test.instructions}입니다. ")
         append("응답 범위는 ${(coverage * 100).toInt()}%이며, 결과는 선택한 기간과 상황을 바탕으로 한 자기이해 자료입니다.\n")
         selectedContext?.let { append("선택한 관계·생활 맥락: ${it}.\n") }
         append("\n")
@@ -310,6 +310,7 @@ internal object DraftAssessmentEngine {
         answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("${test.title} — 응답 근거와 영역별 해석\n")
+        append("응답 기준 기간: ${test.instructions}\n")
         append("응답 ${answered}/${test.questions.size}개 · 응답 범위 ${(coverage * 100).toInt()}%\n")
         selectedContext?.let { append("선택한 관계·생활 맥락: ${it}\n") }
         append("\n")
@@ -319,7 +320,7 @@ internal object DraftAssessmentEngine {
             val mean = domain.meanScore
             if (mean != null) {
                 append("이 영역에서 응답한 ${domain.answered}개 문항의 평균 신호는 ${String.format(Locale.US, "%.2f", mean)}/4이며, ${scorePhrase(mean, domain.meaning, domain.metric)} 응답으로 요약됩니다. ")
-                append(meaningNote(domain.meaning))
+                append(meaningNote(domain.meaning, domain.metric))
                 val scores = domain.evidence.mapNotNull { it.interpretedScore }
                 if (scores.size >= 2 && scores.maxOrNull()!! - scores.minOrNull()!! >= 2.0) {
                     append("다만 같은 영역 안에서도 문항별 응답 차이가 보여, 이 주제를 한 가지 방식으로만 설명하기는 어렵습니다. ")
@@ -374,10 +375,14 @@ internal object DraftAssessmentEngine {
         return base[band]
     }
 
-    private fun meaningNote(meaning: DraftSignalMeaning): String = when (meaning) {
+    private fun meaningNote(meaning: DraftSignalMeaning, metric: EvidenceMetric): String = when (meaning) {
         DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "높은 값은 해당 경험을 더 자주 또는 더 크게 보고했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
         DraftSignalMeaning.PERSONAL_RESOURCE -> "높은 값은 해당 자원이나 기술을 더 자주 활용한다고 보고했다는 뜻이며, 개인의 우열을 의미하지 않습니다. "
-        DraftSignalMeaning.PATTERN_ENDORSEMENT -> "높은 값은 해당 경험이나 패턴에 더 동의했다는 뜻이며, 문제나 장애의 정도를 의미하지 않습니다. "
+        DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (metric == EvidenceMetric.AGREEMENT) {
+            "높은 값은 해당 경험이나 패턴에 더 동의했다는 뜻이며, 문제나 장애의 정도를 의미하지 않습니다. "
+        } else {
+            "높은 값은 해당 변화의 빈도·지속 기간·생활 영향이 더 컸다고 보고했다는 뜻이며, 진단을 의미하지 않습니다. "
+        }
         else -> "이 응답은 점수나 유형 판정에 사용하지 않습니다. "
     }
 
