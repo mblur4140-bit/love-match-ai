@@ -32,7 +32,7 @@ internal object AssessmentNarrativeComposer {
     ): AssessmentNarrativeComposition {
         val facets = profile.facets.associateBy { it.facetId }
         val general = plan.generalInsights.distinctBy { it.id }.mapNotNull { insight ->
-            composeGeneral(insight, facets)
+            composeGeneral(insight, facets, profile.assessmentId)
         }
         val professional = plan.professionalInsights.distinctBy { it.id }.mapNotNull { insight ->
             composeProfessional(insight, facets)
@@ -42,7 +42,8 @@ internal object AssessmentNarrativeComposer {
 
     private fun composeGeneral(
         insight: AssessmentNarrativeInsight,
-        facets: Map<String, AssessmentFacetProfile>
+        facets: Map<String, AssessmentFacetProfile>,
+        assessmentId: String
     ): AssessmentNarrativeSection? {
         val facet = insight.facetIds.firstNotNullOfOrNull(facets::get) ?: return null
         val mean = insight.meanSignal ?: facet.meanSignal ?: return null
@@ -50,8 +51,8 @@ internal object AssessmentNarrativeComposer {
             facet.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                 nbtiPreference(facet.facetLabel, mean, insight.signalRange)
             insight.kind == AssessmentNarrativeInsightKind.PERSONAL_RESOURCE ->
-                resourceNarrative(facet.facetLabel, mean, facet.metric, profile.assessmentId)
-            else -> experienceNarrative(facet.facetLabel, insight, facet.metric, mean, profile.assessmentId)
+                resourceNarrative(facet.facetLabel, mean, facet.metric, assessmentId)
+            else -> experienceNarrative(facet.facetLabel, insight, facet.metric, mean, assessmentId)
         }
         return AssessmentNarrativeSection(insight.id, text)
     }
