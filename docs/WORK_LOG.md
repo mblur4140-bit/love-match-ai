@@ -6255,3 +6255,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과: 두 실행 모두 Kotlin 컴파일 성공, 256개 테스트 중 254개 통과·2개 실패. 첫 실패는 단일검사 영역 비교 출력 형식 변경 후 기존 assertion을 갱신하지 않은 테스트 기대값 문제였다. 두 번째는 추가 검사 전문 리포트의 문단 도입 다양성 테스트로, 점수화되지 않은 상황 정보 문단까지 포함한 검증 범위와 공통 도입문이 원인 후보였다.
 - 후속 수정: 비교 assertion을 새 출력 형식으로 갱신하고, 점수화된 영역의 이야기 도입만 검사하도록 테스트 범위를 명확히 했다. 전문 리포트는 영역별 고유 장면을 첫 문장으로 먼저 제시하도록 수정했다.
 - 검증 상태: 위 두 실행은 수정 전 소스를 대상으로 한 실패이며, 후속 커밋에서 재검증 중이다. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:40:40 KST — 이야기체 리포트 중복 제거 및 도입 다양성 회귀 검증 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 21개 검사 상세·질문·진행률·일반/전문 리포트(114–116, 118–135)
+- 대형 기능 모듈: 검사별 근거 기반 이야기체 리포트 생성 및 영역 간 종합 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `DraftAssessmentEngine.generalNarrative`, `DraftAssessmentEngine.professionalNarrative`, `OneStageScoring.oneStageDomainNarrative`, `profileContrastSummary`, `AssessmentEvidenceTagsTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사용자는 이야기식 설명이 여러 영역과 종합 요약에서 겹쳐 반복되지 않도록 정리해 달라고 요청했다.
+- 변경 내용: 영역별 이야기 문단은 각 주제의 장면과 선택 답변 맥락을 설명하고, 영역 간 비교는 별도 단일 문단에서 한 번만 제시하도록 역할을 분리했다. 이미 영역 본문에서 설명한 두드러진 점수를 별도 강조 문단에서 반복하지 않도록 제거했다. 응답 변동 요약은 세부 영역 설명을 복사하지 않고 차이가 집중된 주제와 해석 범위만 설명하도록 조정했다. 추가 검사 전문 리포트는 각 영역 고유의 생활 장면을 먼저 제시하도록 도입 순서를 정리했다. 중복 노출·문단 도입 다양성 회귀 테스트를 보완했다.
+- 보존 사항: 문항·선택지·답변 ID·태그·점수 산출·NBTI 축 판정·검사 분류 및 안전 안내는 변경하지 않았다.
+- 검증 기준 브랜치/소스 커밋: `theme2-current` / `ac5c658fbbbbbe54c192cfc8dba4b8c789fc2847`.
+- CI 결과: run `51800932744` — 성공. canonical source 확인 및 `Compile and run unit tests (no APK packaging)` 단계 통과. APK 패키징은 수행하지 않았다.
+- 검증 상태: 자동 단위 테스트 통과. APK 빌드 및 실기기 UI 검증은 별도 수행하지 않았다.
