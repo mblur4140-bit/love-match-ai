@@ -7302,3 +7302,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 86862f33539919e58aa617c6538b5de6dd4453aa
 - 결과 커밋: 11c8ad68807e738a66dcea6bb5237de5f4008b43
 - 검증 상태: 테스트 코드 수정 및 커밋 확인. CI 실행 대기. APK 빌드/실기기 검증 미실시.
+
+
+### 2026-12-26 03:00:18 KST — 대조 근거 서술 분기의 남은 Kotlin 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 이야기 문장 조립 계층
+- 대형 기능 모듈: 대조 근거가 있을 때만 어려움 조건을 출력하는 이야기 문장
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose의 HIGHER_BURDEN_SIGNAL 문자열
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+- 변경 이유: CI run 51824995931 컴파일 로그에서 대조 문구 안의 한국어 조사와 붙은 difficulty 변수가 unresolved reference로 처리되는 오류를 확인했다.
+- 변경 내용: 해당 문자열 보간을 "${difficulty}에서는"으로 수정해 Kotlin 식별자 경계를 명시했다.
+- 기준 커밋: 099b005ed9389414030660e87632fcaf20507583
+- 결과 커밋: ee8b725606afea0d6423488083359f7ff6a88249
+- 검증 상태: 수정 및 커밋 확인. 최신 CI 재실행 대기. run 51824995931은 이 보간 오류로 컴파일 실패했으며 성공으로 간주하지 않는다.
