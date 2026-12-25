@@ -6212,3 +6212,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `3d7a317533d51eb2458147b66af6a2770a340f4b`.
 - 결과 소스 커밋: `97e9c474f8aad33fc840e70073e6a4708053cbb4`.
 - 검증 상태: 소스 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-25 23:37:01 KST — 리포트 비교 요약 테스트 및 문단 도입 진단 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 생성 단위 테스트
+- 대형 기능 모듈: 일반·전문 리포트 의미 중복 및 문단 도입 다양성 회귀 검증
+- 작은 세부 모듈: `sameOneStageAnswersAreInterpretedThroughTheFullResponseProfile`, `reportDomainParagraphsUseVariedNarrativeOpenings`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 단일검사 영역 비교가 별도 단일 문단으로 이동한 데 맞춰 기존 assertion을 새 출력 형식으로 갱신해야 했다. 전문 추가 검사 도입 다양성 검증은 점수화되지 않은 상황 정보 문단까지 포함해 반복 안내문을 세고 있어, 실제 점수 영역의 이야기 도입만 검사하도록 범위를 명확히 한다.
+- 변경 내용: 영역 비교 요약 테스트를 새 제목·문장 형식에 맞게 갱신했다. 문단 도입 테스트는 점수화된 영역만 대상으로 하며 검사명과 실제 도입문 목록을 오류 메시지에 포함하도록 보완했다. NBTI·ADHD·사이코패스 도입 진단에도 실제 문단 시작을 표시한다.
+- 보존 사항: 테스트 변경만 수행했으며 앱 기능·점수·문항·응답은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `edca701469655bdcabf81d674b8c9113260952a1`.
+- 결과 테스트 커밋: `5d8e9724f0fdf0605bcde42af385eaa0dab63e17`.
+- 검증 상태: 테스트 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
