@@ -5714,3 +5714,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 응답 근거 기반 패턴 선택, 무작위 문장 섞기 금지, 검사·영역·지표·응답 분산에 따른 구조 선택, 일반/전문 깊이 차별화, 근거 없는 해석 및 반복 금지 원칙 추가.
 - 기준 커밋: `8651bfb955ab0ca1373f5c1caebc1d302800f976`. 규칙 문서 변경 커밋: `74afb9e94c50c0a5aff71c68aff66faae5a7c653`.
 - 검증: GitHub 저장 성공. 코드 검증은 Actions run 51792361315 진행 중. APK 빌드 없음.
+
+
+### 2026-12-25 22:28:44 KST — 중간 빈도 응답을 관찰형 문장으로 통일
+- 작업자: ChatGPT
+- 앱 페이지: ADHD·사이코패스 결과 일반·전문 리포트. 대형 기능 모듈: 응답 빈도별 자연어 해석. 작은 세부 모듈: `OneStageScoring.responseLevelPhrase`.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 중간 빈도 구간만 '빈도가 달랐어요'로 끝나 다른 구간의 관찰형 표현과 문장 형태가 달라지고, 테스트의 '나타났어요' 기대 문구와도 불일치함.
+- 변경 내용: 중간 구간을 '상황에 따라 빈도가 달라지는 모습이 나타났어요'로 바꿔 상황 차이를 설명하면서도 실제 응답에서 관찰된 모습으로 자연스럽게 마무리.
+- 기준 커밋: `f5ce1095debaa57a7f8d842bc8e0d4f03a1f5515`. 소스 수정 커밋: `3b2ba0a167981932df5e284a1018f652885dbd56`.
+- 검증: GitHub 커밋 및 현재 공식 브랜치 내용 확인. CI 단위 테스트 결과 대기. APK 빌드 없음.
