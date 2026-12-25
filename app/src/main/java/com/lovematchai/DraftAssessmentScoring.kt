@@ -1208,21 +1208,34 @@ internal object DraftAssessmentEngine {
     ): String? {
         if (domain.metric != EvidenceMetric.DURATION) return null
         val bipolarItems = domain.evidence.filter { it.questionId == "BIP-13" || it.questionId == "BIP-24" }
-        val noEpisode = bipolarItems.any { item ->
+        val noEpisodeItems = bipolarItems.filter { item ->
             item.selectedTexts.any { it == "해당 시기가 없었다" }
         }
-        if (!noEpisode) return null
+        if (noEpisodeItems.isEmpty()) return null
 
         val hasDuration = bipolarItems.any { (it.interpretedScore ?: 0.0) > 0.0 }
+        val allDurationItemsConfirmNoEpisode =
+            domain.total == 2 && bipolarItems.size == 2 && noEpisodeItems.size == 2
+        val hasUnresolvedAnswer = bipolarItems.any {
+            it.interpretedScore == null && it.selectedTexts.isNotEmpty()
+        }
         return when {
             hasDuration && professional ->
                 "점수화된 지속 기간 응답 ${domain.scoredCount}개에 해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어, 하나의 지속 기간으로 요약하지 않습니다."
             hasDuration ->
                 "기간 문항 중에는 해당 시기가 없었다는 답과 실제 기간을 선택한 답이 함께 있어, 지속 기간을 하나로 단정하지 않아요."
+            allDurationItemsConfirmNoEpisode && professional ->
+                "점수화된 지속 기간 응답 ${domain.scoredCount}개에서 최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다는 응답이 확인됩니다. 이를 짧은 지속 기간을 보고한 것으로 해석하지 않습니다."
+            allDurationItemsConfirmNoEpisode ->
+                "최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다고 답했어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."
+            hasUnresolvedAnswer && professional ->
+                "한 지속 기간 문항에서는 해당 시기가 없었다는 응답이 확인됐지만, 다른 지속 기간 문항은 판단하기 어려워 전체 기간을 하나로 단정하지 않습니다."
+            hasUnresolvedAnswer ->
+                "한 지속 기간 문항에서는 해당 시기가 없었다고 답했지만, 다른 지속 기간 문항은 판단하기 어려워 전체 기간을 하나로 정리하지 않아요."
             professional ->
-                "점수화된 지속 기간 응답 ${domain.scoredCount}개에서 최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다. 이를 짧은 지속 기간을 보고한 것으로 해석하지 않습니다."
+                "한 지속 기간 문항에서는 해당 시기가 없었다는 응답이 확인됐지만, 다른 문항은 응답되지 않아 전체 기간을 단정하지 않습니다."
             else ->
-                "최근 12개월 동안 해당 시기가 없었다고 답했어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."
+                "한 지속 기간 문항에서는 해당 시기가 없었다고 답했지만, 다른 문항은 응답되지 않아 전체 기간을 하나로 정리하지 않아요."
         }
     }
 
