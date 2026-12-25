@@ -239,7 +239,7 @@ internal object AssessmentNarrativeEngine {
             .values.mapNotNull { group ->
                 val domains = group.groupBy { it.domain }.mapNotNull { (domain, items) ->
                     val values = items.mapNotNull { it.comparisonValue }
-                    if (values.isEmpty()) null else domain to values.average()
+                    if (values.size < 2) null else domain to values.average()
                 }
                 if (domains.size < 2) null else {
                     val low = domains.minByOrNull { it.second }!!

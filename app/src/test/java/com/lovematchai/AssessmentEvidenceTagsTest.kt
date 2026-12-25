@@ -634,6 +634,24 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+    @Test fun profileStoryRequiresTwoEvidenceItemsPerComparedDomain() {
+        fun item(domain: String, score: Double) = AssessmentNarrativeEvidence(
+            domain = domain,
+            prompt = "일상에서 어떤 선택을 하나요?",
+            selectedText = "선택을 살펴본다.",
+            score = score,
+            meaning = "BEHAVIOR",
+            metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+            contextTags = setOf("daily_function"),
+            comparisonGroup = "ADHD",
+            comparisonValue = score
+        )
+        val oneEach = listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
+        assertNull(AssessmentNarrativeEngine.profileStory(oneEach, professional = false))
+        val twoEach = oneEach + listOf(item("주의 유지", 1.0), item("정리·작업기억", 4.0))
+        assertNotNull(AssessmentNarrativeEngine.profileStory(twoEach, professional = false))
+    }
+
     @Test fun narrativeEngineConnectsDifferentContextScenesWithinOneDomain() {
         val evidence = listOf(
             AssessmentNarrativeEvidence("관계", "사람들과 대화할 때", "대화로 해결한다", 4.0,
