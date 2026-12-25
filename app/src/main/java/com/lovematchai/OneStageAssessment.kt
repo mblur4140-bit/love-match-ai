@@ -633,11 +633,11 @@ internal object OneStageQuestionBank {
             OneStageChoice("E", "별도 장치 없이도 주의를 유지하고 흐름을 이어 간다.", 0),
         )),
         OneStageQuestion("ADHD-03", "주의 유지", "반복적이거나 익숙한 일을 할 때 집중을 유지하려면 무엇이 필요한가요?", listOf(
-            OneStageChoice("A", "흥미나 긴급성에 따라 집중 차이가 커서 과제 조건을 조정한다.", 2),
-            OneStageChoice("B", "주변 자극이나 다른 생각으로 흐름이 자주 끊겨 다시 돌아오는 시간이 든다.", 3),
-            OneStageChoice("C", "시작·유지·복귀가 반복해서 어려워 외부 확인이나 마감 압박에 의존하는 경우가 많다.", 4),
-            OneStageChoice("D", "별도 장치 없이도 주의를 유지하고 흐름을 이어 간다.", 0),
-            OneStageChoice("E", "메모·알림·짧은 휴식 같은 간단한 장치를 쓰면 안정적으로 이어 간다.", 1),
+            OneStageChoice("A", "상대의 말을 끝까지 들은 뒤 내 생각을 차분히 전한다.", 0),
+            OneStageChoice("B", "끼어들고 싶은 마음이 들면 핵심을 메모하거나 잠시 기다리며 차례를 지킨다.", 1),
+            OneStageChoice("C", "친숙하거나 흥미로운 대화에서는 생각이 떠오르는 대로 중간에 말을 보탤 때가 있다.", 2),
+            OneStageChoice("D", "생각을 잊을까 봐 상대의 말이 끝나기 전에 내 의견을 시작하는 편이다.", 3),
+            OneStageChoice("E", "상대가 말을 마치기 전에 대화를 끊고 내 말을 먼저 전하는 일이 잦다.", 4),
         )),
         OneStageQuestion("ADHD-04", "정리·작업기억", "외출할 때 챙겨야 할 물건이 여러 개라면 어떻게 준비하나요?", listOf(
             OneStageChoice("A", "주변 자극이나 다른 생각으로 흐름이 자주 끊겨 다시 돌아오는 시간이 든다.", 3),
@@ -752,11 +752,11 @@ internal object OneStageQuestionBank {
             OneStageChoice("E", "상대에게 미칠 영향보다 내 목적 달성이 우선되어 상대의 불편을 뒤로 미루는 경우가 많다.", 4),
         )),
         OneStageQuestion("PSY-02", "자기중심성", "친구가 도움을 요청했지만 내 일정도 바쁜 상황이라면 어떻게 하나요?", listOf(
-            OneStageChoice("A", "기본적인 배려를 지키면서 내 책임과 여유가 가능한 범위에서 대응한다.", 1),
-            OneStageChoice("B", "상대와 관계의 맥락을 더 살핀 뒤 상황에 맞춰 반응을 정한다.", 2),
-            OneStageChoice("C", "내 목표나 편의를 먼저 정한 뒤 필요할 때 상대의 입장을 고려한다.", 3),
-            OneStageChoice("D", "상대에게 미칠 영향보다 내 목적 달성이 우선되어 상대의 불편을 뒤로 미루는 경우가 많다.", 4),
-            OneStageChoice("E", "내 목적과 상대의 입장을 함께 확인하고 서로 납득할 방법을 찾는다.", 0),
+            OneStageChoice("A", "실행 전에 필요한 준비와 내 여건을 간단히 확인한다.", 1),
+            OneStageChoice("B", "하고 싶은 마음이 커도 일정·비용·함께할 사람에게 미칠 영향 중 중요한 조건을 살핀다.", 2),
+            OneStageChoice("C", "먼저 실행 방향을 정하고 세부 조건은 진행하면서 맞춘다.", 3),
+            OneStageChoice("D", "결과나 주변 영향을 충분히 살피기 전에 바로 실행에 옮기는 편이다.", 4),
+            OneStageChoice("E", "목표·시간·비용과 다른 사람에게 미칠 영향을 차례로 확인한 뒤 결정한다.", 0),
         )),
         OneStageQuestion("PSY-03", "자기중심성", "대화에서 상대가 중요하게 여기는 이야기를 길게 할 때 어떻게 반응하나요?", listOf(
             OneStageChoice("A", "상대와 관계의 맥락을 더 살핀 뒤 상황에 맞춰 반응을 정한다.", 2),
