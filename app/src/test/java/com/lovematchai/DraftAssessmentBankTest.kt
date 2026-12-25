@@ -528,7 +528,7 @@ class DraftAssessmentBankTest {
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         listOf("ALC-11", "ALC-13", "ALC-20").forEach { id ->
             val question = alcohol.questions.first { it.id == id }
-            assertTrue("$id asks how often the consequence occurred", question.prompt.contains("얼마나 자주") || question.prompt.contains("적이 있었나요"))
+            assertTrue("$id explicitly asks for occurrence frequency", question.prompt.contains("얼마나 자주"))
             assertEquals("$id counts occurrence frequency, not impact severity",
                 EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(alcohol, question).metric)
         }
