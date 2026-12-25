@@ -7133,3 +7133,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `6aac93cfbd4ba0ddff7c3d5ecdf9ee8a2809c1c6`
 - 결과 커밋: `e195c7108c46782cc3a2e3b6534b727ce8edec66`
 - 검증 상태: 테스트 기대값 수정 및 커밋 확인. 수정 커밋 기준 CI 재검증 진행 중.
+
+
+### 2026-12-26 02:48:23 KST — 근거 검증형 이야기 문장 조립기 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서사 인프라
+- 대형 기능 모듈: 확인된 개인 자원 근거를 일반·전문 리포트의 이야기 문장으로 변환
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose; AssessmentNarrativeStorySections
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+- 사용자 요청/이유: 검사 태그와 응답 근거에 맞춰 약점이 나타나는 조건, 자원이 강점으로 작동하는 조건, 전환 후 추가 이점을 자연스러운 이야기로 표현한다.
+- 변경 내용: 매칭된 이야기 ID·facet ID·문항 ID를 다시 대조하고 PERSONAL_RESOURCE 의미, 점수화 응답, 맥락/안전 제외, 서로 다른 응답 3개 이상을 재검증한 뒤에만 문장을 생성한다. 일반 리포트는 생활 장면과 전환 효과를 자연어로 설명하고, 전문 리포트는 자원 근거 수·전환 조건·추가 이점·비유의 한계를 별도로 기록한다.
+- 기준 커밋: 6552799d2b51cbcc81d357b6b66d1acf0be0ca6f
+- 결과 커밋: bf3e53747ae21186c5873b83ddd0fe048fe0f936
+- 검증 상태: 파일 생성 및 커밋 확인. 실제 리포트 연결 및 CI 단위 테스트는 다음 단계에서 수행 예정. APK 빌드/실기기 검증 미실시.
