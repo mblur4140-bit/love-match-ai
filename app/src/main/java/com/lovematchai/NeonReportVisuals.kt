@@ -311,6 +311,63 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     }
 }
 
+@Composable
+private fun NeonReportIndexLabel(title: String, mean: Double, detail: String) {
+    val n=NeonAssessmentDesign
+    Column(Modifier.fillMaxWidth().padding(vertical=5.dp),
+        horizontalAlignment=Alignment.CenterHorizontally, verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        Text("${(mean.coerceIn(0.0,4.0)/4.0*100).roundToInt()}%",
+            color=n.ink,fontSize=27.sp,fontWeight=FontWeight.ExtraBold)
+        Text(title,color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
+        Text(detail,color=n.muted,fontSize=11.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
+    }
+}
+
+@Composable
+private fun StressFactorNetwork(signals: List<ReportResponseSignal>) {
+    val n=NeonAssessmentDesign
+    val colors=signalColors
+    Canvas(Modifier.fillMaxWidth().height(174.dp).semantics {
+        contentDescription="스트레스 관련 요인 연결 벡터. 연결은 함께 측정된 영역을 나타내며 인과관계를 뜻하지 않습니다."
+    }) {
+        val center=Offset(size.width/2f,size.height/2f)
+        val radius=minOf(size.width*.34f,size.height*.39f)
+        val points=signals.indices.map { index ->
+            val angle=(-Math.PI/2.0)+(2.0*Math.PI*index/signals.size)
+            Offset(center.x+cos(angle).toFloat()*radius,center.y+sin(angle).toFloat()*radius)
+        }
+        points.forEachIndexed { index, point ->
+            val color=colors[index%colors.size]
+            drawLine(color.copy(alpha=.30f),center,point,2.dp.toPx())
+            drawLine(n.blue.copy(alpha=.16f),point,points[(index+1)%points.size],1.dp.toPx())
+        }
+        drawCircle(Brush.radialGradient(listOf(n.cyan.copy(alpha=.28f),Color.Transparent)),22.dp.toPx(),center)
+        drawCircle(n.cyan.copy(alpha=.9f),5.dp.toPx(),center)
+        points.forEachIndexed { index, point ->
+            val value=signals[index].mean.coerceIn(0.0,4.0).toFloat()/4f
+            val color=colors[index%colors.size]
+            drawCircle(color.copy(alpha=.16f),12.dp.toPx()+value*5.dp.toPx(),point)
+            drawCircle(color,4.dp.toPx()+value*3.dp.toPx(),point)
+            drawCircle(Color.White.copy(alpha=.9f),1.5.dp.toPx(),point)
+        }
+    }
+    signals.forEachIndexed { index, signal ->
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+            Box(Modifier.size(18.dp).background(colors[index%colors.size],CircleShape),
+                contentAlignment=Alignment.Center) {
+                Text((index+1).toString(),color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
+            }
+            Text(signal.title,color=n.ink,fontSize=12.sp,fontWeight=FontWeight.SemiBold,
+                modifier=Modifier.weight(1f))
+            Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),
+                color=n.muted,fontSize=11.sp)
+        }
+    }
+    Text("연결선은 함께 측정된 요인의 구조를 나타내며, 요인 사이의 원인·결과를 의미하지 않습니다.",
+        color=n.muted,fontSize=10.sp,lineHeight=14.sp)
+}
+
 /** No score is synthesized for draft assessments, psychopathy, or absent legacy data. */
 @Composable
 internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional: Boolean) {
@@ -338,18 +395,47 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
         val mean=signals.map { it.mean }.average()
         val label=if(record.route==Theme2Routes.PSYCHOPATHY_TEST) "사이코패스 성향 지수" else "영역 종합 응답 지수"
         NeonPanel(accent=accent) {
-            NeonReportIndexHero(label,(mean/4.0).toFloat(),accent,
+            if(signals.size>=3) {
+                NeonReportIndexLabel(label,mean,"전체 점수화 영역의 자기보고 평균 · 0–4 척도 환산")
+                ResponseRadar(signals)
+                signals.forEachIndexed { index, signal ->
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                        horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                        Text("${index+1}.",color=signalColors[index%signalColors.size],
+                            fontSize=12.sp,fontWeight=FontWeight.Bold)
+                        Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                        Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),
+                            color=n.muted,fontSize=11.sp)
+                    }
+                }
+            } else NeonReportIndexHero(label,(mean/4.0).toFloat(),accent,
                 "전체 점수화 영역의 자기보고 응답 평균을 0–100 범위로 환산")
-            if(signals.size>=3) ResponseRadar(signals)
         }
     } else if (professional && draftGroups.isNotEmpty()) {
         NeonPanel(accent=accent) {
             Text("전체 문항 측정 지수",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
             draftGroups.forEachIndexed { index, group ->
                 if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
-                NeonReportIndexHero(group.title,(group.mean/4.0).toFloat(),accent,
-                    "${group.metric} · ${group.mean.let { String.format(java.util.Locale.US,"%.2f",it) }}/4 · ${group.mean.let { (it/4.0*100).roundToInt() }}%")
-                if(group.signals.size>=3) ResponseRadar(group.signals)
+                if(group.signals.size>=3) {
+                    NeonReportIndexLabel(group.title,group.mean,
+                        "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4")
+                    if(record.route==124 && group.meaning.contains("경험 빈도")) {
+                        StressFactorNetwork(group.signals)
+                    } else {
+                        ResponseRadar(group.signals)
+                        group.signals.forEachIndexed { signalIndex, signal ->
+                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                                horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Text("${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
+                                    fontSize=12.sp,fontWeight=FontWeight.Bold)
+                                Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                                Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),
+                                    color=n.muted,fontSize=11.sp)
+                            }
+                        }
+                    }
+                } else NeonReportIndexHero(group.title,(group.mean/4.0).toFloat(),accent,
+                    "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · ${(group.mean/4.0*100).roundToInt()}%")
             }
             Text("서로 다른 측정 의미·척도는 하나의 점수로 합산하지 않았습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
         }
@@ -368,10 +454,6 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             signals.isNotEmpty() -> {
                 Text("영역별 자기보고 응답",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("자체 문항 선택값의 평균(0–4)이며 임상 점수나 진단 기준이 아닙니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
-                if(professional && signals.size>=3) {
-                    ResponseRadar(signals)
-                    Text("그래프 축 번호",color=n.muted,fontSize=11.sp,fontWeight=FontWeight.SemiBold)
-                }
                 signals.forEachIndexed { i,s ->
                     val color=signalColors[i%signalColors.size]
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
