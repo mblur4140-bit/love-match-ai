@@ -921,7 +921,7 @@ internal object DraftAssessmentEngine {
                 EvidenceMetric.AGREEMENT -> listOf(
                     "이 설명에 동의하는 정도는 낮았어요.", "일부 상황에서만 이 설명에 가까웠어요.",
                     "동의하는 부분과 그렇지 않은 부분이 함께 있어요.", "대체로 이 설명에 동의했어요.",
-                    "이 설명이 자신의 경험과 상당히 맞닿아 있어요."
+                    "이 설명에 매우 동의했어요."
                 )[band]
                 else -> listOf(
                     "해당 경험에 관한 응답 신호는 낮았어요.", "응답 신호가 비교적 낮았어요.",
