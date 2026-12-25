@@ -4545,3 +4545,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 초안 256문항 테스트가 각 문항별 선택지와 점수 신호, 측정 방식 및 해석 주의 태그를 대조하도록 갱신.
 - 기준 커밋: `7a8190f67a0ddcbfe5093b435b49663a9e282631`. 결과 커밋: `dce6ad415b13e3886ea6b11c8b3a3680623d2261`.
 - 검증: 테스트 소스 저장 성공. 실행은 화면 통합 후 예정.
+
+
+### 2026-12-25 19:51:49 KST — 미응답·건너뛰기 상태 분리
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 추가 18개 검사 질문·진행. 대형 기능 모듈: 응답 완료·응답 누락 판별. 작은 세부 모듈: `DraftAssessmentEngine.isComplete`, `SKIPPED_ANSWER`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 실제 선택 응답과 사용자가 의도적으로 건너뛴 문항을 구분하는 전용 sentinel 추가. 건너뛰기는 다음 문항으로 진행할 수 있지만 응답률·채점 근거에는 포함되지 않음.
+- 기준 커밋: `8aaf321c5941b46f1e7571330cca075508c92faf`. 결과 커밋: `0d0924e61898f1375f63c4903d8a703813396c1b`.
+- 검증: 저장 성공. UI 연결 후 테스트 예정.
