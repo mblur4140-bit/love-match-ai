@@ -6007,3 +6007,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 결과: canonical source 확인 성공, ` :app:testDebugUnitTest` 성공, 전체 workflow 성공. 로그의 Gradle 결과는 `BUILD SUCCESSFUL in 2m 2s`.
 - 확인 범위: 추가 8개 검사 선택지의 점수·극성·측정 지표·태그 보존 테스트, 동일 점수에서 선택 답변 맥락에 따라 서술 요약이 달라지는 테스트, 원문 답변 직접 인용 방지 테스트, 단일 검사 문단 도입 다양화 및 문항별 응답 변동 서술 테스트를 포함한다.
 - APK 빌드·패키징·실기기 검증은 수행하지 않았다. 사용자의 기존 지침대로 질문·응답 보강과 검증을 먼저 진행한다.
+
+### 2026-12-25 23:13:30 KST — ADHD·사이코패스 답변 선택지의 문항 맥락 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ADHD 성향 체크(18문항), 사이코패스 성향 체크(27문항)의 질문·응답 및 일반/전문 리포트
+- 대형 기능 모듈: 단일 검사 질문 은행·응답 근거 수집·서술형 리포트
+- 작은 세부 모듈: `OneStageQuestionBank.responseFocus`, `responseDetail`, `contextualize`, `OneStageScoring.oneStageQualitativeEvidenceSummary`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: ADHD 18문항과 사이코패스 27문항은 각 검사에서 사실상 5개 공통 답변 문구만 반복되어, 읽기·기억·전환·관계·보상·공감·충동 등 질문별 상황이 선택 답변에 충분히 드러나지 않았다.
+- 변경 내용: 45개 문항에 고유한 상황 맥락을 연결하고, 각 영역의 신호값에 맞는 구체적인 행동·대응 설명을 답변 뒤에 추가했다. 선택된 응답의 세부 내용은 일반·전문 리포트에서 원문 인용 없이 영역별 행동 맥락으로 요약된다.
+- 보존 사항: 문항 ID·문항 수·질문 순서·선택지 라벨·선택지 순서·기존 signal 값과 `AssessmentChoiceTags` 산출 결과는 변경하지 않았다. 점수 평균과 변동 판정에도 정성 요약을 입력하지 않는다.
+- 기준 브랜치/커밋: `theme2-current` / `de8ada3411dbffc5b5b6ad7c275994954429b71e`.
+- 소스·테스트 커밋: `3795f9420a85c123c40470f5407c8ea5cccedc80`.
+- 검증 상태: signal·라벨·태그 보존, 같은 영역 평균 점수(2.0)에서도 선택 답변의 맥락에 따라 리포트 요약이 달라지는지 확인하는 단위 테스트를 추가했다. CI 실행 대기.
