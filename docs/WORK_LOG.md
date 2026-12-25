@@ -6754,3 +6754,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 74875109d88986f21e604a4da33331984d8ae246.
 - 결과 지도 커밋: 1fa0827df3a808e3f3b28a91cf932f46213a4bef.
 - 검증 상태: 페이지 지도 저장 성공. CI 단위 테스트는 실행 중이며 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:46:32 KST — 심리적 자원과 선호 신호를 분리하는 분석기 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 강점·자원 근거 분석
+- 대형 기능 모듈: 자기보고 자원 신호와 NBTI 선호 프로필의 분리 분석
+- 작은 세부 모듈: AssessmentStrengthContextAnalyzer, AssessmentResourceFinding, AssessmentPreferenceFinding, AssessmentResourceEvidenceState
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentStrengthContextAnalyzer.kt, docs/WORK_LOG.md
+- 변경 이유: 약점이나 증상 신호를 무조건 장점으로 바꾸지 않고, 실제 자원 응답과 성향 선호를 구분해야 한다.
+- 변경 내용: 명시적으로 PERSONAL_RESOURCE로 분류된 근거만 자원 분석 대상으로 삼고, 최소 3개 점수화 근거와 분포 상태를 반영해 확인된 자원·혼합 신호·중간 신호·근거 부족을 구분한다. NBTI의 방향 선호는 별도의 선호 프로필로 보존한다. 증상 경험·행동 신호·안전 신호는 강점 근거로 변환하지 않는다.
+- 보존 사항: 기존 문항·채점·유형·저장·안전 처리 불변.
+- 기준 커밋: 798623a52cc5e0e1b40630ba6ad4ed0f9a7dbc70.
+- 결과 소스 커밋: 7d4599215ae7b3206d1b384e49ab8a7bb555d63f.
+- 검증 상태: 신규 분석기 저장 성공. 테스트 추가 및 CI 검증 대기. APK 빌드·실기기 검증은 수행하지 않았다.
