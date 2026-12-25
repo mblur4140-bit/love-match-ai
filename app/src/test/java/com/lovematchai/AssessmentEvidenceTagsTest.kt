@@ -210,11 +210,17 @@ class AssessmentEvidenceTagsTest {
     }
 
     @Test fun reportDomainParagraphsUseVariedNarrativeOpenings() {
-        fun paragraphLeads(report: String): List<String> =
-            report.split(Regex("(?m)^.+에서는\\n"))
-                .drop(1)
-                .map { it.trim().lineSequence().firstOrNull().orEmpty().substringBefore(".").trim() }
-                .filter { it.isNotBlank() }
+        fun paragraphLeads(report: String, includedHeadings: Set<String>? = null): List<String> {
+            val headings = Regex("(?m)^(.+?)에서는\\n").findAll(report).toList()
+            return headings.mapIndexedNotNull { index, match ->
+                val heading = match.groupValues[1]
+                if (includedHeadings != null && heading !in includedHeadings) return@mapIndexedNotNull null
+                val start = match.range.last + 1
+                val end = headings.getOrNull(index + 1)?.range?.first ?: report.length
+                report.substring(start, end).trim().lineSequence().firstOrNull()
+                    ?.substringBefore(".")?.trim()?.takeIf { it.isNotBlank() }
+            }
+        }
 
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->
@@ -226,8 +232,9 @@ class AssessmentEvidenceTagsTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             val scoredDomains = result.domains.count { it.meanScore != null }
             if (scoredDomains >= 3) {
-                val generalLeads = paragraphLeads(result.generalText).distinct()
-                val professionalLeads = paragraphLeads(result.professionalText).distinct()
+                val scoredHeadings = result.domains.filter { it.meanScore != null }.map { it.domain }.toSet()
+                val generalLeads = paragraphLeads(result.generalText, scoredHeadings).distinct()
+                val professionalLeads = paragraphLeads(result.professionalText, scoredHeadings).distinct()
                 assertTrue(
                     "General report should vary paragraph openings for ${test.title}: $generalLeads",
                     generalLeads.size >= 3
@@ -242,14 +249,10 @@ class AssessmentEvidenceTagsTest {
         OneStageTestId.values().forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
             val result = OneStageScoring.analyze(test, questions, questions.mapIndexed { index, q -> index % q.choices.size })
-            assertTrue(
-                "General report should vary paragraph openings for ${test.name}",
-                paragraphLeads(result.generalText).distinct().size >= 3
-            )
-            assertTrue(
-                "Professional report should vary paragraph openings for ${test.name}",
-                paragraphLeads(result.professionalText).distinct().size >= 3
-            )
+            val generalLeads = paragraphLeads(result.generalText).distinct()
+            val professionalLeads = paragraphLeads(result.professionalText).distinct()
+            assertTrue("General report should vary paragraph openings for ${test.name}: $generalLeads", generalLeads.size >= 3)
+            assertTrue("Professional report should vary paragraph openings for ${test.name}: $professionalLeads", professionalLeads.size >= 3)
         }
     }
 
@@ -439,11 +442,12 @@ class AssessmentEvidenceTagsTest {
         )
         assertTrue(
             "The same target answers should be interpreted against the other domains",
-            contrasted.generalText.contains("전체 영역을 함께 비교하면 ${targetDomain}의 응답 신호가")
+            contrasted.generalText.contains("영역 간 비교\\n") &&
+                contrasted.generalText.contains("${targetDomain}과")
         )
         assertFalse(
             "A uniform profile should not invent a difference between domains",
-            uniform.generalText.contains("전체 영역을 함께 비교하면 ${targetDomain}의 응답 신호가")
+            uniform.generalText.contains("영역 간 비교")
         )
     }
 
