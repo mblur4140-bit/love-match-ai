@@ -9860,3 +9860,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 정정 이유: 상황 태그 서술 수정 작업을 시작할 때 확인한 HEAD는 `3c00dfa4`였으나, 작업 중 다른 metric 보존·매칭 커밋 6건이 먼저 `theme2-current`에 반영된 뒤 실제 소스 변경 커밋이 생성됐다. 따라서 실제 변경 커밋의 부모 기준은 최초 관찰 HEAD가 아니라 직전 최신 커밋이어야 한다.
 - 정정 내용: 앞선 08:05:04 기록의 기준 커밋을 `3c00dfa4b1e53599ce9dab8f403bcc36dc3e9526`에서 실제 부모 커밋 `d6226ca39df02ac4a78e93c955f56eaf2bded1b0`으로 정정한다. 소스 변경 커밋 `67310f68`, `89b68835`, 테스트 커밋 `962c3ffa`는 그대로다. 이전 기록은 삭제·덮어쓰지 않고 이 항목으로 정정 이력을 남긴다.
 - 검증 상태: GitHub commit metadata에서 `67310f68`의 parent SHA를 확인했고, compare API에서 커밋 순서를 대조했다. 현재 HEAD 및 후속 CI는 별도 확인 중. APK 미빌드.
+
+
+### 2026-12-26T08:07:59+09:00 ADHD·사이코패스 단일검사 리포트의 0~4점 신호 구간 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크(115), 사이코패스 성향 체크(116) — 일반·전문 리포트 서술
+- 대형 기능 모듈: 단일 단계 검사 응답 신호 해석 및 리포트 문장 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 `signalBand`; `AssessmentEvidenceTagsTest.behaviorReportsUseTheForwardZeroToFourSignalBands`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 응답 선택지·점수 신호가 리포트 서술에서 올바른 척도 범위로 해석되는지 계속 감사.
+- 발견 내용: ADHD·사이코패스의 선택 신호는 0~4 정방향 행동 경험 척도인데, 리포트의 `signalBand`가 -2~+2 선호 척도에 가까운 음수 경계(-1.2, -0.4, 0.4, 1.2)를 사용했다. 그 결과 0점의 낮은 행동 신호가 '중간 범위'로 표시될 수 있었다. NBTI는 별도 분기에서 -2~+2 척도로 처리되므로 영향 대상에서 제외했다.
+- 변경 내용: ADHD·사이코패스 행동 신호의 구간을 0~4 범위에 맞춰 0.8, 1.6, 2.4, 3.2 경계로 조정했다. 0은 낮은 쪽, 2는 중간 범위, 4는 높은 쪽으로 해석한다. NBTI 방향 선호·유형 산출은 변경하지 않았다.
+- 회귀 테스트: ADHD와 사이코패스 양쪽에서 모든 문항에 0·2·4 신호를 각각 선택한 합성 응답을 만들고 일반 리포트가 낮음·중간·높음 구간을 정확히 출력하며 0점을 중간으로 오인하지 않는지 검증.
+- 기준 커밋: `14cd99d84b9b7fde262d897131ea95a384cf5ce7`.
+- 소스 변경 커밋: `c4f421c33e4ad6c27361c0a745927ef83316f36c`.
+- 테스트 변경 커밋: `b6ee26b46752bcff21bc96212cef6499ecfb9077`.
+- 검증 상태: GitHub 소스·테스트 저장 확인. GitHub Actions 단위 테스트 결과 대기. 로컬 Gradle 실행은 하지 않음. APK 빌드 및 실기기 UI 검증 미실시.
+- APK: 미빌드.
