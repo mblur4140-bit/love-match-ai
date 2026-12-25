@@ -7712,3 +7712,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `c979c6e2a5addca09351558c1bbd3658c8474cb6`, `380b2a64a1714360ce30006cc645054683838927`
 - 로그 작성 시점 기준 결과 커밋: `380b2a64a1714360ce30006cc645054683838927`
 - 검증 상태: 소스 저장 확인. 컴파일·단위 테스트 및 합성 응답 검증 대기. APK 미빌드.
+
+
+### 2026-12-26 04:16:32.202 KST — 근거 기준 변경에 맞춘 회귀 테스트 fixture 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 비교·NBTI 채점 회귀 테스트
+- 대형 기능 모듈: 검사 기록 비교의 공통 NBTI 축 데이터 및 NBTI 유형 근거 검증
+- 작은 세부 모듈: `AssessmentJourneyTest.comparisonUsesOnlyCommonGeneralReportData`, `NeonAssessmentDesignTest.nbtiBalancedAxesAreNotForcedIntoATypeLetter`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentJourneyTest.kt`, `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 CI 실패 fixture가 축/영역당 1개 응답만 제공하면서, 앞서 승인·적용된 최소 3개 점수화 근거 조건을 충족하지 못했다.
+- 변경 내용: 비교 fixture의 각 NBTI 축에 3개 응답을 부여하고, 균형축 NBTI 테스트도 네 축 각각 3개 응답으로 구성해 실제 최소 근거 경계를 검증하도록 수정. 점수 산식·제품 기준은 변경하지 않음.
+- 기준 커밋: 8b78e1671654f9d6683e8ea42de6d045b85e89e6
+- 결과 소스 커밋: `22f63e5c32c6d137ecb2bbbb80a4d5440ba07163`, `4d9974e67038cabc9b4bcfbf22bf0b524f5b59ac`
+- 로그 작성 시점 기준 결과 커밋: `4d9974e67038cabc9b4bcfbf22bf0b524f5b59ac`
+- 검증 상태: 테스트 fixture 저장 확인. CI 실행 대기; APK 미빌드.
