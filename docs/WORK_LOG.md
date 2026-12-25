@@ -4236,3 +4236,23 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 21개 검사 결과 및 내 리포트(11), 관리자 광고 안내. 대형 기능 모듈: 광고 열람 권한·회귀 검증. 작은 세부 모듈: Theme 2 validation / Compile and run unit tests (no APK packaging).
 - 변경 파일: `docs/WORK_LOG.md` (검증 결과 append만; 코드·리소스 변경 없음).
 - 기준 커밋: `5b103a54c8726b6fcd56c51dbb55d1b2dc919219` (`theme2-current`); 소스 변경 커밋 `4613e95e57325deb5a7fd4a9fd79990b4e225a56`. GitHub Actions run 51759613403 / job 160011482917 완료 성공, 정식 브랜치 확인 및 Gradle compile+unit tests 단계 성공 확인. 실제 광고 SDK 시청/중단·관리자 설정 변경의 기기 반영 및 실기기 UI 미검증; APK 미생성. 이 후속 로그 변경의 정확한 diff는 이 항목 추가만이며 소스 검증 대상과 코드 동일.
+
+
+## 2026-12-25 18:16:59 KST — ACTIVE 내 리포트 종합 진척도 벡터 대시보드
+
+- 작업자: ChatGPT
+- 사용자 요청/변경 이유: 보관함 상단을 멋진 대시보드로 구성하고 21개 검사 중 노출된 검사만 전체 원형 진척도와 분야별 막대 진척도로 표시. 최대한 고도화된 벡터 방식 적용.
+- 앱 페이지: ACTIVE 내 리포트(11) 보관함 카드 목록 상단. 검사 상세/관리자 및 HOLD·RETIRED 페이지는 변경하지 않음.
+- 대형 기능 모듈: 공개 검사 범위의 완료율·분야별 집계·데이터 시각화.
+- 작은 세부 모듈: AssessmentArchiveDashboard/assessmentArchiveProgress, AssessmentCategoryProgress/AssessmentArchiveProgress, ArchiveProgressDial/ArchiveCategoryBar/ArchiveCategoryRow/ArchiveMetric, AssessmentArchiveScreen 그리드 헤더, MainActivity 기존 assessmentVisibility 전달, NeonAssessmentDesignTest.archiveProgressUsesExactlyVisibleCatalogRoutesOnce.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt`
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md` (이 append)
+- 변경 내용: 기존 검사 허브의 21개 고유 route 분류(성격과 관계 5, 주의력과 행동 3, 마음 건강 6, 심리 특성과 대처 3, 생활 습관 4)를 공유하여 관리자 공개 설정에 따른 실제 노출 검사만 분모 및 표시 분야로 사용. 실응답 완료 기록의 고유 검사 route만 분자, 기록 ID 중복 및 비노출/샘플/검증 전 초안/미완료 제외. 누적 응답·재검사 수에도 동일 공개 검사 실완료 범위 적용(실재검사마다 응답 수 누적, 완료 검사 수는 1개). 현재 노출된 준비 중 검사도 사용자 요청의 분모에 포함하되 개수를 표시하고 실제 완료만 집계하며 초안 테스트 결과는 영구 완료로 취급하지 않음. 로딩 중에는 수치 미표시, 노출 0개는 대시 처리, 일부 보관 기록 오류 시 로드된 기록 기준 고지. 별도 가상 신뢰도/진단 지표 없음.
+- 디자인: Compose Canvas 해상도 독립 벡터, 다중 발광 스트로크·외부 60개 계기 눈금·내부 노출 검사 수 기반 셀 링·원형 그라데이션 데이터 아크·완료점, 분야별 전용 심벌/색과 1검사당 1셀의 베벨·광택·발광 세그먼트 막대, 부드러운 데이터 애니메이션과 접근성 진행 의미. 화면 폭·글자 크기에 따라 요약/누적 지표 세로 재배치, 소형 카드 그리드 상단의 한 카드로 배치. 사용자 미지정 세부는 기존 B안 및 검사 허브 분류와 통일 기준으로 판단. 카드·상세 열람·전문 재열람 광고·재검사·계정별 보관/암호화·기존 기록·서버 설정 및 권한 변경 없음.
+- 기준 공식 브랜치/커밋: `theme2-current` / `59d291976f9bb742947146a6aced5ee29fbbd166`. 직전 validation 51759957750 완료 성공. 공식 이전 APK run 51744743068/3445 artifact 17832591368 (source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310, 만료 아님)은 이번 변경 미포함.
+- 소스·테스트·페이지 지도 결과 커밋: `a49805c70ca4b5993c97634adba4c72ff2d23979`. GitHub 비교 API 5개 의도한 경로 일치 및 각 커밋 파일 원문 재조회 일치, 기존 보관함 상세/광고 및 카드 목록·저장 구현 동일 문자열 비교 확인. 전체 21개·다섯 분류/노출 일부·중복 재검사·숨김·샘플/초안/미완료 제외·0개 단위 테스트 추가. 최종 HEAD CI compile+unit test 대기, 실제 시각 렌더링 및 기기 UI는 미검증. APK 미생성.
