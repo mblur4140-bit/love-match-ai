@@ -7246,3 +7246,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 5f0a728fed82ed798093d659ff940ca6c2a622e1
 - 결과 커밋: 4a3bfdecb991cfccde13889617cfb2adfd19d4fc
 - 검증 상태: 소스 수정 및 커밋 확인. 수정 후 CI 재실행 대기. 이전 CI는 해당 수정 이전 커밋을 대상으로 실행 중이므로 최신 소스 검증으로 간주하지 않는다.
+
+
+### 2026-12-26 02:56:14 KST — 이야기 문장 한국어 조사 Kotlin 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 이야기 문장 조립 계층
+- 대형 기능 모듈: 근거형 이야기 문장의 문자열 조립 및 컴파일 안정성
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose의 difficulty/analogy 문자열 보간
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+- 변경 이유: GitHub Actions 컴파일 로그에서 한국어 조사와 붙은 문자열 변수가 별도 Kotlin 식별자로 해석되는 오류를 확인했다.
+- 변경 내용: "${difficulty}에서는", "${analogy}이며"처럼 보간 범위를 중괄호로 명시해 컴파일 오류를 수정했다.
+- 기준 커밋: 02e58c06002f4456ef8427eb05600fd69f977c50
+- 결과 커밋: 4cd940723b1e60586a11502e2a89be1b519b2b95
+- 검증 상태: 소스 수정 및 커밋 확인. 최신 CI 재검증 대기. 직전 run 51824597867은 이 보간 오류로 컴파일 실패했으며 성공으로 간주하지 않는다.
