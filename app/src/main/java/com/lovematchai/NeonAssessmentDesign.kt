@@ -6,6 +6,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -20,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -228,83 +233,206 @@ internal fun NeonMenuRow(title:String,subtitle:String,art:String,status:String,o
     }
 }
 
-@Composable
-internal fun NeonCompletionRing(completed:Int,total:Int,modifier:Modifier=Modifier) {
-    val ratio=if(total>0)(completed.toFloat()/total).coerceIn(0f,1f) else 0f
-    Box(modifier.size(100.dp),contentAlignment=Alignment.Center){
-        Canvas(Modifier.fillMaxSize()){
-            val inset=9.dp.toPx();val diam=size.minDimension-2*inset
-            drawArc(NeonAssessmentDesign.outline,-90f,360f,false,Offset(inset,inset),Size(diam,diam),style=Stroke(8.dp.toPx(),cap=StrokeCap.Round))
-            drawArc(NeonAssessmentDesign.cyan,-90f,360f*ratio,false,Offset(inset,inset),Size(diam,diam),style=Stroke(8.dp.toPx(),cap=StrokeCap.Round))
-        }
-        Column(horizontalAlignment=Alignment.CenterHorizontally){Text("${(ratio*100).toInt()}%",color=NeonAssessmentDesign.ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("응답 완료",color=NeonAssessmentDesign.muted,fontSize=10.sp)}
-    }
-}
+/** UI-only display fraction; never an assessment or clinical score. */
+internal fun neonCompletionFraction(completed: Int, total: Int): Float =
+    if (total > 0) completed.toFloat().div(total).coerceIn(0f, 1f) else 0f
 
 @Composable
-internal fun NeonQuestionChoice(label:String,text:String,selected:Boolean,accent:Color,onClick:()->Unit) {
-    val n=NeonAssessmentDesign
-    Card(onClick=onClick,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(15.dp),
-        colors=CardDefaults.cardColors(containerColor=if(selected)n.surfaceSoft else n.surface),
-        border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)accent else n.outline)){
-        Row(Modifier.fillMaxWidth().padding(13.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-            Box(Modifier.size(30.dp).background(if(selected)accent else n.background,RoundedCornerShape(50)),contentAlignment=Alignment.Center){
-                Text(label,color=if(selected)n.background else accent,fontWeight=FontWeight.Bold)
+internal fun NeonCompletionRing(completed: Int, total: Int, modifier: Modifier = Modifier,
+    accent: Color = NeonAssessmentDesign.cyan, caption: String = "응답 완료") {
+    val n = NeonAssessmentDesign
+    val ratio = neonCompletionFraction(completed, total)
+    Box(modifier.size(100.dp).progressSemantics(ratio), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val inset = 9.dp.toPx()
+            val diam = (size.minDimension - 2 * inset).coerceAtLeast(0f)
+            val origin = Offset((size.width - diam) / 2f, (size.height - diam) / 2f)
+            if (diam > 0f) {
+                drawArc(n.outline, -90f, 360f, false, origin, Size(diam, diam),
+                    style = Stroke(8.dp.toPx(), cap = StrokeCap.Round))
+                if (ratio > 0f) drawArc(accent, -90f, 360f * ratio, false, origin, Size(diam, diam),
+                    style = Stroke(8.dp.toPx(), cap = StrokeCap.Round))
             }
-            Text(text,color=n.ink,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.weight(1f))
-            if(selected) Text("✓",color=accent,fontWeight=FontWeight.Bold)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("${(ratio * 100).toInt()}%", color = n.ink, fontSize = 22.sp,
+                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+            Text(caption, color = n.muted, fontSize = 10.sp, textAlign = TextAlign.Center)
         }
     }
 }
 
 @Composable
-internal fun NeonQuestionProgress(domain:String,index:Int,answered:Int,total:Int,accent:Color,onProgress:()->Unit) {
-    val n=NeonAssessmentDesign
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-        Text(domain,color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-        TextButton(onClick=onProgress){Text("${index+1} / $total · 진행 현황",color=accent,fontSize=12.sp)}
+internal fun NeonAssessmentIntro(title: String, description: String, art: String) {
+    val n = NeonAssessmentDesign
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        NeonSymbol(art, Modifier.size(132.dp))
+        Text(title, color = n.ink, fontSize = 24.sp, lineHeight = 30.sp,
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        if (description.isNotBlank()) Text(description, color = n.muted, fontSize = 14.sp,
+            lineHeight = 21.sp, textAlign = TextAlign.Center)
     }
-    LinearProgressIndicator(progress=answered.toFloat()/total.coerceAtLeast(1),modifier=Modifier.fillMaxWidth().height(6.dp),color=accent,trackColor=n.outline)
 }
 
 @Composable
-internal fun NeonQuestionNav(previousAllowed:Boolean,nextAllowed:Boolean,nextLabel:String,onPrevious:()->Unit,onNext:()->Unit) {
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically){
-        OutlinedButton(onClick=onPrevious,enabled=previousAllowed,modifier=Modifier.weight(.9f).heightIn(min=52.dp),
-            border=BorderStroke(1.dp,NeonAssessmentDesign.outline),colors=ButtonDefaults.outlinedButtonColors(contentColor=NeonAssessmentDesign.ink)){
-            Text("‹ 이전")
+internal fun NeonQuestionChoice(label: String, text: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
+    val n = NeonAssessmentDesign
+    val shape = RoundedCornerShape(15.dp)
+    Card(modifier = Modifier.fillMaxWidth().clip(shape)
+        .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        shape = shape, colors = CardDefaults.cardColors(containerColor = if (selected) n.surfaceSoft else n.surface),
+        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) accent else n.outline)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(13.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(30.dp).background(if (selected) accent else n.background, RoundedCornerShape(50)),
+                contentAlignment = Alignment.Center) {
+                Text(label, color = if (selected) n.background else accent, fontWeight = FontWeight.Bold)
+            }
+            Text(text, color = n.ink, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.weight(1f))
+            if (selected) Text("✓", color = accent, fontWeight = FontWeight.Bold)
         }
-        NeonAction(nextLabel,onNext,Modifier.weight(1.6f),nextAllowed)
     }
 }
 
 @Composable
-internal fun NeonProgressPage(title:String,art:String,answered:Int,total:Int,onResume:()->Unit) {
-    val n=NeonAssessmentDesign
-    Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(16.dp)){
-        NeonSymbol(art,Modifier.size(92.dp))
-        Text(title,color=n.ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-        Text("검사 진행 현황",color=n.muted,fontSize=14.sp)
-        NeonCompletionRing(answered,total,Modifier.size(176.dp))
-        NeonPanel(accent=n.accent(art)){
-            Text("응답 선택 완료  ·  $answered / $total",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.Bold)
-            Text("남은 문항  ·  ${(total-answered).coerceAtLeast(0)}개",color=n.muted)
-            Text("진행률이며 검사 결과나 증상 점수가 아닙니다.",color=n.muted,fontSize=12.sp)
+internal fun NeonQuestionProgress(domain: String, index: Int, answered: Int, total: Int, accent: Color, onProgress: () -> Unit) {
+    val n = NeonAssessmentDesign
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(domain, color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("문항 ${index + 1} / $total", color = n.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            TextButton(onClick = onProgress) {
+                Text("진행 현황 ›", color = accent, fontSize = 12.sp, textAlign = TextAlign.End)
+            }
         }
-        NeonAction("질문으로 돌아가기",onResume,Modifier.fillMaxWidth())
+        LinearProgressIndicator(progress = neonCompletionFraction(answered, total),
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(8.dp)),
+            color = accent, trackColor = n.outline)
+        Text("선택 완료 $answered / $total", color = n.muted, fontSize = 11.sp, modifier = Modifier.align(Alignment.End))
     }
 }
 
 @Composable
-internal fun NeonReportTabs(labels:List<String>,selected:Int,onSelect:(Int)->Unit,accent:Color=NeonAssessmentDesign.cyan){
-    val n=NeonAssessmentDesign
-    Row(Modifier.fillMaxWidth().background(n.surface,RoundedCornerShape(14.dp)).padding(4.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)){
-        labels.forEachIndexed { i,label ->
-            Text(label,modifier=Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                .background(if(selected==i)accent.copy(alpha=.16f) else Color.Transparent)
-                .border(1.dp,if(selected==i)accent.copy(alpha=.7f) else Color.Transparent,RoundedCornerShape(10.dp))
-                .clickable{onSelect(i)}.padding(vertical=11.dp,horizontal=3.dp),
-                color=if(selected==i)accent else n.muted,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold,fontSize=12.sp)
+internal fun NeonQuestionPrompt(prompt: String, accent: Color) {
+    NeonPanel(accent = accent) {
+        Text(prompt, color = NeonAssessmentDesign.ink, fontSize = 19.sp, lineHeight = 28.sp,
+            fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+internal fun NeonQuestionNav(previousAllowed: Boolean, nextAllowed: Boolean, nextLabel: String,
+    onPrevious: () -> Unit, onNext: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(onClick = onPrevious, enabled = previousAllowed, modifier = Modifier.weight(.9f).heightIn(min = 52.dp),
+            border = BorderStroke(1.dp, NeonAssessmentDesign.outline),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = NeonAssessmentDesign.ink)) {
+            Text("‹ 이전", textAlign = TextAlign.Center)
+        }
+        NeonAction(nextLabel, onNext, Modifier.weight(1.6f), nextAllowed)
+    }
+}
+
+@Composable
+internal fun NeonProgressPage(title: String, art: String, answered: Int, total: Int,
+    includesSkipped: Boolean = false, onResume: () -> Unit) {
+    val n = NeonAssessmentDesign
+    val accent = n.accent(art)
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        NeonSymbol(art, Modifier.size(84.dp))
+        Text(title, color = n.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text("검사 진행 현황", color = n.muted, fontSize = 14.sp)
+        NeonCompletionRing(answered, total, Modifier.size(176.dp), accent, "선택 완료")
+        NeonPanel(accent = accent) {
+            Text("선택 완료 · $answered / $total", color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("남은 문항 · ${(total - answered).coerceAtLeast(0)}개", color = n.muted)
+            if (includesSkipped) Text("판단하기 어렵다고 선택한 문항도 진행률에 포함되며, 리포트의 실제 응답 수에서는 제외됩니다.",
+                color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+            Text("진행률이며 검사 결과나 증상 점수가 아닙니다.", color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        }
+        NeonAction("질문으로 돌아가기", onResume, Modifier.fillMaxWidth())
+    }
+}
+
+/** The overview counts records only. Preview responses never become diagnostic results. */
+@Composable
+internal fun NeonReportOverview(title: String, art: String, completed: Int, total: Int,
+    sample: Boolean, previewOnly: Boolean = false) {
+    val n = NeonAssessmentDesign
+    val accent = n.accent(art)
+    Text(if (sample || previewOnly) "분석 리포트 · 테스트" else "분석 리포트",
+        color = n.ink, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
+    NeonPanel(accent = accent) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            NeonSymbol(art, Modifier.size(50.dp))
+            Text(title, color = n.ink, fontSize = 17.sp, lineHeight = 23.sp,
+                fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        }
+        HorizontalDivider(color = n.outline)
+        val fontScale = LocalDensity.current.fontScale
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val counts: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("$completed / $total 문항 응답", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    if (previewOnly) Text("미응답·판단 어려움 ${(total - completed).coerceAtLeast(0)}개",
+                        color = n.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    Text(if (previewOnly) "응답 기록의 완료율" else "검사 응답 완료율", color = accent,
+                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+            if (maxWidth < 265.dp || fontScale > 1.25f) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NeonCompletionRing(completed, total, Modifier.size(142.dp), accent, "응답 기록")
+                    counts()
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    NeonCompletionRing(completed, total, Modifier.size(108.dp), accent, "응답 기록")
+                    Box(Modifier.weight(1f)) { counts() }
+                }
+            }
+        }
+        if (sample) Text("가상의 샘플 응답으로 만든 화면 테스트입니다. 실제 검사 결과가 아닙니다.",
+            color = accent, fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
+        Text(if (previewOnly) "응답 완료율과 선택 내역만 표시합니다. 점수, 증상 수준, 위험 등급 및 진단은 산출하지 않습니다."
+            else "완료율은 검사 진행도이며 증상 점수가 아닙니다.", color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+    }
+}
+
+/** A consistent, clearly labeled response-count meter for each report domain. */
+@Composable
+internal fun NeonResponseMeter(domain: String, completed: Int, total: Int, accent: Color) {
+    val n = NeonAssessmentDesign
+    Text(domain, color = n.ink, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+    Text("$completed / $total 문항 응답", color = n.muted, fontSize = 13.sp)
+    LinearProgressIndicator(progress = neonCompletionFraction(completed, total),
+        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(8.dp)),
+        color = accent, trackColor = n.outline)
+}
+
+@Composable
+internal fun NeonReportTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit,
+    accent: Color = NeonAssessmentDesign.cyan) {
+    val n = NeonAssessmentDesign
+    Row(Modifier.fillMaxWidth().background(n.surface, RoundedCornerShape(14.dp)).padding(4.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        labels.forEachIndexed { i, label ->
+            val chosen = selected == i
+            val shape = RoundedCornerShape(10.dp)
+            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(shape)
+                .background(if (chosen) accent.copy(alpha = .16f) else Color.Transparent)
+                .border(1.dp, if (chosen) accent.copy(alpha = .7f) else Color.Transparent, shape)
+                .selectable(selected = chosen, role = Role.Tab, onClick = { onSelect(i) })
+                .padding(vertical = 10.dp, horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                Text(label, color = if (chosen) accent else n.muted, textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp)
+            }
         }
     }
 }

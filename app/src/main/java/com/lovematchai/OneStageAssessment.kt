@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -1034,6 +1035,8 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
     var professional by rememberSaveable(test) { mutableStateOf(false) }
     var sample by rememberSaveable(test) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test) { mutableStateOf(false) }
+    val questionScroll = rememberScrollState()
+    LaunchedEffect(test, index, started) { questionScroll.scrollTo(0) }
     val current=questions.getOrNull(index)
     val result=remember(test,answers,finished){if(finished)OneStageScoring.analyze(test,questions,answers) else null}
     val n=NeonAssessmentDesign
@@ -1043,9 +1046,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         when {
             !started -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(15.dp)){
-                NeonSymbol(art,Modifier.size(170.dp))
-                Text(test.title,color=n.ink,fontSize=26.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-                Text(test.description,color=n.muted,fontSize=14.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
+                NeonAssessmentIntro(test.title, test.description, art)
                 NeonPanel(accent=accent){
                     Text("${questions.size}개 질문 · 한 번에 완료",color=n.ink,fontWeight=FontWeight.Bold,fontSize=16.sp)
                     Text("정답은 없습니다. 실제 생활에서 나에게 가까운 선택을 골라 주세요.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
@@ -1064,26 +1065,17 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                 }
             }
             finished && result!=null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                Text(if(sample)"분석 리포트 · 테스트" else "분석 리포트",color=n.ink,fontSize=25.sp,fontWeight=FontWeight.ExtraBold)
-                if(sample) Text("가상의 샘플 응답으로 만든 화면 테스트입니다. 실제 검사 결과가 아닙니다.",color=accent,fontSize=13.sp,fontWeight=FontWeight.Bold)
-                NeonPanel(accent=accent){
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                        NeonCompletionRing(answers.count{it>=0},questions.size)
-                        Column(Modifier.weight(1f)){
-                            Text(test.title,color=n.ink,fontSize=16.sp,fontWeight=FontWeight.Bold)
-                            Text("${answers.count{it>=0}} / ${questions.size}개 응답",color=accent,fontSize=13.sp)
-                            Text("완료율은 검사 진행도이며 증상 점수가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
-                        }
-                    }
-                }
+                NeonReportOverview(test.title, art, answers.count { it >= 0 }, questions.size, sample)
                 NeonReportTabs(listOf("일반 리포트","전문 리포트"),if(professional)1 else 0,{professional=it==1},accent)
+                NeonPanel(accent=accent){
+                    Text(if(professional)"응답 근거와 영역별 해석" else if(sample)"샘플 응답 요약" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
+                    Text(if(professional)result.professionalText else result.generalText,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
+                }
                 Text("영역별 응답",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
                 result.domains.forEach{d->
                     NeonPanel{
-                        Text(d.domain,color=n.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
                         val total=questions.count{it.domain==d.domain}
-                        Text("${d.selectedTexts.size} / ${total} 문항 응답",color=n.muted,fontSize=12.sp)
-                        LinearProgressIndicator(progress=d.selectedTexts.size.toFloat()/total.coerceAtLeast(1),modifier=Modifier.fillMaxWidth(),color=accent,trackColor=n.outline)
+                        NeonResponseMeter(d.domain, d.selectedTexts.size, total, accent)
                         if(test==OneStageTestId.NBTI){Text("자기보고 선택 방향 · ${String.format(java.util.Locale.US,"%.2f",d.meanSignal)}",color=n.muted,fontSize=11.sp)}
                         else {
                             if(test==OneStageTestId.ADHD){
@@ -1095,24 +1087,22 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, onBack: () -> Unit) 
                         }
                     }
                 }
-                NeonPanel(accent=accent){
-                    Text(if(professional)"응답 근거와 영역별 해석" else if(sample)"샘플 응답 요약" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
-                    Text(if(professional)result.professionalText else result.generalText,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
-                }
                 Text("자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=17.sp)
                 if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;professional=false;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
                 NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }
             showProgress -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                NeonProgressPage(test.title,art,answers.count{it>=0},questions.size){showProgress=false}
+                NeonProgressPage(test.title, art, answers.count { it >= 0 }, questions.size, onResume = { showProgress = false })
             }
             current!=null -> {
                 NeonQuestionProgress(current.domain,index,answers.count{it>=0},questions.size,accent){showProgress=true}
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)){
-                    NeonPanel(accent=accent){Text(current.prompt,color=n.ink,fontSize=19.sp,lineHeight=28.sp,fontWeight=FontWeight.ExtraBold)}
-                    current.choices.forEachIndexed{ choiceIndex,choice ->
-                        NeonQuestionChoice(choice.label,choice.text,answers[index]==choiceIndex,accent){
-                            answers=answers.toMutableList().also{it[index]=choiceIndex}
+                Column(Modifier.weight(1f).verticalScroll(questionScroll),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                    NeonQuestionPrompt(current.prompt, accent)
+                    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        current.choices.forEachIndexed{ choiceIndex,choice ->
+                            NeonQuestionChoice(choice.label,choice.text,answers[index]==choiceIndex,accent){
+                                answers=answers.toMutableList().also{it[index]=choiceIndex}
+                            }
                         }
                     }
                 }

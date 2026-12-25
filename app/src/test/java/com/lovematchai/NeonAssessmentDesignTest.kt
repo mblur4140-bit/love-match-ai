@@ -13,6 +13,15 @@ class NeonAssessmentDesignTest {
         assertTrue(ids.all { AssessmentMenuCatalog.entry(it).art == assessmentArt(it) })
     }
 
+    @Test fun responseDisplayFractionIsBoundedAndHandlesEmptyData() {
+        assertEquals(0f, neonCompletionFraction(0, 0), 0f)
+        assertEquals(0f, neonCompletionFraction(-1, 10), 0f)
+        assertEquals(.25f, neonCompletionFraction(3, 12), .0001f)
+        assertEquals(1f, neonCompletionFraction(12, 12), 0f)
+        assertEquals(1f, neonCompletionFraction(15, 12), 0f)
+        assertEquals(0f, neonCompletionFraction(4, -1), 0f)
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

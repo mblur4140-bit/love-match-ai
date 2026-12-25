@@ -460,3 +460,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 공지사항 (5) | 공지 목록·상세·미확인 상태 | AnnouncementScreen, NeonServiceIntro, NeonSymbol | `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기존 공지 조회·읽음 처리 그대로, 네온 심벌 및 날짜 대비 적용 |
 | 고객센터 (4) | 문의 작성·내역·답변 | CustomerSupportScreen, NeonServiceIntro, NeonAction, NeonSymbol | `app/src/main/java/com/lovematchai/CustomerSupport.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기존 문의 7개 종류/계정 권한/RPC 그대로; 3/2/2 칩 배치, 진행 표시·접수/답변 버튼 통일 |
 | 관리자 (7), RETIRED·HOLD | 이번 디자인 범위 제외 | N/A | 변경 없음 | 사용자 추가 요청에 따라 관리자페이지 제외; 미사용·보류 메뉴 보존 |
+
+
+### 2026-12-25 — B안 21개 검사 질문·진행·리포트 공통 UI 보완 (ACTIVE)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 상태 |
+|---|---|---|---|---|
+| 21개 검사 상세·문항·진행률 (114–116, 118–135) | 검사별 심벌, 선택 UI와 이동 | NeonAssessmentIntro, NeonQuestionProgress, NeonQuestionPrompt, NeonQuestionChoice, NeonQuestionNav, NeonProgressPage, OneStageAssessmentScreen, DraftAssessmentScreen | `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 동일한 네온 상세·문항 디자인, 선택 접근성 및 스크롤 위치 분리, 실제 문항/선택값/이동/테스트 권한 유지 |
+| 21개 검사 결과 (화면 내부 상태) 및 내 리포트 공통 컴포넌트 | 응답 기록, 일반/전문 탭 | NeonReportOverview, NeonCompletionRing, NeonResponseMeter, NeonReportTabs, neonCompletionFraction | 위 Kotlin 파일 3개 | 검사별 강조색, 작은 화면/큰 글자에서 원형 요약 상하 배치, 기존 서술 요약 우선 노출. 스킵 포함 진행률과 실제 유효 응답률 구별. 초안은 비진단 화면 테스트만, 질문은행·채점·저장 정책 변경 없음. 내 리포트 기존 링/탭 공유 디자인만 최소 영향 |
+| N/A — 검증 | 진행·응답률 UI 경계 테스트 | NeonAssessmentDesignTest.responseDisplayFractionIsBoundedAndHandlesEmptyData | `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` | 음수/0/부분/초과 응답 수 경계 단위 테스트 추가 |
