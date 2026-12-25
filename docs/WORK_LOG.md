@@ -8431,3 +8431,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `d8e1a3c0df25e7e8ec11cfe7c1a07ac2ec3d5323`.
 - 검증 상태: CI 실패 원인을 확인해 테스트 가정을 수정. 재실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:46:24.704+09:00 우울감 안전·PTSD 외상 맥락·양극성 동시 발생 문항 CI 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 우울감·PTSD·양극성 검사 질문 및 일반·전문 결과 화면
+- 대형 기능 모듈: 검사 질문 은행, 안전·맥락 전용 응답 처리, 전체 검사 회귀 검증
+- 작은 세부 모듈: `MOOD-13`, `TR-00`, `BIP-17`; `DraftAssessmentEngine.customRule`; `DraftAssessmentBankTest`; `AssessmentEvidenceTagsTest`
+- 변경 파일: `DraftAssessmentBank.kt`, `DraftAssessmentScoring.kt`, `DraftAssessmentBankTest.kt`, `AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 전문가 검토에서 확인된 안전·진단 맥락 근거 부족을 보완하고 비점수 항목의 무결성을 확인.
+- 검증 기준 소스 커밋: `d8e1a3c0df25e7e8ec11cfe7c1a07ac2ec3d5323`.
+- GitHub Actions: run `51845353830`, job `160285426257`; canonical source 확인 및 `Compile and run unit tests (no APK packaging)` 성공.
+- 검증 상태: 컴파일 및 전체 단위 테스트 성공. 실제 사용자 응답·저장 리포트 수동 검수 및 실기기 UI 검증은 미실시.
+- APK: 미빌드.
