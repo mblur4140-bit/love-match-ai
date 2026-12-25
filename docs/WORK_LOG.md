@@ -9974,3 +9974,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 발견 내용: 현재 이야기 매치 모델은 대비 프로필의 의미와 측정 지표를 별도 필드(`contrastMeaning`, `contrastMetric`)로 보존한다. 테스트 fixture가 이 두 값을 생략하면 구현이 정상적으로 대비 라벨을 제외하므로, 의도한 일치·불일치 조합 검증이 되지 않는다.
 - 변경 내용: 회귀 테스트 매치 fixture에 `PERSONAL_RESOURCE`와 `AGREEMENT`를 명시해, 동일 facet ID의 다른 metric 및 다른 meaning 프로필만 제외되는지 검증하도록 보완.
 - 검증 상태: 테스트 소스 저장 확인. 최신 GitHub Actions 실행 결과 대기. APK 미빌드.
+
+
+### 2026-12-26T08:11:02+09:00 공통 서술 엔진의 ADHD·사이코패스 0~4점 구간 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 계층 단위 테스트(UI 미연결)
+- 대형 기능 모듈: 단일검사 행동 신호의 공통 서술 수준 검증
+- 작은 세부 모듈: `AssessmentNarrativeComposerTest.oneStageBehaviorSignalsUseZeroToFourBands`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 테스트는 ADHD 2점이 '매우 높음'으로 분류되는 잘못된 구간을 정상으로 고정하고 있었음. 실제 0~4 척도와 일치하는 회귀 기준으로 교체 필요.
+- 변경 내용: ADHD와 사이코패스 각각에서 0점은 낮음, 2점은 중간, 4점은 높음으로 서술되는지 확인하도록 테스트를 확장.
+- 기준 커밋: `9dae8d6d5f1be89e2c6d6333ab049eec59f3f6d5`.
+- 결과 커밋: `4724913c6e0e5edea585a449c5a1e85460a3d880`.
+- 검증 상태: 회귀 테스트 소스 반영 및 부모 커밋 확인. GitHub Actions 결과 대기. 로컬 Gradle 미실행. APK 미빌드.
