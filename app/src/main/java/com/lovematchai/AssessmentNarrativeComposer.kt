@@ -66,7 +66,9 @@ internal object AssessmentNarrativeComposer {
     ): AssessmentNarrativeSection? {
         val text = when (insight.kind) {
             AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION -> {
-                val facet = insight.facetIds.firstNotNullOfOrNull(facets::get) ?: return null
+                val facet = insight.facetIds.firstNotNullOfOrNull { facetId ->
+                    facetForInsight(insight, facetId, facets)
+                } ?: return null
                 val mean = insight.meanSignal ?: facet.meanSignal ?: return null
                 val range = insight.signalRange ?: facet.signalRange
                 val metric = metricName(facet.metric)
