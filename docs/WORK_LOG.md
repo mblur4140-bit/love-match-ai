@@ -8974,3 +8974,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `fa3eda0a41b30028f0ed6449a2a42878fa15472f`.
 - 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:13:11.515+09:00 검사별 세부 측정 영역의 문항 근거 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: DraftAssessmentBank의 18개 검사별 영역 문항 정의
+- 작은 세부 모듈: 검사 허브 → ACTIVE 검사 질문
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 엔진이 분리한 측정 영역별 근거가 부족한 곳을 보강하고, 기존 5단계 응답·점수 체계와 기간 기준을 유지하기 위함
+- 변경 내용: 우울·불안·강박·사회불안·애착·자존감·스트레스·번아웃·수면·음주·섭식·공황·외상·양극성·경계선·감정표현·공감·자폐 스펙트럼 검사에 119개 문항 추가. 각 문항은 기존 영역에 배치하고 기존 점수 규칙을 유지하는 범위에서 설계.
+- 기준 커밋: `fa3eda0a41b30028f0ed6449a2a42878fa15472f`.
+- 변경 커밋: `fcae08f52eb51017eaa839d255b75e2b1578ed26`.
+- 검증 상태: GitHub 저장소 반영 확인. CI/컴파일 및 전체 응답 프로필 검증 대기.
+- APK: 미빌드.
