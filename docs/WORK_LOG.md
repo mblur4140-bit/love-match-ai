@@ -5015,3 +5015,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 분석기 및 반환 결과 모델을 `internal`로 변경. 앱 외부 API나 화면 동작은 공개하지 않음.
 - 기준 커밋: `b3aec0c0cebf8d85720e87e5bfdb37d1d73750f5`. 변경 커밋: `0e9f2ffa948c9d31855391573320b6c06fd8bbea`.
 - 검증: 소스 저장 성공. 최신 커밋의 CI 컴파일·단위 테스트 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:47:07 KST — 단일 단계 근거 테스트의 private 접근 오류 진단 및 수정 반영
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 단위 테스트 컴파일 오류 수정이며 사용자 화면 변경 없음.
+- 대형 기능 모듈: 단일 단계 검사 전문 리포트 근거 회귀 검증. 작은 세부 모듈: `OneStageScoring`, `OneStageResult`, `OneStageDomainResult` 접근 범위.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 기준/원인: `b1b9b6b0dec552ba38decb268cc51ea6d8a4542f` 소스가 포함된 CI run `51779888298` 실패. 로그에서 테스트 소스가 파일 내부 `private`인 `OneStageScoring` 및 `OneStageResult`에 접근할 수 없다는 컴파일 오류를 확인.
+- 수정: 테스트가 분석기 및 결과 텍스트를 검증할 수 있도록 분석기·결과 모델 접근 범위를 `internal`로 조정. 변경 커밋 `0e9f2ffa948c9d31855391573320b6c06fd8bbea`; 후속 로그 커밋 `5daf9286ae120229737f5680906e0221e06b0fa8`.
+- 검증: 실패 원인 확인 완료. 수정 이후 run `51779953445` 및 최신 로그 커밋 run `51779968880`은 기록 시점에 실행 중이며 성공 여부 미확정. APK 빌드 없음.
