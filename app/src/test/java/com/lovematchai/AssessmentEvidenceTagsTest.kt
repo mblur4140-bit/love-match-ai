@@ -573,6 +573,8 @@ class AssessmentEvidenceTagsTest {
             fun hasSceneOrNonScoredContext(report: String): Boolean =
                 sceneCues.any(report::contains) ||
                     report.contains("상황을 이해하는 정보") ||
+                    report.contains("맥락 확인 응답") ||
+                    report.contains("관련 생활 맥락") ||
                     report.contains("안전 확인 정보") ||
                     report.contains("응답이 충분하지 않아") ||
                     report.contains("이번 응답에서 드러난 단서") ||
