@@ -14,12 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -128,52 +125,13 @@ internal object AssessmentIntroCatalog {
 
 @Composable
 private fun AssessmentHeroVector(art: String, accent: Color) {
-    val n = NeonAssessmentDesign
-    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val heroHeight = when {
-            maxWidth < 275.dp -> 142.dp
-            maxWidth < 340.dp -> 174.dp
-            else -> 208.dp
+    BoxWithConstraints(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
+        val heroHeight=when {
+            maxWidth<275.dp -> 143.dp
+            maxWidth<340.dp -> 176.dp
+            else -> 210.dp
         }
-        Box(Modifier.fillMaxWidth().height(heroHeight), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.matchParentSize()) {
-                val w = size.width; val h = size.height
-                if (w <= 0f || h <= 0f) return@Canvas
-                val c = center
-                val ambient = h*.62f
-                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = .21f),
-                    n.blue.copy(alpha = .08f), Color.Transparent), c, ambient), ambient, c)
-                fun orbit(angle: Float, offset: Float, color: Color) {
-                    rotate(angle, c) {
-                        val width = w*.91f
-                        val height = h*.43f
-                        val top = Offset(c.x-width/2, c.y-height/2+offset)
-                        val size = Size(width,height)
-                        drawOval(color.copy(alpha=.07f), top, size, style=Stroke(11.dp.toPx()))
-                        drawOval(color.copy(alpha=.14f), top, size, style=Stroke(4.dp.toPx()))
-                        drawOval(Brush.horizontalGradient(listOf(color.copy(alpha=.88f),
-                            n.blue.copy(alpha=.18f), n.violet.copy(alpha=.30f), color.copy(alpha=.76f)),
-                            startX=top.x,endX=top.x+width), top, size, style=Stroke(1.4.dp.toPx()))
-                        drawArc(Brush.horizontalGradient(listOf(color, n.blue.copy(alpha=.25f),
-                            Color.Transparent), startX=top.x, endX=top.x+width),
-                            15f, 148f, false, top,size,style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
-                    }
-                }
-                orbit(-17f,h*.04f,accent)
-                orbit(17f,h*.08f,n.blue.copy(alpha=.55f))
-                // Small highlights mark the orbit, never a numerical/status signal.
-                val nodes = listOf(Offset(w*.13f,h*.63f), Offset(w*.84f,h*.28f),
-                    Offset(w*.78f,h*.77f), Offset(w*.25f,h*.19f))
-                nodes.forEachIndexed { i, point ->
-                    val r = if (i%2==0) 2.7.dp.toPx() else 1.7.dp.toPx()
-                    drawCircle(Brush.radialGradient(listOf(accent.copy(alpha=.38f),Color.Transparent),
-                        point,r*4),r*4,point)
-                    drawCircle(if(i%2==0) n.ink else accent,r,point)
-                }
-            }
-            // Reuse each of the 21 unique native vector shapes, with an enlarged luminous hero treatment.
-            NeonSymbol(art, Modifier.size(heroHeight * .96f), tint = accent)
-        }
+        NeonSignatureArtwork(art,Modifier.fillMaxWidth().height(heroHeight),accent,compact=false)
     }
 }
 

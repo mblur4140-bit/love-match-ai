@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -36,6 +37,10 @@ import kotlin.math.sin
 /** Pure canvas ornament: orbital highlights are decorative, never measures of a result. */
 @Composable
 internal fun NeonVectorMedallion(art: String, modifier: Modifier = Modifier, accent: Color = NeonAssessmentDesign.accent(art)) {
+    if(SignatureArtworkCatalog.get(art)!=null) {
+        NeonSignatureArtwork(art,modifier.aspectRatio(1f),accent,compact=true)
+        return
+    }
     val n = NeonAssessmentDesign
     Box(modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
@@ -65,32 +70,47 @@ internal fun NeonVectorMedallion(art: String, modifier: Modifier = Modifier, acc
     }
 }
 
-/** Animated segmented UI meter. No fill is drawn for a genuinely empty measure. */
+/** The only source of cell coverage, including partial final cells and invalid inputs. */
+internal fun neonSegmentFill(fraction:Float,cells:Int,index:Int):Float {
+    val count=cells.coerceIn(1,60)
+    if(index !in 0 until count || !fraction.isFinite()) return 0f
+    return (fraction.coerceIn(0f,1f)*count-index).coerceIn(0f,1f)
+}
+
+/** Cached geometry/brushes; animation invalidates only drawing and never rebuilds paths. */
 @Composable
 internal fun NeonVectorMeter(fraction: Float, accent: Color, modifier: Modifier = Modifier, cells: Int = 12) {
     val n=NeonAssessmentDesign
     val actual=if(fraction.isFinite()) fraction.coerceIn(0f,1f) else 0f
-    val value by animateFloatAsState(actual, animationSpec=tween(260), label="neonMeter")
-    Canvas(modifier.fillMaxWidth().height(11.dp).progressSemantics(actual)) {
+    val animated=animateFloatAsState(actual,animationSpec=tween(260),label="neonMeter")
+    Box(modifier.fillMaxWidth().height(11.dp).progressSemantics(actual).drawWithCache {
         val count=cells.coerceIn(1,60)
-        val gap=(size.width/(count*5f)).coerceAtMost(3.dp.toPx())
-        val width=((size.width-gap*(count-1))/count).coerceAtLeast(0f)
-        if(width<=0f || size.height<=0f) return@Canvas
-        val radius=CornerRadius(size.height*.2f,size.height*.2f)
-        repeat(count) { i ->
-            val x=i*(width+gap)
-            val rect=Size(width,size.height)
-            drawRoundRect(n.outline.copy(alpha=.65f), Offset(x,0f), rect,radius)
-            val part=(value*count-i).coerceIn(0f,1f)
-            if(part>0f) {
-                val fillWidth=width*part
-                drawRoundRect(Brush.verticalGradient(listOf(n.ink.copy(alpha=.94f),accent,n.blue.copy(alpha=.8f))),
-                    Offset(x,0f),Size(fillWidth,size.height),radius)
-                drawLine(Color.White.copy(alpha=.4f),Offset(x+fillWidth*.12f,size.height*.16f),
-                    Offset(x+fillWidth*.88f,size.height*.16f),.7.dp.toPx(),StrokeCap.Round)
+        val w=size.width
+        val h=size.height
+        val gap=(w/(count*5f)).coerceAtMost(3.dp.toPx())
+        val cellWidth=((w-gap*(count-1))/count).coerceAtLeast(0f)
+        if(cellWidth<=0f || h<=0f) return@drawWithCache onDrawBehind {}
+        val radius=CornerRadius(h*.2f,h*.2f)
+        val starts=FloatArray(count){it*(cellWidth+gap)}
+        val track=Brush.verticalGradient(listOf(n.surfaceSoft,n.outline.copy(alpha=.55f),n.background))
+        val fill=Brush.verticalGradient(listOf(n.ink.copy(alpha=.94f),accent,n.blue.copy(alpha=.8f)),
+            startY=0f,endY=h)
+        val px=.7.dp.toPx()
+        onDrawBehind {
+            val value=animated.value
+            repeat(count) { i ->
+                val x=starts[i]
+                drawRoundRect(track,Offset(x,0f),Size(cellWidth,h),radius)
+                val amount=neonSegmentFill(value,count,i)
+                if(amount>0f) {
+                    val fillWidth=cellWidth*amount
+                    drawRoundRect(fill,Offset(x,0f),Size(fillWidth,h),radius)
+                    if(fillWidth>2f*px) drawLine(Color.White.copy(alpha=.45f),
+                        Offset(x+fillWidth*.12f,h*.16f),Offset(x+fillWidth*.88f,h*.16f),px,StrokeCap.Round)
+                }
             }
         }
-    }
+    })
 }
 
 internal data class ReportPreferenceAxis(val key: String, val title: String, val left: String, val right: String, val mean: Double) {

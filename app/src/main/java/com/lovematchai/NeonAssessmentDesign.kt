@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -263,42 +264,58 @@ internal fun neonCompletionFraction(completed: Int, total: Int): Float =
     if (total > 0) completed.toFloat().div(total).coerceIn(0f, 1f) else 0f
 
 @Composable
-internal fun NeonCompletionRing(completed: Int, total: Int, modifier: Modifier = Modifier,
-    accent: Color = NeonAssessmentDesign.cyan, caption: String = "응답 완료") {
-    val n = NeonAssessmentDesign
-    val ratio = neonCompletionFraction(completed, total)
-    val progress by animateFloatAsState(ratio,animationSpec=tween(500),label="completionRing")
-    Box(modifier.size(100.dp).progressSemantics(ratio), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
+internal fun NeonCompletionRing(completed:Int,total:Int,modifier:Modifier=Modifier,
+    accent:Color=NeonAssessmentDesign.cyan,caption:String="응답 완료") {
+    val n=NeonAssessmentDesign
+    val ratio=neonCompletionFraction(completed,total)
+    val animated=animateFloatAsState(ratio,animationSpec=tween(500),label="completionRing")
+    BoxWithConstraints(modifier.size(100.dp).progressSemantics(ratio),contentAlignment=Alignment.Center) {
+        val available=minOf(maxWidth,maxHeight).value
+        val fontScale=LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val valueSp=(available*.21f/fontScale).coerceIn(12f,30f)
+        val captionSp=(available*.09f/fontScale).coerceIn(8f,12f)
+        Box(Modifier.matchParentSize().drawWithCache {
             val u=size.minDimension
-            val diam=u*.72f
-            val r=diam/2f
-            val origin=Offset(center.x-r,center.y-r)
-            if(diam<=0f) return@Canvas
-            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha=.14f),n.background.copy(alpha=.3f),Color.Transparent)),u*.5f)
-            repeat(48) { i ->
+            if(u<=0f) return@drawWithCache onDrawBehind {}
+            val c=Offset(size.width*.5f,size.height*.5f)
+            val radius=u*.36f
+            val origin=c-Offset(radius,radius)
+            val bounds=Size(radius*2,radius*2)
+            val ambient=Brush.radialGradient(listOf(accent.copy(alpha=.14f),n.background.copy(alpha=.3f),Color.Transparent),c,u*.5f)
+            val sweepBrush=Brush.sweepGradient(listOf(n.cyan,accent,n.violet,n.cyan),c)
+            val major=1.4.dp.toPx()
+            val minor=.8.dp.toPx()
+            val innerRing=Stroke(1.dp.toPx())
+            val mainStroke=Stroke(u*.09f,cap=StrokeCap.Round)
+            val haloStroke=Stroke(u*.16f,cap=StrokeCap.Round)
+            val tickPairs=(0 until 48).map{i->
                 val angle=(i*7.5-90)*Math.PI/180
                 val dir=Offset(cos(angle).toFloat(),sin(angle).toFloat())
-                val outer=u*.47f
-                val inner=u*(if(i%4==0) .425f else .445f)
-                drawLine(if(i/48f<progress) accent.copy(alpha=.8f) else n.outline,center+dir*inner,center+dir*outer,
-                    if(i%4==0) 1.4.dp.toPx() else .8.dp.toPx(),cap=StrokeCap.Round)
+                c+dir*(u*(if(i%4==0) .425f else .445f)) to c+dir*(u*.47f)
             }
-            drawCircle(n.outline.copy(alpha=.45f),r*.76f,style=Stroke(1.dp.toPx()))
-            drawArc(n.surfaceSoft,-90f,360f,false,origin,Size(diam,diam),style=Stroke(u*.09f))
-            if(progress>0f) {
-                drawArc(accent.copy(alpha=.15f),-90f,360f*progress,false,origin,Size(diam,diam),style=Stroke(u*.16f,cap=StrokeCap.Round))
-                drawArc(Brush.sweepGradient(listOf(n.cyan,accent,n.violet,n.cyan)),-90f,360f*progress,false,origin,Size(diam,diam),
-                    style=Stroke(u*.09f,cap=StrokeCap.Round))
-                val angle=(progress*360-90)*Math.PI/180
-                val point=center+Offset(cos(angle).toFloat()*r,sin(angle).toFloat()*r)
-                drawCircle(n.ink,u*.025f,point)
+            onDrawBehind {
+                val progress=animated.value
+                drawCircle(ambient,u*.5f,c)
+                tickPairs.forEachIndexed{i,(a,b)->
+                    drawLine(if(i/48f<progress) accent.copy(alpha=.8f) else n.outline,a,b,
+                        if(i%4==0) major else minor,cap=StrokeCap.Round)
+                }
+                drawCircle(n.outline.copy(alpha=.45f),radius*.76f,c,style=innerRing)
+                drawArc(n.surfaceSoft,-90f,360f,false,origin,bounds,style=mainStroke)
+                if(progress>0f) {
+                    val sweep=360f*progress
+                    drawArc(accent.copy(alpha=.15f),-90f,sweep,false,origin,bounds,style=haloStroke)
+                    drawArc(sweepBrush,-90f,sweep,false,origin,bounds,style=mainStroke)
+                    val angle=(sweep-90)*Math.PI/180
+                    val point=c+Offset(cos(angle).toFloat()*radius,sin(angle).toFloat()*radius)
+                    drawCircle(n.ink,u*.025f,point)
+                }
             }
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("${(ratio * 100).toInt()}%", color = n.ink, fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-            Text(caption, color = n.muted, fontSize = 10.sp, textAlign = TextAlign.Center)
+        })
+        Column(Modifier.widthIn(max=maxWidth*.55f),horizontalAlignment=Alignment.CenterHorizontally) {
+            Text(if(total<=0) "—" else "${(ratio*100).toInt()}%",color=n.ink,fontSize=valueSp.sp,
+                lineHeight=(valueSp*1.12f).sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center,maxLines=1)
+            Text(caption,color=n.muted,fontSize=captionSp.sp,lineHeight=(captionSp*1.12f).sp,textAlign=TextAlign.Center)
         }
     }
 }
