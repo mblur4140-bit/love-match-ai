@@ -5466,3 +5466,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 영역 카드마다 반복 표시되던 '자체 문항의 응답 경향이며 임상 점수는 아닙니다.' 문구를 제거하고, 결과 전체 하단의 단일 안내 패널에서만 알림. 패널 제목은 '알아둘 점'으로 간결화.
 - 기준 커밋: `theme2-current 직전 커밋`. 수정 커밋: `c2e2d1ccfd5a6b6817b6f8f87d27cdf3c5655752`.
 - 검증: GitHub 저장 확인. 컴파일·단위 테스트 및 실제 기기 렌더링 미검증. APK 빌드 없음.
+
+
+### 2026-12-25 22:18:34 KST — 검사별 강조 특징 선택 기준 정밀화
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반/전문 리포트. 대형 기능 모듈: 동일 척도 영역 간 상대 비교. 작은 세부 모듈: `DraftAssessmentEngine.standoutDomain`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 서로 다른 측정 기준끼리 비교하지 않고, 동일 의미·척도 안에서 실제로 가장 뚜렷한 특징 하나만 강조하도록 기준을 명확히 하기 위함.
+- 변경 내용: 각 비교 그룹에서 1.5점 이상 차이가 나는 최상위 영역을 찾고, 여러 그룹이 조건을 충족하면 다음 영역과의 격차가 가장 큰 영역을 강조 대상으로 선택.
+- 기준 커밋: `76dd3afa94293e47c035332dd5ab0c76a3ec46ad`. 소스 변경 커밋: `6559e1960c8d28cdb333d29312fd8439cb3a7e02`.
+- 검증: GitHub 파일 저장 성공. 컴파일·단위 테스트 실행 전. APK 빌드 없음.
