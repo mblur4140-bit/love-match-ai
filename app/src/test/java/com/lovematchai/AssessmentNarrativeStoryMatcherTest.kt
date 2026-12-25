@@ -74,6 +74,45 @@ class AssessmentNarrativeStoryMatcherTest {
         assertTrue(sections.professionalText.contains("자원 응답 3개"))
     }
 
+    @Test fun storyContrastLabelsIgnoreDuplicateFacetIdsWithDifferentMeaningOrMetric() {
+        val primary = facet(
+            "자기-수용과-기본-가치감", "자기 수용", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.AGREEMENT, listOf("SE-01", "SE-02", "SE-03"), 3.5
+        )
+        val matchingContrast = facet(
+            "비교와-외부-평가의-영향", "외부 평가 자원", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.AGREEMENT, listOf("SE-04", "SE-05", "SE-06"), 1.0
+        )
+        val wrongMetric = facet(
+            "비교와-외부-평가의-영향", "빈도 프로필(잘못된 연결)", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            EvidenceMetric.FREQUENCY, listOf("SE-07", "SE-08", "SE-09"), 1.0
+        )
+        val wrongMeaning = facet(
+            "비교와-외부-평가의-영향", "증상 프로필(잘못된 연결)", DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+            EvidenceMetric.AGREEMENT, listOf("SE-10", "SE-11", "SE-12"), 1.0
+        )
+        val profile = profile("assessment-route-self-view",
+            listOf(primary, matchingContrast, wrongMetric, wrongMeaning))
+        val match = AssessmentNarrativeStoryMatch(
+            storyId = "self-acceptance",
+            facetId = primary.facetId,
+            metric = EvidenceMetric.AGREEMENT,
+            evidenceQuestionIds = listOf("SE-01", "SE-02", "SE-03"),
+            semanticTags = emptySet(),
+            contrastFacetIds = listOf("비교와-외부-평가의-영향"),
+            contrastKind = AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE
+        )
+
+        val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
+
+        assertTrue(section.generalText.contains("외부 평가 자원"))
+        assertFalse(section.generalText.contains("빈도 프로필"))
+        assertFalse(section.generalText.contains("증상 프로필"))
+        assertTrue(section.professionalText.contains("외부 평가 자원"))
+        assertFalse(section.professionalText.contains("빈도 프로필"))
+        assertFalse(section.professionalText.contains("증상 프로필"))
+    }
+
     @Test fun contextOnlyItemsDoNotReplaceOrContaminateResourceFacetEvidence() {
         val resource = facet(
             "정서적-공감", "정서적 공감", DraftSignalMeaning.PERSONAL_RESOURCE.name,
