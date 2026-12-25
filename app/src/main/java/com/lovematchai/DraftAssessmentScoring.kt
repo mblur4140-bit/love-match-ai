@@ -948,11 +948,11 @@ internal object DraftAssessmentEngine {
         }
         return when (meaning) {
             DraftSignalMeaning.PERSONAL_RESOURCE -> listOf(
-                "필요할 때 꺼내 쓸 수 있는 여유가 아직 많지 않다고 답했어요.",
-                "이 방법은 가끔 힘을 보태는 도구로 등장했어요.",
-                "상황에 따라 이 자원을 꺼내 쓰는 모습이 나타났어요.",
-                "여러 장면에서 이 자원이 꽤 든든한 역할을 했어요.",
-                "이 자원은 여러 상황에서 자연스럽게 활용되는 든든한 도구로 나타났어요."
+                "필요할 때 이 방법을 꺼내 쓰기는 아직 쉽지 않았어요.",
+                "가끔 힘을 보태지만 매번 손에 잡히는 방법은 아니었어요.",
+                "상황이 맞을 때 힘을 보태는 자원으로 쓰였어요.",
+                "여러 장면에서 꽤 든든한 역할을 했어요.",
+                "여러 상황에서 자연스럽게 꺼내 쓰는 든든한 도구로 나타났어요."
             )[band]
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
                 EvidenceMetric.DURATION -> listOf(
@@ -963,19 +963,19 @@ internal object DraftAssessmentEngine {
                     "일주일 이상 이어지는 시기도 보고됐어요."
                 )[band]
                 else -> listOf(
-                    "그런 장면은 거의 등장하지 않았어요.",
-                    "가끔 스쳐 지나가는 정도였어요.",
-                    "어떤 때는 지나가고 어떤 때는 다시 찾아왔어요.",
-                    "일상에서 반복해서 마주치는 장면이었어요.",
-                    "생활 속에서 자주 되풀이되는 장면으로 나타났어요."
+                    "그런 장면은 거의 되풀이되지 않았어요.",
+                    "가끔 스쳐 지나가지만 오래 머물지는 않았어요.",
+                    "어떤 때는 지나가고, 어떤 때는 다시 찾아왔어요.",
+                    "생활 속에서 자주 되풀이되는 장면이었어요.",
+                    "반복해서 나타나 생활 리듬에 큰 자리를 차지했어요."
                 )[band]
             }
             else -> listOf(
-                "이때의 부담은 답변에서 거의 두드러지지 않았어요.",
-                "가끔 신경이 쓰여도 대체로 다음 흐름으로 넘어갈 수 있었어요.",
-                "무난히 지나가는 날과 조금 버거운 날이 함께 있었어요.",
-                "일상에서 여러 번 마주치며 신경을 써야 하는 장면이었어요.",
-                "하루의 흐름에 자주 끼어들 만큼 존재감이 큰 장면으로 나타났어요."
+                "이런 경험은 거의 모습을 드러내지 않았어요.",
+                "가끔 신경을 건드리지만 금세 다음 일로 넘어갈 수 있었어요.",
+                "무난한 날도 있고 잠시 발목을 잡는 날도 있었어요.",
+                "일상에서 여러 번 마주쳐 신경을 써야 하는 순간이었어요.",
+                "하루의 흐름에 자주 끼어들 만큼 존재감이 컸어요."
             )[band]
         }
     }
@@ -1015,7 +1015,7 @@ internal object DraftAssessmentEngine {
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
         }
-        return if (index % 3 == 1) "$detail $contextualOpening" else "$contextualOpening $detail"
+        return if (range >= 2.0 || domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE) "$detail $contextualOpening" else "$contextualOpening $detail"
     }
 
     private fun domainReflection(domain: DraftDomainResult): String = when {
