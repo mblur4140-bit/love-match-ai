@@ -8445,3 +8445,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - GitHub Actions: run `51845353830`, job `160285426257`; canonical source 확인 및 `Compile and run unit tests (no APK packaging)` 성공.
 - 검증 상태: 컴파일 및 전체 단위 테스트 성공. 실제 사용자 응답·저장 리포트 수동 검수 및 실기기 UI 검증은 미실시.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:46:57.481+09:00 강박·공황·자폐 특성의 시간·기능 맥락 문항 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 강박·공황·자폐 스펙트럼 특성 검사 진행 화면 및 결과 리포트
+- 대형 기능 모듈: 추가 검사 질문 은행의 시간 부담·발현 양상·생활 영향 측정
+- 작은 세부 모듈: `OCD-13`, `PAN-17`, `AUT-17` 질문 정의
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`
+- 사용자 요청/이유: 전문가 검토에서 강박 경험의 시간 부담, 공황 반응의 최고 강도 도달 양상, 자폐 관련 특성의 기능 영향을 구분할 근거가 부족한 점 보완.
+- 변경 내용: 강박 생각·행동의 하루 시간 부담, 갑작스러운 불안의 최고 강도 도달 시간, 발달 특성으로 인한 일상 조정·추가 노력 여부를 묻는 문항 추가.
+- 기준 커밋: `36385b5bf6da155ccfd3362834247e50d158e97d`.
+- 소스 변경 커밋: `a1f2e12c3e434f1094190fa6ddf3cdc26646eb71`.
+- 검증 상태: 질문 은행 반영 확인. 문항별 채점 규칙과 회귀 테스트 연결은 후속 변경 예정.
+- APK: 미빌드.
