@@ -9772,3 +9772,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `68f181414e7534822c78061b586651a8fc44bd7c`.
 - 검증 상태: 테스트 소스 공식 브랜치 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:03:36+09:00 개인 자원 분석 결과에 측정 지표 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 근거 분석 계층
+- 대형 기능 모듈: 개인 자원 응답 프로필 선택 및 일반·전문 서술 계획
+- 작은 세부 모듈: AssessmentResourceFinding.metric
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentStrengthContextAnalyzer.kt, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 질문·선택지·점수 신호·리포트 근거 연결 감사를 계속하는 과정에서 동일 facet ID와 PERSONAL_RESOURCE 의미를 공유하되 측정 지표가 다른 프로필이 합쳐질 수 있는 경로를 확인.
+- 변경 내용: 개인 자원 finding에 원본 facet의 EvidenceMetric을 함께 보존하도록 추가해 같은 facet ID의 서로 다른 측정 척도를 식별할 수 있게 함.
+- 기준 커밋: `3c00dfa4b1e53599ce9dab8f403bcc36dc3e9526`.
+- 결과 커밋: `d6a772f2ce21573a3c20f1158867af8e22254266`.
+- 검증 상태: 소스/회귀 테스트 반영. CI 실행 전.
+- APK: 미빌드.
