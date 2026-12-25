@@ -18,12 +18,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Self-report assessments remain admin/debug-only until review; results are exploratory, not diagnoses. */
+/** Public self-understanding assessments; synthetic sample reports remain admin/debug-only. */
 @Composable
 internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,
     archive: AssessmentArchiveSession,onBack:()->Unit) {
     val n=NeonAssessmentDesign
-    val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
+    val canTakeTest = test?.let { DraftAssessmentBank.isPubliclyAvailable(it.route) } == true
+    val canPreviewSample = DraftAssessmentBank.canPreviewSample(isAdmin, BuildConfig.DEBUG)
     val title=test?.title ?: "검사 준비 중"
     val art=test?.let{assessmentArt(it.route)} ?: "nbti"
     val accent=n.accent(art)
@@ -53,17 +54,17 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
         index=-1;context="";answers=List(test?.questions?.size ?: 0){-1};finished=false;sample=false;showProgress=false
     }
     Theme2InterceptBack(index>=0 && !finished) { if(showProgress)showProgress=false else if(index>0)index-- else reset() }
-    val questionPhase=test!=null && canPreview && index>=0 && !finished && !showProgress
+    val questionPhase=test!=null && canTakeTest && index>=0 && !finished && !showProgress
     Column(Modifier.fillMaxSize().then(if(questionPhase)Modifier else Modifier.verticalScroll(pageScroll)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
-        if(test==null || !canPreview || index<0 && !finished){
+        if(test==null || !canTakeTest || index<0 && !finished){
             if(test != null) AssessmentIntroShowcase(test.route) else NeonAssessmentIntro(title, "", art)
             AssessmentIntroDetails(
-                if(test==null || !canPreview) "검사 준비 중" else "${test.questions.size}개 문항",
+                if(test==null || !canTakeTest) "검사 준비 중" else "${test.questions.size}개 문항",
                 if(test==null) "현재 질문은행에 문항이 없습니다." else test.instructions,
-                if(test==null) "" else "자체 제작 문항이며 표준화·신뢰도·타당도 검증 전입니다. 진단이나 위험도 판정에 사용하지 않습니다.",
+                if(test==null) "" else "자체 제작 자기이해 문항입니다. 표준화된 임상검사가 아니며 진단이나 위험도 판정에 사용할 수 없습니다.",
                 accent)
 
-            if(test!=null && canPreview){
+            if(test!=null && canTakeTest){
                 Text("각 문항에 안내된 기간과 상황을 떠올리며 답해 주세요. 답하기 어려운 문항은 건너뛸 수 있습니다.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
                 if(test.contextOptions.isNotEmpty()){
                     Text("테스트 상황을 선택해 주세요. 실제 개인 경험을 제공할 필요는 없습니다.",color=n.muted,fontSize=13.sp)
@@ -79,7 +80,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     preview = false, firstLabel = "검사 시작하기", retakeLabel = "검사 다시 하기", introStyle = true,
                     enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
                     onStart = { index = 0; sample = false })
-                OutlinedButton(onClick={
+                if(canPreviewSample) OutlinedButton(onClick={
                     answers=test.questions.map { question ->
                         val rule = DraftAssessmentEngine.ruleFor(test, question)
                         if (rule.mode == DraftAnswerMode.MULTI_SELECT)

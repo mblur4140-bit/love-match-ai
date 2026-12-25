@@ -305,7 +305,9 @@ internal object DraftAssessmentBank {
         test.questions.firstOrNull()?.let { DraftAssessmentEngine.optionsFor(test, it).map(DraftAnswerOption::text) }.orEmpty()
     fun usesMockOptions(test:DraftTest):Boolean =
         test.questions.any { DraftAssessmentEngine.optionsFor(test, it).isEmpty() }
-    fun canPreview(isAdmin:Boolean,isDebugBuild:Boolean):Boolean = isAdmin || isDebugBuild
+    val publicRoutes: Set<Int> get() = tests.mapTo(linkedSetOf()) { it.route }
+    fun isPubliclyAvailable(route: Int): Boolean = route in publicRoutes
+    fun canPreviewSample(isAdmin: Boolean, isDebugBuild: Boolean): Boolean = isAdmin || isDebugBuild
 
     fun answeredIndexes(test:DraftTest,answers:List<Int>):List<Int> =
         test.questions.indices.filter { DraftAssessmentEngine.isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }

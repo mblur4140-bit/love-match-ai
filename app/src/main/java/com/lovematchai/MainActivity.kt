@@ -1193,7 +1193,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             11 -> AssessmentArchiveScreen(reportArchive, connection, isAdmin, assessmentVisibility,
                                 onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
                                 canRetake = { route -> route in assessmentVisibility.visible &&
-                                    (route !in Theme2Routes.draftRoutes || DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)) },
+                                    (route !in Theme2Routes.draftRoutes || DraftAssessmentBank.isPubliclyAvailable(route)) },
                                 onRetake = { route -> playGameSound(); openTheme2(route) },
                                 onCompare = { playGameSound(); openTheme2(Theme2Routes.REPORT_COMPARE) }) {
                                 ReportInventoryScreen(
@@ -1208,7 +1208,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Theme2Routes.REPORT_COMPARE -> AssessmentComparisonScreen(reportArchive) { backTheme2() }
                             Theme2Routes.TESTS -> Theme2TestHubScreen(
                                 visibility = assessmentVisibility, archive = reportArchive,
-                                onAssessment = { route -> playGameSound(); openTheme2(route) }, isAdmin = isAdmin
+                                onAssessment = { route -> playGameSound(); openTheme2(route) }
                             )
                             Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive) { backTheme2() }
                             Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive) { backTheme2() }

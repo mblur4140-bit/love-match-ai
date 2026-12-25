@@ -305,8 +305,8 @@ internal fun AssessmentArchiveScreen(
     var filterIndex by rememberSaveable { mutableIntStateOf(0) }
     val filter=ArchiveKindFilter.values().getOrElse(filterIndex){ArchiveKindFilter.ALL}
     val gridState = rememberLazyGridState()
-    val canPreview = DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)
-    val visible = session.records.filter { (!it.preview && !it.sample) || canPreview }
+    val canPreviewSample = DraftAssessmentBank.canPreviewSample(isAdmin, BuildConfig.DEBUG)
+    val visible = session.records.filter { (!it.preview && !it.sample) || canPreviewSample }
     val chosen = visible.firstOrNull { it.id == selectedId }
     fun backToGrid() { selectedId = null; legacy = false }
     Theme2InterceptBack(legacy || selectedId != null) { backToGrid() }

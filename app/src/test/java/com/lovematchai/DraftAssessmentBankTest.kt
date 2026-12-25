@@ -252,9 +252,15 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains("영역의 응답 수준에 차이"))
     }
 
-    @Test fun draftAccessRemainsAdminOrDebugOnly() {
-        assertTrue(DraftAssessmentBank.canPreview(false, true))
-        assertTrue(DraftAssessmentBank.canPreview(true, false))
-        assertFalse(DraftAssessmentBank.canPreview(false, false))
+    @Test fun allEighteenDraftAssessmentsArePublicButSamplePreviewRemainsRestricted() {
+        assertEquals(18, DraftAssessmentBank.publicRoutes.size)
+        DraftAssessmentBank.tests.forEach { assessment ->
+            assertTrue(assessment.title, DraftAssessmentBank.isPubliclyAvailable(assessment.route))
+        }
+        assertFalse(DraftAssessmentBank.isPubliclyAvailable(114))
+        assertFalse(DraftAssessmentBank.isPubliclyAvailable(116))
+        assertTrue(DraftAssessmentBank.canPreviewSample(false, true))
+        assertTrue(DraftAssessmentBank.canPreviewSample(true, false))
+        assertFalse(DraftAssessmentBank.canPreviewSample(false, false))
     }
 }

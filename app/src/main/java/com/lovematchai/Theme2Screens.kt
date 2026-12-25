@@ -490,10 +490,10 @@ internal fun Theme2HomeScreen(
     onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean, onAdmin: () -> Unit = {}
 ) {
     val n=NeonAssessmentDesign
-    val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
+    val includePublicDraftTests = DraftAssessmentBank.publicRoutes.isNotEmpty()
     val completed=remember(visibility,archive.records) { assessmentCompletedRoutes(visibility,archive.records,BuildConfig.DEBUG) }
     val progress=remember(visibility,archive.records) { assessmentArchiveProgress(visibility,archive.records,BuildConfig.DEBUG) }
-    val next=nextVisibleAssessment(visibility,completed,canPreview)
+    val next=nextVisibleAssessment(visibility,completed,includePublicDraftTests)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             NeonBrand(Modifier.weight(1f),compact=true)
@@ -513,8 +513,7 @@ internal fun Theme2HomeScreen(
                             val e=AssessmentMenuCatalog.entry(route)
                             NeonFeaturedCard(e.featuredTitle,e.description,e.art,{onAssessment(route)},
                                 Modifier.weight(1f).fillMaxHeight(),
-                                if(e.draft && !canPreview) "준비 중" else if(route in completed && !archive.loading) "완료 · 다시 하기"
-                                else if(e.draft && !BuildConfig.DEBUG) "테스트" else null)
+                                if(route in completed && !archive.loading) "완료 · 다시 하기" else null)
                         }
                         if(columns == 2 && routes.size == 1) Spacer(Modifier.weight(1f))
                     }
@@ -529,9 +528,8 @@ internal fun Theme2HomeScreen(
 }
 
 @Composable
-internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:AssessmentArchiveSession,onAssessment:(Int)->Unit,isAdmin:Boolean) {
+internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:AssessmentArchiveSession,onAssessment:(Int)->Unit) {
     val n=NeonAssessmentDesign
-    val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     val categories=visibility.categories()
     val completed=remember(visibility,archive.records){assessmentCompletedRoutes(visibility,archive.records,BuildConfig.DEBUG)}
     var all by rememberSaveable { mutableStateOf(false) }
@@ -555,11 +553,7 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:Assess
         }
         val row:@Composable (Int)->Unit={route->
             val e=AssessmentMenuCatalog.entry(route)
-            val status=when {
-                e.draft && !canPreview -> "준비 중 ›"
-                !archive.loading && route in completed -> "다시 하기 ›"
-                else -> "시작 ›"
-            }
+            val status=if(!archive.loading && route in completed) "다시 하기 ›" else "시작 ›"
             NeonMenuRow(e.title,e.description,e.art,status,{onAssessment(route)})
         }
         when {
@@ -586,7 +580,7 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:Assess
                 }
             }
         }
-        Text(if(canPreview)"검증 전 문항과 결과는 화면·기능 테스트 전용입니다." else "검증 전 문항은 검토 후 이용할 수 있습니다.",color=n.muted,fontSize=11.sp)
+        Text("자체 제작 자기이해 검사입니다. 표준화된 임상검사나 전문 진단을 대신하지 않으며, 결과는 참고 자료로 활용해 주세요.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
     }
 }
 
