@@ -23,7 +23,7 @@ class AssessmentNarrativeStoryMatcherTest {
         assertEquals("recovery-rhythm", match.storyId)
         assertEquals(4, match.evidenceQuestionIds.size)
         assertEquals(
-            listOf("일상-기능과-긴장의-영향", "요구와-부담의-누적"),
+            listOf("요구와-부담의-누적", "일상-기능과-긴장의-영향"),
             match.contrastFacetIds.sorted()
         )
         assertEquals(AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL, match.contrastKind)
