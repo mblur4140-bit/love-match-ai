@@ -980,16 +980,29 @@ internal object OneStageScoring {
 
     private fun generalVariationNote(domains: List<OneStageDomainResult>): String {
         val variableDomains = domains.mapNotNull { domain ->
-            val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
-            if (signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2) domain.domain else null
+            val hasComparableVariation = domain.evidence
+                .filter { it.choiceTags.rawSignal != null }
+                .groupBy { it.choiceTags.metric }
+                .values
+                .any { items ->
+                    val signals = items.mapNotNull { it.choiceTags.rawSignal }
+                    signals.size >= 3 && (signals.maxOrNull()!! - signals.minOrNull()!!) >= 2
+                }
+            if (hasComparableVariation) domain.domain else null
         }
         if (variableDomains.isEmpty()) return ""
-        return " 다만 ${variableDomains.joinToString("·")} 영역에서는 문항별 응답 폭도 함께 관찰되어, 같은 주제라도 질문 상황에 따라 답변이 달라질 수 있습니다. 대표 경향은 전체 답변을 압축한 요약이므로 구체적인 생활 장면과 함께 살펴보세요."
+        return " 다만 ${variableDomains.joinToString("·")} 영역에서는 같은 측정 지표 안에서도 문항별 응답 폭이 관찰되어, 질문 상황에 따라 답변이 달라질 수 있습니다. 대표 경향은 전체 답변을 압축한 요약이므로 구체적인 생활 장면과 함께 살펴보세요."
     }
 
     private fun representativeEvidence(evidence: List<OneStageAnswerEvidence>): List<OneStageAnswerEvidence> {
-        if (evidence.size <= 3) return evidence
-        val ordered = evidence.sortedBy { it.choiceTags.rawSignal ?: 0 }
+        val comparableGroup = evidence
+            .filter { it.choiceTags.rawSignal != null }
+            .groupBy { it.choiceTags.metric }
+            .values
+            .maxByOrNull { it.size }
+            ?: return evidence.take(3)
+        if (comparableGroup.size <= 3) return evidence.take(3)
+        val ordered = comparableGroup.sortedBy { it.choiceTags.rawSignal ?: 0 }
         return listOf(ordered.first(), ordered[ordered.size / 2], ordered.last())
             .distinctBy { it.questionId }
     }
@@ -1081,24 +1094,31 @@ internal object OneStageScoring {
                 if (contextLabels.isNotEmpty()) {
                     append("문항은 ${contextLabels.joinToString("·")} 맥락을 포함하며, 선택은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
                 } else append("응답은 ${metricLabel}에 관한 자기보고 신호로 해석합니다.\n")
-                val patternSignals = d.evidence.mapNotNull { it.choiceTags.rawSignal }
-                if (patternSignals.size >= 3) {
-                    val lowest = patternSignals.minOrNull() ?: 0
-                    val highest = patternSignals.maxOrNull() ?: 0
-                    val spread = highest - lowest
-                    append("응답 패턴 검토: 점수화된 응답 ${patternSignals.size}개에서 신호 범위는 ${lowest}~${highest}이며, 차이는 ${spread}입니다. ")
-                    if (spread >= 2) {
-                        append("같은 영역 안에서도 문항별 선택 차이가 관찰되어, 하나의 고정된 방식으로만 설명하기 어렵습니다. ")
-                    } else {
-                        append("응답 신호가 비교적 좁은 범위에 모여 있습니다. ")
+                val metricGroups = d.evidence
+                    .filter { it.choiceTags.rawSignal != null }
+                    .groupBy { it.choiceTags.metric }
+                val comparableGroups = metricGroups.filterValues { it.size >= 3 }
+                if (comparableGroups.isNotEmpty()) {
+                    append("응답 패턴 검토: 동일 측정 지표 안에서 비교 가능한 응답을 살펴봅니다. ")
+                    comparableGroups.forEach { (metric, items) ->
+                        val signals = items.mapNotNull { it.choiceTags.rawSignal }
+                        val lowest = signals.minOrNull() ?: 0
+                        val highest = signals.maxOrNull() ?: 0
+                        val spread = highest - lowest
+                        append("${metric.name} 지표 ${signals.size}개 응답의 범위는 ${lowest}~${highest}(차이 ${spread})입니다. ")
+                        if (spread >= 2) {
+                            append("이 지표에서는 문항별 선택 차이가 관찰되어 상황에 따른 차이를 함께 살펴볼 필요가 있습니다. ")
+                        } else {
+                            append("이 지표의 응답 신호는 비교적 좁은 범위에 모여 있습니다. ")
+                        }
                     }
-                    append("이는 현재 답변의 범위를 요약한 것으로 검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.\n")
+                    append("이는 같은 측정 지표 내 현재 답변의 범위를 요약한 것으로 검사 신뢰도나 응답의 진실성을 판정하는 지표는 아닙니다.\n")
                 } else {
-                    append("응답 패턴 검토: 비교할 수 있는 점수화 응답이 3개 미만이어서 영역 내 반복 패턴을 판단하기 어렵습니다.\n")
+                    append("응답 패턴 검토: 동일 측정 지표에서 비교할 수 있는 점수화 응답이 3개 미만이어서 반복 패턴을 판단하기 어렵습니다.\n")
                 }
                 val representativeItems = representativeEvidence(d.evidence)
                 if (d.evidence.size > 3) {
-                    append("대표 응답 근거 (낮은·중간·높은 응답 신호)\n")
+                    append("대표 응답 근거 (동일 지표 내 낮은·중간·높은 응답 신호)\n")
                 }
                 representativeItems.forEach { item ->
                     val metricName = when (item.choiceTags.metric) {
