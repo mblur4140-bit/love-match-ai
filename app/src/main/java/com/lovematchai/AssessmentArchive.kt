@@ -284,9 +284,11 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     NeonPanel {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             NeonSymbol("notice",Modifier.size(24.dp),tint=n.muted)
-            Text("해석 안내",color=n.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
+            Text("결과를 이해할 때",color=n.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
         }
-        Text(record.disclaimer, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        if (record.disclaimer.isNotBlank()) {
+            Text(record.disclaimer, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        }
     }
 }
 
