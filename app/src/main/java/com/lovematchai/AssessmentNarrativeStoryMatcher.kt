@@ -73,11 +73,11 @@ internal object AssessmentNarrativeStoryMatcher {
         val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy {
             Triple(it.facetId, it.meaning, it.metric)
         }
-        val matches = rules.mapNotNull { rule ->
-            val candidates = profile.facets.mapNotNull { facet ->
+        val matches = rules.mapNotNull rule@ { rule ->
+            val candidates = profile.facets.mapNotNull facetCandidate@ { facet ->
                 if (facet.facetId != rule.facetId ||
                     facet.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name
-                ) return@mapNotNull null
+                ) return@facetCandidate null
 
                 val evidence = facet.evidence.filter { item ->
                     item.questionId.startsWith(rule.questionPrefix) &&
@@ -87,27 +87,28 @@ internal object AssessmentNarrativeStoryMatcher {
                         !item.isContextOnly &&
                         !item.isSafetySignal
                 }.distinctBy { it.questionId }
-                if (evidence.size < rule.minimumEvidence) return@mapNotNull null
+                if (evidence.size < rule.minimumEvidence) return@facetCandidate null
 
                 val evidenceIds = evidence.map { it.questionId }
-                val insight = eligibleInsights.singleOrNull { candidate ->
+                val matchingInsights = eligibleInsights.filter { candidate ->
                     rule.facetId in candidate.facetIds &&
                         candidate.evidenceQuestionIds.containsAll(evidenceIds)
-                } ?: return@mapNotNull null
+                }
+                if (matchingInsights.size != 1) return@facetCandidate null
                 val finding = strengths.resourceFindings.singleOrNull {
                     it.facetId == rule.facetId && it.metric == facet.metric
-                } ?: return@mapNotNull null
+                } ?: return@facetCandidate null
                 if (finding.state !in setOf(
                         AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
                         AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
                     )
-                ) return@mapNotNull null
+                ) return@facetCandidate null
 
-                Triple(facet, evidence, insight)
+                facet to evidence
             }
             // If multiple metric profiles independently qualify for one fixed story,
             // do not select one by list order; the evidence-to-story mapping is ambiguous.
-            val (facet, evidence, _) = candidates.singleOrNull() ?: return@mapNotNull null
+            val (facet, evidence) = candidates.singleOrNull() ?: return@rule null
 
             val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@mapNotNull null
             if (story.tags.intersect(rule.semanticTags).isEmpty()) return@mapNotNull null
