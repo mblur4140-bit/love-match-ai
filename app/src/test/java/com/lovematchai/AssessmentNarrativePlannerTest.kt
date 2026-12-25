@@ -20,8 +20,11 @@ class AssessmentNarrativePlannerTest {
         val plan = AssessmentNarrativePlanner.plan(profile)
         assertEquals(1, plan.generalInsights.size)
         assertEquals(AssessmentNarrativeInsightKind.PERSONAL_RESOURCE, plan.generalInsights.single().kind)
-        assertEquals(1, plan.professionalInsights.size)
-        assertEquals(AssessmentNarrativeInsightKind.PERSONAL_RESOURCE, plan.professionalInsights.single().kind)
+        val professional = plan.professionalInsights.single()
+        assertEquals(AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION, professional.kind)
+        assertEquals(3, professional.evidenceCount)
+        assertEquals(3.0, professional.meanSignal!!, 0.0)
+        assertEquals(0.0, professional.signalRange!!, 0.0)
     }
 
     @Test fun unscoredEvidenceIsNotPresentedAsNarrativeSupport() {
@@ -33,9 +36,22 @@ class AssessmentNarrativePlannerTest {
         )
         val plan = AssessmentNarrativePlanner.plan(updated)
         val insight = plan.professionalInsights.single()
+        assertEquals(AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION, insight.kind)
         assertEquals(2, insight.evidenceCount)
         assertEquals(setOf("focus-0", "focus-1"), insight.evidenceQuestionIds.toSet())
         assertFalse("unscored" in insight.evidenceQuestionIds)
+    }
+
+    @Test fun generalAndProfessionalPlansUseDifferentAnalyticalRoles() {
+        val profile = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(1.0, 3.0, 4.0), 3)))
+        val plan = AssessmentNarrativePlanner.plan(profile)
+        assertEquals(AssessmentNarrativeInsightKind.CORE_PATTERN, plan.generalInsights.single().kind)
+        assertEquals(AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION, plan.professionalInsights.single().kind)
+        assertTrue(plan.generalInsights.none { it.kind == AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION })
+        assertTrue(plan.professionalInsights.none { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
+        assertEquals(3, plan.professionalInsights.single().evidenceCount)
+        assertEquals(3.0, plan.professionalInsights.single().meanSignal!!, 0.0)
+        assertEquals(3.0, plan.professionalInsights.single().signalRange!!, 0.0)
     }
 
     @Test fun safetyEvidenceIsExcludedFromNarrativeCandidates() {
