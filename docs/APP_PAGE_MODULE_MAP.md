@@ -498,3 +498,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 앱 페이지: 21개 검사 결과 (114–116, 118–135) → 일반/전문 리포트 선택 → `AssessmentReportTabs`, `assessmentReportCanOpen`, `assessmentReportAdUnitId`. 파일: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`. 실제 광고 보상 콜백 완료 시 해당 결과의 전문 내용 표시. 이미 해제한 같은 결과 내 탭 재이동은 광고 없음; 재검사·다른 결과는 새 잠금. 일반 리포트 자유 열람, 오류/중도 종료 시 일반 유지 및 재시도. 기존 18개 초안 접근 권한과 비진단 표시 유지, 샘플·초안·디버그에서는 테스트 광고 ID만 사용. 새 서버 결과/보상/포인트 저장 없음.
 - 앱 페이지: 관리자 (7) → 광고 설정 → 기존 전체 광고 및 전문 리포트 해제 광고 스위치와 `AdRuntimeConfigApi` 서버 설정을 재사용. 파일: `app/src/main/java/com/lovematchai/AdminCenter.kt`. 전체 OFF 또는 전문 OFF면 전문 리포트 광고 없이 열림; 국가/관리자 테스트 정책 유지. 실제 운영 설정값은 변경하지 않음.
 - 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 전문 리포트 권한 결정 및 테스트 광고 분리 단위 테스트 추가.
+
+
+### 2026-12-25 — ACTIVE 리포트 보관함 작은 카드 및 선택 상세
+
+- 앱 페이지: 내 리포트(11) → 작은 카드 그리드 → `AssessmentArchiveScreen`, `AssessmentArchiveCard`, `assessmentArchiveCards`, `AssessmentReportContent`. 일반/전문 리포트를 검사 완료 건별로 각각 별도 카드(검사명·종류·날짜·잠금 상태)로 나열, 선택 시 해당 리포트 전용 상세 화면으로 전환. 뒤로가기 시 카드 목록 복귀. 기존 CORE DNA·관계별 과거 기록은 독립 카드로 기존 `ReportInventoryScreen`을 연결하여 보존.
+- 앱 페이지: 21개 검사 완료 결과 → `OneStageAssessmentScreen`, `DraftAssessmentScreen`, `AssessmentArchiveSession`, `AssessmentArchiveStorage`. 기존 3개 자체 검사 실응답 완료 시 실제 생성된 일반/전문 결과와 영역 표시 자료를 1개 고유 결과 ID의 기기 보관 기록으로 저장. 기존 18개 초안 및 샘플은 비진단 테스트 전용·로그인 세션 메모리 한정, 실제 기록과 별개. 계정/프로젝트별 파일 분리, noBackupFilesDir 및 Android Keystore AES-GCM 사용; 서버 결과 업로드 없음. 재검사마다 고유 기록; 기존 기록을 덮거나 레거시 보관 이력에서 제거하지 않음.
+- 앱 페이지: 검사 결과 및 보관함 전문 상세 → `AssessmentReportTabs`의 초기 전문 선택·저장된 광고 보상 여부·광고 완료 콜백. 같은 저장된 리포트의 SDK 보상 해제 기록이 유지되므로 보관함에서 재광고 없이 열람 가능; 관리자 기존 광고 OFF 정책 직접 열람 유지. 일반 리포트 항상 무료.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`. 기존 사용자 주도 계정 삭제 성공 경로에는 신규 로컬 자료·키 정리만 추가. 관리자 및 미사용 메뉴 디자인은 변경하지 않음.
+- 검증: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` 카드 2종·재검사 별도 ID·미완료/초안/샘플 영구 저장 제외 단위 테스트.

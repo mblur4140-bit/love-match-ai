@@ -512,7 +512,7 @@ internal fun Theme2HomeScreen(
         }
         if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
         NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
-        NeonMenuRow("나의 리포트","저장된 과거 검사 기록","book","›",onReports)
+        NeonMenuRow("나의 리포트","검사 결과와 과거 기록","book","›",onReports)
         Text("자기이해를 위한 자체 문항이며 의학적 진단을 대신하지 않습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
     }
 }

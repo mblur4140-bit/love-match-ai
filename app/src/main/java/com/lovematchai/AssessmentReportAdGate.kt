@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 
 private const val ASSESSMENT_TEST_REWARDED_UNIT = "ca-app-pub-3940256099942544/5224354917"
 
-/** This grant is local to the displayed result; it never grants points or a server entitlement. */
+/** This grant is local to the specific result; it never grants points or a server entitlement. */
 internal fun assessmentReportCanOpen(rewardEarned: Boolean, policyConfirmed: Boolean, adsRequired: Boolean): Boolean =
     rewardEarned || (policyConfirmed && !adsRequired)
 
@@ -61,14 +61,20 @@ internal fun AssessmentReportTabs(
     connection: SupabaseConnection,
     resultId: String,
     preview: Boolean,
-    accent: Color = NeonAssessmentDesign.cyan
+    accent: Color = NeonAssessmentDesign.cyan,
+    initialProfessional: Boolean = false,
+    alreadyUnlocked: Boolean = false,
+    showTabs: Boolean = true,
+    onRewardEarned: () -> Unit = {}
 ): Boolean {
     val context = LocalContext.current
     val n = NeonAssessmentDesign
-    var requested by rememberSaveable(resultId) { mutableStateOf(false) }
-    var rewardEarned by rememberSaveable(resultId) { mutableStateOf(false) }
+    var requested by rememberSaveable(resultId) { mutableStateOf(initialProfessional) }
+    var rewardEarned by rememberSaveable(resultId) { mutableStateOf(alreadyUnlocked) }
+    val earned = rewardEarned || alreadyUnlocked
+    val onReward by rememberUpdatedState(onRewardEarned)
     var policyConfirmed by remember(resultId, connection.accessToken) { mutableStateOf(false) }
-    var policyChecking by remember(resultId, connection.accessToken) { mutableStateOf(false) }
+    var policyChecking by remember(resultId, connection.accessToken) { mutableStateOf(initialProfessional && !alreadyUnlocked) }
     var policyError by remember(resultId, connection.accessToken) { mutableStateOf(false) }
     var refreshRequest by remember(resultId) { mutableIntStateOf(0) }
     var loadingAd by remember(resultId) { mutableStateOf(false) }
@@ -83,7 +89,7 @@ internal fun AssessmentReportTabs(
     }
 
     val adsRequired = AppFeatureFlags.reportAdsEnabled
-    val professional = requested && assessmentReportCanOpen(rewardEarned, policyConfirmed, adsRequired)
+    val professional = requested && assessmentReportCanOpen(earned, policyConfirmed, adsRequired)
 
     fun refreshPolicy() {
         policyConfirmed = false
@@ -94,8 +100,8 @@ internal fun AssessmentReportTabs(
     }
 
     // Confirm the remote setting at the point of access, not from an uninitialized default.
-    LaunchedEffect(connection.accessToken, connection.baseUrl, resultId, requested, refreshRequest, rewardEarned) {
-        if (!requested || rewardEarned) return@LaunchedEffect
+    LaunchedEffect(connection.accessToken, connection.baseUrl, resultId, requested, refreshRequest, earned) {
+        if (!requested || earned) return@LaunchedEffect
         policyChecking = true
         policyConfirmed = false
         policyError = false
@@ -124,7 +130,7 @@ internal fun AssessmentReportTabs(
     }
 
     fun startAd() {
-        if (!active || !requested || rewardEarned || !policyConfirmed ||
+        if (!active || !requested || earned || !policyConfirmed ||
             !AppFeatureFlags.reportAdsEnabled || policyChecking || loadingAd || showingAd) return
         val unit = assessmentReportAdUnitId(preview, BuildConfig.DEBUG, AppFeatureFlags.reportAdUnitId)
         if (unit.isBlank()) {
@@ -180,6 +186,7 @@ internal fun AssessmentReportTabs(
                                 if (active && attempt == id) {
                                     rewardEarned = true
                                     message = ""
+                                    onReward()
                                 }
                             }
                         }.onFailure { failed("광고를 열지 못했습니다. 다시 시도해 주세요.") }
@@ -192,7 +199,7 @@ internal fun AssessmentReportTabs(
         }.onFailure { failed("광고를 준비하지 못했습니다. 다시 시도해 주세요.") }
     }
 
-    NeonReportTabs(listOf("일반 리포트", "전문 리포트"), if (professional) 1 else 0, { selected ->
+    if (showTabs) NeonReportTabs(listOf("일반 리포트", "전문 리포트"), if (professional) 1 else 0, { selected ->
         if (selected == 0) {
             requested = false
             if (loadingAd) {
@@ -201,7 +208,7 @@ internal fun AssessmentReportTabs(
             }
         } else if (!requested) {
             requested = true
-            if (!rewardEarned) refreshPolicy()
+            if (!earned) refreshPolicy()
         } else if (policyError) refreshPolicy()
     }, accent)
 

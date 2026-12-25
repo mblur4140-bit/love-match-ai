@@ -1026,7 +1026,8 @@ private object OneStageScoring {
 }
 
 @Composable
-internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: SupabaseConnection, onBack: () -> Unit) {
+internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: SupabaseConnection,
+    archive: AssessmentArchiveSession, onBack: () -> Unit) {
     val questions = remember(test) { OneStageQuestionBank.questions(test) }
     var started by rememberSaveable(test) { mutableStateOf(false) }
     var finished by rememberSaveable(test) { mutableStateOf(false) }
@@ -1064,29 +1065,47 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                 }
             }
             finished && result!=null -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                NeonReportOverview(test.title, art, answers.count { it >= 0 }, questions.size, sample)
-                val professional = AssessmentReportTabs(connection, test.name, preview = sample, accent = accent)
-                NeonPanel(accent=accent){
-                    Text(if(professional)"응답 근거와 영역별 해석" else if(sample)"샘플 응답 요약" else "나의 응답 요약",color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=17.sp)
-                    Text(if(professional)result.professionalText else result.generalText,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
+                val id = rememberSaveable(test) { java.util.UUID.randomUUID().toString() }
+                val createdAt = rememberSaveable(test) { System.currentTimeMillis() }
+                val record = remember(id, result, sample) {
+                    ArchivedAssessmentReport(
+                        id = id, route = when(test) {
+                            OneStageTestId.NBTI -> Theme2Routes.NBTI_TEST
+                            OneStageTestId.ADHD -> Theme2Routes.ADHD_TEST
+                            OneStageTestId.PSYCHOPATHY -> Theme2Routes.PSYCHOPATHY_TEST
+                        }, title = test.title, art = art, createdAt = createdAt,
+                        answered = answers.count { it >= 0 }, total = questions.size,
+                        preview = false, sample = sample,
+                        generalHeading = if(sample) "샘플 응답 요약" else "나의 응답 요약",
+                        generalText = result.generalText, professionalHeading = "응답 근거와 영역별 해석",
+                        professionalText = result.professionalText,
+                        sections = result.domains.map { d ->
+                            val signal = String.format(java.util.Locale.US, "%.2f", d.meanSignal)
+                            ArchivedReportSection(
+                                title = d.domain, answered = d.selectedTexts.size,
+                                total = questions.count { it.domain == d.domain },
+                                generalLines = if(test == OneStageTestId.NBTI) emptyList() else d.selectedTexts.take(1),
+                                professionalLines = if(test == OneStageTestId.NBTI) emptyList() else d.selectedTexts.take(2),
+                                commonLines = when(test) {
+                                    OneStageTestId.NBTI -> listOf("자기보고 선택 방향 · $signal")
+                                    OneStageTestId.ADHD -> listOf("자기보고 응답 신호 평균 · $signal / 4")
+                                    else -> emptyList()
+                                },
+                                signal = d.meanSignal.takeIf { test == OneStageTestId.ADHD }
+                            )
+                        },
+                        disclaimer = "자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다."
+                    )
                 }
-                Text("영역별 응답",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
-                result.domains.forEach{d->
-                    NeonPanel{
-                        val total=questions.count{it.domain==d.domain}
-                        NeonResponseMeter(d.domain, d.selectedTexts.size, total, accent)
-                        if(test==OneStageTestId.NBTI){Text("자기보고 선택 방향 · ${String.format(java.util.Locale.US,"%.2f",d.meanSignal)}",color=n.muted,fontSize=11.sp)}
-                        else {
-                            if(test==OneStageTestId.ADHD){
-                                Text("자기보고 응답 신호 평균 · ${String.format(java.util.Locale.US,"%.2f",d.meanSignal)} / 4",color=accent,fontSize=11.sp)
-                                LinearProgressIndicator(progress=(d.meanSignal/4.0).toFloat().coerceIn(0f,1f),modifier=Modifier.fillMaxWidth().height(7.dp),color=accent,trackColor=n.outline)
-                                Text("자체 문항의 응답 경향이며 임상 점수는 아닙니다.",color=n.muted,fontSize=10.sp)
-                            }
-                            d.selectedTexts.take(if(professional) 2 else 1).forEach{Text(it,color=n.muted,fontSize=12.sp,lineHeight=18.sp)}
-                        }
-                    }
-                }
-                Text("자체 제작 문항의 임시 결과이며 통계적 신뢰도·타당도 검증 전입니다. 진단이나 위험도 평가가 아닙니다.",color=n.muted,fontSize=11.sp,lineHeight=17.sp)
+                LaunchedEffect(record.id) { archive.add(record) }
+                NeonReportOverview(record.title, art, record.answered, record.total, sample)
+                val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent,
+                    alreadyUnlocked = archive.records.any { it.id == record.id && it.unlocked },
+                    onRewardEarned = { archive.add(record); archive.unlock(record.id) })
+                AssessmentReportContent(record, professional)
+                Text(if (sample) "테스트 기록은 이번 로그인 세션에서만 보관됩니다." else
+                    if (archive.warning) "보관함 저장 상태를 확인해 주세요." else "내 리포트 보관함에서 다시 열람할 수 있습니다.",
+                    color = n.muted, fontSize = 12.sp)
                 if(sample) TextButton(onClick={sample=false;finished=false;started=false;index=0;answers=List(questions.size){-1}},modifier=Modifier.fillMaxWidth()){Text("다시 테스트하기",color=accent)}
                 NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
             }

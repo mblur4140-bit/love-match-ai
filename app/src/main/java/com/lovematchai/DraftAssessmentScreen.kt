@@ -20,7 +20,8 @@ import androidx.compose.ui.unit.sp
 
 /** Preview screens are available to administrators and in debug APKs, never a validated diagnosis. */
 @Composable
-internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,onBack:()->Unit) {
+internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,
+    archive: AssessmentArchiveSession,onBack:()->Unit) {
     val n=NeonAssessmentDesign
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     val title=test?.title ?: "검사 준비 중"
@@ -76,33 +77,39 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             }
             TextButton(onClick=onBack,modifier=Modifier.fillMaxWidth()){Text("검사 목록으로",color=n.cyan)}
         } else if(test!=null && finished){
-            val validIndexes=DraftAssessmentBank.answeredIndexes(test,answers).toSet()
-            val answered=validIndexes.size
-            NeonReportOverview(title, art, answered, test.questions.size, sample, previewOnly = true)
-            val detail = AssessmentReportTabs(connection, test.route.toString(), preview = true, accent = accent)
-            NeonPanel(accent=n.accent(art)){
-                Text(if(detail)"응답 기록 활용 안내" else "테스트 결과 요약",color=n.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                Text("총 ${test.questions.size}개 문항 중 ${answered}개에 선택 응답이 기록되었습니다. 이 결과는 분석 화면의 동작을 확인하기 위한 임시 기록이며 개인의 실제 성향이나 건강 상태를 해석하지 않습니다.",color=n.muted,fontSize=13.sp,lineHeight=20.sp)
+            val id = rememberSaveable(test.route) { java.util.UUID.randomUUID().toString() }
+            val createdAt = rememberSaveable(test.route) { System.currentTimeMillis() }
+            val record = remember(id, answers, sample) {
+                val validIndexes = DraftAssessmentBank.answeredIndexes(test, answers).toSet()
+                val answered = validIndexes.size
+                val summary = "총 ${test.questions.size}개 문항 중 ${answered}개에 선택 응답이 기록되었습니다. 이 결과는 분석 화면의 동작을 확인하기 위한 임시 기록이며 개인의 실제 성향이나 건강 상태를 해석하지 않습니다."
+                ArchivedAssessmentReport(
+                    id = id, route = test.route, title = title, art = art, createdAt = createdAt,
+                    answered = answered, total = test.questions.size, preview = true, sample = sample,
+                    generalHeading = "테스트 결과 요약", generalText = summary,
+                    professionalHeading = "응답 기록 활용 안내", professionalText = summary,
+                    sections = test.questions.indices.groupBy { test.questions[it].domain }.map { (domain, indices) ->
+                        val valid = indices.filter { it in validIndexes }
+                        ArchivedReportSection(domain, valid.size, indices.size,
+                            generalLines = options.mapIndexedNotNull { i, option ->
+                                val count = valid.count { answers.getOrNull(it) == i }
+                                if (count > 0) "$option · ${count}개" else null
+                            },
+                            professionalLines = indices.map { i ->
+                                "문항 ${i + 1} · ${test.questions[i].prompt}\n" +
+                                    (options.getOrNull(answers.getOrNull(i) ?: -1) ?: "미응답 / 판단 어려움")
+                            }
+                        )
+                    }, disclaimer = "테스트 전용 기록입니다. 임상 진단이나 개인 성향의 검증된 분석 결과가 아닙니다."
+                )
             }
-            Text(if(detail)"응답 근거 · 질문별 선택" else "영역별 응답 요약",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.Bold)
-            test.questions.indices.groupBy{test.questions[it].domain}.forEach{(domain,indices)->
-                NeonPanel{
-                    val valid=indices.filter{it in validIndexes}
-                    NeonResponseMeter(domain, valid.size, indices.size, accent)
-                    if (detail) indices.forEach { i ->
-                        HorizontalDivider(color = n.outline)
-                        Text("문항 ${i + 1} · ${test.questions[i].prompt}", color = n.ink, fontSize = 13.sp, lineHeight = 20.sp)
-                        Text(options.getOrNull(answers.getOrNull(i) ?: -1) ?: "미응답 / 판단 어려움",
-                            color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
-                    } else options.forEachIndexed { i, option ->
-                        val count = valid.count { answers.getOrNull(it) == i }
-                        if (count > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(option, color = n.muted, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.weight(1f))
-                            Text("${count}개", color = accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
+            LaunchedEffect(record.id) { archive.add(record) }
+            NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = true)
+            val detail = AssessmentReportTabs(connection, record.id, preview = true, accent = accent,
+                alreadyUnlocked = archive.records.any { it.id == record.id && it.unlocked },
+                onRewardEarned = { archive.add(record); archive.unlock(record.id) })
+            AssessmentReportContent(record, detail)
+            Text("테스트 기록은 이번 로그인 세션에서만 보관됩니다.", color = n.muted, fontSize = 12.sp)
             OutlinedButton(onClick={reset()},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){Text("다시 테스트하기")}
             NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
         } else if(test!=null && showProgress){

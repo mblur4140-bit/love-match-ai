@@ -1,0 +1,370 @@
+// App page: 내 리포트 보관함(11), 21개 검사 결과
+package com.lovematchai
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.AtomicFile
+import android.util.Base64
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+internal data class ArchivedReportSection(
+    val title: String, val answered: Int, val total: Int,
+    val generalLines: List<String> = emptyList(),
+    val professionalLines: List<String> = emptyList(),
+    val commonLines: List<String> = emptyList(),
+    val signal: Double? = null
+)
+
+internal data class ArchivedAssessmentReport(
+    val id: String, val route: Int, val title: String, val art: String, val createdAt: Long,
+    val answered: Int, val total: Int, val preview: Boolean, val sample: Boolean,
+    val generalHeading: String, val generalText: String,
+    val professionalHeading: String, val professionalText: String,
+    val sections: List<ArchivedReportSection>, val disclaimer: String,
+    val unlocked: Boolean = false
+)
+
+internal enum class ArchiveReportKind(val label: String) { GENERAL("일반 리포트"), PROFESSIONAL("전문 리포트") }
+internal data class AssessmentArchiveCard(val report: ArchivedAssessmentReport, val kind: ArchiveReportKind) {
+    val key: String get() = "${report.id}:${kind.name}"
+}
+internal fun assessmentArchiveCards(records: List<ArchivedAssessmentReport>): List<AssessmentArchiveCard> =
+    records.sortedByDescending { it.createdAt }.flatMap { record ->
+        ArchiveReportKind.values().map { AssessmentArchiveCard(record, it) }
+    }
+internal fun assessmentArchiveCanPersist(report: ArchivedAssessmentReport): Boolean =
+    !report.preview && !report.sample && report.route in setOf(114, 115, 116) &&
+        report.total > 0 && report.answered == report.total
+
+private fun jsonStrings(values: List<String>) = JSONArray().apply { values.forEach { put(it) } }
+private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
+private fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
+    .put("version", 1).put("id", id).put("route", route).put("title", title).put("art", art)
+    .put("createdAt", createdAt).put("answered", answered).put("total", total)
+    .put("preview", preview).put("sample", sample)
+    .put("generalHeading", generalHeading).put("generalText", generalText)
+    .put("professionalHeading", professionalHeading).put("professionalText", professionalText)
+    .put("disclaimer", disclaimer).put("unlocked", unlocked)
+    .put("sections", JSONArray().apply {
+        sections.forEach { s -> put(JSONObject().put("title", s.title).put("answered", s.answered)
+            .put("total", s.total).put("generalLines", jsonStrings(s.generalLines))
+            .put("professionalLines", jsonStrings(s.professionalLines)).put("commonLines", jsonStrings(s.commonLines))
+            .put("signal", s.signal ?: JSONObject.NULL)) }
+    })
+private fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
+    require(getInt("version") == 1)
+    val rows = getJSONArray("sections")
+    return ArchivedAssessmentReport(
+        getString("id"), getInt("route"), getString("title"), getString("art"), getLong("createdAt"),
+        getInt("answered"), getInt("total"), getBoolean("preview"), getBoolean("sample"),
+        getString("generalHeading"), getString("generalText"), getString("professionalHeading"), getString("professionalText"),
+        (0 until rows.length()).map { i ->
+            val s = rows.getJSONObject(i)
+            ArchivedReportSection(s.getString("title"), s.getInt("answered"), s.getInt("total"),
+                s.getJSONArray("generalLines").strings(), s.getJSONArray("professionalLines").strings(),
+                s.getJSONArray("commonLines").strings(), if (s.isNull("signal")) null else s.getDouble("signal"))
+        }, getString("disclaimer"), getBoolean("unlocked")
+    )
+}
+
+/** Use the stable authenticated subject, never email or the raw token, and isolate backend projects. */
+internal fun assessmentArchiveOwner(connection: SupabaseConnection): String? = runCatching {
+    val jwt = connection.accessToken.split(".").getOrNull(1) ?: error("No account subject")
+    val sub = JSONObject(String(Base64.decode(jwt, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP), Charsets.UTF_8))
+        .getString("sub").also { require(it.isNotBlank()) }
+    MessageDigest.getInstance("SHA-256").digest((connection.baseUrl.trimEnd('/') + "|" + sub).toByteArray())
+        .joinToString("") { "%02x".format(it) }
+}.getOrNull()
+
+/** App-private, no-backup files; AES-GCM encryption key is kept in Android Keystore. */
+internal object AssessmentArchiveStorage {
+    private val idPattern = Regex("[0-9a-fA-F-]{36}")
+    private val deletedOwners = mutableSetOf<String>()
+    private fun folder(context: Context, owner: String) = File(context.noBackupFilesDir, "assessment_archive_v1/$owner")
+    private fun alias(owner: String) = "nbti_assessment_archive_v1_$owner"
+    private fun secret(owner: String, create: Boolean): SecretKey {
+        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey(alias(owner), null) as? SecretKey)?.let { return it }
+        check(create) { "Archive key unavailable" }
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+            init(KeyGenParameterSpec.Builder(alias(owner), KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
+            generateKey()
+        }
+    }
+
+    private fun read(owner: String, file: File): ArchivedAssessmentReport {
+        val id = file.name.removeSuffix(".report")
+        require(idPattern.matches(id))
+        val wrapper = JSONObject(String(AtomicFile(file).readFully(), Charsets.UTF_8))
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE, secret(owner, false), GCMParameterSpec(128, Base64.decode(wrapper.getString("iv"), Base64.NO_WRAP)))
+        cipher.updateAAD("$owner:$id".toByteArray(Charsets.UTF_8))
+        val record = JSONObject(String(cipher.doFinal(Base64.decode(wrapper.getString("data"), Base64.NO_WRAP)), Charsets.UTF_8)).toArchivedReport()
+        require(record.id == id && assessmentArchiveCanPersist(record))
+        return record
+    }
+
+    data class Loaded(val records: List<ArchivedAssessmentReport>, val failed: Boolean)
+
+    @Synchronized fun load(context: Context, owner: String): Loaded {
+        val files = folder(context, owner).listFiles { f -> f.isFile && f.name.endsWith(".report") }.orEmpty()
+        var failed = false
+        val records = files.mapNotNull { file ->
+            runCatching { read(owner, file) }.onFailure { failed = true }.getOrNull()
+        }
+        return Loaded(records, failed)
+    }
+
+    @Synchronized fun save(context: Context, owner: String, report: ArchivedAssessmentReport) {
+        require(assessmentArchiveCanPersist(report) && idPattern.matches(report.id))
+        check(owner !in deletedOwners)
+        val dir = folder(context, owner)
+        check(dir.isDirectory || dir.mkdirs())
+        val target = File(dir, "${report.id}.report")
+        val atomic = AtomicFile(target)
+        // Never overwrite a later earned grant with an earlier queued write.
+        val old = if (target.exists()) read(owner, target) else null
+        val record = report.copy(unlocked = report.unlocked || old?.unlocked == true)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secret(owner, true))
+        cipher.updateAAD("$owner:${record.id}".toByteArray(Charsets.UTF_8))
+        val wrapper = JSONObject().put("iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+            .put("data", Base64.encodeToString(cipher.doFinal(record.toJson().toString().toByteArray(Charsets.UTF_8)), Base64.NO_WRAP))
+        val stream = atomic.startWrite()
+        try {
+            stream.write(wrapper.toString().toByteArray(Charsets.UTF_8))
+            atomic.finishWrite(stream)
+        } catch (error: Exception) {
+            atomic.failWrite(stream)
+            throw error
+        }
+    }
+
+    @Synchronized fun deleteAccount(context: Context, owner: String) {
+        deletedOwners.add(owner)
+        val dir = folder(context, owner)
+        check(!dir.exists() || dir.deleteRecursively())
+        KeyStore.getInstance("AndroidKeyStore").apply {
+            load(null)
+            if (containsAlias(alias(owner))) deleteEntry(alias(owner))
+        }
+    }
+}
+
+/** One authenticated UI session. Draft/sample reports are memory-only and are never written to disk. */
+internal class AssessmentArchiveSession(
+    private val context: Context, private val owner: String?, private val scope: CoroutineScope
+) {
+    var records by mutableStateOf<List<ArchivedAssessmentReport>>(emptyList())
+        private set
+    var loading by mutableStateOf(true)
+        private set
+    var warning by mutableStateOf(false)
+        private set
+
+    suspend fun load() {
+        try {
+            if (owner == null) { warning = true; return }
+            val stored = withContext(Dispatchers.IO) { AssessmentArchiveStorage.load(context, owner) }
+            val current = records.associateBy { it.id }
+            records = (stored.records.map { r -> current[r.id]?.let { it.copy(unlocked = it.unlocked || r.unlocked) } ?: r } +
+                records.filter { r -> stored.records.none { it.id == r.id } })
+                .sortedByDescending { it.createdAt }
+            warning = warning || stored.failed
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) { warning = true } finally { loading = false }
+    }
+
+    private fun persist(record: ArchivedAssessmentReport) {
+        if (!assessmentArchiveCanPersist(record)) return
+        val key = owner ?: run { warning = true; return }
+        scope.launch {
+            val ok = withContext(NonCancellable + Dispatchers.IO) {
+                runCatching { AssessmentArchiveStorage.save(context, key, record) }.isSuccess
+            }
+            if (!ok) warning = true
+        }
+    }
+
+    fun add(record: ArchivedAssessmentReport) {
+        if (records.any { it.id == record.id }) return
+        records = (listOf(record) + records).sortedByDescending { it.createdAt }
+        persist(record)
+    }
+
+    fun unlock(id: String) {
+        val record = records.firstOrNull { it.id == id } ?: return
+        if (record.unlocked) return
+        val updated = record.copy(unlocked = true)
+        records = records.map { if (it.id == id) updated else it }
+        persist(updated)
+    }
+}
+
+@Composable
+internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
+    val n = NeonAssessmentDesign
+    val accent = n.accent(record.art)
+    NeonPanel(accent = accent) {
+        Text(if (professional) record.professionalHeading else record.generalHeading,
+            color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+        Text(if (professional) record.professionalText else record.generalText, color = n.ink, fontSize = 14.sp, lineHeight = 23.sp)
+    }
+    Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
+        color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+    record.sections.forEach { section ->
+        NeonPanel {
+            NeonResponseMeter(section.title, section.answered, section.total, accent)
+            section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
+            section.signal?.let {
+                LinearProgressIndicator(progress = { (it / 4.0).toFloat().coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(7.dp), color = accent, trackColor = n.outline)
+                Text("자체 문항의 응답 경향이며 임상 점수는 아닙니다.", color = n.muted, fontSize = 11.sp)
+            }
+            (if (professional) section.professionalLines else section.generalLines).forEach { line ->
+                if (record.preview && professional) HorizontalDivider(color = n.outline)
+                Text(line, color = if (record.preview && professional) n.ink else n.muted, fontSize = 13.sp, lineHeight = 19.sp)
+            }
+        }
+    }
+    Text(record.disclaimer, color = n.muted, fontSize = 11.sp, lineHeight = 17.sp)
+}
+
+@Composable
+internal fun AssessmentArchiveScreen(
+    session: AssessmentArchiveSession,
+    connection: SupabaseConnection,
+    isAdmin: Boolean,
+    onTests: () -> Unit,
+    legacyContent: @Composable () -> Unit
+) {
+    if (!Theme2Design.active) { legacyContent(); return }
+    val n = NeonAssessmentDesign
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedKind by rememberSaveable { mutableStateOf(ArchiveReportKind.GENERAL.name) }
+    var legacy by rememberSaveable { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
+    val canPreview = DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)
+    val visible = session.records.filter { (!it.preview && !it.sample) || canPreview }
+    val chosen = visible.firstOrNull { it.id == selectedId }
+    fun backToGrid() { selectedId = null; legacy = false }
+    Theme2InterceptBack(legacy || selectedId != null) { backToGrid() }
+    if (legacy) { legacyContent(); return }
+    if (selectedId != null && chosen == null && session.loading) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = n.cyan) }
+        return
+    }
+    if (chosen != null) {
+        val professionalCard = selectedKind == ArchiveReportKind.PROFESSIONAL.name
+        key(chosen.id, selectedKind) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(if (professionalCard) "전문 리포트" else "일반 리포트",
+                    color = n.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                Text(archiveDate(chosen.createdAt) + if (chosen.preview || chosen.sample) " · 테스트 기록" else "",
+                    color = n.muted, fontSize = 12.sp)
+                NeonReportOverview(chosen.title, chosen.art, chosen.answered, chosen.total, chosen.sample, chosen.preview)
+                val access = if (professionalCard) AssessmentReportTabs(connection, chosen.id,
+                    preview = chosen.preview || chosen.sample, accent = n.accent(chosen.art),
+                    initialProfessional = true, alreadyUnlocked = chosen.unlocked, showTabs = false,
+                    onRewardEarned = { session.unlock(chosen.id) }) else true
+                if (access) AssessmentReportContent(chosen, professionalCard)
+                if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다.", color = n.muted, fontSize = 12.sp)
+                NeonAction("리포트 보관함으로", { backToGrid() }, Modifier.fillMaxWidth())
+            }
+        }
+        return
+    }
+    LaunchedEffect(selectedId) { if (selectedId != null && chosen == null) selectedId = null }
+    val cards = assessmentArchiveCards(visible)
+    LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 144.dp), state = gridState,
+        modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("검사 결과 ${visible.size}건", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                if (session.loading) Text("보관함을 불러오는 중…", color = n.muted, fontSize = 12.sp)
+                if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다.", color = n.muted, fontSize = 12.sp)
+            }
+        }
+        items(cards, key = { it.key }) { card ->
+            val r = card.report
+            val professional = card.kind == ArchiveReportKind.PROFESSIONAL
+            val accent = n.accent(r.art)
+            Card(onClick = { selectedKind = card.kind.name; selectedId = r.id },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 124.dp),
+                shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = n.surface),
+                border = BorderStroke(1.dp, accent.copy(alpha = .6f))) {
+                Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        NeonSymbol(r.art, Modifier.size(29.dp))
+                        Text(card.kind.label, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(r.title, color = n.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(archiveDate(r.createdAt), color = n.muted, fontSize = 11.sp)
+                    Text(if (professional) { if (r.unlocked) "해제됨" else if (AppFeatureFlags.reportAdsEnabled) "광고 후 열기" else "열람 조건 확인" } else "무료 열람",
+                        color = accent, fontSize = 11.sp)
+                    if (r.preview || r.sample) Text("테스트 · 세션 내 기록", color = n.muted, fontSize = 10.sp)
+                }
+            }
+        }
+        if (!session.loading && cards.isEmpty()) {
+            item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                NeonPanel {
+                    Text("아직 보관된 검사 리포트가 없습니다.", color = n.ink, fontSize = 14.sp)
+                    NeonAction("검사 둘러보기", onTests, Modifier.fillMaxWidth())
+                }
+            }
+        }
+        item {
+            Card(onClick = { legacy = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
+                shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = n.surface),
+                border = BorderStroke(1.dp, n.outline)) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    NeonSymbol("book", Modifier.size(30.dp))
+                    Text("기존 검사 기록", color = n.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("이전 CORE DNA·관계별 기록", color = n.muted, fontSize = 11.sp)
+                }
+            }
+        }
+    }
+}
+
+private fun archiveDate(time: Long): String = SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()).format(Date(time))

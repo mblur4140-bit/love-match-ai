@@ -50,6 +50,23 @@ class NeonAssessmentDesignTest {
         assertEquals(real, assessmentReportAdUnitId(false, false, real))
     }
 
+    @Test fun archiveCreatesTwoSeparateCardsAndKeepsDistinctRetakes() {
+        fun record(id: String, time: Long, preview: Boolean = false, sample: Boolean = false) =
+            ArchivedAssessmentReport(id, 114, "NBTI", "nbti", time, 2, 2, preview, sample,
+                "일반", "general", "전문", "professional", emptyList(), "참고")
+        val first = record("first", 10L)
+        val second = record("second", 20L)
+        val cards = assessmentArchiveCards(listOf(first, second))
+        assertEquals(listOf("second:GENERAL", "second:PROFESSIONAL", "first:GENERAL", "first:PROFESSIONAL"),
+            cards.map { it.key })
+        assertEquals(4, cards.map { it.key }.distinct().size)
+        assertTrue(assessmentArchiveCanPersist(first))
+        assertFalse(assessmentArchiveCanPersist(record("preview", 30L, preview = true)))
+        assertFalse(assessmentArchiveCanPersist(record("sample", 40L, sample = true)))
+        assertFalse(assessmentArchiveCanPersist(first.copy(route = 118)))
+        assertFalse(assessmentArchiveCanPersist(first.copy(answered = 1)))
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))

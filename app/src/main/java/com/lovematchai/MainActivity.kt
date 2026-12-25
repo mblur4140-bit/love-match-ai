@@ -763,6 +763,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var compatibilityGateMessage by remember { mutableStateOf("") }
         var checkingCompatibilityAccess by remember { mutableStateOf(false) }
         val appScope = rememberCoroutineScope()
+        val archiveOwner = remember(connection.baseUrl, connection.accessToken) { assessmentArchiveOwner(connection) }
+        val reportArchive = remember(archiveOwner) { AssessmentArchiveSession(visibilityContext, archiveOwner, appScope) }
+        LaunchedEffect(reportArchive) { reportArchive.load() }
         var selectedWorldTheme by remember { mutableStateOf("theme2") }
         var premiumAvailable by remember { mutableStateOf(false) }
         var seekingRomantic by rememberSaveable { mutableStateOf(false) }
@@ -1178,22 +1181,25 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onRomanceScenario = { selectedTab = 19 },
                                 onBack = { selectedTab = 0 }
                             )
-                            11 -> ReportInventoryScreen(
-                                Modifier.fillMaxSize(), connection, section = 11,
-                                onOpenCore = { playGameSound(); openTheme2(1) },
-                                onOpenRelationship = { relationship, level ->
-                                    playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; openTheme2(2)
-                                },
-                                onOpenInnerMind = { playGameSound(); openTheme2(Theme2Routes.INNER) }
-                            )
+                            11 -> AssessmentArchiveScreen(reportArchive, connection, isAdmin,
+                                onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) }) {
+                                ReportInventoryScreen(
+                                    Modifier.fillMaxSize(), connection, section = 11,
+                                    onOpenCore = { playGameSound(); openTheme2(1) },
+                                    onOpenRelationship = { relationship, level ->
+                                        playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; openTheme2(2)
+                                    },
+                                    onOpenInnerMind = { playGameSound(); openTheme2(Theme2Routes.INNER) }
+                                )
+                            }
                             Theme2Routes.TESTS -> Theme2TestHubScreen(
                                 visibility = assessmentVisibility,
                                 onAssessment = { route -> playGameSound(); openTheme2(route) }, isAdmin = isAdmin
                             )
-                            Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI, connection) { backTheme2() }
-                            Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD, connection) { backTheme2() }
-                            Theme2Routes.PSYCHOPATHY_TEST -> OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection) { backTheme2() }
-                            in Theme2Routes.draftRoutes -> DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection) { backTheme2() }
+                            Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive) { backTheme2() }
+                            Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive) { backTheme2() }
+                            Theme2Routes.PSYCHOPATHY_TEST -> OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive) { backTheme2() }
+                            in Theme2Routes.draftRoutes -> DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive) { backTheme2() }
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onCore = { playGameSound(); openTheme2(1) },
                                 onRelation = theme2OpenRelation,
@@ -6186,10 +6192,15 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                                 accountDeletionScope.launch {
                                     try {
                                         val result = CloudProfileApi.deleteMyAccount(connection, accountDeletionPassword)
+                                        val archiveCleanupOk = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                            runCatching {
+                                                assessmentArchiveOwner(connection)?.let { AssessmentArchiveStorage.deleteAccount(context, it) }
+                                            }.isSuccess
+                                        }
                                         context.profileDataStore.edit { it.clear() }
                                         accountDeletionPassword = ""
-                                        accountDeletionMessage = if (result.optBoolean("cleanup_required")) {
-                                            "계정은 삭제됐지만 사진 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
+                                        accountDeletionMessage = if (result.optBoolean("cleanup_required") || !archiveCleanupOk) {
+                                            "계정은 삭제됐지만 사진 또는 기기 기록 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
                                         } else "회원 탈퇴가 완료됐습니다."
                                         showAccountDeletionDialog = false
                                         onAccountDeleted()
