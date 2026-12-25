@@ -7817,3 +7817,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 검증 커밋: `0c08b4eebe33628456ea31065d351751bd78822c` (run #1924의 push 검증 대상)
 - 로그 작성 시점 기준 소스 파일 기준: `theme2-current`에서 재조회한 파일. 앱 소스·테스트는 변경하지 않음.
 - 검증 상태: 21개 전체의 합성 응답 생성 테스트 경로는 실행됨. 실제 사용자별 저장 리포트 및 실기기 UI/가독성 검증은 미실시. 8개 실패 원인 분리 및 재검증 필요. APK 미빌드.
+
+
+### 2026-12-26T04:29:01 KST — 21개 검사 리포트 서술 회귀 실패 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135), 내 리포트(11)의 일반·전문 리포트
+- 대형 기능 모듈: 검사별 응답 근거 기반 서술 생성, 장면 대비, 전문 리포트 문단 구성 및 회귀 테스트
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory/contextContrast/profileStory`, `DraftAssessmentEngine.domainNarrative/analyzePatterns/analyzeCrossDomain`, `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 요청/이유: 사용자가 21개 검사 일반·전문 서술 재검증에서 확인된 8개 실패를 수정하도록 요청함. 이전 테스트에는 새 3개 근거 기준과 달라진 전문 리포트 표현을 기대하는 구형 검증이 섞여 있었고, 실제 전문 문단의 장면 도입 반복 및 소수 응답의 장면 대비 근거 표기가 부족했음.
+- 변경 내용: 전문 영역 문단에도 해당 영역의 생활 장면 도입을 포함해 문단별 시작 표현을 구분하고 일상 장면이 전문 리포트에도 드러나게 했다. 두 장면에 각각 2개 응답이 있는 경우에는 장면 차이를 확정하지 않고 응답 수를 함께 밝히는 제한적 단서로 표현하도록 보완했다. 프로필 간 비교는 영역별 점수화 응답 3개 기준을 유지하고, 테스트를 2개/영역에서는 미생성, 3개/영역에서 생성되는지 검증하도록 수정했다. 응답 패턴 테스트 fixture는 실제 동일 facet의 3개 문항을 선택하도록 고쳤고, 교차 영역 비교 fixture도 영역별 3개 응답으로 변경해 전문 리포트의 동일 측정 기준 평균 차이 표현을 확인하도록 했다. 구형 문구에 고정된 테스트를 현재 서술 규칙에 맞춰 수정했다.
+- 기준 커밋: `f69061d23b9bc53033791bf66b016c03f8c53918`.
+- 소스/테스트 변경 커밋: `79ba49dd4830471f53553e83e142d1e44728b39a`, `b3a5d4e51abd99c26cce86cb620ad12424b82a3c`, `9011c14fd72b649f948ff9680c0f4c55394c40f0`, `e60bf02f1cbdb9c96d6f4a261bb810b72052f5a2`.
+- 검증 상태: GitHub 파일 저장 결과 확인. 변경 후 Android CI 단위 테스트는 아직 실행 결과 미확인. APK 빌드 및 실기기 UI 검증 미실시.
