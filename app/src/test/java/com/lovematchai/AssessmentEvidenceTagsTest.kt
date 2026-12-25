@@ -41,15 +41,22 @@ class AssessmentEvidenceTagsTest {
             assertEquals(question.domain, tags.reportSection)
             assertEquals(1.0, tags.evidenceWeight, 0.0)
 
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
             DraftAssessmentEngine.optionsFor(test, question).forEachIndexed { index, option ->
                 val answerTags = AssessmentEvidenceTagger.forDraftChoice(test, question, index)
                 assertEquals(index, answerTags.scalePosition)
-                assertEquals(option.score.takeIf { DraftAssessmentEngine.ruleFor(test, question).polarity != DraftScorePolarity.NONE }, answerTags.rawSignal)
-                assertEquals(DraftAssessmentEngine.ruleFor(test, question).metric, answerTags.metric)
+                assertEquals(option.score.takeIf { rule.polarity != DraftScorePolarity.NONE }, answerTags.rawSignal)
+                assertEquals(rule.metric, answerTags.metric)
                 assertTrue(answerTags.interpretationNote.isNotBlank())
-                if (option.score == null && DraftAssessmentEngine.ruleFor(test, question).meaning in setOf(DraftSignalMeaning.SYMPTOM_EXPERIENCE, DraftSignalMeaning.PERSONAL_RESOURCE, DraftSignalMeaning.PATTERN_ENDORSEMENT)) {
-                    assertEquals("uncertain_response_not_scored", answerTags.signalDirection)
+                val expectedDirection = when {
+                    rule.meaning == DraftSignalMeaning.SAFETY_CHECK -> "separate_safety_signal"
+                    rule.meaning == DraftSignalMeaning.CONTEXT_ONLY -> "context_only_not_scored"
+                    option.score == null -> "uncertain_response_not_scored"
+                    rule.polarity == DraftScorePolarity.REVERSE -> "reverse_scored_for_construct"
+                    rule.polarity == DraftScorePolarity.FORWARD -> "forward_scored_for_construct"
+                    else -> "context_only_not_scored"
                 }
+                assertEquals("question=${question.id}, choice=$index", expectedDirection, answerTags.signalDirection)
             }
         }
     }
