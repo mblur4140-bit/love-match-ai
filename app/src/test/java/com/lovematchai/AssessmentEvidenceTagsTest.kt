@@ -384,4 +384,75 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+
+    @Test fun sameOneStageAnswersAreInterpretedThroughTheFullResponseProfile() {
+        val test = OneStageTestId.ADHD
+        val questions = OneStageQuestionBank.questions(test)
+        val targetDomain = "주의 유지"
+
+        fun answerNear(question: OneStageQuestion, signal: Int): Int {
+            val choice = question.choices.minBy { kotlin.math.abs(it.signal - signal) }
+            return question.choices.indexOf(choice)
+        }
+
+        val contrastedAnswers = questions.map { question ->
+            answerNear(question, if (question.domain == targetDomain) 4 else 0)
+        }
+        val uniformAnswers = questions.map { question -> answerNear(question, 4) }
+        val contrasted = OneStageScoring.analyze(test, questions, contrastedAnswers)
+        val uniform = OneStageScoring.analyze(test, questions, uniformAnswers)
+
+        val targetIndexes = questions.indices.filter { questions[it].domain == targetDomain }
+        assertEquals(
+            "The selected answers in the target domain must be identical",
+            targetIndexes.map { contrastedAnswers[it] },
+            targetIndexes.map { uniformAnswers[it] }
+        )
+        assertTrue(
+            "The same target answers should be interpreted against the other domains",
+            contrasted.generalText.contains("전체 영역을 함께 비교하면 $targetDomain의 응답 신호가")
+        )
+        assertFalse(
+            "A uniform profile should not invent a difference between domains",
+            uniform.generalText.contains("전체 영역을 함께 비교하면 $targetDomain의 응답 신호가")
+        )
+    }
+
+    @Test fun oneStageNarrativesDistinguishStableAndVariableAnswersWithTheSameFirstChoice() {
+        val test = OneStageTestId.ADHD
+        val questions = OneStageQuestionBank.questions(test)
+        val targetDomain = "주의 유지"
+        val targetQuestions = questions.filter { it.domain == targetDomain }
+        assertTrue(targetQuestions.size >= 3)
+
+        fun answerNear(question: OneStageQuestion, signal: Int): Int {
+            val choice = question.choices.minBy { kotlin.math.abs(it.signal - signal) }
+            return question.choices.indexOf(choice)
+        }
+
+        val stableAnswers = questions.map { question -> answerNear(question, 2) }
+        var targetIndex = 0
+        val variableAnswers = questions.map { question ->
+            if (question.domain != targetDomain) answerNear(question, 2)
+            else {
+                val index = targetIndex++
+                answerNear(question, when {
+                    index == 0 -> 2
+                    index % 2 == 1 -> 0
+                    else -> 4
+                })
+            }
+        }
+        assertEquals(
+            "The first target answer must remain the same",
+            stableAnswers[questions.indexOfFirst { it.domain == targetDomain }],
+            variableAnswers[questions.indexOfFirst { it.domain == targetDomain }]
+        )
+
+        val stable = OneStageScoring.analyze(test, questions, stableAnswers)
+        val variable = OneStageScoring.analyze(test, questions, variableAnswers)
+        assertFalse(stable.generalText.contains("질문에 따라 응답 차이가 있어"))
+        assertTrue(variable.generalText.contains("질문에 따라 응답 차이가 있어"))
+    }
+
 }
