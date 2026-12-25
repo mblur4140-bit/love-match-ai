@@ -1,6 +1,8 @@
 // App page: 검사 허브·추가 18개 검사 질문·진행·일반/전문 리포트
 package com.lovematchai
 
+import java.util.Locale
+
 internal enum class DraftAnswerMode { SINGLE_CHOICE, MULTI_SELECT }
 internal enum class DraftSignalMeaning { SYMPTOM_EXPERIENCE, PERSONAL_RESOURCE, PATTERN_ENDORSEMENT, CONTEXT_ONLY, SAFETY_CHECK }
 internal enum class DraftScorePolarity { FORWARD, REVERSE, NONE }
