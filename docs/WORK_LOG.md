@@ -4014,3 +4014,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 서버: 실제 love-match-ai Supabase에 migration 20261225071716_assessment_visibility_settings 적용 성공. private RLS 및 직접 접근 제한, 기존 private.require_admin으로 최고·운영 관리자만 변경, 공개 정보만 read RPC, 변경 감사 로그. 익명 조회·쓰기 권한 없음, 인증 일반 사용자 조회/쓰기 거절, 관리자 임시 저장·순서·중복/숨김 ID 거절 및 전체 숨김 테스트를 트랜잭션 롤백으로 수행; 기본값 복원 확인. Security advisor의 private 테이블 RLS 정책 없음 안내는 의도적으로 직접 접근을 차단한 구조이며 공개 wrapper는 invoker. 기존 경고와 타 기능 변경 없음.
 - 기준 브랜치/커밋: theme2-current / a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310. 이전 validation run 51744743021 성공, 공식 APK run 51744743068/3445 성공, artifact 17832591368, source SHA 이름 일치 확인; APK 내부/실기기 미검증.
 - 소스·테스트·문서·workflow 결과 커밋: 3b656908166b50473200d93ef5dda86d38185368. 비교 API로 의도한 13개 경로 변경만 확인. 공식 APK workflow 자동 push 트리거 제거(수동 실행만), validation은 push/수동에서 :app:testDebugUnitTest만 실행하고 assembleDebug 및 APK 업로드 제거. 규칙 문서 갱신. 신규 단위 테스트 추가; 로컬 Android/Gradle 도구 부재, 최종 HEAD 자동 단위 검증 대기. APK 및 실기기 UI 검증은 최종 요청 시 수행.
+
+
+## 2026-12-25 16:23:31 KST — 승인 B 시안 대비 로그인~세부 페이지 구현 점검 (소스 조사만)
+
+- 작업자: ChatGPT
+- 앱 페이지: 로그인/회원가입/비밀번호 찾기·연령등록 팝업, 홈, 검사 허브, 21개 검사 상세/문항/결과(공통 화면 내부 상태), 진행도, 내 리포트, 설정, 공지사항, 고객센터, 관리자페이지(검사 노출 탭 포함), 리포트에서 연결되는 기존 CORE DNA/관계별/심층 경로 및 기타 기존 조건부 경로.
+- 대형 기능 모듈: Theme 2 네온 디자인 적용 범위 및 기존 라벤더 UI 잔존 조사.
+- 작은 세부 모듈: AuthGate; Theme2Routes.usesNeon/hideBottom; Theme2Design.palette; Theme2Backdrop/TopBar/BottomBar/HomeScreen/TestHubScreen/SettingsScreen; NeonSymbol/NeonFeaturedCard/NeonMenuRow/NeonCompletionRing; OneStageAssessmentScreen; DraftAssessmentScreen; ReportInventoryScreen/GrowthJourneySummaryCard; AdminCenterScreen/AssessmentVisibilityAdminPanel; AnnouncementScreen/CustomerSupportScreen.
+- 사용자 요청: 로그인부터 각 페이지가 확정 B 디자인과 일치하는지 점검. 원본 사용자 B안 비교 이미지 및 네온 4대 검사 쇼케이스를 시각 확인.
+- 점검 기준 HEAD: `e5617008dc5233ef7decf2c985aafa07585ae370`, theme2-current. 최신 CI validation run 51746392530 성공(compile+unit tests, APK 생성 없음); 이전 공식 APK run 51744743068/3445, artifact 17832591368은 이전 HEAD a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310이며 최신 소스 APK 아님.
+- 소스 점검 결과: 로그인/가입/재설정은 darkColorScheme+NeonBackdrop/Brand를 사용하나 로그인 로딩/로그인 이후 연령등록 다이얼로그는 별도 경로. 홈의 2×2 대표 검사/CTA, 검사 허브의 주요·전체 카테고리, 4개 하단 탭, 설정의 기본 항목은 네온 연결. 21개(기존 3개 및 추가 18개)는 서로 다른 두 공통 검사 화면의 상세·질문·리포트 상태로 연결되어 있고 4가지 대표 심벌을 재사용하며 질문 UI의 선택 및 이동 스타일이 서로 다름. 별도 큰 원형 검사 진행도 페이지 없음; 결과는 실제 응답 완료율과 영역별 카드/일반·전문 탭을 사용. 시안의 종합 요약/상세/가이드 구조와 21개 완료 현황은 미구현; 기존 리포트 보관함은 CORE/관계/심층 기록을 표시하고 성장 카드는 15단계 기존 지표, 일부 네온 색상. 신규 문항 테스트를 보관함에 실제 임상 결과로 저장하지 않는 정책 유지. Theme2Routes.usesNeon은 21개 검사 route 및 홈/검사/리포트/설정만 적용. 공지·고객센터·관리자·검사 노출 탭 및 기존 CORE/관계/심층 등 조건부 경로에는 Theme2Design의 밝은 팔레트/벡터·일부 스토리북 자산이 남음. 관리자 상단 추가 행, 검사 상단 홈 아이콘, 기본 네비게이션 심벌/크기 및 화면 스크롤/긴 문장 잘림은 개선 또는 실기기 확인 대상. 실제 기능 추가·삭제 또는 질문/점수 변경 없음.
+- 조사 파일: `app/src/main/java/com/lovematchai/AuthScreen.kt`, `NeonAssessmentDesign.kt`, `Theme2Design.kt`, `Theme2Screens.kt`, `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `DraftAssessmentBank.kt`, `MainActivity.kt`, `AdminCenter.kt`, `AssessmentVisibilityAdminPanel.kt`, `AnnouncementCenter.kt`, `CustomerSupport.kt` (각 Kotlin 경로는 app/src/main/java/com/lovematchai/ 하위), `docs/APP_PAGE_MODULE_MAP.md`, 프로젝트 규칙과 workflow.
+- 변경 파일: `docs/WORK_LOG.md`만 append(이 항목 자체). 앱 소스, 설정, 서버, 기능, 리소스 수정 없음. 사용자 요청대로 중간 APK 재빌드/실기기 화면 렌더링 하지 않음. 점검은 소스와 참조 이미지 비교이며 픽셀 일치 또는 실기기 동작을 보장하지 않음. 수정은 후속 요청 때 진행.
