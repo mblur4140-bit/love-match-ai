@@ -5769,3 +5769,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: '보고된 변화'를 '나타난 변화'로 바꿔 관찰형 서술과 일치시킴.
 - 기준 커밋: `5a27432ccf387dfd2194b423575d314337deff7a`. 소스 변경 커밋: `018c5b03f6748650db5320da0cdabe46a1421b3e`.
 - 검증: GitHub 저장 성공. 새 CI·단위 테스트 대기. APK 빌드 없음.
+
+
+### 2026-12-25 22:36:04 KST — 단일검사 리포트에 전체 응답 조합 반영
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 일반/전문 결과 리포트. 대형 기능 모듈: 단일검사 응답 종합 및 개인별 서술 생성. 작은 세부 모듈: `OneStageScoring.profileContrast`, `responseSignalRange`, `profileContrastNarrative`, `oneStageDomainNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 같은 선택 답변도 나머지 영역의 응답 조합과 문항별 일관성에 따라 다른 해석을 제공하도록 분석층을 보강.
+- 변경 내용: 각 영역 내부 응답 범위를 계산해 평균이 가리는 문항 간 차이를 서술에 반영. NBTI는 네 축의 선호 강도를 비교하고, ADHD·사이코패스는 동일 검사 안의 영역별 응답 신호를 비교해 강한 영역과 상대적으로 낮은 영역을 식별. 충분한 응답 수와 차이가 있을 때만 해당 비교를 영역별 문단에 반영하며, 인과관계나 진단으로 확대하지 않음.
+- 기준 커밋: `bd174ef92fcb6d14ca043aea7e8b2918bff91b5c`. 소스 변경 커밋: `24f7c2c6d4c2eecff00fb55e61712e330b32aa04`.
+- 검증: GitHub 저장 성공. 컴파일·단위 테스트는 아직 실행 전. APK 빌드 없음.
