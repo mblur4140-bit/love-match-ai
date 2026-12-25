@@ -600,3 +600,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구현 파일: app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt; 검증 파일: app/src/test/java/com/lovematchai/AssessmentEvidenceProfileTest.kt
 - 연결 입력: OneStageResult/OneStageAnswerEvidence와 DraftAssessmentResult/DraftAnswerEvidence. 원 신호·해석 신호·측정 의미·극성·맥락·비합산·안전 정보를 분리 보존하며, 영역별 전체 문항 수·응답 수·점수화 응답 수·평균·응답 범위를 생성한다.
 - 변경 범위: 리포트 전용 파생 모델 추가. 기존 채점 산식·질문·선택지·응답 저장·리포트 UI는 변경하지 않음. 단위 테스트 CI 검증 대기.
+
+
+### 2026-12-26 — 영역별 응답 패턴 분석기 1차 구현
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 영역 내 응답 일관성·변동·상반 신호와 근거 충분성 분석
+- 작은 세부 모듈: AssessmentPatternAnalyzer, AssessmentFacetPattern, AssessmentPatternAnalysis, AssessmentFacetPatternState, AssessmentSignalBand
+- 구현 파일: app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt; 테스트: app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt
+- 분석 경계: 최소 3개 점수화 근거가 없는 영역은 근거 부족으로 유지. 응답 변동만으로 상황 원인이나 맥락 효과를 추정하지 않으며, NBTI의 방향 선호는 일반 0–4 신호와 별도 구분한다.
+- 상태: 리포트 생성 경로에 아직 연결하지 않은 독립 분석 계층. CI 단위 테스트 검증 대기.
