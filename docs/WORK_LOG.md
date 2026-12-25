@@ -10089,3 +10089,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 커밋: `b6c9b0d2113b49e0af5e7f7e165a17fd8fe3701e`.
 - 소스 커밋: `a228388b2c9325bcb86d1f92583c2a366e58d746`.
 - 검증 상태: GitHub에 테스트 및 소스 반영 확인. 신규 변경분의 CI 컴파일·단위 테스트 결과 대기. 직전 기준 소스 커밋 `ad40c373`에 대한 CI #2244도 실행 중이었으며, 신규 커밋의 Actions 결과는 별도 확인 필요. 로컬 Gradle 미실행. APK 미빌드 및 실기기 UI 미검증.
+
+
+## 2026-12-26T08:32:00+09:00 KST — 양극성 지속 기간 회귀 테스트 기대 문구 정합성 수정
+- 페이지: 검사 허브(117) → 양극성 성향 검사(131) 일반·전문 리포트
+- 대형 기능 모듈: 지속 기간 응답 근거 보존 및 리포트 서술 검증
+- 세부 모듈: `DraftAssessmentBankTest.bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI #2248에서 컴파일은 통과했으나 343개 단위 테스트 중 해당 회귀 테스트 1개가 실패함. 실패 위치를 확인한 결과, 구현의 정밀한 문구(두 지속 기간 문항 모두 무경험)와 기존 테스트의 이전 문구 기대값이 불일치함.
+- 변경 내용: 일반 리포트의 무경험 확인 문구 기대값을 현재 구현의 정확한 문장으로 갱신. 제품 로직은 변경하지 않음.
+- 검증: CI #2248 실패 원인 확인 완료(테스트 assertion 불일치). 수정 후 새 CI 결과 대기.
+- APK: 빌드하지 않음.
