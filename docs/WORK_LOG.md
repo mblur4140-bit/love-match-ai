@@ -9757,3 +9757,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `c4f260f26b122baed181adac1a9c42fd9796d459`.
 - 검증 상태: 테스트 소스 및 GitHub 반영 확인. CI 대기. APK 빌드 및 실기기 검증 미수행.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:00:27+09:00 제한 근거 통찰의 중복 facet ID 프로필 선택 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 생성 테스트
+- 대형 기능 모듈: 전문 리포트 제한 근거와 응답 프로필 연결 검증
+- 작은 세부 모듈: `AssessmentNarrativeComposerTest.limitedEvidenceUsesTheFacetProfileMatchingItsEvidenceIds`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 동일 facet ID에 서로 다른 측정 프로필이 있을 때 LIMITED_EVIDENCE 문장이 실제 근거 문항을 보유한 프로필의 영역명을 선택하는지 검증.
+- 변경 내용: 같은 facet ID를 공유하는 증상 경험/개인 자원 프로필을 구성하고, 개인 자원 프로필의 질문 ID를 가진 제한 근거 통찰이 해당 프로필만 출력하는 회귀 테스트 추가.
+- 기준 커밋: `b98ec009a4f99ed6e049430bd9644eb23f65c6de`.
+- 테스트 변경 커밋: `68f181414e7534822c78061b586651a8fc44bd7c`.
+- 검증 상태: 테스트 소스 공식 브랜치 반영 확인. CI 실행 결과 대기.
+- APK: 미빌드.
