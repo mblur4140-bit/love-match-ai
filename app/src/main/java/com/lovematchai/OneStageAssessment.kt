@@ -1396,7 +1396,7 @@ internal object OneStageScoring {
                     "%.2f".format(domain.meanSignal)
                 }
                 val preferenceDetail =
-                    "선호 방향은 $direction이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
+                    "선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
                 val detailed = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), true)
                 listOfNotNull(scene, preferenceDetail, detailed, context).joinToString(" ")
             } else narrative
