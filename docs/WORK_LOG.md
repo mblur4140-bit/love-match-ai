@@ -9119,3 +9119,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `b3df1cb528f45c466dc8482096f21b8fcdc2633f`.
 - 검증 상태: GitHub 저장소 반영 확인. CI 및 회귀 테스트 결과 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:18:48.066+09:00 신규 ADHD·사이코패스 문항의 리포트 장면 연결 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·ADHD·사이코패스 성향 검사 일반·전문 리포트
+- 대형 기능 모듈: 문항별 응답 맥락을 영역 서술에 연결
+- 작은 세부 모듈: `OneStageQuestionBank.responseFocus`, `contextualize`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 추가 문항도 기존 단일검사 엔진의 장면 기반 서술과 연결되어야 하므로, 영역명만 반복하지 않고 각 문항이 다루는 실제 행동 장면을 전달하기 위함.
+- 변경 내용: ADHD-19~30 및 PSY-28~35에 문항별 생활 장면 초점을 추가해 기존 응답 선택 맥락·영역별 해석 레이어와 연결.
+- 기준 커밋: `bff658d43cf39d55f9d46bc581a44d6fb79e8a68`.
+- 변경 커밋: `d35a25adfa6bd1ea90ae18b1decf8e28f851962f`.
+- 검증 상태: GitHub 저장소 반영 확인. CI 및 리포트 조합 검증 대기.
+- APK: 미빌드.
