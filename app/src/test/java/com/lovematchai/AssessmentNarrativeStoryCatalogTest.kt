@@ -12,6 +12,12 @@ class AssessmentNarrativeStoryCatalogTest {
         assertTrue(stories.all { it.tags.isNotEmpty() && it.evidenceRequirements.isNotEmpty() })
     }
 
+    @Test fun everyStoryHasItsOwnConcreteDifficultyContext() {
+        val stories = AssessmentNarrativeStoryCatalog.all()
+        assertEquals(stories.size, stories.map { it.difficulty }.distinct().size)
+        assertFalse(stories.any { it.difficulty == "관련 특성이 부담으로 나타나는 상황" })
+    }
+
     @Test fun exactSemanticTagsReturnRelevantStoriesOnly() {
         val matches = AssessmentNarrativeStoryCatalog.findByTags(setOf("thinking.perfectionism"))
         assertEquals(listOf("slow-start"), matches.map { it.id })
