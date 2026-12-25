@@ -10130,3 +10130,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 08:46 기록은 초기 프로필 빌더 라벨 오버라이드 방식이며, 08:51 작업에서 더 근본적인 문항 영역 태그 분리 방식으로 대체됨.
 - 최종 기준: EMP-17/EMP-18의 `DraftQuestion.domain` 자체를 '공감 상황의 감정 구분·대처 자원'으로 변경하고, 프로필 빌더의 임시 라벨 오버라이드는 제거함. 질문 본문과 EMP-09/EMP-10의 기존 '공감 상황의 불편감' 영역은 유지.
 - 최종 변경 파일 및 테스트는 08:51 기록을 기준으로 함.
+
+
+## 2026-12-26T08:45:14+09:00 KST — 전문 리포트의 미채점 영역 출력 정리
+- 작업자: ChatGPT
+- 페이지: 검사 허브 → 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 검사 응답 근거 분석 및 전문 서술 생성
+- 세부 모듈: `DraftAssessmentEngine.professionalNarrative`의 `reportDomains` 필터와 영역별 본문 출력
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 점수화 근거가 없고 맥락 전용도 아닌 안전 확인·판단 불가 영역이 전문 리포트의 독립 영역 제목과 '점수화할 수 있는 응답이 없어' 문구로 중복 노출될 수 있었음.
+- 변경 내용: 일반 리포트와 동일하게 점수화 근거가 있거나 CONTEXT_ONLY인 영역만 전문 리포트의 영역별 본문에 표시. 안전 응답은 기존 별도 안전 안내 섹션에서 유지. 표시할 영역이 없을 때는 전체 영역 설명이 어렵다는 안내를 출력.
+- 기준 커밋: `97049d5d5ecb41b32706b2fee0a7cdf357092d68`
+- 결과 커밋: `7d5bfbba8044ad2f51f805f727ebd9cdae948769`
+- 검증: 소스 변경 저장 확인. 회귀 테스트 추가 및 실행 전.
+- APK: 빌드하지 않음.
