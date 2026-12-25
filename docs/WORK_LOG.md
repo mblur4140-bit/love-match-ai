@@ -5677,3 +5677,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 잘못된 '과 관련한 경험은' 문구 assertion을 실제 관찰형 서술 '나타났어요' 확인으로 다시 동기화.
 - 기준 커밋: `51d64298cd082ddf91558555740b2fece9a1c0ce`. 테스트 변경 커밋: `4c0f14c7eda8f29d5b335cd1913b29c21b932520`.
 - 검증: GitHub 파일 저장 성공. CI 재실행 대기. APK 빌드 없음.
+
+### 2026-12-25 22:27:04 KST — 추가 18개 검사 리포트의 문단 전개 다양화
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 상세·일반/전문 결과 리포트(라우트 118–135). 대형 기능 모듈: 응답 근거 기반 영역별 서술 생성. 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `domainReflection`, `generalNarrative`, `professionalNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 영역마다 '점수 설명 → 영역 의미 설명 → 주의 문장'이 같은 순서로 반복되어 18개 검사 리포트가 단조롭게 읽히는 문제를 개선.
+- 변경 내용: 영역 의미·측정값·응답 분산·점수화 응답 수에 따라 문단의 시작점과 설명 순서를 달리하고, 전문 리포트에는 영역명에 맞춘 구체적 생활 맥락 해석을 추가. 점수·판정·질문 데이터는 변경하지 않음.
+- 기준 커밋: `f5ce1095debaa57a7f8d842bc8e0d4f03a1f5515`. 소스 변경 커밋: `134bcd2c828934157521d0812b64ecdaa7fa21d8`.
+- 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트 대기. APK 빌드 없음.
