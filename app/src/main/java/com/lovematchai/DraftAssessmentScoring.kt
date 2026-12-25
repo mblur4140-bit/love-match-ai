@@ -747,6 +747,7 @@ internal object DraftAssessmentEngine {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
 
+        bipolarTimingNarrative(domains)?.let { append("\n\n$it") }
         profileStory(domains, professional = false)?.let { append("\n\n$it") }
         storyText?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
@@ -767,6 +768,7 @@ internal object DraftAssessmentEngine {
             append("\n\n")
         }
 
+        bipolarTimingNarrative(domains)?.let { append("$it\n\n") }
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
@@ -777,6 +779,22 @@ internal object DraftAssessmentEngine {
             append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
         }
 
+    }
+
+    private fun bipolarTimingNarrative(domains: List<DraftDomainResult>): String? {
+        val timing = domains.asSequence()
+            .flatMap { it.evidence.asSequence() }
+            .firstOrNull { it.questionId == "BIP-17" }
+            ?.selectedTexts?.firstOrNull()
+            ?: return null
+        return when {
+            timing.contains("같은 시기에") ->
+                "여러 변화가 같은 시기에 함께 나타났다는 맥락 응답이 확인됩니다. 서로 다른 시기의 경험을 한 묶음으로 합산하지 않고, 해당 시기의 지속 기간·수면 욕구 변화·주변 관찰·생활 영향을 함께 살펴야 합니다. 이 응답만으로 특정 삽화나 진단을 확정하지 않습니다."
+            timing.contains("서로 다른 시기") ->
+                "변화가 서로 다른 시기에 나타났다는 맥락 응답이 확인됩니다. 각 경험을 하나의 같은 시기 변화로 묶지 않고 시기별로 구분해 해석해야 하며, 지속 기간과 생활 영향도 각각 살펴야 합니다."
+            else ->
+                "여러 변화의 동시 발생 시점을 분명히 확인하기 어렵습니다. 따라서 개별 응답 점수를 하나의 같은 시기 변화로 묶지 않으며, 시기와 지속 기간을 추가로 확인해야 합니다."
+        }
     }
 
     private fun testOverview(test: DraftTest): String = when (test.route) {
@@ -797,7 +815,7 @@ internal object DraftAssessmentEngine {
         Theme2Routes.BPD_TEST -> "감정의 강도와 회복, 관계의 안정감, 자기 이미지, 충동 조절이라는 서로 다른 주제를 살펴봅니다."
         Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 이름 붙이는 과정, 타인에게 표현하는 방식, 표현을 조절하는 방식을 구분합니다."
         Theme2Routes.EMPATHY_TEST -> "타인의 관점을 이해하는 과정, 정서적 공감, 공감 상황의 부담, 행동과 경계를 나누어 살펴봅니다."
-        Theme2Routes.AUTISM_TEST -> "사회적 의사소통, 변화와 예측 가능성, 관심과 반복, 감각 경험 및 발달 맥락을 살펴봅니다."
+        Theme2Routes.AUTISM_TEST -> "사회적 의사소통의 부담, 변화 적응과 감각 경험을 살펴보되, 구조화된 안내 선호·깊은 관심·반복 활동처럼 그 자체로 장애를 뜻하지 않는 특성과 실제 생활 영향은 구분합니다. 발달 시기와 여러 환경에서의 기능 영향도 별도로 고려합니다."
         else -> "각 영역의 응답을 측정 주제와 기준 기간에 맞춰 종합합니다."
     }
 
@@ -1010,11 +1028,7 @@ internal object DraftAssessmentEngine {
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
         if (domain.scoredCount < 3) {
-            return if (professional) {
-                "현재 점수화된 응답은 ${domain.scoredCount}개입니다. 이 수치만으로 반복되는 특징이나 개인의 경향을 단정하지 않으며, 더 많은 응답이 확인될 때까지 해석을 유보합니다."
-            } else {
-                "현재 확인된 점수 응답은 ${domain.scoredCount}개예요. 아직 반복되는 모습으로 단정하지 않고, 이 영역은 추가 응답이 쌓인 뒤 살펴보는 편이 정확해요."
-            }
+            return limitedEvidenceNarrative(domain, mean, professional)
         }
         val scores = domain.evidence.mapNotNull { it.interpretedScore }
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
@@ -1033,6 +1047,18 @@ internal object DraftAssessmentEngine {
         return listOfNotNull(scene, personalizedStory, detail).joinToString(" ")
     }
 
+    private fun limitedEvidenceNarrative(
+        domain: DraftDomainResult, mean: Double, professional: Boolean
+    ): String {
+        val level = storyLevel(mean, domain.meaning, domain.metric)
+        val metric = metricLabel(domain.metric)
+        return if (professional) {
+            "점수화된 ${metric} 응답 ${domain.scoredCount}개에서는 $level 신호가 확인됩니다. 이 결과는 해당 문항에서 관찰된 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
+        } else {
+            "답한 ${domain.scoredCount}개 항목에서는 $level 모습이 확인돼요. 아직 문항 수가 적으므로 이 영역 전체의 반복되는 특징이라기보다, 이번 응답에서 드러난 단서로 보는 편이 정확해요."
+        }
+    }
+
     private fun contextOnlyNarrative(domain: DraftDomainResult): String {
         if (domain.answered == 0) {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
@@ -1041,21 +1067,26 @@ internal object DraftAssessmentEngine {
     }
 
     private fun domainReflection(domain: DraftDomainResult): String? {
+        // Draft domains are already grouped by question.domain, so facetLabel is
+        // identical inside this function. Compare only independently tagged life
+        // contexts with at least two scored items each.
+        val contextLabels = listOf(
+            "interpersonal" to "대인관계 장면",
+            "body_or_sensory" to "몸·감각 장면",
+            "daily_function" to "일상 기능 장면",
+            "situational_context" to "상황 변화 장면"
+        )
         val scored = domain.evidence.filter { it.interpretedScore != null }
-        val facetProfiles = scored.groupBy { it.questionTags.facetLabel }
-            .mapNotNull { (label, items) ->
-                val values = items.mapNotNull { it.interpretedScore }
-                if (values.size < 2) null else label to values.average()
-            }
-            .sortedByDescending { it.second }
-        val metric = metricLabel(domain.metric)
-        val high = facetProfiles.firstOrNull()
-        val low = facetProfiles.lastOrNull()
+        val contextProfiles = contextLabels.mapNotNull { (tag, label) ->
+            val values = scored.filter { tag in it.contextTags }.mapNotNull { it.interpretedScore }
+            if (values.size < 2) null else Triple(label, values.average(), values.size)
+        }.sortedByDescending { it.second }
+        val high = contextProfiles.firstOrNull()
+        val low = contextProfiles.lastOrNull()
         if (high != null && low != null && high.first != low.first && high.second - low.second >= 1.0) {
-            return "세부 주제 사이에는 차이가 있습니다. ${high.first}의 $metric 응답이 ${low.first}보다 상대적으로 높게 모였으며, 두 주제를 같은 수준으로 묶기보다 각각 구분해 이해하는 편이 정확합니다."
+            val metric = metricLabel(domain.metric)
+            return "${high.first}의 $metric 응답은 ${low.first}보다 상대적으로 높게 나타났습니다. 두 장면의 응답 수가 각각 ${high.third}개와 ${low.third}개이므로, 이 차이는 같은 영역 안에서도 맥락을 나누어 살펴볼 근거가 됩니다."
         }
-        // The professional domainStory already reports count, min/max and mean.
-        // Add only a genuinely new within-domain facet contrast; never repeat the range.
         return null
     }
 
