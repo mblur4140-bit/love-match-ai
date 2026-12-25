@@ -514,6 +514,8 @@ internal object DraftAssessmentEngine {
             Theme2Routes.EMPATHY_TEST -> EvidenceMetric.AGREEMENT to when {
                 question.id in setOf("EMP-17", "EMP-18") ->
                     DraftSignalMeaning.PERSONAL_RESOURCE
+                question.id == "EMP-08" ->
+                    DraftSignalMeaning.PATTERN_ENDORSEMENT
                 domain.contains("불편감") ->
                     DraftSignalMeaning.SYMPTOM_EXPERIENCE
                 else -> DraftSignalMeaning.PERSONAL_RESOURCE
@@ -525,7 +527,7 @@ internal object DraftAssessmentEngine {
         if (options.size < 2) return null
         val polarity = when {
             question.id in setOf("SE-04", "SE-08", "SE-10", "SE-12", "SE-14", "SE-16",
-                "EMO-08", "EMO-12", "EMP-04", "EMP-08") -> DraftScorePolarity.REVERSE
+                "EMO-08", "EMO-12", "EMP-04") -> DraftScorePolarity.REVERSE
             else -> DraftScorePolarity.FORWARD
         }
         val (metric, meaning) = profile
