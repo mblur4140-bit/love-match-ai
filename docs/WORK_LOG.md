@@ -5858,3 +5858,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `e986690cfef3ad9c5254dc06f77ba6a56dc4c21f`.
 - 소스·테스트 커밋: `c69d1000c602e2f8201908fee81a1ca1fded082c`.
 - 검증 상태: 변경 커밋이 공식 브랜치에 반영됨. 점수 배열·단일 선택 방식·선택 답변 전달·태그 존재를 확인하는 단위 테스트를 추가했으나, 아직 실행 결과를 확인하지 못했다. Android 컴파일·CI·APK 빌드 및 실기기 UI 검증 전.
+
+### 2026-12-25 22:56:00 KST — 기존 단위 테스트 Kotlin 문자열 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 응답 근거 태그의 기존 단위 테스트 컴파일 오류 수정이며 앱 화면·실행 동작 변경 없음
+- 대형 기능 모듈: 검사 응답 근거 태깅 테스트
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest`의 `targetDomain` 문자열 보간 2곳
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 답변 선택지 보강 후 실행한 CI에서 기준 커밋부터 존재하던 Kotlin 컴파일 오류 2건이 확인되어 전체 단위 테스트가 중단됐다. 오류 위치는 새 답변 보강 코드와 무관한 기존 테스트다.
+- 변경 내용: 문자열 템플릿의 `$targetDomain의`를 `${targetDomain}의`로 수정해 Kotlin이 변수명 뒤 조사까지 식별자로 해석하지 않도록 했다.
+- 보존 사항: 테스트 의도·검증 조건·앱 런타임 소스·점수·태그 동작은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `00463db2c9128ffd7245a2e07d2ea89b9e67c9d4`.
+- 수정 커밋: `2e6327be65155dc4ea8c16bb7e74789c2d3305b2`.
+- 검증 상태: 기준 커밋과 현재 파일에서 동일한 컴파일 오류 2곳을 확인하고 수정했다. 수정 후 CI 재검증 대기.
