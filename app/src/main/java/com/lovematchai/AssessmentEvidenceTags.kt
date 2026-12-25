@@ -64,8 +64,8 @@ internal object AssessmentEvidenceTagger {
         val choice = rule.options.getOrNull(choiceIndex)
         val signalDirection = when {
             choice == null -> "unavailable_choice"
-            choice.score == null && rule.meaning == DraftSignalMeaning.SAFETY_CHECK -> "separate_safety_signal"
-            choice.score == null && rule.meaning == DraftSignalMeaning.CONTEXT_ONLY -> "context_only_not_scored"
+            rule.meaning == DraftSignalMeaning.SAFETY_CHECK -> "separate_safety_signal"
+            rule.meaning == DraftSignalMeaning.CONTEXT_ONLY -> "context_only_not_scored"
             choice.score == null -> "uncertain_response_not_scored"
             rule.polarity == DraftScorePolarity.REVERSE -> "reverse_scored_for_construct"
             rule.polarity == DraftScorePolarity.FORWARD -> "forward_scored_for_construct"
@@ -78,7 +78,7 @@ internal object AssessmentEvidenceTagger {
         return AssessmentChoiceTags(
             metric = rule.metric,
             scalePosition = choiceIndex.takeIf { choice != null },
-            rawSignal = choice?.score,
+            rawSignal = choice?.score?.takeIf { rule.polarity != DraftScorePolarity.NONE },
             signalDirection = signalDirection,
             interpretationNote = note
         )
