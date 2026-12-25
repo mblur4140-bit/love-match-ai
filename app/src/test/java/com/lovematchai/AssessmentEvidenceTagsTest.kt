@@ -182,6 +182,22 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun reportDisclaimersAreShortAndAssessmentSpecific() {
+        val draft = DraftAssessmentBank.tests.associateBy { it.route }
+        assertTrue(DraftAssessmentEngine.disclaimerFor(draft.getValue(118)).contains("우울증"))
+        assertTrue(DraftAssessmentEngine.disclaimerFor(draft.getValue(129)).contains("공황장애"))
+        assertNotEquals(
+            DraftAssessmentEngine.disclaimerFor(draft.getValue(118)),
+            DraftAssessmentEngine.disclaimerFor(draft.getValue(122))
+        )
+        assertTrue(OneStageScoring.disclaimerFor(OneStageTestId.ADHD).contains("ADHD"))
+        assertTrue(OneStageScoring.disclaimerFor(OneStageTestId.PSYCHOPATHY).contains("사람의 가치"))
+        assertNotEquals(
+            OneStageScoring.disclaimerFor(OneStageTestId.NBTI),
+            OneStageScoring.disclaimerFor(OneStageTestId.ADHD)
+        )
+    }
+
     @Test fun oneStageNBTIReportsDistinguishClearAndBalancedPreferences() {
         val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
         val strongAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 2 } }
