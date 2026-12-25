@@ -5898,3 +5898,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `9fa5fd5b8138a85016ca7c481aff5e3142bd42fe`.
 - 수정 커밋: `94d74fd7af77828a3496e99fd1ffcf7e92b96989`.
 - 검증 상태: 정적 문자열 확인 완료. 수정 후 CI 재검증 대기. APK 빌드는 수행하지 않았다.
+
+### 2026-12-25 23:00:52 KST — 선택 답변의 정성 맥락을 리포트 문장에 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 18개 검사 질문·응답 및 일반/전문 리포트(118–135)
+- 대형 기능 모듈: 답변 근거 종합·영역별 서술형 리포트 생성
+- 작은 세부 모듈: `DraftAnswerEvidence.selectedTexts`, `DraftDomainResult.evidence`, `qualitativeEvidenceSummary`, `domainNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 코드 추적 결과 선택 답변 원문은 `DraftAnswerEvidence`에 저장되지만, 기존 일반·전문 리포트 문장 생성부에서는 실제로 읽지 않고 있었다. 답변 문구를 보강해도 리포트 해석에 반영되지 않는 연결 공백을 확인했다.
+- 변경 내용: 선택된 답변에서 구분자 뒤의 정성 설명을 추출하고, 관계·거리 조절·일정 조정·확인·환경·업무 구조화·정서 회복·신체 리듬·생각 전환 등 반복되는 생활 맥락을 종합한다. 일반·전문 리포트 영역 서술에 이 요약을 추가하되 질문이나 선택 답변 문구를 직접 인용하지 않는다.
+- 보존 사항: 분석은 `selectedTexts`만 읽으며 기존 `meanScore`, `selectedScores`, 극성, 지표, 문항 태그·선택지 태그 계산을 변경하지 않는다. 정성 요약은 점수 계산·영역 평균·패턴 판정·교차 영역 비교에 입력하지 않는다.
+- 기준 브랜치/커밋: `theme2-current` / `16e9b915dff36a3ba17640340bc1e7b6fa05596d`.
+- 소스·테스트 커밋: `9b66e4c47a6be6cb2e131ae9a3227afb00e5c8d3`.
+- 검증 상태: 같은 점수(2.0)라도 선택 답변의 세부 맥락에 따라 리포트 요약이 달라지고 원문 답변은 직접 노출되지 않는지 확인하는 단위 테스트를 추가했다. CI 실행 대기. APK 빌드는 수행하지 않았다.
