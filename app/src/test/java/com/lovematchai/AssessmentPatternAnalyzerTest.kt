@@ -83,11 +83,18 @@ class AssessmentPatternAnalyzerTest {
                 comparisonGroup = null
             )
         }
-        val noMetadata = AssessmentFacetInteractionAnalyzer.analyze(base.copy(facets = facets))
+        val first = facets.single().copy(facetId = "facet-a")
+        val second = facets.single().copy(facetId = "facet-b")
+        val noMetadata = AssessmentFacetInteractionAnalyzer.analyze(
+            base.copy(facets = listOf(first, second))
+        )
         assertTrue(noMetadata.interactions.isEmpty())
 
         val explicitlyComparable = base.copy(
-            facets = facets.map { it.copy(comparisonGroup = "same-reviewed-construct") }
+            facets = listOf(
+                first.copy(comparisonGroup = "same-reviewed-construct"),
+                second.copy(comparisonGroup = "same-reviewed-construct")
+            )
         )
         val result = AssessmentFacetInteractionAnalyzer.analyze(explicitlyComparable)
         assertEquals(1, result.interactions.size)
