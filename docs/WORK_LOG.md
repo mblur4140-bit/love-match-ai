@@ -7094,3 +7094,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `8b523dadcd189b76af897a011d793653a36c64cf`
 - 결과 커밋: `8cfb3ed5101d04dd661c12915979ffddd0e63bdf`
 - 검증 상태: 코드 수정 및 커밋 확인. 컴파일·단위 테스트 미실행.
+
+## 2026-12-26 02:40:13 KST — 이야기 매처 근거·안전 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 21개 검사 공통 리포트 서사 계층
+- 대형 기능 모듈: 이야기 매처의 근거·안전 검증
+- 작은 세부 모듈: 스트레스 부담-회복 짝, 증상 단독 차단, 혼합 의미 facet 분리 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`
+- 요청/이유: 이야기 연결이 실제 근거와 안전 규칙을 지키는지 검증하라는 사용자 요청.
+- 변경 요약: 반복된 부담 신호와 별도 회복 자원이 함께 있을 때만 회복 이야기를 연결하는지, 증상 신호만으로 자원 이야기를 만들지 않는지, CONTEXT_ONLY 응답이 PERSONAL_RESOURCE 근거를 오염시키지 않는지 확인하는 단위 테스트 3개 추가.
+- 기준 커밋: `18c6a03eec29aecb1c7f32d9b230e7e12843f746`
+- 결과 커밋: `7028905f0d0b10ed4b873577a72928947d20f6a8`
+- 검증 상태: 테스트 파일 생성 및 커밋 확인. 실제 테스트 실행 전.
