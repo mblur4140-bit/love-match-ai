@@ -65,7 +65,7 @@ class AssessmentJourneyTest {
     }
 
     @Test fun comparisonUsesOnlyCommonGeneralReportData() {
-        fun axis(key:String,mean:String)=ArchivedReportSection(key,1,1,commonLines=listOf("자기보고 선택 방향 · "+mean))
+        fun axis(key:String,mean:String)=ArchivedReportSection(key,3,3,commonLines=listOf("자기보고 선택 방향 · "+mean))
         val a=record("a",114,1,sections=listOf(axis("EI","2"),axis("TF","1")))
         val b=record("b",114,2,sections=listOf(axis("EI","-2"),axis("JP","0")))
         val axes=comparedPreferences(AssessmentRecordPair(a,b))
