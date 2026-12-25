@@ -4905,3 +4905,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 같은 검사 화면에서 재검사할 때 이전 UUID/생성 시각을 재사용하지 않고 시도마다 새 ID와 시각 생성. 결과 화면 진입 효과가 새 기록을 별도 카드로 보관하도록 보장. 샘플 결과와 실제 검사 시도도 서로 다른 ID 사용.
 - 기준 커밋: `6d7a671168bba019c89d4d7c838ef361f6d139a7`. 결과 커밋: `d2be9ef323828b92d3da6733fc256d50aa5d0991`.
 - 검증: 저장 성공. 전체 CI 및 기록 카드 회귀 확인 예정.
+
+
+### 2026-12-25 20:19:21 KST — 추가 18개 검사 페이지 지도 현행화
+- 작업자: ChatGPT
+- 사용자 요청/이유: 미리보기 구조의 원인을 조사하고 실제 연결 상태를 확인해 계속 진행.
+- 앱 페이지: 검사 허브(117), 추가 18개 검사 질문·진행·일반/전문 리포트(118–135), 내 리포트(11). 대형 기능 모듈: 질문은행·문항별 채점·서술 분석·응답 기록. 작은 세부 모듈: `DraftAssessmentBank`, `DraftAssessmentEngine`, `DraftAssessmentScreen.reportId/reportCreatedAt`, `AssessmentArchiveSession.add`, `assessmentArchiveCanPersist`.
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 변경 내용: 오래된 14개/204문항·18개/208문항·화면 테스트 전용·채점/저장 미연결 표기를 실제 소스와 테스트 기준의 18개/256문항으로 정정. 실제 응답 기반 분석·일반/전문 서술·시도별 고유 ID·암호화 기기 보관을 기록하고, 관리자/디버그 전용 및 표준화·신뢰도·타당도 검증 전 공개 금지 상태를 명시. 샘플 미리보기만 세션 전용임을 분리.
+- 기준 커밋: `555e01f82dd0bc223a3c5ab09e35cec49cf834fc`. 지도 결과 커밋: `90d931152f466c2f616e29e09d4d17d8626aab0d`.
+- 검증: 현재 소스·테스트 정의 대조 및 문서 저장 확인. 최신 HEAD CI 컴파일·단위 테스트는 아직 실행 중이며 결과 미확정.
