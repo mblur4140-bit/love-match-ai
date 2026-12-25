@@ -196,9 +196,12 @@ class DraftAssessmentBankTest {
         assertNotNull(finding)
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
+        assertEquals(3, finding.opposingQuestionIds.size)
         assertTrue(result.professionalText.contains("응답 패턴의 일관성 검토"))
-        assertTrue(result.professionalText.contains("단일한 특성으로 단정하지 않습니다"))
+        assertTrue(result.professionalText.contains("낮은 수준과 높은 수준의 응답이 함께 확인"))
+        assertTrue(result.professionalText.contains("거짓 응답으로 판단하지 않고"))
         assertTrue(result.generalText.contains("응답 간 차이"))
+        assertTrue(result.generalText.contains("상황에 따른 차이인지"))
     }
 
 
