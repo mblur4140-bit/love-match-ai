@@ -9528,3 +9528,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `295cc8ec6c9fe2855fd9b230919781c34ac91337`.
 - 검증 상태: 소스 및 테스트 변경을 `theme2-current`에 기록. 최종 로그 커밋 및 최신 HEAD 확인 후 CI 검증 대기. 실제 APK 빌드·기기 UI 검증은 수행하지 않음.
 - APK: 미빌드.
+
+### 2026-12-26T07:38:34.656+09:00 우울·불안·강박·사회불안 질문의 빈도·생활영향 척도 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·질문·일반/전문 리포트 (검사 내부 질문 상태)
+- 대형 기능 모듈: 추가 18개 검사 문항은행 및 문항별 응답·채점 정합성
+- 작은 세부 모듈: `DraftAssessmentBank`의 MOOD-01~12·MOOD-14~19, ANX-01~19, OCD-01~12·OCD-14~20, SOC-01~20 질문 문구; `DraftAssessmentBankTest.moodAnxietyOcdAndSocialPromptsMatchTheirResponseMetrics`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 실제 응답 선택지가 측정하는 정보(일수 빈도 또는 생활 영향 정도)를 질문도 명확히 묻도록 21개 검사 문항을 계속 감사.
+- 변경 내용: 우울·불안 문항은 최근 2주 중 해당 경험이 나타난 날의 수를 직접 묻도록 문구를 보완했다. 강박 문항은 OCD-13(시간 지속 기간 측정)을 제외한 나머지 항목에 경험으로 인한 불편·일상 영향 정도를 묻는 문장을 추가했다. 사회불안 문항은 상황에서 느낀 긴장·불편과 행동·참여에 미친 영향 정도를 직접 묻도록 했다. 기존 안전 확인 문항 MOOD-13과 시간 지속 기간 문항 OCD-13의 의미·채점은 변경하지 않았다. 회귀 테스트에서 각 질문의 척도 표현과 FREQUENCY/IMPACT/DURATION 지표를 함께 확인한다.
+- 기준 커밋: `5941c88a5783630c892b4709a7f6039a58958e4b`.
+- 소스 변경 커밋: `6dd949e82d758e993839a0e68126e43f12f41378`.
+- 테스트 변경 커밋: `e06d6975be965099037b99ea369aa8d38ba71238`.
+- 검증 상태: 소스 및 회귀 테스트 변경을 `theme2-current`에 기록. 최신 로그 커밋 후 CI 실행 결과 대기. 실제 APK 빌드·기기 UI 검증은 수행하지 않음.
+- APK: 미빌드.
