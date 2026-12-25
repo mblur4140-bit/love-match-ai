@@ -34,10 +34,33 @@ internal object AssessmentNarrativeStoryComposer {
         val activation = story.activationCondition
         val benefit = story.additionalBenefit
         val analogy = story.reference
+        val contrastLabels = profile.facets
+            .filter { it.facetId in match.contrastFacetIds }
+            .map { it.facetLabel }
+            .distinct()
+        val challenge = when (match.contrastKind) {
+            AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
+                contrastLabels.takeIf { it.isNotEmpty() }?.let {
+                    "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. $difficulty에서는 그 부담이 커질 수 있지만,"
+                }
+            AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
+                contrastLabels.takeIf { it.isNotEmpty() }?.let {
+                    "${it.joinToString("·")} 자원은 상대적으로 덜 확인됐어요. $difficulty 같은 장면에서는,"
+                }
+            null -> null
+        }
+        val general = buildString {
+            challenge?.let { append("$it ") }
+            append("$activation, 이미 확인된 ${facet.facetLabel} 자원을 함께 활용하면 대응 방식이 달라집니다. 그러면 $benefit 예를 들어, ${analogy} 같은 장면을 떠올릴 수 있어요.")
+        }
+        val professional = buildString {
+            challenge?.let { append("함께 확인된 맥락: $it ") }
+            append("전환 조건: $activation. 근거: ${facet.facetLabel}의 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit 사례 비유는 ${analogy}이며, 실제 인물의 일화나 개인의 성과를 입증하는 자료는 아닙니다. ${story.caution}")
+        }
         AssessmentNarrativeStorySections(
             storyId = story.id,
-            generalText = "${difficulty}에서는 이 특성이 부담으로 이어질 수 있어요. 하지만 $activation, 이미 확인된 ${facet.facetLabel} 자원을 함께 활용하면 대응 방식이 달라집니다. 그러면 $benefit 예를 들어, $analogy 같은 장면을 떠올릴 수 있어요.",
-            professionalText = "전환 조건: $activation. 근거: ${facet.facetLabel}의 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit 사례 비유는 ${analogy}이며, 실제 인물의 일화나 개인의 성과를 입증하는 자료는 아닙니다. ${story.caution}"
+            generalText = general,
+            professionalText = professional
         )
     }.distinctBy { it.storyId }.take(2)
 }
