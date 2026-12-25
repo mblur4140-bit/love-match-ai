@@ -9209,3 +9209,20 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `86a9cbf91b10c1783a94065755b098e15d6c69c4`.
 - 검증 상태: GitHub 저장소에 소스·테스트 반영 확인. CI 실행 전이며 테스트 통과는 아직 확인되지 않음.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:46:20+09:00 추가 18개 검사 미개별 규칙 문항의 측정 영역별 엔진 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 추가 검사 공통 채점·근거 분류 엔진
+- 대형 기능 모듈: 18개 검사 질문별 측정 지표·신호 의미·점수 방향 결정
+- 작은 세부 모듈: `DraftAssessmentEngine.domainSpecificRule`, `hasExplicitItemOrFacetRule`, `DraftAssessmentBankTest.everyDraftQuestionResolvesToAUsableScoringRule`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 추가 문항 381개 중 기존 개별 규칙 94개에 포함되지 않은 문항도 실제 측정 영역에 맞게 엔진과 리포트 근거에 연결해야 한다는 요청.
+- 변경 내용: 기존 개별 문항 규칙을 우선 유지하고, 개별 규칙이 없는 문항은 검사·측정 영역별 명시 프로필로 연결하도록 엔진 분기 추가. 영역별 경험 빈도·생활 영향·동의 정도·반복 패턴·개인 자원 의미를 분리하고, 기존에 정의된 역채점 문항은 해당 방향을 유지. 381개 전체가 개별 규칙 또는 영역 프로필 중 하나에 반드시 연결되는지 테스트하도록 추가. 기존 문항 수·문항 내용은 변경하지 않음.
+- 기준 커밋: `86a9cbf91b10c1783a94065755b098e15d6c69c4`.
+- 소스 프로필 커밋: `47a9a1948fce663144ac14d4e16a75fd6b01bf9e`.
+- 전수 연결 검사 커밋: `ef994070e0ff506e11690efb382589c9429bdbbf`.
+- 검사 접근자 커밋: `fb484b449a9364ed2edf3873087ec25f2287feef`.
+- 검증 상태: 소스·테스트 반영 확인. CI 실행 및 테스트 통과 여부 확인 전.
+- APK: 미빌드.
