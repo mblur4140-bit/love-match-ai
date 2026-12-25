@@ -54,6 +54,24 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
+        val preferenceSignals = listOf(
+            2 to "양의 방향 선호 신호",
+            -2 to "음의 방향 선호 신호",
+            0 to "균형·상황 의존 선호 신호"
+        )
+        preferenceSignals.forEach { (signal, expectedLabel) ->
+            val choice = OneStageChoice("X", "선택", signal)
+            val tags = AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.NBTI, choice)
+            assertEquals(expectedLabel, AssessmentEvidenceTagger.signalDirectionLabel(tags.signalDirection))
+        }
+
+        val behavior = OneStageChoice("X", "선택", 1)
+        val behaviorTags = AssessmentEvidenceTagger.forOneStageChoice(OneStageTestId.ADHD, behavior)
+        assertEquals("자기보고 행동 경험 신호", AssessmentEvidenceTagger.signalDirectionLabel(behaviorTags.signalDirection))
+        assertFalse(AssessmentEvidenceTagger.signalDirectionLabel(behaviorTags.signalDirection).contains("미분류"))
+    }
+
     @Test fun allThreeLiveQuestionBanksReceiveQuestionAndResponseTags() {
         val taggedQuestions = OneStageTestId.values().flatMap { test ->
             OneStageQuestionBank.questions(test).map { test to it }
