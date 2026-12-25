@@ -5994,3 +5994,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검증 결과: Kotlin 컴파일은 통과했고 250개 테스트 중 249개 통과, 동일한 문구 assertion 1개가 실패했다. 이 실행의 HEAD에는 아직 후속 문구 수정 `8291e67b337e3631f0daac36f8e2e304e5e34ab8`가 포함되지 않았다.
 - 후속 조치: 모든 문장 분기에 핵심 안내 문구를 포함한 수정 커밋을 공식 브랜치에 반영했고 CI run `51797199896`에서 재검증 중이다.
 - 검증 상태: run `51796855513` 실패 확인. 후속 수정 성공 여부는 아직 확인되지 않았다. APK 빌드는 수행하지 않았다.
+
+### 2026-12-25 23:10:34 KST — 답변 보강 및 정성 리포트 연결 단위 테스트 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 추가 검사 일반·전문 리포트(118–135), NBTI·ADHD·사이코패스 리포트
+- 대형 기능 모듈: 답변 선택지 정성 근거 수집·리포트 생성·단일 검사 응답 변동 서술
+- 작은 세부 모듈: `DraftAssessmentEngine`, `qualitativeEvidenceSummary`, `OneStageScoring.oneStageDomainNarrative`
+- 변경 파일: 검증 기록만 추가 — `docs/WORK_LOG.md`
+- 검증 대상 소스 커밋: `8291e67b337e3631f0daac36f8e2e304e5e34ab8`.
+- GitHub Actions run: `51797199896`.
+- 검증 결과: canonical source 확인 성공, ` :app:testDebugUnitTest` 성공, 전체 workflow 성공. 로그의 Gradle 결과는 `BUILD SUCCESSFUL in 2m 2s`.
+- 확인 범위: 추가 8개 검사 선택지의 점수·극성·측정 지표·태그 보존 테스트, 동일 점수에서 선택 답변 맥락에 따라 서술 요약이 달라지는 테스트, 원문 답변 직접 인용 방지 테스트, 단일 검사 문단 도입 다양화 및 문항별 응답 변동 서술 테스트를 포함한다.
+- APK 빌드·패키징·실기기 검증은 수행하지 않았다. 사용자의 기존 지침대로 질문·응답 보강과 검증을 먼저 진행한다.
