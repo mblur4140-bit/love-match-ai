@@ -5105,3 +5105,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 테스트 이름의 오타를 바로잡고 ‘피곤할 때’ 및 ‘그럴 때’의 시간 맥락 보존, ‘때문에’의 비상황 분류, ‘그때’의 지시적 시간 맥락 보존을 검증.
 - 기준 커밋: `e63507ab7fc066af0ea7512d5597cf067d9b16a7`. 테스트 변경 커밋: `e58ad5df2b5395b3cacf275b0eda94e5d6d40761`.
 - 검증: 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:58:00 KST — 256개 추가 검사 문항의 선택지 태그·채점 규칙 일치 회귀 검증
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 추가 18개 검사 질문·일반/전문 리포트(관리자/디버그 전용 유지). 대형 기능 모듈: 질문별 채점 규칙과 선택 답변 근거 태그 연결. 작은 세부 모듈: `AssessmentEvidenceTagsTest.allDraftAssessmentQuestionsAndChoicesReceiveCautiousEvidenceTags`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 답변 태그가 실제 채점 규칙과 일치하는지 확인해야 하며, 기존 테스트는 불확실 응답 일부만 확인해 정방향·역방향·맥락 전용·안전 확인의 구분을 전수 검증하지 못했음.
+- 변경 내용: 전체 256문항의 모든 선택지에 대해 질문별 규칙을 한 번 읽고, 태그 방향이 안전 확인·맥락 전용·불확실 응답·역방향·정방향 규칙과 정확히 일치하는지 검사. 기존 원점수 보존, 측정 지표, 선택 위치 검증도 유지.
+- 기준 커밋: `304628dbb361c5458803fc6d28b4db53858d2633`. 테스트 변경 커밋: `5ae234195290923f981202b02df1c40246265a3b`.
+- 검증: 회귀 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 컴파일·단위 테스트 대기. APK 빌드 없음.
