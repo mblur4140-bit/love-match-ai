@@ -5742,3 +5742,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 22:29:16 항목의 실제 기준 커밋을 `789b521957c1ff1d14842f5997615550e132ad86`로 정정 보충. 기존 기록은 append-only 원칙에 따라 보존.
 - 기준 커밋: 현재 공식 브랜치 HEAD 확인 후 기록. 로그 보충 커밋은 저장 응답으로 확인.
 - 검증: GitHub 커밋 `3aa1f194dcef20f1309780d9392d4e3519522093`의 부모 SHA를 API로 확인.
+
+### 2026-12-25 22:32:27 KST — 추가 검사 영역 서술을 관찰형 문장으로 연결
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트. 대형 기능 모듈: 영역별 지표 해석 및 문단 생성. 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `friendlyScoreDescription`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 보고서 생성에 사용되지 않던 관찰형 설명 도우미가 남아 있고 실제 문단은 '보고된 경험' 등 설문 보고형 표현을 계속 사용하고 있음을 확인.
+- 변경 내용: 실제 영역 문단이 빈도·동의·생활 영향·지속 기간·개인 자원에 맞는 관찰형 설명을 사용하도록 연결. '보고됐어요/보고된' 중심 문단을 제거하고, 측정 의미에 맞는 직접 서술과 영역별 생활 맥락 설명을 유지. 사용되지 않던 이전 점수 문구 도우미 제거. 점수 계산과 구간은 변경하지 않음.
+- 기준 커밋: `88d8fd8b03b4e7ac0935a6b0aa034f4b4b226948`. 소스 변경 커밋: `36327205225795ba3a81ea6e86242f180b393e47`.
+- 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트 대기. APK 빌드 없음.
