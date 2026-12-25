@@ -7668,3 +7668,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob: `39f17c5e5f733edd64301cfb1895ad605b081bf7`
 - 결과 커밋: `c958387a6605a56edb87669572791e9e59ab9a47`
 - 검증 상태: 테스트 소스 저장 확인. CI 실행 전. APK 패키징·실기기 UI 검증 미실시.
+
+
+### 2026-12-26 04:03:30 KST — NBTI 그래프 상위 성향 경계값 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: NBTI 선호 스펙트럼·상위 선호 시각화 회귀 검증
+- 작은 세부 모듈: `reportPreferenceAxes`, `reportTopPreferenceAxes`
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+- 변경 이유: 상위 성향 계산에서 균형축이 제외되는지, 1~2개 응답의 축이 그래프에서 빠지는지 검증할 필요가 있었다.
+- 변경 내용: 축별 3개 응답을 fixture 기본값으로 두고, 2개 응답 축의 제외, 균형축 제외, 방향성 축이 1개일 때 1개만 반환하는 조건을 테스트한다.
+- 기준 파일 blob: `d65b807b106687dafed3c1cc8b0eaf403367d4e1`
+- 결과 커밋: `3000ada0c9d92d6c41a491e1e98dfc5525b922f9`
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 전. APK 패키징·실기기 UI 검증 미실시.
