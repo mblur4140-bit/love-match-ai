@@ -7590,3 +7590,25 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `112edd645d65aad127c39d9632c1e4e75a6aa606`
 - 결과 소스 커밋: `e54dd9ce35e34007d994ae025b2405e2f05953da`
 - 검증 상태: 소스 저장 확인. Kotlin 컴파일·단위 테스트는 CI 검증 대기. APK 패키징 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26 03:55:03 KST — 추가 18개 검사 리포트의 맥락 응답 반영 및 소수 근거 서술 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 상세·질문·일반/전문 리포트(라우트 118–135)
+- 대형 기능 모듈: 추가 검사 응답 근거 정규화·영역별 채점·일반/전문 서술 생성
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `domainNarrative`, `contextOnlyNarrative`; `DraftAssessmentBankTest.contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices`; `generalReportQualifiesDomainsWithFewerThanThreeScoredResponses`
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 나머지 18개 검사 일반·전문 리포트의 오류를 찾아 수정한다. 점수화하지 않는 맥락 응답이 리포트에서 사실상 누락되는 문제와, 영역별 점수 응답이 1~2개일 때 일반 리포트가 이를 충분한 근거처럼 서술할 수 있는 문제를 보완한다.
+- 변경 내용:
+  1. 일반 리포트의 출력 대상에 점수화 영역뿐 아니라 `CONTEXT_ONLY` 영역도 포함했다. 선택한 맥락 응답을 해당 영역의 설명에 반영하고, 점수·종합지수에는 합산하지 않는다는 점을 함께 명시했다.
+  2. 일반 리포트에서 영역별 점수화 응답이 3개 미만이면 확인된 응답 수를 표시하고 반복 성향으로 단정하지 않도록 제한 문장을 추가했다. 전문 리포트의 기존 제한 안내는 유지했다.
+  3. 맥락 응답의 점수·영역 평균이 null이고 점수화 응답 수가 0인 상태를 유지하는 회귀 테스트와, 단일 응답 영역의 일반 리포트 근거 제한 테스트를 추가했다.
+- 기준 커밋: `3ea2342d18d5c67cdb54b6ee7ed40768a511476f` (직전 작업 세션에서 확인한 `theme2-current` HEAD)
+- 소스 커밋: `9edcc1652197656d496a39c718a07bbd1cb29dbd`
+- 테스트 커밋: `9753528d76a268c099626de914e9ded9e6c16f15`
+- 결과 커밋: 이 로그 갱신 커밋에서 확인
+- 검증 상태: GitHub 소스·테스트 파일 저장 성공. 새 회귀 테스트와 Kotlin 컴파일/단위 테스트는 CI 실행 전이며 통과로 간주하지 않는다. APK 패키징 및 실제 기기 UI 검증 미실시.
