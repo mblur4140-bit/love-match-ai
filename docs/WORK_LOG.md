@@ -4599,3 +4599,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 118·135 등 추가 검사 라우트와 일부 문항 미응답 결과의 저장 허용, 샘플/미리보기/검사 허브/응답 0개 결과의 저장 금지를 검증하도록 수정.
 - 기준 커밋: `bcdfcf658145e54169afaaf778e3a701e79c5fab`. 결과 커밋: `de57afcdc0238d500d9ecbb2de46405482da8535`.
 - 검증: 테스트 소스 저장 성공. 실행은 전체 연결 후 예정.
+
+
+### 2026-12-25 19:55:11 KST — 서로 다른 측정값의 잘못된 순위 비교 방지
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트(118–135). 대형 기능 모듈: 영역 점수 서술 및 지표 해석. 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `scorePhrase`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 빈도·음주량·생활 영향·심리 자원·패턴 동의 등 서로 다른 지표를 단순히 최고/최저 순위로 비교하지 않도록 일반 리포트 문장 수정. 각 점수 표현을 측정 방식에 맞춰 분리하고, 양극성 변화의 횟수 기억 불확실 응답은 점수에서 제외.
+- 기준 커밋: `b05e8e0aa1fa0f570fdf20a09346f9b96d82b2e8`. 결과 커밋: `8545bc7c548e0335a7ce3cc0299af19ce1270df7`.
+- 검증: 저장 성공. CI 컴파일·테스트 예정.
