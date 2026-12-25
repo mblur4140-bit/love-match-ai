@@ -8839,3 +8839,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 테스트 변경 커밋: `92e4f28d69b33bc0dab39442ccd6d084186036f5`, `9a2cb2f7ad526d1a8abcedf8467051c85ffc25fa`.
 - 검증 상태: 테스트 소스 GitHub 반영 확인. 최신 CI 실행 결과 대기 중.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:03:17.981+09:00 전문 리포트 자기보고 신호 회귀 단언 복원
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD·사이코패스 성향 체크 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 전문 서술의 측정 신호 표시 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 앞선 테스트 문구 수정에서 실제 전문 리포트 출력과 맞지 않는 기대 문구를 넣은 것을 소스 재확인으로 발견해 바로잡음.
+- 변경 내용: 현재 전문 서술은 `oneStageDomainNarrative`의 관찰 문장에 '자기보고 신호'를 포함하므로 해당 실제 출력에 맞춰 단언을 복원. 생성 코드·점수·응답 데이터는 변경하지 않음.
+- 기준 커밋: `fcf2199e23b7dccd8b12d6b6fc6638d3c95fde4c`.
+- 테스트 변경 커밋: `c133ab54a9fb8ade3e246d379938e531897136b7`.
+- 검증 상태: 테스트 소스 반영 확인. CI 재실행 대기.
+- APK: 미빌드.
