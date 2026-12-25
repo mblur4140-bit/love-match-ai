@@ -8118,3 +8118,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 잔여 검증 한계: 합성 응답을 사용하는 자동화 회귀 테스트이며 모든 가능한 응답 조합, 실제 사용자 저장 리포트, 문장 의미의 사람 검수, 실제 기기 화면의 줄바꿈·가독성은 검증하지 않음. 검사 도구의 표준화·신뢰도·타당도도 별도 검증 대상.
 - APK: 미빌드(중간 APK 패키징 금지). 실기기 UI: 미검증.
 - 기준/결과 커밋: 검증 기준 `b056138507278e0595f91c2f32fb9ee68e62898d`; 본 로그 추가 결과 커밋은 후속 확인.
+
+
+### 2026-12-26T05:24:09.105+09:00 KST — ADHD·사이코패스 답변 선택지의 영역별 맥락 정렬
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 검사 허브의 ADHD·사이코패스 검사 진행 화면 및 결과 리포트
+- 대형 기능 모듈: 단일검사 질문·선택지 구성과 응답 근거 기반 서술
+- 작은 세부 모듈: `OneStageQuestionBank.questions`, `contextualize`, `responseFocus`, `responseDetail`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 21개 검사 분야별 전문가 관점 서술 검토 후 확인된 ADHD·사이코패스 문항의 선택지-측정영역 불일치 수정.
+- 변경 내용: ADHD·사이코패스 응답 선택지에서 다른 영역의 범용 문장을 그대로 덧붙이던 방식을 제거하고, 각 문항의 상황 초점과 해당 영역·응답 신호 수준에 맞는 설명만 제시하도록 변경. 선택지의 라벨·신호값·점수 방향은 변경하지 않음.
+- 기준 커밋: `ac10c66181c856a5988f77ac3bbef3c6354b1814`.
+- 소스 변경 커밋: `4af85077d4baf6294426ac0f2cdf3de8dd3c7e32`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 아직 실행 전.
+- APK: 미빌드. 실기기 UI: 미검증.
