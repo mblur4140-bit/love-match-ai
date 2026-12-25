@@ -642,40 +642,6 @@ internal object DraftAssessmentEngine {
         )
     }
 
-    private fun standoutDomain(domains: List<DraftDomainResult>): DraftDomainResult? {
-        val comparable = domains.filter { it.meanScore != null && it.scoredCount >= 3 }
-            .groupBy { it.meaning to it.metric }
-        return comparable.values.mapNotNull { group ->
-            val ordered = group.sortedByDescending { it.meanScore ?: Double.NEGATIVE_INFINITY }
-            val top = ordered.firstOrNull() ?: return@mapNotNull null
-            val next = ordered.getOrNull(1) ?: return@mapNotNull null
-            val separation = top.meanScore!! - next.meanScore!!
-            if (separation >= 1.5) top to separation else null
-        }.maxByOrNull { it.second }?.first
-    }
-
-    private fun standoutHeading(test: DraftTest): String = when (test.route) {
-        118 -> "요즘 마음에서 눈여겨볼 부분"
-        119 -> "마음이 민감하게 반응하는 순간"
-        120 -> "생각과 행동에서 반복되는 지점"
-        121 -> "사람들 사이에서 긴장이 커지는 순간"
-        122 -> "관계에서 반복되기 쉬운 모습"
-        123 -> "자신을 바라보는 방식"
-        124 -> "부담이 쌓이는 지점"
-        125 -> "에너지가 소모되는 지점"
-        126 -> "휴식과 회복에서 드러나는 모습"
-        127 -> "음주와 생활에서 살펴볼 부분"
-        128 -> "식사와 몸의 신호에서 눈여겨볼 부분"
-        129 -> "갑작스러운 불안 반응에서 살펴볼 부분"
-        130 -> "기억과 긴장 반응에서 드러나는 모습"
-        131 -> "기분과 에너지 변화에서 눈여겨볼 부분"
-        Theme2Routes.BPD_TEST -> "관계와 감정에서 반복되는 모습"
-        Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 표현하는 방식"
-        Theme2Routes.EMPATHY_TEST -> "당신의 공감이 드러나는 방식"
-        Theme2Routes.AUTISM_TEST -> "일상에서 편안함을 좌우하는 요소"
-        else -> "이번 결과에서 눈에 띄는 부분"
-    }
-
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, patterns: List<DraftPatternFinding>,
         crossDomain: List<DraftCrossDomainFinding>, answered: Int, coverage: Double,
@@ -723,7 +689,7 @@ internal object DraftAssessmentEngine {
             .map { it.facetLabel }.distinct()
         if (variableFacets.isNotEmpty()) {
             append("상황에 따라 달라지는 부분\n")
-            append("응답 차이는 ${variableFacets.joinToString("·")} 영역에 집중되어 있습니다. 이 차이를 검사 전체의 공통 특성으로 확대하지 않고, 해당 주제의 장면별 반응으로 구분해 해석합니다.")
+            append("응답 차이는 ${variableFacets.joinToString("·")} 영역에 집중되어 있습니다. 이 차이를 검사 전체의 공통 특성으로 확대하지 않고, 해당 주제의 장면별 반응으로 구분해 해석합니다.\\n\\n")
         }
 
         crossDomain.filter { it.state == DraftCrossDomainState.DIFFERENT_LEVEL }
