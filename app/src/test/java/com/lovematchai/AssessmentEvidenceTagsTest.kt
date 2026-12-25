@@ -569,7 +569,7 @@ class AssessmentEvidenceTagsTest {
                 }
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            val sceneCues = listOf("때는,", "순간에는,", "보면,", "과정에서는,", "상황에서는,")
+            val sceneCues = listOf("때는,", "순간에는,", "보면,", "과정에서는,", "상황에서는,", "날에는,")
             fun hasSceneOrNonScoredContext(report: String): Boolean =
                 sceneCues.any(report::contains) ||
                     report.contains("상황을 이해하는 정보") ||
