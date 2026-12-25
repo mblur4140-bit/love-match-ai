@@ -32,9 +32,9 @@ class AssessmentPatternAnalyzerTest {
             it.facetId == facet.facetId && it.meaning == facet.meaning && it.metric == facet.metric
         }
 
-        assertEquals(2, pattern.totalQuestionCount)
-        assertEquals(2, pattern.scoredEvidenceCount)
-        assertEquals(AssessmentFacetPatternState.LIMITED_CONSISTENT_RESPONSES, pattern.state)
+        assertEquals(5, pattern.totalQuestionCount)
+        assertEquals(5, pattern.scoredEvidenceCount)
+        assertEquals(AssessmentFacetPatternState.CONSISTENT_RESPONSES, pattern.state)
         assertNotEquals(AssessmentSignalBand.UNAVAILABLE, pattern.signalBand)
         assertNotNull(pattern.meanSignal)
     }

@@ -60,8 +60,8 @@ class AssessmentStrengthContextAnalyzerTest {
         val analysis = AssessmentStrengthContextAnalyzer.analyze(profile)
         val finding = analysis.resourceFindings.single { it.facetLabel == "타인에게 표현하기" }
 
-        assertEquals(2, finding.scoredEvidenceCount)
-        assertEquals(AssessmentResourceEvidenceState.LIMITED_RESOURCE_SIGNAL, finding.state)
+        assertEquals(4, finding.scoredEvidenceCount)
+        assertEquals(AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED, finding.state)
         assertEquals(4.0, finding.meanSignal!!, 0.0)
     }
 }

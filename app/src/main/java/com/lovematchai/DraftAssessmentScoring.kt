@@ -428,8 +428,12 @@ internal object DraftAssessmentEngine {
             else -> DraftScorePolarity.FORWARD
         }
         val finalMeaning = if (id == "EMP-08") DraftSignalMeaning.CONTEXT_ONLY else meaning
+        val finalOptions = if (finalMeaning == DraftSignalMeaning.CONTEXT_ONLY ||
+            finalMeaning == DraftSignalMeaning.SAFETY_CHECK) {
+            options.map { it.copy(score = null, safetyConcern = false) }
+        } else options
         return withQualitativeResponseDetails(test, question, DraftQuestionRule(
-            options = options,
+            options = finalOptions,
             meaning = finalMeaning,
             polarity = if (finalMeaning == DraftSignalMeaning.CONTEXT_ONLY) DraftScorePolarity.NONE else polarity,
             metric = metric,
@@ -805,14 +809,12 @@ internal object DraftAssessmentEngine {
     private fun profileStory(domains: List<DraftDomainResult>, professional: Boolean): String? =
         AssessmentNarrativeEngine.profileStory(domains.flatMap(::narrativeEvidence), professional)
 
-    private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String {
-        val separateMeasures = entries.size > 1
-        return entries.joinToString("\n\n") { domain ->
-            val narrative = domainNarrative(domain, professional)
-            if (!separateMeasures) narrative
-            else "${domainMeasureLabel(domain)}\n$narrative"
+    private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String =
+        entries.joinToString("\n\n") { domain ->
+            // Each measure opens with its own lived scene and meaning-specific language.
+            // A repeated generic "experience signal" label obscures that distinction.
+            domainNarrative(domain, professional)
         }
-    }
 
     private fun domainMeasureLabel(domain: DraftDomainResult): String {
         val metric = metricLabel(domain.metric)
@@ -1195,7 +1197,7 @@ internal object DraftAssessmentEngine {
         val low = contextProfiles.lastOrNull()
         if (high != null && low != null && high.first != low.first && high.second - low.second >= 1.0) {
             val metric = metricLabel(domain.metric)
-            return "${high.first}의 $metric 응답은 ${low.first}보다 상대적으로 높게 나타났습니다. 두 장면의 응답 수가 각각 ${high.third}개와 ${low.third}개이므로, 이 차이는 같은 영역 안에서도 맥락을 나누어 살펴볼 근거가 됩니다."
+            return "${high.first}에서는 $metric 응답이 상대적으로 높고, ${low.first}에서는 낮게 나타났습니다. 각각 ${high.third}개와 ${low.third}개의 응답이 모여 두 장면을 구분해 살펴볼 수 있습니다."
         }
         return null
     }

@@ -164,7 +164,7 @@ class AssessmentEvidenceTagsTest {
 
     @Test fun oneStageResponseOptionsMatchEachMeasuredDomain() {
         val adhd = OneStageQuestionBank.questions(OneStageTestId.ADHD)
-        assertEquals(18, adhd.size)
+        assertEquals(30, adhd.size)
         val adhdKeywords = mapOf(
             "주의 유지" to listOf("집중", "흐름", "내용", "자극"),
             "정리·작업기억" to listOf("기억", "물건", "순서", "목록", "단계"),
@@ -188,7 +188,7 @@ class AssessmentEvidenceTagsTest {
         }
 
         val psychopathy = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
-        assertEquals(27, psychopathy.size)
+        assertEquals(35, psychopathy.size)
         val psychopathyKeywords = mapOf(
             "자기중심성" to listOf("목표", "상대", "배려"),
             "물질·보상 지향" to listOf("보상", "이익", "공정성", "비용"),
@@ -701,7 +701,7 @@ class AssessmentEvidenceTagsTest {
         val questions = OneStageQuestionBank.questions(test)
         val targetDomain = "주의 유지"
         val targetQuestions = questions.filter { it.domain == targetDomain }
-        assertEquals(3, targetQuestions.size)
+        assertEquals(5, targetQuestions.size)
 
         fun answersFor(signals: List<Int>): List<Int> {
             var targetIndex = 0
@@ -711,8 +711,8 @@ class AssessmentEvidenceTagsTest {
             }
         }
 
-        val first = OneStageScoring.analyze(test, questions, answersFor(listOf(0, 2, 4)))
-        val second = OneStageScoring.analyze(test, questions, answersFor(listOf(1, 2, 3)))
+        val first = OneStageScoring.analyze(test, questions, answersFor(listOf(0, 0, 2, 4, 4)))
+        val second = OneStageScoring.analyze(test, questions, answersFor(listOf(2, 2, 2, 2, 2)))
         val firstDomain = first.domains.first { it.domain == targetDomain }
         val secondDomain = second.domains.first { it.domain == targetDomain }
         assertEquals(2.0, firstDomain.meanSignal, 0.0001)

@@ -552,7 +552,13 @@ class DraftAssessmentBankTest {
         assertTrue(allNewDraftItems.isNotEmpty())
         allNewDraftItems.forEach { (assessment, question) ->
             val rule = DraftAssessmentEngine.ruleFor(assessment, question)
-            assertTrue("${question.id} must have scored evidence", rule.options.any { it.score != null })
+            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
+                assertTrue("${question.id} must remain non-scored",
+                    rule.options.all { it.score == null })
+            } else {
+                assertTrue("${question.id} must have scored evidence", rule.options.any { it.score != null })
+            }
             assertTrue("${question.id} must retain an interpretable domain", question.domain.isNotBlank())
         }
     }
