@@ -301,3 +301,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | N/A — 내비게이션 단위 테스트 | 홈·검사·리포트·설정 하단 탭과 집중 화면 표시 조건 | `Theme2RouteTest.bottomNavigationStaysOnPrimaryHubsAndHidesOnFocusedPages` | `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt` | 하단 내비게이션 4개 목적지 및 검사·리포트·설정 하위 화면 | 기존 홈·기록·공지·전체 메뉴 기대값을 신규 홈·검사·리포트·설정 구조에 맞게 갱신. |
+
+
+## 추가 마음 건강 검사 질문은행 초안 (2026-12-25)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
+|---|---|---|---|---|---|
+| N/A — 검사 콘텐츠 설계 문서 | 우울감·기분 변화 자기이해 검사 | MOOD-01~MOOD-12, 4개 측정 영역, 5단계 빈도 응답 초안 | `docs/ADDITIONAL_TEST_QUESTION_BANK.md` | PHQ-9 한국어판 및 한국 일반 인구 검증 연구를 구조 참고자료로 사용 | 자체 문항 초안 작성. PHQ-9 동등성·진단·임상 절단점 주장 없음. 사용자 승인, 전문가 검토, 인지면접 및 파일럿 전. 앱 연결·UI 미구현. |
