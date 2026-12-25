@@ -10,6 +10,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 -->
 # 앱 페이지·기능 모듈 추적 지도
 
+## 현재 작업 대상 상태표
+
+**현재 사용 여부는 `docs/MENU_USAGE_STATUS.md`를 반드시 먼저 확인한다.** 아래 인벤토리의 과거 구현·경로·상태 열은 연결 및 작업 이력일 뿐 현재 제품 사용 승인이 아니다. ACTIVE/RETIRED/HOLD 상태에 따라 디자인·기능·테스트 범위를 제한한다.
+
 ## 목적
 
 앱의 모든 화면과 기능 변경을 다음 3단계로 추적한다.

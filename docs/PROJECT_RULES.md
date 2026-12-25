@@ -37,7 +37,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 ## 4. 모든 작업의 필수 순서
 
-1. 이 규칙 파일과 작업 이력을 읽는다.
+1. 이 규칙 파일, `docs/MENU_USAGE_STATUS.md`와 작업 이력을 읽고 실제 메뉴 상태를 확인한다.
 2. 현재 브랜치, 최신 커밋, 작업 트리 및 최근 빌드 상태를 확인한다.
 3. 사용자의 요청과 기존 동작을 조사하고 변경 범위를 정한다.
 4. 수정 전후의 대상 파일과 변경 이유를 기록한다.
@@ -70,7 +70,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 ## 7. 새 대화의 시작 절차
 
 새 대화에서 앱 작업을 시작할 때:
-- 이 파일과 `docs/WORK_LOG.md`를 GitHub에서 다시 읽는다.
+- 이 파일, `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`를 GitHub에서 다시 읽는다.
 - 정식 브랜치의 HEAD와 최근 Actions 실행을 확인한다.
 - 가장 최근 성공 APK가 어느 커밋에서 만들어졌는지 확인한다.
 - 작업이 진행 중이거나 빌드가 대기 중이면 상태를 먼저 알린다.
@@ -83,3 +83,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 오류를 발견하면 원인과 영향, 수정 여부를 기록한다.
 - 사용자가 "빌드만"이라고 하면 코드 변경 없이 빌드만 수행한다.
 - 사용자가 "최신 APK"를 요청하면 정식 브랜치의 최신 커밋과 성공 빌드의 일치 여부부터 확인한다.
+
+## 9. 현재 사용 메뉴 기준
+
+`docs/MENU_USAGE_STATUS.md`를 모든 디자인·기능·UI 점검의 우선 범위 기준으로 사용한다. ACTIVE만 일반 작업 대상, RETIRED/HOLD는 보존 및 재노출·재설계 금지, 미분류는 HOLD다. 상태를 변경할 때 사용자 명시 결정을 기록하고 작업 로그를 갱신한다. 기존 21개 검사 노출/대표 4개 및 관리자 권한 정책과 완전히 별개로 관리한다. 상태표만으로 코드·데이터·서버 설정을 삭제하거나 변경하지 않는다.

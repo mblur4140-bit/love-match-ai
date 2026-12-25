@@ -31,7 +31,7 @@ All repository changes, including a one-character edit to source, tests, assets,
 앱 화면과 관련된 모든 조사·수정은 실제 화면 페이지를 최상위로 식별하고, 그 아래 대형 기능 모듈과 실제 변경한 가장 작은 세부 모듈까지 추적한다. 페이지/모듈 관계는 `docs/APP_PAGE_MODULE_MAP.md`를 기준으로 확인·누적한다. 다이얼로그·탭·카드·내부 상태를 독립 페이지로 임의 계산하지 않는다. 공통 모듈 변경은 영향받는 페이지를 모두 기록한다. 앱 UI와 무관한 작업은 페이지를 `N/A`로 표시하고 도메인/모듈/세부 단위를 기록한다.
 ## 3. Change procedure
 
-1. Read this file, `AI_WORK_RULES.md`, `docs/PROJECT_RULES.md`, and `docs/WORK_LOG.md`.
+1. Read this file, `AI_WORK_RULES.md`, `docs/PROJECT_RULES.md`, `docs/MENU_USAGE_STATUS.md`, and `docs/WORK_LOG.md`.
 2. Fetch the current head of `theme2-current` and inspect the relevant current files.
 3. Make changes against that current source only.
 4. Commit changes to `theme2-current` (or use a reviewed PR whose base is `theme2-current`).
@@ -70,3 +70,7 @@ At the end of a task, state the canonical branch, resulting commit SHA, build st
 ## 7. Safety against stale source
 
 A source file or APK is not authoritative merely because it was used successfully before. Authority is determined only by the current `theme2-current` branch head and a build artifact proven to come from that exact commit.
+
+## 8. Current product menu scope
+
+The user-confirmed `docs/MENU_USAGE_STATUS.md` governs development and design scope. Only ACTIVE pages receive routine UI/feature work; RETIRED and HOLD pages are not re-exposed or redesigned without an explicit user decision. Unlisted pages are HOLD. Preserve legacy source/data and shared functionality. This is independent of the assessment visibility configuration and does not itself change runtime routes or backend settings.
