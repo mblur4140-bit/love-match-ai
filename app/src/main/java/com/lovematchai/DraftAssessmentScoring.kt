@@ -413,11 +413,12 @@ internal object DraftAssessmentEngine {
 
         standoutDomain(domains)?.let { domain ->
             append("\n\n${standoutHeading(test)}\n")
-            append("${domain.domain}이 같은 기준으로 살펴본 다른 영역보다 뚜렷하게 높게 나타났어요. ${domainFocus(domain.domain)}")
+            append("${domain.domain}이 같은 기준으로 살펴본 다른 영역보다 뚜렷하게 나타났어요. ")
             append(when (domain.meaning) {
-                DraftSignalMeaning.PERSONAL_RESOURCE -> " 이 부분은 현재 활용하고 있는 강점으로 연결할 수 있습니다."
-                DraftSignalMeaning.PATTERN_ENDORSEMENT -> " 이 주제가 관계와 일상에서 어떤 모습으로 이어지는지 살펴보면 자신을 이해하는 데 도움이 됩니다."
-                else -> " 이 경험이 두드러지는 생활 장면을 살펴보면 필요한 지원이나 조정 지점을 찾을 수 있습니다."
+                DraftSignalMeaning.PERSONAL_RESOURCE -> "이 자원이 실제로 효과를 발휘하는 상황과 앞으로 활용할 수 있는 장면을 구분해 보면 강점을 더 구체적으로 살릴 수 있습니다."
+                DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 양상이 나타나는 관계와 상황을 구분하면 반복되는 선택이 어떤 맥락에서 이어지는지 파악하는 데 도움이 됩니다."
+                DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "점수만으로 원인을 정하기보다 어떤 조건에서 부담이 커지고 일상에 영향을 주는지 살펴보는 것이 중요합니다."
+                else -> "이 영역과 관련된 실제 상황을 구체적으로 확인하면 필요한 지원과 조정 지점을 찾을 수 있습니다."
             })
         }
 
@@ -432,7 +433,7 @@ internal object DraftAssessmentEngine {
             }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
         if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
-        append("\n\n각 영역에서 나타난 모습을 실제 생활과 연결해 살펴보면 자신에게 필요한 변화와 지원을 찾는 데 도움이 됩니다.")
+        append("\n\n가장 자주 마주치는 생활 장면 하나를 골라, 결과에서 확인한 특징을 어떻게 활용하거나 조정할지 정해 보세요.")
     }
 
     private fun professionalNarrative(
@@ -447,11 +448,12 @@ internal object DraftAssessmentEngine {
 
         standoutDomain(domains)?.let { domain ->
             append("${standoutHeading(test)}\n")
-            append("${domain.domain}은 같은 측정 기준을 사용하는 다른 영역보다 뚜렷하게 높았습니다. ${domainFocus(domain.domain)} ")
+            append("${domain.domain}은 같은 측정 기준을 사용하는 다른 영역보다 뚜렷하게 나타났습니다. ")
             append(when (domain.meaning) {
-                DraftSignalMeaning.PERSONAL_RESOURCE -> "이미 활용하고 있는 대처 자원으로 볼 수 있습니다. 이 자원이 어떤 상황에서 효과적인지 구체적으로 살펴보세요.\n\n"
-                DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 주제가 실제 생활에서 어떤 관계와 상황에 연결되는지 살펴보면 반복되는 선택을 이해하는 데 도움이 됩니다.\n\n"
-                else -> "이 경험이 두드러지는 장면과 일상에 미치는 영향을 함께 살펴보면 필요한 지원과 환경 조정이 더 분명해집니다.\n\n"
+                DraftSignalMeaning.PERSONAL_RESOURCE -> "이 자원을 실제로 활용했을 때 어떤 결과가 있었는지, 다른 상황에도 적용할 수 있는지 확인해 보세요.\n\n"
+                DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 양상이 반복되는 상황과 그렇지 않은 상황을 비교하면 관계와 선택에 영향을 주는 조건을 구체적으로 파악할 수 있습니다.\n\n"
+                DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "특히 어떤 조건에서 부담이 커지는지, 그 영향이 일상 기능과 회복에 어떻게 이어지는지 구분해 살펴볼 필요가 있습니다.\n\n"
+                else -> "이 영역과 관련된 실제 상황을 구체적으로 확인하면 필요한 지원과 환경 조정 지점을 찾을 수 있습니다.\n\n"
             })
         }
 
@@ -502,7 +504,7 @@ internal object DraftAssessmentEngine {
         if (coverage < 0.8) {
             append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
         }
-        append("영역별 결과를 실제 생활에서 관찰한 경험과 연결해 살펴보세요. 필요한 경우 생활 환경이나 지원 방법을 구체적으로 조정할 수 있습니다.")
+        append("응답에서 두드러진 장면을 실제 생활에서 확인하고, 도움이 되었던 조건과 부담을 키운 조건을 나누어 기록해 보세요.")
     }
 
     private fun testOverview(test: DraftTest): String = when (test.route) {
