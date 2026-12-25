@@ -4626,3 +4626,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 18개 검사 모두에서 문항별 선택 응답을 분석해 일반·전문 리포트가 생성되는지, 미응답 제외, 역채점, 안전 확인 항목의 점수 분리를 검증하는 테스트 추가.
 - 기준 커밋: `0a1febc4f850805cdb49ef9727cc4f8f3ea5f9f9`. 결과 커밋: `2c78f252ef322555dc3511c24c312637aefb11e1`.
 - 검증: 테스트 소스 저장 성공. 실행은 최신 통합 소스에서 예정.
+
+
+### 2026-12-25 19:56:14 KST — 검사 진척도 대시보드의 추가 검사 완료 집계 연결
+- 작업자: ChatGPT
+- 앱 페이지: 내 리포트(11) → 검사 진척도 대시보드. 대형 기능 모듈: 검사 완료 기록·분야별 진척 집계. 작은 세부 모듈: `assessmentArchiveProgress.testCompleted`.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 미검증 자체 문항 18개의 완료 수를 세션 미리보기 레코드뿐 아니라 실제 응답으로 암호화 보관된 결과에서도 집계하도록 수정. 검사 공개 범위와 사용자 접근 권한은 변경하지 않음.
+- 기준 커밋: `e34ec905456fc897b21de790c8df9bfff6110a03`. 결과 커밋: `9206cde2eb24f95ae7bb45c354397bd5b02e0269`.
+- 검증: 저장 성공. 대시보드 단위 테스트는 후속 실행 예정.
