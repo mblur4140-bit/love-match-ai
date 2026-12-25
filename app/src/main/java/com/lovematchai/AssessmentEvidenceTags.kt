@@ -215,7 +215,6 @@ internal object AssessmentNarrativeEngine {
             } ?: return null
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
-        val contextualContrast = contextContrast(scored)
         val meaning = scored.first().meaning
         val metricLabel = when (scored.first().metric) {
             EvidenceMetric.FREQUENCY -> "경험 빈도"
@@ -237,9 +236,8 @@ internal object AssessmentNarrativeEngine {
             range >= 1.5 -> "이 영역의 $signalLabel 응답은 대체로 비슷한 방향을 보이지만, 세부 내용에 따라 차이도 함께 나타나요."
             else -> "이 영역의 $signalLabel 응답은 여러 문항에서 비슷한 수준으로 모여 있어요."
         }
-        val contextDetail = contextualContrast?.let { "$it " }.orEmpty()
         val distribution = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(scores.minOrNull() ?: 0.0)}~${"%.2f".format(scores.maxOrNull() ?: 0.0)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
-        return if (professional) "$contextDetail$distribution" else "$contextDetail$pattern".trim()
+        return if (professional) distribution else pattern
     }
 
     fun profileStory(evidence: List<AssessmentNarrativeEvidence>, professional: Boolean): String? {
@@ -262,28 +260,6 @@ internal object AssessmentNarrativeEngine {
         return if (professional) {
             "동일한 측정 기준을 적용한 두 영역의 평균 차이는 ${"%.2f".format(contrast.third)}점입니다. 이 차이는 응답 분포의 상대적 위치를 설명하며, 원인이나 기능의 우열을 뜻하지 않습니다."
         } else summary
-    }
-
-    private fun contextContrast(evidence: List<AssessmentNarrativeEvidence>): String? {
-        val buckets = listOf(
-            "interpersonal" to "사람들과 주고받는 장면",
-            "body_or_sensory" to "몸의 상태나 주변 자극을 마주하는 장면",
-            "daily_function" to "해야 할 일을 이어 가는 일상의 장면",
-            "situational_context" to "예상과 조건이 달라지는 순간"
-        )
-        val grouped = evidence.mapNotNull { item ->
-            val score = item.score ?: return@mapNotNull null
-            val bucket = buckets.firstOrNull { it.first in item.contextTags } ?: return@mapNotNull null
-            bucket.second to score
-        }.groupBy({ it.first }, { it.second })
-            .mapNotNull { (scene, scores) ->
-                if (scores.size >= 2) Triple(scene, scores.average(), scores.size) else null
-            }
-        if (grouped.size < 2) return null
-        val low = grouped.minByOrNull { it.second }!!
-        val high = grouped.maxByOrNull { it.second }!!
-        if (high.second - low.second < 0.75) return null
-        return "현재 확인된 응답에서 ${high.first}(${high.third}개)는 상대적으로 높고, ${low.first}(${low.third}개)는 낮게 나타나요. 장면별 응답 수가 제한적이므로 확정적인 상황 차이라기보다 더 살펴볼 만한 단서로 읽는 것이 정확해요."
     }
 
     private fun dominantScene(evidence: List<AssessmentNarrativeEvidence>): String? {
