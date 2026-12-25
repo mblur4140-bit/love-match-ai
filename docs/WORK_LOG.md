@@ -4421,3 +4421,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 공식 브랜치: `theme2-current` HEAD `4cf592e3d9dd6295e555c48b27046c5ac0e3df52`. 해당 HEAD를 체크아웃한 GitHub Actions run 51769687280 / job 160043808192 완료 성공. `Verify canonical source` 및 `Compile and run unit tests (no APK packaging)` 단계 성공, Gradle 출력 `BUILD SUCCESSFUL`, 27 actionable tasks executed. 검증 대상 HEAD SHA를 job 로그에서 직접 확인.
 - 완료 범위: 21개 벡터 마스터와 캐시 렌더링 변경이 공식 브랜치에 반영되었고 컴파일·단위 테스트 통과. 이번 검증은 APK 패키징을 수행하지 않음.
 - 미검증 범위: 실제 Android 기기에서의 렌더링, 애니메이션 프레임 타이밍/성능 프로파일, 화면 크기·폰트 스케일별 시각 QA, 실제 광고 동작. 기존 공식 APK는 이번 소스 변경을 포함하지 않으므로 신규 APK 완료로 간주하지 않음.
+
+
+### 2026-12-25 19:36:28 KST — 21개 검사 중 4개 미완성 질문은행 신규 작성
+- 앱 페이지: 검사 허브 및 21개 검사 상세·질문·진행률·일반/전문 리포트(117, 114–116, 118–135). 대형 기능 모듈: 추가 검사 문항은행. 작은 세부 모듈: `DraftAssessmentBank.tests`의 경계선 성격 특성, 감정 표현, 공감 능력, 자폐 스펙트럼 특성 항목.
+- 사용자 요청/이유: 공신력 있는 척도는 측정 영역과 설계 원칙만 참고하고 원문을 복제하지 말고 자체 문항을 작성. 기존 4개 항목이 각각 1문항·임시 선택지 상태여서 질문은행을 새로 구성.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`.
+- 변경 내용: 경계선 성격 특성 12문항(감정 회복·관계 안정·자기 이미지·충동 조절), 감정 표현 12문항(감정 알아차림·명명·표현·조절), 공감 능력 12문항(관점 수용·정서 공감·공감 불편감·행동 경계), 자폐 스펙트럼 특성 16문항(사회적 의사소통·변화 예측·관심/반복·감각·발달/생활 영향)을 독자 문장으로 작성. 기존 테스트 라우트·화면·보관 구조는 변경하지 않음.
+- 기준 커밋: `3c2e3ce3ee443fd83f754ec075874f3d380c38fc`. 결과 커밋: `ce4a64e50f6f595d6934944515b5822a34c7045e`.
+- 검증: GitHub Contents API 저장 성공. 문항 개수/영역 분류는 작성 데이터 기준 확인. Kotlin 컴파일·단위 테스트·실기기 화면 검증은 아직 수행하지 않음. 현재 화면은 기존 DraftAssessmentScreen의 미리보기 흐름이며, 임상적 신뢰도·타당도 검증 전임.
