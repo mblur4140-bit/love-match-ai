@@ -4815,3 +4815,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: CI에서 확인된 특수 응답 선택지의 `interpretationNote` 공백 문제 수정. 증상 경험·심리 자원·경험 패턴에 따라 점수 의미와 비진단 해석 안내를 각 특수 응답 규칙에 부여.
 - 기준 커밋: `c2e6b4c03788fe9467f57f68126be0f15e6eaba8`. 결과 커밋: `78fe2e7672679cc360f686829d6cf6f3f3b1262e`.
 - 검증: 저장 성공. 최신 커밋의 전체 컴파일·단위 테스트 재실행 대기.
+
+
+### 2026-12-25 20:09:55 KST — 점수 응답 수와 전체 응답 수 분리
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트(118–135). 대형 기능 모듈: 응답 커버리지·점수 산출 근거 구분. 작은 세부 모듈: `DraftDomainResult.scoredCount`, `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `DraftAssessmentScreen` 결과 섹션.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 답변은 했지만 '잘 모르겠다' 등으로 점수 산출에서 제외된 선택을 전체 응답 수와 별도로 집계. 평균은 실제 점수화 가능한 응답 개수와 함께 표시하며, 점수 근거가 없을 때 맥락 정보가 있다고 잘못 안내하지 않도록 일반·전문 문장 보완.
+- 기준 커밋: `0f568afcf367daef574d85ab35a6cf0534db87cb`. scoring 결과: `c7fbc8b9dd7677c655bc2847ce26ccb272e25778`; screen 결과: `19c937a7c0079d81e0594758bde8e890e267cc36`.
+- 검증: 저장 성공. CI 재실행 대기.
