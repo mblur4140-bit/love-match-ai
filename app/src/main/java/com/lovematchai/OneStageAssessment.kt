@@ -1008,8 +1008,8 @@ internal object OneStageScoring {
             } else {
                 when (index % 3) {
                     0 -> axisPreferenceNarrative(domain.domain, domain.meanSignal)
-                    1 -> "응답에서는 $direction이 더 자연스럽게 선택됐어요."
-                    else -> "이번 응답에서 $direction이 상대적으로 분명하게 드러났어요."
+                    1 -> "응답에서는 ${direction}이 더 자연스럽게 선택됐어요."
+                    else -> "이번 응답에서 ${direction}이 상대적으로 분명하게 드러났어요."
                 }
             }
             val context = when (domain.domain) {
@@ -1024,10 +1024,10 @@ internal object OneStageScoring {
         val meaning = domainMeaning(test, domain.domain)
         val frequency = responseLevelPhrase(domain.meanSignal)
         val observation = when (index % 4) {
-            0 -> "$meaning과 관련한 경험은 $frequency."
-            1 -> "응답을 종합하면 $meaning에서 보고된 경험은 $frequency."
-            2 -> "일상에서 $meaning을 다루는 장면에서는 $frequency."
-            else -> "이번 응답에서 확인된 내용은 $meaning과 관련해 $frequency."
+            0 -> "${meaning}과 관련한 경험은 $frequency."
+            1 -> "응답을 종합하면 ${meaning}에서 보고된 경험은 $frequency."
+            2 -> "일상에서 ${meaning}을 다루는 장면에서는 $frequency."
+            else -> "이번 응답에서 확인된 내용은 ${meaning}과 관련해 $frequency."
         }
         val context = when (test) {
             OneStageTestId.ADHD -> when (domain.domain) {
