@@ -1034,15 +1034,10 @@ internal object DraftAssessmentEngine {
     }
 
     private fun contextOnlyNarrative(domain: DraftDomainResult): String {
-        val selectedContext = domain.evidence
-            .flatMap { it.selectedTexts }
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .distinct()
-        if (selectedContext.isEmpty()) {
+        if (domain.answered == 0) {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
         }
-        return "이 영역에서는 관련 생활 맥락 ${selectedContext.size}개를 함께 확인했어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
+        return "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 살펴봤어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
     }
 
     private fun domainReflection(domain: DraftDomainResult): String? {
