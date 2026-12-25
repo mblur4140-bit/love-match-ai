@@ -283,7 +283,7 @@ internal object DraftAssessmentEngine {
             val tags = AssessmentEvidenceTagger.forDraft(test, question)
             DraftAnswerEvidence(
                 questionId = question.id, domain = question.domain, prompt = question.prompt,
-                selectedTexts = selectedOptions.map { it.text }, selectedScores = rawScores,
+                selectedTexts = selectedOptions.map { it.text }, selectedScores = rawScores.takeIf { rule.polarity != DraftScorePolarity.NONE }.orEmpty(),
                 interpretedScore = interpreted, meaning = rule.meaning, metric = rule.metric,
                 contextTags = tags.contextTags,
                 safetyConcern = selectedOptions.any { it.safetyConcern }
