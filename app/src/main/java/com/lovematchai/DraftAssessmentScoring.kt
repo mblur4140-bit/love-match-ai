@@ -1077,13 +1077,29 @@ internal object DraftAssessmentEngine {
             else -> 4
         }
         return when (meaning) {
-            DraftSignalMeaning.PERSONAL_RESOURCE -> listOf(
-                "필요할 때 이 방법을 꺼내 쓰기는 아직 쉽지 않았어요.",
-                "가끔 힘을 보태지만 매번 손에 잡히는 방법은 아니었어요.",
-                "상황이 맞을 때 힘을 보태는 자원으로 쓰였어요.",
-                "여러 장면에서 꽤 든든한 역할을 했어요.",
-                "여러 상황에서 자연스럽게 꺼내 쓰는 든든한 도구로 나타났어요."
-            )[band]
+            DraftSignalMeaning.PERSONAL_RESOURCE -> when (metric) {
+                EvidenceMetric.AGREEMENT -> listOf(
+                    "이 자원에 관한 설명은 아직 자신의 모습과 거리가 있었어요.",
+                    "일부 장면에서는 이 설명과 닿았지만, 늘 그렇지는 않았어요.",
+                    "이 설명에 공감하는 부분과 그렇지 않은 부분이 함께 있었어요.",
+                    "이 자원에 관한 설명이 여러 면에서 자신의 모습과 잘 맞았어요.",
+                    "이 자원에 관한 설명이 자신의 모습과 매우 가깝게 나타났어요."
+                )[band]
+                EvidenceMetric.FREQUENCY -> listOf(
+                    "필요할 때 이 방법을 꺼내 쓰기는 아직 쉽지 않았어요.",
+                    "가끔 힘을 보태지만 매번 손에 잡히는 방법은 아니었어요.",
+                    "상황이 맞을 때 힘을 보태는 자원으로 쓰였어요.",
+                    "여러 장면에서 꽤 든든한 역할을 했어요.",
+                    "여러 상황에서 자연스럽게 꺼내 쓰는 든든한 도구로 나타났어요."
+                )[band]
+                else -> listOf(
+                    "이 자원에 관한 응답 신호는 낮은 쪽에 있어요.",
+                    "이 자원에 관한 응답 신호가 비교적 낮게 나타났어요.",
+                    "이 자원에 관한 응답 신호는 중간 범위에 있어요.",
+                    "이 자원에 관한 응답 신호가 비교적 높은 편이에요.",
+                    "이 자원에 관한 응답 신호는 높은 쪽에 있어요."
+                )[band]
+            }
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
                 EvidenceMetric.DURATION -> listOf(
                     "그 장면이 오래 이어지는 일은 드물었어요.", "대체로 짧게 지나가는 장면이었어요.",
