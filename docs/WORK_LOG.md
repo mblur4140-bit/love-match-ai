@@ -5695,3 +5695,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: NBTI는 네 축별 선택 방향과 균형 응답에 맞춘 문장 전개를 분화. ADHD·사이코패스는 영역별 생활 장면과 적용 맥락을 구분하고, 일반/전문 리포트의 설명 깊이를 다르게 구성. 문항·신호값·채점 기준은 변경하지 않음.
 - 기준 커밋: `0b19d4892952d8ac66be64dd319439b2c15a2340`. 소스 변경 커밋: `f386c66876342d73d8d36fe9f0e56551d5790c75`.
 - 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트 대기. APK 빌드 없음.
+
+### 2026-12-25 22:28:18 KST — 21개 검사 리포트의 서술 다양성 회귀 테스트 추가
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 상세·일반/전문 결과 리포트. 대형 기능 모듈: 검사별 서술 생성 품질 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.reportDomainParagraphsUseVariedNarrativeOpenings`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 문단 전개 방식 개선이 일부 검사에만 적용되거나 다시 단일 패턴으로 퇴행하지 않는지 검증하기 위함.
+- 변경 내용: 추가 18개 검사와 NBTI·ADHD·사이코패스의 일반·전문 리포트에서 영역 문단의 첫 문장 패턴이 충분히 구분되는지 확인하는 회귀 테스트 추가.
+- 기준 커밋: `d8cdfd4fb47a3347a278c26c415060efb4c446fb`. 테스트 변경 커밋: `6419a8399c46bbc3ca22c6e9d62c0e7848c5b48a`.
+- 검증: GitHub 저장 성공. 테스트 실행 및 CI 결과 대기. APK 빌드 없음.
