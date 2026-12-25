@@ -5355,3 +5355,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전문 리포트 마지막 안내 섹션을 `검사 해석의 한계` 제목으로 명시하고 본문은 친절한 설명 문장으로 유지.
 - 기준 커밋: `2b61db9bdba8b1cc3e1c29e681ca8f3f770629e2`. 수정 커밋: `f29ba75c389510f4860554d1357001e068204e06`.
 - 검증: GitHub 저장 및 공식 브랜치 커밋 확인. CI 결과 대기. APK 빌드 없음.
+
+
+### 2026-12-25 21:50:33 KST — 추가 18개 자체 제작 검사 일반 사용자 공개 전환
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브, 추가 18개 검사 상세·질문·진행·일반/전문 리포트, 내 리포트 보관함. 대형 기능 모듈: 검사 공개 접근·진입 및 응답 기록·샘플 보관 분리. 작은 세부 모듈: `DraftAssessmentBank.publicRoutes/isPubliclyAvailable`, `DraftAssessmentScreen.canTakeTest/canPreviewSample`, 홈·검사 허브 카드 상태, `AssessmentArchive` 샘플 가시성, 보관함 재검사 권한.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/MENU_USAGE_STATUS.md`.
+- 변경 이유: 사용자가 추가 18개 검사를 관리자/디버그 전용에서 일반 사용자 이용 가능 상태로 지금 전환하도록 명시 승인함.
+- 변경 내용: 질문은행에 등록된 18개 경로(118–135)를 일반 공개 가능한 검사로 분리 정의하고, 검사 허브·홈의 준비 중/테스트 전용 표시와 실제 검사 진입 및 보관함 재검사 제한을 해제. 가상 샘플 응답 리포트 미리보기와 샘플 기록 열람은 관리자/디버그 전용으로 유지. 공개 화면에는 자체 제작 자기이해 문항이며 표준화 임상검사·진단 도구가 아니라는 안내 유지. 관리자 서버의 검사 노출/대표 4개 설정은 그대로 존중.
+- 기준 커밋: `b5bbc78489f0e7a1a89e019ce0ac91abc9225ee4`. 소스·정책 변경 커밋: `10289efdde8b6fe7356c7532f28be30db67d89c9`.
+- 검증: 공식 `theme2-current` 브랜치에 커밋 생성 및 ref 이동 성공. 단위 테스트·CI는 후속 확인 필요. APK 빌드 없음.
