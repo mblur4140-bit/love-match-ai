@@ -9934,3 +9934,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 대비 라벨도 PERSONAL_RESOURCE 의미와 현재 이야기 매치의 EvidenceMetric까지 일치하는 프로필에서만 선택하도록 제한.
 - 회귀 테스트: 동일 대비 facet ID 아래 AGREEMENT 자원, FREQUENCY 자원, AGREEMENT 증상 프로필을 함께 구성해 정확히 일치하는 자원 라벨만 일반·전문 서술에 포함되는지 검증.
 - 검증 상태: 소스·테스트 GitHub 반영 확인. CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26T08:10:35+09:00 공통 서술 엔진의 ADHD·사이코패스 0~4점 구간 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 계층(UI 미연결)
+- 대형 기능 모듈: 단일검사 행동 신호의 공통 서술 수준 변환
+- 작은 세부 모듈: `AssessmentNarrativeComposer.level`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 실제 ADHD·사이코패스 문항은 0~4 행동 신호를 사용하지만, 공통 서술 계층은 두 검사에만 0.4·0.8·1.2·1.6 경계를 적용해 2점을 최고 수준으로 분류하고 있었다. 이 공통 계층은 현재 실제 화면 리포트에는 연결되지 않았으나, 향후 연결 전 척도 오류를 제거하기 위함.
+- 변경 내용: 검사 ID별 잘못된 특례 구간을 제거하고 0.8·1.6·2.4·3.2 공통 0~4 경계로 통일. NBTI 방향 선호는 별도 서술 분기이므로 영향 없음.
+- 기준 커밋: `52d36760d936b55fc96a82cbceb7adae978a6592`.
+- 결과 커밋: `971acee97a7c33fee521798397ecf68e795b1ee5`.
+- 검증 상태: 소스 반영 및 부모 커밋 확인. 회귀 테스트 수정·CI 결과 대기. 해당 공통 서술 계층은 실제 리포트 UI에 아직 연결되지 않음. APK 미빌드.
