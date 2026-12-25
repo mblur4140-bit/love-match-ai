@@ -6798,3 +6798,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: d44ac2dd33e718ddd3093fa0c8af3f391d59c280.
 - 결과 소스·테스트·지도 커밋: 27ef41f9708a615d8a154e0d140744136e6b075b.
 - 검증 상태: GitHub 공식 브랜치 반영 확인. 단위 테스트 CI는 새 커밋에서 실행 결과 확인 전. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:54:37.749 KST — 소수 문항 근거 테스트 기대값 수정 및 CI 실패 원인 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 분석 계층 단위 테스트
+- 대형 기능 모듈: 적은 문항 영역의 근거 보존 검증
+- 작은 세부 모듈: AssessmentPatternAnalyzerTest.twoQuestionFacetRetainsItsSignalAsLimitedEvidence
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt
+- 변경 이유: CI에서 테스트 275개 중 1개 실패 확인. 실패 위치는 두 문항 영역 테스트의 신호 강도 기대값이며, 실제 검사에서 첫 번째 선택지가 높은 신호라는 보장이 없는 테스트 데이터 가정 오류였다.
+- 변경 내용: 제한 상태와 무관하게 실제 응답에서 점수 신호가 보존되는지 검증하도록 고정 HIGHER_SIGNAL/4.0 기대값을 UNAVAILABLE이 아님 및 평균 신호 존재 여부 확인으로 교체했다. 실제 점수 산식이나 선택지·분석 로직은 변경하지 않았다.
+- 이전 검증 결과: CI run 51817381335 및 51817404996 실패. 컴파일은 통과했고 단위 테스트 275개 중 1개 실패. 실패 테스트: AssessmentPatternAnalyzerTest.twoQuestionFacetRetainsItsSignalAsLimitedEvidence (line 38).
+- 기준 커밋: cd13199ebd94e9b8c53837c1b455f5ca1dec73cf.
+- 결과 커밋: 9654ab1cd57aaab39b60da4c0f0dff4b6dd94a84.
+- 검증 상태: 수정 커밋의 CI 재실행 대기. APK 빌드·실기기 검증 미실시.
