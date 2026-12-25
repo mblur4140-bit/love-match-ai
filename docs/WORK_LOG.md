@@ -6711,3 +6711,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: c07439f5af4290daffcaae1bb3a334702dec2be9.
 - 결과 지도 커밋: f44303d2100263c4b6c5b02ffef8067719c97598.
 - 검증 상태: 페이지 지도 저장 성공. Android CI 테스트는 별도 실행 중이며 결과 대기. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:44:13 KST — 영역별 응답 일관성·변동 패턴 분석기 1차 구현
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 개인 패턴 분석 계층
+- 대형 기능 모듈: 정규화된 응답 프로필의 영역별 반복·변동·상반 신호 분석
+- 작은 세부 모듈: AssessmentPatternAnalyzer, AssessmentFacetPattern, AssessmentPatternAnalysis, AssessmentFacetPatternState, AssessmentSignalBand
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt, docs/WORK_LOG.md
+- 변경 이유: 응답 평균만으로 개인을 설명하지 않고, 근거 수와 응답 분포 폭·상반 신호를 구분하는 분석 계층을 구축한다.
+- 변경 내용: 최소 3개 점수화 근거가 없는 영역은 근거 부족으로 분류하고, 응답이 좁게 모이는 경우·넓게 변동하는 경우·양 끝 신호가 함께 나타나는 경우를 분리한다. NBTI 방향 선호는 일반 0–4 신호와 다른 방향/균형 구간으로 해석한다. 변동만으로 상황 원인을 추정하지 않도록 분석 결과에 상황 해석을 넣지 않았다.
+- 보존 사항: 기존 점수·문항·선택지·유형·저장·안전 규칙은 변경하지 않았다.
+- 기준 커밋: 8aafc9bd7f188df275fb63779436bd2a3858b0d1.
+- 결과 소스 커밋: a974ef3a6d949562b30036018e1ed57ca8dcc5a9.
+- 검증 상태: 신규 분석기 저장 성공. 단위 테스트 추가 및 CI 검증은 다음 단계다. APK 빌드·실기기 검증은 수행하지 않았다.
