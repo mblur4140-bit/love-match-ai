@@ -174,7 +174,9 @@ class AssessmentEvidenceTagsTest {
             "기다림·전환" to listOf("차례", "전환", "기다림", "일정")
         )
         adhd.forEach { question ->
-            assertEquals(question.id, listOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.sorted())
+            val signals = question.choices.map { it.signal }
+            assertEquals("${question.id} must have five options", 5, signals.size)
+            assertEquals("${question.id} signals=$signals", setOf(0, 1, 2, 3, 4), signals.toSet())
             assertTrue(question.id, question.choices.all { it.text.startsWith("선택 맥락 · ") })
             val keywords = adhdKeywords.getValue(question.domain)
             question.choices.forEach { choice ->
@@ -194,7 +196,9 @@ class AssessmentEvidenceTagsTest {
             "충동성" to listOf("행동", "결과", "반응", "멈추")
         )
         psychopathy.forEach { question ->
-            assertEquals(question.id, listOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.sorted())
+            val signals = question.choices.map { it.signal }
+            assertEquals("${question.id} must have five options", 5, signals.size)
+            assertEquals("${question.id} signals=$signals", setOf(0, 1, 2, 3, 4), signals.toSet())
             assertTrue(question.id, question.choices.all { it.text.startsWith("선택 맥락 · ") })
             val keywords = psychopathyKeywords.getValue(question.domain)
             question.choices.forEach { choice ->
