@@ -469,3 +469,9 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 21개 검사 상세·문항·진행률 (114–116, 118–135) | 검사별 심벌, 선택 UI와 이동 | NeonAssessmentIntro, NeonQuestionProgress, NeonQuestionPrompt, NeonQuestionChoice, NeonQuestionNav, NeonProgressPage, OneStageAssessmentScreen, DraftAssessmentScreen | `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` | 동일한 네온 상세·문항 디자인, 선택 접근성 및 스크롤 위치 분리, 실제 문항/선택값/이동/테스트 권한 유지 |
 | 21개 검사 결과 (화면 내부 상태) 및 내 리포트 공통 컴포넌트 | 응답 기록, 일반/전문 탭 | NeonReportOverview, NeonCompletionRing, NeonResponseMeter, NeonReportTabs, neonCompletionFraction | 위 Kotlin 파일 3개 | 검사별 강조색, 작은 화면/큰 글자에서 원형 요약 상하 배치, 기존 서술 요약 우선 노출. 스킵 포함 진행률과 실제 유효 응답률 구별. 초안은 비진단 화면 테스트만, 질문은행·채점·저장 정책 변경 없음. 내 리포트 기존 링/탭 공유 디자인만 최소 영향 |
 | N/A — 검증 | 진행·응답률 UI 경계 테스트 | NeonAssessmentDesignTest.responseDisplayFractionIsBoundedAndHandlesEmptyData | `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` | 음수/0/부분/초과 응답 수 경계 단위 테스트 추가 |
+
+
+### 2026-12-25 — ACTIVE 내 리포트 보관함 기록 구분 및 가독성
+
+- 앱 페이지 11 (내 리포트) → 저장된 기존 검사 기록 → `ReportInventoryScreen`의 `section == 11` 표시 분기: 기존 15단계 검사와 현재 21개 검사의 진행률/리포트 구분, 저장된 기록 건수, 최신 통합과 상세 선택 기록 구분, 빈 상태·유사도/축/날짜 텍스트 확대. 동일 기록 데이터·기존 채점·조회·선택 유지. `app/src/main/java/com/lovematchai/MainActivity.kt`.
+- 공유 성장·칭호·꾸미기 페이지는 그대로 보존; ACTIVE 보관함에서만 칭호 안내 대신 기존 검사 기록 정보를 표시. 관리자·RETIRED/HOLD 독립 페이지 변경 없음. 신규 검사 결과 저장·권한을 변경하거나 신규 테스트를 저장된 결과로 합산하지 않음.

@@ -4568,19 +4568,36 @@ private fun ReportInventoryScreen(
             if (Theme2Design.active) NeonPanel(accent=NeonAssessmentDesign.cyan) {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)){
                     NeonSymbol("book",Modifier.size(54.dp))
-                    Column(Modifier.weight(1f)){Text("나의 성향 기록",color=NeonAssessmentDesign.ink,fontSize=22.sp,fontWeight=FontWeight.ExtraBold);Text("기존 검사 결과와 변화 과정",color=NeonAssessmentDesign.muted,fontSize=12.sp)}
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("나의 성향 기록", color = NeonAssessmentDesign.ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("저장된 과거 검사 결과와 변화 과정", color = NeonAssessmentDesign.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                    }
                 }
-                Text("완료된 성장 단계 · ${completedStageCount}개",color=NeonAssessmentDesign.muted,fontSize=12.sp)
+                Text("저장된 기록 · ${archiveEntries.size}개", color = NeonAssessmentDesign.muted, fontSize = 13.sp)
             }
             if (Theme2Design.active) NeonReportTabs(listOf("종합 요약","상세 기록","활용 가이드"),reportTab,{reportTab=it})
-            if (reportTab==0) GrowthJourneySummaryCard(completedStageCount)
+            if (reportTab == 0) {
+                if (Theme2Design.active) NeonPanel(accent = NeonAssessmentDesign.blue) {
+                    Text("기존 단계형 검사", color = NeonAssessmentDesign.ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        NeonCompletionRing(completedStageCount, 15, Modifier.size(108.dp), NeonAssessmentDesign.blue, "단계 완료")
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("${completedStageCount.coerceIn(0, 15)} / 15단계", color = NeonAssessmentDesign.cyan, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            Text("이전에 저장된 CORE DNA와 관계별 검사 완료 단계입니다.", color = NeonAssessmentDesign.muted, fontSize = 13.sp, lineHeight = 20.sp)
+                        }
+                    }
+                    Text("현재 21개 검사의 진행률이나 테스트 리포트와는 별개입니다.", color = NeonAssessmentDesign.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                } else GrowthJourneySummaryCard(completedStageCount)
+            }
             if (reportTab==2 && Theme2Design.active) NeonPanel(accent=NeonAssessmentDesign.blue){
                 Text("리포트 활용 안내",color=NeonAssessmentDesign.ink,fontWeight=FontWeight.Bold,fontSize=18.sp)
                 Text("종합 요약은 기존 CORE DNA 결과의 누적 성향을 보여 줍니다. 상세 기록을 선택하면 저장된 과거 검사 당시의 결과를 비교할 수 있습니다.",color=NeonAssessmentDesign.muted,fontSize=14.sp,lineHeight=22.sp)
-                Text("단일 검사 및 검증 전 테스트의 샘플 리포트는 여기의 저장 기록과 합산되지 않습니다. 결과는 자기이해를 위한 참고 자료이며 진단을 대체하지 않습니다.",color=NeonAssessmentDesign.muted,fontSize=13.sp,lineHeight=21.sp)
+                Text("현재 단일 검사 결과와 검증 전 테스트 리포트는 이 보관함에 자동 합산되지 않습니다. 결과는 자기이해를 위한 참고 자료이며 진단을 대체하지 않습니다.",color=NeonAssessmentDesign.muted,fontSize=13.sp,lineHeight=21.sp)
             }
             if (reportTab!=2 || !Theme2Design.active) {
-            val displayedNbti = selectedArchiveEntry?.nbtiResult ?: if (selectedArchiveEntry == null) latestNbtiResult else null
+            // The summary always describes the latest stored profile. Detail keeps the chosen snapshot.
+            val displayedEntry = if (Theme2Design.active && reportTab == 0) null else selectedArchiveEntry
+            val displayedNbti = displayedEntry?.nbtiResult ?: if (displayedEntry == null) latestNbtiResult else null
             val topTypes = displayedNbti?.let { RomanticMbtiEngine.topThreeTypes(it) }.orEmpty()
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -4603,13 +4620,13 @@ private fun ReportInventoryScreen(
                             if (!Theme2Design.active) Text("나의 성향 프로필", color = Color(0xFF9B7188), fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
                             Text(if (Theme2Design.active) "대표 성향" else "나의 성향 기록", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF493548), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         }
-                        if (selectedArchiveEntry != null) {
+                        if (displayedEntry != null) {
                             TextButton(onClick = { selectedArchiveEntry = null }) {
-                                Text("최신으로 돌아가기", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF9A6280), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text("최신으로 돌아가기", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF9A6280), fontSize = if (Theme2Design.active) 12.sp else 10.sp, fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Surface(color = if (Theme2Design.active) NeonAssessmentDesign.surfaceSoft else Color(0xFFE7F3E9), shape = RoundedCornerShape(30.dp)) {
-                                Text("최신 통합", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF527B5C), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                Text(if (Theme2Design.active && displayedNbti == null) "기록 없음" else "최신 통합", Modifier.padding(horizontal = 9.dp, vertical = 5.dp), color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF527B5C), fontSize = if (Theme2Design.active) 11.sp else 9.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -4622,25 +4639,26 @@ private fun ReportInventoryScreen(
                             contentAlignment = Alignment.Center
                         ) { Text(displayedNbti?.type ?: "—", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF754A66), fontSize = 23.sp, fontWeight = FontWeight.Black) }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(if (selectedArchiveEntry == null) "나의 현재 대표 NBTI" else "선택한 과거 검사 당시의 NBTI",
-                                color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF654B5D), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(if (displayedEntry == null && Theme2Design.active) "저장된 대표 NBTI" else if (displayedEntry == null) "나의 현재 대표 NBTI" else "선택한 과거 검사 당시의 NBTI",
+                                color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF654B5D), fontSize = if (Theme2Design.active) 15.sp else 13.sp, fontWeight = FontWeight.ExtraBold)
                             Text(
-                                if (selectedArchiveEntry == null) "완료된 CORE DNA 단계의 최신 결과를 누적"
-                                else java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.getDefault()).format(java.util.Date(selectedArchiveEntry!!.createdAt)),
-                                color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = 10.sp
+                                if (displayedEntry == null) { if (Theme2Design.active) "저장된 CORE DNA 단계의 최신 통합 결과" else "완료된 CORE DNA 단계의 최신 결과를 누적" }
+                                else java.text.SimpleDateFormat("yyyy.MM.dd", java.util.Locale.getDefault()).format(java.util.Date(displayedEntry.createdAt)),
+                                color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = if (Theme2Design.active) 13.sp else 10.sp
                             )
-                            Text(if (displayedNbti == null) "CORE DNA 검사를 완료하면 통합 성향이 표시됩니다." else "자기이해를 위한 참고 성향 지표",
-                                color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = 9.sp)
+                            Text(if (displayedNbti == null && Theme2Design.active) "저장된 대표 NBTI 결과가 없습니다."
+                                else if (displayedNbti == null) "CORE DNA 검사를 완료하면 통합 성향이 표시됩니다." else "자기이해를 위한 참고 성향 지표",
+                                color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = if (Theme2Design.active) 12.sp else 9.sp)
                         }
                     }
                     if (displayedNbti != null) {
                         Divider(color = if (Theme2Design.active) NeonAssessmentDesign.outline else Color(0xFFEEDCE5))
-                        Text("네 가지 성향 지표", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Text("네 가지 성향 지표", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF5D4656), fontSize = if (Theme2Design.active) 15.sp else 12.sp, fontWeight = FontWeight.ExtraBold)
                         displayedNbti.axes.forEach { axis ->
                             val strength = if (axis.rightPercent >= 50) axis.rightPercent else 100 - axis.rightPercent
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(axis.axis + " · " + axis.preference, Modifier.weight(1f), color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF795D70), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                                Text(strength.toString() + "%", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF8E657C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(axis.axis + " · " + axis.preference, Modifier.weight(1f), color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF795D70), fontSize = if (Theme2Design.active) 13.sp else 10.sp, fontWeight = FontWeight.SemiBold)
+                                Text(strength.toString() + "%", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF8E657C), fontSize = if (Theme2Design.active) 13.sp else 10.sp, fontWeight = FontWeight.Bold)
                             }
                             Box(Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(20.dp)).background(if (Theme2Design.active) NeonAssessmentDesign.surfaceSoft else Color(0xFFEDE1E8))) {
                                 Box(
@@ -4651,13 +4669,13 @@ private fun ReportInventoryScreen(
                             }
                         }
                         if (topTypes.isNotEmpty()) {
-                            Text("유사 유형 3가지", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF5D4656), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("유사 유형 3가지", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF5D4656), fontSize = if (Theme2Design.active) 15.sp else 12.sp, fontWeight = FontWeight.ExtraBold)
                             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 topTypes.forEachIndexed { index, match ->
                                     Surface(Modifier.weight(1f), color = if (index == 0) if (Theme2Design.active) NeonAssessmentDesign.surfaceSoft else Color(0xFFF3E1EB) else if (Theme2Design.active) NeonAssessmentDesign.surfaceSoft else Color(0xFFF7EFF4), shape = RoundedCornerShape(12.dp)) {
                                         Column(Modifier.padding(vertical = 9.dp, horizontal = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(match.type, color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF754A66), fontSize = 15.sp, fontWeight = FontWeight.Black)
-                                            Text(match.similarityPercent.toString() + "% 유사", color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = 10.sp)
+                                            Text(match.similarityPercent.toString() + "% 유사", color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = if (Theme2Design.active) 12.sp else 10.sp, textAlign = TextAlign.Center)
                                         }
                                     }
                                 }
@@ -4669,10 +4687,10 @@ private fun ReportInventoryScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("나의 검사 이력", color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF493548), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.weight(1f))
-                        Text(archiveEntries.size.toString() + "개 기록", color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = 9.sp)
+                        Text(archiveEntries.size.toString() + "개 기록", color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = if (Theme2Design.active) 12.sp else 9.sp)
                     }
                     if (archiveEntries.isEmpty()) {
-                        Text("첫 검사를 완료하면 이곳에 기록이 쌓여요.", color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = 11.sp,
+                        Text(if (Theme2Design.active) "저장된 과거 검사 기록이 없습니다. 현재 단일 검사 및 테스트 리포트는 이 보관함에 자동 합산되지 않습니다." else "첫 검사를 완료하면 이곳에 기록이 쌓여요.", color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF987B8C), fontSize = if (Theme2Design.active) 13.sp else 11.sp,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp), textAlign = TextAlign.Center)
                     } else {
                         Column(
@@ -4693,18 +4711,18 @@ private fun ReportInventoryScreen(
                                         Text((archiveEntries.size - index).toString(), color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF80576F), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                     }
                                     Column(Modifier.weight(1f).padding(start = 9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(entry.title, color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF594454), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        Text(entry.title, color = if (Theme2Design.active) NeonAssessmentDesign.ink else Color(0xFF594454), fontSize = if (Theme2Design.active) 13.sp else 11.sp, fontWeight = FontWeight.Bold, maxLines = if (Theme2Design.active) 2 else 1)
                                         Text(java.text.SimpleDateFormat("yyyy.MM.dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(entry.createdAt)),
-                                            color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF9A8290), fontSize = 9.sp)
+                                            color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF9A8290), fontSize = if (Theme2Design.active) 11.sp else 9.sp)
                                     }
-                                    Text(entry.nbtiResult?.type ?: "기록", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF8D6680), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                    Text(entry.nbtiResult?.type ?: "기록", color = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFF8D6680), fontSize = if (Theme2Design.active) 12.sp else 10.sp, fontWeight = FontWeight.Bold)
                                     Icon(Icons.Rounded.Insights, contentDescription = "이전 성향 보기", tint = if (Theme2Design.active) NeonAssessmentDesign.cyan else Color(0xFFB17E9A), modifier = Modifier.padding(start = 5.dp).size(17.dp))
                                 }
                             }
                         }
                     }
                     Text("과거 기록을 선택하면 당시 NBTI와 성향 막대로 전환됩니다. 검사 기록은 덮어쓰지 않고 보존됩니다.",
-                        color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF9A8290), fontSize = 9.sp, lineHeight = 14.sp)
+                        color = if (Theme2Design.active) NeonAssessmentDesign.muted else Color(0xFF9A8290), fontSize = if (Theme2Design.active) 12.sp else 9.sp, lineHeight = if (Theme2Design.active) 18.sp else 14.sp)
                     } else TextButton(onClick={reportTab=1}) { Text("상세 기록 보기 ›",color=NeonAssessmentDesign.cyan) }
                 }
             }
@@ -4896,7 +4914,9 @@ private fun ReportInventoryScreen(
                 confirmButton = { TextButton(onClick = { celebrationAppearance = null }) { Text("확인", color = if (Theme2Design.active) Theme2Design.palette.primary else Color(0xFFFFE5B2)) } }
             )
         }
-        Text(if (Theme2Design.active) "칭호와 꾸미기 아이템은 현재 기기에 저장됩니다." else "리포트와 칭호·장식은 현재 기기에 저장됩니다.", color = if (Theme2Design.active && section == 11) NeonAssessmentDesign.muted else if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE0D6E7), fontSize = 9.sp)
+        if (!(Theme2Design.active && section == 11)) {
+            Text(if (Theme2Design.active) "칭호와 꾸미기 아이템은 현재 기기에 저장됩니다." else "리포트와 칭호·장식은 현재 기기에 저장됩니다.", color = if (Theme2Design.active) Theme2Design.textSecondary else Color(0xFFE0D6E7), fontSize = 9.sp)
+        }
         if (pendingTitle != null) {
             ThemeScopedAlertDialog(
                 onDismissRequest = { pendingTitle = null },
