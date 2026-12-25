@@ -466,7 +466,7 @@ class AssessmentEvidenceTagsTest {
     }
 
 
-    @Test fun sameOneStageAnswersAreInterpretedThroughTheFullResponseProfile() {
+    @Test fun sameOneStageAnswersAreNotCrossComparedAcrossDistinctDomains() {
         val test = OneStageTestId.ADHD
         val questions = OneStageQuestionBank.questions(test)
         val targetDomain = "주의 유지"
