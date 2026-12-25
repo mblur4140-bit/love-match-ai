@@ -8296,3 +8296,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `092595242bdf31b9a0802a9c4cc44896707c0af0`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트는 후속 변경 예정.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:33:15.433+09:00 우울감 안전 문항의 비합산 동작 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 우울감 검사 질문·결과 화면 및 18개 추가 검사 질문 은행
+- 대형 기능 모듈: 검사 은행 무결성 및 안전 플래그 점수 분리 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions`, `reverseScoringContextAndSafetyItemsAreExplicit`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 우울감 안전 문항 추가에 따라 문항 수와 안전 응답의 점수 비합산 동작을 고정.
+- 변경 내용: 전체 질문 수 257개 및 우울감 문항 13개를 검증하고, MOOD-13의 '있음' 응답이 안전 플래그에만 기록되고 영역 평균에는 들어가지 않는지 확인.
+- 기준 커밋: `ff3a5d7df3506666481ac867702606166556e025`.
+- 테스트 변경 커밋: `73ba7559173d1e599910c0629f46759ae47f8bb9`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전.
+- APK: 미빌드.
