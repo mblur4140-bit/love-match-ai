@@ -7068,3 +7068,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `4ba4a6056bc7ea475c72860bba9bf1241f5cff4a`
 - 결과 커밋: `0ba489e82cf0ab12ce1e61bea0fce5ae21a67ccf`
 - 검증 상태: 카탈로그 수정 및 커밋 확인. 매처 테스트 및 CI 검증 전.
+
+## 2026-12-26 02:39:09 KST — 혼합 facet의 근거 분리 매처 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 서사 계층
+- 대형 기능 모듈: 이야기 매처의 근거 선택
+- 작은 세부 모듈: PERSONAL_RESOURCE facet 선택, 해당 insight 증거 ID 대조, 자원 대조 신호 수 검사
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`
+- 요청/이유: 실제 검사에서 하나의 facet ID가 자원·맥락·증상 의미로 나뉘어 저장되는 경우에도 잘못된 근거를 고르지 않도록 매처를 안전하게 보강.
+- 변경 요약: facet ID만으로 선택하지 않고 PERSONAL_RESOURCE 의미까지 일치하는 facet을 고르도록 수정. 해당 facet의 질문 ID가 플래너의 자원 insight 근거와 일치하는지 확인하며, 자원 대조 근거 수 비교식도 명확히 괄호 처리함.
+- 기준 커밋: `3425a6fa7cba084c9d295860d84299208662951d`
+- 결과 커밋: `d59b6c5869bca59ccfc8dcce7b56c910eace46ac`
+- 검증 상태: 수정 및 커밋 확인. 컴파일·테스트 미실행.
