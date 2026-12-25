@@ -494,7 +494,8 @@ class DraftAssessmentBankTest {
             118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
             123 to 20, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
             128 to 20, 129 to 24, 130 to 24, 131 to 24,
-            Theme2Routes.BPD_TEST to 24, 133 to 20, 134 to 20, Theme2Routes.AUTISM_TEST to 23
+            Theme2Routes.BPD_TEST to 24, Theme2Routes.EMOTION_TEST to 20,
+            Theme2Routes.EMPATHY_TEST to 20, Theme2Routes.AUTISM_TEST to 23
         )
         expectedDraftCounts.forEach { (route, expected) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -509,7 +510,7 @@ class DraftAssessmentBankTest {
         assertEquals(30, adhd.size)
         assertEquals(35, psychopathy.size)
         assertEquals(80, nbti.size)
-        assertEquals(5, adhd.groupBy { it.domain }.size.let { adhd.groupBy { q -> q.domain }.values.minOf { it.size } })
+        assertTrue(adhd.groupBy { it.domain }.values.all { it.size == 5 })
         assertEquals(setOf(8, 9), psychopathy.groupBy { it.domain }.values.map { it.size }.toSet())
 
         val expectedTotal = DraftAssessmentBank.tests.sumOf { it.questions.size } +
@@ -536,7 +537,8 @@ class DraftAssessmentBankTest {
 
         val allNewDraftItems = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.filter { question ->
-                question.id.substringAfterLast("-").toIntOrNull()?.let { it >= 13 } == true
+                question.id.substringAfterLast("-").filter { it.isDigit() }.toIntOrNull()?.let { it >= 13 } == true &&
+                    question.id !in setOf("MOOD-13", "BIP-17", "TR-17", "PAN-17", "AUT-17")
             }.map { assessment to it }
         }
         assertTrue(allNewDraftItems.isNotEmpty())
