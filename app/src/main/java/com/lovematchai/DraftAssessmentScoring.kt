@@ -356,6 +356,13 @@ internal object DraftAssessmentEngine {
                 "여러 자극이 겹치면 피로가 쌓여 조용한 환경에서 쉬고 싶어진다.",
                 "감각 자극이 강하게 느껴져 장소·활동을 조정하거나 회복 시간을 확보해야 한다."
             )
+            "생활 기능 영향" -> listOf(
+                "이러한 특징 때문에 일상에 별도의 노력이나 조정이 거의 필요하지 않다.",
+                "가끔 불편하지만 대체로 혼자 조정하며 일상을 이어갈 수 있다.",
+                "상황에 따라 추가 노력이나 주변의 조정이 필요하다.",
+                "학교·일·관계 등 여러 환경에서 지속적인 조정이나 지원이 필요하다.",
+                "일상 주요 영역에서 어려움이 반복되어 꾸준한 지원이나 환경 조정이 필요하다."
+            )
             "발달 시기와 생활 영향" -> listOf(
                 "이러한 특징이 어린 시절부터 이어졌다고 느끼지 않는다.",
                 "어린 시절 비슷한 경험이 드물게 있었지만 지속적이지 않았다.",
@@ -461,6 +468,28 @@ internal object DraftAssessmentEngine {
         )
 
         return when (id) {
+            "OCD-13" -> scored(listOf(
+                DraftAnswerOption("하루 15분 미만", 0),
+                DraftAnswerOption("하루 15~30분", 1),
+                DraftAnswerOption("하루 30~60분", 2),
+                DraftAnswerOption("하루 1~3시간", 3),
+                DraftAnswerOption("하루 3시간 이상", 4),
+                unsure
+            ), EvidenceMetric.DURATION)
+            "PAN-17" -> context(listOf(
+                "시작한 뒤 몇 분 안에 가장 강해졌다",
+                "10~30분 정도에 걸쳐 가장 강해졌다",
+                "갑자기 치솟기보다 서서히 강해졌다",
+                "기억하기 어렵다",
+                "갑작스러운 불안 경험이 없었다"
+            ))
+            "AUT-17" -> scored(listOf(
+                DraftAnswerOption("생활에 별다른 추가 노력이나 조정이 필요하지 않다", 0),
+                DraftAnswerOption("가끔 불편하지만 대체로 혼자 조정할 수 있다", 1),
+                DraftAnswerOption("상황에 따라 추가 노력이나 주변 조정이 필요하다", 2),
+                DraftAnswerOption("여러 환경에서 지속적인 조정이나 지원이 필요하다", 3),
+                DraftAnswerOption("일상 주요 영역에서 지속적인 어려움과 지원 필요가 크다", 4)
+            ), EvidenceMetric.IMPACT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "TR-00" -> context(listOf("예", "아니오", "판단하기 어렵다"))
             "BIP-17" -> context(listOf("여러 변화가 같은 시기에 함께 나타났다", "각 변화가 서로 다른 시기에 나타났다", "기억하기 어렵다"))
             "ALC-01" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
