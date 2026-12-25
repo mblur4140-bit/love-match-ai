@@ -511,7 +511,9 @@ class AssessmentEvidenceTagsTest {
                 sceneCues.any(report::contains) ||
                     report.contains("상황을 이해하는 정보") ||
                     report.contains("안전 확인 정보") ||
-                    report.contains("응답이 충분하지 않아")
+                    report.contains("응답이 충분하지 않아") ||
+                    report.contains("현재 확인된 점수 응답은") ||
+                    report.contains("현재 점수화된 응답은")
             assertTrue("General report should use an everyday scene or explain non-scored context for ${test.title}",
                 hasSceneOrNonScoredContext(result.generalText))
             assertTrue("Professional report should use an everyday scene or explain non-scored context for ${test.title}",

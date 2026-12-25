@@ -916,7 +916,7 @@ internal object DraftAssessmentEngine {
                 EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
                     "경험 자체의 강도는 낮았어요.", "강하게 느껴지는 순간은 많지 않았어요.",
                     "경험의 강도는 상황에 따라 달랐어요.", "비교적 강하게 경험했어요.",
-                    "경험 자체가 매우 강하게 느껴졌어요."
+                    "경험의 강도가 매우 높게 느껴졌어요."
                 )[band]
                 EvidenceMetric.AGREEMENT -> listOf(
                     "이 설명에 동의하는 정도는 낮았어요.", "일부 상황에서만 이 설명에 가까웠어요.",
@@ -983,27 +983,28 @@ internal object DraftAssessmentEngine {
         return "이 영역에서 선택한 상황은 ${selectedContext.joinToString(" · ")}예요. 이 정보는 점수나 종합지수에 더하지 않고, 결과를 이해하는 맥락으로만 사용했어요."
     }
 
-    private fun domainReflection(domain: DraftDomainResult): String = when {
-        domain.domain.contains("관계") || domain.domain.contains("친밀감") || domain.domain.contains("대화") ->
-            "가까운 사이에서는 말투와 거리감, 갈등의 유무에 따라 마음을 표현하는 방식이 달라집니다."
-        domain.domain.contains("기분") || domain.domain.contains("흥미") || domain.domain.contains("감정") ->
-            "감정의 흐름은 하루의 시점과 몸의 컨디션, 주변에서 기대하는 역할에 함께 영향을 받습니다."
-        domain.domain.contains("집중") || domain.domain.contains("생각") || domain.domain.contains("주의") ->
-            "해야 할 일이 길어지거나 주변 자극이 많아질수록 생각을 붙들어 두는 데 필요한 힘도 커집니다."
-        domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
-            "이미 가진 회복 방법은 익숙하고 안전하다고 느끼는 환경에서 더 자연스럽게 힘을 발휘합니다."
-        domain.domain.contains("수면") || domain.domain.contains("휴식") ->
-            "잠들기 전의 환경과 아침에 느끼는 몸 상태가 휴식의 만족도에 함께 담깁니다."
-        domain.domain.contains("충동") || domain.domain.contains("행동") || domain.domain.contains("조절") ->
-            "시간에 쫓기는 순간과 잠깐 멈출 수 있는 순간은 행동을 선택하는 여유부터 다릅니다."
-        domain.domain.contains("자기") || domain.domain.contains("가치") || domain.domain.contains("평가") ->
-            "실수나 비교를 마주한 뒤 자신에게 건네는 말은 다음 선택에 영향을 줍니다."
-        domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.IMPACT ->
-            "경험이 얼마나 자주 나타났는지와 별개로, 나타났을 때 일상에 남긴 부담을 살펴볼 필요가 있습니다."
-        domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-            "익숙해진 반응은 비슷한 상황에서 더 빠르게 모습을 드러내며 일상의 리듬을 만들기도 합니다."
-        else ->
-            "그 경험은 주변 상황과 하루에 주어진 여유에 따라 무게가 달라집니다."
+    private fun domainReflection(domain: DraftDomainResult): String {
+        val scored = domain.evidence.filter { it.interpretedScore != null }
+        val facetProfiles = scored.groupBy { it.questionTags.facetLabel }
+            .mapNotNull { (label, items) ->
+                val values = items.mapNotNull { it.interpretedScore }
+                if (values.size < 2) null else label to values.average()
+            }
+            .sortedByDescending { it.second }
+        val metric = metricLabel(domain.metric)
+        val high = facetProfiles.firstOrNull()
+        val low = facetProfiles.lastOrNull()
+        if (high != null && low != null && high.first != low.first && high.second - low.second >= 1.0) {
+            return "세부 주제 사이에는 차이가 있습니다. ${high.first}의 $metric 응답이 ${low.first}보다 상대적으로 높게 모였으며, 두 주제를 같은 수준으로 묶기보다 각각 구분해 이해하는 편이 정확합니다."
+        }
+        val values = scored.mapNotNull { it.interpretedScore }
+        val min = values.minOrNull() ?: return "이 영역은 비교할 수 있는 점수 응답이 충분하지 않습니다."
+        val max = values.maxOrNull() ?: min
+        return if (max - min >= 2.0) {
+            "같은 영역 안에서도 $metric 응답이 ${"%.1f".format(min)}에서 ${"%.1f".format(max)}까지 넓게 나뉩니다. 한 가지 모습으로 묶기보다 문항에서 다룬 상황에 따라 차이가 나타난 것으로 읽을 수 있습니다."
+        } else {
+            "세부 문항의 $metric 응답은 ${"%.1f".format(min)}~${"%.1f".format(max)} 범위에 모여 있습니다. 이 영역에서는 서로 다른 상황에서도 응답 수준이 비교적 비슷하게 유지됐습니다."
+        }
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =

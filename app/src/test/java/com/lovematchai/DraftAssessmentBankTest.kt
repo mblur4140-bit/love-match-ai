@@ -137,8 +137,10 @@ class DraftAssessmentBankTest {
         val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
 
         assertEquals(1, domain.scoredCount)
-        assertTrue(result.generalText.contains("현재 확인된 점수 응답은 1개라"))
-        assertTrue(result.professionalText.contains("응답이 많지 않아"))
+        assertTrue(result.generalText.contains("현재 확인된 점수 응답은 1개예요"))
+        assertTrue(result.generalText.contains("추가 응답이 쌓인 뒤"))
+        assertTrue(result.professionalText.contains("현재 점수화된 응답은 1개입니다"))
+        assertTrue(result.professionalText.contains("해석을 유보합니다"))
     }
 
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
