@@ -7802,3 +7802,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `0c08b4eebe33628456ea31065d351751bd78822c`
 - 로그 작성 시점 기준 결과 커밋: `0c08b4eebe33628456ea31065d351751bd78822c`
 - 검증 상태: 소스 저장 확인. 최신 CI 검증 대기; APK 미빌드.
+
+
+### 2026-12-26 04:25:11.473 KST — 21개 검사 일반·전문 서술 재검증
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과 — NBTI·ADHD·사이코패스(라우트 114–116), 추가 18개 검사(라우트 118–135)
+- 대형 기능 모듈: 문항은행 기반 합성 응답 리포트 생성, 일반·전문 서술 및 근거 패턴 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentEngine.analyze/generalNarrative/professionalNarrative/domainNarrative/analyzePatterns/analyzeCrossDomain`, `OneStageScoring.analyze/oneStageDomainNarrative`, `AssessmentNarrativeEngine.domainStory/profileStory`; 회귀 테스트 `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`
+- 변경 파일: 없음(검증만 수행), 본 로그 항목 추가
+- 요청/검증 방법: 21개 실제 문항은행에 테스트 합성 응답을 적용하는 CI 단위 테스트 실행 결과를 확인. 추가 18개는 전체 문항의 높은 선택지 응답을 사용한 일반·전문 리포트 생성 테스트가 포함되고, 단일검사 3개는 순환 선택 응답으로 생성 결과를 확인함.
+- 검증 결과: GitHub Actions Theme 2 validation run `51835596085` (run #1924), job `160254212225`; 총 311개 테스트 중 8개 실패, 나머지 303개 통과. 컴파일은 통과하고 `testDebugUnitTest` 단계에서 실패했으며 APK 패키징은 실행하지 않음.
+- 실패 분류: (1) 2개 근거를 기대하는 구형 fixture/문구 기대가 새 3개 근거 기준 및 새 표현과 충돌하는 테스트가 있음(`profileStoryRequiresTwoEvidenceItemsPerComparedDomain`, `narrativeEngineConnectsDifferentContextScenesWithinOneDomain`, `oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`, `sameScoreResponsesBecomeStableNarrativeWithoutRepeatingSelectedAnswers`). (2) 문단 도입 다양성, 일상 장면 포함, 패턴 변동 판정, 교차 영역 대비 테스트도 실패했으나 현재 로그만으로는 테스트 기대의 노후화와 실제 서술 결함을 모두 분리하지 못함. 실패한 8개는 통과로 처리하지 않음.
+- 기준 검증 커밋: `0c08b4eebe33628456ea31065d351751bd78822c` (run #1924의 push 검증 대상)
+- 로그 작성 시점 기준 소스 파일 기준: `theme2-current`에서 재조회한 파일. 앱 소스·테스트는 변경하지 않음.
+- 검증 상태: 21개 전체의 합성 응답 생성 테스트 경로는 실행됨. 실제 사용자별 저장 리포트 및 실기기 UI/가독성 검증은 미실시. 8개 실패 원인 분리 및 재검증 필요. APK 미빌드.
