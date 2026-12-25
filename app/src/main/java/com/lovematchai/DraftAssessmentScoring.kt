@@ -51,6 +51,7 @@ internal data class DraftAssessmentResult(
     val coverage: Double,
     val domains: List<DraftDomainResult>,
     val safetyFlags: List<DraftAnswerEvidence>,
+    val selectedContext: String?,
     val generalText: String,
     val professionalText: String,
     val disclaimer: String
@@ -238,7 +239,7 @@ internal object DraftAssessmentEngine {
     fun isComplete(test: DraftTest, question: DraftQuestion, encodedAnswer: Int): Boolean =
         encodedAnswer == SKIPPED_ANSWER || isAnswered(test, question, encodedAnswer)
 
-    fun analyze(test: DraftTest, answers: List<Int>): DraftAssessmentResult {
+    fun analyze(test: DraftTest, answers: List<Int>, selectedContext: String? = null): DraftAssessmentResult {
         val evidence = test.questions.mapIndexedNotNull { index, question ->
             val rule = ruleFor(test, question)
             val selected = selectedIndexes(test, question, answers.getOrNull(index) ?: -1)
@@ -271,22 +272,25 @@ internal object DraftAssessmentEngine {
         val safety = evidence.filter { it.safetyConcern }
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
         val coverage = if (test.questions.isEmpty()) 0.0 else answered.toDouble() / test.questions.size
-        val general = generalNarrative(test, domains, answered, coverage, safety)
-        val professional = professionalNarrative(test, domains, evidence, answered, coverage, safety)
+        val context = selectedContext?.takeIf { it.isNotBlank() }
+        val general = generalNarrative(test, domains, answered, coverage, safety, context)
+        val professional = professionalNarrative(test, domains, evidence, answered, coverage, safety, context)
         return DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
             coverage = coverage, domains = domains, safetyFlags = safety,
-            generalText = general, professionalText = professional,
+            selectedContext = context, generalText = general, professionalText = professional,
             disclaimer = "이 결과는 자체 제작 자기보고 문항의 탐색적 요약입니다. 표준화·타당도·신뢰도 검증을 마친 임상검사나 진단 결과가 아니며, 점수만으로 질환이나 성격 특성을 확정할 수 없습니다."
         )
     }
 
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, answered: Int, coverage: Double,
-        safety: List<DraftAnswerEvidence>
+        safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("이번 검사에서는 총 ${test.questions.size}개 문항 중 ${answered}개에 응답했습니다. ")
-        append("응답 범위는 ${(coverage * 100).toInt()}%이며, 결과는 선택한 기간과 상황을 바탕으로 한 자기이해 자료입니다.\n\n")
+        append("응답 범위는 ${(coverage * 100).toInt()}%이며, 결과는 선택한 기간과 상황을 바탕으로 한 자기이해 자료입니다.\n")
+        selectedContext?.let { append("선택한 관계·생활 맥락: ${it}.\n") }
+        append("\n")
         val scored = domains.filter { it.meanScore != null }
         if (scored.isNotEmpty()) {
             val highest = scored.maxByOrNull { it.meanScore!! }
@@ -308,10 +312,12 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, evidence: List<DraftAnswerEvidence>,
-        answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>
+        answered: Int, coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?
     ): String = buildString {
         append("${test.title} — 응답 근거와 영역별 해석\n")
-        append("응답 ${answered}/${test.questions.size}개 · 응답 범위 ${(coverage * 100).toInt()}%\n\n")
+        append("응답 ${answered}/${test.questions.size}개 · 응답 범위 ${(coverage * 100).toInt()}%\n")
+        selectedContext?.let { append("선택한 관계·생활 맥락: ${it}\n") }
+        append("\n")
         append("해석 원칙: 문항의 주제, 응답 선택, 측정 방식과 상황 태그를 함께 읽습니다. 서로 다른 측정 방식의 점수는 하나로 합산하지 않으며, 상황 정보와 안전 확인 항목은 별도 근거로 취급합니다.\n\n")
         domains.forEach { domain ->
             append("${domain.domain} — ${metricLabel(domain.metric)}\n")
