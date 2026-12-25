@@ -9063,3 +9063,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 커밋: `46030d429eb7812b062db3fd8513f1b8551b09f5`.
 - 검증 상태: 테스트 소스 반영 확인. CI 실행 결과 대기.
 - APK: 미빌드.
+
+### 2026-12-26T06:16:09.404+09:00 ADHD·사이코패스 검사 세부 측정 문항 확장
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·ADHD·사이코패스 성향 검사
+- 대형 기능 모듈: 단일검사 질문 수집 및 6개 ADHD·4개 사이코패스 성향 측정 영역
+- 작은 세부 모듈: `OneStageQuestionBank.all`, `gradedChoices`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 엔진에서 분리한 ADHD 실행·주의 조절 영역과 사이코패스 관련 자기보고 영역의 근거 수를 균형 있게 보강하기 위함.
+- 변경 내용: ADHD는 6개 영역을 각 5문항으로, 사이코패스 성향은 4개 영역을 각 8~9문항으로 보강. 기존 0~4 신호 척도와 정보량 있는 선택지 구조를 유지.
+- 기준 커밋: `017294d63dfbca13a3ea9f6ec62730b433871271`.
+- 변경 커밋: `4204e29ce24e9190d16b27cf1234c2e2c8945eb1`.
+- 검증 상태: GitHub 저장소 반영 확인. CI/컴파일 및 전체 응답 프로필 검증 대기.
+- APK: 미빌드.
