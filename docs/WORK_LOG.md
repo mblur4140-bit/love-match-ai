@@ -7787,3 +7787,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 소스 커밋: `97ccefdd54b5bcaffe85739eb9c135deb6f9a4c7`
 - 로그 작성 시점 기준 결과 커밋: `97ccefdd54b5bcaffe85739eb9c135deb6f9a4c7`
 - 검증 상태: 테스트 소스 저장 확인. CI 실행 대기; APK 미빌드.
+
+
+### 2026-12-26 04:20:42.887 KST — 전문 패턴 서술을 실제 응답 분포 근거로 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과 — 공통 일반·전문 리포트
+- 대형 기능 모듈: 동일 측정 기준 응답의 분포 분석 및 전문 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory` 전문 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반·전문 리포트의 중복을 재검토한 결과, 전문 패턴 문장에 일반 패턴 해석이 그대로 남아 있음을 확인함.
+- 변경 내용: 전문 분기는 일반 리포트의 패턴 문장을 반복하지 않고, 동일 측정 의미·지표에 속한 응답 수·최솟값·최댓값·평균을 별도로 제시하도록 변경.
+- 기준 커밋: 32916e09338357fc1fbafa47a1219baa84b8fdaf
+- 결과 소스 커밋: `0c08b4eebe33628456ea31065d351751bd78822c`
+- 로그 작성 시점 기준 결과 커밋: `0c08b4eebe33628456ea31065d351751bd78822c`
+- 검증 상태: 소스 저장 확인. 최신 CI 검증 대기; APK 미빌드.
