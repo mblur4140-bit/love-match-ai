@@ -10002,3 +10002,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 회귀 검증: 기존 `AssessmentNarrativeStoryIntegrationTest.stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources`와 후속 `storyContrastLabelsIgnoreDuplicateFacetIdsWithDifferentMeaningOrMetric` 테스트가 각각 회복 부담 대비 및 중복 facet 라벨 격리를 검증한다.
 - 기준 커밋: `52d36760d936b55fc96a82cbceb7adae978a6592`; 소스 커밋: `f921d5ab517476cb2793e140884144f3e76227d0`, `e1344441decabf0c6da3f37c24c7b3dac53f8f15`.
 - 검증 상태: GitHub 소스 반영 확인. 최신 GitHub Actions 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
+
+
+### 2026-12-26 08:12:45+09:00 KST — 대비 구조 필드 및 공통 서술기 컴파일 오류 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 인프라
+- 대형 기능 모듈: 이야기형 대비 근거 연결 및 단일검사 공통 점수 구간 변환
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`의 `RelatedContrast` 접근, `AssessmentNarrativeComposer.experienceNarrative/level`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt`, `app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt`, `docs/WORK_LOG.md`
+- 변경 이유: GitHub Actions #2228에서 구조화된 RelatedContrast를 Pair처럼 읽는 오래된 `contrast.first` 참조와, `level(mean, assessmentId)` 호출이 단일 인자 `level(mean)` 선언과 불일치하는 컴파일 오류가 확인됐다.
+- 변경 내용: 대비 유무 검사를 `contrast.facetIds`로 바꾸고, 공통 0~4 점수 구간 함수 호출에서 사용되지 않는 assessmentId 인자를 제거했다. NBTI 방향 선호는 별도 분기이며 이 수정의 대상이 아니다.
+- 검증 상태: CI 로그에서 두 컴파일 오류를 확인하고 소스 수정 저장. 후속 GitHub Actions 컴파일·단위 테스트 결과 대기. APK 빌드 및 실기기 UI 검증 미실시.
+- 기준 커밋: `aba2b2451607955176b9359a9e4016e9fdcf2eaa`; 소스 커밋: `e4c163c439d25e7e29505d4ef226b89bb0cd1cac`, `cf0d25a2affb586d5bc1d85f1ba61e80dadbcd19`; 로그 커밋은 후속 기록.
