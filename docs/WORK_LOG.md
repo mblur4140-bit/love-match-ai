@@ -3485,3 +3485,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `4125b1cb2672876d2894bfd962ee9f256acd05ab`.
 - 결과 커밋: 생성 후 SHA를 확인해 이 항목의 후속 append-only 로그로 보충.
 - 검증: 라우트 및 메뉴 기대값 테스트를 추가·갱신하고 소스 경로 연결을 확인. Android 컴파일·단위 테스트·APK 빌드·실기기 UI 검증은 커밋 후 CI 확인 전.
+
+
+## 2026-12-25 09:00:41 KST — 하단 메뉴·검사 탐색 재배치 결과 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 직전 홈·검사·리포트·설정 재배치 작업의 커밋 식별정보 보충
+- 대형 기능 모듈: 작업 이력 추적
+- 작은 세부 모듈: ef9fb2a1a280de307881e925d3101c596dce98c2 변경의 결과 커밋 필드
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 내용: 2026-12-25 09:00:19 KST 하단 메뉴 및 홈 검사 탐색 구조 재배치의 결과 커밋 SHA는 `ef9fb2a1a280de307881e925d3101c596dce98c2`.
+- 기준 브랜치/커밋: `theme2-current` / `ef9fb2a1a280de307881e925d3101c596dce98c2`.
+- 검증: 공식 브랜치 HEAD가 위 SHA와 일치함을 재조회 확인. Kotlin 컴파일·단위 테스트·APK 빌드 및 실기기 검증은 아직 실행 전.
