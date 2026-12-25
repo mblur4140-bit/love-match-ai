@@ -9175,3 +9175,21 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `8977b8c74876649a5f5c990f54d55c3b19be288a`.
 - 검증 상태: 중복 선언 원인과 수정 diff 확인. 수정 후 CI 재실행 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:30:06.156+09:00 21개 검사 확장 문항 수 및 근거 태그 회귀 기준 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 질문 은행·근거 태깅 단위 테스트
+- 대형 기능 모듈: 21개 검사 질문 수·문항 ID 유일성·응답 근거 태깅 커버리지
+- 작은 세부 모듈: `DraftAssessmentBankTest.allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions`, `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`, `AssessmentEvidenceTagsTest.allDraftAssessmentQuestionsAndChoicesReceiveCautiousEvidenceTags`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 문항 수가 정상 추가되었는지 검사별 실제 은행을 대조하고, 오래된 테스트 기대값으로 확장 문항을 누락·오류 판정하는 문제를 제거하기 위함.
+- 실제 소스 확인: NBTI 80개( EI/SN/TF/JP 각 20), ADHD 30개(6개 영역 각 5), 사이코패스 성향 35개(자기중심성·물질/보상 지향·냉담성 각 9, 충동성 8). 추가 18개 검사는 우울 19, 불안 19, 강박 20, 사회 상황 긴장 20, 애착 24, 자존감 20, 스트레스 20, 번아웃 20, 수면 20, 음주 20, 섭식 20, 공황 24, 외상 후 스트레스 24, 양극성 24, 경계선 성격 특성 24, 감정 표현 20, 공감 20, 자폐 스펙트럼 특성 23문항으로 총 381개.
+- 전체 합계: 21개 검사 526개(기존 3개 145 + 추가 18개 381). 추가 18개 검사 문항 ID 381개는 모두 유일함.
+- 변경 내용: 추가 18개 총계 기대값 262→381, 우울 13→19, 강박 13→20, 공황 17→24, 자폐 17→23으로 회귀 테스트를 현재 문항 은행과 일치시킴. 근거 태그 전수 검사도 262→381로 갱신. 검사 은행의 실제 문항 내용/개수는 변경하지 않음.
+- 기준 커밋: `18c5907869a8669bafdd2374abedc15562728238`.
+- Draft 테스트 커밋: `d24a49116e7caf15edb9eecc4179fde06a598eef`.
+- 태그 테스트 커밋: `c851e9d394daf1fe5f1db96d6ec3cef2e1e5a1b4`.
+- 검증 상태: GitHub 원본 소스에서 문항 ID를 전수 집계하고 검사별 목표값·고유 ID·전체 합계를 대조. 단위 테스트는 갱신했으며 CI 실행 결과 대기.
+- APK: 미빌드.
