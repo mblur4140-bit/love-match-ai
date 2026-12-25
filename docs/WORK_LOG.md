@@ -6669,3 +6669,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: c5b37f5976c900cc531989d82461b2a538b78479.
 - 결과 소스 커밋: 4f8382064ae6699d1fa27af7aaa9782aebae542a.
 - 검증 상태: 신규 소스 파일 저장 성공. Kotlin 컴파일·단위 테스트는 아직 실행하지 않았다. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:42:02 KST — 미응답 검사에서도 기준 기간 메타데이터 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답 근거 프로필
+- 대형 기능 모듈: 응답 근거 정규화 및 해석 범위 메타데이터
+- 작은 세부 모듈: AssessmentEvidenceProfileBuilder.fromOneStage
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt, docs/WORK_LOG.md
+- 변경 이유: 모든 문항이 미응답인 경우에도 검사별 기준 기간은 프로필에 보존되어야 한다.
+- 변경 내용: 기준 기간을 첫 번째 응답 근거가 있을 때만 설정하던 로직을 검사 종류에서 직접 결정하도록 수정했다. 미응답 결과에서도 시간 범위 정보가 사라지지 않는다.
+- 기준 커밋: c31df31802d4339fa2c72ddccd0039ec23b1ad11.
+- 결과 소스 커밋: 5a95153668b130a795718816573994d70ea83b06.
+- 검증 상태: 소스 수정 저장 성공. Kotlin 컴파일·단위 테스트는 아직 실행하지 않았다. APK 빌드·실기기 검증은 수행하지 않았다.
