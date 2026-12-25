@@ -7003,3 +7003,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: fe3b92b412fcee55f99589a3dc8a17044bade400.
 - 결과 커밋: 9d64e1c6e353fd6a15c2bd64e8f23fcd5b728add.
 - 검증 상태: 최신 테스트 커밋의 CI 실행 결과 확인 대기. b2458249 커밋까지는 compileDebugKotlin 및 testDebugUnitTest 성공.
+
+### 2026-12-26 02:28:48 KST — 태그 기반 이야기 자료 라이브러리 1차 구축
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라
+- 대형 기능 모듈: 태그 기반 이야기·비유 자료 검색
+- 작은 세부 모듈: `AssessmentNarrativeStoryCatalog`, `AssessmentNarrativeStory`, `AssessmentStorySourceKind`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt`
+- 사용자 요청/이유: 21개 검사에서 수집되는 태그와 응답 조합에 맞춰 약점의 작동 조건, 강점 전환 조건, 전환 후 추가 이점을 설명할 수 있는 충분한 이야기 자료를 마련한다.
+- 변경 내용: 18개 복합 태그 기반 일상 사례를 구조화. 각 항목에 관련 태그, 출처 유형, 사례 설명, 어려움, 전환 조건, 추가 이점, 필요한 근거, 과잉 해석 주의사항을 보존. 정확한 태그 일치 검색만 허용하고, 현재는 가상 일상 사례만 수록해 검증되지 않은 역사적 일화를 사실처럼 제공하지 않도록 분리.
+- 기준 커밋: `b2ed2320da7e2da5967f32ffb02d9730689d3453`
+- 결과 커밋: `049b5c480cf254b74e4b7f0a0873705e07ad980e`
+- 검증 상태: 파일 저장 및 브랜치 커밋 확인. 단위 테스트 및 실제 리포트 연결은 아직 미실시.
