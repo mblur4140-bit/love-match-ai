@@ -9226,3 +9226,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 검사 접근자 커밋: `fb484b449a9364ed2edf3873087ec25f2287feef`.
 - 검증 상태: 소스·테스트 반영 확인. CI 실행 및 테스트 통과 여부 확인 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T06:47:05.634+09:00 검사 응답 근거 연결 회귀 실패 수정 및 서술 중복 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 채점·근거 태그·서술형 리포트 공통 엔진 및 단위 테스트
+- 대형 기능 모듈: 추가 18개 검사 규칙, 기존 3개 검사 응답 맥락, 개인별 서술 합성
+- 작은 세부 모듈: `DraftAssessmentEngine.ruleFor`, `domainNarratives`, `domainReflection`, `AssessmentPatternAnalyzerTest`, `AssessmentStrengthContextAnalyzerTest`, `AssessmentEvidenceTagsTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt`, `app/src/test/java/com/lovematchai/AssessmentStrengthContextAnalyzerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 질문에서 점수·근거 태그·리포트 서술의 연결을 계속 검증하고, 직전 CI에서 드러난 오류와 확장 문항에 뒤처진 검증 기준을 바로잡기 위함.
+- 변경 내용: 점수 비합산 맥락 전용 응답(EMP-08)은 옵션 자체에도 숫자 점수를 남기지 않도록 수정. 다중 측정 기준이 한 영역에 존재할 때 반복되는 일반 라벨을 제거하고 측정 의미별 서술이 바로 이어지도록 정리. 전문 리포트의 맥락 비교 문장에서 이미 설명한 영역 범위를 반복하는 표현을 정리. ADHD 30문항·사이코패스 35문항, ADHD 영역당 5문항, BPD 자기 이미지 영역 5문항, 감정 표현 영역 4문항에 맞춰 오래된 테스트 기대값 수정. 새 문항 회귀 테스트는 맥락·안전 비점수 문항과 실제 점수 문항을 구분하도록 수정.
+- 기준 커밋: `2a5709f6f992252cbf585db33448f0330940b207`.
+- 소스·테스트 변경 커밋: `2b26fc31524a5de05f826f5ffcf00ccbc5be0cfb`.
+- 검증 상태: GitHub 저장소 반영 확인. 수정 후 CI 실행 결과 대기이며, 아직 테스트 통과로 간주하지 않음.
+- APK: 미빌드.
