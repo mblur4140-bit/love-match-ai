@@ -700,6 +700,18 @@ class DraftAssessmentBankTest {
             assertEquals("$id response options must match the monthly-frequency scale",
                 expectedOptions, rule.options.map { it.text })
         }
+        val durationQuestion = test.questions.single { it.id == "BIP-24" }
+        val durationRule = DraftAssessmentEngine.ruleFor(test, durationQuestion)
+        assertTrue("BIP-24 must define the 12-month observation period",
+            durationQuestion.prompt.contains("최근 12개월 동안"))
+        assertTrue("BIP-24 must directly ask how long the change lasted",
+            durationQuestion.prompt.contains("얼마나 오래 지속되었나요?"))
+        assertEquals("BIP-24 must use a duration metric",
+            EvidenceMetric.DURATION, durationRule.metric)
+        assertEquals("BIP-24 options must express duration bands",
+            listOf("하루 이내", "2~3일", "4~6일", "일주일 이상", "2주 이상", "판단하기 어렵다"),
+            durationRule.options.map { it.text })
+
     }
 
     @Test fun traumaFollowUpPromptsMatchTheImpactResponseScale() {
