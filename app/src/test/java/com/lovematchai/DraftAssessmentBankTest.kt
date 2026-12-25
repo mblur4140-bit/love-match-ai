@@ -201,6 +201,50 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains("응답 간 차이"))
     }
 
+
+    @Test fun crossDomainComparisonOnlyComparesMatchingMetricsAndRequiresTwoAnswersPerDomain() {
+        val candidate = DraftAssessmentBank.tests.asSequence().mapNotNull { test ->
+            val eligible = test.questions.filter { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                rule.mode == DraftAnswerMode.SINGLE_CHOICE && rule.polarity != DraftScorePolarity.NONE &&
+                    rule.options.count { it.score != null } >= 2
+            }
+            val pair = eligible.groupBy { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                Triple(question.domain, rule.meaning, rule.metric)
+            }.entries.groupBy { it.key.second to it.key.third }
+                .values.firstNotNullOfOrNull { entries ->
+                    entries.filter { it.value.size >= 2 }.takeIf { it.size >= 2 }?.take(2)
+                }
+            pair?.let { test to it }
+        }.first()
+        val (test, pair) = candidate
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        pair.forEachIndexed { domainIndex, entry ->
+            entry.value.take(2).forEach { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                val scored = rule.options.mapIndexedNotNull { index, option ->
+                    option.score?.let { index to if (rule.polarity == DraftScorePolarity.REVERSE) 4 - it else it }
+                }
+                val selected = if (domainIndex == 0) scored.minBy { it.second }.first else scored.maxBy { it.second }.first
+                answers[test.questions.indexOf(question)] = selected
+            }
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val finding = result.crossDomainFindings.firstOrNull {
+            it.state == DraftCrossDomainState.DIFFERENT_LEVEL
+        }
+
+        assertNotNull(finding)
+        assertEquals(2, finding!!.firstEvidenceCount)
+        assertEquals(2, finding.secondEvidenceCount)
+        assertTrue(finding.difference >= 1.5)
+        assertTrue(result.professionalText.contains("영역 간 응답 수준 비교"))
+        assertTrue(result.professionalText.contains("인과관계"))
+        assertTrue(result.generalText.contains("영역의 응답 수준에 차이"))
+    }
+
     @Test fun draftAccessRemainsAdminOrDebugOnly() {
         assertTrue(DraftAssessmentBank.canPreview(false, true))
         assertTrue(DraftAssessmentBank.canPreview(true, false))
