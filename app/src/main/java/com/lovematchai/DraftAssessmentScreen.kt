@@ -186,7 +186,11 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                                 checked = choiceIndex in selected,
                                 onCheckedChange = { checked ->
                                     val next = selected.toMutableSet()
-                                    if (checked) next.add(choiceIndex) else next.remove(choiceIndex)
+                                    if (checked) {
+                                        if (choiceIndex in rule.exclusiveOptionIndexes) next.clear()
+                                        else next.removeAll(rule.exclusiveOptionIndexes)
+                                        next.add(choiceIndex)
+                                    } else next.remove(choiceIndex)
                                     answers = answers.toMutableList().also {
                                         it[index] = DraftAssessmentEngine.encodeSelection(test, q, next)
                                     }
