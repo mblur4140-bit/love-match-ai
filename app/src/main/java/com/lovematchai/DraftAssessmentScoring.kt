@@ -941,11 +941,7 @@ internal object DraftAssessmentEngine {
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
         val scene = storyScene(domain.domain)
         val story = storyLevel(mean, domain.meaning, domain.metric)
-        val opening = when {
-            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE -> "필요한 순간에 꺼내 쓸 수 있는 도구를 살펴보면, $scene $story"
-            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 장면이 얼마나 되풀이되는지 따라가 보면, $scene $story"
-            else -> "$scene $story"
-        }
+        val opening = "$scene $story"
         val qualitative = storyEvidenceBridge(domain, professional)
         val contextualOpening = listOfNotNull(opening, qualitative).joinToString(" ")
         if (!professional) return contextualOpening
@@ -958,7 +954,7 @@ internal object DraftAssessmentEngine {
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
         }
-        return if (range >= 2.0 || domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE) "$detail $contextualOpening" else "$contextualOpening $detail"
+        return "$contextualOpening $detail"
     }
 
     private fun domainReflection(domain: DraftDomainResult): String = when {
