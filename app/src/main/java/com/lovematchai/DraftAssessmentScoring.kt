@@ -1144,7 +1144,9 @@ internal object DraftAssessmentEngine {
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
         if (domain.scoredCount < 3) {
-            return limitedEvidenceNarrative(domain, mean, professional)
+            // Keep the item-level evidence limitation, but anchor it in this
+            // facet's actual life scene instead of repeating one generic opener.
+            return "${storyScene(domain.domain)} ${limitedEvidenceNarrative(domain, mean, professional)}"
         }
         val scores = domain.evidence.mapNotNull { it.interpretedScore }
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
