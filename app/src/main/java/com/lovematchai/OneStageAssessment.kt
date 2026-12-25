@@ -1200,12 +1200,14 @@ internal object OneStageQuestionBank {
 }
 
 internal object OneStageScoring {
+    private const val MIN_DOMAIN_EVIDENCE = 3
     private data class NbtiType(val code: String, val displayName: String?, val balancedAxes: List<String>)
 
     private fun nbtiType(domains: List<OneStageDomainResult>): NbtiType? {
         val axes = listOf("EI", "SN", "TF", "JP").map { key ->
             domains.firstOrNull { it.domain == key } ?: return null
         }
+        if (axes.any { it.evidence.size < MIN_DOMAIN_EVIDENCE }) return null
         val balanced = axes.mapIndexedNotNull { index, axis ->
             if (kotlin.math.abs(axis.meanSignal) <= 0.25) listOf("EI", "SN", "TF", "JP")[index] else null
         }
@@ -1362,6 +1364,10 @@ internal object OneStageScoring {
     private fun oneStageDomainNarrative(
         test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
     ): String {
+        val evidenceCount = domain.evidence.size
+        if (evidenceCount < MIN_DOMAIN_EVIDENCE) {
+            return "현재 확인된 응답은 ${evidenceCount}개로, 이 영역의 반복되는 선택 방향을 읽기에는 근거가 충분하지 않습니다. 응답이 더 쌓이면 해석의 범위를 넓힐 수 있습니다."
+        }
         val variable = (responseSignalRange(domain) ?: 0.0) >= 2.0
         if (test == OneStageTestId.NBTI) {
             val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
@@ -1472,6 +1478,8 @@ internal object OneStageScoring {
                 else append("뚜렷한 선호 축 · ${type.code}\n")
                 if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택 차이가 작아 한쪽 글자로 정하지 않았습니다. ?는 균형에 가까운 축입니다.\n")
                 append("\n")
+            } else if (test == OneStageTestId.NBTI) {
+                append("대표 유형은 네 축 각각에 점수화 응답이 3개 이상 모였을 때 표시합니다. 현재는 유형을 확정하지 않고, 근거가 확보된 영역만 따로 설명합니다.\n\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "당신이 편안함을 느끼는 방식은 네 가지 선택의 조합에서 드러납니다.\n\n"
@@ -1499,11 +1507,14 @@ internal object OneStageScoring {
 
         val professional = buildString {
             if (test == OneStageTestId.NBTI) {
-                nbtiType(domains)?.let { type ->
+                val type = nbtiType(domains)
+                if (type != null) {
                     if (type.displayName != null) append("대표 유형 · ${type.displayName} (${type.code})\n")
                     else append("뚜렷한 선호 축 조합 · ${type.code}\n")
                     if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택 차이가 작아 한쪽 글자로 확정하지 않았습니다. ?는 균형에 가까운 축입니다.\n")
                     append("\n")
+                } else {
+                    append("대표 유형은 네 축 각각에 점수화 응답이 3개 이상 모였을 때 표시합니다. 현재는 유형을 확정하지 않고, 근거가 확보된 영역만 따로 설명합니다.\n\n")
                 }
             }
             append(when (test) {
