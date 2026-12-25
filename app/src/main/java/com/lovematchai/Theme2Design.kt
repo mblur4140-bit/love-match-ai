@@ -65,6 +65,7 @@ internal object Theme2Routes {
     const val ADHD_TEST = 115
     const val PSYCHOPATHY_TEST = 116
     const val TESTS = 117
+    const val REPORT_COMPARE = 136
 
     const val BPD_TEST = 132
     const val EMOTION_TEST = 133
@@ -84,9 +85,9 @@ internal object Theme2Routes {
 
     // Only approved user-facing detail routes share the backdrop with their header.
     fun usesTransparentHeader(tab: Int): Boolean =
-        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5)
+        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE)
 
-    val presentationOnly = (100..AUTISM_TEST).toSet()
+    val presentationOnly = (100..AUTISM_TEST).toSet() + REPORT_COMPARE
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -106,6 +107,7 @@ internal object Theme2Routes {
     }
     fun bottomSelected(tab: Int, history: List<Int> = emptyList(), pairMode: Boolean = false): Int {
         if (tab in primary) return tab
+        if (tab == REPORT_COMPARE) return 11
         if (tab in assessmentRoutes && TESTS in history) return TESTS
         if ((tab == 1 || tab == 2) && 11 in history) return 11
         return when (tab) {
@@ -133,6 +135,7 @@ internal object Theme2Routes {
         ADHD_TEST -> "ADHD 성향 체크"
         PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
         TESTS -> "검사"
+        REPORT_COMPARE -> "검사 기록 비교"
         BPD_TEST -> "경계선 성격 특성"
         in draftRoutes -> DraftAssessmentBank.byRoute(tab)?.title ?: "검사"
         1 -> "CORE DNA"
@@ -162,6 +165,7 @@ internal object Theme2Routes {
         6, 9 -> POINTS
         PAIR, 8, 12, 13, 14, 15 -> ROMANCE
         11 -> 0
+        REPORT_COMPARE -> 11
         TESTS -> 0
         4, 5 -> 16
         TITLES, APPEARANCE, 17 -> RECORDS
@@ -215,6 +219,7 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     Theme2Routes.ADHD_TEST -> "adhd_self_check"
     Theme2Routes.PSYCHOPATHY_TEST -> "psychopathy_self_check"
     Theme2Routes.TESTS -> "test_hub"
+    Theme2Routes.REPORT_COMPARE -> "assessment_report_compare"
     in Theme2Routes.draftRoutes -> "draft_assessment_${tab}"
     else -> "home"
 }

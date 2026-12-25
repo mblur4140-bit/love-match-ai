@@ -486,11 +486,14 @@ internal fun Theme2BrandLockup(modifier: Modifier = Modifier, compact: Boolean =
 
 @Composable
 internal fun Theme2HomeScreen(
-    visibility: AssessmentVisibility, onAssessment: (Int) -> Unit,
+    visibility: AssessmentVisibility, archive: AssessmentArchiveSession, onAssessment: (Int) -> Unit,
     onTests: () -> Unit, onReports: () -> Unit, onSettings: () -> Unit, isAdmin:Boolean, onAdmin: () -> Unit = {}
 ) {
     val n=NeonAssessmentDesign
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
+    val completed=remember(visibility,archive.records) { assessmentCompletedRoutes(visibility,archive.records,BuildConfig.DEBUG) }
+    val progress=remember(visibility,archive.records) { assessmentArchiveProgress(visibility,archive.records,BuildConfig.DEBUG) }
+    val next=nextVisibleAssessment(visibility,completed,canPreview)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             NeonBrand(Modifier.weight(1f),compact=true)
@@ -499,8 +502,8 @@ internal fun Theme2HomeScreen(
                 NeonSymbol("settings",Modifier.size(28.dp))
             }
         }
-        Text("성격과 마음을 한 번에 이해하기",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
-        Text("관심 있는 검사부터 시작해 보세요.",color=n.muted,fontSize=13.sp)
+        AssessmentHomeJourney(progress,archive.loading,next,onAssessment,onReports)
+        if(visibility.featured.any{it in visibility.visible}) Text("주요 검사",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = if (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.25f) 1 else 2
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -510,7 +513,8 @@ internal fun Theme2HomeScreen(
                             val e=AssessmentMenuCatalog.entry(route)
                             NeonFeaturedCard(e.featuredTitle,e.description,e.art,{onAssessment(route)},
                                 Modifier.weight(1f).fillMaxHeight(),
-                                if(e.draft && !canPreview) "준비 중" else if(e.draft && !BuildConfig.DEBUG) "테스트" else null)
+                                if(e.draft && !canPreview) "준비 중" else if(route in completed && !archive.loading) "완료 · 다시 하기"
+                                else if(e.draft && !BuildConfig.DEBUG) "테스트" else null)
                         }
                         if(columns == 2 && routes.size == 1) Spacer(Modifier.weight(1f))
                     }
@@ -519,42 +523,70 @@ internal fun Theme2HomeScreen(
         }
         if(visibility.visible.isEmpty()) NeonServiceIntro("nav_test","현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.")
         NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
-        NeonMenuRow("나의 리포트","검사 결과와 과거 기록","book","›",onReports)
+        if(progress.total<=0 || archive.loading) NeonMenuRow("나의 리포트","검사 결과와 과거 기록","book","›",onReports)
         Text("자기이해를 위한 자체 문항이며 의학적 진단을 대신하지 않습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
     }
 }
 
 @Composable
-internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(Int)->Unit,isAdmin:Boolean) {
+internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:AssessmentArchiveSession,onAssessment:(Int)->Unit,isAdmin:Boolean) {
     val n=NeonAssessmentDesign
     val canPreview=DraftAssessmentBank.canPreview(isAdmin,BuildConfig.DEBUG)
     val categories=visibility.categories()
+    val completed=remember(visibility,archive.records){assessmentCompletedRoutes(visibility,archive.records,BuildConfig.DEBUG)}
     var all by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf("성격과 관계") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filterIndex by rememberSaveable { mutableIntStateOf(0) }
+    val filter=AssessmentDiscoveryFilter.values().getOrElse(if(archive.loading) 0 else filterIndex){AssessmentDiscoveryFilter.ALL}
+    val filtered=filteredAssessmentRoutes(if(all) categories.flatMap{it.second} else visibility.featured,
+        visibility,completed,query,filter)
+    val activeFilter=query.isNotBlank() || filter!=AssessmentDiscoveryFilter.ALL
     LaunchedEffect(categories.map { it.first }) {
-        if (expanded.isNotEmpty() && categories.isNotEmpty() && categories.none { it.first == expanded }) {
-            expanded = categories.first().first
-        }
+        if(expanded.isNotEmpty() && categories.isNotEmpty() && categories.none{it.first==expanded}) expanded=categories.first().first
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        NeonReportTabs(listOf("주요 검사", "전체 검사"), if (all) 1 else 0, { all = it == 1 })
+        NeonCatalogSearch(query,{ query=it; if(it.isNotBlank()) all=true },"검사명 또는 분야 검색")
+        NeonReportTabs(listOf("주요 검사","전체 검사"),if(all) 1 else 0,{all=it==1})
+        if(!archive.loading) NeonReportTabs(AssessmentDiscoveryFilter.values().map{it.label},filterIndex,{filterIndex=it})
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            Text("검사 ${filtered.size}개",color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            Text(if(archive.loading) "기록 확인 중" else "공개 검사 ${completed.size}/${visibility.visible.size}개 완료",color=n.muted,fontSize=11.sp)
+        }
         val row:@Composable (Int)->Unit={route->
             val e=AssessmentMenuCatalog.entry(route)
-            NeonMenuRow(e.title,e.description,e.art,if(e.draft && !canPreview)"준비 중 ›" else "시작 ›",{onAssessment(route)})
-        }
-        if(visibility.visible.isEmpty()) NeonServiceIntro("nav_test","현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.")
-        if(!all)visibility.featured.filter { it in visibility.visible }.forEach{row(it)}
-        else categories.forEach{(title,routes)->
-            Theme2TestCategoryRow(title, routes.size, expanded == title) {
-                expanded = if(expanded==title) "" else title
+            val status=when {
+                e.draft && !canPreview -> "준비 중 ›"
+                !archive.loading && route in completed -> "다시 하기 ›"
+                else -> "시작 ›"
             }
-            if(expanded==title) {
-                Column(Modifier.fillMaxWidth().padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    routes.forEach { row(it) }
+            NeonMenuRow(e.title,e.description,e.art,status,{onAssessment(route)})
+        }
+        when {
+            visibility.visible.isEmpty()-> NeonServiceIntro("nav_test","현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.")
+            filtered.isEmpty()-> NeonPanel {
+                NeonServiceIntro("search","조건에 맞는 검사가 없습니다.")
+                NeonAction("전체 검사 보기",{all=true;query="";filterIndex=0},Modifier.fillMaxWidth())
+            }
+            !all -> filtered.forEach{row(it)}
+            else -> categories.forEach{(title,routes)->
+                val visible=routes.filter{it in filtered}
+                if(visible.isNotEmpty()) {
+                    if(activeFilter) {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            val v=categoryVector(title)
+                            NeonSymbol(v.art,Modifier.size(27.dp),tint=v.accent)
+                            Text(title,color=v.accent,fontSize=15.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                            Text("${visible.size}개",color=n.muted,fontSize=12.sp)
+                        }
+                    } else Theme2TestCategoryRow(title,visible.size,expanded==title){expanded=if(expanded==title) "" else title}
+                    if(activeFilter || expanded==title) Column(Modifier.fillMaxWidth().padding(start=8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        visible.forEach{row(it)}
+                    }
                 }
             }
         }
-        Text(if(canPreview)"검증 전 문항과 결과는 화면·기능 테스트 전용입니다." else "검증 전 문항은 관리자 검토용입니다.",color=n.muted,fontSize=11.sp)
+        Text(if(canPreview)"검증 전 문항과 결과는 화면·기능 테스트 전용입니다." else "검증 전 문항은 검토 후 이용할 수 있습니다.",color=n.muted,fontSize=11.sp)
     }
 }
 

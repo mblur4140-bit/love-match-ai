@@ -291,6 +291,7 @@ internal fun AssessmentArchiveScreen(
     onTests: () -> Unit,
     canRetake: (Int) -> Boolean,
     onRetake: (Int) -> Unit,
+    onCompare: () -> Unit,
     legacyContent: @Composable () -> Unit
 ) {
     if (!Theme2Design.active) { legacyContent(); return }
@@ -298,6 +299,10 @@ internal fun AssessmentArchiveScreen(
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedKind by rememberSaveable { mutableStateOf(ArchiveReportKind.GENERAL.name) }
     var legacy by rememberSaveable { mutableStateOf(false) }
+    var showDashboard by rememberSaveable { mutableStateOf(true) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var filterIndex by rememberSaveable { mutableIntStateOf(0) }
+    val filter=ArchiveKindFilter.values().getOrElse(filterIndex){ArchiveKindFilter.ALL}
     val gridState = rememberLazyGridState()
     val canPreview = DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)
     val visible = session.records.filter { (!it.preview && !it.sample) || canPreview }
@@ -333,7 +338,8 @@ internal fun AssessmentArchiveScreen(
         return
     }
     LaunchedEffect(selectedId) { if (selectedId != null && chosen == null) selectedId = null }
-    val cards = assessmentArchiveCards(visible)
+    val cards = remember(visible,query,filter){filteredArchiveCards(visible,query,filter)}
+    val compareGroups=remember(visible){assessmentComparisonGroups(visible,BuildConfig.DEBUG)}
     val progress = remember(assessmentVisibility, session.records) {
         assessmentArchiveProgress(assessmentVisibility, session.records, includeTestCompletions = BuildConfig.DEBUG)
     }
@@ -342,12 +348,29 @@ internal fun AssessmentArchiveScreen(
         horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AssessmentArchiveDashboard(progress, loading = session.loading)
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text("나의 검사 진척도",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,modifier=Modifier.weight(1f))
+                    TextButton(onClick={showDashboard=!showDashboard}) {
+                        Text(if(showDashboard) "접기 ⌃" else "펼치기 ⌄",color=n.cyan,fontSize=12.sp)
+                    }
+                }
+                if(showDashboard) AssessmentArchiveDashboard(progress, loading = session.loading)
+                else NeonPanel(accent=n.cyan) {
+                    Text(if(session.loading) "검사 기록 확인 중" else if(progress.total==0) "공개 검사 없음"
+                        else "${progress.completed} / ${progress.total}개 완료",color=n.ink,fontSize=15.sp,fontWeight=FontWeight.Bold)
+                    if(!session.loading && progress.total>0) NeonVectorMeter(progress.fraction,n.cyan,cells=progress.total)
+                    if(!session.loading && progress.testCompleted>0) Text("테스트 완료 ${progress.testCompleted}개 포함",color=n.muted,fontSize=11.sp)
+                }
+                if(!session.loading && compareGroups.isNotEmpty()) NeonMenuRow("검사 기록 비교",
+                    "동일 검사의 두 번 이상 응답 비교","report_pro","열기 ›",onCompare)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("내 리포트", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                     Text("검사 기록 ${visible.size}건", color = n.muted, fontSize = 12.sp)
                 }
+                NeonCatalogSearch(query,{query=it},"리포트 검사명 검색")
+                NeonReportTabs(ArchiveKindFilter.values().map{it.label},filterIndex,{filterIndex=it})
+                if(!session.loading) Text("리포트 ${cards.size}개",color=n.muted,fontSize=12.sp)
                 if (session.warning) Text("일부 기록을 기기에 저장하거나 불러오지 못했습니다. 진척도는 불러온 기록을 기준으로 표시합니다.",
                     color = n.muted, fontSize = 12.sp)
             }
@@ -385,13 +408,15 @@ internal fun AssessmentArchiveScreen(
                 NeonPanel {
                     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         NeonVectorMedallion("book",Modifier.size(76.dp))
-                        Text("아직 보관된 검사 리포트가 없습니다.",color=n.ink,fontSize=14.sp,textAlign=TextAlign.Center)
+                        Text(if(visible.isEmpty()) "아직 보관된 검사 리포트가 없습니다." else "조건에 맞는 리포트가 없습니다.",
+                            color=n.ink,fontSize=14.sp,textAlign=TextAlign.Center)
                     }
-                    NeonAction("검사 둘러보기", onTests, Modifier.fillMaxWidth())
+                    if(visible.isEmpty()) NeonAction("검사 둘러보기",onTests,Modifier.fillMaxWidth())
+                    else NeonAction("필터 초기화",{query="";filterIndex=0},Modifier.fillMaxWidth())
                 }
             }
         }
-        item {
+        if(query.isBlank() && filter==ArchiveKindFilter.ALL) item {
             Card(onClick = { legacy = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
                 shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = n.surface),
                 border = BorderStroke(1.dp, n.outline)) {

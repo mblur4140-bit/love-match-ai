@@ -1098,7 +1098,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             else -> selectedTab
                         }) {
                             0 -> if (Theme2Design.active) Theme2HomeScreen(
-                                visibility = assessmentVisibility,
+                                visibility = assessmentVisibility, archive = reportArchive,
                                 onAssessment = { route -> playGameSound(); openTheme2(route) },
                                 isAdmin = isAdmin,
                                 onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
@@ -1194,7 +1194,8 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onTests = { playGameSound(); openTheme2(Theme2Routes.TESTS) },
                                 canRetake = { route -> route in assessmentVisibility.visible &&
                                     (route !in Theme2Routes.draftRoutes || DraftAssessmentBank.canPreview(isAdmin, BuildConfig.DEBUG)) },
-                                onRetake = { route -> playGameSound(); openTheme2(route) }) {
+                                onRetake = { route -> playGameSound(); openTheme2(route) },
+                                onCompare = { playGameSound(); openTheme2(Theme2Routes.REPORT_COMPARE) }) {
                                 ReportInventoryScreen(
                                     Modifier.fillMaxSize(), connection, section = 11,
                                     onOpenCore = { playGameSound(); openTheme2(1) },
@@ -1204,8 +1205,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                     onOpenInnerMind = { playGameSound(); openTheme2(Theme2Routes.INNER) }
                                 )
                             }
+                            Theme2Routes.REPORT_COMPARE -> AssessmentComparisonScreen(reportArchive) { backTheme2() }
                             Theme2Routes.TESTS -> Theme2TestHubScreen(
-                                visibility = assessmentVisibility,
+                                visibility = assessmentVisibility, archive = reportArchive,
                                 onAssessment = { route -> playGameSound(); openTheme2(route) }, isAdmin = isAdmin
                             )
                             Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive) { backTheme2() }

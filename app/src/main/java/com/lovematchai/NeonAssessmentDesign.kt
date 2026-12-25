@@ -172,6 +172,7 @@ internal fun NeonSymbol(art: String, modifier: Modifier = Modifier, tint: Color?
                         line(.02f,y,.19f,y)
                     }
                 }
+                "search" -> {ring(-.09f,-.09f,.22f);line(.08f,.08f,.32f,.32f)}
                 "lock" -> {trace{m(-.20f,-.06f);l(-.20f,-.19f);c(-.20f,-.43f,.20f,-.43f,.20f,-.19f);l(.20f,-.06f)};outline(path{m(-.30f,-.06f);l(.30f,-.06f);l(.30f,.30f);l(-.30f,.30f);close()});drawCircle(accent,u*.043f,p(0f,.08f));line(0f,.10f,0f,.21f)}
                 "report_pro" -> {outline(path{m(-.27f,-.34f);l(.16f,-.34f);l(.30f,-.20f);l(.30f,.34f);l(-.27f,.34f);close()});trace{m(.16f,-.34f);l(.16f,-.20f);l(.30f,-.20f)};line(-.15f,.19f,-.15f,.04f);line(0f,.19f,0f,-.09f);line(.15f,.19f,.15f,-.01f)}
                 "book" -> {drawRoundRect(accent, p(-.25f,-.35f),Size(u*.50f,u*.70f),style=Stroke(sw*2));for(i in -1..1)drawLine(accent,p(-.13f,i*.13f),p(.13f,i*.13f),sw*1.5f)}

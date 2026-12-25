@@ -33,6 +33,7 @@ App page: N/A — 앱 메뉴 작업 범위 및 사용 상태의 공식 기준
 | 검사 허브 | 117 (`TESTS`) | Theme2Screens.kt, Theme2Design.kt |
 | 21개 검사 상세·질문·진행률·일반/전문 테스트 리포트 | 114,115,116 및 118–135 (`assessmentRoutes`) | OneStageAssessment.kt, DraftAssessmentScreen.kt, DraftAssessmentBank.kt, NeonAssessmentDesign.kt |
 | 내 리포트·종합 요약·상세 기록·활용 가이드 | 11 | MainActivity.kt, NeonAssessmentDesign.kt |
+| 검사 기록 비교 (2026-12-25 사용자 자율 기능 추가 승인에 따른 신규 하위 화면) | 136 (`REPORT_COMPARE`), 11의 동일 검사 두 기록 이상에서 진입 | AssessmentComparison.kt, AssessmentArchive.kt |
 | 설정·계정 정보·효과음·로그아웃 | 16 | Theme2Screens.kt, MainActivity.kt |
 | 공지사항·고객센터 | 5,4 (설정의 필수 하위 메뉴) | AnnouncementCenter.kt, CustomerSupport.kt |
 | 관리자페이지·검사 21개 표시 설정·대표 4개 선택 및 순서 | 7 (기존 관리자 권한 필수) | AdminCenter.kt, AssessmentVisibilityAdminPanel.kt, AssessmentVisibility.kt |
