@@ -5820,3 +5820,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 21개 검사 질문·리포트 페이지에 질문/선택지 태깅, 문항 내 응답 패턴, 영역 간 비교, 단일검사 프로필 대비 서술 및 테스트 파일 연결을 추가.
 - 기준 커밋: `ad0d328a946204cda77f5a60c14732c3f21bb191`. 지도 변경 커밋: `750201153d3b6978301f97dc50f5701b1916efdf`.
 - 검증: GitHub 저장 성공. CI·단위 테스트는 진행 중. APK 빌드 없음.
+
+
+### 2026-12-25 22:38:32 KST — 프로필 대비 문장 Kotlin 보간 컴파일 오류 수정
+- 작업자: ChatGPT
+- 앱 페이지: NBTI 검사 일반/전문 리포트. 대형 기능 모듈: 축 간 프로필 대비 서술. 작은 세부 모듈: `OneStageScoring.profileContrastNarrative`의 `stronger`·`weaker` 문자열 보간.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: CI 컴파일 로그에서 한글 조사와 결합된 Kotlin 문자열 보간 식별자 오류를 확인.
+- 변경 내용: `$stronger에서`, `$weaker보다` 등 잘못 인식된 식별자를 `\u0024{stronger}`, `\u0024{weaker}` 형태의 명시적 보간으로 수정.
+- 기준 커밋: `4668cb3d67a7865581f07a80e77e7cec784121f9`. 소스 수정 커밋: `f0e0b0ce384157106882a77b8ecb7d35f95a45ed`.
+- 검증: 앞선 CI 실행에서 컴파일 실패 확인. 수정 저장 성공; 수정본 CI·단위 테스트 대기. APK 빌드 없음.
