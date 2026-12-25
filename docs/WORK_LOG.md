@@ -5884,3 +5884,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 확인 내용: 두 검증 실행 모두 기존 `AssessmentEvidenceTagsTest.kt`의 `$targetDomain의` 문자열 보간 오류 2건에서 컴파일이 중단됐다. 해당 두 줄은 답변 보강 기준 커밋 `ba59a2a36d9b71eee5a58462cda7344c21bf001c`에도 동일하게 존재했다.
 - 후속 조치: `2e6327be65155dc4ea8c16bb7e74789c2d3305b2`에서 두 문자열을 `${targetDomain}의`로 수정하고, 공식 브랜치에서 재검증 실행 `51795739007`을 시작했다.
 - 검증 상태: 첫 두 실행 실패 확인. 수정 후 세 번째 실행은 현재 진행 중이며 성공으로 간주하지 않는다. APK 빌드는 수행하지 않았다.
+
+### 2026-12-25 22:58:22 KST — 기존 테스트 문자열 보간 오류 잔여 1곳 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 기존 단위 테스트 컴파일 오류 수정, 앱 화면 변경 없음
+- 대형 기능 모듈: 검사 응답 근거 태깅 테스트
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest` 417행의 `targetDomain` 문자열 보간
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 첫 수정 커밋에서 문자열 보간 오류 2곳 중 첫 번째만 치환되었고, CI run `51795739007`에서 두 번째 오류가 남아 있음을 확인했다.
+- 변경 내용: 남은 `$targetDomain의`를 `${targetDomain}의`로 수정했다. 현재 파일에서 잘못된 형태 0건, 올바른 형태 2건을 확인했다.
+- 보존 사항: 테스트 검증 내용과 앱 런타임 동작은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `9fa5fd5b8138a85016ca7c481aff5e3142bd42fe`.
+- 수정 커밋: `94d74fd7af77828a3496e99fd1ffcf7e92b96989`.
+- 검증 상태: 정적 문자열 확인 완료. 수정 후 CI 재검증 대기. APK 빌드는 수행하지 않았다.
