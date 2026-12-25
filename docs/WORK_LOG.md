@@ -5582,3 +5582,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 빈도·지속 기간·생활 영향·대처 자원 서술에서 반복되던 “답했어요”를 줄이고, “드물게 나타났어요”, “생활에 미치는 영향이 크게 나타났어요”, “자원을 활용하는 모습이 나타났어요”처럼 결과에서 관찰된 경험을 직접 설명하도록 변경. 점수 구간과 계산 방식은 유지.
 - 기준 커밋: `a3282fe4feaa7b30b76f76808dcd1fa6ae8c1a9d`. 소스 변경 커밋: `855172e9341db9c99251d260b87837fae70de961`.
 - 검증: GitHub 저장 성공. CI 단위 테스트 대기 중. APK 빌드 없음.
+
+
+### 2026-12-25 22:21:52 KST — 검사별 마지막 안내 문구 간결화 및 맞춤화
+- 작업자: ChatGPT
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과 및 추가 18개 검사 결과의 일반/전문 리포트. 대형 기능 모듈: 결과 하단의 한계 안내 생성. 작은 세부 모듈: `OneStageScoring.disclaimerFor`, `DraftAssessmentEngine.disclaimerFor`, `ArchivedAssessmentReport.disclaimer` 연결.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 사용자가 검사마다 동일한 면책 문구를 반복하지 않고, 각 검사에서 실제로 필요한 한계만 짧고 자연스럽게 전달하도록 요청.
+- 변경 내용: NBTI는 선호 응답의 상황 의존성, ADHD·공황·기분·수면·음주·섭식·외상 등은 각 결과가 진단을 대신하지 않는 점과 필요한 지원, 애착·자존감·공감 등은 관계·역할·현재 응답의 맥락을 중심으로 검사별 안내를 분리. 기존 공통 하단 '알아둘 점' 패널은 유지하되 그 안의 문구만 검사별로 전달. 안내 선택 함수의 회귀 테스트 추가.
+- 기준 커밋: `21df9106e156c554f3005c12512f743041a0f300`. 소스/테스트 변경 커밋: `8ba25f75832e2c52b7b860875360bfefa6f69597`, `626266f1f9137f136e07dcb6dbfc4f77e597d6fd`, `5cc72db08d1d41823b3ab03ee41744108f09fc69`.
+- 검증: GitHub 저장 성공. CI 단위 테스트 결과 대기. 실제 기기 렌더링 미검증. APK 빌드 없음.
