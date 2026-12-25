@@ -36,12 +36,14 @@ internal object AssessmentNarrativePlanner {
         strengths: AssessmentStrengthContextAnalysis = AssessmentStrengthContextAnalyzer.analyze(profile, patterns),
         interactions: AssessmentFacetInteractionAnalysis = AssessmentFacetInteractionAnalyzer.analyze(profile)
     ): AssessmentNarrativePlan {
-        val facets = profile.facets.associateBy { it.facetId }
+        val facets = profile.facets.groupBy { it.facetId }
         val insights = mutableListOf<AssessmentNarrativeInsight>()
 
         patterns.facets.forEach { pattern ->
             if (pattern.scoredEvidenceCount == 0 || pattern.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name) return@forEach
-            val facet = facets[pattern.facetId] ?: return@forEach
+            val facet = facets[pattern.facetId]?.firstOrNull {
+                it.meaning == pattern.meaning && it.metric == pattern.metric
+            } ?: return@forEach
             val ids = facet.evidence.filter {
                 it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
             }.map { it.questionId }.distinct().sorted()
@@ -96,7 +98,9 @@ internal object AssessmentNarrativePlanner {
 
         strengths.resourceFindings.forEach { finding ->
             if (finding.scoredEvidenceCount == 0) return@forEach
-            val facet = facets[finding.facetId] ?: return@forEach
+            val facet = facets[finding.facetId]?.firstOrNull {
+                it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name
+            } ?: return@forEach
             val ids = facet.evidence.filter {
                 it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
             }.map { it.questionId }.distinct().sorted()
@@ -138,8 +142,12 @@ internal object AssessmentNarrativePlanner {
         }
 
         interactions.interactions.forEach { interaction ->
-            val first = facets[interaction.firstFacetId] ?: return@forEach
-            val second = facets[interaction.secondFacetId] ?: return@forEach
+            val first = facets[interaction.firstFacetId]?.firstOrNull {
+                it.meaning == interaction.meaning && it.metric == interaction.metric
+            } ?: return@forEach
+            val second = facets[interaction.secondFacetId]?.firstOrNull {
+                it.meaning == interaction.meaning && it.metric == interaction.metric
+            } ?: return@forEach
             val ids = (first.evidence + second.evidence)
                 .filter { it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal }
                 .map { it.questionId }.distinct().sorted()
