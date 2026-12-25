@@ -27,7 +27,6 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     val title=test?.title ?: "검사 준비 중"
     val art=test?.let{assessmentArt(it.route)} ?: "nbti"
     val accent=n.accent(art)
-    val options=test?.let(DraftAssessmentBank::previewOptions).orEmpty()
     val mock=test?.let(DraftAssessmentBank::usesMockOptions) ?: false
     val skipLabel="해당 없음 / 판단하기 어려움 / 답하지 않음"
     var index by rememberSaveable(test?.route) { mutableIntStateOf(-1) }
@@ -37,6 +36,10 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     var sample by rememberSaveable(test?.route) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
     var attemptAuthorized by rememberSaveable(test?.route) { mutableStateOf(false) }
+    val currentQuestion = test?.questions?.getOrNull(index)
+    val currentRule = if (test != null && currentQuestion != null)
+        DraftAssessmentEngine.ruleFor(test, currentQuestion) else null
+    val options = currentRule?.options?.map { it.text }.orEmpty()
     val pageScroll = rememberScrollState()
     val questionScroll = rememberScrollState()
     LaunchedEffect(test?.route, index, finished) {
@@ -56,14 +59,12 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             if(test != null) AssessmentIntroShowcase(test.route) else NeonAssessmentIntro(title, "", art)
             AssessmentIntroDetails(
                 if(test==null || !canPreview) "검사 준비 중" else "${test.questions.size}개 문항",
-                if(test==null) "현재 질문은행에 문항이 없습니다." else if(mock) "임시 질문 또는 미확정 선택지 · A~E 가상 응답"
-                else test.instructions,
-                if(test==null) "" else if(mock) "화면 테스트용이며 실제 성향이나 건강 상태를 판정하지 않습니다."
-                else "자체 제작 초안으로 전문가 검토·타당도 검증 전이며 진단이나 위험도 판정에 쓰지 않습니다.",
+                if(test==null) "현재 질문은행에 문항이 없습니다." else test.instructions,
+                if(test==null) "" else "자체 제작 문항이며 표준화·신뢰도·타당도 검증 전입니다. 진단이나 위험도 판정에 사용하지 않습니다.",
                 accent)
 
             if(test!=null && canPreview){
-                Text("실제 경험을 입력할 필요 없이 가상의 응답을 선택할 수 있어요. 불편하면 언제든 테스트를 중단하세요.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
+                Text("각 문항에 안내된 기간과 상황을 떠올리며 답해 주세요. 답하기 어려운 문항은 건너뛸 수 있습니다.",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
                 if(test.contextOptions.isNotEmpty()){
                     Text("테스트 상황을 선택해 주세요. 실제 개인 경험을 제공할 필요는 없습니다.",color=n.muted,fontSize=13.sp)
                     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -79,7 +80,12 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     enabled = !archive.loading && (test.contextOptions.isEmpty() || context.isNotEmpty()),
                     onStart = { attemptAuthorized = true; index = 0; sample = false })
                 OutlinedButton(onClick={
-                    answers=test.questions.indices.map{it % options.size}
+                    answers=test.questions.map { question ->
+                        val rule = DraftAssessmentEngine.ruleFor(test, question)
+                        if (rule.mode == DraftAnswerMode.MULTI_SELECT)
+                            DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
+                        else 0
+                    }
                     attemptAuthorized=false;sample=true;finished=true
                 },modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.outlinedButtonColors(contentColor=n.cyan)){
                     Text("샘플 응답으로 리포트 미리보기")
@@ -89,77 +95,139 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
         } else if(test!=null && finished){
             val id = rememberSaveable(test.route) { java.util.UUID.randomUUID().toString() }
             val createdAt = rememberSaveable(test.route) { System.currentTimeMillis() }
-            val record = remember(id, answers, sample) {
-                val validIndexes = DraftAssessmentBank.answeredIndexes(test, answers).toSet()
-                val answered = validIndexes.size
-                val summary = "총 ${test.questions.size}개 문항 중 ${answered}개에 선택 응답이 기록되었습니다. 이 결과는 분석 화면의 동작을 확인하기 위한 임시 기록이며 개인의 실제 성향이나 건강 상태를 해석하지 않습니다."
+            val result = remember(test, answers, context, sample) {
+                DraftAssessmentEngine.analyze(test, answers, context)
+            }
+            val record = remember(id, result, sample) {
                 ArchivedAssessmentReport(
                     id = id, route = test.route, title = title, art = art, createdAt = createdAt,
-                    answered = answered, total = test.questions.size, preview = true, sample = sample,
-                    generalHeading = "테스트 결과 요약", generalText = summary,
-                    professionalHeading = "응답 기록 활용 안내", professionalText = summary,
-                    sections = test.questions.indices.groupBy { test.questions[it].domain }.map { (domain, indices) ->
-                        val valid = indices.filter { it in validIndexes }
-                        ArchivedReportSection(domain, valid.size, indices.size,
-                            generalLines = options.mapIndexedNotNull { i, option ->
-                                val count = valid.count { answers.getOrNull(it) == i }
-                                if (count > 0) "$option · ${count}개" else null
+                    answered = result.answered, total = result.total,
+                    preview = sample, sample = sample,
+                    generalHeading = if (sample) "샘플 응답 분석" else "나의 응답 분석",
+                    generalText = result.generalText,
+                    professionalHeading = "응답 근거와 영역별 전문 해석",
+                    professionalText = result.professionalText,
+                    sections = result.domains.map { domain ->
+                        val metricName = when (domain.metric) {
+                            EvidenceMetric.FREQUENCY -> "빈도"
+                            EvidenceMetric.AGREEMENT -> "동의"
+                            EvidenceMetric.IMPACT -> "영향"
+                            EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
+                            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호"
+                            EvidenceMetric.ENDORSED_BEHAVIOR -> "행동·경험"
+                        }
+                        val meaningName = when (domain.meaning) {
+                            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "경험 빈도·불편 신호"
+                            DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
+                            DraftSignalMeaning.PATTERN_ENDORSEMENT -> "경험 패턴 동의"
+                            DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
+                            DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
+                        }
+                        ArchivedReportSection(
+                            title = "${domain.domain} · ${metricName}",
+                            answered = domain.answered, total = domain.total,
+                            generalLines = listOfNotNull(
+                                domain.meanScore?.let { "영역 응답 평균 · ${String.format(java.util.Locale.US, "%.2f", it)}/4" },
+                                "응답 문항 · ${domain.answered}/${domain.total}"
+                            ),
+                            professionalLines = domain.evidence.flatMap { item ->
+                                listOf(
+                                    "${item.questionId} · ${item.prompt}",
+                                    "선택 응답: ${item.selectedTexts.joinToString(" / ")}",
+                                    "근거 태그: ${item.contextTags.joinToString("·")}",
+                                    "해석 구분: ${meaningName}"
+                                )
                             },
-                            professionalLines = indices.map { i ->
-                                val question = test.questions[i]
-                                val answerIndex = answers.getOrNull(i) ?: -1
-                                val questionTags = AssessmentEvidenceTagger.forDraft(test, question)
-                                val answerTags = AssessmentEvidenceTagger.forDraftChoice(test, answerIndex)
-                                val contextLabels = questionTags.contextTags.filter { it != "self_report" }.joinToString("·")
-                                val responsePosition = answerTags.scalePosition?.let { "단계 ${it + 1}" } ?: "미응답"
-                                "문항 ${i + 1} · ${question.prompt}\n" +
-                                    (options.getOrNull(answerIndex) ?: "미응답 / 판단 어려움") +
-                                    "\n근거 태그: ${questionTags.facetLabel} · ${contextLabels.ifBlank { "일반 경험" }}" +
-                                    "\n응답 태그: ${answerTags.metric} · ${responsePosition} · 채점 방향 미확정"
-                            }
+                            commonLines = listOf("${metricName} · ${meaningName}"),
+                            signal = domain.meanScore
                         )
-                    }, disclaimer = "테스트 전용 기록입니다. 임상 진단이나 개인 성향의 검증된 분석 결과가 아닙니다."
+                    },
+                    disclaimer = result.disclaimer
                 )
             }
             LaunchedEffect(record.id) { archive.add(record) }
-            NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = true)
-            val detail = AssessmentReportTabs(connection, record.id, preview = true, accent = accent)
+            NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = sample)
+            val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
             AssessmentReportContent(record, detail)
-            Text("테스트 기록은 이번 로그인 세션에서만 보관됩니다.", color = n.muted, fontSize = 12.sp)
-            AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = true,
-                firstLabel = "검사 시작", retakeLabel = "검사 다시 하기",
+            Text(
+                if (sample) "샘플 결과는 실제 검사 기록으로 저장되지 않습니다."
+                else if (archive.warning) "보관함 저장 상태를 확인해 주세요."
+                else "완료한 결과는 내 리포트 보관함에서 다시 확인할 수 있습니다.",
+                color = n.muted, fontSize = 12.sp
+            )
+            AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
+                firstLabel = "검사 시작하기", retakeLabel = if(sample) "다시 테스트하기" else "검사 다시 하기",
                 onStart = {
                     archive.add(record)
-                    reset()
-                    attemptAuthorized = true
-                    if (test.contextOptions.isEmpty()) index = 0
+                    val returnToIntro = sample
+                    attemptAuthorized = true; sample = false; finished = false
+                    started = !returnToIntro; index = 0; showProgress = false
+                    answers = List(test.questions.size) { -1 }
                 })
             NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
         } else if(test!=null && showProgress){
             NeonProgressPage(title, art, answers.count { it >= 0 }, test.questions.size,
                 onResume = { showProgress = false }, includesSkipped = true)
-        } else if(test!=null){
-            val q=test.questions.getOrNull(index)
-            if(q==null){
-                Text("문항을 다시 시작해 주세요.",color=n.ink)
-                NeonAction("처음으로",{reset()},Modifier.fillMaxWidth())
-            }else{
-                NeonQuestionProgress(q.domain,index,answers.count{it>=0},test.questions.size,accent){showProgress=true}
-                Column(Modifier.weight(1f).verticalScroll(questionScroll),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                    if(mock) Text("UI 테스트 전용 선택값",color=n.muted,fontSize=12.sp)
-                    NeonQuestionPrompt(q.prompt, accent)
+        } else if(test!=null && currentQuestion != null){
+            val q = currentQuestion
+            val rule = currentRule!!
+            NeonQuestionProgress(q.domain,index,answers.count{it >= 0},test.questions.size,accent){showProgress=true}
+            Column(Modifier.weight(1f).verticalScroll(questionScroll),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                NeonQuestionPrompt(q.prompt, accent)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    Text("해당하는 항목을 모두 선택해 주세요.", color=n.muted, fontSize=12.sp)
+                    val selected = DraftAssessmentEngine.selectedIndexes(test, q, answers[index]).toSet()
+                    options.forEachIndexed { choiceIndex, option ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable {
+                                val next = selected.toMutableSet()
+                                if (!next.add(choiceIndex)) next.remove(choiceIndex)
+                                answers = answers.toMutableList().also {
+                                    it[index] = DraftAssessmentEngine.encodeSelection(test, q, next)
+                                }
+                            },
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = choiceIndex in selected,
+                                onCheckedChange = { checked ->
+                                    val next = selected.toMutableSet()
+                                    if (checked) next.add(choiceIndex) else next.remove(choiceIndex)
+                                    answers = answers.toMutableList().also {
+                                        it[index] = DraftAssessmentEngine.encodeSelection(test, q, next)
+                                    }
+                                }
+                            )
+                            Text(option, color=n.ink, fontSize=14.sp, lineHeight=20.sp)
+                        }
+                    }
+                    TextButton(onClick = {
+                        answers = answers.toMutableList().also { it[index] = DraftAssessmentEngine.SKIPPED_ANSWER }
+                    }) { Text(skipLabel, color=n.muted) }
+                } else {
                     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        (options+skipLabel).forEachIndexed{ i,option ->
-                            NeonQuestionChoice(if(i==options.size)"–" else ('A'+i).toString(),option,answers.getOrNull(index)==i,accent){
-                                answers=answers.toMutableList().also{if(index in it.indices)it[index]=i}
+                        (options + skipLabel).forEachIndexed { choiceIndex, option ->
+                            val skipped = choiceIndex == options.size
+                            val selected = if (skipped) answers[index] == DraftAssessmentEngine.SKIPPED_ANSWER
+                                else answers[index] == choiceIndex
+                            NeonQuestionChoice(if (skipped) "–" else ('A'+choiceIndex).toString(), option, selected, accent) {
+                                answers = answers.toMutableList().also {
+                                    it[index] = if (skipped) DraftAssessmentEngine.SKIPPED_ANSWER else choiceIndex
+                                }
                             }
                         }
                     }
                 }
-                NeonQuestionNav(index>0,(answers.getOrNull(index) ?: -1)>=0,if(index==test.questions.lastIndex)"리포트 확인하기" else "다음 질문",
-                    {if(index>0)index--},{if(index==test.questions.lastIndex){attemptAuthorized=false;finished=true}else index++})
-                TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
             }
+            NeonQuestionNav(
+                index > 0,
+                DraftAssessmentEngine.isComplete(test, q, answers[index]),
+                if(index==test.questions.lastIndex) "리포트 확인하기" else "다음 질문",
+                { if(index>0) index-- },
+                { if(index==test.questions.lastIndex){attemptAuthorized=false;finished=true} else index++ }
+            )
+            TextButton(onClick={reset()}){Text("검사 중단",color=n.muted)}
+
         }
     }
 }
