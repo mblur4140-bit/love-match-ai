@@ -9742,3 +9742,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `b98ec009a4f99ed6e049430bd9644eb23f65c6de`.
 - 검증 상태: 소스 변경 및 GitHub 반영 확인. 회귀 테스트 추가 예정; CI 대기. APK 빌드 및 실기기 검증 미수행.
 - APK: 미빌드.
+
+
+### 2026-12-26T08:00:32+09:00 facet 근거 불일치 fallback 차단 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술 생성 계층 단위 테스트
+- 대형 기능 모듈: 통찰-응답 근거 프로필 매칭 검증
+- 작은 세부 모듈: `AssessmentNarrativeComposerTest.mismatchedEvidenceIdsDoNotFallBackToAnUnrelatedSingleFacet`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 근거 문항 ID가 프로필에 존재하지 않을 때 다른 측정 프로필이 리포트 문장에 잘못 연결되지 않는지 회귀 검증하기 위함.
+- 변경 내용: 단일 facet 후보가 있더라도 통찰의 evidenceQuestionIds와 일치하지 않으면 전문 리포트 서술이 생성되지 않는 합성 테스트를 추가했다.
+- 기준 커밋: `2d716f73f92eb98cce87d50d79be3452c1a99bdf`.
+- 테스트 변경 커밋: `c4f260f26b122baed181adac1a9c42fd9796d459`.
+- 검증 상태: 테스트 소스 및 GitHub 반영 확인. CI 대기. APK 빌드 및 실기기 검증 미수행.
+- APK: 미빌드.
