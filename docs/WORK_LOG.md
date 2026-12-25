@@ -9406,3 +9406,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 결과 커밋: 이 로그 추가 커밋에서 확인.
 - 검증 상태: CI 성공 확인. 실제 기기 UI·외부 심리측정 표준화/신뢰도·타당도 검증은 수행하지 않음.
 - APK: 미빌드.
+
+
+### 2026-12-26T07:04:00+09:00 NBTI 80개 문항의 축·선택지·응답 맥락 연결 전수 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — NBTI 검사 질문·채점·근거 연결 테스트
+- 대형 기능 모듈: NBTI 4축별 응답 선택지와 생활 맥락 근거 연결
+- 작은 세부 모듈: `OneStageQuestionBank.questions`, `oneStageResponseOptionsMatchEachMeasuredDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 남은 검사 문항 연결을 계속 검증하고, NBTI 질문별 선택지의 축 방향과 문항 맥락 연결 누락을 방지하기 위함.
+- 변경 내용: NBTI 80개 질문을 대상으로 EI·SN·TF·JP 각 20개인지 확인하고, 각 문항의 5개 선택지가 -2~-1~0~1~2 방향 신호를 빠짐없이 한 번씩 포함하는지, 모든 선택지에 문항별 생활 맥락 설명이 연결되는지 검사하는 회귀 검증 추가.
+- 기준 커밋: `cea2e9bcde6a344b7e2977d33913287f01557df6`.
+- 테스트 변경 커밋: `31f2246057e327cc281c39875a1563ce425e7502`.
+- 검증 상태: GitHub 저장소 반영 확인. 이 추가 테스트를 포함한 CI 실행 결과 대기.
+- APK: 미빌드.
