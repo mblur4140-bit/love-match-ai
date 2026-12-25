@@ -284,6 +284,26 @@ class NeonAssessmentDesignTest {
         assertFalse(result.professionalText.contains("친절한 관찰자"))
     }
 
+    @Test fun oneStageChoicesMatchTheirQuestionScenarios() {
+        val adhd = OneStageQuestionBank.questions(OneStageTestId.ADHD)
+            .single { it.id == "ADHD-13" }
+        assertTrue(adhd.prompt.contains("대화"))
+        assertTrue(adhd.choices.all { it.text.contains("말") || it.text.contains("대화") || it.text.contains("기다") })
+        assertEquals(setOf(0, 1, 2, 3, 4), adhd.choices.map { it.signal }.toSet())
+
+        val reward = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+            .single { it.id == "PSY-08" }
+        assertTrue(reward.prompt.contains("보상"))
+        assertTrue(reward.choices.all { it.text.contains("보상") || it.text.contains("상대") || it.text.contains("부담") })
+        assertEquals(setOf(0, 1, 2, 3, 4), reward.choices.map { it.signal }.toSet())
+
+        val plan = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+            .single { it.id == "PSY-22" }
+        assertTrue(plan.prompt.contains("실행"))
+        assertTrue(plan.choices.all { it.text.contains("실행") || it.text.contains("계획") || it.text.contains("확인") || it.text.contains("영향") })
+        assertEquals(setOf(0, 1, 2, 3, 4), plan.choices.map { it.signal }.toSet())
+    }
+
     @Test fun draftReportIndicesNeverMixDifferentMetricOrMeaningGroups() {
         fun section(title:String,metric:String,meaning:String,mean:Double,count:Int) =
             ArchivedReportSection(title, count, count,
