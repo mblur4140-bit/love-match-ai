@@ -5751,3 +5751,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 실제 영역 문단이 빈도·동의·생활 영향·지속 기간·개인 자원에 맞는 관찰형 설명을 사용하도록 연결. '보고됐어요/보고된' 중심 문단을 제거하고, 측정 의미에 맞는 직접 서술과 영역별 생활 맥락 설명을 유지. 사용되지 않던 이전 점수 문구 도우미 제거. 점수 계산과 구간은 변경하지 않음.
 - 기준 커밋: `88d8fd8b03b4e7ac0935a6b0aa034f4b4b226948`. 소스 변경 커밋: `36327205225795ba3a81ea6e86242f180b393e47`.
 - 검증: GitHub 저장 성공. Kotlin 컴파일·단위 테스트 대기. APK 빌드 없음.
+
+### 2026-12-25 22:32:35 KST — 설문 보고형 문구 재유입 방지 테스트
+- 작업자: ChatGPT
+- 앱 페이지: 추가 18개 검사 일반·전문 리포트. 대형 기능 모듈: 결과 서술 문구 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.reportNarrativesAvoidRepeatedTestOnlyAndCaveatPhrases`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 관찰형 문장으로 전환한 뒤에도 '답했어요', '보고됐어요', '보고된'과 같은 설문 보고형 표현이 다시 들어오지 않도록 확인할 필요가 있음.
+- 변경 내용: 일반·전문 리포트의 반복 표현 검사 목록에 설문 보고형 표현 3종을 추가.
+- 기준 커밋: `c95325c475acbaece6ebe98c9ca27b20884015ee`. 테스트 변경 커밋: `5f88d5345633c45fc1e862c523ab987a05f9d7e7`.
+- 검증: GitHub 저장 성공. 새 CI·단위 테스트 대기. APK 빌드 없음.
