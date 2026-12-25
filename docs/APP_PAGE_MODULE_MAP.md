@@ -564,3 +564,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구현 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`(신규), `OneStageAssessment.kt`. 테스트: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`(신규), `DraftAssessmentBankTest.kt`.
 - 적용 범위: 기존 단일검사 NBTI·ADHD·사이코패스 125문항과 추가 검사 초안 18종 256문항을 태그 생성 대상으로 정의. 실제 전문 서술 출력 연결은 현재 단일검사 3종에 적용; 나머지 18종은 미리보기/초안 흐름이므로 운영용 채점·리포트 적용으로 간주하지 않음.
 - 해석 보호: 문항별 역채점 방향은 명시적 채점 키가 확인되기 전까지 UNASSESSED. 문항 태그의 기본 가중치는 1.0이며, 임의의 임상 가중치나 진단 판정을 생성하지 않음. 응답 신호는 기존 값만 보존하고 채점 산식·기록 형식·권한 정책을 변경하지 않음.
+
+
+### 2026-12-25 — 추가 18개 검사 응답·분석·보관 기능 1차 연결
+- 앱 페이지: 검사 허브(117), 추가 18개 검사 상세·질문·진행·일반/전문 리포트(118–135), 내 리포트(11). 대형 기능 모듈: 검사별 응답 정의·영역 분석·서술형 결과·암호화 로컬 보관·재검사/진척 집계. 작은 세부 모듈: `DraftAssessmentEngine`, `DraftAssessmentScreen`, `AssessmentEvidenceTagger.forDraft`, `assessmentArchiveCanPersist`, `assessmentHasCompletedBefore`, `assessmentArchiveProgress`.
+- 신규 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt` — 문항별 선택지, 정방향/역방향, 빈도·동의·영향·지속 기간·경험 강도, 맥락 전용 및 안전 확인 항목, 다중 선택 인코딩, 응답 누락률, 영역별 평균·근거·일반/전문 서술 생성.
+- 연결 파일: `DraftAssessmentBank.kt`, `DraftAssessmentScreen.kt`, `AssessmentEvidenceTags.kt`, `AssessmentArchive.kt`, `AssessmentReportAdGate.kt`, `AssessmentArchiveDashboard.kt`. 테스트: `DraftAssessmentBankTest.kt`, `AssessmentEvidenceTagsTest.kt`, `NeonAssessmentDesignTest.kt`.
+- 적용 범위: 추가 18개 검사 256문항 모두 가상 A~E 선택지를 제거하고 문항별 응답 규칙 연결. 음주·섭식·공황·양극성 문항의 특수 응답과 안전/맥락 항목 분리, 역방향 문항, 관계·역할 맥락 보존. 실제 응답은 일반·전문 서술 리포트로 생성되고 응답이 1개 이상인 결과는 기존 암호화 기기 보관함에 저장. 기존 3개 검사는 이전의 전체 문항 응답 저장 조건 유지.
+- 접근·검증 상태: 18개 검사의 관리자/디버그 전용 진입 권한은 그대로 유지하며 일반 사용자 공개 범위를 확장하지 않음. 자체 제작 문항은 표준화·신뢰도·타당도 검증 전이며 임상 진단이나 위험도 판정으로 사용하지 않음. 샘플은 세션 미리보기 전용, 영구 저장 제외. 소스 연결 완료와 별개로 컴파일·단위 테스트·실제 기기 UI 확인이 남아 있음.
