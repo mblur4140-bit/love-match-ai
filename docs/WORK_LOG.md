@@ -8207,3 +8207,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - GitHub Actions: run `51843237907`, job `160278625639`, workflow `Theme 2 validation`; canonical source 확인 및 `Compile and run unit tests (no APK packaging)` 성공.
 - 검증 상태: 전체 단위 테스트 단계 성공. 실제 저장 리포트 수동 검수 및 Android 실기기 화면 검증은 미실시.
 - APK: 미빌드(중간 APK 패키징 금지).
+
+
+### 2026-12-26T05:27:47.625+09:00 동일 측정 영역의 중복 리포트 제목 통합
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 결과 화면 및 내 리포트의 저장 결과 열람
+- 대형 기능 모듈: 추가 검사 점수 그룹별 분석과 일반·전문 리포트 서술 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, 신규 `domainNarratives/domainMeasureLabel`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 분야별 전문가 검토에서 같은 측정 영역이 의미·지표별 점수 그룹 때문에 여러 번 제목으로 나타나는 문제를 해소.
+- 변경 내용: 점수 계산·측정 의미·지표는 기존처럼 별도로 유지하면서, 화면 출력 시 동일 영역을 하나의 제목 아래 묶고 하위에 '경험 신호·빈도', '활용 자원·동의 정도', '상황 맥락', '안전 확인' 등 구분을 표시하도록 변경. 서로 다른 측정 의미를 하나의 평균으로 합치지 않음.
+- 기준 커밋: `f20e5818e7265e2772929593260f8422c8d3897c`.
+- 소스 변경 커밋: `40a2687f17a933533f940faa56264e64546e56b7`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 후속 실행 전.
+- APK: 미빌드. 실기기 UI: 미검증.
