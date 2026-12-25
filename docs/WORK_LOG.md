@@ -8133,3 +8133,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `4af85077d4baf6294426ac0f2cdf3de8dd3c7e32`.
 - 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 아직 실행 전.
 - APK: 미빌드. 실기기 UI: 미검증.
+
+
+### 2026-12-26T05:24:25.413+09:00 KST — 식습관 ATE-03 문항 문구 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 검사 허브의 식습관 검사 진행 화면 및 결과 리포트
+- 대형 기능 모듈: 추가 검사 질문 은행과 응답 척도 연결
+- 작은 세부 모듈: `DraftAssessmentBank`의 `ATE-03` 질문 정의
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentBank.kt`
+- 사용자 요청/이유: 식습관 검사에 남아 있던 내부 개발 메모를 제거하고 측정 문항을 실제 응답 척도와 일치시킴.
+- 변경 내용: 배고픔 신호를 알아차리는 능력을 긍정형으로 묻던 문장을, 신호를 놓치거나 식사 시기를 조절하기 어려웠던 경험의 빈도를 묻는 문장으로 변경. 문항 ID·영역·점수 규칙은 유지.
+- 기준 커밋: `693c3141912d1754e6e3c7f37fc7e462edcb5e2e`.
+- 소스 변경 커밋: `b3fcc04918277f06ca23591593371781924470c6`.
+- 검증 상태: GitHub 파일 반영 확인. 회귀 테스트 및 CI는 아직 실행 전.
+- APK: 미빌드. 실기기 UI: 미검증.
