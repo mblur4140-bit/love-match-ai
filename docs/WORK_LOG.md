@@ -8036,3 +8036,28 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 수정 여부: 이번 요청은 오류 검증이므로 소스·테스트 수정하지 않음. 위 잔여 오류는 미수정 상태로 남김.
 - APK: 미빌드. 실기기 UI: 미검증.
 - 기준 커밋: `7a5630f9d1c07bfa37848a338d00e4167b7fb2f5`; 이 로그 항목 추가 커밋은 후속 확인.
+
+
+### 2026-12-26T05:06:26+09:00 KST — 21개 검사 리포트 영역 비교·중복 서술 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI·ADHD·사이코패스 검사 결과(라우트 114–116), 추가 18개 검사 결과(118–135), 내 리포트(11)의 저장 결과 열람
+- 대형 기능 모듈: 21개 검사 응답 기반 일반·전문 리포트 분석 및 서술 생성
+- 작은 세부 모듈: `AssessmentNarrativeEngine.profileStory`, `DraftAssessmentEngine.narrativeEvidence/analyzeCrossDomain/domainNarrative/domainReflection`, `OneStageScoring.profileContrast/narrativeEvidence/analyze`; 회귀 테스트 `AssessmentEvidenceTagsTest`, `DraftAssessmentBankTest`
+- 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 리포트에서 확인된 교차 영역 비교의 중복·측정 구성개념 불일치·전문 영역 수치 반복을 수정.
+- 변경 내용:
+  1. 단일검사에서 같은 전체 근거를 다시 profileStory에 전달하던 두 번째 교차 영역 요약을 제거했다. NBTI는 네 축이 공통 선호 구성개념이므로 기존 전용 축 대비를 유지하고, ADHD·사이코패스의 서로 다른 영역은 강약 비교하지 않는다.
+  2. 추가 18개 검사에서 meaning·metric만으로 comparisonGroup을 자동 생성하지 않는다. 현재 검토 승인된 공통 구성개념 그룹이 없으므로 교차 영역 결과를 보류하고, 향후 비교 서술은 명시적 그룹·동일 meaning·동일 metric이 모두 있을 때만 허용한다.
+  3. 전문 리포트의 domainStory가 응답 수·최솟값·최댓값·평균을 이미 설명하므로 domainReflection은 실제 하위 facet 간 새로운 차이가 확인될 때만 추가 문장을 제공하고, 동일 범위 반복은 생략한다.
+  4. 18개 검사 전체의 미승인 영역 비교 차단, 명시적 비교 그룹·근거 3개 조건, 단일검사 중복 차단, 전문 수치 중복 방지 회귀 테스트를 추가·갱신했다.
+- 기준 커밋: `91e2692c1565111f03009ea3a7369107e8c9d5b2`.
+- 소스·테스트 변경 커밋: `1dc26db2ae8855b9fe67b775eed779ceca56be94`.
+- 검증 상태: GitHub 공식 브랜치 반영 성공. 후속 GitHub Actions 단위 테스트 결과 확인 대기. 로컬 Gradle/실기기 테스트는 이 작업에서 실행하지 않음.
+- APK: 미빌드(중간 APK 금지 규칙 준수). 실기기 UI: 미검증.
