@@ -7458,3 +7458,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 217fcae652c2ad5a261220b7aac90e7c2cee8da1
 - 결과 커밋: 작업 로그 기록 커밋으로 확인 예정
 - 검증 상태: 테스트·설계 문서 수정 커밋 확인. 최신 CI 실행 대기. APK 패키징/실기기 검증 미실시.
+
+
+### 2026-12-26 03:12:14 KST — 21개 검사 이야기 적용 범위 회귀 테스트 CI 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기 근거·통합 테스트 계층
+- 대형 기능 모듈: 검사별 근거 게이트 및 강제 서사 방지 검증
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.nonResourceDraftAssessmentsNeverReceiveForcedStrengthStories; CI run 51826905158
+- 변경 파일: docs/WORK_LOG.md
+- 변경 이유: 21개 검사 적용 범위 감사에서 추가한 강제 서사 방지 통합 테스트의 최신 CI 결과를 기록한다.
+- 변경 내용: GitHub Actions run 51826905158, job 160226511218에서 canonical source verification 및 "Compile and run unit tests (no APK packaging)" 단계를 포함한 전체 job이 success로 완료됐다. 테스트 대상 소스 커밋은 e2bf9783137743b61a89a4fbff2519a591764eac이며, 이 로그 커밋은 결과 기록만 추가한다.
+- 기준 커밋: 8a3b2cdcc35f0dbc4124eeaf3b4de5ca32f7884f
+- 결과 커밋: 기록 후 확인
+- 검증 상태: 최신 CI run 51826905158 성공. APK 패키징 및 실제 기기 UI 검증은 수행하지 않았다.
