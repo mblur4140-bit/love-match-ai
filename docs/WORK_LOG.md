@@ -6655,3 +6655,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 2da86772e28650cae6d0efc32d34891c562c68de.
 - 결과 페이지 지도 커밋: 422a0bd6245dd9093686cfe2c2b8620df46c95ff.
 - 검증 상태: 페이지 지도 저장 성공. 작업 로그에 본 변경을 별도 기록했다. Android 테스트·APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:41:36 KST — 공통 응답 근거 프로필 정규화 모델 1차 구현
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석 엔진의 리포트 전용 데이터 계층
+- 대형 기능 모듈: 기존 채점 결과를 공통 응답 근거 프로필로 정규화
+- 작은 세부 모듈: AssessmentEvidenceUnit, AssessmentFacetProfile, AssessmentEvidenceProfile, AssessmentEvidenceProfileBuilder.fromOneStage/fromDraft
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt, docs/WORK_LOG.md
+- 변경 이유: 3개 단일 단계 검사와 추가 18개 검사에서 서로 다른 응답 객체 구조를 공통 패턴 분석 계층이 사용할 수 있도록 정규화한다.
+- 변경 내용: 기존 OneStageResult와 DraftAssessmentResult에서 질문·영역·선택 응답·원 신호·역채점 후 해석 신호·측정 의미·metric·극성·맥락·비합산·안전 정보를 리포트 전용 공통 프로필로 변환하는 모델과 빌더를 추가했다. 영역별 전체 문항 수, 응답 수, 점수화 응답 수, 평균, 응답 범위 및 응답 충실도를 함께 보존한다. 점수 산식·질문·선택지·기록 형식은 변경하지 않았다.
+- 기준 커밋: c5b37f5976c900cc531989d82461b2a538b78479.
+- 결과 소스 커밋: 4f8382064ae6699d1fa27af7aaa9782aebae542a.
+- 검증 상태: 신규 소스 파일 저장 성공. Kotlin 컴파일·단위 테스트는 아직 실행하지 않았다. APK 빌드·실기기 검증은 수행하지 않았다.
