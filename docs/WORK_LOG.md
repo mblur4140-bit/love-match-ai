@@ -9962,3 +9962,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 실제 컴파일 수정 커밋: `1c4cac0e64`.
 - 대비 프로필 수정 커밋: `d3b7eaf00b`, 회귀 테스트 커밋: `c3505f5878`.
 - 검증 상태: 최신 후속 커밋에서 GitHub Actions 단위 테스트 진행 중. 이전 실패 커밋 #2209~#2218은 최종 성공으로 간주하지 않는다. APK 미빌드.
+
+
+### 2026-12-26T08:11:16.684+09:00 이야기 대비 라벨 회귀 테스트의 대비 근거 식별자 명시
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 이야기 서술 테스트
+- 대형 기능 모듈: 대비 영역 라벨의 의미·측정 지표 일치 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcherTest.storyContrastLabelsIgnoreDuplicateFacetIdsWithDifferentMeaningOrMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`, `docs/WORK_LOG.md`
+- 발견 내용: 현재 이야기 매치 모델은 대비 프로필의 의미와 측정 지표를 별도 필드(`contrastMeaning`, `contrastMetric`)로 보존한다. 테스트 fixture가 이 두 값을 생략하면 구현이 정상적으로 대비 라벨을 제외하므로, 의도한 일치·불일치 조합 검증이 되지 않는다.
+- 변경 내용: 회귀 테스트 매치 fixture에 `PERSONAL_RESOURCE`와 `AGREEMENT`를 명시해, 동일 facet ID의 다른 metric 및 다른 meaning 프로필만 제외되는지 검증하도록 보완.
+- 검증 상태: 테스트 소스 저장 확인. 최신 GitHub Actions 실행 결과 대기. APK 미빌드.
