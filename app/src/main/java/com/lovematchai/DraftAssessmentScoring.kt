@@ -388,6 +388,9 @@ internal object DraftAssessmentEngine {
         })
     }
 
+    internal fun hasExplicitItemOrFacetRule(test: DraftTest, question: DraftQuestion): Boolean =
+        customRule(question.id) != null || domainSpecificRule(test, question) != null
+
     fun ruleFor(test: DraftTest, question: DraftQuestion): DraftQuestionRule {
         val id = question.id
         val custom = customRule(id)
