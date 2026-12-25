@@ -8655,3 +8655,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `daa3926f500fa2d6ea6a47046e6049fe7eb7c553`.
 - 검증 상태: GitHub 소스 반영 확인. 회귀 테스트 및 CI 검증 대기.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:58:33.457+09:00 추가 18개 검사 리포트의 선택 답변 원문 재노출 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트 및 내 리포트의 저장 결과 열람
+- 대형 기능 모듈: 응답 근거를 활용한 서술 생성과 출력 안전 필터
+- 작은 세부 모듈: `DraftAssessmentEngine.analyze`의 최종 일반·전문 텍스트 조립
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 21개 검사 전체 리포트 검증에서 선택 답변 원문이 출력에 섞이지 않도록 보장.
+- 변경 내용: 일반·전문 리포트 서술을 조립한 뒤 실제 선택된 답변 문구(16자 이상)를 길이순으로 검사해 동일 문구가 남아 있으면 중립적인 '응답 내용'으로 치환. 응답 신호·점수·근거 집계는 그대로 유지하고 원문 선택지를 리포트 예시로 재출력하지 않도록 방어 계층 추가.
+- 기준 커밋: `fde325e2514764ccf3e7fd9e52cf85d87e0afac2`.
+- 소스 변경 커밋: `16348f3f2b271c65aa83e4bc4a46081bc955d1c5`.
+- 검증 상태: GitHub 소스 반영 확인. CI 재실행 전.
+- APK: 미빌드.
