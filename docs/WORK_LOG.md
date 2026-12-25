@@ -8356,3 +8356,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 변경 커밋: `9922657c6c57fdc37e03c2ee59b90918c0c554cf`.
 - 검증 상태: GitHub 파일 반영 확인. 테스트 보완 및 CI 실행 전.
 - APK: 미빌드.
+
+
+### 2026-12-26T05:34:38.284+09:00 PTSD·양극성 맥락 문항의 점수 제외 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE PTSD·양극성 성향 검사 질문·결과 화면 및 추가 검사 은행
+- 대형 기능 모듈: 문항 수 무결성·맥락 전용 응답 규칙 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions`, `reverseScoringContextAndSafetyItemsAreExplicit`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: PTSD 사건 맥락과 양극성 동시 발생 문항이 일반 증상 점수로 섞이지 않도록 회귀 검증.
+- 변경 내용: 전체 문항 수를 259개로 갱신하고 TR-00·BIP-17이 모두 `CONTEXT_ONLY`로 처리되는지 검사.
+- 기준 커밋: `c17aa51981985b76cb6e1a46589a24c82e49d656`.
+- 테스트 변경 커밋: `85ecc1cb3104a416db20c38fcb10671e7949fe3b`.
+- 검증 상태: 테스트 소스 반영 확인. 실행 전.
+- APK: 미빌드.
