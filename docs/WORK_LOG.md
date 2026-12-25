@@ -5095,3 +5095,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 시간 명사 ‘때’ 앞의 공백을 기준으로 탐지하도록 수정하고, ‘때문에’는 제외하는 조건 및 ‘그때’·‘이때’·‘당시’ 별도 단서는 유지. 점수·채점·리포트 계산은 변경하지 않음.
 - 기준 커밋: `e5cafa668116779190a1e5e43aa2027ecb14bfe7`. 소스 변경 커밋: `30ea98f5679449cb3b85108b8dc0fd7ca2e14f6c`.
 - 검증: GitHub 소스 반영 확인. 회귀 테스트/CI 검증 대기. APK 빌드 없음.
+
+
+### 2026-12-25 20:57:00 KST — 시간·인과 맥락 경계 회귀 테스트 보강
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 21개 검사 질문·일반/전문 리포트(추가 18개 검사는 관리자/디버그 전용 유지). 대형 기능 모듈: 질문 맥락 태깅 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.situationalContextTagSeparatesTemporalAndCausalPhrases`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 시간 표현 경계 수정 후 대표적인 실제 한국어 시간 구문과 인과 구문을 구분하는 검증을 명확히 할 필요가 있음.
+- 변경 내용: 테스트 이름의 오타를 바로잡고 ‘피곤할 때’ 및 ‘그럴 때’의 시간 맥락 보존, ‘때문에’의 비상황 분류, ‘그때’의 지시적 시간 맥락 보존을 검증.
+- 기준 커밋: `e63507ab7fc066af0ea7512d5597cf067d9b16a7`. 테스트 변경 커밋: `e58ad5df2b5395b3cacf275b0eda94e5d6d40761`.
+- 검증: 테스트 소스 저장 및 공식 브랜치 반영 확인. CI 결과 대기. APK 빌드 없음.
