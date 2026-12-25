@@ -874,12 +874,40 @@ internal object DraftAssessmentEngine {
                     "여러 날 이어지는 장면으로 나타났어요.",
                     "일주일 이상 이어지는 시기도 보고됐어요."
                 )[band]
+                EvidenceMetric.FREQUENCY -> listOf(
+                    "이 경험은 드물게 나타났어요.",
+                    "가끔 경험하는 편이에요.",
+                    "나타나는 때와 그렇지 않은 때가 함께 있어요.",
+                    "생활 속에서 비교적 자주 경험했어요.",
+                    "반복적으로 경험하는 일이 많았어요."
+                )[band]
+                EvidenceMetric.IMPACT -> listOf(
+                    "일상에 미친 영향은 크지 않은 편이에요.",
+                    "영향이 생겨도 대체로 감당 가능한 수준이었어요.",
+                    "상황에 따라 일상에 미치는 영향이 달라졌어요.",
+                    "일부 일상 활동에 뚜렷한 부담을 주었어요.",
+                    "일상 흐름에 상당한 부담으로 작용했어요."
+                )[band]
+                EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
+                    "경험의 강도는 낮은 편이었어요.",
+                    "강하게 느껴지는 순간은 많지 않았어요.",
+                    "강도가 상황에 따라 달라졌어요.",
+                    "비교적 강하게 경험한 순간이 있었어요.",
+                    "경험 자체의 강도가 크게 느껴졌어요."
+                )[band]
+                EvidenceMetric.AGREEMENT -> listOf(
+                    "이 설명과 자신이 맞닿는 정도는 낮았어요.",
+                    "일부 상황에서만 이 설명에 가까웠어요.",
+                    "동의하는 부분과 그렇지 않은 부분이 함께 있어요.",
+                    "대체로 이 설명에 가까운 선택을 했어요.",
+                    "이 설명이 자신의 경험과 상당히 맞닿아 있어요."
+                )[band]
                 else -> listOf(
-                    "그런 장면은 거의 되풀이되지 않았어요.",
-                    "가끔 스쳐 지나가지만 오래 머물지는 않았어요.",
-                    "어떤 때는 지나가고, 어떤 때는 다시 찾아왔어요.",
-                    "생활 속에서 자주 되풀이되는 장면이었어요.",
-                    "반복해서 나타나 생활 리듬에 큰 자리를 차지했어요."
+                    "응답 신호는 낮은 쪽에 있어요.",
+                    "응답 신호가 비교적 낮게 나타났어요.",
+                    "응답 신호는 중간 범위에 있어요.",
+                    "응답 신호가 비교적 높은 편이에요.",
+                    "응답 신호는 높은 쪽에 있어요."
                 )[band]
             }
             else -> listOf(
@@ -921,7 +949,7 @@ internal object DraftAssessmentEngine {
                 "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
             else -> domainReflection(domain)
         }
-        return listOfNotNull(contextualOpening, personalizedStory, detail).joinToString(" ")
+        return listOfNotNull(personalizedStory, detail).joinToString(" ")
     }
 
     private fun contextOnlyNarrative(domain: DraftDomainResult): String {
@@ -943,14 +971,16 @@ internal object DraftAssessmentEngine {
             "감정의 흐름은 하루의 시점과 몸의 컨디션, 주변에서 기대하는 역할에 함께 영향을 받습니다."
         domain.domain.contains("집중") || domain.domain.contains("생각") || domain.domain.contains("주의") ->
             "해야 할 일이 길어지거나 주변 자극이 많아질수록 생각을 붙들어 두는 데 필요한 힘도 커집니다."
-        domain.domain.contains("수면") || domain.domain.contains("휴식") || domain.domain.contains("회복") ->
+        domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
+            "이미 가진 회복 방법은 익숙하고 안전하다고 느끼는 환경에서 더 자연스럽게 힘을 발휘합니다."
+        domain.domain.contains("수면") || domain.domain.contains("휴식") ->
             "잠들기 전의 환경과 아침에 느끼는 몸 상태가 휴식의 만족도에 함께 담깁니다."
         domain.domain.contains("충동") || domain.domain.contains("행동") || domain.domain.contains("조절") ->
             "시간에 쫓기는 순간과 잠깐 멈출 수 있는 순간은 행동을 선택하는 여유부터 다릅니다."
         domain.domain.contains("자기") || domain.domain.contains("가치") || domain.domain.contains("평가") ->
             "실수나 비교를 마주한 뒤 자신에게 건네는 말은 다음 선택에 영향을 줍니다."
-        domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
-            "이미 가진 회복 방법은 익숙하고 안전하다고 느끼는 환경에서 더 자연스럽게 힘을 발휘합니다."
+        domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.IMPACT ->
+            "경험이 얼마나 자주 나타났는지와 별개로, 나타났을 때 일상에 남긴 부담을 살펴볼 필요가 있습니다."
         domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
             "익숙해진 반응은 비슷한 상황에서 더 빠르게 모습을 드러내며 일상의 리듬을 만들기도 합니다."
         else ->
