@@ -268,13 +268,15 @@ class NeonAssessmentDesignTest {
     }
 
     @Test fun nbtiBalancedAxesAreNotForcedIntoATypeLetter() {
-        val questions = listOf("EI", "SN", "TF", "JP").mapIndexed { index, axis ->
-            OneStageQuestion("BAL-$axis", axis, "상황을 어떻게 선택하나요?", listOf(
-                OneStageChoice("A", "상황에 맞게 선택한다.", if (index == 0 || index == 3) 0 else 2),
-                OneStageChoice("B", "반대 방식을 선택한다.", if (index == 0 || index == 3) 0 else -2)
-            ))
+        val questions = listOf("EI", "SN", "TF", "JP").flatMapIndexed { index, axis ->
+            (1..3).map { repeat ->
+                OneStageQuestion("BAL-$axis-$repeat", axis, "상황을 어떻게 선택하나요?", listOf(
+                    OneStageChoice("A", "상황에 맞게 선택한다.", if (index == 0 || index == 3) 0 else 2),
+                    OneStageChoice("B", "반대 방식을 선택한다.", if (index == 0 || index == 3) 0 else -2)
+                ))
+            }
         }
-        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, listOf(0, 0, 0, 0))
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, List(questions.size) { 0 })
         assertTrue(result.generalText.contains("뚜렷한 선호 축 · ?ST?"))
         assertTrue(result.generalText.contains("EI·JP 축은 양쪽 선택 차이가 작아"))
         assertFalse(result.generalText.contains("대표 유형 ·"))
