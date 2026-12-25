@@ -150,7 +150,7 @@ class DraftAssessmentBankTest {
         answers[quantityIndex] = 5 // "잘 모르겠다 / 판단하기 어렵다"
         val result = DraftAssessmentEngine.analyze(alcohol, answers)
         assertEquals(1, result.answered)
-        assertEquals(0.0, result.coverage, 0.0001)
+        assertEquals(1.0 / alcohol.questions.size, result.coverage, 0.0001)
         val quantity = result.domains.single()
         assertEquals(0, quantity.scoredCount)
         assertNull(quantity.meanScore)
