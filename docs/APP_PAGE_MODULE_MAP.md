@@ -475,3 +475,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 - 앱 페이지 11 (내 리포트) → 저장된 기존 검사 기록 → `ReportInventoryScreen`의 `section == 11` 표시 분기: 기존 15단계 검사와 현재 21개 검사의 진행률/리포트 구분, 저장된 기록 건수, 최신 통합과 상세 선택 기록 구분, 빈 상태·유사도/축/날짜 텍스트 확대. 동일 기록 데이터·기존 채점·조회·선택 유지. `app/src/main/java/com/lovematchai/MainActivity.kt`.
 - 공유 성장·칭호·꾸미기 페이지는 그대로 보존; ACTIVE 보관함에서만 칭호 안내 대신 기존 검사 기록 정보를 표시. 관리자·RETIRED/HOLD 독립 페이지 변경 없음. 신규 검사 결과 저장·권한을 변경하거나 신규 테스트를 저장된 결과로 합산하지 않음.
+
+
+### 2026-12-25 — B안 로그인·홈·검사 허브·ACTIVE 공통 내비게이션 보완
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 상태 |
+|---|---|---|---|---|
+| 로그인/회원가입/비밀번호 찾기/게스트 | 인증 진입 UI | AuthGate의 대기·비로그인 분기, NeonBrand, NeonReportTabs | `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 브랜드 로딩, 키보드 여백, 선택 탭/처리 상태/게스트 버튼 정리; 인증 검증·RPC 및 권한/국가 제한 유지 |
+| 홈 (0) | 주요 검사 카드 및 리포트 바로가기 | Theme2HomeScreen, NeonBrand, NeonFeaturedCard | `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt` | 기본 2열의 각 행 높이 통일, 좁은 화면/큰 글자 1열, 기존 노출 검사와 순서 유지 |
+| 검사 허브 (117) | 주요/전체 검사·5개 분류 | Theme2TestHubScreen, Theme2TestCategoryRow, NeonMenuRow, NeonReportTabs | 위 두 UI Kotlin 파일 | 분류 헤더 및 펼침 상태 구분, 현재 노출 검사 개수·접근성, 숨겨진 분류의 초기 펼침 보정. 기존 21개 목록·권한/노출 정책 보존 |
+| ACTIVE 상단/하단 내비게이션 | 뒤로·홈, 홈/검사/리포트/설정 | Theme2TopBar ACTIVE 분기, Theme2BottomBar, NeonSymbol(back/nav_test/tint) | 위 두 UI Kotlin 파일 | 간결한 상단, 긴 제목 최대 두 줄, 선택된 하단 탭 구별 및 접근성 보완; 이동과 기존 관리자 진입 콜백 불변. 관리자 및 RETIRED/HOLD 독립 페이지의 상단 분기 보존 |

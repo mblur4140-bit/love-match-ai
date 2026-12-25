@@ -470,7 +470,15 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     }
 
     if (loading) {
-        Box(Modifier.fillMaxSize().background(NeonAssessmentDesign.background).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color=NeonAssessmentDesign.cyan) }
+        Box(Modifier.fillMaxSize()) {
+            NeonBackdrop()
+            Column(Modifier.align(Alignment.Center).statusBarsPadding().navigationBarsPadding().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                NeonBrand()
+                CircularProgressIndicator(color = NeonAssessmentDesign.cyan)
+                Text(appText("로그인 상태 확인 중"), color = NeonAssessmentDesign.muted, fontSize = 13.sp)
+            }
+        }
     } else if (!accessToken.isNullOrBlank()) {
         val connection = remember(baseUrl, anonKey, accessToken) {
             SupabaseConnection(baseUrl, anonKey, accessToken.orEmpty()) {
@@ -540,7 +548,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         NeonBackdrop()
         Column(
             Modifier.fillMaxSize()
-                .statusBarsPadding().navigationBarsPadding()
+                .statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -549,7 +557,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Spacer(Modifier.height(8.dp))
             NeonBrand(modifier = Modifier.fillMaxWidth())
             Text(
-                appText("마음을 이해하고, 관계를 가꾸는 시작"),
+                appText("성격과 마음을 이해하는 시작"),
                 color = n.muted,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -583,37 +591,12 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         color = n.muted,
                         style = MaterialTheme.typography.bodySmall
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth()
-                            .background(n.surfaceSoft, RoundedCornerShape(14.dp))
-                            .padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        listOf("login" to "로그인", "signup" to "회원가입", "reset" to "비밀번호 찾기").forEach { (key, label) ->
-                            val selected = mode == key
-                            Box(
-                                Modifier.weight(1f)
-                                    .background(
-                                        if (selected) n.cyan.copy(alpha=.18f) else Color.Transparent,
-                                        RoundedCornerShape(11.dp)
-                                    )
-                                    .then(Modifier)
-                                    .padding(vertical = 10.dp)
-                                    .clickable {
-                                        mode = key
-                                        message = ""
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    appText(label),
-                                    color = if (selected) n.cyan else n.muted,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                )
-                            }
-                        }
-                    }
+                    val modes = listOf("login", "signup", "reset")
+                    NeonReportTabs(
+                        listOf(appText("로그인"), appText("회원가입"), appText("비밀번호 찾기")),
+                        modes.indexOf(mode),
+                        { index -> mode = modes[index]; message = "" }
+                    )
                     if (mode == "signup") {
                         OutlinedTextField(
                             value = nickname,
@@ -703,6 +686,10 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                             }
                         ) { DatePicker(state = birthDatePickerState, showModeToggle = false) }
                     }
+                    val canSubmit = !busy && (mode != "signup" ||
+                        (countryAvailabilityLoaded && availableSignupCountryCodes.isNotEmpty() &&
+                            countryCode in availableSignupCountryCodes))
+                    val submitShape = RoundedCornerShape(26.dp)
                     Button(
                         onClick = {
                             if (!email.contains("@")) {
@@ -759,17 +746,24 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                 }
                             }
                         },
-                        enabled = !busy && (mode != "signup" ||
-                            (countryAvailabilityLoaded && availableSignupCountryCodes.isNotEmpty() &&
-                             countryCode in availableSignupCountryCodes)),
-                        modifier = Modifier.fillMaxWidth().height(52.dp).background(n.action, RoundedCornerShape(15.dp)),
-                        shape = RoundedCornerShape(15.dp),
+                        enabled = canSubmit,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).background(
+                            if (canSubmit) n.action else Brush.horizontalGradient(listOf(n.surfaceSoft, n.surface)),
+                            submitShape
+                        ),
+                        shape = submitShape,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.Transparent,
-                            contentColor = n.background
+                            contentColor = n.background,
+                            disabledContainerColor = Color.Transparent,
+                            disabledContentColor = n.muted
                         )
                     ) {
-                        if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        if (busy) {
+                            CircularProgressIndicator(Modifier.size(18.dp), color = n.cyan, strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text(appText("처리 중…"), color = n.muted)
+                        }
                         else Text(
                             appText(when (mode) {
                                 "login" -> "로그인"
@@ -815,7 +809,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 }
             }
-            Button(
+            OutlinedButton(
                 onClick = {
                     message = ""
                     busy = true
@@ -830,8 +824,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     }
                 },
                 enabled = !busy && countryAvailabilityLoaded && "KR" in availableSignupCountryCodes,
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(15.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shape = RoundedCornerShape(26.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,
                     contentColor = n.cyan

@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +43,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -281,6 +285,24 @@ internal fun Theme2TopBar(tab: Int, sound: Boolean, isAdmin: Boolean,
     if (Theme2Routes.usesNeon(tab)) {
         val n=NeonAssessmentDesign
         if (tab == 0) return
+        if (tab in Theme2Routes.primary || tab in Theme2Routes.assessmentRoutes || tab == 4 || tab == 5) {
+            Row(Modifier.fillMaxWidth().background(n.background).heightIn(min = 52.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = "뒤로" }) {
+                    NeonSymbol("back", Modifier.size(25.dp), tint = n.ink)
+                }
+                Text(Theme2Routes.title(tab), modifier = Modifier.weight(1f), color = n.ink,
+                    fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (isAdmin) TextButton(onClick = onAdmin, contentPadding = PaddingValues(horizontal = 5.dp)) {
+                    Text("관리자", color = n.cyan, fontSize = 12.sp)
+                }
+                IconButton(onClick = onHome, modifier = Modifier.semantics { contentDescription = "홈" }) {
+                    NeonSymbol("home", Modifier.size(25.dp), tint = n.ink)
+                }
+            }
+            return
+        }
         Row(Modifier.fillMaxWidth().background(n.background).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
             if(tab!=0) TextButton(onClick=onBack){Text("‹",color=n.ink,fontSize=27.sp)}
             else Spacer(Modifier.width(8.dp))
@@ -411,12 +433,21 @@ internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.
     val n=NeonAssessmentDesign
     val active=Theme2Routes.bottomSelected(selectedTab,listOf(selectedRoot))
     Surface(color=n.background, shape=RoundedCornerShape(topStart=17.dp,topEnd=17.dp),border=BorderStroke(1.dp,n.outline)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=5.dp),horizontalArrangement=Arrangement.SpaceEvenly) {
-            listOf(Triple(0,"home","홈"),Triple(Theme2Routes.TESTS,"test","검사"),Triple(11,"book","리포트"),Triple(16,"settings","설정")).forEach{(tab,art,label)->
+        Row(Modifier.fillMaxWidth().padding(horizontal=7.dp,vertical=5.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(Triple(0,"home","홈"),Triple(Theme2Routes.TESTS,"nav_test","검사"),Triple(11,"book","리포트"),Triple(16,"settings","설정")).forEach{(tab,art,label)->
                 val selected=active==tab
-                Column(Modifier.weight(1f).heightIn(min=54.dp).clip(RoundedCornerShape(12.dp)).selectable(selected=selected,role=Role.Tab,onClick={onSelect(tab)}),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-                    NeonSymbol(art,Modifier.size(27.dp))
-                    Text(label,color=if(selected)n.cyan else n.muted,fontSize=11.sp,fontWeight=if(selected)FontWeight.ExtraBold else FontWeight.Medium)
+                val shape = RoundedCornerShape(12.dp)
+                val tint = if (selected) n.cyan else n.muted
+                Column(Modifier.weight(1f).heightIn(min=54.dp).clip(shape)
+                    .background(if (selected) n.cyan.copy(alpha = .12f) else Color.Transparent)
+                    .border(1.dp, if (selected) n.cyan.copy(alpha = .46f) else Color.Transparent, shape)
+                    .selectable(selected=selected,role=Role.Tab,onClick={onSelect(tab)})
+                    .padding(vertical = 4.dp, horizontal = 2.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                    NeonSymbol(art,Modifier.size(26.dp), tint = tint)
+                    Text(label,color=tint,fontSize=12.sp,lineHeight=16.sp,textAlign=TextAlign.Center,
+                        fontWeight=if(selected)FontWeight.ExtraBold else FontWeight.Medium)
                 }
             }
         }
@@ -457,23 +488,31 @@ internal fun Theme2HomeScreen(
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             NeonBrand(Modifier.weight(1f),compact=true)
             if(isAdmin) TextButton(onClick=onAdmin){Text("관리자",color=n.cyan,fontSize=12.sp)}
-            IconButton(onClick=onSettings){NeonSymbol("settings",Modifier.size(30.dp))}
+            IconButton(onClick=onSettings, modifier=Modifier.semantics { contentDescription="설정" }) {
+                NeonSymbol("settings",Modifier.size(28.dp))
+            }
         }
         Text("성격과 마음을 한 번에 이해하기",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
         Text("관심 있는 검사부터 시작해 보세요.",color=n.muted,fontSize=13.sp)
-        visibility.featured.filter { it in visibility.visible }.chunked(2).forEach { routes ->
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                routes.forEach { route ->
-                    val e=AssessmentMenuCatalog.entry(route)
-                    NeonFeaturedCard(e.featuredTitle,e.description,e.art,{onAssessment(route)},Modifier.weight(1f),
-                        if(e.draft) if(canPreview) "테스트" else "준비 중" else null)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.25f) 1 else 2
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                visibility.featured.filter { it in visibility.visible }.chunked(columns).forEach { routes ->
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                        routes.forEach { route ->
+                            val e=AssessmentMenuCatalog.entry(route)
+                            NeonFeaturedCard(e.featuredTitle,e.description,e.art,{onAssessment(route)},
+                                Modifier.weight(1f).fillMaxHeight(),
+                                if(e.draft) if(canPreview) "테스트" else "준비 중" else null)
+                        }
+                        if(columns == 2 && routes.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
-                if(routes.size==1) Spacer(Modifier.weight(1f))
             }
         }
         if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
         NeonAction("전체 검사 둘러보기  ›",onTests,Modifier.fillMaxWidth())
-        NeonMenuRow("나의 리포트","검사 결과 및 기존 기록","book","›",onReports)
+        NeonMenuRow("나의 리포트","저장된 과거 검사 기록","book","›",onReports)
         Text("자기이해를 위한 자체 문항이며 의학적 진단을 대신하지 않습니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
     }
 }
@@ -485,12 +524,13 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(
     val categories=visibility.categories()
     var all by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf("성격과 관계") }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            listOf("주요 검사" to false,"전체 검사" to true).forEach{(label,v)->
-                Text(label,modifier=Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(if(all==v)n.action else Brush.horizontalGradient(listOf(n.surface,n.surfaceSoft))).clickable{all=v}.padding(12.dp),color=if(all==v)n.background else n.ink,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
-            }
+    LaunchedEffect(categories.map { it.first }) {
+        if (expanded.isNotEmpty() && categories.isNotEmpty() && categories.none { it.first == expanded }) {
+            expanded = categories.first().first
         }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        NeonReportTabs(listOf("주요 검사", "전체 검사"), if (all) 1 else 0, { all = it == 1 })
         val row:@Composable (Int)->Unit={route->
             val e=AssessmentMenuCatalog.entry(route)
             NeonMenuRow(e.title,e.description,e.art,if(e.draft)if(canPreview)"테스트 ›" else "준비 중 ›" else "시작 ›",{onAssessment(route)})
@@ -498,13 +538,47 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,onAssessment:(
         if(visibility.visible.isEmpty()) Text("현재 표시할 검사가 없습니다. 연결 상태 또는 운영 설정을 확인해 주세요.",color=n.muted,fontSize=13.sp)
         if(!all)visibility.featured.filter { it in visibility.visible }.forEach{row(it)}
         else categories.forEach{(title,routes)->
-            NeonMenuRow(title,"${routes.size}개 주제","test",if(expanded==title)"⌃" else "⌄",{expanded=if(expanded==title)"" else title})
-            if(expanded==title)routes.forEach{row(it)}
+            Theme2TestCategoryRow(title, routes.size, expanded == title) {
+                expanded = if(expanded==title) "" else title
+            }
+            if(expanded==title) {
+                Column(Modifier.fillMaxWidth().padding(start = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    routes.forEach { row(it) }
+                }
+            }
         }
         Text(if(canPreview)"검증 전 문항과 결과는 화면·기능 테스트 전용입니다." else "검증 전 문항은 관리자 검토용입니다.",color=n.muted,fontSize=11.sp)
     }
 }
 
+
+@Composable
+private fun Theme2TestCategoryRow(title: String, count: Int, expanded: Boolean, onClick: () -> Unit) {
+    val n = NeonAssessmentDesign
+    val art = when (title) {
+        "성격과 관계" -> "nbti"
+        "주의력과 행동" -> "adhd"
+        "마음 건강" -> "mood"
+        "심리 특성과 대처" -> "stress"
+        "생활 습관" -> "sleep"
+        else -> "nav_test"
+    }
+    val accent = n.accent(art)
+    val shape = RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(shape)
+        .background(if (expanded) n.surfaceSoft else n.surface)
+        .border(1.dp, if (expanded) accent else n.outline, shape)
+        .clickable(role = Role.Button, onClick = onClick)
+        .semantics { stateDescription = if (expanded) "펼쳐짐" else "접힘" }
+        .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        NeonSymbol(art, Modifier.size(35.dp))
+        Text(title, modifier = Modifier.weight(1f), color = n.ink, fontSize = 15.sp,
+            lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+        Text("${count}개", color = n.muted, fontSize = 12.sp)
+        Text(if (expanded) "⌃" else "⌄", color = accent, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+    }
+}
 
 private data class DiscoveryEntry(
     val title: String,

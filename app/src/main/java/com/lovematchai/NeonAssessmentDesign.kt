@@ -84,8 +84,8 @@ internal fun NeonBackdrop(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun NeonSymbol(art: String, modifier: Modifier = Modifier) {
-    val accent = NeonAssessmentDesign.accent(art)
+internal fun NeonSymbol(art: String, modifier: Modifier = Modifier, tint: Color? = null) {
+    val accent = tint ?: NeonAssessmentDesign.accent(art)
     Canvas(modifier) {
         val u=size.minDimension; val cx=center.x; val cy=center.y
         fun p(x:Float,y:Float)=Offset(cx+x*u,cy+y*u)
@@ -159,6 +159,15 @@ internal fun NeonSymbol(art: String, modifier: Modifier = Modifier) {
                 "sound" -> {trace{m(-.32f,-.10f);l(-.17f,-.10f);l(.02f,-.28f);l(.02f,.28f);l(-.17f,.10f);l(-.32f,.10f);close()};drawArc(accent,-55f,110f,false,p(-.12f,-.20f),Size(u*.38f,u*.40f),style=Stroke(sw*1.5f,cap=StrokeCap.Round));drawArc(accent,-55f,110f,false,p(-.20f,-.31f),Size(u*.61f,u*.62f),style=Stroke(sw*1.5f,cap=StrokeCap.Round))}
                 "account" -> {ring(0f,-.14f,.14f);trace{m(-.30f,.30f);c(-.30f,-.04f,.30f,-.04f,.30f,.30f)}}
                 "home" -> drawPath(path {m(-.34f,-.03f);l(0f,-.34f);l(.34f,-.03f);l(.27f,-.03f);l(.27f,.3f);l(.08f,.3f);l(.08f,.08f);l(-.08f,.08f);l(-.08f,.3f);l(-.27f,.3f);l(-.27f,-.03f);close()},accent,style=Stroke(sw*2,cap=StrokeCap.Round))
+                "back" -> trace { m(.15f,-.31f);l(-.16f,0f);l(.15f,.31f) }
+                "nav_test" -> {
+                    trace {m(-.28f,-.35f);l(.28f,-.35f);l(.28f,.35f);l(-.28f,.35f);close()}
+                    for (i in -1..1) {
+                        val y = i * .18f
+                        trace {m(-.19f,y);l(-.14f,y+.045f);l(-.06f,y-.045f)}
+                        line(.02f,y,.19f,y)
+                    }
+                }
                 "book" -> {drawRoundRect(accent, p(-.25f,-.35f),Size(u*.50f,u*.70f),style=Stroke(sw*2));for(i in -1..1)drawLine(accent,p(-.13f,i*.13f),p(.13f,i*.13f),sw*1.5f)}
                 "settings" -> {drawCircle(accent,u*.25f,style=Stroke(sw*2));drawCircle(accent,u*.09f,style=Stroke(sw*2));repeat(8){i->val a=i*Math.PI/4;val x=cos(a).toFloat();val y=sin(a).toFloat();drawLine(accent,p(x*.25f,y*.25f),p(x*.36f,y*.36f),sw*2,cap=StrokeCap.Round)}}
                 else -> {drawCircle(accent,u*.31f,style=Stroke(sw*2));drawPath(path{m(-.17f,0f);l(-.04f,.13f);l(.20f,-.17f)},accent,style=Stroke(sw*2,cap=StrokeCap.Round))}
@@ -199,8 +208,11 @@ internal fun NeonServiceIntro(art: String, description: String, modifier: Modifi
 @Composable
 internal fun NeonBrand(modifier: Modifier = Modifier, compact: Boolean = false) {
     if(compact) Row(modifier,verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-        NeonSymbol("nbti",Modifier.size(58.dp))
-        Column { Text("NBTI",color=NeonAssessmentDesign.ink,fontSize=30.sp,fontWeight=FontWeight.Black);Text("종합심리검사",color=NeonAssessmentDesign.ink,fontSize=17.sp,fontWeight=FontWeight.Bold) }
+        NeonSymbol("nbti",Modifier.size(50.dp))
+        Column(Modifier.weight(1f)) {
+            Text("NBTI",color=NeonAssessmentDesign.ink,fontSize=28.sp,lineHeight=33.sp,fontWeight=FontWeight.Black)
+            Text("종합심리검사",color=NeonAssessmentDesign.ink,fontSize=15.sp,lineHeight=20.sp,fontWeight=FontWeight.Bold)
+        }
     } else Column(modifier,horizontalAlignment=Alignment.CenterHorizontally){
         NeonSymbol("nbti",Modifier.size(116.dp));Text("NBTI",color=NeonAssessmentDesign.ink,fontSize=38.sp,fontWeight=FontWeight.Black);Text("종합심리검사",color=NeonAssessmentDesign.ink,fontSize=22.sp,fontWeight=FontWeight.Bold)
     }
@@ -210,12 +222,13 @@ internal fun NeonBrand(modifier: Modifier = Modifier, compact: Boolean = false) 
 internal fun NeonFeaturedCard(title:String,subtitle:String,art:String,onClick:()->Unit,modifier:Modifier=Modifier,status:String?=null) {
     val a=NeonAssessmentDesign.accent(art);val shape=RoundedCornerShape(17.dp)
     Column(modifier.heightIn(min=154.dp).clip(shape).background(Brush.linearGradient(listOf(a.copy(alpha=.20f),NeonAssessmentDesign.surface,NeonAssessmentDesign.background)))
-        .border(1.5.dp,a.copy(alpha=.85f),shape).clickable(onClick=onClick).padding(10.dp),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)){
+        .border(1.5.dp,a.copy(alpha=.85f),shape).clickable(role=Role.Button,onClick=onClick).padding(12.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
         NeonSymbol(art,Modifier.size(66.dp))
         Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.ExtraBold,fontSize=15.sp,textAlign=TextAlign.Center,lineHeight=19.sp)
-        Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=11.sp,textAlign=TextAlign.Center,lineHeight=15.sp)
-        if(status!=null)Text(status,color=a,fontSize=10.sp,fontWeight=FontWeight.SemiBold)
+        Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=12.sp,textAlign=TextAlign.Center,lineHeight=17.sp)
+        if(status!=null)Text(status,modifier=Modifier.background(a.copy(alpha=.12f),RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
+            color=a,fontSize=11.sp,lineHeight=15.sp,fontWeight=FontWeight.SemiBold)
     }
 }
 
@@ -223,13 +236,14 @@ internal fun NeonFeaturedCard(title:String,subtitle:String,art:String,onClick:()
 internal fun NeonMenuRow(title:String,subtitle:String,art:String,status:String,onClick:()->Unit,enabled:Boolean=true) {
     val a=NeonAssessmentDesign.accent(art);val shape=RoundedCornerShape(15.dp)
     Row(Modifier.fillMaxWidth().clip(shape).background(NeonAssessmentDesign.surface).border(1.dp,if(enabled)a.copy(alpha=.55f) else NeonAssessmentDesign.outline,shape)
-        .clickable(enabled=enabled,onClick=onClick).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-        NeonSymbol(art,Modifier.size(46.dp))
+        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+        NeonSymbol(art,Modifier.size(44.dp))
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-            Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.Bold,fontSize=14.sp)
-            Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=11.sp,lineHeight=15.sp)
+            Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=21.sp)
+            Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=12.sp,lineHeight=17.sp)
         }
-        Text(status,color=if(enabled)a else NeonAssessmentDesign.muted,fontSize=11.sp,fontWeight=FontWeight.Bold)
+        Text(status,color=if(enabled)a else NeonAssessmentDesign.muted,fontSize=11.sp,lineHeight=15.sp,
+            textAlign=TextAlign.End,fontWeight=FontWeight.Bold)
     }
 }
 
