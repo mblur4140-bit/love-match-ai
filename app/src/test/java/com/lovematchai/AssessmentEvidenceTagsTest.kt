@@ -162,6 +162,20 @@ class AssessmentEvidenceTagsTest {
     }
 
 
+    @Test fun adhd03OptionsMeasureSustainedAttentionInRepetitiveTasks() {
+        val question = OneStageQuestionBank.all.single { it.id == "ADHD-03" }
+
+        assertEquals("주의 유지", question.domain)
+        assertTrue(question.prompt.contains("반복적") && question.prompt.contains("집중"))
+        assertEquals(setOf(0, 1, 2, 3, 4), question.choices.map { it.signal }.toSet())
+        assertTrue(question.choices.all { choice ->
+            listOf("반복", "작업", "집중", "단조").any(choice.text::contains)
+        })
+        assertTrue(question.choices.none { choice ->
+            listOf("상대의 말", "대화", "끼어들", "차례", "내 의견").any(choice.text::contains)
+        })
+    }
+
     @Test fun oneStageResponseOptionsMatchEachMeasuredDomain() {
         val nbti = OneStageQuestionBank.questions(OneStageTestId.NBTI)
         assertEquals(80, nbti.size)
