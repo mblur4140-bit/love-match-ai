@@ -963,7 +963,7 @@ internal object OneStageScoring {
     private fun responseLevelPhrase(signal: Double): String = when {
         signal < 0.8 -> "드물게 나타났어요"
         signal < 1.6 -> "간헐적으로 나타났어요"
-        signal < 2.4 -> "상황에 따라 빈도가 달랐어요"
+        signal < 2.4 -> "상황에 따라 빈도가 달라지는 모습이 나타났어요"
         signal < 3.2 -> "자주 나타났어요"
         else -> "매우 자주 나타났어요"
     }
