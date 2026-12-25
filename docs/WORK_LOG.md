@@ -5505,3 +5505,12 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 테스트의 두 호출을 현재 API `DraftAssessmentBank.canPreviewSample(isAdmin, isDebugBuild)`에 맞춰 수정. 제품 동작·접근 정책은 변경하지 않음.
 - 기준 커밋: `a83052237c6769a51dfabf9a6345f4f387126c4e`. 테스트 변경 커밋: `1a028093d48ba6968df2d1a4cd8a04d41e8cecfd`.
 - 검증: GitHub 파일 저장 성공. 수정 후 CI 재실행 결과 대기 중. APK 빌드 없음.
+
+### 2026-12-25 22:19:55 KST — 강조 특징 회귀 테스트의 제목 비교 및 기본 성향 검증 보완
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 일반·전문 리포트. 대형 기능 모듈: 조건부 강조 특징 및 결과 서술 회귀 검증. 작은 세부 모듈: `AssessmentEvidenceTagsTest.assessmentReportHighlightsAreConditionalAndTestSpecific`, `oneStageBalancedProfileDoesNotReceiveForcedHighlight`.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 강조 제목이 일반·전문 리포트에서 실제 개행 기준으로 일치하는지 검증하고, NBTI에서 특정 축이 두드러지지 않는 균형 응답에는 강조 영역을 강제로 만들지 않는지 확인하기 위함.
+- 변경 내용: 제목 비교 테스트가 리터럴 백슬래시-n이 아닌 실제 줄바꿈을 확인하도록 수정. NBTI 각 문항에서 0에 가장 가까운 신호 선택지를 고른 균형 응답 테스트를 추가해 강조 제목이 생성되지 않는지 검증.
+- 기준 커밋: `f1db63b7c43f335510d1bae86dd9617c93e1b211`. 테스트 변경 커밋: `2424879859f5f417213b482abf02a41a15079fa8`.
+- 검증: GitHub 저장 성공. 새 커밋의 CI·단위 테스트 대기. APK 빌드 없음.
