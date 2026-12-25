@@ -4934,3 +4934,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기존에 생성만 되거나 일부만 사용되던 질문 태그와 선택지 태그를 응답 근거 데이터에 함께 보존. 전문 리포트 및 보관 카드의 전문 상세에 측정 영역, 정·역방향/비합산 성격, 기준 기간, 선택 응답별 채점·맥락·안전·불확실 신호와 해석 안내를 전달. 단위 테스트에 18개 검사 전반의 질문·선택 응답 태그가 실제 서술 출력까지 연결되는지 검증 추가.
 - 기준 커밋: `555e01f82dd0bc223a3c5ab09e35cec49cf834fc`. 소스 변경 커밋: `af13c44a2ca1428ff0517f5e34c42bd4d8206967`, `f0b2ab38dc4cd7a6c103db2f31ff3bc61b88841c`, `a89754eb81fbc3c7cf1dbfe5e05a032fc7974acb`, `13d9c19626aab298320acf3228843587a4bf3e5c`.
 - 검증: 소스 저장 성공. 최신 변경 커밋 기준 GitHub Actions 컴파일·단위 테스트 확인 대기. APK 빌드는 수행하지 않음.
+
+
+### 2026-12-25 20:32:11.098 KST — 응답 근거의 영역 내 패턴 분석 엔진 1차 적용
+- 작업자: ChatGPT
+- 사용자 요청/이유: 질문·답변 태그가 단순 표시용이 아니라 실제 분석과 서술 리포트에 반영되도록 분석 엔진 적용을 시작.
+- 앱 페이지: 추가 18개 검사 질문·일반/전문 리포트(118–135), 검사 기록의 보관 전문 근거. 대형 기능 모듈: 문항 응답 근거 분석·패턴 해석·서술형 결과 생성. 작은 세부 모듈: `DraftAssessmentEngine.analyzePatterns`, `DraftPatternFinding`, `generalNarrative`, `professionalNarrative`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 변경 내용: 동일 측정 영역·의미·측정 지표의 점수화 가능한 응답을 비교해 근거 수, 점수 범위, 일관/변동/근거 부족 상태와 문항 ID를 구조화. 응답 3개 미만은 패턴을 단정하지 않고, 점수 범위가 2점 이상인 경우 일반 리포트에 영역 내 응답 차이를 반영하고 전문 리포트에 비교 근거와 비단정 안내를 추가. 서로 다른 측정 지표·의미는 비교하지 않으며 맥락·안전·미채점 응답은 패턴 점수에서 제외.
+- 기준 커밋: `bf002388a751e3abefb4d620e42c894d7775908a`. 소스 변경 커밋: `c204a2e993b4fe9ced5927ba18048c383e5079b4`, 줄바꿈 수정 커밋: `926f70709dc0cc5c71f8a13521f05b88af8ea09f`, 테스트 변경 커밋: `94ca057d8a3532bd585c86471e59406fe63ee6a6`.
+- 검증: 새 패턴 분석의 변동 탐지·일반/전문 리포트 반영 단위 테스트를 추가해 저장. 최신 소스 커밋의 GitHub Actions 컴파일·전체 단위 테스트 결과는 확인 대기. APK 빌드는 수행하지 않음.
