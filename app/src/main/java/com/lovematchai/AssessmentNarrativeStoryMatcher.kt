@@ -73,58 +73,70 @@ internal object AssessmentNarrativeStoryMatcher {
         val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy {
             Triple(it.facetId, it.meaning, it.metric)
         }
-        val matches = rules.mapNotNull rule@ { rule ->
-            val candidates = profile.facets.mapNotNull facetCandidate@ { facet ->
+        val matches = rules.mapNotNull { rule ->
+            val candidates = profile.facets.mapNotNull { facet ->
                 if (facet.facetId != rule.facetId ||
                     facet.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name
-                ) return@facetCandidate null
-
-                val evidence = facet.evidence.filter { item ->
-                    item.questionId.startsWith(rule.questionPrefix) &&
-                        item.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
-                        item.metric == facet.metric &&
-                        item.interpretedSignal != null &&
-                        !item.isContextOnly &&
-                        !item.isSafetySignal
-                }.distinctBy { it.questionId }
-                if (evidence.size < rule.minimumEvidence) return@facetCandidate null
-
-                val evidenceIds = evidence.map { it.questionId }
-                val matchingInsights = eligibleInsights.filter { candidate ->
-                    rule.facetId in candidate.facetIds &&
-                        candidate.evidenceQuestionIds.containsAll(evidenceIds)
+                ) {
+                    null
+                } else {
+                    val evidence = facet.evidence.filter { item ->
+                        item.questionId.startsWith(rule.questionPrefix) &&
+                            item.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                            item.metric == facet.metric &&
+                            item.interpretedSignal != null &&
+                            !item.isContextOnly &&
+                            !item.isSafetySignal
+                    }.distinctBy { it.questionId }
+                    val evidenceIds = evidence.map { it.questionId }
+                    val matchingInsight = eligibleInsights.singleOrNull { insight ->
+                        insight.id == "resource:${facet.facetId}:${facet.metric.name}" &&
+                            insight.evidenceQuestionIds.containsAll(evidenceIds)
+                    }
+                    val finding = strengths.resourceFindings.singleOrNull {
+                        it.facetId == rule.facetId && it.metric == facet.metric
+                    }
+                    if (evidence.size < rule.minimumEvidence ||
+                        matchingInsight == null ||
+                        finding == null ||
+                        finding.state !in setOf(
+                            AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
+                            AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
+                        )
+                    ) null else facet to evidence
                 }
-                if (matchingInsights.size != 1) return@facetCandidate null
-                val finding = strengths.resourceFindings.singleOrNull {
-                    it.facetId == rule.facetId && it.metric == facet.metric
-                } ?: return@facetCandidate null
-                if (finding.state !in setOf(
-                        AssessmentResourceEvidenceState.RESOURCE_SIGNAL_SUPPORTED,
-                        AssessmentResourceEvidenceState.MODERATE_RESOURCE_SIGNAL
-                    )
-                ) return@facetCandidate null
-
-                facet to evidence
             }
+
             // If multiple metric profiles independently qualify for one fixed story,
             // do not select one by list order; the evidence-to-story mapping is ambiguous.
-            val (facet, evidence) = candidates.singleOrNull() ?: return@rule null
-
-            val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId) ?: return@rule null
-            if (story.tags.intersect(rule.semanticTags).isEmpty()) return@rule null
-            if (story.evidenceRequirements != rule.requiredEvidenceRequirements) return@rule null
-
-            val contrast = relatedContrast(profile, rule, facet.metric, patterns)
-            if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) return@rule null
-            AssessmentNarrativeStoryMatch(
-                storyId = story.id,
-                facetId = facet.facetId,
-                metric = facet.metric,
-                evidenceQuestionIds = evidence.map { it.questionId }.sorted(),
-                semanticTags = rule.semanticTags,
-                contrastFacetIds = contrast.first,
-                contrastKind = contrast.second
-            )
+            val candidate = candidates.singleOrNull()
+            if (candidate == null) {
+                null
+            } else {
+                val (facet, evidence) = candidate
+                val story = AssessmentNarrativeStoryCatalog.findById(rule.storyId)
+                if (story == null ||
+                    story.tags.intersect(rule.semanticTags).isEmpty() ||
+                    story.evidenceRequirements != rule.requiredEvidenceRequirements
+                ) {
+                    null
+                } else {
+                    val contrast = relatedContrast(profile, rule, facet.metric, patterns)
+                    if (rule.storyId == "recovery-rhythm" && contrast.first.isEmpty()) {
+                        null
+                    } else {
+                        AssessmentNarrativeStoryMatch(
+                            storyId = story.id,
+                            facetId = facet.facetId,
+                            metric = facet.metric,
+                            evidenceQuestionIds = evidence.map { it.questionId }.sorted(),
+                            semanticTags = rule.semanticTags,
+                            contrastFacetIds = contrast.first,
+                            contrastKind = contrast.second
+                        )
+                    }
+                }
+            }
         }
         return matches.distinctBy { it.storyId }.take(2)
     }
@@ -143,10 +155,12 @@ internal object AssessmentNarrativeStoryMatcher {
                     it.facetId == id &&
                         it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
                         it.metric == EvidenceMetric.FREQUENCY
-                } ?: return@filter false
-                val pattern = patterns[Triple(facet.facetId, facet.meaning, facet.metric)]
-                    ?: return@filter false
-                pattern.scoredEvidenceCount >= 3 &&
+                }
+                val pattern = facet?.let {
+                    patterns[Triple(it.facetId, it.meaning, it.metric)]
+                }
+                facet != null && pattern != null &&
+                    pattern.scoredEvidenceCount >= 3 &&
                     pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL
             }
             return supported to AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL.takeIf { supported.isNotEmpty() }
