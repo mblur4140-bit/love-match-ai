@@ -6529,3 +6529,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `d037afdb236131a02c168ac990f0b7c77ffbd1ac`.
 - 결과 커밋: `3b2f335cb3bbcbbe75b50b414009bc95e079c2c9`.
 - 검증 상태: 테스트 수정 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
+
+
+### 2026-12-26 01:10:25 KST — 동일 영역 내 생활 맥락별 응답 차이 분석 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 답변 조합 분석 및 상황별 개인화 이야기
+- 작은 세부 모듈: `AssessmentNarrativeEngine.contextContrast/domainStory`, `narrativeEngineConnectsDifferentContextScenesWithinOneDomain`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 응답 분포의 폭만으로 상황에 따라 반응이 달라진다고 해석하지 않고, 실제 질문 맥락 그룹 간 응답 차이가 확인될 때만 상황별 대비를 서술해야 했다.
+- 변경 내용: 동일 영역 안의 응답을 대인관계·신체/감각·일상 기능·상황 변화 맥락으로 나누고, 각 그룹에 최소 2개 근거가 있을 때만 평균 신호를 비교한다. 차이가 확인되면 두 생활 장면을 하나의 이야기 문장으로 연결하고, 맥락 차이가 확인되지 않으면 응답 분포 폭만 중립적으로 설명한다. 해당 동작을 검증하는 합성 테스트를 추가했다.
+- 기준 커밋: `9e81955e2aaf0c4d2d7be205aee23d1376a7db7d`.
+- 결과 소스 커밋: `929acff7453886eb1003699c472a3f81d202c256`.
+- 검증 상태: 소스·테스트 변경 저장 완료. CI 재검증 대기. APK 빌드·실기기 UI 검증은 수행하지 않았다.
