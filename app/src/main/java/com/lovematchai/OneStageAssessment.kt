@@ -1514,13 +1514,6 @@ internal object OneStageScoring {
         val meaning = domainMeaning(test, domain.domain)
         // ADHD and psychopathy use a forward 0–4 endorsement scale.
         // NBTI's separate -2–+2 preference scale returns above this branch.
-        val signalBand = when {
-            domain.meanSignal < 0.8 -> "낮은 쪽"
-            domain.meanSignal < 1.6 -> "다소 낮은 쪽"
-            domain.meanSignal < 2.4 -> "중간 범위"
-            domain.meanSignal < 3.2 -> "다소 높은 쪽"
-            else -> "높은 쪽"
-        }
         val observation = when {
             domain.meanSignal < 0.8 -> "${meaning}에서 부담을 나타내는 응답은 적은 편입니다."
             domain.meanSignal < 1.6 -> "${meaning}에서 부담 신호는 비교적 낮지만, 일부 상황에서는 신경을 써야 할 수 있습니다."
