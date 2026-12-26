@@ -32,6 +32,10 @@ class Theme2RouteTest {
         assertFalse(Theme2Route.ASSESSMENT.isVisible(false, false, false))
     }
 
+    @Test fun retiredCoreRouteTitleUsesTheActiveAssessmentLabel() {
+        assertEquals("검사", Theme2Routes.title(1))
+    }
+
     @Test fun remainingCoreRoutesStayAvailable() {
         listOf(Theme2Route.HOME, Theme2Route.COMPATIBILITY,
             Theme2Route.REPORTS, Theme2Route.PROFILE,
