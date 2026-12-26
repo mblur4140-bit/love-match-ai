@@ -16784,3 +16784,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `bda8c147944e78e14aa22ae660544f64c4fe3213`.
 - 결과 커밋 SHA: `746f06c3e8fb8f11623599219ae077d3c56da80b`.
 - 검증 상태: 설명 문구 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:58:01.575+09:00 KST — 리포트 지수 해석 및 자폐 부분 응답 CI 상태 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스 및 현재 작업 상태
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: docs/RESUME.md / docs/CURRENT_WORK_STATE.md 14-7
+- 사용자 요청/이유: 최신 작업·CI 실패 원인·수정 SHA·다음 행동을 새 세션에서도 정확히 재개할 수 있어야 한다.
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: 자폐 부분 응답 fixture 실패 원인과 score=4 선택 수정, 0–100 지수의 단순 환산/비백분위/비진단 안내, 해당 수정 SHA별 CI 대기 상태를 14-7에 기록했다. RESUME 포인터를 최신 코드·테스트 SHA 및 CI run으로 갱신했다. ACTIVE 21개 전수 완료는 미완료 상태로 유지했다.
+- 기준 HEAD SHA: `55facdea72875c95f4ca029c2a7e156ffa4f1744`.
+- 결과 커밋 SHA: `389124e534defcc04e3650ca0f4ed51ef24c0b94`.
+- 검증 상태: 문서 갱신 완료. 코드 SHA `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`의 #3106 및 코드 SHA `746f06c3e8fb8f11623599219ae077d3c56da80b`의 #3108은 마지막 확인 시 in_progress. 문서 갱신 직전 HEAD SHA `55facdea72875c95f4ca029c2a7e156ffa4f1744`의 #3109도 in_progress였다. 문서 커밋 이후 live HEAD CI를 재확인해야 한다.
