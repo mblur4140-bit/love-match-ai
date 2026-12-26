@@ -106,7 +106,7 @@ internal object AssessmentEvidenceProfileBuilder {
             val signals = items.mapNotNull { it.interpretedSignal }
             AssessmentFacetProfile(
                 facetId = key.first,
-                facetLabel = key.second,
+                facetLabel = oneStageFacetLabel(test, key.second),
                 meaning = meaning,
                 metric = metric,
                 totalQuestions = facetQuestions.size,
@@ -130,6 +130,16 @@ internal object AssessmentEvidenceProfileBuilder {
             facets = facets,
             evidence = evidence
         )
+    }
+
+    private fun oneStageFacetLabel(test: OneStageTestId, domain: String): String {
+        if (test != OneStageTestId.NBTI) return domain
+        return when (domain) {
+            "EI" -> "에너지와 교류 방식"
+            "SN" -> "정보를 받아들이는 방식"
+            "TF" -> "판단할 때 중요하게 보는 기준"
+            else -> "일정과 선택을 다루는 방식"
+        }
     }
 
     fun fromDraft(test: DraftTest, result: DraftAssessmentResult): AssessmentEvidenceProfile {
