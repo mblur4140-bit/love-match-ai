@@ -10420,3 +10420,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `bd59f806c5040a395a9e25fae743a8927d3721fa`.
 - 문서 결과 커밋: `2855414c022630a242657c4f22a03c4704d69014`.
 - 검증 상태: 문서 행 갱신 확인. 소스 CI 실행 중; APK 미빌드.
+
+
+### 2026-12-26T10:37:19.849+09:00 KST — 단일검사 일반·전문 서술을 응답 수준별 맥락으로 분기
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD·사이코패스 단일검사 결과 리포트(114–116)
+- 대형 기능 모듈: 단일검사 일반·전문 서술형 결과 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `oneStageBehaviorContext`, `OneStageNarrativeContextTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 낮은 ADHD·사이코패스 응답 신호에서도 높은 부담 응답을 전제로 한 고정 대응 문장이 출력되었고, 기존 회귀 테스트가 그 불일치를 정상으로 고정하고 있었음.
+- 변경 내용: ADHD·사이코패스 영역의 응답 맥락을 낮음(1.6 미만)·중간(1.6 이상 2.4 미만)·높음(2.4 이상)으로 나누어 작성. 낮은 신호에서는 현재 응답에서 확인된 원활한 처리 과정과 그 활용 이점을 설명하고, 중간 신호에서는 상황에 따른 차이를 살피며, 높은 신호에서는 해당 영역에 맞는 실용적 조절 방법을 유지. 내부 분석 표현인 고정 5단계 신호 라벨은 서술에서 제거. 문항, 선택지 점수, 평균 계산, 유형 판정 및 NBTI 경로는 변경하지 않음.
+- 기준 브랜치 HEAD: `850c7c59360362772a21e8d6bc5dffd1c493daec`.
+- 소스 커밋: `ecfce0179bb95249afc5705435eb198cd3db8cfa`, `226776eb5c05ab92a70b8bcf8c1a95283e707872`.
+- 테스트 커밋: `d63efe1dcea954945ec5175435eb198cd3db8cfa` (초기 테스트), `fcf7a028b5d511df66f51a10b65a62f9c6d01008`, `67527a57b6433cd45eb94b5efae31c370b3fcdbf` (최종 fixture 보정).
+- 검증 상태: 최종 소스·테스트 파일의 브랜치 반영 확인. 응답 낮음·중간·높음과 ADHD·사이코패스 양쪽의 회귀 테스트 코드 작성 완료. CI 컴파일·단위 테스트 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
