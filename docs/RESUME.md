@@ -1,0 +1,44 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+App page: N/A — 빠른 세션 재개 인덱스
+-->
+
+# RESUME — 빠른 작업 재개
+
+> 새 세션은 이 파일을 먼저 읽고 live GitHub 상태와 대조한다. 이 문서는 인덱스이며, 상세 상태의 기준은 CURRENT_WORK_STATE다.
+
+## 저장소 포인터
+- Repository: `mblur4140-bit/love-match-ai`
+- Branch: `theme2-current`
+- 작성 기준 HEAD: `6ca951db3e5ce6a4adda7ae291d98c21aefaa58b`
+- 기준 HEAD CI: run #52013384662 — completed / success
+- 현재 작업 묶음: `2026-12-27-profile-lifecycle-01`
+- 상세 상태: `docs/CURRENT_WORK_STATE.md`
+- 변경 원장: `docs/WORK_LOG.md` (append-only)
+- 장기 계획: `docs/MASTER_WORK_PLAN.md`
+
+## 마지막 작업 주제
+회원가입 → Supabase Auth 사용자 생성 → `public.profiles` row 생성 → 최초 프로필 조회 → 저장·복원 생명주기 감사. 프로필과 친구/관계 연결 데이터는 별도 개념이며 혼동하지 않는다.
+
+## 확인된 코드·DB 근거
+1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
+2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
+3. `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`도 `handle_new_auth_user()`를 교체하고 `public.profiles` insert를 수행한다.
+4. 두 경로가 존재하므로 실제 배포·마이그레이션 적용 기준과 trigger 보장 여부를 확인해야 한다. 운영 Supabase DB에 적용됐다고 단정하지 않는다.
+5. 앱의 `CloudProfileApi.load()`는 인증 사용자 ID로 본인 `profiles` row를 조회하고, `save()`는 upsert 경로를 사용한다. 가입 직후 호출·오류 복구·복원 연결은 추가 추적 대상이다.
+
+## 다음 실행 순서
+1. live branch HEAD와 그 SHA의 CI를 다시 확인한다.
+2. `supabase/config.toml`, backend migration 적용 안내, CI/workflow 및 migration 전체 목록으로 실제 배포 기준 경로를 확정한다.
+3. Auth 가입/게스트 전환 → DB trigger → profiles 생성의 연결과 중복/누락 가능성을 검증한다.
+4. 앱 로그인 직후 load, profile save/upsert, MainActivity 상태 복원 및 실패 복구를 대조한다.
+5. RLS/grant/trigger 권한과 테스트를 확인한다.
+6. 재현 가능한 결함에 한해 최소 수정·회귀 테스트를 적용한다.
+7. 묶음 종료 시 RESUME 및 CURRENT_WORK_STATE 갱신, WORK_LOG append-only 기록, 최종 HEAD와 해당 SHA CI 확인.
+
+## 빠른 재개 규칙
+- 먼저 이 파일과 live HEAD/CI를 확인하고, 그 다음 CURRENT_WORK_STATE와 필요한 코드·마이그레이션만 선택적으로 읽는다.
+- WORK_LOG 전체를 반복해서 읽지 말고 최신 관련 기록만 확인한다.
+- CI 대기 중에도 독립 작업은 계속한다. 실패·위험·권한 부족·사용자 결정이 필요한 경우만 중단 보고한다.
+- 확인하지 않은 운영 DB 적용, 테스트, CI, 실기기 결과는 완료로 표시하지 않는다.
