@@ -13875,3 +13875,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `26ebba2dc8eecbaaf400a2225cd5a192e526c85a`
 - 정확한 diff 요약: 전문 관계 리포트 내 5개 `observedFacetCount >= 2` 조건을 `>= 3`으로 강화하고, 혼합 커버리지 회귀 테스트 1개 추가.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:47:20 KST — 두 사람 CORE DNA 전문 리포트의 3응답 기준 누락 경로 기록
+
+- 작업자: ChatGPT (공식 작업 로그 정합성 확인)
+- 앱 페이지: ACTIVE 내 리포트(11)에서 생성·열람하는 두 사람의 CORE DNA 비교 전문 리포트; 별도 관계별 분석 진입 화면은 HOLD로 유지
+- 대형 기능 모듈: 두 사람 관계 리포트의 개인별 강점·조율점·상호 역동·비교 영역 선정
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngine.individualAdjustmentNotes`, `mutualDynamicNotes`, `create(compatibility, first, second, coach)`, `create(compatibility, first, second)`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 궁합 엔진과 코칭 엔진의 최소 응답을 3개로 통일한 뒤 전문 리포트 어댑터의 개인별 강점·성장 영역·상호 역동·요약 섹션 선정에 2개 응답 기준이 남아 있지 않은지 재검토. 공식 브랜치에 이미 반영된 후속 소스 커밋을 확인했으나 작업 로그 항목이 없어 기록 정합성을 보완.
+- 변경 내용: 현재 브랜치에 존재하는 후속 소스 커밋은 개인별 조율 노트, 상호 역동 노트, 쌍 리포트 섹션 순위, 관계별 두 사람 보고서의 강조 영역 필터를 모두 영역별 직접 비교 응답 3개 이상으로 통일. 기존 회귀 테스트 `pairReportDoesNotPromoteTwoAnswerDomainsWhenCoverageIsBroad`가 커버리지 35% 이상인 상태에서 2응답 영역이 각 출력 목록에서 제외되는지 확인하도록 이미 구성되어 있음을 재확인. 이 로그 항목은 기존 소스 변경을 새로 적용한 것이 아니라 누락된 이력 기록을 보완.
+- 기준 커밋: `ce0e861da72fb04ed918e4d1850844a7ed4e65b1`
+- 소스 결과 커밋: `4e50b8b4c4351182cfa626c79de1544a427dafb7`
+- 로그 보완 커밋: 후속 기록
+- 정확한 diff 요약: 소스 커밋에서 `observedFacetCount >= 2` 조건 4곳을 `>= 3`으로 통일. 본 항목에서는 소스 수정 없이 이 변경의 누락 로그만 append.
+- 검증 상태: 소스 커밋 diff와 기존 회귀 테스트를 확인. 소스 커밋 대상 CI #2762 진행 중. APK 미빌드, 실기기 미검증.
