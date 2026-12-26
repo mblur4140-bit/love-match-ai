@@ -741,6 +741,8 @@ class DraftAssessmentBankTest {
 
         val metricLabels = mapOf(
             EvidenceMetric.FREQUENCY to "경험 빈도",
+            EvidenceMetric.OCCURRENCE_COUNT to "발생 횟수",
+            EvidenceMetric.OBSERVATION_COUNT to "주변 관찰 횟수",
             EvidenceMetric.AGREEMENT to "동의 정도",
             EvidenceMetric.IMPACT to "불편·생활 영향",
             EvidenceMetric.DURATION to "지속 기간",
@@ -1158,17 +1160,27 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(eating, eatingQuestion).metric)
 
         val bipolar = DraftAssessmentBank.byRoute(131)!!
-        (1..12).map { "BIP-%02d".format(it) }.plus("BIP-14").forEach { id ->
+        (1..12).forEach { number ->
+            val id = "BIP-%02d".format(number)
             val question = bipolar.questions.single { it.id == id }
             val rule = DraftAssessmentEngine.ruleFor(bipolar, question)
-            assertTrue("$id must ask for the number of distinct occurrences",
+            assertTrue("$id must ask for the number of distinct annual episodes",
                 question.prompt.contains("몇 차례"))
-            assertEquals("$id counts episodes/observations",
-                EvidenceMetric.FREQUENCY, rule.metric)
+            assertEquals("$id counts annual episode occurrences",
+                EvidenceMetric.OCCURRENCE_COUNT, rule.metric)
             assertTrue("$id response labels must represent occurrence counts",
                 rule.options.filter { it.score != null }.all {
                     it.text.contains("없었다") || it.text.contains("없다") || it.text.contains("차례") || it.text.contains("반복")
                 })
+        }
+        val observed = bipolar.questions.single { it.id == "BIP-14" }
+        assertEquals(EvidenceMetric.OBSERVATION_COUNT,
+            DraftAssessmentEngine.ruleFor(bipolar, observed).metric)
+        (18..23).forEach { number ->
+            val id = "BIP-%02d".format(number)
+            val question = bipolar.questions.single { it.id == id }
+            assertTrue("$id uses a monthly frequency reference", question.prompt.contains("한 달 평균"))
+            assertEquals(EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(bipolar, question).metric)
         }
 
         val impactQuestion = bipolar.questions.single { it.id == "BIP-15" }
@@ -1429,7 +1441,7 @@ class DraftAssessmentBankTest {
             Triple(128, "ATE-01", EvidenceMetric.FREQUENCY),
             Triple(129, "PAN-01", EvidenceMetric.FREQUENCY),
             Triple(130, "TR-01", EvidenceMetric.IMPACT),
-            Triple(131, "BIP-01", EvidenceMetric.FREQUENCY),
+            Triple(131, "BIP-01", EvidenceMetric.OCCURRENCE_COUNT),
             Triple(Theme2Routes.BPD_TEST, "BPD-01", EvidenceMetric.AGREEMENT),
             Triple(Theme2Routes.EMOTION_TEST, "EMO-01", EvidenceMetric.AGREEMENT),
             Triple(Theme2Routes.EMPATHY_TEST, "EMP-01", EvidenceMetric.AGREEMENT),
