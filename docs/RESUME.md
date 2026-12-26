@@ -26,9 +26,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `63b11bde18964065e508183e3da060d01ead1c23` (상태 문서·WORK_LOG 갱신 포함)
-- 해당 HEAD push CI: run #3009 / `52022435355` — queued; 완료 전 성공으로 간주하지 않는다.
-- 최신 리포트 소스 커밋: `310cd406d6c9503982cb002b1a3b2042690067e9`; run #3006 / `52022269583`은 마지막 확인 시 in_progress.
+- 마지막 확인 live HEAD: `a3bcd520182ae788ade013db27fe5b6468d53836` (CURRENT_WORK_STATE 갱신 직전 확인값; 후속 문서 커밋으로 변경됨)
+- 해당 HEAD push CI: run #3027 / `52023392118` — queued; 완료 전 성공으로 간주하지 않는다.
+- 최신 리포트 소스/테스트 커밋: `a52414130b34429839b756f01307a6a471d87a96`; run #3026 / `52023373533` — in_progress. 이전 연속 SHA #3025 / `52023225422`도 in_progress.
 - 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
@@ -114,7 +114,8 @@ ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 rout
 
 ## 2026-12-27 1차 리포트 작업 재개 포인터
 
-- 현재 상세 상태 및 다음 작업: `docs/CURRENT_WORK_STATE.md` 14절.
+- 현재 상세 상태 및 다음 작업: `docs/CURRENT_WORK_STATE.md` 14절 및 14-1절.
+- 최신 추가 작업: 양극성 기분 변화 리포트의 BIP-16/BIP-17 및 지속 기간 맥락 서술을 통찰 중심으로 정리하고, 회귀 테스트 기대값을 갱신했다. 결과와 CI 상태는 CURRENT_WORK_STATE 14-1절 및 WORK_LOG 최신 항목을 따른다.
 - 이번 묶음에서 Draft 일반 리포트 벡터 시각화, 레이더 축 번호·범례, 미측정 스트레스 요인 연결 제거, contextOptions 본문 재진술 제거를 반영했다.
 - 맥락 재진술 방지 테스트 조합 run #3000 / `52022061388`은 completed/success. route 124 그래프 수정 run #2996 / `52021924584`도 completed/success.
 - 최신 코드/테스트 CI #3002, #3004, #3006은 마지막 확인 시 실행 중. 최신 문서 HEAD #3009는 queued. 각 결과를 정확한 SHA 기준으로 다시 확인한다.
