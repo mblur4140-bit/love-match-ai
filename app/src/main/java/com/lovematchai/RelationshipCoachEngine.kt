@@ -56,7 +56,7 @@ object RelationshipCoachEngine {
         val expectedCount = LoveDnaEngine.dimensions.sumOf { it.facets.size }
         val coverage = if (expectedCount == 0) 0 else
             ((observedCount * 100.0 / expectedCount).roundToInt()).coerceIn(0, 100)
-        val reportable = evidenceByDimension.filter { it.observedFacetCount >= 2 }
+        val reportable = evidenceByDimension.filter { it.observedFacetCount >= 3 }
         val ranked = if (coverage >= 35 && reportable.size >= 2) {
             reportable.sortedByDescending { it.averageDifference }
         } else emptyList()

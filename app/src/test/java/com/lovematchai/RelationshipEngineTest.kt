@@ -114,6 +114,35 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun relationshipCoachDoesNotPromoteTwoAnswersPerDimensionToPersonalizedComparison() {
+        val selectedQuestions = LoveDnaEngine.questionsForDepth(2)
+            .groupBy { it.dimensionId }
+            .flatMap { (dimensionId, questions) ->
+                questions.take(if (dimensionId == "emotion" || dimensionId == "conflict") 2 else 3)
+            }
+        val firstAnswers = selectedQuestions.map { question ->
+            LoveAnswer(question.id, if (question.dimensionId == "emotion" || question.dimensionId == "conflict") 1 else 3)
+        }
+        val secondAnswers = selectedQuestions.map { question ->
+            LoveAnswer(question.id, if (question.dimensionId == "emotion" || question.dimensionId == "conflict") 5 else 3)
+        }
+        val first = LoveDnaEngine.buildReport(2, firstAnswers, selectedQuestions)
+        val second = LoveDnaEngine.buildReport(2, secondAnswers, selectedQuestions)
+        val plan = RelationshipCoachEngine.create(first, second)
+        val sparseTitles = setOf(
+            first.dimensions.first { it.dimension.id == "emotion" }.dimension.title,
+            first.dimensions.first { it.dimension.id == "conflict" }.dimension.title
+        )
+
+        assertEquals(2, first.responses.count { it.dimensionId == "emotion" })
+        assertEquals(2, second.responses.count { it.dimensionId == "conflict" })
+        assertFalse(sparseTitles.contains(plan.focusTitle))
+        assertFalse(sparseTitles.any { plan.firstLetter.contains(it) })
+        assertFalse(sparseTitles.any { plan.secondLetter.contains(it) })
+        assertTrue(plan.sharedUnderstanding.contains("비슷하게 나타났어요"))
+    }
+
+    @Test
     fun relationshipCoachDoesNotInferDifferencesFromSparseEstimatedFacets() {
         val sparseQuestions = LoveDnaEngine.questionsForDepth(2)
             .groupBy { it.dimensionId }
