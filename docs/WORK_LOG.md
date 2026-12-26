@@ -10863,3 +10863,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `6a4b4f787432b39da4677be97fc9146fe0f97235`.
 - 소스 커밋: `9df9521e28ed01bf11fc49ca0686520b1464df8d` (`Theme2Design.kt`), `68de3be821263d00bf4eee582f98e2c4f5fe460d` (`Theme2Screens.kt`).
 - 검증 상태: 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 11:37:57 KST — CORE DNA 페이지 지도에 실제 수정된 UI·라우트 파일 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 구형 나를 알아가기(100, HOLD), 구형 CORE DNA 라우트(1, HOLD)
+- 대형 기능 모듈: 구형 메뉴 항목 제거 및 라우트 제목 전환
+- 작은 세부 모듈: `Theme2SelfScreen`, `Theme2Routes.title`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 구형 CORE DNA 페이지 정리에서 실제 변경한 UI 파일과 라우트 제목 파일이 페이지 지도 구현 파일 목록에 빠져 있었음.
+- 변경 내용: CORE DNA 페이지의 관련 소스 경로에 `Theme2Screens.kt`, `Theme2Design.kt`를 추가해 추적 관계를 정확히 반영.
+- 기준 HEAD: `86d66086375eb71b16ac3cd771db2f1b3105f47a`.
+- 문서 커밋: `27aa72e3eac1bc3ee930c67a4804895137d61c41`.
+- 검증 상태: 페이지 지도 저장 확인. 최신 소스 CI 진행 중. APK 미빌드.
