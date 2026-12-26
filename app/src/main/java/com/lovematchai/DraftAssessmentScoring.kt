@@ -984,17 +984,17 @@ internal object DraftAssessmentEngine {
             answer.contains("별도의 기분·에너지 저하 시기는 없었다") -> if (professional) {
                 "별도 기분·에너지 저하 시기가 없었다는 맥락 응답이 확인되었습니다. BIP-16은 점수화하지 않는 시기 확인 항목입니다."
             } else {
-                "별도의 기분·에너지 저하 시기는 없었다고 답했어요. 이 응답은 시기 맥락으로만 기록하고 점수에는 합산하지 않았어요."
+                "별도의 기분·에너지 저하 시기는 없었어요. 이 응답은 시기 맥락으로만 기록하고 점수에는 합산하지 않았어요."
             }
             answer.contains("그런 시기가 있었다") -> if (professional) {
                 "평소보다 기분·에너지가 크게 낮아져 일상에 영향을 준 별도 시기가 있었다는 응답이 확인되었습니다. 이는 시기 맥락 정보이며 점수나 진단 판단에 합산하지 않습니다."
             } else {
-                "기분과 에너지가 평소보다 크게 낮아져 일상에 영향을 준 별도 시기도 있었다고 답했어요. 이 응답은 별도 시기 맥락으로만 기록하고 점수에는 합산하지 않았어요."
+                "기분과 에너지가 평소보다 크게 낮아져 일상에 영향을 준 별도 시기를 겪은 적이 있어요. 이 응답은 별도 시기 맥락으로만 기록하고 점수에는 합산하지 않았어요."
             }
             else -> if (professional) {
                 "별도 기분·에너지 저하 시기 여부는 판단하기 어렵다는 응답입니다. 해당 맥락 항목은 점수화하지 않습니다."
             } else {
-                "별도의 기분·에너지 저하 시기가 있었는지는 판단하기 어렵다고 답했어요. 이 응답은 점수에 합산하지 않았어요."
+                "별도의 기분·에너지 저하 시기 여부는 아직 분명하지 않아요. 이 응답은 점수에 합산하지 않았어요."
             }
         }
     }
@@ -1196,7 +1196,7 @@ internal object DraftAssessmentEngine {
                 EvidenceMetric.DURATION -> listOf(
                     "그 장면이 오래 이어지는 일은 드물었어요.", "대체로 짧게 지나가는 장면이었어요.",
                     "이 경험의 지속 기간에 관한 응답은 중간 범위였어요.", "여러 날 이어지는 장면으로 나타났어요.",
-                    "일주일 이상 이어지는 시기도 보고됐어요."
+                    "일주일 이상 이어지는 시기도 있었어요."
                 )[band]
                 EvidenceMetric.FREQUENCY -> listOf(
                     "이 경험은 드물게 나타났어요.", "가끔 경험하는 편이에요.",
@@ -1205,7 +1205,7 @@ internal object DraftAssessmentEngine {
                 )[band]
                 EvidenceMetric.IMPACT -> listOf(
                     "일상에 미친 영향은 크지 않은 편이에요.", "영향이 생겨도 대체로 감당 가능한 수준이었어요.",
-                    "일상에 미친 영향은 중간 정도로 보고됐어요.", "일부 일상 활동에 뚜렷한 부담을 주었어요.",
+                    "일상에 미친 영향은 중간 정도였어요.", "일부 일상 활동에 뚜렷한 부담을 주었어요.",
                     "일상 흐름에 상당한 부담으로 작용했어요."
                 )[band]
                 EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
@@ -1250,7 +1250,7 @@ internal object DraftAssessmentEngine {
                 )[band]
                 EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
                     "경험 자체의 강도는 낮았어요.", "강하게 느껴지는 순간은 많지 않았어요.",
-                    "경험 자체의 강도는 중간 수준으로 보고됐어요.", "비교적 강하게 경험했어요.",
+                    "경험 자체의 강도는 중간 수준이었어요.", "비교적 강하게 경험했어요.",
                     "경험의 강도가 매우 높게 느껴졌어요."
                 )[band]
                 EvidenceMetric.AGREEMENT -> listOf(
@@ -1360,7 +1360,7 @@ internal object DraftAssessmentEngine {
             allDurationItemsConfirmNoEpisode && professional ->
                 "최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다는 응답이 확인됩니다. 이를 짧은 지속 기간을 보고한 것으로 해석하지 않습니다."
             allDurationItemsConfirmNoEpisode ->
-                "최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다고 답했어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."
+                "최근 12개월 동안 두 지속 기간 문항 모두 해당 시기는 없었어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."
             hasUnresolvedAnswer && professional ->
                 "한 지속 기간 문항에서는 해당 시기가 없었다는 응답이 확인됐지만, 다른 지속 기간 문항은 판단하기 어려워 전체 기간을 하나로 단정하지 않습니다."
             hasUnresolvedAnswer ->

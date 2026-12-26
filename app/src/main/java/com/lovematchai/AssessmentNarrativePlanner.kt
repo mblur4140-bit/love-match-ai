@@ -360,25 +360,25 @@ internal object AssessmentNarrativeInsightComposer {
         if (count == 0) return null
         val detail = when (metric) {
             EvidenceMetric.FREQUENCY ->
-                if (lowerClustered) "자주 경험했다고" else "드물게 경험했다고"
+                if (lowerClustered) "자주 경험하는 모습이" else "드물게 경험하는 모습이"
             EvidenceMetric.AGREEMENT ->
-                if (lowerClustered) "해당 내용에 더 가깝다고" else "해당 내용과 거리가 있다고"
+                if (lowerClustered) "해당 내용에 더 가까운 반응이" else "해당 내용과 거리가 있는 반응이"
             EvidenceMetric.IMPACT ->
-                if (lowerClustered) "생활 영향이 크다고" else "생활 영향이 크지 않다고"
+                if (lowerClustered) "생활 영향이 큰 모습이" else "생활 영향이 크지 않은 모습이"
             EvidenceMetric.DURATION ->
-                if (lowerClustered) "경험이 오래 이어졌다고" else "경험이 짧게 이어졌다고"
+                if (lowerClustered) "경험이 오래 이어지는 경우가" else "경험이 짧게 이어지는 경우가"
             EvidenceMetric.EXPERIENCE_INTENSITY ->
-                if (lowerClustered) "강하게 경험했다고" else "강하게 경험하지는 않았다고"
+                if (lowerClustered) "경험을 강하게 느끼는 경우가" else "경험을 강하게 느끼지 않는 경우가"
             EvidenceMetric.DIRECTIONAL_PREFERENCE ->
-                "반대 방향을 선택한다고"
+                "반대 방향의 선호가"
             EvidenceMetric.ENDORSED_BEHAVIOR ->
                 if (assessmentId == "assessment-psychopathy") {
-                    if (lowerClustered) "해당 선택 경향이 뚜렷하다고" else "해당 선택 경향이 약하다고"
+                    if (lowerClustered) "해당 선택 경향이 뚜렷한 모습이" else "해당 선택 경향이 약한 모습이"
                 } else {
-                    if (lowerClustered) "실행 부담이 크다고" else "실행 부담이 적다고"
+                    if (lowerClustered) "실행 부담이 큰 모습이" else "실행 부담이 적은 모습이"
                 }
         }
-        return "다만 ${count}개 문항에서는 $detail 답했어요."
+        return "다만 ${count}개 문항에서는 $detail 나타나요."
     }
 
     private fun generalObservation(

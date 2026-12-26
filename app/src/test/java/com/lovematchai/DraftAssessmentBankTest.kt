@@ -237,7 +237,7 @@ class DraftAssessmentBankTest {
             if (mixed) assertEquals(0.0, domain.meanScore!!, 0.0) else assertNull(domain.meanScore)
             assertTrue(result.generalText.contains("변화가 반복됐다고 답한 2개 문항"))
             assertTrue(result.professionalText.contains("정확한 횟수를 알기 어려운 2개 문항은 정량 평균에서 제외했습니다"))
-            assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않으며"))
+            assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않습니다."))
             assertFalse(result.generalText.contains(recurrence))
             assertFalse(result.professionalText.contains(recurrence))
             if (mixed) {
@@ -255,7 +255,7 @@ class DraftAssessmentBankTest {
             Triple(
                 "여러 변화가 같은 시기에 함께 나타났다",
                 "여러 변화가 같은 시기에 함께 나타난 양상이 확인돼요.",
-                "시기 확인 응답은 여러 변화가 동일 시기에 겹쳤음을 시사합니다."
+                "시기 확인 응답은 여러 변화가 동일 시기에 겹쳤음을 시사하는 맥락 정보입니다."
             ),
             Triple(
                 "각 변화가 서로 다른 시기에 나타났다",

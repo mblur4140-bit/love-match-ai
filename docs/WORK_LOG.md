@@ -13245,3 +13245,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 일반 리포트는 실제 응답 신호에 따라 세 분포를 구분해 서술(모두 중간, 양방향 상반, 중간 중심 일부 한쪽). 전문 리포트는 중앙 평균에서 한 방향을 정하지 않는다는 점과 실제 평균 척도를 표시하고 이미 생성되는 문항분포 근거와 중복하지 않음. 대표 유형 '?' 안내는 양쪽 선택 각각의 강도가 작다는 의미가 아니라 평균이 중앙에 가깝다는 의미로 명확화. 실제 NBTI 은행 전체 문항으로 세 조합의 평균, '?' 코드, 문장 차이, 근거 없는 상황 적응 단정 금지를 확인하도록 회귀 테스트 추가 및 기존 기대값 정렬. 유형 분류 임계값·비율·문항·점수·저장·권한·디자인은 변경 없음.
 - 기준 커밋: `a396cd7a731f506cbdead3fe576d0c6ef0ea545b`; 변경 blob SHA `d1e3d46c0649fb745762952488e71a6c3ce48429`, `ac15cb8cd30499b01957ffe9ac42f1140da830f2`, `887f16db8d5fd88ed4d1a3a3d92481ac0dab3b0b`. 이 세 blob의 서술 분기 및 회귀 테스트 변경과 WORK_LOG 끝 append만 포함한 원자적 커밋.
 - 검증 상태: 정확한 최신 소스·테스트 blob과 실제 NBTI 척도, 호출 분기 정적 확인. 새 커밋 CI 대기. 중간 APK 미빌드, 실기기 미검증.
+
+
+### 2026-12-26T16:13:59 KST — 일반·전문 리포트 반복 종결 제거 및 BIP 시기 문구 회귀 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135 중 실제 검사 리포트)
+- 대형 기능 모듈: 공통 응답 분포 서술 및 양극성 관련 시기 맥락 서술
+- 작은 세부 모듈: `AssessmentNarrativePlanner.minorityObservation`, `generalObservation`; `DraftAssessmentEngine.bipolarLowPeriodNarrative`, 기간·영향·강도 응답 문장; `DraftAssessmentBankTest.bipolarUnquantifiedRecurrenceIsPreservedWithoutAnInventedCountOrScore`, `bipolarTimingAnswerRemainsAuthoritativeWhenRecurrenceCountIsUnknown`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 무한 리포트 서술형 오류 검증 계속. run 51912950373/job 160502210936의 실제 로그에서 384개 중 3개 실패를 특정하고, 일반 리포트에서 답변 회고형 종결 및 전문 리포트에서 보고형 종결이 반복되는 문제를 줄임.
+- 변경 내용: 소수 응답 문장을 문항에서 실제로 드러난 경험·선호 중심으로 수정하고 `답했어요` 종결 제거. BIP-16의 없음/있음/불명확 선택지와 기간·영향·강도 문장을 직접적인 자연어로 정리. 반복 횟수 문구 및 BIP-17 동일 시기 문장의 테스트 기대값을 현행 의도된 출력과 일치시킴. 응답 점수, 분포 임계값, 문항, 데이터, 진단 기준, UI 및 기능은 변경하지 않음.
+- 기준 커밋: `0113404b0d7b1fad0d2ca96ab6810b1e8c4030be`; 정확한 diff: 위 3개 코드/테스트 파일의 지정 문자열 교체와 본 항목의 WORK_LOG append.
+- 검증 상태: 실패 테스트 3개의 정확한 이름·줄 번호 및 384개 중 3개 실패를 CI 로그에서 확인. 새 커밋 push validation으로 재검증 예정. 이 실행에서 로컬 Gradle 테스트는 수행하지 않음. APK 미빌드, 실기기 미검증.
