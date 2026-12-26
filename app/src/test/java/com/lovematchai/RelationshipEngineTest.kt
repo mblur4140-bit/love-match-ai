@@ -107,6 +107,10 @@ class RelationshipEngineTest {
         assertTrue(plan.secondLetter.contains("당신"))
         assertTrue(plan.sharedUnderstanding.contains("직접 비교 가능한"))
         assertTrue(plan.nextConversation.contains("직접 응답 차이가 확인됐어"))
+        assertFalse(plan.sharedUnderstanding.contains("$" + "{"))
+        assertFalse(plan.nextConversation.contains("$" + "{"))
+        assertTrue(plan.firstLetter.contains("직접 비교 가능한 세부 선택"))
+        assertTrue(plan.secondLetter.contains("직접 비교 가능한 세부 선택"))
     }
 
     @Test
