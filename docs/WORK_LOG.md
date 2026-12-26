@@ -10616,3 +10616,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `7ae2b33aea1d1b6393d7a7e654235868d8c29b72`.
 - 소스 정리 커밋: `1c0e875ccfa1afc8efa1541910d6c2bcf373a58a`.
 - 검증 상태: 저장 확인. 최신 회귀 테스트 CI 대기. APK 미빌드.
+
+
+### 2026-12-26T11:10:27.686+09:00 KST — 생활형 문장 전환에 따른 기존 분포 테스트 4건 보정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 공통 응답 근거 기반 서술 엔진 및 Draft 검사 리포트
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 빈도 측정 분산·안정 패턴 회귀 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `AssessmentNarrativeStoryIntegrationTest.kt`, `DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 최신 CI에서 공통 서술 교체로 인해 기존 테스트 4건이 이전 내부 분석 문구 또는 이전 응답 분포 설명을 기대해 실패함을 확인.
+- 변경 내용: 빈도 지표의 안정 응답은 '여러 장면에서 비슷한 빈도', 넓은 분산은 '거의 신경 쓰이지 않는 때와 자주 의식되는 때'라는 실제 새 출력으로 검증하도록 단언 갱신. 전문형 수치 분포 검증, 선택 키워드가 아니라 실제 측정 지표를 따라가는지 확인, facet 라벨 확인은 유지. 운영 코드·점수·유형 산출은 변경하지 않음.
+- 기준 HEAD: `f0674e8a1691a89f342e7c3ceafeb445633cc42f`.
+- 테스트 커밋: `4adb62d6770377f088f51a7d6888a05523b63885`, `08f23dec241f60c3520c37139f2d3f4344a01922`, `f0cb2c96166f1d05ed40081d61ac79710ae6d1e6`.
+- 검증 상태: 네 실패 지점에 대응하는 테스트 기대값 갱신 완료. 최신 전체 CI 대기. APK 미빌드.
