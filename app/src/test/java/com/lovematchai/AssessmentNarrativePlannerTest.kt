@@ -71,7 +71,7 @@ class AssessmentNarrativePlannerTest {
         assertFalse(general.contains("실행이 쉽지 않은"))
     }
 
-    @Test fun consistentBehaviorResponsesDoNotClaimItemDifferences() {
+    @Test fun consistentBehaviorResponsesAreNotDescribedAsVariableInProfessionalNarrative() {
         for (assessmentId in listOf("assessment-psychopathy", "assessment-adhd")) {
             val base = facet("behavior", "행동 영역", "BEHAVIOR", listOf(0.0, 0.0, 0.0), 3)
             val behavior = base.copy(
