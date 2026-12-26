@@ -28,10 +28,14 @@ class Theme2RouteTest {
         assertTrue(Theme2Route.PREMIUM.isVisible(false, true, false))
     }
 
-    @Test fun coreFeaturesRemainAvailable() {
-        listOf(Theme2Route.HOME, Theme2Route.ASSESSMENT,
-            Theme2Route.COMPATIBILITY, Theme2Route.REPORTS,
-            Theme2Route.PROFILE, Theme2Route.TRAINING).forEach {
+    @Test fun retiredCoreAssessmentRouteIsHidden() {
+        assertFalse(Theme2Route.ASSESSMENT.isVisible(false, false, false))
+    }
+
+    @Test fun remainingCoreRoutesStayAvailable() {
+        listOf(Theme2Route.HOME, Theme2Route.COMPATIBILITY,
+            Theme2Route.REPORTS, Theme2Route.PROFILE,
+            Theme2Route.TRAINING).forEach {
             assertTrue(it.isVisible(false, false, false))
         }
     }
