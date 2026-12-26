@@ -1448,7 +1448,7 @@ internal object DraftAssessmentEngine {
         EvidenceMetric.DURATION -> "지속 기간"
         EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
         EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
-        EvidenceMetric.ENDORSED_BEHAVIOR -> "행동·경험 신호"
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험 정도"
     }
 
     private fun contextLabel(tag: String): String? = when (tag) {
