@@ -11773,3 +11773,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 +          test "$actual_sha" = "${GITHUB_SHA}"
 +          echo "Validating canonical Theme 2 from verified commit $actual_sha"
 ```
+
+
+### 2026-12-26 15:11:06 KST — 전문 이야기 리포트의 추가 이점 문장 연결 자연스럽게 수정
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 첫 번째·두 번째 이야기 professionalText benefit lead-in
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 이야기 자료의 `additionalBenefit`은 완결된 서술문인데, 전문 리포트가 이를 '추가 이점은 [완결문]'처럼 연결해 문장 구조가 어색해질 수 있었음.
+- 변경 내용: 두 이야기 위치 모두 '이 조건에서 기대되는 추가 이점은 다음과 같습니다.'라는 안내 뒤에 완결된 이점 문장을 배치. 두 개 이상의 이야기 각각에 이 문장 연결이 적용되는지 회귀 테스트 추가.
+- 기준 커밋: `48b78fb630d020a7d7053c329d185e7203d73aaf`.
+- 소스 수정 커밋: `0c393b43d48a824435d4a73e1df9e14cc77258c4`.
+- 회귀 테스트 커밋: `caf64fa0d782c77023e2abca6ada1710f6f1ac35`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
