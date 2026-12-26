@@ -12366,3 +12366,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `b74ffdab51ce1ebfc54e76492bee955efd6eabf8`.
 - 회귀 테스트 커밋: `9f3c8963aa0d9280adc09f7cd587fa09cafcd940`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:29:05 KST — ADHD 부담 척도와 사이코패스 선택 경향 테스트 분리
+
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 행동 응답 해석
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.behaviorReportsUseTheForwardZeroToFourSignalBands`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: ADHD와 사이코패스가 모두 0~4 정방향 자기보고 척도를 쓰지만, ADHD는 실행 부담으로, 사이코패스는 측정된 선택 경향으로 서술하도록 분리한 뒤 기존 공통 테스트가 사이코패스에도 ADHD의 '부담' 표현을 요구하는 모순이 남아 있었음.
+- 변경 내용: ADHD의 낮음/중간/높음은 부담 응답 밴드로, 사이코패스는 낮음/중간/높음의 자기보고 선택 경향으로 별도 검증. 사이코패스 문장에 ADHD 부담 표현이 섞이지 않는지 확인. 제품 점수·질문·서술 소스는 변경하지 않음.
+- 기준 커밋: `7c9c1e19432ea84902df4309023a180054ab5f4a`.
+- 회귀 테스트 커밋: `7c9c1e19432ea84902df4309023a180054ab5f4a`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
