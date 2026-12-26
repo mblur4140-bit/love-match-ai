@@ -14293,3 +14293,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: `docs/WORK_LOG.md` 끝에 본 재검증과 이전 판정 정정만 append. 제품 소스·테스트 변경 없음.
 - 검증 상태: 최신 공식 HEAD의 matcher, composer, Draft report assembly 및 통합 테스트 정적 검토 완료. 신규 Gradle 테스트 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T23:52:57.405+09:00 KST — route 123 최종 출력 정정 로그 커밋 SHA 확정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 검증 이력 추적
+- 대형 기능 모듈: append-only 오류검증 기록
+- 작은 세부 모듈: `docs/WORK_LOG.md`의 route 123 최종 문장 중복 여부 재판정 항목
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 직전 정정 기록의 GitHub 반영 결과 SHA를 별도 이력으로 확정.
+- 변경 내용: route 123의 매칭 데이터 중복 가능성과 최종 composer의 첫 번째 이야기 전용 대비 문장 출력 분기를 구분하고 이전 사용자 노출 중복 주장을 철회한 로그 기록의 결과 커밋 SHA는 `2326a0b6f7a4d69f8d443d20772ff7ccbbc9592f`이다. 기존 기록은 수정하지 않는다.
+- 기준 커밋: `2326a0b6f7a4d69f8d443d20772ff7ccbbc9592f`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 직전 정정 로그 항목의 결과 커밋 SHA만 별도 append-only 추가.
+- 검증 상태: 직전 로그 갱신 성공. 본 SHA 확정 항목의 결과 커밋은 브랜치 HEAD 재조회로 확인 예정.
