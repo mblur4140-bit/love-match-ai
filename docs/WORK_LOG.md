@@ -14952,3 +14952,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `af030afa783ac78c88caff4858ce9ae529a7a1f0`
 - 정확한 diff 요약: `docs/WORK_LOG.md` 끝에 CI #2848–#2852의 source SHA/run ID/단위 테스트 결과와 이전 작업 로그의 결과 커밋 SHA 교차 참조를 append.
 - 검증 상태: 최신 HEAD `af030afa783ac78c88caff4858ce9ae529a7a1f0`의 CI #2852 전체 성공 확인. 모든 실행은 APK 패키징 없음. APK 미빌드, 실기기 UI·실제 Android 파일 저장소 런타임 검증 미실시.
+
+
+## 2026-12-27T01:38:40+09:00 KST — 동일 영역의 의미별 서술에서 공통 장면 도입 중복 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: DraftAssessmentEngine 영역별 다중 의미·측정 지표 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarratives`, `DraftAssessmentEngine.domainNarrative`, `storyScene`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 기존 감사 범위를 축소하지 않고 3단계로 진행. 1단계에서 동일 영역 내 의미별 응답 그룹이 각자 같은 생활 장면 도입 문장을 출력하는 중복을 확인.
+- 재현 근거: 공감 능력 검사(EMP)에서 `공감 상황의 감정 구분·대처 자원` 도메인은 EMP-09/10의 `SYMPTOM_EXPERIENCE`와 EMP-17/18의 `PERSONAL_RESOURCE`가 동일 영역명·AGREEMENT 지표 아래 별도 그룹으로 묶인다. 기존 `domainNarratives`는 그룹별 `domainNarrative`를 그대로 이어 붙여 두 그룹 모두 동일한 `storyScene` 도입을 반복했다.
+- 변경 내용: 같은 도메인의 여러 의미/지표 해석은 각각 유지하되, 공통 생활 장면 문장은 해당 도메인 서술 묶음에서 최초 한 번만 표시하도록 조정했다. 첫 유효 서술이 장면 문장으로 시작하지 않는 맥락 전용 그룹인 경우 뒤의 첫 장면 문장을 보존한다. 점수·의미·지표·해석 문구 및 안전/비점수 응답 처리는 변경하지 않았다.
+- 기준 커밋: `f0bb685642f1b2dd1408252c3fd9304c1a43c758`
+- 소스 변경 커밋: `4ac1d82698cd203f39c58f68a78e276dcb5ad063`
+- 검증 상태: 현재 공식 브랜치 소스와 ACTIVE 검사 질문은행에서 EMP-09/10 및 EMP-17/18의 실제 동일 도메인·상이한 의미 그룹을 확인하고 수정했다. 회귀 테스트 추가 및 CI 검증은 후속 작업으로 진행 예정. APK 미빌드, 실기기 UI 미검증.
