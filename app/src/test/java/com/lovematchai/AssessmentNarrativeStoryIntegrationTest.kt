@@ -59,6 +59,25 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("실제 인물의 일화"))
     }
 
+    @Test fun storyCatalogDistinguishesPersonReferencesFromSceneReferences() {
+        assertEquals(
+            AssessmentStoryReferenceKind.PERSON,
+            AssessmentNarrativeStoryCatalog.findById("self-acceptance")?.referenceKind
+        )
+        assertEquals(
+            AssessmentStoryReferenceKind.SCENE,
+            AssessmentNarrativeStoryCatalog.findById("boundary-care")?.referenceKind
+        )
+        assertEquals(
+            AssessmentStoryReferenceKind.SCENE,
+            AssessmentNarrativeStoryCatalog.findById("high-standards")?.referenceKind
+        )
+        assertEquals(
+            AssessmentStoryReferenceKind.SCENE,
+            AssessmentNarrativeStoryCatalog.findById("conflict-avoidance")?.referenceKind
+        )
+    }
+
     @Test fun stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources() {
         val test = DraftAssessmentBank.byRoute(124)!!
         val answers = test.questions.map { question ->
