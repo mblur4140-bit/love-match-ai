@@ -216,15 +216,6 @@ internal object AssessmentNarrativeEngine {
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
         val meaning = scored.first().meaning
-        val metricLabel = when (scored.first().metric) {
-            EvidenceMetric.FREQUENCY -> "경험 빈도"
-            EvidenceMetric.AGREEMENT -> "동의 수준"
-            EvidenceMetric.IMPACT -> "생활 영향"
-            EvidenceMetric.DURATION -> "지속 시간"
-            EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
-            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
-            EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
-        }
         val minimum = scores.minOrNull() ?: 0.0
         val maximum = scores.maxOrNull() ?: 0.0
         val opposingResponses = if (scored.first().metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
