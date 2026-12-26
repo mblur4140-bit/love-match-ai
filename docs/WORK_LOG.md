@@ -12786,3 +12786,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 점수 1.0의 21개 의미·측정 지표 조합에서 상황별 변동, 장면별 차이, 일부 상황/장면 한정 표현이 생성되지 않는지 검사하는 회귀 테스트 추가. 질문·선택지·채점·제품 서술 로직은 변경하지 않음.
 - 기준 커밋: `75f96a907f77a76d0531e6a696f0cad9ff6e2680`; 테스트 변경 커밋: `ab279c3759d8dad7bbab1c68d3e450d8dff4e663`.
 - 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:39:28 KST — 덜 드러난 강점 자원 비교 문장을 비낙인형 생활 언어로 조정
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반·전문 리포트의 강점 대비 이야기
+- 대형 기능 모듈: 개인 자원 기반 이야기 서술의 대조 영역 설명
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.generalChallenge`의 LESS_ESTABLISHED_RESOURCE 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: '긍정적인 응답은 상대적으로 적었어요'가 다소 평가표처럼 들리고, 독자에게 무엇이 덜 드러났는지 자연스럽게 전달하지 못했음.
+- 변경 내용: '이번 검사에서 자원을 자주 활용한다는 응답이 두드러지지 않았어요'로 수정해 개인의 능력이나 가치가 아니라 해당 영역의 자기보고만 설명. 전문 리포트의 긍정적 자기보고 수치와 비판정 안내는 유지. 실제 낮은 자원 대비가 있는 synthetic fixture로 문구를 검증.
+- 기준 커밋: `f267fc1098c25845bebf2f1a5accf4333cd0893a`.
+- 소스 수정 커밋: `e783c5b4112073a4da202d2d74ba581d6e96a444`.
+- 회귀 테스트 커밋: `b691b34c9013265d867d825a87c58a27fea7cbbc`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
