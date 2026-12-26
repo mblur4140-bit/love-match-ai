@@ -13951,3 +13951,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `14b29e406f1273662192235e51a72dacc9d463b5`
 - 결과 커밋: `d91f25f1c229553c5308f2d06398cd9d8ee9caac`
 - 검증 상태: 변경된 분기 diff 및 브랜치 반영 확인. 이전 커밋 `14b29e4` CI는 공통 planner/composer의 QUANTITY exhaustive 분기 누락으로 컴파일 실패; 이 커밋의 CI run `51925107346` 진행 중. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26T18:01:12.827+09:00 KST — 보관 리포트의 QUANTITY 지표 라벨 누락 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 결과(라우트 118–135) 및 내 리포트(11)의 보관 결과 상세
+- 대형 기능 모듈: 추가 검사 일반·전문 리포트 보관 및 영역별 측정 지표 표시
+- 작은 세부 모듈: `DraftAssessmentScreen`의 `ArchivedReportSection.title` 생성용 `metricName` 매핑
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; QUANTITY 도입 후 CI에서 보관 리포트의 측정 지표 이름 `when` 식이 새 enum 값을 처리하지 않는 컴파일 오류 확인.
+- 변경 내용: `EvidenceMetric.QUANTITY`의 보관 영역 표시명을 `음주량`으로 추가. 기존 영역명·응답 수·점수·보관 형식 및 접근 정책은 변경하지 않음.
+- 기준 커밋: `5c686f13560b348a296cfd62c8bef05114fe7e5a`
+- 결과 커밋: `accf6b3b283f59ebc04b27ea1c09d9bd32643ca9`
+- 검증 상태: 소스 변경 및 브랜치 HEAD 반영 확인. 직전 CI run `51925107346`에서 이 누락 분기가 유일한 컴파일 오류로 확인됨. 새 커밋 CI 대기. APK 미빌드, 실기기 미검증.
