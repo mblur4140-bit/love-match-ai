@@ -11659,3 +11659,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `7d60a1eed906e2bbdcb1bbd0d2d44a5a883b33cb`.
 - 회귀 테스트 커밋: `eb13326d0142d2b8819154a8b0424a6207279e5a`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:06:45 KST — 이야기별 주의 문구 실제 출력과 미치환 템플릿 검증
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `story.caution` 출력 및 참조 종류별 안내
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 장면 참조용 안내 문장을 추가하는 과정에서 이야기별 주의 문구 보간식이 이스케이프되어, 실제 주의 문구 대신 템플릿 표현이 출력될 가능성을 발견.
+- 변경 내용: `story.caution`을 실제 문장으로 출력하도록 보정. SCENE 참조 테스트에서 장면 전용 안내, 해당 이야기의 실제 주의 문구, 인물 일화 문구의 미사용, 미치환 템플릿 문자열 부재를 함께 검증.
+- 기준 브랜치 커밋: `88bf06386c44420fba9c3ad9ad628a87f38e4e03`.
+- 선행 소스 보정 커밋: `7d60a1eed906e2bbdcb1bbd0d2d44a5a883b33cb`.
+- 회귀 테스트 커밋: `88bf06386c44420fba9c3ad9ad628a87f38e4e03`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
