@@ -720,8 +720,8 @@ class DraftAssessmentBankTest {
             }
             test.contextOptions.firstOrNull()?.let { selectedContext ->
                 val contextNote = "선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."
-                assertFalse("\${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
-                assertFalse("\${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
+                assertFalse("${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
+                assertFalse("${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
                 assertTrue(result.generalText.contains(contextNote))
                 assertTrue(result.professionalText.contains(contextNote))
             }
