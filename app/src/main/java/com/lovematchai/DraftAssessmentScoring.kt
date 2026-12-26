@@ -625,7 +625,7 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("상황에 따라 조정이나 추가 노력이 필요했다", 2),
                 DraftAnswerOption("여러 환경에서 지속적인 조정이나 지원이 필요했다", 3),
                 DraftAnswerOption("일상 주요 영역에서 지속적인 어려움과 지원 필요가 컸다", 4)
-            ), EvidenceMetric.IMPACT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+            ), EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE)
             "OCD-13" -> scored(listOf(
                 DraftAnswerOption("하루 15분 미만", 0),
                 DraftAnswerOption("하루 15~30분", 1),
@@ -648,7 +648,7 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("상황에 따라 추가 노력이나 주변 조정이 필요하다", 2),
                 DraftAnswerOption("여러 환경에서 지속적인 조정이나 지원이 필요하다", 3),
                 DraftAnswerOption("일상 주요 영역에서 지속적인 어려움과 지원 필요가 크다", 4)
-            ), EvidenceMetric.IMPACT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+            ), EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE)
             "TR-00" -> context(listOf("예", "아니오", "판단하기 어렵다"))
             "BIP-17" -> context(listOf("여러 변화가 같은 시기에 함께 나타났다", "각 변화가 서로 다른 시기에 나타났다", "기억하기 어렵다"))
             "ALC-01" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
