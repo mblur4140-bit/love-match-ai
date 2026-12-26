@@ -2,6 +2,7 @@
 package com.lovematchai
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class PushNotificationRoutingTest {
@@ -19,5 +20,13 @@ class PushNotificationRoutingTest {
     fun unknownNotificationTypeUsesSupportFallback() {
         assertEquals(4, pushNotificationOpenTab(null))
         assertEquals(4, pushNotificationOpenTab("unknown"))
+    }
+
+    @Test
+    fun announcementAndSupportPendingIntentsRemainDistinct() {
+        assertNotEquals(
+            pushNotificationRequestCode("announcement"),
+            pushNotificationRequestCode("support")
+        )
     }
 }

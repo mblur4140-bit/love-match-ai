@@ -78,6 +78,9 @@ private suspend fun com.google.android.gms.tasks.Task<String>.awaitToken(): Stri
 internal fun pushNotificationOpenTab(type: String?): Int =
     if (type == "announcement") 5 else 4
 
+internal fun pushNotificationRequestCode(type: String?): Int =
+    if (type == "announcement") 4105 else 4104
+
 class LoveMatchFirebaseMessagingService : FirebaseMessagingService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -106,7 +109,7 @@ class LoveMatchFirebaseMessagingService : FirebaseMessagingService() {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_tab", pushNotificationOpenTab(message.data["type"]))
         }
-        val pending = PendingIntent.getActivity(this, 4102, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val pending = PendingIntent.getActivity(this, pushNotificationRequestCode(message.data["type"]), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(applicationInfo.icon)
             .setContentTitle(title)
