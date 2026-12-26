@@ -13155,3 +13155,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 잘못된 .single().generalText 호출을 제거하고 두 실제 사용자 경로를 검증하도록 테스트 재구성. ADHD·사이코패스 각각 일관된 0점 응답 3개 → 일반 공통 패턴의 추가 문단 없음, 전문에서는 낮은 구간 및 좁은 응답 범위의 일관성 명시, 근거 없는 평균/차이 문구 미출력. 제품 코드를 변경하거나 기존 필터를 우회하지 않음.
 - 기준 커밋: `e503569baa02a69b87e81c2d82fa248e9f3e5cf7`; 변경 테스트 blob SHA `16cd57bd6d7d693d5926e7577805f4a8aa1e41fe`. 정확한 변경: 기존 consistentBehaviorResponsesDoNotClaimItemDifferences 함수만 교체 (일반 compose.isEmpty(), 전문 compose.single()의 실제 분포·일관성 및 부정 assertion 4개를 각 검사에서 테스트). 이 로그를 함께 원자적으로 append.
 - 검증 상태: 반환형·분기·실패 CI 로그를 확인, 새 커밋의 전체 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+### 2026-12-26 15:56:08 KST — 일관 행동 응답 테스트를 실제 전문 출력에 맞게 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크·사이코패스 성향 체크 전문 리포트
+- 대형 기능 모듈: 공통 행동 응답 분포 전문 서술 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.consistentBehaviorResponsesAreNotDescribedAsVariableInProfessionalNarrative`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run 2671에서 테스트 컴파일 오류를 확인. 공통 composer의 `compose` 반환값은 문자열 목록이며, general 모드에서는 일관 응답 insight를 중복 방지를 위해 제외하므로 이전 테스트가 존재하지 않는 `generalText` 속성을 참조하고 있었음.
+- 변경 내용: 실제 전문 출력 문자열을 검증하도록 수정. ADHD·사이코패스 모두 일관 응답에서 '응답 범위가 좁아 문항별 신호가 비교적 일정하게 모였다'는 근거 설명을 포함하고, 가변 응답 문구를 생성하지 않는지 확인. 제품 생성 로직 변경 없음.
+- 기준 커밋: `5f39ae00079372292c17c68b96712812137d9dbf`; 테스트 수정 커밋: `71d10d59cca8ea02d59f0bdf7450e38bbe917e7b`.
+- 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
