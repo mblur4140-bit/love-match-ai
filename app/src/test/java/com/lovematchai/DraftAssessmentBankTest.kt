@@ -542,16 +542,10 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding.opposingQuestionIds.size)
         assertTrue(result.professionalText.contains("동일한 측정 기준의 3개 응답은"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
-        val expectedObservation = when (finding!!.metric) {
-            EvidenceMetric.FREQUENCY -> "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
-            EvidenceMetric.AGREEMENT -> "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요."
-            EvidenceMetric.IMPACT -> "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
-            EvidenceMetric.DURATION -> "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
-            EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-            EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
-            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호가 한 방향으로 고정되기보다 장면에 따라 크게 달라져요."
-        }
-        assertTrue(result.generalText.contains(expectedObservation))
+        // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
+        assertTrue(result.generalText.contains("다만 1개 문항에서는"))
+        assertFalse(result.professionalText.contains("양끝 집중형"))
+        assertTrue(result.professionalText.contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 

@@ -12852,3 +12852,137 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 기대값을 실제 생성 문장인 '자원을 활용했다는 응답이 이번 검사에서 상대적으로 적었어요'로 정렬. 전문 빈도 문장 assertion은 최신 문구와 일치함을 확인.
 - 기준 커밋: `168b3fe2aa710c12e0cf72582ff3d0813b64c85a`; 테스트 변경 커밋: `1ac1fbcc876c95fe86178a1fc36efe4aa8acdce3`.
 - 검증 상태: GitHub 저장 확인. 7개 지표 테스트 및 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:42:11 KST — 실제 CI 결과 및 소수 반대 응답의 의미 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트.
+- 대형 기능 모듈: 공통 응답 분포 서술·회귀 검증.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.compose, minorityObservation, generalObservation; AssessmentNarrativePlannerTest.rareOppositeEndAnswersDoNotBecomeASecondConcentration, DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation, OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`.
+- CI 실제 결과: 최초 중간 평균 수정 커밋 `0e1981f8c2c21de09b0e545358822a4176389def` run 51910029713/job 160492939206에서 checkout SHA 일치, :app:testDebugUnitTest 및 BUILD SUCCESSFUL 확인. 양끝 분포 수정 커밋 `58d21ef0a5805acce704e639acef80e2f016637c` run 51910247724/job 160493630695에서 checkout SHA 일치, 375개 테스트 중 2개 실패(DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation:534, OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer:32). 두 fixture는 0–4–0 응답인데 이전 양끝 집중 문구를 기대했음. 실패를 숨기지 않고 다수 응답과 소수 반대 응답의 의미를 함께 보존하도록 보완.
+- 변경 내용: 일반 리포트의 한쪽 집중 분기에서 반대쪽 응답 수와 실제 측정 지표별 의미를 별도 문장으로 표시. ADHD 낮은 구간은 실제 실행 부담 응답으로 설명. 기존 두 테스트의 검증을 양끝 집중형 금지·반대 응답 보존·평균만으로 차이 대표 불가로 정렬. 새 회귀 테스트에도 소수 반대 응답의 실제 수/의미 검증 추가. 기존 일관성/채점·문항·권한·안전 정책 그대로 유지.
+- 기준 커밋: `d34e688a307fb08b34a5c77cb4cf3ce4a060131b`. 결과 blob SHA: `dfbf75409369d6873574cc9a8da215a962f4b8d5`, `9c5d5796f34541b7c334b253944c255732b5d73c`, `105dec9c527b553907bfb812ef158e8cdbfec1db`, `152604b1ccdf202a76ddc50731ad4df17d3ea196`. 아래 정확한 변경 diff와 같은 원자적 커밋으로 append.
+- 검증 상태: 최신 HEAD와 수정 대상 SHA, 실제 실패 로그 및 fixture 검토 완료. 수정 후 CI 대기. APK 미빌드, 실기기 미검증.
+
+`app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`
+
+```diff
+-                "${candidate.insight.title}: $observation" +
+-                    (contextContrast?.generalText?.let { " $it" } ?: "")
++                "${candidate.insight.title}: $observation" +
++                    (minorityObservation(profile.assessmentId, metric, candidate.signals, shape)?.let { " $it" } ?: "") +
++                    (contextContrast?.generalText?.let { " $it" } ?: "")
+```
+
+`app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`
+
+```diff
+-    private fun generalObservation(
+-        assessmentId: String,
++    private fun minorityObservation(
++        assessmentId: String,
++        metric: EvidenceMetric,
++        signals: List<Double>,
++        shape: ResponseDistributionShape
++    ): String? {
++        val lowerClustered = shape == ResponseDistributionShape.LOWER_CLUSTERED
++        if (!lowerClustered && shape != ResponseDistributionShape.UPPER_CLUSTERED) return null
++        val lower = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) -1.0 else 1.0
++        val upper = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) 1.0 else 3.0
++        val count = signals.count { if (lowerClustered) it >= upper else it <= lower }
++        if (count == 0) return null
++        val detail = when (metric) {
++            EvidenceMetric.FREQUENCY ->
++                if (lowerClustered) "자주 경험했다고" else "드물게 경험했다고"
++            EvidenceMetric.AGREEMENT ->
++                if (lowerClustered) "해당 내용에 더 가깝다고" else "해당 내용과 거리가 있다고"
++            EvidenceMetric.IMPACT ->
++                if (lowerClustered) "생활 영향이 크다고" else "생활 영향이 크지 않다고"
++            EvidenceMetric.DURATION ->
++                if (lowerClustered) "경험이 오래 이어졌다고" else "경험이 짧게 이어졌다고"
++            EvidenceMetric.EXPERIENCE_INTENSITY ->
++                if (lowerClustered) "강하게 경험했다고" else "강하게 경험하지는 않았다고"
++            EvidenceMetric.DIRECTIONAL_PREFERENCE ->
++                "반대 방향을 선택한다고"
++            EvidenceMetric.ENDORSED_BEHAVIOR ->
++                if (assessmentId == "assessment-psychopathy") {
++                    if (lowerClustered) "해당 선택 경향이 뚜렷하다고" else "해당 선택 경향이 약하다고"
++                } else {
++                    if (lowerClustered) "실행 부담이 크다고" else "실행 부담이 적다고"
++                }
++        }
++        return "다만 ${count}개 문항에서는 $detail 답했어요."
++    }
++
++    private fun generalObservation(
++        assessmentId: String,
+```
+
+`app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`
+
+```diff
+-                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+-                    "해당 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
+-                } else {
+-                    "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+-                }
++                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
++                    "해당 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
++                } else {
++                    "실행 부담을 낮게 보고한 응답이 더 많아요."
++                }
+```
+
+`app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`
+
+```diff
+-        assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
++        assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
++        assertTrue(low.first.contains("다만 1개 문항에서는 자주 경험했다고 답했어요."))
+```
+
+`app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`
+
+```diff
+-        assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
++        assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
++        assertTrue(high.first.contains("다만 1개 문항에서는 드물게 경험했다고 답했어요."))
+```
+
+`app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`
+
+```diff
+-        assertFalse(preference.second.contains("양끝 집중형"))
++        assertFalse(preference.second.contains("양끝 집중형"))
++        assertTrue(preference.first.contains("다만 1개 문항에서는 반대 방향을 선택한다고 답했어요."))
+```
+
+`app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+
+```diff
+-        val expectedObservation = when (finding!!.metric) {
+-            EvidenceMetric.FREQUENCY -> "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
+-            EvidenceMetric.AGREEMENT -> "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요."
+-            EvidenceMetric.IMPACT -> "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
+-            EvidenceMetric.DURATION -> "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
+-            EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
+-            EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
+-            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호가 한 방향으로 고정되기보다 장면에 따라 크게 달라져요."
+-        }
+-        assertTrue(result.generalText.contains(expectedObservation))
++        // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
++        assertTrue(result.generalText.contains("다만 1개 문항에서는"))
++        assertFalse(result.professionalText.contains("양끝 집중형"))
++        assertTrue(result.professionalText.contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
+```
+
+`app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`
+
+```diff
+-        assertTrue(result.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."))
++        assertTrue(result.generalText.contains("실행 부담을 낮게 보고한 응답이 더 많아요."))
++        assertTrue(result.generalText.contains("다만 1개 문항에서는 실행 부담이 크다고 답했어요."))
++        assertFalse(result.professionalText.contains("양끝 집중형"))
+```

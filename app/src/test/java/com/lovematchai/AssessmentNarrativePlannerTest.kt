@@ -179,12 +179,14 @@ class AssessmentNarrativePlannerTest {
 
         val low = texts(listOf(0.0, 0.0, 0.0, 0.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
+        assertTrue(low.first.contains("다만 1개 문항에서는 자주 경험했다고 답했어요."))
         assertTrue(low.second.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포"))
         assertTrue(low.second.contains("낮은 신호와 높은 신호가 함께 확인"))
         assertFalse(low.second.contains("양끝 집중형"))
 
         val high = texts(listOf(0.0, 4.0, 4.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
+        assertTrue(high.first.contains("다만 1개 문항에서는 드물게 경험했다고 답했어요."))
         assertTrue(high.second.contains("응답이 높은 구간에 상대적으로 많이 모인 분포"))
         assertFalse(high.second.contains("양끝 집중형"))
 
@@ -194,6 +196,7 @@ class AssessmentNarrativePlannerTest {
         val preference = texts(listOf(-2.0, -2.0, -2.0, -2.0, 2.0), EvidenceMetric.DIRECTIONAL_PREFERENCE)
         assertTrue(preference.second.contains("음의 방향 선호 응답이 더 많이 나타난 분포"))
         assertFalse(preference.second.contains("양끝 집중형"))
+        assertTrue(preference.first.contains("다만 1개 문항에서는 반대 방향을 선택한다고 답했어요."))
 
         val genuine = texts(listOf(0.0, 0.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(genuine.second.contains("양끝 집중형"))

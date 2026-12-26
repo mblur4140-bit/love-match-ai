@@ -29,7 +29,9 @@ class OneStageNarrativeContextTest {
         )
 
         assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
-        assertTrue(result.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."))
+        assertTrue(result.generalText.contains("실행 부담을 낮게 보고한 응답이 더 많아요."))
+        assertTrue(result.generalText.contains("다만 1개 문항에서는 실행 부담이 크다고 답했어요."))
+        assertFalse(result.professionalText.contains("양끝 집중형"))
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
         assertTrue(result.professionalText.contains("문항 간 응답 구조"))
         assertTrue(result.professionalText.contains("주의 유지: 동일한 측정 기준의 3개 응답은 0.00~4.00 범위"))
