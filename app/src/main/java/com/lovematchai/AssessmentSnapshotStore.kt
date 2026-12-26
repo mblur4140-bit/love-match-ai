@@ -60,8 +60,9 @@ internal object AssessmentSnapshotStore {
     }.getOrNull()
 
     /** Existing unreadable data is a hard stop, not an empty starting point. */
-    internal fun recordsBeforeAppend(raw: String?): List<Snapshot>? =
-        if (raw == null) emptyList() else decode(raw)
+    internal fun recordsBeforeAppend(
+        raw: String?, decoder: (String) -> List<Snapshot>? = { decode(it) }
+    ): List<Snapshot>? = if (raw == null) emptyList() else decoder(raw)
 
     fun load(context: Context, accessToken: String): List<Snapshot> {
         val key = accountKey(accessToken) ?: return emptyList()
