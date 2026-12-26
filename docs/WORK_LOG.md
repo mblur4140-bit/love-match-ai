@@ -14087,3 +14087,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 조사 결과와 미검증 경계를 `docs/WORK_LOG.md`에 append-only 기록. 제품 소스·테스트는 변경하지 않음.
 - 검증 상태: 공식 브랜치 소스·기존 통합 테스트 정적 검토 완료. 이번 턴 테스트 실행 없음. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T18:38:42.552+09:00 KST — 레거시 profileStory 무실행 경로 및 제한 근거 추가 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 분석 계층
+- 대형 기능 모듈: DraftAssessmentEngine의 근거 정규화·일반/전문 리포트 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.narrativeEvidence`, `DraftAssessmentEngine.profileStory`, `AssessmentNarrativeEngine.profileStory`, `AssessmentNarrativeStoryComposer.compose`, `DraftAssessmentEngine.limitedEvidenceNarrative`, `metricLabel`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 직전 기록에서 미확정으로 남긴 레거시 `profileStory`와 신규 이야기 `storyText` 간 실제 통합 중복을 확인하고, 인접한 서술형 계량 문구 경로를 점검.
+- 변경 내용/확정 결과: `DraftAssessmentEngine.narrativeEvidence()`는 모든 Draft 근거에 `comparisonGroup = null`, `comparisonValue = null`을 명시한다. `AssessmentNarrativeEngine.profileStory()`는 두 값이 모두 null이 아닌 근거만 선별하므로 Draft 리포트 경로에서는 항상 비교 근거가 비어 `null`을 반환한다. 따라서 일반·전문 리포트에서 `profileStory` 호출은 실제 문장을 추가하지 않으며, 신규 `storyText`와 이 함수 사이의 출력 중복은 발생하지 않는다. 기존 `AssessmentEvidenceTagsTest.profileStoryRequiresThreeEvidenceItemsPerExplicitlyComparableDomain`도 비교 그룹이 null이면 null을 반환하는 경우를 이미 검증한다. 직전 로그의 “두 서술 경로 간 중복 가능성”은 실제 코드 경로 확인으로 해소되며, 남은 사항은 중복 버그가 아니라 Draft 경로의 무효 호출(불필요한 no-op)이다. 요청 범위 밖의 정리 변경은 하지 않음.
+- 신규 이야기와 영역 본문 관계: `domainNarrative()`는 자원 응답의 측정 수준을 요약하고, `AssessmentNarrativeStoryComposer`는 조건별 적용 장면·실천 제안·비유 및 그 한계를 추가한다. 정보 역할은 구분되어 보이나, 두 텍스트의 의미 중복을 자동 판정하는 통합 테스트는 아직 없음. 동일 자원 영역명이 양쪽에 등장하는 것은 확인되지만 그 자체만으로 오류라고 판단하지 않음.
+- 인접 잠재 결함: `limitedEvidenceNarrative()`가 `metricLabel(domain.metric)`을 호출하며 `metricLabel(QUANTITY)`는 의미(meaning)를 받지 않고 항상 “음주량”을 반환한다. 반면 `interpretationFor()`와 `storyLevel()`은 PERSONAL_RESOURCE + QUANTITY를 자원 활용량으로 분기한다. 현재 ACTIVE 추가 검사 규칙에서 확인한 PERSONAL_RESOURCE 지표는 AGREEMENT/FREQUENCY이며 QUANTITY 조합은 발견되지 않아 현행 사용자 경로의 재현 오류는 아님. 해당 조합이 향후 추가될 경우 점수화 응답이 1~2개인 자원 영역에서 오표시할 수 있는 잠재 위험으로 기록하고 소스 수정은 보류함.
+- 검증 근거: 기존 단위 테스트의 null 비교 그룹 케이스 확인. GitHub Actions Theme 2 validation run #2783 (`51928893171`)의 job `validate` 성공, 대상 HEAD `f40899033ecbd1a5800597005a6e49fc75d85265`. workflow는 `gradle :app:testDebugUnitTest --stacktrace` 실행이며 APK 패키징 없음. 이번 턴 별도 테스트 실행은 하지 않음.
+- 기준 커밋: `f40899033ecbd1a5800597005a6e49fc75d85265`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 위 확인 결과·정정 및 잠재 위험을 `docs/WORK_LOG.md`에 append-only 기록. 제품 소스·테스트 변경 없음.
+- 검증 상태: 현재 공식 브랜치 소스와 기존 테스트 정적 검토 완료. CI #2783 성공 확인. APK 미빌드, 실기기 UI 미검증.
