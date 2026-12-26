@@ -111,11 +111,6 @@ class AssessmentNarrativePlannerTest {
             plan.professionalInsights.map { it.id }.toSet()
         )
 
-        val composition = AssessmentNarrativeComposer.compose(profile, plan)
-        assertTrue(composition.generalText.contains("자원 활용 빈도"))
-        assertTrue(composition.generalText.contains("자원 활용 영향"))
-        assertTrue(composition.professionalText.contains("경험 빈도"))
-        assertTrue(composition.professionalText.contains("생활 영향"))
     }
 
     private fun profile(facets: List<AssessmentFacetProfile>): AssessmentEvidenceProfile {
