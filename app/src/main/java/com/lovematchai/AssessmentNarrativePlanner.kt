@@ -201,7 +201,7 @@ internal object AssessmentNarrativeInsightComposer {
                 val lowerMean = String.format(java.util.Locale.US, "%.2f", lower.mean)
                 val higherMean = String.format(java.util.Locale.US, "%.2f", higher.mean)
                 val difference = String.format(java.util.Locale.US, "%.2f", higher.mean - lower.mean)
-                return "${lower.label}으로 분류된 ${lower.count}개 문항의 평균 신호는 $lowerMean, ${higher.label}으로 분류된 ${higher.count}개 문항은 $higherMean이며 차이는 $difference점입니다. 이 비교는 문항에 부여된 맥락 태그를 기준으로 한 것으로, 실제 상황의 원인이나 행동을 직접 입증하지 않습니다."
+                return "${lower.label}으로 분류된 ${lower.count}개 문항의 평균 신호는 $lowerMean, ${higher.label}으로 분류된 ${higher.count}개 문항은 ${higherMean}이며 차이는 ${difference}점입니다. 이 비교는 문항에 부여된 맥락 태그를 기준으로 한 것으로, 실제 상황의 원인이나 행동을 직접 입증하지 않습니다."
             }
     }
 
