@@ -431,9 +431,9 @@ class AssessmentEvidenceTagsTest {
 
         val adhdLow = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(0)).generalText
         assertTrue(adhdLow.contains("부담을 나타내는 응답은 적은 편입니다."))
-        assertFalse(adhdLow.contains("중간 범위"))
+        assertFalse(adhdLow.contains("에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."))
         val adhdMiddle = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(2)).generalText
-        assertTrue(adhdMiddle.contains("중간 범위"))
+        assertTrue(adhdMiddle.contains("에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."))
         assertFalse(adhdMiddle.contains("부담 신호가 뚜렷하게 나타났습니다."))
         val adhdHigh = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(4)).generalText
         assertTrue(adhdHigh.contains("부담 신호가 뚜렷하게 나타났습니다."))
