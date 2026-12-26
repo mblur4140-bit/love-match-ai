@@ -12326,3 +12326,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
      @Test fun overlappingContextTagsAreExcludedFromSceneContrast() {
          val base = profile(listOf(
 ```
+
+
+### 2026-12-26 15:27:24 KST — 9개 이야기형 강점 자원의 일반 행동·긍정 결과 매핑 전수 테스트
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 중 자존감·스트레스 대처·감정 표현·공감 리포트
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.generalApplication`의 9개 storyId 분기
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트 행동 제안에 추가 긍정 결과를 보완했으나, 실제 매칭되는 9개 자원 이야기 모두가 각자 고유한 행동·결과 문장을 갖는지 전수 검증이 필요했음.
+- 변경 내용: self-acceptance, self-trust, self-kindness, inner-standard, recovery-rhythm, emotion-noticing, emotion-labeling, perspective-taking, attuned-support 9개 이야기를 각각 직접 조립해 일반 문장의 고유 긍정 결과, 전문 문장의 카탈로그 추가 이점, 일반/전문 이점 문장 중복 부재를 검사.
+- 기준 커밋: `f2541b07de6ef3cf017106484112ea68cd631eef`.
+- 회귀 테스트 커밋: `1142adf0044ed61a60c7ec263d34d17cb4e7add9`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
