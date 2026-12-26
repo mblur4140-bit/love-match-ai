@@ -14009,3 +14009,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 두 의미 분기의 QUANTITY 5단계 문구를 올바른 위치로 교차 정렬.
 - 검증 상태: 두 분기의 코드 위치와 문구를 원문 라인 기준으로 재대조 완료. 정정 커밋 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T18:23:16+09:00 KST — QUANTITY 자원 서술 회귀 테스트의 한국어 구문 기대값 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 테스트 기대값 수정이며 UI 페이지 변경 없음
+- 대형 기능 모듈: 공통 검사 일반·전문 리포트 서술 엔진 회귀 검증
+- 작은 세부 모듈: DraftAssessmentBankTest.resourceNarrativeUsesAgreementOrFrequencyLanguageAccordingToItsMetric
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI run 51927389638에서 400개 단위 테스트 중 해당 회귀 테스트 1개가 실패. 실패 위치는 DraftAssessmentBankTest.kt:390이며, 실제 문구 “이 자원의 활용량은 …”에 대해 테스트가 조사(의)를 제외한 “자원 활용량” 연속 문자열을 요구한 기대값 오류를 확인.
+- 변경 내용: assertion을 실제 자연스러운 출력 구문인 “자원의 활용량” 포함 여부로 정밀화. 자원 문구의 의미 검증과 “술을 마신 날” 문구 부재 검증은 유지. 제품 소스·문항·선택지·점수·채점·저장·UI는 변경하지 않음.
+- 기준 커밋: fcdfccfefe41364b87b19a09bc190e70a9e0a5ea
+- 결과 커밋: 20b1ff86e1052d1f16d9affe56ea833302315767 (테스트 파일 수정)
+- 정확한 diff 요약: assertTrue(quantity.contains("자원 활용량")) → assertTrue(quantity.contains("자원의 활용량"))
+- 검증 상태: CI run 51927389638은 400개 중 1개 테스트 실패로 종료. 실패 원인은 위 테스트 기대 문자열 불일치로 확인했으며, 수정 커밋 후 전체 단위 테스트 CI 재실행 결과는 아직 미확정. APK 미빌드, 실기기 UI 미검증.
