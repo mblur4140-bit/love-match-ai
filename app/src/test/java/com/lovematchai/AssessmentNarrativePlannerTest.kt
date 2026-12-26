@@ -87,7 +87,7 @@ class AssessmentNarrativePlannerTest {
         val preference = profile(listOf(preferenceFacet))
         val preferenceGeneral = AssessmentNarrativeInsightComposer.compose(preference, professional = false).single()
 
-        assertTrue(frequencyGeneral.contains("중간 정도의 빈도 응답이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
+        assertTrue(frequencyGeneral.contains("경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
         assertTrue(preferenceGeneral.contains("중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."))
         assertFalse(preferenceGeneral.contains("경험의 정도"))
 
