@@ -334,6 +334,13 @@ class DraftAssessmentBankTest {
             assertEquals(1.0, result.coverage, 0.0)
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
+            assertNotEquals("${test.title}: general and professional reports must remain distinct", result.generalText, result.professionalText)
+            assertFalse("${test.title}: general report contains an unresolved template", result.generalText.contains("\${"))
+            assertFalse("${test.title}: professional report contains an unresolved template", result.professionalText.contains("\${"))
+            result.domains.flatMap { it.evidence }.flatMap { it.selectedTexts }.filter { it.length >= 16 }.forEach { selected ->
+                assertFalse("${test.title}: general report must not copy a selected answer", result.generalText.contains(selected))
+                assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
+            }
             assertTrue(result.professionalText.contains(test.title))
             assertTrue(result.professionalText.contains("에서는"))
             assertFalse("${test.title}: professional report must not leave a scene opener unfinished",
