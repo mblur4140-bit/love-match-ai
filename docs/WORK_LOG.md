@@ -14442,3 +14442,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: CI RED/GREEN 결과만 이 로그에 append. 제품 소스·테스트 변경 없음.
 - 검증 상태: 소스 SHA 전체 unit test 성공. workflow는 APK 패키징을 하지 않으며, APK 미빌드·실기기 UI 미검증.
+
+
+## 2026-12-27T00:08:38.084+09:00 KST — 최신 로그 포함 unit test 실행 상태 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 공통 분석·서술 경로
+- 작은 세부 모듈: `DraftAssessmentEngine.omittedUnscoredResponseNote` 및 관련 회귀 테스트
+- 변경 파일: `docs/WORK_LOG.md` (append-only 상태 정정)
+- 사용자 요청/이유: “내게 묻는것을 줄이고 알아서 길게 수정해 계속”; 이전 로그에서 진행 중으로 적은 중복 CI의 완료 결과를 재확인해 정정.
+- 확인 결과: run #2803 (ID `51965481779`)가 SHA `62e1ab9cb2b2311950d68d1112ab4787aa6c86ca`에서 `success`로 완료됨. 앞서 확인한 소스 SHA #2802도 성공이므로 수정 코드와 새 테스트가 포함된 두 검증 실행이 통과했다.
+- 최신 로그 커밋 상태: 현재 기준 HEAD `e60ea16d51e544905f38cd6334d85afabe05ccd6`에 대한 run #2805 (ID `51965833022`)는 마지막 조회 시 `in_progress`; 그 직전 로그 SHA `6fa0978dd84e3419a76b19521eb792077d2f82b2`의 run #2804 (ID `51965780789`)도 진행 중이었다. 둘 다 로그-only 후속 커밋이며, 제품 소스 SHA #2802의 성공 결과를 대체하지 않는다.
+- 기준 커밋: `e60ea16d51e544905f38cd6334d85afabe05ccd6`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: #2803 성공 결과 및 최신 로그-only CI 상태 정정만 append. 제품 소스·테스트 변경 없음.
+- 검증 상태: 소스 SHA 전체 unit test 성공, 로그 포함 동일 소스 SHA의 추가 unit test도 성공. APK 미빌드, 실기기 UI 미검증.
