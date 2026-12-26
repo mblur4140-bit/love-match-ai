@@ -16145,3 +16145,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 64593c999b9fc1aa8139479d013e34af5b8066d4
 - 결과 커밋 SHA: 8688435ac8a860c75b07c9a7c464d3f1b9ba73c9
 - 검증 상태: GitHub blob/tree/commit 생성 및 expected-SHA fast-forward branch update 성공. 문서 내용은 저장소에서 재조회해 확인할 예정. 앱 소스/테스트는 이번 우선순위 변경 커밋에서 수정하지 않음.
+
+## 2026-12-27T07:40:25.188+09:00 KST — 푸시 토큰 직렬화 테스트의 CI 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 공통 coroutine 정책 단위 테스트
+- 대형 기능 모듈: PushTokenOperationGate 동시성 회귀 테스트
+- 작은 세부 모듈: CoroutineCancellationPolicyTest의 async 호출 스코프
+- 사용자 요청/이유: 리포트 우선순위 변경 직전 이미 커밋된 푸시 토큰 직렬화 변경의 CI 실패를 확인했다. 실패 원인이 새 테스트에서 CoroutineScope 없이 최상위 async를 호출한 컴파일 오류이므로 기존 변경을 안전하게 멈추기 전에 최소 수정.
+- 변경 파일: app/src/test/java/com/lovematchai/CoroutineCancellationPolicyTest.kt — kotlinx.coroutines.async를 import하고 runBlocking의 CoroutineScope receiver에서 async를 호출하도록 변경. 테스트 조건/검증 강도는 유지.
+- 기준 커밋 SHA: 4d897c440ba3653869733f02f8e57f7d86780f42
+- 결과 커밋 SHA: 10d5ce74cf62c62c2a8a47f22650e78814912882
+- 검증 상태: 원인 run #2984 / 52018972380은 :app:compileDebugUnitTestKotlin에서 CoroutineScope 없는 async 호출 2건으로 실패한 것을 job log에서 확인. 수정 커밋의 CI 결과는 실행/확인 전이므로 성공으로 간주하지 않는다.
