@@ -15473,3 +15473,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 규칙 파일 결과 커밋: a459e1eb54387ebe35d83a82ad51a15fdc9b33c8
 - 정확한 변경 파일: AI_WORK_RULES.md, docs/WORK_LOG.md (본 로그는 현재 append-only 추가)
 - 검증 상태: theme2-current HEAD 및 두 파일의 최신 blob을 다시 읽어 규칙 절의 존재를 확인했다. workflow는 push 시 gradle :app:testDebugUnitTest --stacktrace를 실행하며 APK 패키징은 하지 않는 것으로 확인했다. CI 결과는 새 로그 커밋 SHA에 대해 별도 확인한다. APK 빌드·실기기 검증은 범위 외.
+
+
+## 2026-12-27T06:13:29+09:00 KST — 공지사항·고객센터 비동기 취소 전파 수정 및 ACTIVE 화면 감사
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 공지사항(5), 고객센터(4), 관리자페이지의 검사 노출 설정(7), 홈(0), 검사 허브(117); 공통 내비게이션 흐름
+- 대형 기능 모듈: 공지 읽음/미읽음 및 공지 목록, 회원 고객지원 티켓·메시지, 관리자 21개 검사 공개/대표 설정, Theme 2 내부 뒤로가기 및 라우트 진입 제어
+- 작은 세부 모듈: AnnouncementScreen load/mark-read coroutine; CustomerSupportScreen load/open/create/reply coroutine; AnnouncementApi; CustomerSupportApi; SupportPushDispatcher; CloudAdminApi.assessmentVisibility/saveAssessmentVisibility; AssessmentVisibility.fromJson/canSave/categories; Theme2BackRegistry; LoveMatchApp.openTheme2; Theme2TestHubScreen
+- 확인 파일: AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, docs/MENU_USAGE_STATUS.md, docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md, .github/workflows/theme2-validation.yml, app/src/main/java/com/lovematchai/AnnouncementCenter.kt, CustomerSupport.kt, SupportPushDispatcher.kt, AdminCenter.kt, AssessmentVisibility.kt, AssessmentVisibilityAdminPanel.kt, Theme2Navigation.kt, MainActivity.kt, theme2/Theme2Routes.kt, Theme2Screens.kt, AssessmentArchive.kt, AssessmentVisibilityTest.kt, theme2/Theme2RoutesTest.kt, 관련 Supabase support/announcement migrations 및 edge functions.
+- 사용자 요청/이유: “계속해봐” — 이전에 합의한 큰 작업 묶음·최소 보고·CI 비차단 규칙에 따라 ACTIVE 경로의 후속 오류 감사를 계속 수행.
+- 작업 1 — 공지사항: 게시 공지 목록은 authenticated 사용자만 읽고, 읽음 표시는 사용자별 복합키로 중복 삽입을 방지한다. 미게시 공지는 읽음 처리 대상에서 거부된다. 화면은 읽지 않은 수, 목록 새로고침, 상세 열람 후 목록 동기화를 연결한다. 읽음 처리 실패 시 선택한 상세 내용은 유지되고 오류 메시지를 표시한다. 공지 push dispatch는 admin 역할 확인, 단일 dispatch 상태, 중복 발송 억제 및 재시도 조건을 둔다.
+- 작업 2 — 고객센터: 티켓 생성은 허용 카테고리·제목 2–80자·본문 5–3000자를 서버에서 검증하고, 메시지 조회/추가는 티켓 소유자 확인과 종료 상태 검사를 한다. 관리자 조회/답변/상태 변경은 서버 require_admin 및 audit log 경로를 사용한다. unread 상태는 회원/관리자별로 분리된다. 푸시는 메시지 저장 뒤 best-effort로 분리되어 발송 실패가 문의 본문 저장 실패로 오인되지 않는다. 계정 삭제 시 최근 활동 기준 3년 보관 정책과 연계된다.
+- 작업 3 — 관리자 노출/탐색: 21개 검사 카탈로그, visible/featured 유효성, 숨김 시 대표 목록 제거, 대표 순서 변경, 4개 이하 공개 시 필요한 대표 수, JSON 역직렬화 검증 및 기존 단위 테스트를 대조했다. Theme 2 홈/허브의 검사 진입은 공개 설정을 확인하고, 관리자 미리보기만 관리자 화면에서 예외 허용한다. 관리자 라우트는 서버 관리자 역할 확인 후 화면에 노출되며, Theme2BackRegistry는 화면 내부 뒤로가기 우선 처리한다. 기존 단위 테스트의 라우트 유일성/가시성/대표 설정 assertion을 확인했다.
+- 발견 결함 및 수정: AnnouncementScreen의 2개 coroutine catch와 CustomerSupportScreen의 4개 coroutine catch가 모든 Exception을 동일하게 처리해 CancellationException도 삼켰다. 기존 AssessmentVisibilityAdminPanel이 이미 사용하는 취소 전파 패턴과 일치시키기 위해 두 파일에 CancellationException import 및 명시적 재throw를 추가했다. 다른 예외의 기존 사용자 메시지 처리 방식은 유지했다.
+- 기준 커밋: 8226304d34687b44f02fab54ebc2e916425c0449
+- 제품 수정 커밋: c779741f29c2d8658c4e9d17e4b4b68ff50017fe
+- 정확한 변경 파일: app/src/main/java/com/lovematchai/AnnouncementCenter.kt, app/src/main/java/com/lovematchai/CustomerSupport.kt. 각 파일의 catch 처리만 변경했으며 DB schema, RPC, 권한, 메뉴 상태, 검사 데이터는 변경하지 않았다.
+- 검증 상태: 두 파일을 새 HEAD에서 다시 읽어 공지사항 2곳·고객센터 4곳 모두 CancellationException 재throw가 존재하고 일반 Exception 처리도 유지됨을 확인했다. 정적 코드/SQL 경로 감사 및 기존 AssessmentVisibilityTest/Theme2RoutesTest assertion 확인 완료. 로컬 Gradle 실행은 하지 않았다. CI #2901/#2902는 이전 문서 커밋 SHA를 대상으로 실행 중이며, 제품 수정 커밋 SHA의 CI 결과는 다음 로그 커밋과 함께 별도 확인한다. APK 빌드 및 실기기 UI 테스트는 수행하지 않았다.
