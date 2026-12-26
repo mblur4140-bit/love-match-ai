@@ -111,7 +111,7 @@ class OneStageNarrativeContextTest {
         }
         val result = OneStageScoring.analyze(test, questions, answers)
 
-        assertTrue(result.generalText.contains("자기중심성에 관한 선택은 낮은 쪽과 높은 쪽 응답으로 뚜렷하게 나뉘며"))
+        assertTrue(result.generalText.contains("선택 응답이 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며"))
         assertFalse(result.generalText.contains("실행이 수월한 응답"))
         assertFalse(result.generalText.contains("실행이 쉽지 않은 응답"))
     }
@@ -141,6 +141,8 @@ class OneStageNarrativeContextTest {
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
             assertFalse(result.generalText == result.professionalText)
+            assertFalse("${test.name}: professional report must not end a domain paragraph with an unfinished scene",
+                result.professionalText.contains(",\n\n"))
             assertFalse(result.generalText.contains("응답 신호"))
             assertFalse(result.professionalText.contains("응답 신호"))
         }
