@@ -13000,3 +13000,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `c53d10cd089c0a05f852f6bf65d7525730d98569`.
 - 소스 수정 커밋: `b79312ac4e975b3e0ddd4832853e5b18516ef477`.
 - 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:43:06 KST — 9개 이야기 결과 문구의 가능성형 테스트 기대값 일괄 정합
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반 리포트 이야기형 강점 활용 문장
+- 대형 기능 모듈: `AssessmentNarrativeStoryComposer.generalApplication` 회귀 테스트
+- 작은 세부 모듈: `everyReviewedResourceStoryHasItsOwnPracticalActionAndPositiveOutcome`, `secondStoryUsesCorrectObjectParticleForVowelEndingResourceLabel`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 이야기의 긍정 결과를 확정형에서 가능성형으로 바꾼 뒤, 9개 자원 전수 테스트와 감정 알아차림/표현 테스트 일부가 이전 확정형 문장을 기대하고 있었음.
+- 변경 내용: 자기친절·감정 알아차림·감정 표현 결과의 테스트 기대 문구를 실제 소스와 같은 가능성형으로 모두 갱신. 제품 서술 소스 변경 없음.
+- 기준 커밋: `4497fc75cfa374784f996c043246ba6b00a36699`.
+- 회귀 테스트 커밋: `4497fc75cfa374784f996c043246ba6b00a36699`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
