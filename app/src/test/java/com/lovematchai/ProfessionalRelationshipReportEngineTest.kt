@@ -76,6 +76,8 @@ class ProfessionalRelationshipReportEngineTest {
             assertTrue(report.firstPersonGrowthAreas.isNotEmpty())
             assertTrue(report.secondPersonGrowthAreas.isNotEmpty())
             assertTrue(report.mutualDynamics.isNotEmpty())
+            assertFalse(report.mutualDynamics.any { it.contains("차이가 관찰됐어요") })
+            assertFalse(report.mutualDynamics.any { it.contains("관찰됐습니다") })
         }
     }
 
@@ -164,6 +166,8 @@ class ProfessionalRelationshipReportEngineTest {
         val targetTitle = report.dimensions.first { it.dimension.id == targetId }.dimension.title
 
         assertTrue(flow.finding.contains("같은 영역 안에서도 질문에 따라"))
+        assertFalse(flow.finding.contains("응답 차이가 관찰됐습니다."))
+        assertFalse(flow.finding.contains("선택 방향이 관찰됐다는 뜻"))
         assertTrue(flow.finding.contains(targetTitle))
         assertTrue(flow.evidence.contains("자기보고"))
         assertTrue(flow.practicalGuidance.contains("실제 경험"))

@@ -107,7 +107,7 @@ object ProfessionalRelationshipReportEngine {
                 add("${it.title}: 직접 측정 응답에서 유사도가 ${it.alignmentPercent}%로 나타났어요. 이 공통점을 당연하게 여기기보다 서로에게 왜 편안한지 확인하고 관계의 자원으로 활용해 보세요.")
             }
             differences.forEach {
-                add("${it.title}: 직접 측정 응답에서 차이가 관찰됐어요(유사도 ${it.alignmentPercent}%). 누가 맞는지 정하기보다 각자의 필요와 가능한 합의점을 구체적으로 확인하는 것이 중요합니다.")
+                add("${it.title}: 직접 측정 응답에서 차이가 확인됐어요(유사도 ${it.alignmentPercent}%). 누가 맞는지 정하기보다 각자의 필요와 가능한 합의점을 구체적으로 확인하는 것이 중요합니다.")
             }
         }
     }
@@ -332,7 +332,7 @@ object ProfessionalAssessmentReportEngine {
                             append(low.joinToString("·") { it.name })
                             append("에서는 한쪽 선택이, ")
                             append(high.joinToString("·") { it.name })
-                            append("에서는 반대 방향 선택이 관찰됐습니다. 이는 한 가지 성향으로 단순화하기보다 주제별로 편안한 반응이 달라질 수 있음을 보여주는 단서입니다.")
+                            append("에서는 반대 방향 선택이 함께 확인됐습니다. 이는 한 가지 성향으로 단순화하기보다 주제별로 편안한 반응이 달라질 수 있음을 보여주는 단서입니다.")
                         } else {
                             val standout = measured.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }.take(2)
                             append(" 세부 응답에서는 ")
@@ -372,7 +372,7 @@ object ProfessionalAssessmentReportEngine {
                 finding = buildString {
                     append("일상생활·일과 학습·친구 및 공동 활동의 응답을 하나의 점수로만 해석하지 않고 각각 나누어 살펴봤습니다. ")
                     if (notableDifferences.isEmpty()) {
-                        append("현재 응답에서는 맥락별 차이가 뚜렷하다고 말할 만큼 큰 점수 범위가 확인되지 않았습니다. 이는 세 상황에서 행동이 완전히 같다는 증거가 아니라, 이번 응답에서 큰 차이가 관찰되지 않았다는 뜻입니다.")
+                        append("현재 응답에서는 맥락별 차이가 뚜렷하다고 말할 만큼 큰 점수 범위가 확인되지 않았습니다. 이는 세 상황에서 행동이 완전히 같다는 증거가 아니라, 이번 응답에서 큰 차이가 확인되지 않았다는 뜻입니다.")
                     } else {
                         notableDifferences.forEach { (dimension, observations, range) ->
                             append(dimension.dimension.title).append(": ")
@@ -444,7 +444,7 @@ object ProfessionalAssessmentReportEngine {
                         variedResponsePatterns.forEach { (dimension, responses, spread) ->
                             val low = responses.minBy { it.scoredValue }
                             val high = responses.maxBy { it.scoredValue }
-                            append("${dimension.dimension.title}에서는 '${low.prompt}'(${low.selectedChoice})와 '${high.prompt}'(${high.selectedChoice})의 응답 차이가 관찰됐습니다. ")
+                            append("${dimension.dimension.title}에서는 '${low.prompt}'(${low.selectedChoice})와 '${high.prompt}'(${high.selectedChoice})의 응답 차이가 나타났습니다. ")
                             if (low.context.isNotBlank() || high.context.isNotBlank()) {
                                 append("각 문항이 제시한 상황은 '${low.context}'와 '${high.context}'였습니다. ")
                             }
@@ -459,7 +459,7 @@ object ProfessionalAssessmentReportEngine {
                             }
                             append("${dimension.dimension.title}: ${examples}. ")
                         }
-                        append("이 반복은 이번 검사에서 비교적 일관된 선택 방향이 관찰됐다는 뜻이며, 모든 상황에서 같은 행동을 한다는 의미는 아닙니다.")
+                        append("이 반복은 이번 검사에서 비교적 일관된 선택 방향이 나타났다는 뜻이며, 모든 상황에서 같은 행동을 한다는 의미는 아닙니다.")
                     }
                 }
             },

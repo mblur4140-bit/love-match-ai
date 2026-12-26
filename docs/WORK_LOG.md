@@ -13453,3 +13453,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `3f8839af35bdaf0e22fbe45fe5a3649704e13128`
 - 정확한 diff 요약: `BehavioralPsychologyReportEngine.kt`의 자기보고 근거 표현 5곳 교체, `ProfessionalRelationshipReportEngine.kt`의 관계 강점 근거 표현 1곳 교체, 관련 두 테스트 파일에 자기보고/실제 관찰 구분 회귀 테스트 추가, 본 기록 append-only 추가.
 - 검증 상태: 대상 표현 6곳 및 테스트 삽입 지점의 유일성을 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:58:56 KST — 관계 전문 리포트의 자기보고 응답을 관찰 사실처럼 표현하는 문구 추가 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 관계별 NBTI 전문 리포트 및 두 사람 관계 심층 리포트
+- 대형 기능 모듈: 관계별·개인별 응답 비교, 실제 문항 응답의 일관성·맥락 차이 서술
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngine.create`의 `mutualDynamicNotes`, 개인별 영역 문단, 실제 선택 스토리 및 맥락 비교
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 자기보고 문항의 선택 차이·일관성을 실제 행동 관찰 결과처럼 읽히게 하는 “관찰됐습니다/관찰됐어요” 표현이 동일 엔진의 추가 분기에서 확인됨.
+- 변경 내용: 응답 차이는 “나타났습니다/확인됐어요”, 반대 방향 선택은 “함께 확인됐습니다”, 맥락별 큰 차이의 부재는 “확인되지 않았다”, 일관된 선택 방향은 “나타났다”로 정리. 실제 생활에서 관찰한 사실을 기록하라는 실천 안내와 “실제 행동을 관찰한 결과가 아니다”라는 한계 안내는 문맥상 정확하므로 유지. 점수·문항·계산·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `521409fd1f7e0a5f1e8db28eae18243b9559eb5a`
+- 정확한 diff 요약: `ProfessionalRelationshipReportEngine.kt` 내 자기보고 응답 분포·차이 서술 5곳 교체, `ProfessionalRelationshipReportEngineTest.kt`의 개인별 응답 차이 및 상호 역동 회귀 테스트에 관찰형 잔여 표현 부재 assertion 추가, 본 기록 append-only 추가.
+- 검증 상태: 각 수정 대상 문자열과 테스트 삽입 지점의 단일 일치 여부 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
