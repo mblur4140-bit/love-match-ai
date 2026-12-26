@@ -13313,3 +13313,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `3782e4d626d156e13f7023abd4416962840210be` (작업 로그 커밋에서 포함)
 - 정확한 diff 요약: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`의 소수 고부담 응답 기대 assertion 1건을 과잉 단정 금지 assertion으로 전환.
 - 검증 상태: 테스트 파일 수정 커밋 확인. 단위 테스트 재실행은 아직 수행하지 않음.
+
+
+## 2026-12-26T16:22:47 KST — 동의 지표 맥락 대비 낮은 응답 문구 테스트 수정
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트 (공통 서술 엔진)
+- 대형 모듈: 측정 지표별 맥락 대비 서술 회귀 검증
+- 작은 모듈: `AssessmentNarrativePlanner.ContextContrast.generalText`, `contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI run 51914668153/job 160507673871의 실제 로그에서 384개 중 1개 실패를 확인. 실패 테스트는 지표별 맥락 대비의 낮은 응답 문구 검증이며, 구현은 동의 지표를 “상대적으로 동의가 적은 반응이 많았어요”로 생성하지만 테스트가 이전 “답했어요” 문구를 기대함.
+- 변경 내용: 테스트의 동의 지표 낮은 맥락 기대 문자열을 실제 구현의 관찰형 표현과 일치시킴. 제품 서술 코드·점수·문항·진단 기준·UI는 변경하지 않음.
+- 기준 커밋: `f3caf362ccff8ef0298cbd9e1be2a82fa77dabf8`
+- 결과 커밋: `ee3f040f2fb9bc448ccdd0f16d7e0ea6d31446df` (후속 로그 커밋에서 포함)
+- 정확한 diff 요약: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`의 AGREEMENT 기대 문자열 1곳 교체.
+- 검증 상태: 실패 테스트와 실제 구현 문자열을 CI 로그·소스에서 대조하고 테스트 파일 저장 확인. 새 HEAD 전체 CI는 대기 중. APK 미빌드, 실기기 미검증.
