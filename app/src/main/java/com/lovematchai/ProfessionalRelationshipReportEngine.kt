@@ -745,7 +745,7 @@ object ProfessionalAssessmentReportEngine {
             val evidence = if (measured == null) {
                 "세부 응답 근거가 충분하지 않아 현재 해석은 잠정적입니다."
             } else {
-                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}. 응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다."
+                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}."
             }
             ProfessionalReportSection(
                 title = insight.axisLabel,

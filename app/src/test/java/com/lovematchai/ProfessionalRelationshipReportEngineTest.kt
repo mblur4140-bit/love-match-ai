@@ -228,6 +228,8 @@ class ProfessionalRelationshipReportEngineTest {
                 val section = professional.sections.first { it.title == axis.axisLabel }
                 assertTrue(section.finding.contains(axis.tendency))
                 assertTrue(section.finding.contains(axis.helpfulSide))
+                assertFalse(section.evidence.contains("자기보고"))
+                assertFalse(section.evidence.contains("고정된 성격"))
                 assertFalse(section.finding.contains(axis.watchPoint))
                 assertFalse(section.practicalGuidance.contains(axis.helpfulSide))
                 assertTrue(section.practicalGuidance.contains(axis.watchPoint))
@@ -245,6 +247,8 @@ class ProfessionalRelationshipReportEngineTest {
                 responseStory.finding.contains(response.prompt) &&
                     responseStory.finding.contains(response.selectedChoice)
             })
+            assertTrue(professional.limitations.contains("자기보고 응답에 기반"))
+            assertTrue(professional.limitations.contains("실제 행동을 직접 관찰한 결과도 아닙니다."))
         }
     }
 
