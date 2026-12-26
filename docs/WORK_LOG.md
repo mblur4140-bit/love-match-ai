@@ -10564,3 +10564,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `eaf8d5e8c41301eb323a92d0da585844bde6dfff`.
 - 소스 정리 커밋: `f2c3aa5b1185f2a9e7a43b3ef157844feacecace`.
 - 검증 상태: 저장 확인. 관련 회귀 테스트 갱신 및 CI 대기. APK 미빌드.
+
+
+### 2026-12-26T10:59:41.972+09:00 KST — 공통 서술 엔진의 생활형 문장 회귀 테스트 갱신
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 응답 분포 기반 일반 서술 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest`의 동일 평균·응답 분산·안정성·측정 기준별 서술 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 엔진의 일반형 문구를 생활 장면 중심 표현으로 바꾸면서 기존 테스트가 삭제된 문항 분석 메타 표현을 계속 기대함.
+- 변경 내용: 행동 경험의 넓은 분산·중간 분산·안정 응답과 빈도 측정의 상반 응답 테스트를 새 생활 언어로 검증하도록 변경. 동일 평균에서 응답 분포 차이가 구분되는지, 프롬프트 태그만으로 실제 응답자 상황을 단정하지 않는지에 대한 검증은 유지.
+- 기준 HEAD: `0219999fd078e5f55151f182b10bb7f8fd915d7a`.
+- 테스트 커밋: `48c5e4dbdf74c2dd785a785002388587b2e492b1`.
+- 검증 상태: 테스트 파일 저장 확인. 최신 통합 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
