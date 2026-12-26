@@ -1496,8 +1496,7 @@ internal object OneStageScoring {
                 else -> "계획을 세우는 힘과 상황에 맞춰 조정하는 힘은 하루의 흐름을 만드는 두 가지 방식입니다."
             }
                 val scene = oneStageStoryScene(test, domain.domain)
-            val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
-            val narrative = listOfNotNull(scene, observation, personalizedStory).joinToString(" ")
+            val narrative = listOf(scene, observation).joinToString(" ")
             return if (professional) {
                 val signedMean = if (domain.meanSignal > 0) {
                     "+%.2f".format(domain.meanSignal)
@@ -1506,8 +1505,7 @@ internal object OneStageScoring {
                 }
                 val preferenceDetail =
                     "선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
-                val detailed = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), true)
-                listOfNotNull(scene, preferenceDetail, detailed, context).joinToString(" ")
+                listOf(scene, preferenceDetail, context).joinToString(" ")
             } else narrative
         }
 
@@ -1521,8 +1519,7 @@ internal object OneStageScoring {
         }
         val context = oneStageBehaviorContext(test, domain.domain, domain.meanSignal)
         val scene = oneStageStoryScene(test, domain.domain)
-        val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(test, domain), professional)
-        val narrative = listOfNotNull(scene, observation, personalizedStory).joinToString(" ")
+        val narrative = listOf(scene, observation).joinToString(" ")
         if (!professional) return "$narrative $context"
         val livedDetail = if (variable) when (test to domain.domain) {
             OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
@@ -1540,7 +1537,7 @@ internal object OneStageScoring {
         // would repeat the same evidence.
         // The professional report adds measured distribution and variability detail;
         // do not repeat the general report's fixed observation and everyday guidance.
-        return listOfNotNull(scene, personalizedStory, livedDetail)
+        return listOfNotNull(scene, livedDetail)
             .joinToString(" ")
     }
 
@@ -1587,6 +1584,11 @@ internal object OneStageScoring {
             .sortedBy { it.domain }
 
         val contrast = profileContrast(test, domains)
+        val evidenceProfile = AssessmentEvidenceProfileBuilder.fromOneStage(
+            test, questions, OneStageResult(domains, "", "")
+        )
+        val generalPatternInsights = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = false)
+        val professionalPatternInsights = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = true)
         val general = buildString {
             val type = if (test == OneStageTestId.NBTI) nbtiType(domains) else null
             if (type != null) {
@@ -1607,6 +1609,11 @@ internal object OneStageScoring {
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
                 append(oneStageDomainNarrative(test, d, professional = false))
+                append("\n\n")
+            }
+            if (generalPatternInsights.isNotEmpty()) {
+                append("문항 사이에서 드러난 차이\n")
+                append(generalPatternInsights.joinToString("\n\n"))
                 append("\n\n")
             }
             contrast?.let {
@@ -1641,6 +1648,11 @@ internal object OneStageScoring {
             domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
                 append(oneStageDomainNarrative(test, d, professional = true))
+                append("\n\n")
+            }
+            if (professionalPatternInsights.isNotEmpty()) {
+                append("문항 간 응답 구조\n")
+                append(professionalPatternInsights.joinToString("\n\n"))
                 append("\n\n")
             }
             contrast?.let {

@@ -797,8 +797,10 @@ internal object DraftAssessmentEngine {
         )
         val generalStories = storySections.joinToString("\n\n") { it.generalText }.ifBlank { null }
         val professionalStories = storySections.joinToString("\n\n") { it.professionalText }.ifBlank { null }
-        val general = generalNarrative(test, domains, coverage, safety, context, generalStories)
-        val professional = professionalNarrative(test, domains, coverage, safety, context, professionalStories)
+        val generalPatterns = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = false)
+        val professionalPatterns = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = true)
+        val general = generalNarrative(test, domains, coverage, safety, context, generalStories, generalPatterns)
+        val professional = professionalNarrative(test, domains, coverage, safety, context, professionalStories, professionalPatterns)
         // A report may synthesize answer signals, but it must never reproduce a selected option verbatim.
         val selectedAnswerTexts = evidence.asSequence()
             .flatMap { it.selectedTexts.asSequence() }
@@ -844,7 +846,8 @@ internal object DraftAssessmentEngine {
 
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
-        safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null
+        safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
+        patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
@@ -861,6 +864,10 @@ internal object DraftAssessmentEngine {
             append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
         }
 
+        if (patternText.isNotEmpty()) {
+            append("\n\n문항 사이에서 드러난 차이\n")
+            append(patternText.joinToString("\n\n"))
+        }
         bipolarTimingNarrative(domains, professional = false)?.let { append("\n\n$it") }
         profileStory(domains, professional = false)?.let { append("\n\n$it") }
         storyText?.let { append("\n\n$it") }
@@ -871,7 +878,8 @@ internal object DraftAssessmentEngine {
 
     private fun professionalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>,
-        coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null
+        coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
+        patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
@@ -889,6 +897,11 @@ internal object DraftAssessmentEngine {
             append("점수화할 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.\n\n")
         }
 
+        if (patternText.isNotEmpty()) {
+            append("문항 간 응답 구조\n")
+            append(patternText.joinToString("\n\n"))
+            append("\n\n")
+        }
         bipolarTimingNarrative(domains, professional = true)?.let { append("$it\n\n") }
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
@@ -1238,18 +1251,16 @@ internal object DraftAssessmentEngine {
         val scene = storyScene(domain.domain)
         val story = storyLevel(mean, domain.meaning, domain.metric)
         val opening = "$scene $story"
-        val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
         if (!professional) {
             return listOfNotNull(
                 opening,
-                personalizedStory,
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
         val detail = if (domain.scoredCount < domain.answered) {
             "판단하기 어렵다고 답한 ${domain.answered - domain.scoredCount}개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
         } else null
-        return listOfNotNull(scene, personalizedStory, detail).joinToString(" ")
+        return listOfNotNull(scene, detail).joinToString(" ")
     }
 
     private fun unscoredResponseNote(

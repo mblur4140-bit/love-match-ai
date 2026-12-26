@@ -20,6 +20,19 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer() {
+        val questions = questions("주의 유지", "ADHD-PATTERN")
+        val result = OneStageScoring.analyze(
+            OneStageTestId.ADHD, questions, listOf(0, 2, 0)
+        )
+
+        assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
+        assertTrue(result.generalText.contains("낮은 응답과 높은 응답이 함께"))
+        assertTrue(result.professionalText.contains("문항 간 응답 구조"))
+        assertTrue(result.professionalText.contains("3개 응답은"))
+    }
+
+    @Test
     fun lowAdhdSignalsDescribeExistingResourcesInsteadOfPrescribingAccommodations() {
         val result = OneStageScoring.analyze(
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW"), listOf(0, 0, 0)

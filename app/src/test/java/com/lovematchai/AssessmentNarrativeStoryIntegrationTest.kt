@@ -5,6 +5,34 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentNarrativeStoryIntegrationTest {
+    @Test fun draftAssessmentReportsUsePlannerPatternsFromActualItemResponses() {
+        val test = DraftAssessmentBank.byRoute(118)!!
+        val seenByDomain = mutableMapOf<String, Int>()
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val scored = rule.options.indices.filter { rule.options[it].score != null }
+            val ordinal = seenByDomain.getOrDefault(question.domain, 0)
+            seenByDomain[question.domain] = ordinal + 1
+            val targetHigh = ordinal % 2 == 1
+            val high = scored.maxByOrNull { index ->
+                val raw = rule.options[index].score!!
+                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            }
+            val low = scored.minByOrNull { index ->
+                val raw = rule.options[index].score!!
+                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            }
+            if (targetHigh) high ?: -1 else low ?: -1
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
+        assertTrue(result.professionalText.contains("문항 간 응답 구조"))
+        assertTrue(result.generalText.contains("낮은 응답과 높은 응답이 함께"))
+        assertTrue(result.professionalText.contains("동일한 측정 기준의"))
+    }
+
     @Test fun opposingResponsesAreDistinguishedFromOrdinaryVariation() {
         val evidence = listOf(0.0, 2.0, 4.0).mapIndexed { index, score ->
             AssessmentNarrativeEvidence(

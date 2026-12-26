@@ -55,7 +55,12 @@ internal object AssessmentPatternAnalyzer {
 
     fun analyze(profile: AssessmentEvidenceProfile): AssessmentPatternAnalysis {
         val patterns = profile.facets.map { facet ->
-            val signals = facet.evidence.mapNotNull { it.interpretedSignal }
+            val signals = if (facet.meaning in setOf(
+                    DraftSignalMeaning.CONTEXT_ONLY.name,
+                    DraftSignalMeaning.SAFETY_CHECK.name
+                )
+            ) emptyList()
+            else facet.evidence.filter { !it.isContextOnly && !it.isSafetySignal }.mapNotNull { it.interpretedSignal }
             val count = signals.size
             val mean = signals.takeIf { it.isNotEmpty() }?.average()
             val range = signals.takeIf { it.size >= 2 }?.let {

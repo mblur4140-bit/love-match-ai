@@ -23,6 +23,28 @@ class AssessmentNarrativePlannerTest {
         assertTrue(plan.generalInsights.none { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
     }
 
+    @Test fun variableCorePatternsBecomeReadableGeneralAndProfessionalProse() {
+        val profile = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 2.0, 4.0), 3)))
+        val general = AssessmentNarrativeInsightComposer.compose(profile, professional = false)
+        val professional = AssessmentNarrativeInsightComposer.compose(profile, professional = true)
+
+        assertEquals(1, general.size)
+        assertTrue(general.single().contains("낮은 응답과 높은 응답이 함께"))
+        assertEquals(1, professional.size)
+        assertTrue(professional.single().contains("3개 응답은 0.0~4.0 범위에 있으며, 평균은 2.00"))
+        assertTrue(professional.single().contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
+    }
+
+    @Test fun safetyAndContextOnlyFacetsNeverBecomeCorePatternProse() {
+        val safetyBase = facet("safety", "안전 확인", DraftSignalMeaning.SAFETY_CHECK.name, listOf(0.0, 4.0, 4.0), 3)
+        val safety = safetyBase.copy(evidence = safetyBase.evidence.map { it.copy(isSafetySignal = true) })
+        val context = facet("context", "맥락 정보", DraftSignalMeaning.CONTEXT_ONLY.name, listOf(0.0, 4.0, 4.0), 3)
+        val profile = profile(listOf(safety, context))
+
+        assertTrue(AssessmentNarrativeInsightComposer.compose(profile, professional = false).isEmpty())
+        assertTrue(AssessmentNarrativeInsightComposer.compose(profile, professional = true).isEmpty())
+    }
+
     @Test fun unscoredEvidenceNeverEntersSelectedStoryEvidence() {
         val base = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 4)))
         val unscored = evidence("unscored", "focus", 0.0).copy(interpretedSignal = null)
