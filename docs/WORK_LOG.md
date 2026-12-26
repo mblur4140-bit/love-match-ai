@@ -16754,3 +16754,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `2b67853f02503bd24cac596ae6e64554f3db69ab`.
 - 결과 커밋 SHA: `5edb9d121321a5c8c6deae8fe1dd43fb0d831a87`.
 - 검증 상태: 문서 변경 반영 완료. 기준 코드 수정 SHA `a18409e84f1c510f6035d6dcf02a045200ad9de0`의 run #3102 / `52027719970`는 in_progress, 당시 live HEAD의 #3103 / `52027738458`는 queued였다. 문서 커밋 자체의 후속 CI는 재조회 대상이다. APK 패키징·실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:55:14.695+09:00 KST — 자폐 발달 맥락 부분 응답 회귀 fixture의 점수 선택 명시
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.autismOverviewSeparatesNeutralTraitsFromFunctionalImpact partial-response fixture
+- 사용자 요청/이유: 회귀 테스트는 높은 동의 응답과 미확정 응답을 명확히 구분하고, 점수 수준별 문장을 실제로 검증해야 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: CI #3102에서 자폐 발달 맥락 테스트의 부분 응답 fixture가 `lastIndex`를 사용해 실제 score=4 대신 마지막 미확정 옵션을 선택할 수 있음을 확인했다. 테스트가 score=4 옵션을 명시적으로 찾아 선택하고, 해당 옵션이 존재하는지 assertion하도록 수정했다. 운영 로직이나 검증 강도는 약화하지 않았다.
+- 기준 HEAD SHA: `62a62e2cac59dff14b834b17641eaa05b0b4acd8`.
+- 결과 커밋 SHA: `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`.
+- 검증 상태: 테스트 fixture 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 기준 source/test SHA `a18409e84f1c510f6035d6dcf02a045200ad9de0`의 run #3102는 431 tests 중 이 테스트 1건 실패했으며, 실패 원인은 partial fixture의 점수 선택 불명확이었다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
