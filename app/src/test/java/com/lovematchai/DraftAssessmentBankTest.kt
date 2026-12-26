@@ -325,6 +325,26 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun lowAverageDoesNotInventVariationAcrossDraftMeaningsAndMetrics() {
+        val scoredMeanings = listOf(
+            DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftSignalMeaning.PATTERN_ENDORSEMENT,
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE
+        )
+        val unsupportedVariation = listOf(
+            "상황에 따라", "장면마다", "달라", "일부 상황에서", "일부 장면에서는"
+        )
+        for (meaning in scoredMeanings) {
+            for (metric in EvidenceMetric.values()) {
+                val text = DraftAssessmentEngine.storyLevel(1.0, meaning, metric)
+                assertTrue("$meaning/$metric: $text", text.isNotBlank())
+                unsupportedVariation.forEach { phrase ->
+                    assertFalse("$meaning/$metric invented variation: $text", text.contains(phrase))
+                }
+            }
+        }
+    }
+
     @Test fun actualUniformMidpointAnswersDoNotInventSituationalDifferences() {
         var validatedDomains = 0
         for (test in DraftAssessmentBank.tests) {
