@@ -91,7 +91,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 두드러지지 않았습니다."))
+        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
         assertTrue(result.generalText.contains("상대의 감정 신호를 알아차리고 반응하는 과정이 비교적 자연스럽게 나타납니다."))
         assertTrue(result.generalText.contains("대화의 오해를 줄이는 데 보탬"))
         assertFalse(result.generalText.contains("잠시 확인하고 묻는 행동이 관계를 이해하는 데 도움이 될 수 있습니다."))
@@ -178,7 +178,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(2, 2, 2)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+        assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
         assertTrue(result.generalText.contains("상대의 감정을 알아차리는 일과 그 감정에 반응하는 일은 별개의 과정입니다."))
         assertFalse(result.generalText.contains("냉담한 사람입니다"))
     }
