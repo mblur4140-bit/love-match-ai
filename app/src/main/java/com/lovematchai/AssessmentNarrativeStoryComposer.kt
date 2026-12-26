@@ -17,6 +17,7 @@ internal object AssessmentNarrativeStoryComposer {
         matches: List<AssessmentNarrativeStoryMatch>
     ): List<AssessmentNarrativeStorySections> {
         val seenReferenceKinds = mutableSetOf<AssessmentStoryReferenceKind>()
+        var benefitDisclaimerAdded = false
         return matches.distinctBy { it.storyId }.take(2).mapIndexedNotNull { index, match ->
             val story = AssessmentNarrativeStoryCatalog.findById(match.storyId) ?: return@mapIndexedNotNull null
             val facet = profile.facets.firstOrNull {
@@ -78,9 +79,9 @@ internal object AssessmentNarrativeStoryComposer {
             val professional = buildString {
                 if (index == 0) {
                     professionalChallenge?.let { append("$it ") }
-                    append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
+                    append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대해 볼 수 있는 추가 긍정적 변화의 예시는 다음과 같습니다. $benefit")
                 } else {
-                    append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 응답 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
+                    append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 응답 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대해 볼 수 있는 추가 긍정적 변화의 예시는 다음과 같습니다. $benefit")
                 }
                 val referenceLabel = when (story.referenceKind) {
                     AssessmentStoryReferenceKind.PERSON -> "인물 예시로는"
@@ -97,6 +98,10 @@ internal object AssessmentNarrativeStoryComposer {
                 } else null
                 analogyCaveat?.let { append(" $it") }
                 append(" ${story.caution}")
+                if (!benefitDisclaimerAdded) {
+                    append(" 이 긍정적 변화는 이번 응답에서 직접 측정된 결과가 아니라, 해당 자원을 활용했을 때의 가능성을 설명한 예시입니다.")
+                    benefitDisclaimerAdded = true
+                }
             }
             AssessmentNarrativeStorySections(
                 storyId = story.id,
