@@ -26,9 +26,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD(프로필 감사 종료 기록): `148b8cc1f31481774683048efd468194a3a6c9a7`
-- 해당 HEAD push CI: 감사 문서 갱신 커밋이므로 별도 SHA별 조회 필요
-- 현재 작업 묶음: `2026-12-27-profile-lifecycle-01` — 감사 완료
+- 마지막 확인 live HEAD(리포트 다듬기 1차 상태 통합): `1093afa435c76a345064c5cd067419bc8b2f069a`
+- 해당 HEAD push CI: 문서 커밋 SHA별 run을 별도 확인할 것
+- 현재 작업 묶음: `2026-12-27-profile-lifecycle-01` — 프로필 감사 완료; ACTIVE 리포트 다듬기 1차 3단계 완료
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
@@ -45,11 +45,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live branch HEAD와 그 SHA의 push CI를 확인한다.
-2. 프로필 생명주기 감사는 완료 상태다. 상세 근거와 한계는 `docs/CURRENT_WORK_STATE.md` 11절을 확인한다.
-3. 사용자가 요청한 다음 단계는 리포트 다듬기다. 앱의 검사 결과 리포트인지 감사/작업 리포트인지 범위를 확인한 뒤, 해당 영역만 진행한다.
-4. 운영 Supabase DB 적용 여부, 실제 계정별 profiles row, 게스트 계정 삭제·승격 가능 여부는 운영 프로젝트 접근 또는 실기기 검증 없이는 확정하지 않는다.
-5. Supabase CLI migration tracking 도입 전에는 top-level migrations의 중복 version 접두사(20261221050000, 20261221051000, 20261221052000)를 먼저 해소한다.
+1. live branch HEAD와 해당 SHA의 push CI를 확인한다. docs-only 커밋의 CI를 source/test SHA의 CI와 혼동하지 않는다.
+2. 프로필 생명주기 감사는 완료 상태다. 상세 근거는 `docs/CURRENT_WORK_STATE.md` 11절을 확인한다.
+3. ACTIVE 리포트 다듬기 1차 3단계는 완료 상태다. route 123의 대비 문장 수정과 회귀 테스트, ACTIVE 21 및 연계 리포트 교차 감사의 근거는 `docs/CURRENT_WORK_STATE.md` 12절을 확인한다.
+4. 다음 리포트 작업은 새로 추가된 리포트 경로나 사용자가 지정한 새 대상부터 조사한다. 이미 검토한 route 123, OneStage 3종, 통합/관계/누적 리포트, 보관함/그래프 경로는 같은 검사를 반복하지 않는다.
+5. source/test SHA `29c6681c2306b42163588fd14236ee6234c555b8`의 CI #2975 / run 52017869765는 completed/success, 419 tests / 0 failures다. APK 패키징은 하지 않았다.
 
 ## 최신 감사 추가 사항
 
@@ -91,3 +91,13 @@ App page: N/A — 빠른 세션 재개 인덱스
 - top-level SQL migration 97개 중 3개 version prefix가 각각 중복된다(20261221050000, 20261221051000, 20261221052000). 현재 수동 적용 경로와 구분하되 CLI 도입 전 해결 필요.
 - 최신 감사 기준 HEAD `22e9bce4440785e0e1449b3f8ba1844252542880`의 push CI run `52016779102`는 completed/success. 이 감사에서 앱/SQL 소스는 수정하지 않았고, 운영 DB·실기기 테스트도 수행하지 않았다.
 - 상세 상태: `docs/CURRENT_WORK_STATE.md` 11절. 감사 종료 문서 기록 커밋: `0b319dd639ae8fa67a45fa804ba50efbfe91b1d4`; WORK_LOG 기록 커밋: `148b8cc1f31481774683048efd468194a3a6c9a7`.
+
+
+## ACTIVE 리포트 다듬기 1차 종료 요약
+
+- route 123에서 자기 수용·자기 신뢰 story match가 같은 낮은 자원 대비 facet을 선택할 수 있으나, 대비 문장은 첫 story에서만 출력된다. 실제 일반/전문 생성 결과를 검증하는 테스트를 추가해 중복 노출이 없음을 확인했다.
+- 전문 리포트 대비 문구의 어색한 “영역의 …” 연결을 “영역에서 …”로 수정했다.
+- OneStage NBTI/ADHD/psychopathy, Draft ACTIVE 추가 검사, CORE DNA·관계별 NBTI 통합, 행동심리, 전문 관계, 누적 리포트 및 그래프/보관 경로를 교차 검토했다. 추가 재현 결함은 확인되지 않아 불필요한 문구·제품 정책 변경은 하지 않았다.
+- 첫 CI 52017599108은 기존 기대값 2건 실패. 기대값을 실제 수정 문구로 갱신한 뒤 run 52017869765 (#2975)는 completed/success, 419 tests / 0 failures.
+- 변경 커밋: `4c8fc0eed8729c3fe1cd13b0917b965377b7d1f6` (Composer + route 123 regression test), `29c6681c2306b42163588fd14236ee6234c555b8` (기존 테스트 기대값).
+- 상태 문서: `docs/CURRENT_WORK_STATE.md` 12절. append-only 작업 기록은 `docs/WORK_LOG.md`.
