@@ -63,7 +63,7 @@ internal object AssessmentNarrativeStoryComposer {
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "영역별 차이: ${it.joinToString("·")}의 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
+                        "영역별 차이: ${it.joinToString("·")}에서 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
                     }
                 null -> null
             }

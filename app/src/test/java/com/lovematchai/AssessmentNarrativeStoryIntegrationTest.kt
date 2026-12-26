@@ -137,6 +137,44 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+    @Test fun selfViewStoriesShareOneContrastWithoutRepeatingItInEitherReport() {
+        val test = DraftAssessmentBank.byRoute(123)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val targetHigh = !question.domain.contains("비교와 외부 평가")
+            rule.options.indices.maxByOrNull { index ->
+                val raw = rule.options[index].score ?: Int.MIN_VALUE
+                if (raw == Int.MIN_VALUE) raw
+                else {
+                    val interpreted = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                    if (targetHigh) interpreted else 4 - interpreted
+                }
+            } ?: -1
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val matches = AssessmentNarrativeStoryMatcher.match(profile)
+
+        assertEquals(listOf("self-acceptance", "self-trust"), matches.map { it.storyId })
+        assertEquals(listOf("비교와-외부-평가의-영향"), matches[0].contrastFacetIds)
+        assertEquals(matches[0].contrastFacetIds, matches[1].contrastFacetIds)
+
+        val sections = AssessmentNarrativeStoryComposer.compose(profile, matches)
+        assertEquals(2, sections.size)
+        val generalContrast =
+            "비교와 외부 평가의 영향에서는 자원에 관한 설명과 자신의 모습이 맞닿는 정도가 이번 검사에서 상대적으로 낮았어요."
+        val professionalContrast =
+            "영역별 차이: 비교와 외부 평가의 영향에서 자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮은 편이었습니다."
+
+        assertEquals(1, Regex(Regex.escape(generalContrast)).findAll(result.generalText).count())
+        assertEquals(1, Regex(Regex.escape(professionalContrast)).findAll(result.professionalText).count())
+        assertFalse(sections[1].generalText.contains(generalContrast))
+        assertFalse(sections[1].professionalText.contains(professionalContrast))
+        assertFalse(result.professionalText.contains("영향의 자원에 관한"))
+        assertNotEquals(result.generalText, result.professionalText)
+    }
+
     @Test fun storyReferencesReadAsPersonCenteredEverydayScenes() {
         val test = DraftAssessmentBank.byRoute(123)!!
         val answers = test.questions.map { question ->
