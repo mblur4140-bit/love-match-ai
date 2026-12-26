@@ -15155,3 +15155,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 6c54fa7b155ab0cbf9a18908969d2aa877ded581
 - 소스 변경 커밋: 1553feb07869223bceb1ebef6a43b0e8d73ac5c4
 - 검증 상태: ACTIVE 질문은행의 ATE/ALC 실제 도메인명과 storyScene 조건 순서를 대조해 분기 오류를 특정하고 수정했다. 섭식·음주 상호 회귀 테스트 및 CI는 후속 작업 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T02:11:36+09:00 KST — 섭식·음주 장면 분리 교차 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 식사·신체 경험 검사 및 음주 경험 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: DraftAssessmentEngine 검사별 생활 장면 및 측정 주제 해석
+- 작은 세부 모듈: DraftAssessmentBankTest.eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 섭식 영역이 음주 조절 장면으로 잘못 분기되는 문제를 수정한 뒤, 두 검사의 일반·전문 리포트가 서로의 장면 문구를 혼용하지 않도록 회귀 검증.
+- 변경 내용: ATE-13~ATE-15에 점수화 응답을 넣어 섭식 제한 도메인이 섭식 장면을 사용하고 음주 장면은 사용하지 않는지 검증한다. ALC-07~ALC-09에도 점수화 응답을 넣어 음주 조절 도메인이 음주 장면을 사용하고 섭식 장면은 사용하지 않는지 양방향으로 검증한다.
+- 기준 커밋: 4968d7b997f2bcecf11622a5ea32314b47e2f10c
+- 테스트 변경 커밋: 9910361681168d48cc9fa6299d2bc2de79e28062
+- 검증 상태: 테스트를 공식 브랜치에 기록했다. CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
