@@ -1359,7 +1359,7 @@ internal object OneStageScoring {
         val middle = signals.size - lower - upper
         val total = signals.size.toDouble()
         val shape = when {
-            (lower + upper) / total >= 0.75 && middle / total <= 0.25 -> "양끝 집중형"
+            lower > 0 && upper > 0 && (lower + upper) / total >= 0.75 && middle / total <= 0.25 -> "양끝 집중형"
             middle / total >= 0.5 -> "중간 중심형"
             lower / total >= 0.6 -> "낮은 구간 집중형"
             upper / total >= 0.6 -> "높은 구간 집중형"
