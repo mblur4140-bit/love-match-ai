@@ -1126,7 +1126,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 coreReport = latestLoveReport
                             )
                             1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2 })
-                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Core = { openTheme2(1) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(16) else selectedTab = 16 })
+                            2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Tests = { openTheme2(Theme2Routes.TESTS) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(16) else selectedTab = 16 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
                             5 -> AnnouncementScreen(connection, Modifier.fillMaxSize())
@@ -1198,7 +1198,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onCompare = { playGameSound(); openTheme2(Theme2Routes.REPORT_COMPARE) }) {
                                 ReportInventoryScreen(
                                     Modifier.fillMaxSize(), connection, section = 11,
-                                    onOpenCore = { playGameSound(); openTheme2(1) },
                                     onOpenRelationship = { relationship, level ->
                                         playGameSound(); selectedRelationshipContextName = relationship.name; selectedRelationshipNbtiLevel = level; openTheme2(2)
                                     },
@@ -1215,7 +1214,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Theme2Routes.PSYCHOPATHY_TEST -> OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive) { backTheme2() }
                             in Theme2Routes.draftRoutes -> DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive) { backTheme2() }
                             Theme2Routes.SELF -> Theme2SelfScreen(
-                                onCore = { playGameSound(); openTheme2(1) },
                                 onRelation = theme2OpenRelation,
                                 onInner = { playGameSound(); openTheme2(Theme2Routes.INNER) },
                                 initialRelationshipSelection = theme2History.lastOrNull() == Theme2Routes.ROMANCE || theme2History.lastOrNull() == 13
@@ -1246,7 +1244,6 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             }
                             Theme2Routes.TITLES, Theme2Routes.APPEARANCE -> ReportInventoryScreen(
                                 Modifier.fillMaxSize(), connection, section = selectedTab,
-                                onOpenCore = { openTheme2(1) },
                                 onOpenRelationship = { relationship, level ->
                                     theme2PairMode = false
                                     selectedRelationshipContextName = relationship.name
@@ -4358,7 +4355,6 @@ private data class ArchiveHistoryEntry(val id: String, val title: String, val de
 private fun ReportInventoryScreen(
     modifier: Modifier = Modifier,
     connection: SupabaseConnection,
-    onOpenCore: () -> Unit,
     onOpenRelationship: (RelationshipContext, Int) -> Unit,
     onOpenInnerMind: () -> Unit = {},
     section: Int = 11
@@ -4538,11 +4534,26 @@ private fun ReportInventoryScreen(
             val lastCompletedCoreStage = core.completedDepth.coerceIn(-1, 2)
             for (stage in 0..lastCompletedCoreStage) {
                 if ("CORE_DNA_${stage + 1}" !in archivedKeys) {
-                    found += Triple(
-                        "CORE DNA · LEVEL ${stage + 1}",
-                        "나의 기본 성향과 생각·감정·행동을 살펴본 핵심 리포트",
-                        onOpenCore
+                    val openHistoricalCore: () -> Unit = {
+                    val historical = CoreDnaNbtiCumulativeReportBuilder.buildHistorical(
+                        context, connection.accessToken, Long.MAX_VALUE
                     )
+                    openedSnapshotText = buildString {
+                        append("이전 CORE DNA 기록 · LEVEL ").append(stage + 1).append('\n')
+                        append("이 기록은 이전 검사 체계에서 저장된 과거 결과입니다.\n\n")
+                        val stages = historical?.nbtiStageResults.orEmpty().filter { it.stage <= stage + 1 }
+                        stages.forEach { item ->
+                            append(item.stage).append("단계 · ").append(item.label).append(": ")
+                                .append(item.type).append(" · ").append(item.answeredCount).append("개 응답\n")
+                        }
+                        if (stages.isEmpty()) append("현재 확인할 수 있는 세부 단계 기록이 없습니다.")
+                    }
+                }
+                found += Triple(
+                    "이전 CORE DNA · LEVEL ${stage + 1}",
+                    "이전 검사 체계에 저장된 과거 결과 열람",
+                    openHistoricalCore
+                )
                 }
             }
         }
