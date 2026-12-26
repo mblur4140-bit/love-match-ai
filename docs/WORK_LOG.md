@@ -14666,3 +14666,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `0ec9e5a6fbcd50c5ec1a6627f6f3cc6920d5866b`
 - 로그 변경 커밋: 후속 기록
 - 검증 상태: 정정 내용을 별도 append로 추가.
+
+
+## 2026-12-27T01:00:31+09:00 KST — 공통 이야기 서사·비채점 조합 추가 정적 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석·리포트 엔진 비 UI 검토
+- 대형 기능 모듈: 추가 18개 검사 공통 근거 정규화, 패턴 분석, 강점 이야기 매칭 및 일반·전문 리포트 조립
+- 작은 세부 모듈: `AssessmentEvidenceProfileBuilder.fromDraft`, `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryComposer.compose`, `AssessmentNarrativeInsightComposer.compose`, `DraftAssessmentScoring.generalNarrative`, `professionalNarrative`, `omittedUnscoredResponseNote`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 최신 로그 커밋 CI 완료 확인과 ACTIVE 검사 공통 이야기 서술·비채점 응답 경로 교차 검토.
+- 검증 결과: HEAD `c331c14bd20626e95ed8d50216543a0797c36fb2`의 Theme 2 validation #2826 (run ID `51971671450`)에서 canonical source 확인 및 `gradle :app:testDebugUnitTest --stacktrace` 성공. 로그에 `BUILD SUCCESSFUL in 1m 9s`, 27 actionable tasks 확인. APK 패키징은 수행되지 않음.
+- 정적 검토: 추가 18개 검사 리포트는 점수화 근거를 profile로 변환한 뒤 matcher가 PERSONAL_RESOURCE 의미, 승인된 문항 ID/facet/metric, 최소 3개 서로 다른 응답, 강점 근거 상태를 확인한 이야기만 composer로 전달한다. 회복 리듬 이야기는 별도 부담 근거와 회복 자원 근거를 함께 요구한다. 이야기 composer는 context/safety/null signal을 강점 근거에서 제외하고, 인물·장면 비유 및 추가 긍정 변화가 직접 측정된 결과가 아님을 전문 리포트에 명시한다. 도메인 수준 비채점 응답은 부분 점수화 시 도메인 문장에, 완전 비채점 시 전역 안내에 분리되어 표시되며 context-only/safety/양극성 반복 횟수 미상 항목은 중복 집계하지 않는다. 기존 단위 테스트가 해당 매칭 조건, 리소스 단독·증상 단독 차단, 맥락 혼입 차단, metric별 대비 표현, 이야기 수·근거 caveat, 비채점 혼합 사례를 검사한다. 이 경로에서 재현 가능한 추가 결함은 확인되지 않아 제품 소스 및 테스트 변경은 하지 않았다.
+- 기준 커밋: `c331c14bd20626e95ed8d50216543a0797c36fb2`
+- 결과 커밋: 본 append-only 로그 기록 커밋
+- 정확한 diff 요약: #2826 성공 실행 ID와 공통 서사·비채점 경로 정적 검토 범위/결과를 본 항목으로 추가.
+- 검증 상태: 기준 HEAD의 단위 테스트 CI 통과 및 소스/테스트 정적 대조. APK 미빌드, 실기기 UI 미검증.
