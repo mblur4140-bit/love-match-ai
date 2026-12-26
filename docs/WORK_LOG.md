@@ -14526,3 +14526,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: 특수 서술 조기 반환을 단일 문자열 반환에서 특수 문장 + `unscoredResponseNote` 결합으로 변경.
 - 검증 상태: 신규 회귀 테스트 run #2811 (ID `51967041581`)이 테스트 단계 실행 중. 이전 별도 BIP-14 테스트는 RED run #2807에서 402개 중 신규 테스트 1개 실패, 수정 소스 run #2809에서 전체 unit test 성공. 현재 수정은 신규 GREEN 검증 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:22:10.468+09:00 KST — 혼합 지속 기간 응답 회귀 RED 확인 및 GREEN 실행 상태
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 지속 기간 분석 및 일반·전문 서술
+- 작은 세부 모듈: `bipolarDurationNoEpisodeNarrative`, `domainNarrative`, `unscoredResponseNote`
+- 변경 파일: `docs/WORK_LOG.md` (검증 결과 append-only)
+- 사용자 요청/이유: “계속해봐”; 혼합 응답에서 특수 서술 조기 반환이 점수 제외 안내를 누락하는 회귀를 검증하고 수정 상태를 추적.
+- RED 확인: Theme 2 validation #2811, run ID `51967041581`, 테스트 전용 SHA `f4bde4f5b576cf294da5d547bd064b0c665c897e`에서 403개 테스트 중 신규 `bipolarNoEpisodeAndUncertainDurationDiscloseExcludedResponse` 1개 실패. 실패 위치 `DraftAssessmentBankTest.kt:683`, 즉 일반 리포트의 점수 제외 안내 assertion. 특수 기간 설명은 생성되지만 점수 제외 응답 수가 빠지는 경로를 실제 재현.
+- 수정: 소스 SHA `f040274d44bb32a3ba9dc25e939b5e66d30c5197`에서 특수 기간 서술과 `unscoredResponseNote`를 함께 반환하도록 변경.
+- GREEN 상태: 소스 SHA run #2813 (ID `51967255455`)은 마지막 조회 시 전체 unit test 단계 실행 중. 후속 로그 SHA `3ed36202ccb07ed8660fb5dff3042d98d1572554`의 run #2814 (ID `51967268519`)도 실행 중. 완료 전 성공으로 기록하지 않음.
+- 기준 커밋: `3ed36202ccb07ed8660fb5dff3042d98d1572554`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: RED 실패 근거와 두 CI run의 실행 상태만 append. 제품 코드·테스트 변경 없음.
+- 검증 상태: 결함 재현 성공, 수정 후 GREEN 대기. APK 미빌드, 실기기 UI 미검증.
