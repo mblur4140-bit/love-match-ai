@@ -202,6 +202,77 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(section.professionalText.contains("\${story.caution}"))
     }
 
+    @Test fun secondStoryUsesCorrectObjectParticleForVowelEndingResourceLabel() {
+        fun evidence(prefix: String, label: String): List<AssessmentEvidenceUnit> =
+            (1..3).map { index ->
+                AssessmentEvidenceUnit(
+                    questionId = prefix + "-" + index,
+                    facetId = prefix,
+                    facetLabel = label,
+                    prompt = "감정 경험을 살펴보는 문항",
+                    selectedResponses = listOf("응답"),
+                    rawSignals = listOf(2),
+                    interpretedSignal = 2.0,
+                    meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                    metric = EvidenceMetric.FREQUENCY,
+                    polarity = EvidencePolarity.POSITIVE,
+                    contextTags = emptySet(),
+                    signalDirections = listOf("forward"),
+                    isContextOnly = false,
+                    isSafetySignal = false
+                )
+            }
+
+        val awareness = evidence("emotion-awareness", "감정 알아차림")
+        val labeling = evidence("emotion-labeling", "감정에 이름 붙이기")
+        fun facet(id: String, label: String, items: List<AssessmentEvidenceUnit>) =
+            AssessmentFacetProfile(
+                facetId = id,
+                facetLabel = label,
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                totalQuestions = 3,
+                answeredQuestions = 3,
+                scoredResponses = 3,
+                meanSignal = 2.0,
+                signalRange = 0.0,
+                evidence = items
+            )
+
+        val profile = AssessmentEvidenceProfile(
+            assessmentId = "story-particle-test",
+            title = "이야기 조사 검증",
+            timeframe = "평소 경험",
+            totalQuestions = 6,
+            answeredQuestions = 6,
+            answerCoverage = 1.0,
+            facets = listOf(
+                facet("emotion-awareness", "감정 알아차림", awareness),
+                facet("emotion-labeling", "감정에 이름 붙이기", labeling)
+            ),
+            evidence = awareness + labeling
+        )
+        fun match(id: String, items: List<AssessmentEvidenceUnit>) =
+            AssessmentNarrativeStoryMatch(
+                storyId = id,
+                facetId = items.first().facetId,
+                metric = EvidenceMetric.FREQUENCY,
+                evidenceQuestionIds = items.map { it.questionId },
+                semanticTags = emptySet(),
+                contrastFacetIds = emptyList(),
+                contrastKind = null
+            )
+
+        val sections = AssessmentNarrativeStoryComposer.compose(
+            profile,
+            listOf(match("emotion-noticing", awareness), match("emotion-labeling", labeling))
+        )
+
+        assertEquals(2, sections.size)
+        assertTrue(sections[1].generalText.contains("감정에 이름 붙이기를 적절히 꺼내 쓰면"))
+        assertFalse(sections[1].generalText.contains("감정에 이름 붙이기을 적절히 꺼내 쓰면"))
+    }
+
     @Test fun storyCatalogDistinguishesPersonReferencesFromSceneReferences() {
         assertEquals(
             AssessmentStoryReferenceKind.PERSON,
