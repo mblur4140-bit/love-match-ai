@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,7 +72,8 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                         .firstOrNull { it.optString("id") == current.optString("id") }
                 }
                 message = if (notices.length() == 0) "아직 등록된 공지가 없습니다." else "NBTI 종합심리검사의 새로운 소식을 전해드려요."
-            } catch (e: Exception) { message = e.message ?: "공지사항을 불러오지 못했습니다." }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (e: Exception) { message = e.message ?: "공지사항을 불러오지 못했습니다." }
             finally { busy = false }
         }
     }
@@ -130,7 +132,8 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                                 notices = AnnouncementApi.list(connection)
                                 selected = (0 until notices.length()).mapNotNull { notices.optJSONObject(it) }
                                     .firstOrNull { it.optString("id") == notice.optString("id") }
-                            } catch (e: Exception) { message = e.message ?: "읽음 처리를 완료하지 못했습니다." }
+                            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (e: Exception) { message = e.message ?: "읽음 처리를 완료하지 못했습니다." }
                         }
                     },
                     colors = CardDefaults.cardColors(

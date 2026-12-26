@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,7 +94,8 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     selected = (0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }.firstOrNull { it.optString("id") == id }
                 }
                 notice = "문의 내역을 불러왔습니다."
-            } catch (e: Exception) { notice = e.message ?: "문의 내역을 불러오지 못했습니다." }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (e: Exception) { notice = e.message ?: "문의 내역을 불러오지 못했습니다." }
             finally { busy = false }
         }
     }
@@ -106,6 +108,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                 tickets = CustomerSupportApi.myTickets(connection)
                 unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
             }
+            catch (cancelled: CancellationException) { throw cancelled }
             catch (e: Exception) { notice = e.message ?: "대화를 불러오지 못했습니다." }
             finally { busy = false }
         }
@@ -196,7 +199,8 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                     tickets = CustomerSupportApi.myTickets(connection)
                                     unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
                                     notice = "문의가 접수되었습니다. 답변이 등록되면 이곳에서 확인할 수 있어요."
-                                } catch (e: Exception) { notice = e.message ?: "문의를 접수하지 못했습니다." }
+                                } catch (cancelled: CancellationException) { throw cancelled }
+            catch (e: Exception) { notice = e.message ?: "문의를 접수하지 못했습니다." }
                                 finally { busy = false }
                             }
                         }
@@ -273,7 +277,8 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                                 tickets = CustomerSupportApi.myTickets(connection)
                                 unreadTotal = (0 until tickets.length()).sumOf { tickets.optJSONObject(it)?.optInt("unread_count", 0) ?: 0 }
                                 notice = "메시지를 보냈습니다."
-                            } catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
+                            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (e: Exception) { notice = e.message ?: "메시지를 보내지 못했습니다." }
                             finally { busy = false }
                         }
                     }
