@@ -11196,3 +11196,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `88e846cbd3f10d05e852f24da2b5a0547cb9ddb4`.
 - 테스트 수정 커밋: `2f29d81c7b96582f0b587185a1f73eff47481497`.
 - 검증 상태: 소스·테스트 저장 확인. 후속 CI 컴파일 및 전체 단위 테스트 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:08:21 KST — NBTI·ADHD·사이코패스 문항 분포 서술 분리 및 단일검사 리포트 누락 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 단일검사 상세·일반/전문 리포트 (라우트 114–116)
+- 대형 기능 모듈: 단일검사 응답 근거 분석 및 일반·전문 리포트 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDistributionNarrative`, `oneStageDomainNarrative`, `OneStageScoring.analyze`의 일반/전문 리포트 응답 구조 섹션
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2440에서 356개 테스트 중 2개 실패. 단일검사 응답이 같은 평균을 유지하면서 문항별 분포가 달라져도 일반·전문 리포트 문장이 같았고, 세 문항의 가변 응답이 있어도 공통 패턴 후보 기준에 미달하면 '문항 사이에서 드러난 차이' 섹션 자체가 사라졌음.
+- 변경 내용: NBTI의 양극 선호 척도와 ADHD·사이코패스의 정방향 행동 척도 경계를 분리해 양끝 집중·중간 중심·낮은 구간 집중·높은 구간 집중·혼합 분포를 계산. 일반 리포트는 측정 의미에 맞는 생활 언어로 분포와 응답 폭을 구별하고, 전문 리포트는 문항 수·범위·평균·낮은/중간/높은 구간 개수와 분포 형태를 제시. 기존 영역 서술 안에 있던 동일한 일반형 변동 문장을 제거해 별도 문항 차이 섹션에 모음. 질문·선택지·점수·유형·저장 데이터는 변경하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `b43115cb858fe57eae4b418505b5c18197d31f51`.
+- 소스 수정 커밋: `241298c8822e0a22226b49ebf65cda1105319ad3`.
+- 검증 상태: GitHub 소스 및 작업 로그 저장 확인. 후속 CI 컴파일·전체 단위 테스트 결과 대기. APK 미빌드.
