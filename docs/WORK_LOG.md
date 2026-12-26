@@ -16619,3 +16619,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 추가 테스트 구조 오류(4개 인자를 Triple에 전달)를 `ContextCase` 데이터 클래스로 바로잡았다. 이는 이전 맥락 전용 안내 테스트를 컴파일 가능하게 하는 테스트 코드 수정이다.
 - 결과 커밋 SHA: autism meaning source `35b2e104aea81e5f613391493a990b5dcec7e4fe`; autism separation test `233d1f118b6b97f7287bdd747a209ce160b9f507`; assertion text `211e2927e4752c6b3cb8f225aadb46d820f8025d`; context test compile correction `3f53021e1acc06539cc11cddf1765e4cb781bc3e`.
 - 검증 상태: GitHub updates succeeded. CI #3076–#3078 in_progress, latest test correction #3079 queued/in_progress. CI success not yet established. APK/device verification not performed.
+
+
+## 2026-12-27 08:47:17.509+09:00 KST — 스트레스 그래프의 metric별 범례 테스트 기대값 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 결과·내 리포트 (스트레스·부담감)
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonReportVisuals.reportDraftIndexGroups / NeonAssessmentDesignTest.draftReportIndicesNeverMixDifferentMetricOrMeaningGroups
+- 사용자 요청/이유: 그래프가 서로 다른 측정 단위를 하나의 범례로 뭉뚱그리지 않고, 동일한 해석 의미라도 metric이 다르면 독자가 구분할 수 있어야 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용: route 124 테스트는 같은 해석 의미를 가진 빈도 그룹과 영향 그룹을 별도로 생성하는 현재 그래프 동작을 확인하면서도, 기대 제목은 이전의 단일 `스트레스 지수`로 남아 있었다. 실제 구현은 동일 meaning 안에 여러 metric이 있으면 제목에 metric(`빈도`)을 덧붙여 범례를 식별하므로, 테스트 기대값을 `스트레스 지수 · 빈도`로 정합화했다. 그래프 집계 로직·점수·검증 조건은 변경하지 않았다.
+- 기준 HEAD SHA: `5442f66dbdf99c9aa95bbe73fe5f2fbcf1659a7c`.
+- 결과 커밋 SHA: `2404104647d105543336de1da27340fa77209ba3`.
+- 검증 상태: 기준 HEAD의 run #3087 / `52026780276`는 430 tests 중 이 테스트 1건 실패. 실패 원인은 assertion 기대 제목과 metric별 표시 로직의 불일치다. 기대값 수정은 반영됐으며 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 검증은 수행하지 않았다.
