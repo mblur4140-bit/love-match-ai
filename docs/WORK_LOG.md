@@ -13655,3 +13655,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `69cc4114aec9dc7acd9117bc42a1555424246d37`
 - 정확한 diff 요약: `coreFoundation` 후보 필터를 직접 응답 존재 여부에서 직접 응답 세부 항목 3개 이상으로 강화하고, 단일 응답 회귀 테스트 추가.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:25:15 KST — 관계 전문 리포트 교육 카드의 비진단 안내 중복 통합
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 관계별 NBTI 전문 리포트(연애·우정·직장·가족)
+- 대형 기능 모듈: 관계별 전문 리포트의 학습 카드·근거 안내·공통 한계 서술
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createContext`의 `learningSections.evidence` 및 `ProfessionalRelationshipReport.limitations`; `ProfessionalRelationshipReportEngineTest.contextProfessionalReportSeparatesOverviewEvidenceAndAxisGuidanceWithoutRepeatingChoices`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 최대 네 개 학습 카드 각각에 “개인의 심리 상태를 진단하는 근거는 아닙니다”라는 동일 면책 문구가 반복되고, 리포트 전체 한계 안내도 유사한 내용을 이미 제공하는 중복을 확인.
+- 변경 내용: 개별 학습 카드 근거에서는 관련성·참고 이론만 설명하고, 학습 카드가 교육 자료이며 개인의 심리 상태를 진단하는 근거가 아니라는 안내는 리포트 공통 `limitations`에 한 번만 유지. 회귀 테스트에서 학습 카드 근거에 반복 면책이 없고 공통 한계에 안내가 남아 있는지 확인. 참고 이론·관련성·실천 안내, 점수·문항·분류·데이터·UI는 변경하지 않음.
+- 기준 커밋: `f205c092df2d83e88f0e11bc45c37e18eeecf20e`
+- 결과 커밋: `e537389f43142426dbe148d0f1c6816eae527116`
+- 정확한 diff 요약: 학습 카드 근거 문장 1곳에서 반복 면책 제거, 공통 한계 문장 1곳에 교육 자료·비진단 범위 추가, 학습 카드/공통 안내 분리 assertion 3개 추가.
+- 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
