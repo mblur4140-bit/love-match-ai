@@ -1373,7 +1373,15 @@ internal object OneStageScoring {
         }
 
         val broad = range >= 3.0
-        val observation = when (metric) {
+        val observation = if (test == OneStageTestId.PSYCHOPATHY) {
+            when (shape) {
+                "양끝 집중형" -> "${domain.domain}에 관한 선택은 낮은 쪽과 높은 쪽 응답으로 뚜렷하게 나뉘며, 중간 응답은 드물어요."
+                "중간 중심형" -> "${domain.domain}에 관한 선택은 중간 수준의 응답이 중심이에요."
+                "낮은 구간 집중형" -> "${domain.domain}에 관한 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
+                "높은 구간 집중형" -> "${domain.domain}에 관한 행동이나 선택 경향을 높게 보고한 응답이 더 많아요."
+                else -> "${domain.domain}에 관한 응답은 문항에 따라 차이가 있어요."
+            }
+        } else when (metric) {
             EvidenceMetric.ENDORSED_BEHAVIOR -> when (shape) {
                 "양끝 집중형" -> "실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요."
                 "중간 중심형" -> if (broad) "대체로 중간 수준이지만, 일부 문항에서는 실행의 수월함이 크게 달라져요." else "실행의 수월함이 중간 정도인 응답이 중심을 이루어요."
