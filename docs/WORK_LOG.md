@@ -13025,3 +13025,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 사용자 요청/이유: 무한 리포트 서술형 오류검증의 실제 결과를 누락 없이 기록.
 - 검증: 커밋 `d53071424fa8f08bd5a584a25d5d161bb15dd077` run 51910738478/job 160495181750의 정확한 checkout SHA 확인. 378개 테스트 완료, 4개 실패. 이전 분포 관련 실패 두 건은 이번 실패 목록에 없음. 실패 항목: everyReviewedResourceStoryHasItsOwnPracticalActionAndPositiveOutcome, lessEstablishedResourceChallengeUsesItsActualMeasurementMetric, lessEstablishedResourceChallengeUsesGentleResponseBasedLanguage, secondStoryUsesCorrectObjectParticleForVowelEndingResourceLabel (AssessmentNarrativeStoryIntegrationTest). 강점 이야기 관련 병행 소스/테스트 변경의 후속 커밋이 진행되고 있어 중복·충돌 방지를 위해 여기서 해당 파일을 덮어쓰지 않음. 최신 HEAD의 후속 CI에서 네 항목을 재확인해야 함.
 - 기준 커밋: `1045accd95f5bb44605eb7f70484de9cfc9919e6`. 변경 diff: 기존 WORK_LOG 내용을 유지하고 이 항목만 끝에 append. APK 미빌드 및 실기기 미검증.
+
+
+### 2026-12-26 15:46:09 KST — 분포 차이를 실제 상황 차이로 단정하지 않도록 서술 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트
+- 대형 기능 모듈: 공통 응답 분포 기반 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 MIXED 분기(FREQUENCY·IMPACT·DURATION·EXPERIENCE_INTENSITY·ENDORSED_BEHAVIOR·DIRECTIONAL_PREFERENCE)
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 맥락 태그가 충분하지 않은 응답 분포 차이를 '때에 따라' 또는 '일부 상황에서'라고 설명하면 실제 생활 상황 차이로 오해될 수 있음. 공통 분석기는 문항별 응답 분포와 명시적 맥락 태그 비교를 구분해야 함.
+- 변경 내용: 분포만으로 생성되는 혼합 응답 서술을 '문항에 따라' 응답 수준이 달랐다는 표현으로 조정. 선호 방향의 혼합 분기는 한쪽 선호가 유지된다고 전제하지 않도록 중립 문장으로 변경. 실제 맥락 차이는 기존 태그 기반 ContextContrast가 충분한 근거가 있을 때만 별도 설명.
+- 기준 커밋: `fa71d32835591421e33379aa78e8947c78c210a6`; 소스 변경 커밋: `2057c7f4c0d2ad74075f33a07abb8cad36095206`.
+- 검증 상태: GitHub 저장 확인. 혼합 분포 문장 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
