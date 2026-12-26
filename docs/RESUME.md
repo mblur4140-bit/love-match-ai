@@ -26,9 +26,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `2b67853f02503bd24cac596ae6e64554f3db69ab` (WORK_LOG 갱신 커밋; source/test 기준 최신 SHA는 `a18409e84f1c510f6035d6dcf02a045200ad9de0`).
-- 최신 live HEAD push CI: run #3103 / `52027738458` — queued. 코드 변경 SHA `a18409e84f1c510f6035d6dcf02a045200ad9de0`의 run #3102 / `52027719970` — in_progress. 이전 레이더 설명 수정 SHA `aecc686a7d70563f7b61aff03862e6ad32a268cf`의 run #3100 / `52027639158` — in_progress이며, 해당 SHA는 뒤이어 수정된 Kotlin 문자열 보간 오류를 포함하므로 성공으로 간주하지 않는다.
-- 최신 리포트 변경: 스트레스 metric 범례 기대값 수정 `87eba17d2ea0150324f5aefd3d8da37a21768980`; 자폐 발달 맥락의 응답 수준·근거량 반영 `4324617043e124cde77255facab9d261b2bbc082`; Kotlin 보간 수정 `8b7684b6454f203b03cfe4fc3323f4c61030c49f` 및 후속 응답 수 보간 수정 `a18409e84f1c510f6035d6dcf02a045200ad9de0`; 레이더의 연결 다각형이 상관·인과가 아님을 설명하는 문구 `aecc686a7d70563f7b61aff03862e6ad32a268cf`. 세부 이력과 실패 CI는 CURRENT_WORK_STATE 14-6 및 WORK_LOG 최신 항목을 따른다.
+- 마지막 확인 live HEAD: `55facdea72875c95f4ca029c2a7e156ffa4f1744` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `746f06c3e8fb8f11623599219ae077d3c56da80b`).
+- 최신 live HEAD push CI: run #3109 / `52028128112` — in_progress. 앱/테스트 수정 SHA `746f06c3e8fb8f11623599219ae077d3c56da80b`의 run #3108 / `52028109292` — in_progress. 자폐 부분 응답 fixture 수정 SHA `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`의 run #3106 / `52027933886` — in_progress. 어느 것도 성공으로 간주하지 않는다.
+- 최신 리포트 변경: 자폐 부분 응답 테스트 fixture의 score=4 선택 명시 `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`; 0–100 지수의 단순 환산·비백분위·비진단 안내 `746f06c3e8fb8f11623599219ae077d3c56da80b`; 스트레스 metric별 범례, 자폐 발달 맥락/생활 기능 그래프 분리, 응답 수준·근거량 반영 서술, 레이더 다각형의 비상관·비인과 안내는 CURRENT_WORK_STATE 14-6~14-7 및 WORK_LOG 최신 항목을 따른다.
 - 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
@@ -129,3 +129,11 @@ ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 rout
 - 스트레스 그래프 metric별 범례, 자폐 발달 맥락/생활 기능 그래프 그룹 분리, 레이더 다각형의 비상관·비인과 해석 안내를 반영했다.
 - 결과 SHA `a18409e84f1c510f6035d6dcf02a045200ad9de0`의 push CI #3102와 최신 live HEAD #3103의 CI 결과를 먼저 확인한다. queued/in_progress는 성공으로 간주하지 않는다.
 - ACTIVE 21개 최종 전수 품질 판정은 아직 미완료다. 리포트 완결 전 비리포트 감사·수정은 보류한다.
+
+
+## 2026-12-27 리포트 지수·부분 응답 검증 최신 포인터
+
+- 최신 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-7.
+- 자폐 발달 맥락의 부분 응답 fixture는 실제 score=4 옵션을 명시하도록 보완했다. 이전 #3102는 fixture의 `lastIndex`가 미확정 선택지를 고를 수 있어 431 tests 중 1건 실패했다. 수정 SHA #3106의 결과를 확인한다.
+- 전문 지수/원형 게이지의 0–100은 0–4 자기보고 평균을 단순 환산한 값이며 백분위·진단 점수가 아니라는 설명을 추가했다. 해당 SHA #3108 및 최신 HEAD #3109 결과를 확인한다.
+- ACTIVE 21개 최종 품질 판정은 미완료다. 리포트 전수 완결 전 비리포트 감사·수정은 보류한다.
