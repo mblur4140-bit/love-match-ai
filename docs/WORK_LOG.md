@@ -16227,3 +16227,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `e5ad43ea3cbb0cb3dd069c5f5b278b219892078f`.
 - 결과 커밋 SHA: `e9e14a273a414a402e309fab85bc894a9237d64e`.
 - 검증 상태: GitHub 파일 업데이트 커밋 성공. 관련 회귀 테스트는 다음 테스트 변경 후 CI에서 확인한다. 실제 Android 화면/기기 검증 및 APK 빌드는 수행하지 않았다.
+
+
+## 2026-12-27 08:02:53+09:00 KST — 선택 맥락 재진술 방지 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: Draft 검사 일반·전문 리포트 서술 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.kt`의 전체 Draft 리포트 생성 및 관계 맥락 fixture
+- 사용자 요청/이유: 검사 선택 맥락도 사용자의 선택 문구를 본문에 그대로 되풀이하지 않도록 검증한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: contextOptions가 있는 모든 Draft 검사에서 일반·전문 리포트가 선택 문구를 그대로 포함하지 않는지, 점수에 합산되지 않는 참고 정보임을 안내하는지 검증하도록 추가했다. 기존 관계 맥락 fixture도 새 서술 원칙에 맞춰 갱신했다. 기존 점수·안전·개인화 검증은 삭제하거나 약화하지 않았다.
+- 기준 커밋 SHA: `d1665433fd1ad1102d7ea39639514349381e1b53`.
+- 결과 커밋 SHA: `d598fb9004ebaaa9df26437c00e9cf59f3003eb1`.
+- 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. 테스트/CI 결과는 확인 전이며 성공으로 간주하지 않는다.
