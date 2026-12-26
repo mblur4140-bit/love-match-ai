@@ -6,46 +6,72 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OneStageNarrativeContextTest {
-    @Test
-    fun lowAdhdSignalsDoNotAssertThatTheUserHasDifficulty() {
-        val questions = (1..3).map { index ->
-            OneStageQuestion(
-                id = "ADHD-CONTEXT-$index",
-                domain = "주의 유지",
-                prompt = "일상에서 집중을 유지해야 할 때 어떤 경험을 하나요?",
-                choices = listOf(
-                    OneStageChoice("A", "집중을 비교적 편안하게 이어 간다.", 0),
-                    OneStageChoice("B", "집중을 이어 가는 데 자주 어려움을 느낀다.", 4)
-                )
+    private fun questions(domain: String, prefix: String) = (1..3).map { index ->
+        OneStageQuestion(
+            id = "$prefix-$index",
+            domain = domain,
+            prompt = "일상에서 이 영역과 관련해 어떤 경험을 하나요?",
+            choices = listOf(
+                OneStageChoice("A", "이 과정을 비교적 수월하게 해낸다.", 0),
+                OneStageChoice("B", "이 과정에서 자주 부담을 느낀다.", 4)
             )
-        }
-
-        val result = OneStageScoring.analyze(OneStageTestId.ADHD, questions, listOf(0, 0, 0))
-
-        assertTrue(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법을 고려할 수 있습니다."))
-        assertFalse(result.generalText.contains("집중을 다시 붙잡는 일이 더 큰 에너지를 요구합니다."))
-        assertTrue(result.professionalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법을 고려할 수 있습니다."))
+        )
     }
 
     @Test
-    fun psychopathyContextDescribesAProcessWithoutAssigningAStableTrait() {
-        val questions = (1..3).map { index ->
-            OneStageQuestion(
-                id = "PSY-CONTEXT-$index",
-                domain = "냉담성",
-                prompt = "상대의 감정이 말과 표정에 드러날 때 어떻게 반응하나요?",
-                choices = listOf(
-                    OneStageChoice("A", "상대의 감정을 살피고 반응한다.", 0),
-                    OneStageChoice("B", "상대의 감정에 반응하기 어렵다.", 4)
-                )
-            )
-        }
-
+    fun lowAdhdSignalsDescribeExistingResourcesInsteadOfPrescribingAccommodations() {
         val result = OneStageScoring.analyze(
-            OneStageTestId.PSYCHOPATHY, questions, listOf(0, 0, 0)
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("상대의 감정을 알아차리는 일과 그 감정에 반응하는 일은 별개의 과정일 수 있습니다."))
-        assertFalse(result.generalText.contains("늘 같은 속도로 움직이지 않습니다."))
+        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertTrue(result.generalText.contains("집중의 과정이 비교적 수월하게 나타납니다."))
+        assertTrue(result.generalText.contains("안정된 흐름은 여러 일을 이어 갈 때 여유를 만드는 바탕"))
+        assertFalse(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
+        assertFalse(result.professionalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
+    }
+
+    @Test
+    fun highAdhdSignalsRetainRelevantPracticalSupport() {
+        val result = OneStageScoring.analyze(
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-HIGH"), listOf(1, 1, 1)
+        )
+
+        assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
+        assertTrue(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
+    }
+
+    @Test
+    fun middleAdhdSignalsDoNotAssumeEitherSmoothOrDifficultExperience() {
+        val result = OneStageScoring.analyze(
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-MID"), listOf(0, 1, 0)
+        )
+
+        assertTrue(result.generalText.contains("중간 범위"))
+        assertTrue(result.generalText.contains("과제의 흥미도와 주변 환경에 따라 집중의 흐름이 달라질 수 있습니다."))
+        assertFalse(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
+    }
+
+    @Test
+    fun lowPsychopathySignalsDescribeConsiderationWithoutAssigningAStableTrait() {
+        val result = OneStageScoring.analyze(
+            OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-LOW"), listOf(0, 0, 0)
+        )
+
+        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertTrue(result.generalText.contains("상대의 감정 신호를 알아차리고 반응하는 과정이 비교적 자연스럽게 나타납니다."))
+        assertTrue(result.generalText.contains("대화의 오해를 줄이는 데 보탬"))
+        assertFalse(result.generalText.contains("잠시 확인하고 묻는 행동이 관계를 이해하는 데 도움이 될 수 있습니다."))
+    }
+
+    @Test
+    fun psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity() {
+        val result = OneStageScoring.analyze(
+            OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(1, 1, 1)
+        )
+
+        assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
+        assertTrue(result.generalText.contains("상대의 감정을 알아차리는 일과 그 감정에 반응하는 일은 별개의 과정입니다."))
+        assertFalse(result.generalText.contains("냉담한 사람입니다"))
     }
 }
