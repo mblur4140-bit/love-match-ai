@@ -270,6 +270,43 @@ class AssessmentEvidenceTagsTest {
         assertTrue(confirmed.professionalText.contains("대표 유형 ·"))
     }
 
+    @Test fun nbtiAxisContrastRequiresThreeResponsesOnAllFourAxes() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+
+        fun answers(includeAllFourAxes: Boolean): List<Int> {
+            val selected = MutableList(questions.size) { -1 }
+            val axes = if (includeAllFourAxes) {
+                listOf("EI", "SN", "TF", "JP")
+            } else {
+                listOf("EI", "SN", "TF")
+            }
+            axes.forEach { axis ->
+                val signal = if (axis == "EI") 2 else 0
+                questions.indices.filter { questions[it].domain == axis }.take(3).forEach { index ->
+                    val choiceIndex = questions[index].choices.indexOfFirst { it.signal == signal }
+                    assertTrue("$axis must offer the requested preference signal", choiceIndex >= 0)
+                    selected[index] = choiceIndex
+                }
+            }
+            return selected
+        }
+
+        val partial = OneStageScoring.analyze(
+            OneStageTestId.NBTI, questions, answers(includeAllFourAxes = false)
+        )
+        assertFalse("Three sufficiently answered axes must not be described as a four-axis comparison",
+            partial.generalText.contains("영역 간 비교"))
+        assertFalse("Professional report must also withhold a partial four-axis comparison",
+            partial.professionalText.contains("영역 간 비교"))
+
+        val complete = OneStageScoring.analyze(
+            OneStageTestId.NBTI, questions, answers(includeAllFourAxes = true)
+        )
+        assertTrue(complete.generalText.contains("영역 간 비교"))
+        assertTrue(complete.professionalText.contains("영역 간 비교"))
+        assertTrue(complete.generalText.contains("네 축을 함께 놓으면"))
+    }
+
     @Test fun adhdAndPsychopathyLowEvidenceDomainsAreQualifiedInBothReports() {
         listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
             val questions = OneStageQuestionBank.questions(test)
