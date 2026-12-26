@@ -13605,3 +13605,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `f33c686eb40499677d888275d97bdb052e955876`
 - 정확한 diff 요약: `createContext`의 영역 근거 문장 1곳에서 반복 면책 문구 제거; 관계 전문 리포트 분리 검증 테스트에 영역별 부재 assertion 2개와 공통 한계 유지 assertion 2개 추가.
 - 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:22:32 KST — CORE DNA 한두 문항 성향 단정 방지 및 종합 서술 근거 기준 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트 및 내 리포트의 CORE DNA 전문 기록
+- 대형 기능 모듈: CORE DNA 일반·전문 종합 서술과 응답 근거 수준 판정
+- 작은 세부 모듈: `CoreDnaGeneralNarrativeBuilder.build`의 `prominent`·그룹별 `directional`·영역 간 `contrast`; `ProfessionalAssessmentReportEngine.createCore`의 `integratedNarrative`; `ProfessionalRelationshipReportEngineTest.fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`, `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 검사 채점 엔진은 영역별 직접 응답 3개 미만을 잠정 해석으로 취급하지만, 일반·전문 종합 서술은 1개 응답만 있어도 영역 전체의 방향성·균형·영역 간 대비를 문장화할 수 있는 기준 불일치를 확인.
+- 변경 내용: 일반·전문 종합 서술에서 영역 방향·균형·영역 간 대비를 직접 응답 3개 이상인 영역으로 제한. 1~2개 응답은 실제 질문·선택·선택지 단서를 유지하되 영역 성향을 단정하지 않는 문장으로 안내. 3개 이상 직접 응답이 있는 기존 완전 응답의 방향성 서술은 유지하도록 회귀 테스트 추가. 점수·문항·채점·분류·저장·권한·UI는 변경하지 않음.
+- 기준 커밋: `75c6b75d8dd759250811ed7e01ca8892c0d8511e`
+- 일반 서술 소스 커밋: `c15d1354da08d949ee73e25541619948c875e810`
+- 전문 서술 소스 커밋: `e3ab08c9b3b795d380becdfeca4626a90d26bbb6`
+- 테스트 커밋: `b992631496cbbf44555d11edbcf3e0b2fd7251bf`
+- 정확한 diff 요약: 일반 서술은 직접 응답 3개 이상인 영역만 선호 방향·균형·영역 간 대비에 사용. 전문 서술도 동일 기준으로 방향 문장을 생성하고, 근거가 적으면 선택 문항만 제시. 1개 응답에서 방향 문장 부재와 문항·선택·태그 보존, 충분한 응답에서 기존 방향 문장 유지를 검증.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
