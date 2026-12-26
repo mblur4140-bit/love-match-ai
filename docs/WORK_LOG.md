@@ -11347,3 +11347,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `3bbf5f7d783a3725545c1a50c8117933e1158bcb`.
 - 회귀 테스트 커밋: `31c6fe41a7a1f1e26b18509b3cad3b495e5795c6`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:25:42 KST — 단일검사 리포트 회귀 테스트 assertEquals import 누락 수정
+
+- 앱 페이지: N/A — NBTI·ADHD·사이코패스 단일검사 리포트 회귀 테스트
+- 대형 기능 모듈: 단일검사 서술 중복·분포 민감도 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest`의 중복 횟수·평균 동일성 assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2467에서 Kotlin 테스트 컴파일 실패. 신규 회귀 테스트가 `assertEquals`를 사용했지만 해당 JUnit 정적 import가 누락됨.
+- 변경 내용: `org.junit.Assert.assertEquals` import 추가. 테스트·앱 동작 로직은 변경하지 않음.
+- 기준 커밋: `e45c78016b81e2780c19a7de612dd487d2f17d44`.
+- 테스트 수정 커밋: `804fea0b837065d34180fb11446eeaca3818a1bf`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
