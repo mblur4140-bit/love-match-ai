@@ -13590,3 +13590,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `909a35837bab55ef03b7f87b06cbb473c5970e81`
 - 정확한 diff 요약: 코칭 메시지의 문자열 보간 수정, 개인별 편지의 추정 성향 문구 제거 및 직접 응답 근거 표현으로 교체, 관련 회귀 assertion 4개 추가.
 - 검증 상태: 소스·테스트 커밋 저장. 최신 HEAD CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:19:16 KST — 관계 전문 리포트 영역별 자기보고 한계 문구 중복 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 관계별 NBTI 전문 리포트(연애·우정·직장·가족)
+- 대형 기능 모듈: 관계별 응답 기반 전문 리포트 조립 및 근거 서술
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createContext`의 `behaviorSections.evidence`; `ProfessionalRelationshipReportEngineTest.contextProfessionalReportSeparatesOverviewEvidenceAndAxisGuidanceWithoutRepeatingChoices`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 네 개 영역별 근거 문단에서 “응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다.”가 반복되고, 동일 한계가 리포트 공통 `limitations`에도 다시 안내되는 중복을 확인.
+- 변경 내용: 영역별 근거에는 직접 응답 수와 응답 일관성만 남기고 반복 한계 문장을 제거. 자기보고 응답에 한정되며 실제 행동을 직접 관찰한 결과가 아니라는 안내는 공통 `limitations`에 유지. 회귀 테스트에서 각 영역 근거에 자기보고/고정 성격 면책 문구가 없는지, 공통 한계 안내에는 두 내용이 유지되는지 확인하도록 추가. 점수·문항·계산·분류·관계 해석·UI는 변경하지 않음.
+- 기준 커밋: `d89ac88949e4ebf9e83654de2da2a1b742f180ac`
+- 결과 커밋: `f33c686eb40499677d888275d97bdb052e955876`
+- 정확한 diff 요약: `createContext`의 영역 근거 문장 1곳에서 반복 면책 문구 제거; 관계 전문 리포트 분리 검증 테스트에 영역별 부재 assertion 2개와 공통 한계 유지 assertion 2개 추가.
+- 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
