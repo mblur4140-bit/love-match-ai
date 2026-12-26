@@ -15358,3 +15358,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 95a37432365dcc00102bd757ff8f0bda20f8711d
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 세 분석 계층 감사 결과와 #2893 성공 결과를 append-only 추가.
 - 검증 상태: 현재 공식 HEAD의 소스·기존 회귀 테스트·프로젝트 규칙/메뉴 범위/페이지 지도 정적 대조 및 선행 CI #2893 단위 테스트 성공. 이번 감사에서 별도 로컬 Gradle 실행은 하지 않았다. 로그 추가 커밋의 후속 CI는 별도 확인 대상. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+## 2026-12-27T05:50:24+09:00 KST — 3개 독립 검사·집계·리포트 표시 경로 감사 및 CI #2894 확정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답·근거·보관·리포트 분석 인프라의 비 UI 감사
+- 대형 기능 모듈: (1) 단일 단계/추가 검사 응답 점수 변환, (2) 응답 누락·다중 선택·영역별 근거 집계, (3) 보관 리포트의 종합 지수 계산 및 시각화 데이터 전달
+- 작은 세부 모듈: OneStageScoring.analyze; DraftAssessmentEngine.selectedIndexes/isAnswered/analyze/ruleFor; AssessmentEvidenceProfileBuilder.fromOneStage/fromDraft; DraftAssessmentScreen의 ArchivedAssessmentReport/ArchivedReportSection 조립; reportResponseSignals; reportResponseWeightedMean; reportDraftIndexGroups; NeonReportDataVisual
+- 확인한 파일: app/src/main/java/com/lovematchai/OneStageAssessment.kt, DraftAssessmentScoring.kt, AssessmentEvidenceProfile.kt, DraftAssessmentScreen.kt, AssessmentArchive.kt, NeonReportVisuals.kt; app/src/test/java/com/lovematchai/AssessmentEvidenceProfileTest.kt, DraftAssessmentBankTest.kt, OneStageNarrativeContextTest.kt; docs/AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, docs/MENU_USAGE_STATUS.md, docs/APP_PAGE_MODULE_MAP.md 및 본 작업 로그.
+- 사용자 요청/이유: “계속해봐”에 따라 기존 3개 작업 단위 cadence를 이어서 응답·집계·표시 경로를 독립 점검하고, 미확정 CI #2894 결과를 최신 실행 상태로 확정.
+- 작업 1 — 단일 단계/추가 검사 점수 변환 정합성: OneStage 경로는 질문별 유효 선택 인덱스만 근거로 만들고 원 선택 신호를 유지한다. Draft 경로는 단일/다중 선택 모드를 selectedIndexes에서 구분하며, 점수 없음/NONE 극성은 수치화하지 않고 REVERSE는 4-score로 해석 신호를 별도 생성한다. 문항 ID·meaning·metric·극성·안전/맥락 태그를 공통 프로필에 전달하는 코드와 역채점·안전/맥락 분리 회귀 테스트를 대조했다. 현 ACTIVE 문항은행에서 점수 방향이 바뀌거나 안전·맥락 신호가 점수화되는 재현 사례는 확인되지 않았다.
+- 작업 2 — 누락·다중 선택·근거 집계: OneStage의 누락/범위 밖 선택은 분석 근거에서 제외되고, Draft의 빈 선택은 미응답으로 처리된다. Draft 영역은 (domain, meaning, metric)으로 묶이며 점수 평균은 interpretedScore가 존재하는 응답만 사용하고 scoredCount와 answered를 분리한다. 프로필 facet도 Draft에서는 (facetId, meaning, metric), OneStage에서는 검사 내 facet ID 기준으로 질문 정의와 응답 근거를 보존한다. 기존 21개 검사 범위·빈 응답·다중 선택·역채점 테스트와 대조했으며 잘못된 혼합 또는 분모 사용 결함은 재현되지 않았다.
+- 작업 3 — 보관 데이터와 리포트 지수/시각화: DraftAssessmentScreen은 점수화 가능한 응답 수를 generalLines에 기록하고 metric·meaning을 commonLines에 보존하며 signal에는 영역 평균만 저장한다. reportDraftIndexGroups는 metric과 meaning을 함께 기준으로 그룹화하고, 저장된 점수화 응답 수로 종합 평균을 가중 계산한다. ADHD/사이코패스 단일검사 종합 지수도 영역별 answered 수로 가중 계산하며, NBTI 방향 선호와 Draft의 서로 다른 측정 의미를 별도 시각화한다. 안전/맥락 응답은 null signal이므로 수치 지수에 합산되지 않는다. 과거 형식 호환을 위한 점수화 응답 수 메타데이터 부재 시 section.answered fallback은 남아 있으나, 현재 생성 경로는 meanScore가 있을 때 점수화 응답 수를 항상 기록한다. 해당 fallback이 잘못된 결과를 만드는 실제 구형 저장 사례는 확인되지 않아 임의 변경하지 않았다.
+- 통합 판정: 세 감사에서 재현 가능한 제품 결함을 찾지 못했다. 제품 소스와 테스트는 변경하지 않았다. 미확인 과거 보관 데이터에 대한 추측성 변경 및 새 테스트 추가는 하지 않았다.
+- CI 결과: Theme 2 validation #2894, run 52006075831, job 160797257582가 기준 커밋 d69a023b14c9aee3fbf297804286740181ee1cd4에서 completed/success로 종료했다. Checkout canonical Theme 2 source, Verify canonical source, “Compile and run unit tests (no APK packaging)”를 포함한 모든 단계가 성공했다.
+- 기준 커밋: d69a023b14c9aee3fbf297804286740181ee1cd4
+- 정확한 diff 요약: 본 항목을 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 공식 HEAD와 규칙·메뉴·페이지 매핑을 재확인하고 관련 소스 및 기존 회귀 테스트를 정적 대조했다. CI #2894의 canonical source 검증과 단위 테스트 성공 확인. 별도 로컬 Gradle 실행, APK 빌드, 실기기 UI·Android 런타임 검증은 하지 않았다. 로그 전용 커밋 이후의 CI는 새 SHA 기준으로 별도 확인해야 한다.
