@@ -10999,3 +10999,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `94910e8769500420e85b54d16e1223d50d40f1ae`.
 - 결과 커밋: `a4653c6e876bfdc23ec300eed4bec5dbbefa3029`.
 - 검증 상태: GitHub Actions run `51897241081`에서 352개 테스트 중 4개 실패. 확인된 실패에는 `AssessmentNarrativePlannerTest.variableCorePatternsBecomeReadableGeneralAndProfessionalProse`, `DraftAssessmentBankTest.professionalDomainRangeIsReportedOnlyOnce`, `OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer`가 포함됨. 컴파일은 진행됐으나 단위 테스트 실패. APK 미빌드. 다음 작업은 실패 단언과 실제 출력 대조 후 회귀 수정.
+
+
+### 2026-12-26 13:45:10 KST — 동일 평균의 넓은 응답 분포를 일반 리포트 문장에 구분 표시
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 문항 간 응답 분포 해석 및 일반·전문 서술 조립
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.compose, generalObservation
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt, docs/WORK_LOG.md
+- 변경 이유: 평균과 응답 상태가 같아도 척도 양 끝까지 넓게 퍼진 응답과 중간 범위에서 갈린 응답은 서로 다른 개인화 근거이므로 일반 리포트에서 구별되어야 함.
+- 변경 내용: 응답 범위가 3.5 이상인 경우 측정 지표별 생활 언어로 척도 전반에 걸친 분포를 표현. NBTI 선호 축은 양쪽 선호의 강도 차이를, 행동·경험 지표는 낮은 응답부터 높은 응답까지의 폭을 구분. 원인이나 특정 상황은 추정하지 않음.
+- 기준 커밋: d78da143d1aa16665166319e29d0297039e71678.
+- 소스 커밋: e3637a3b378b2d4997827772f85a778749978ef0.
+- 검증 상태: GitHub 소스 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
