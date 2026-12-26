@@ -15610,3 +15610,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 771f57da8e5684a9ac0e6035d5e2eddb2feb1315
 - 결과 커밋: 4a49b377b6a5715c5c4ad9aa9e44364b06f72a6d
 - 검증 상태: 공식 브랜치 HEAD와 변경 파일 blob을 재조회하고, 일반 저장 기본 false·명시적 제거 전달·새 사진 선택 초기화·기기 초기화 비삭제 조건을 정적 확인했다. 기존 CloudProfilePhotoSaveTest는 helper의 명시적/비명시적 경계를 검증하도록 존재한다. 새 커밋 CI와 Android 런타임, Storage 통합 동작은 아직 미검증.
+
+ 
+## 2026-12-27T06:26:46.639+09:00 KST — 인증·프로필 비동기 작업의 취소 전파 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 로그인·가입·비밀번호 찾기·연령 등록(AuthGate); 설정·계정 정보(16) — ACTIVE 회원 프로필 클라우드 동기화
+- 대형 기능 모듈: 인증 세션 복구/가입·로그인 및 프로필 사진·프로필 데이터 동기화
+- 작은 세부 모듈: AuthGate 세션 refresh, 생년월일 저장, 로그인/가입/비밀번호 재설정, 인증 메일 재전송, 게스트 로그인; CloudProfileSyncCard 사진 업로드·서버 불러오기·저장 coroutine
+- 사용자 요청/이유: “계속해봐” — 앞선 공지·고객센터의 취소 전파 수정과 동일한 기준으로 ACTIVE 인증 및 프로필 비동기 작업의 취소 처리 점검.
+- 감사 결과: 여러 coroutine의 일반 Exception catch가 CancellationException까지 UI 오류로 흡수했다. 특히 세션 refresh 취소 시 정상 토큰까지 지우는 분기, 가입/로그인/게스트 작업 및 프로필 네트워크 작업의 취소를 실패 메시지로 바꾸는 경로가 존재했다.
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/AuthScreen.kt — refresh, 생년월일 저장, 로그인/가입/비밀번호 재설정, 인증 메일 재전송, 게스트 로그인에서 CancellationException을 먼저 재전파하도록 수정. 세션 refresh가 취소됐을 때 저장 토큰을 삭제하지 않는다.
+  - app/src/main/java/com/lovematchai/CloudProfileSync.kt — 사진 업로드, 서버 프로필 불러오기, 서버 저장 coroutine에서 CancellationException을 재전파하도록 수정.
+- 기준 커밋: 10f6bcc2bb48ba4963a321c689baa246e2be7a9e
+- 결과 커밋: 8a14a64b8abb335357c62b0093d8629f51644aba
+- 검증 상태: 공식 브랜치의 두 파일을 다시 조회하고 8개 취소 처리 지점을 정적으로 확인했다. 단위 테스트·CI·Android 화면 전환 중 실제 취소 시나리오는 아직 미검증이다.
