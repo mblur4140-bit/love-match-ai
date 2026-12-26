@@ -15940,3 +15940,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: b1721bc2726fd0b43761e34fba94ee93698f1960
 - 규칙 반영 결과 커밋 SHA: 355548348a0b8b55ca0adb06f212818b838c91bf
 - 검증 상태: GitHub Git object 생성 및 fast-forward branch update 성공. theme2-current live branch가 결과 커밋을 가리키는 것을 재조회했다. 결과 커밋의 CI는 후속 SHA별 조회 전이며 성공으로 간주하지 않는다. Android 소스·테스트·APK는 변경하지 않았다.
+
+
+## 2026-12-27 07:14:08 KST — 한 문장 작업 재개 명령을 RESUME 인덱스에 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 저장소 세션 재개 인덱스
+- 대형 기능 모듈: 작업 맥락 복원 및 재개 명령 단순화
+- 작은 세부 모듈: docs/RESUME.md의 한 문장 재개 명령
+- 사용자 요청/이유: 사용자가 매번 긴 재개 지시문을 입력하지 않고 “문서 하나 읽어봐”라는 짧은 표현만으로 저장소의 재개 절차 전체를 실행할 수 있도록 한다.
+- 변경 파일: docs/RESUME.md — “문서 하나 읽어봐”를 canonical 재개 명령으로 정의하고 live HEAD/SHA별 CI, 공통 규칙, CURRENT_WORK_STATE, 선택적 최신 로그/코드 확인 및 자율 작업 재개 순서를 명시. “재개 문서 읽어봐”, “작업 이어서 해”를 동의 표현으로 정의하고 명시적 파일 지정은 우선하도록 했다.
+- 기준 커밋 SHA: 468a0ec4e3351e9eb2fe732f63f56e727142f55b
+- 결과 커밋 SHA: 9adc288d9aca66d30366da6cd0c376382ca668bb
+- 검증 상태: GitHub update_file 성공 응답에서 결과 SHA 확인. WORK_LOG에 즉시 append-only 기록. 문서만 변경했으며 Android 소스·테스트·APK는 변경하지 않음.
