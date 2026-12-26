@@ -15322,3 +15322,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 50316728f2eb97f1ff18da4af23c5877e7356cc6
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 독립 감사 3건과 CI #2891 성공 결과를 append-only 추가.
 - 검증 상태: 세 항목은 현재 공식 소스·기존 단위 테스트·프로젝트 매핑 문서의 정적 대조이며, 이번 턴에서 별도 로컬 Gradle 실행은 하지 않았다. CI #2891 단위 테스트 성공. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+## 2026-12-27T05:41:09.979+09:00 KST — 3개 개인화·근거 제한·리포트 중복 감사
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답 근거·분석·리포트 인프라 정적 감사
+- 대형 기능 모듈: (1) 응답 조합별 개인화 패턴, (2) 약한/제외 근거의 서술 차단, (3) 영역 본문·패턴 강조·강점 이야기의 중복 방지
+- 작은 세부 모듈: AssessmentEvidenceProfileBuilder.fromDraft/fromOneStage; AssessmentPatternAnalyzer.analyze; AssessmentNarrativePlanner.plan; AssessmentNarrativeInsightComposer.compose; DraftAssessmentEngine.domainNarrative/domainNarratives/generalNarrative/professionalNarrative; AssessmentNarrativeStoryComposer.compose; 관련 Planner/Pattern/StoryIntegration 테스트
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 3개 독립 작업 후 결과를 묶어 확인하는 합의 cadence에 따라 ACTIVE 21개 검사 리포트의 개인별 응답 조합 반영, 근거 부족 시 해석 제한, 서술 중복 가능성을 별도 점검.
+- 작업 1 — 응답 조합별 개인화: fromDraft는 문항을 (facetId, meaning, metric) 조합으로 분리하고 실제 interpretedSignal 및 reverse-scored 결과를 근거 프로필에 보존한다. PatternAnalyzer는 평균만으로 상태를 정하지 않고 응답 범위와 양끝 신호를 함께 판정한다. 기존 회귀 테스트 sameMeanWithDifferentResponseSpreadProducesDifferentPatternStates, sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives, sameOpposingPreferenceDirectionWithDifferentStrengthGetsDifferentGeneralNarratives가 평균이 같아도 응답 배열·분포·선호 방향 강도가 다르면 결과가 달라지는 것을 검증한다. 개인별 차이를 고정 성격이나 상황 원인으로 과장하는 경로는 확인되지 않았다.
+- 작업 2 — 근거 부족/제외 응답: PatternAnalyzer는 1~2개 응답을 LIMITED_* 상태로 구분하고, Planner 및 InsightComposer는 서로 다른 점수화 문항 3개 미만의 핵심 패턴을 서술 후보에서 제외한다. StoryComposer도 고유 점수화 자원 문항 3개 미만이면 이야기를 만들지 않는다. SAFETY_CHECK/CONTEXT_ONLY, context-only, safety, unscored evidence는 일반 패턴·story evidence에서 제외된다. 테스트 repeatedBehaviorEvidenceCanBecomeACorePattern, safetyAndContextOnlyFacetsNeverBecomeCorePatternProse, unscoredEvidenceNeverEntersSelectedStoryEvidence, safetyEvidenceIsExcludedFromNarrativeCandidates, duplicateResourceFacetIdsRemainSeparatedByMetric가 기준을 확인한다. 약한 근거를 강한 개인 특성으로 부풀리는 재현 결함 없음.
+- 작업 3 — 본문/강조/이야기 중복: domainNarrative는 영역 평균에 따른 대표 수준을 설명하고, 패턴 강조는 facet별 응답 분포·문항 차이를 설명한다. domainNarratives는 한 영역 안에서 공유 생활 장면의 도입을 한 번만 노출한다. 강점 이야기는 고유 storyId 기준 중복 제거 후 최대 2개이며, 공통 근거 주의 문구도 묶음에서 한 번만 출력한다. 테스트 consistentBehaviorResponsesAreNotDescribedAsVariableInProfessionalNarrative, sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives, multipleStrengthStoriesVaryTheirOpeningsAndShareOneEvidenceCaveat 및 sceneReferencesUseSceneSpecificEvidenceCaveats가 역할 구분과 반복 제한을 확인한다. 같은 측정 결과를 서로 다른 해상도로 설명하는 부분은 보완 관계이며, 의미 중복을 재현하는 구체 사례나 제품 규칙 위반은 확인하지 못해 수정하지 않았다.
+- 통합 판정: 세 감사 모두 재현 가능한 결함 없음. 제품 소스·테스트는 수정하지 않았다.
+- 선행 CI 상태: 기준 커밋 21e7206c8065aa52ac3a380c2bea5b6d09243a92의 Theme 2 validation #2892(run 52005432866)는 이 로그 작성 시점에 진행 중이며, canonical source 확인은 성공했으나 단위 테스트 단계는 아직 완료되지 않았다. 성공으로 간주하지 않는다.
+- 기준 커밋: 21e7206c8065aa52ac3a380c2bea5b6d09243a92
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 세 감사의 소스·테스트 대조 결과와 #2892의 미완료 상태를 append-only 추가.
+- 검증 상태: 이번 감사는 공식 HEAD의 소스·기존 회귀 테스트·메뉴/페이지 규칙 문서 정적 대조이며 별도 로컬 Gradle 실행은 하지 않았다. CI #2892 미완료. APK 미빌드, 실기기 UI·Android 런타임 미검증.
