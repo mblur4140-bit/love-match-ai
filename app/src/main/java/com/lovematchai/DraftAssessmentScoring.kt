@@ -463,7 +463,7 @@ internal object DraftAssessmentEngine {
             EvidenceMetric.IMPACT -> "일상에 미친 영향"
             EvidenceMetric.DURATION -> "경험의 지속 기간"
             EvidenceMetric.EXPERIENCE_INTENSITY -> "경험의 강도"
-            EvidenceMetric.QUANTITY -> "한 번의 음주 상황에서 마신 양"
+            EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량"
             EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
             EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
         }
@@ -473,7 +473,7 @@ internal object DraftAssessmentEngine {
             EvidenceMetric.IMPACT -> "일상에 미친 부담이 더 컸다"
             EvidenceMetric.DURATION -> "경험이 더 오래 이어졌다"
             EvidenceMetric.EXPERIENCE_INTENSITY -> "경험을 더 강하게 느꼈다"
-            EvidenceMetric.QUANTITY -> "한 번의 음주 상황에서 마신 양이 더 많았다"
+            EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 더 많았다"
             EvidenceMetric.DIRECTIONAL_PREFERENCE -> "특정 선호 방향이 더 뚜렷했다"
             EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동 경험을 더 강하게 보고했다"
         }
@@ -1180,9 +1180,9 @@ internal object DraftAssessmentEngine {
                     "중요한 순간마다 분명한 힘으로 발휘되었어요."
                 )[band]
                 EvidenceMetric.QUANTITY -> listOf(
-                    "보고한 양은 적은 편이었어요.", "보고한 양은 비교적 적었어요.",
-                    "보고한 양은 중간 범위였어요.", "보고한 양은 비교적 많았어요.",
-                    "보고한 양은 많은 편이었어요."
+                    "술을 마신 날의 음주량은 적은 편이었어요.", "술을 마신 날의 음주량은 비교적 적었어요.",
+                    "술을 마신 날의 음주량은 중간 범위였어요.", "술을 마신 날의 음주량은 비교적 많았어요.",
+                    "술을 마신 날의 음주량은 많은 편이었어요."
                 )[band]
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> listOf(
                     "이 방식에 끌리는 마음은 크지 않았어요.",
@@ -1266,11 +1266,11 @@ internal object DraftAssessmentEngine {
                     "경험의 강도가 매우 높게 느껴졌어요."
                 )[band]
                 EvidenceMetric.QUANTITY -> listOf(
-                    "한 번의 음주 상황에서 마신 양은 적은 편이었어요.",
-                    "한 번의 음주 상황에서 마신 양은 비교적 적었어요.",
-                    "한 번의 음주 상황에서 마신 양은 중간 범위였어요.",
-                    "한 번의 음주 상황에서 마신 양은 비교적 많았어요.",
-                    "한 번의 음주 상황에서 마신 양은 많은 편이었어요."
+                    "술을 마신 날의 음주량은 적은 편이었어요.",
+                    "술을 마신 날의 음주량은 비교적 적었어요.",
+                    "술을 마신 날의 음주량은 중간 범위였어요.",
+                    "술을 마신 날의 음주량은 비교적 많았어요.",
+                    "술을 마신 날의 음주량은 많은 편이었어요."
                 )[band]
                 EvidenceMetric.AGREEMENT -> listOf(
                     "이 설명에 동의하는 정도는 낮았어요.", "이 설명에 대한 동의 정도는 낮은 편이었어요.",
@@ -1484,11 +1484,11 @@ internal object DraftAssessmentEngine {
                     "경험이 오래 이어졌어요."
                 )[band]
                 EvidenceMetric.QUANTITY -> listOf(
-                    "한 번의 음주 상황에서 마신 양은 적은 편이었어요.",
-                    "한 번의 음주 상황에서 마신 양은 비교적 적었어요.",
-                    "한 번의 음주 상황에서 마신 양은 중간 범위였어요.",
-                    "한 번의 음주 상황에서 마신 양은 비교적 많았어요.",
-                    "한 번의 음주 상황에서 마신 양은 많은 편이었어요."
+                    "술을 마신 날의 음주량은 적은 편이었어요.",
+                    "술을 마신 날의 음주량은 비교적 적었어요.",
+                    "술을 마신 날의 음주량은 중간 범위였어요.",
+                    "술을 마신 날의 음주량은 비교적 많았어요.",
+                    "술을 마신 날의 음주량은 많은 편이었어요."
                 )[band]
                 else -> listOf(
                     "이 내용에 대한 동의는 매우 낮았어요.", "이 내용에 대한 동의는 낮았어요.",
@@ -1518,9 +1518,9 @@ internal object DraftAssessmentEngine {
                     "생활에 미치는 영향이 크게 나타났어요."
                 )[band]
                 EvidenceMetric.QUANTITY -> listOf(
-                    "보고한 양은 적은 편이었어요.", "보고한 양은 비교적 적었어요.",
-                    "보고한 양은 중간 범위였어요.", "보고한 양은 비교적 많았어요.",
-                    "보고한 양은 많은 편이었어요."
+                    "술을 마신 날의 음주량은 적은 편이었어요.", "술을 마신 날의 음주량은 비교적 적었어요.",
+                    "술을 마신 날의 음주량은 중간 범위였어요.", "술을 마신 날의 음주량은 비교적 많았어요.",
+                    "술을 마신 날의 음주량은 많은 편이었어요."
                 )[band]
                 else -> listOf(
                     "이 패턴에 대한 동의는 낮았어요.", "이 패턴에 대한 동의는 다소 낮았어요.",
@@ -1535,7 +1535,7 @@ internal object DraftAssessmentEngine {
     private fun meaningNote(meaning: DraftSignalMeaning, metric: EvidenceMetric): String = when (meaning) {
         DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
             EvidenceMetric.QUANTITY ->
-                "높은 값은 한 번의 음주 상황에서 마신 양이 더 많았다고 보고했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
+                "높은 값은 술을 마신 날의 음주량이 더 많았다고 보고했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
             EvidenceMetric.AGREEMENT ->
                 "높은 값은 해당 경험을 설명하는 문장에 더 동의했다는 뜻이며, 질환의 중증도나 진단을 뜻하지 않습니다. "
             else ->
@@ -1551,7 +1551,7 @@ internal object DraftAssessmentEngine {
         }
         DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
             EvidenceMetric.QUANTITY ->
-                "높은 값은 한 번의 음주 상황에서 마신 양이 더 많았다고 보고했다는 뜻이며, 진단을 의미하지 않습니다. "
+                "높은 값은 술을 마신 날의 음주량이 더 많았다고 보고했다는 뜻이며, 진단을 의미하지 않습니다. "
             EvidenceMetric.AGREEMENT ->
                 "높은 값은 해당 경험이나 패턴에 더 동의했다는 뜻이며, 문제나 장애의 정도를 의미하지 않습니다. "
             else ->

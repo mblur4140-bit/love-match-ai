@@ -358,10 +358,10 @@ class DraftAssessmentBankTest {
         val question = test.questions.single { it.id == "ALC-02" }
         val rule = DraftAssessmentEngine.ruleFor(test, question)
         assertEquals(EvidenceMetric.QUANTITY, rule.metric)
-        assertTrue(rule.interpretation.contains("마신 양"))
+        assertTrue(rule.interpretation.contains("술을 마신 날의 음주량"))
         assertTrue(DraftAssessmentEngine.storyLevel(
             4.0, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.QUANTITY
-        ).contains("마신 양"))
+        ).contains("술을 마신 날의 음주량"))
 
         val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
         answers[test.questions.indexOf(question)] = 4

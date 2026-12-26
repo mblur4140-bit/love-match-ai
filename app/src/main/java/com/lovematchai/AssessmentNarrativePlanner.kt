@@ -223,7 +223,7 @@ internal object AssessmentNarrativeInsightComposer {
                     EvidenceMetric.EXPERIENCE_INTENSITY ->
                         "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"
                     EvidenceMetric.QUANTITY ->
-                        "한 번의 음주 상황에서 마신 양이 더 많았고" to "상대적으로 더 적게 마셨어요"
+                        "술을 마신 날의 음주량이 더 많았고" to "상대적으로 더 적게 마셨어요"
                     EvidenceMetric.DIRECTIONAL_PREFERENCE -> {
                         val higherSide = preferenceSide(higher.mean)
                         val lowerSide = preferenceSide(lower.mean)
@@ -372,7 +372,7 @@ internal object AssessmentNarrativeInsightComposer {
             EvidenceMetric.EXPERIENCE_INTENSITY ->
                 if (lowerClustered) "경험을 강하게 느끼는 경우가" else "경험을 강하게 느끼지 않는 경우가"
             EvidenceMetric.QUANTITY ->
-                if (lowerClustered) "한 번의 음주 상황에서 마신 양이 많은 경우가" else "한 번의 음주 상황에서 마신 양이 적은 경우가"
+                if (lowerClustered) "술을 마신 날의 음주량이 많은 경우가" else "술을 마신 날의 음주량이 적은 경우가"
             EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                 "반대 방향의 선호가"
             EvidenceMetric.ENDORSED_BEHAVIOR ->
@@ -437,7 +437,7 @@ internal object AssessmentNarrativeInsightComposer {
                     EvidenceMetric.EXPERIENCE_INTENSITY ->
                         "체감 강도는 중간 수준이 중심이지만, 일부 문항에서는 강도가 크게 달라져요."
                     EvidenceMetric.QUANTITY ->
-                        "음주량은 중간 수준이 중심이지만, 일부 응답에서는 마신 양에 차이가 있어요."
+                        "술을 마신 날의 음주량은 중간 수준이 중심이지만, 일부 응답에서는 차이가 있어요."
                     EvidenceMetric.ENDORSED_BEHAVIOR ->
                         "실행의 수월함은 중간 수준을 중심으로 나타나지만, 일부 문항에서는 실행의 어려움이 크게 달라져요."
                     EvidenceMetric.DIRECTIONAL_PREFERENCE ->
@@ -451,7 +451,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오지는 않는다는 응답이 더 많아요."
-                EvidenceMetric.QUANTITY -> "한 번의 음주 상황에서 마신 양이 적다는 응답이 더 많아요."
+                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 적다는 응답이 더 많아요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
                     "해당 행동이나 선택 경향은 낮은 쪽 응답이 더 많아요."
                 } else {
@@ -465,7 +465,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가온다는 응답이 더 많아요."
-                EvidenceMetric.QUANTITY -> "한 번의 음주 상황에서 마신 양이 많다는 응답이 더 많아요."
+                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 많다는 응답이 더 많아요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
                     "해당 행동이나 선택 경향은 높은 쪽 응답이 더 많아요."
                 } else {
@@ -511,10 +511,10 @@ internal object AssessmentNarrativeInsightComposer {
                 }
                 EvidenceMetric.QUANTITY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "보고한 음주량은 비교적 일정해요."
+                        "술을 마신 날의 음주량은 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "적은 양을 마신 응답과 많은 양을 마신 응답이 함께 있어요."
-                    else -> "보고한 음주량은 대체로 비슷하지만, 응답에 따라 차이가 있어요."
+                    else -> "술을 마신 날의 음주량은 대체로 비슷하지만, 응답에 따라 차이가 있어요."
                 }
                 EvidenceMetric.ENDORSED_BEHAVIOR -> when {
                     assessmentId == "assessment-psychopathy" &&
