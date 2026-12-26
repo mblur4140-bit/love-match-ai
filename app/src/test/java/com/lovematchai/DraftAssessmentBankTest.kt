@@ -203,7 +203,11 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains("맥락 확인 응답 1건"))
         assertTrue(result.professionalText.contains("맥락 확인 응답 1건"))
         assertTrue(result.generalText.contains("점수나 종합지수에 더하지 않고"))
-        assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
+        assertTrue(result.professionalText.contains("점수나 종합지수에 합산하지 않고"))
+        assertTrue(result.generalText.contains("함께 살펴봤어요"))
+        assertTrue(result.professionalText.contains("함께 검토했습니다"))
+        assertFalse(result.professionalText.contains("살펴봤어요"))
+        assertFalse(result.professionalText.contains("사용했어요"))
     }
 
     @Test fun sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern() {
