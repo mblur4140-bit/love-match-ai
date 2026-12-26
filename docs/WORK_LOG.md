@@ -15253,3 +15253,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 6449591d61acf9cb74dabba9e95d4f09455dbe12
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 #2886/#2887의 run ID, job ID, source SHA 및 최종 성공 결과를 append-only 기록.
 - 검증 상태: #2887이 기준 HEAD 6449591d61acf9cb74dabba9e95d4f09455dbe12에서 단위 테스트 성공. 이 workflow는 APK 패키징을 수행하지 않는다. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+
+## 2026-12-27T05:24:54.225+09:00 KST — WORK_LOG 후속 커밋 CI 완료 및 강점 이야기 매핑 감사
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 인프라의 정적 코드·단위 테스트 감사
+- 대형 기능 모듈: 추가 18개 검사 자원 근거 기반 이야기 매칭 및 일반·전문 리포트 서술 조립
+- 작은 세부 모듈: AssessmentNarrativeStoryMatcher.relatedContrast, AssessmentNarrativeStoryMatcher.match, AssessmentNarrativeStoryComposer.compose, 관련 Matcher/Integration 단위 테스트
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 이전 작업의 후속으로 최신 작업 로그 커밋의 CI를 확정하고, 실제 활성화된 9개 자원 이야기 매핑과 비활성 검사 보호 조건을 재검토.
+- 검증 내용: CI #2888 run 52003405896, job 160788706296이 기준 HEAD 66c6ba47c83590a6438590a54eb8fab155d73e2c에서 성공 완료했다. canonical source 확인과 “Compile and run unit tests (no APK packaging)” 단계가 모두 성공했다.
+- 정적 감사: 이야기 매처는 승인된 question prefix/facet/story 조합, PERSONAL_RESOURCE 의미, 일치 metric, 점수화된 고유 문항 3개 이상, Planner insight, Strength finding 상태를 함께 요구한다. 섭식 등 한 facet에 반복 근거가 없는 자원 문항은 이야기에 승격되지 않으며, 안전·맥락 전용 응답은 자원 근거에서 제외된다. 스트레스 회복 이야기는 별도의 반복 높은 부담 facet을 요구한다. 회귀 테스트는 중복 facet ID의 metric/meaning 분리, 맥락 응답 오염 방지, 부담과 자원 근거의 분리 및 비자원 검사 강제 서사 방지를 포함한다.
+- 판정: 이번 정적 대조에서는 현재 테스트와 프로젝트 설계에 반하는 재현 가능한 결함을 확인하지 못했다. 근거가 없는 우선순위·선택 규칙 변경은 하지 않았다. 특히 이야기 후보 순서와 대조 facet 선택은 기존 승인 매핑/프로필 순서를 따르므로 제품 결함으로 단정하지 않았다.
+- 기준 커밋: 66c6ba47c83590a6438590a54eb8fab155d73e2c
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 #2888 CI 결과와 이야기 매핑 감사 범위·판정을 추가.
+- 검증 상태: #2888 단위 테스트 성공. APK 미빌드, 실기기 UI·Android 런타임 미검증.
