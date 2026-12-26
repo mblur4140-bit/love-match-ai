@@ -868,6 +868,7 @@ internal object DraftAssessmentEngine {
             append("\n\n문항 사이에서 드러난 차이\n")
             append(patternText.joinToString("\n\n"))
         }
+        bipolarUnquantifiedRecurrenceNarrative(domains, professional = false)?.let { append("\n\n$it") }
         bipolarTimingNarrative(domains, professional = false)?.let { append("\n\n$it") }
         profileStory(domains, professional = false)?.let { append("\n\n$it") }
         storyText?.let { append("\n\n$it") }
@@ -902,6 +903,7 @@ internal object DraftAssessmentEngine {
             append(patternText.joinToString("\n\n"))
             append("\n\n")
         }
+        bipolarUnquantifiedRecurrenceNarrative(domains, professional = true)?.let { append("$it\n\n") }
         bipolarTimingNarrative(domains, professional = true)?.let { append("$it\n\n") }
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
@@ -913,6 +915,28 @@ internal object DraftAssessmentEngine {
             append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
         }
 
+    }
+
+    // The frequency option confirms recurrence but does not quantify it.
+    // Preserve this qualitative evidence, without inventing a score or episode count.
+    private fun isUnquantifiedBipolarRecurrence(item: DraftAnswerEvidence): Boolean =
+        item.questionId.startsWith("BIP-") &&
+            item.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT &&
+            item.metric == EvidenceMetric.FREQUENCY &&
+            item.interpretedScore == null &&
+            item.selectedTexts.any { it.substringBefore(" · ") == "반복되었으나 횟수는 기억하기 어렵다" }
+
+    private fun bipolarUnquantifiedRecurrenceNarrative(
+        domains: List<DraftDomainResult>, professional: Boolean
+    ): String? {
+        val count = domains.flatMap { it.evidence }
+            .filter(::isUnquantifiedBipolarRecurrence).distinctBy { it.questionId }.size
+        if (count == 0) return null
+        return if (professional) {
+            "변화가 반복됐다고 보고했지만 정확한 횟수를 알기 어려운 ${count}개 문항은 정량 평균에서 제외했습니다. 문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않으며, 이러한 변화가 같은 시기에 있었는지는 이 응답만으로 확인할 수 없습니다."
+        } else {
+            "변화가 반복됐다고 답한 ${count}개 문항에서는 구체적인 횟수를 기억하기 어려웠어요. 반복을 보고했다는 정보는 남기되 횟수는 추정하거나 점수에 넣지 않았어요."
+        }
     }
 
     private fun bipolarTimingNarrative(
@@ -1257,8 +1281,11 @@ internal object DraftAssessmentEngine {
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
-        val detail = if (domain.scoredCount < domain.answered) {
-            "판단하기 어렵다고 답한 ${domain.answered - domain.scoredCount}개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
+        val uncertaintyCount = domain.evidence.count {
+            it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
+        }
+        val detail = if (uncertaintyCount > 0) {
+            "판단하기 어렵다고 답한 ${uncertaintyCount}개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
         } else null
         return listOfNotNull(opening, detail).joinToString(" ")
     }
@@ -1267,7 +1294,9 @@ internal object DraftAssessmentEngine {
         domain: DraftDomainResult,
         professional: Boolean
     ): String? {
-        val unscoredCount = domain.answered - domain.scoredCount
+        val unscoredCount = domain.evidence.count {
+            it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
+        }
         if (unscoredCount <= 0) return null
         return if (professional) {
             "판단하기 어렵다고 응답한 ${unscoredCount}개 항목은 점수 산출에서 제외했습니다."

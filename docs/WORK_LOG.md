@@ -13168,3 +13168,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 실제 전문 출력 문자열을 검증하도록 수정. ADHD·사이코패스 모두 일관 응답에서 '응답 범위가 좁아 문항별 신호가 비교적 일정하게 모였다'는 근거 설명을 포함하고, 가변 응답 문구를 생성하지 않는지 확인. 제품 생성 로직 변경 없음.
 - 기준 커밋: `5f39ae00079372292c17c68b96712812137d9dbf`; 테스트 수정 커밋: `71d10d59cca8ea02d59f0bdf7450e38bbe917e7b`.
 - 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:57:05 KST — 횟수 미확정 반복 응답의 질적 근거 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 관련 자기보고 검사(131) 일반·전문 리포트. 공통 영역 미점수화 응답 안내.
+- 대형 기능 모듈: 점수 미산출 응답의 질적 해석·문항 회귀 검증.
+- 작은 세부 모듈: DraftAssessmentEngine.isUnquantifiedBipolarRecurrence, bipolarUnquantifiedRecurrenceNarrative, generalNarrative, professionalNarrative, domainNarrative, unscoredResponseNote; DraftAssessmentBankTest.bipolarUnquantifiedRecurrenceIsPreservedWithoutAnInventedCountOrScore.
+- 정확한 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증. BIP-01~12의 기존 '반복되었으나 횟수는 기억하기 어렵다'는 비수치 응답은 반복 경험을 보고했지만 횟수는 모른다는 두 정보를 지닌다. 기존 리포트는 점수화된 영역만 요약하고 이 응답을 불확실 답변으로만 취급하여 반복 경험을 누락할 수 있었음.
+- 변경 내용: 해당 문항/측정 의미/빈도/기존 비수치 선택만 식별해 일반 리포트에는 반복 보고 사실 및 횟수 추정·점수 합산 안 함을, 전문에는 평균 제외 및 문항 수와 실제 반복/시기 수의 구분을 별도 문장으로 한 번 표시. 순수 판단 불가 응답 수에서는 이미 해석한 반복 보고 항목 제외. 실제 BIP-01~04에서 반복만 보고한 조합과 낮은 점수 및 판단 불가 혼합 조합에 대해 점수·수치·커버리지 동작 유지, 문장 생성 및 원문 선택지 미복제 확인하는 테스트 추가. 진단·삽화·동시 발생 추정 없음; 질문, 채점, 데이터, 권한, 광고, 안전 안내 변경 없음.
+- 기준 커밋: `598e9cd38da37e50502926497d412ffee1bdb3c8`; 결과 blob SHA `9c830bce31701f14cb094d8b144d9c60209618f8`, `491d2dc2a3aaec7414179302e1a5bca3e4d25129`. 이 두 blob의 정확한 변경은 위 함수·테스트 수정이고 WORK_LOG는 이 항목만 append하는 단일 커밋.
+- 검증 상태: 실제 BIP 질문/기존 선택지와 데이터 구조·일반/전문 결합 경로 정적 확인; 새 CI 전체 테스트 대기. 중간 APK 미빌드, 실제 기기 미검증.

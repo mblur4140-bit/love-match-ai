@@ -211,6 +211,43 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun bipolarUnquantifiedRecurrenceIsPreservedWithoutAnInventedCountOrScore() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val recurrence = "반복되었으나 횟수는 기억하기 어렵다"
+        fun resultFor(includeScoredAndUnknown: Boolean): DraftAssessmentResult {
+            val answers = test.questions.map { question ->
+                val text = when (question.id) {
+                    "BIP-01", "BIP-02" -> recurrence
+                    "BIP-03" -> "없었다".takeIf { includeScoredAndUnknown }
+                    "BIP-04" -> "잘 모르겠다 / 판단하기 어렵다".takeIf { includeScoredAndUnknown }
+                    else -> null
+                }
+                if (text == null) DraftAssessmentEngine.SKIPPED_ANSWER
+                else DraftAssessmentEngine.optionsFor(test, question).indexOfFirst {
+                    it.text.substringBefore(" · ") == text
+                }.also { assertTrue(question.id, it >= 0) }
+            }
+            return DraftAssessmentEngine.analyze(test, answers)
+        }
+        for (mixed in listOf(false, true)) {
+            val result = resultFor(mixed)
+            val domain = result.domains.single()
+            assertEquals(if (mixed) 4 else 2, result.answered)
+            assertEquals(if (mixed) 1 else 0, domain.scoredCount)
+            if (mixed) assertEquals(0.0, domain.meanScore!!, 0.0) else assertNull(domain.meanScore)
+            assertTrue(result.generalText.contains("변화가 반복됐다고 답한 2개 문항"))
+            assertTrue(result.professionalText.contains("정확한 횟수를 알기 어려운 2개 문항은 정량 평균에서 제외했습니다"))
+            assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않으며"))
+            assertFalse(result.generalText.contains(recurrence))
+            assertFalse(result.professionalText.contains(recurrence))
+            if (mixed) {
+                assertTrue(result.generalText.contains("판단하기 어렵다고 답한 1개 항목"))
+                assertTrue(result.professionalText.contains("판단하기 어렵다고 응답한 1개 항목"))
+                assertFalse(result.generalText.contains("판단하기 어렵다고 답한 3개 항목"))
+            }
+        }
+    }
+
     @Test fun bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration() {
         val test = DraftAssessmentBank.byRoute(131)!!
 
