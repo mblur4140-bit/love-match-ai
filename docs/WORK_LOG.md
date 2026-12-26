@@ -11673,3 +11673,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 선행 소스 보정 커밋: `7d60a1eed906e2bbdcb1bbd0d2d44a5a883b33cb`.
 - 회귀 테스트 커밋: `88bf06386c44420fba9c3ad9ad628a87f38e4e03`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:07:08 KST — 이야기 장면 주의 문구 테스트의 중복 증거 ID 수정
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반·전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 이야기 참조·주의 문구 회귀 테스트
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.sceneReferencesUseSceneSpecificEvidenceCaveats`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 장면 참조 테스트의 질문 ID 문자열이 보간되지 않고 문자 그대로 `${index}`를 포함해 세 증거 항목이 같은 ID가 되었음. 이야기 조립기는 서로 다른 점수화 질문 3개를 요구하므로 이 테스트는 장면 문구를 검증하기 전에 중복 증거로 탈락할 수 있었음.
+- 변경 내용: 질문 ID를 `SCENE-1`, `SCENE-2`, `SCENE-3`으로 각각 생성하도록 Kotlin 문자열 보간 수정. 실제 세 문항 증거를 통과한 뒤 장면 전용 안내·주의 문구를 검증하게 함.
+- 기준 커밋: `6473aa7d6bff9c3006db08f07d5a81c6fb518187`.
+- 테스트 수정 커밋: `477cb13f6a64baebe1140a1da0babdfc9bccd17e`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
