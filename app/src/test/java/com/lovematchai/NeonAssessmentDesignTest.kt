@@ -321,6 +321,8 @@ class NeonAssessmentDesignTest {
         val stress=groups.single { it.metric=="빈도" && it.meaning=="경험 빈도·불편 신호" }
         assertEquals("스트레스 지수",stress.title)
         assertEquals(2.5,stress.mean,.0001)
+        assertEquals(listOf("업무", "관계"), stress.signals.map { it.title })
+        assertEquals(listOf(3.0, 1.0), stress.signals.map { it.mean })
         val resource=groups.single { it.meaning=="심리적 자원·기술" }
         assertEquals("스트레스 자원 지수",resource.title)
         assertEquals(4.0,resource.mean,.0001)
