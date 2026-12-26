@@ -15785,3 +15785,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: abcdd8f8fb5e69e2d3ee3a21e57b29a5ba8cd88b
 - 결과 커밋: 9640e683a507c3c586f2111c5b68a33725454ca7
 - 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서만 변경, Android 소스·테스트·APK 미변경. CI는 최종 HEAD 기준 확인 전.
+
+
+## 2026-12-27T06:45:59.291+09:00 KST — 마스터 계획에 현재 작업 묶음 링크 및 진행 주제 반영
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 전체 계획과 현재 작업 상태 간 연결
+- 대형 기능 모듈: 2단계 ACTIVE 공통 기반 안정성 감사
+- 작은 세부 모듈: docs/MASTER_WORK_PLAN.md의 현재 작업 묶음 섹션
+- 사용자 요청/이유: 장기 마스터 계획은 유지하되 현재 진행 중인 세부 작업 묶음은 별도 상태 문서에서 바로 복원할 수 있도록 연결.
+- 변경 파일: docs/MASTER_WORK_PLAN.md — CURRENT_WORK_STATE를 현재 묶음의 세부 재개 기준으로 연결하고, 진행 중인 프로필 생명주기 감사 주제·현재 확인/미확인 사실·다음 행동을 추가.
+- 기준 커밋: 5999e4292122341e1965d65856ca96fddcc42515
+- 결과 커밋: e4b29ca7d7792446a610196b3f1e0aa92a8177f5
+- 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서만 변경, Android 소스·테스트·APK 미변경. CI는 최종 HEAD 기준 확인 전.
