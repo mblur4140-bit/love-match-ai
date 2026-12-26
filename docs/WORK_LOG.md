@@ -14725,3 +14725,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 본 append-only 로그 기록 커밋
 - 정확한 diff 요약: CI #2829 성공 결과와 #2830 진행 중 상태를 별도 항목으로 추가.
 - 검증 상태: #2829 단위 테스트 CI 성공. #2830 미완료. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:05:27+09:00 KST — 단일 단계 3개 검사 서사 경로 교차 검토
+
+- 작업자: ChatGPT
+- 앱 페이지: 홈·검사 허브 — NBTI·ADHD·사이코패스 단일검사 리포트
+- 대형 기능 모듈: 단일 단계 3개 검사의 영역별 근거, 응답 분포 및 일반·전문 리포트 생성
+- 작은 세부 모듈: `OneStageScoring.analyze`, `oneStageDomainNarrative`, `oneStageDistributionNarrative`, `AssessmentEvidenceProfileBuilder.fromOneStage`, `AssessmentNarrativeInsightComposer.compose`, `AssessmentPatternAnalyzer.analyze`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 추가 18개 검사 공통 서술 검증에 이어 ACTIVE 단일 단계 검사 3개의 실제 응답 분포·전문 서술 경로를 확인.
+- 정적 검토: NBTI의 -2~+2 선호 신호는 ADHD/사이코패스의 0~4 행동 신호와 분리되고, 영역 간 비교는 동일한 방향 선호 축인 NBTI에만 허용된다. ADHD와 사이코패스의 서로 다른 구성개념은 우열 비교하지 않는다. 충분한 근거(3개 이상)가 있는 단일 단계 facet은 공유 `AssessmentNarrativeInsightComposer`가 일반·전문 리포트의 응답 구조를 생성하며, 실제 질문은행을 사용하는 통합 테스트가 3개 검사 모두의 facet별 전문 분포 문장 수를 검사한다. 기존 `oneStageDistributionNarrative`의 양끝 집중 fallback은 양쪽 응답이 하나씩만 있어도 조건을 만족할 수 있는 오래된 조건을 갖고 있으나, 현재 실제 3개 검사에서 충분히 점수화된 facet은 공유 pattern insight가 먼저 생성되어 이 fallback이 사용자 출력 경로로 선택되지 않는다. 이 조건은 코드 흐름과 통합 테스트를 함께 대조했으며 현재 ACTIVE 질문은행에서 재현되는 사용자 노출 결함으로 확인되지 않아 수정하지 않았다. 후속 유지보수 시 fallback 임계값을 공통 분석기와 일치시키는 것이 바람직한 잠재 정합성 개선 사항으로 남긴다.
+- 기준 커밋: `66882490ebe85fbec694c741374f67020e9664dc`
+- 결과 커밋: 본 append-only 로그 기록 커밋
+- 정확한 diff 요약: 단일 단계 검사 3개 리포트 경로와 fallback 분기 접근성 검토 결과를 추가 기록.
+- 검증 상태: 정적 소스 흐름 및 기존 단위/통합 테스트 대조. 별도 테스트 실행은 CI #2830/#2831 결과 대기 중. APK 미빌드, 실기기 UI 미검증.
