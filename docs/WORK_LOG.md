@@ -14695,3 +14695,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 본 append-only 보충 기록 커밋
 - 정확한 diff 요약: 직전 정적 검토 기록의 결과 커밋 SHA를 보충.
 - 검증 상태: GitHub 브랜치 HEAD 및 WORK_LOG blob SHA 재조회로 직전 커밋 반영 확인.
+
+
+## 2026-12-27T01:03:14+09:00 KST — CI #2828 및 응답 분포·상황 대비 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 분석 계층 정적 검토
+- 대형 기능 모듈: 추가 18개 검사 응답 분포 분석, 근거 선별 및 일반·전문 서술
+- 작은 세부 모듈: `AssessmentNarrativePlanner.plan`, `AssessmentNarrativeInsightComposer.compose`, `responseDistributionShape`, `minorityObservation`, `contextContrast`, `AssessmentEvidenceProfileBuilder`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 진행 중이던 CI #2828 완료 확인 및 응답 분포·상황별 대비의 과장/오분류 가능성 검증.
+- 검증 결과: 검증 대상 `f2633057cd8f8459307af56ec14f4db154adedfe`, Theme 2 validation #2828, run ID `51972000965`, job ID `160688813857` 성공. 로그에서 `BUILD SUCCESSFUL in 1m 31s` 및 `:app:testDebugUnitTest` 실행을 확인함. APK 패키징 없음.
+- 정적 검토: CORE_PATTERN은 동일 facet/meaning/metric에서 점수화된 서로 다른 문항 ID 3개 이상을 요구하며 PERSONAL_RESOURCE, CONTEXT_ONLY, SAFETY_CHECK는 일반 패턴에서 제외한다. 양끝 집중형은 양쪽 각각 최소 2개, 각 25% 이상, 양끝 합계 75% 이상, 중간 응답 25% 이하일 때만 분류한다. 소수 반대 응답 하나를 두 번째 집중으로 오인하지 않는다. 상황 대비는 각 상황 그룹에 서로 다른 점수화 응답 3개 이상, 각 문항에 정확히 하나의 상황 그룹 태그, 지표별 최소 평균 차이를 요구한다. 겹치는 태그 및 다중 그룹 태그는 대비에서 제외한다. 관련 Planner 단위 테스트에서 분포 형태, 소수 응답, 상황 태그 중복/겹침, 지표별 표현을 검사한다. 이 경로에서 재현 가능한 신규 결함은 확인되지 않아 제품 소스·테스트 수정 없음.
+- 기준 커밋: `be859558c01b33fa4b6626b99f4d9caa927783f6`
+- 결과 커밋: 본 append-only 로그 기록 커밋
+- 정확한 diff 요약: CI #2828 성공과 응답 분포·상황 대비 정적 검토 결과를 별도 기록.
+- 검증 상태: #2828 기준 커밋 단위 테스트 CI 성공 및 정적 소스/테스트 대조. APK 미빌드, 실기기 UI 미검증.
