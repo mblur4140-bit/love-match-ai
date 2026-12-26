@@ -123,10 +123,14 @@ internal object AssessmentNarrativeInsightComposer {
         val plan = AssessmentNarrativePlanner.plan(profile)
         val patterns = AssessmentPatternAnalyzer.analyze(profile).facets.associateBy { Triple(it.facetId, it.meaning, it.metric) }
         val candidates = plan.generalInsights.filter { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN }.mapNotNull { insight ->
-            val facet = profile.facets.singleOrNull { it.facetId in insight.facetIds && it.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name } ?: return@mapNotNull null
+            val allowedIds = insight.evidenceQuestionIds.toSet()
+            val facet = profile.facets.singleOrNull {
+                it.facetId in insight.facetIds &&
+                    it.meaning != DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                    it.evidence.any { evidence -> evidence.questionId in allowedIds }
+            } ?: return@mapNotNull null
             val pattern = patterns[Triple(facet.facetId, facet.meaning, facet.metric)] ?: return@mapNotNull null
             if (pattern.state !in setOf(AssessmentFacetPatternState.VARIABLE_RESPONSES, AssessmentFacetPatternState.OPPOSING_RESPONSES)) return@mapNotNull null
-            val allowedIds = insight.evidenceQuestionIds.toSet()
             val signals = facet.evidence.filter { it.questionId in allowedIds && it.meaning == facet.meaning && it.metric == facet.metric && it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal }.mapNotNull { it.interpretedSignal }
             if (signals.size < 3) return@mapNotNull null
             Candidate(insight, facet, pattern, signals)
