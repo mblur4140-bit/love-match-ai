@@ -286,7 +286,7 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     if(signals.size<3) return
     val colors=signalColors
     Canvas(Modifier.fillMaxWidth().height(232.dp).semantics {
-        contentDescription="영역별 지수명이 각 다각형 축 바깥에 표시된 응답 신호 도표."
+        contentDescription="번호가 각 영역 축을 가리키며 아래 번호 목록과 대응하는 0–4 응답 신호 레이더 도표."
     }) {
         val radius=minOf(size.width*.265f,size.height*.315f)
         val center=Offset(size.width/2f,size.height/2f)
@@ -310,6 +310,12 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
         val labelPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color=android.graphics.Color.WHITE
             textSize=10.dp.toPx()
+            typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
+        }
+        val indexPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color=android.graphics.Color.WHITE
+            textSize=9.dp.toPx()
+            textAlign=Paint.Align.CENTER
             typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
         }
         val maxLabelWidth=size.width*.27f
@@ -337,7 +343,10 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
                 else -> labelPaint.textSize*.35f
             }).coerceIn(labelPaint.textSize,size.height-3.dp.toPx())
             drawContext.canvas.nativeCanvas.drawText(fitted,x,y,labelPaint)
-            drawCircle(color,2.5.dp.toPx(),vertex(i,1.04f))
+            val axisMarker=vertex(i,1.04f)
+            drawCircle(color,7.dp.toPx(),axisMarker)
+            drawContext.canvas.nativeCanvas.drawText((i+1).toString(),
+                axisMarker.x,axisMarker.y+indexPaint.textSize*.35f,indexPaint)
         }
     }
 }
@@ -459,6 +468,14 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     Text("\${group.metric} · \${group.meaning}",color=n.muted,fontSize=11.sp)
                     if(group.signals.size>=3) {
                         ResponseRadar(group.signals)
+                        group.signals.forEachIndexed { signalIndex, signal ->
+                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                                horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Text("\${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
+                                    fontSize=12.sp,fontWeight=FontWeight.Bold)
+                                Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                            }
+                        }
                     } else {
                         group.signals.forEach { signal ->
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
