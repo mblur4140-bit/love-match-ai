@@ -15118,3 +15118,25 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: bc1d5096654557961023fbcf5d22df094f942b77
 - 테스트 변경 커밋: bba619119d1ff64654307c6378e784630d920306
 - 검증 상태: 질문은행·장면 매핑·리포트 grouping을 대조해 이전 설명의 부정확성을 확인하고 테스트를 수정했다. CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T02:10:18+09:00 KST — ACTIVE 검사 확장 감사 및 NBTI 축 비교 수정 CI 검증 결과
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI 및 추가 18개 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: OneStageScoring NBTI 축별 비교, DraftAssessmentEngine 검사별 장면·의미별 리포트
+- 작은 세부 모듈: OneStageScoring.profileContrast, AssessmentEvidenceTagsTest.nbtiAxisContrastRequiresThreeResponsesOnAllFourAxes, DraftAssessmentBankTest.empathyDiscomfortAndCopingDomainsRetainDistinctScenesAndMeanings
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 앞선 3단계 작업을 축소하지 않고 ACTIVE 검사 영역 전체로 서술 정합성 감사를 확장하라는 요청에 따라 NBTI 비교 근거 조건을 수정하고 EMP 도메인 분류 기록을 바로잡은 후 CI 결과를 확정.
+- 확장 감사 결과: 18개 Draft 검사의 381개 질문·75개 영역명을 대조해 점수화 영역의 생활 장면 매핑 누락과 검사 내 중복 장면을 확인하지 못했다. 비점수 예외인 안전 확인 및 외상 경험 맥락은 별도 처리된다. NBTI는 기존 문구가 네 축 전체 비교를 말하지만 일부 축만으로 비교를 실행할 수 있던 결함을 수정했다. ADHD·사이코패스는 서로 다른 구성개념을 영역 간 순위화하지 않는 기존 제한과 저근거·분포별 서술 테스트를 확인했다.
+- CI 결과:
+  - #2868 run 51977710031, source SHA e559d12ac554b13f19e244cd19876c709dbabdb0, job 160706786587: 단위 테스트 성공, BUILD SUCCESSFUL in 1m 29s.
+  - #2869 run 51979971175, source SHA e1190535d7d8f82e006e16904b7febd074cc811d: NBTI 소스 조건 수정 커밋 단위 테스트 성공.
+  - #2870 run 51979994325, source SHA cff8da466e24cdd057dfd457e425890bbbfc037e: 소스 변경 로그 포함 단위 테스트 성공.
+  - #2871 run 51980015526, source SHA 9b715d8a76ca62d9e0c2a04ca6d3de72f18056ae, job 160714078833: 네 축 비교 회귀 테스트 포함 단위 테스트 성공, BUILD SUCCESSFUL in 1m 29s.
+  - #2872 run 51980036705, source SHA bc1d5096654557961023fbcf5d22df094f942b77: 테스트 로그 포함 단위 테스트 성공.
+  - #2873 run 51980067247, source SHA bba619119d1ff64654307c6378e784630d920306, job 160714238069: EMP 별도 도메인 장면 테스트 포함 단위 테스트 성공.
+  - #2874 run 51980109382, source SHA 92e0b1978a6fb22908f9a9fa10acd85815d4d88a, job 160714370511: 최신 코드·테스트·로그 HEAD canonical source 확인 및 단위 테스트 성공, BUILD SUCCESSFUL in 2m 7s.
+- 기준 커밋: 92e0b1978a6fb22908f9a9fa10acd85815d4d88a
+- 정확한 diff 요약: docs/WORK_LOG.md 끝에 #2868 및 #2869–#2874의 source SHA, run ID, 단위 테스트 결과를 append.
+- 검증 상태: CI #2874가 최신 검증 대상 SHA 92e0b1978a6fb22908f9a9fa10acd85815d4d88a에서 전체 성공. 이 실행은 APK 패키징 없음. APK 미빌드, 실기기 UI·실제 Android 런타임 미검증.
