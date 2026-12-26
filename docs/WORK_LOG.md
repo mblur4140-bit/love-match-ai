@@ -14897,3 +14897,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 수정 커밋: db4ad340fe52feaef961027a2179dac5698cb8b0
 - 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
 - 검증 상태: CI #2841 run 51975005451 및 #2842 run 51975060401에서 동일 테스트의 assertion 실패 확인. 현재 소스의 scoredCount < 3 조기 반환과 문구 생성 순서를 추적해 원인을 특정하고 테스트 기대값 복원 저장 확인. 수정 커밋 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-27T01:29:08+09:00 KST — 검사 스냅샷 append 데이터 보존 변경의 누락 로그 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 검사 기록 스냅샷 저장소의 비 UI 데이터 무결성 작업
+- 대형 기능 모듈: 검사 완료 기록의 계정별 append-only 보관 및 손상 데이터 보호
+- 작은 세부 모듈: `AssessmentSnapshotStore.decode`, `recordsBeforeAppend`, `load`, `add`, `AssessmentSnapshotAppendGuardTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentSnapshotStore.kt`, `app/src/test/java/com/lovematchai/AssessmentJourneyTest.kt`
+- 사용자 요청/이유: “진행해줘”; 현재 공식 브랜치와 작업 로그를 재확인하는 과정에서 직전 세 커밋의 저장소 변경이 WORK_LOG에 기록되지 않은 사실을 발견해 필수 변경 이력을 보완.
+- 누락 이력 복원:
+  - 기준 `76c45553ad6ad58e7b7ab9a5e08102c6096e3168` → `6a761e94eac2e63a510c8f2120cdc083867c38ab`: 전체 JSON 스냅샷 배열을 엄격히 decode하고, 기존 저장 데이터가 손상/미지원 형식이면 빈 보관함으로 간주해 덮어쓰지 않도록 append를 중단. 기존의 관대한 부분 행 건너뛰기 로드는 엄격 decode 결과를 사용.
+  - 기준 `6a761e94eac2e63a510c8f2120cdc083867c38ab` → `a07d290817b2ef152948ba76a878690a5534cb9f`: `recordsBeforeAppend`에 decoder 주입 지점을 추가해 누락·정상·손상 저장소의 append 게이트를 독립 테스트할 수 있도록 함.
+  - 기준 `a07d290817b2ef152948ba76a878690a5534cb9f` → `30bdf48bdf22ec4152d4637404a123a28caf3d8f`: 최초 저장은 빈 목록에서 시작, 손상 저장소는 append 차단, 정상 저장소는 decoder에 전달되는지 확인하는 세 단위 테스트 추가.
+- 검증 상태: 세 커밋의 실제 Git diff와 현재 소스/테스트를 확인. 해당 커밋들의 전체 CI #2843/#2844/#2845는 `DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses`의 기존 assertion 실패로 실패했으며, 스냅샷 테스트의 독립 성공 여부는 해당 실행 요약만으로 분리 확인할 수 없음. 후속 assertion 정정 커밋 CI #2848 및 최신 HEAD CI #2849 결과 추적 중. APK 미빌드, 실기기 UI 및 실제 SharedPreferences 런타임 I/O 미검증.
