@@ -10891,3 +10891,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `86d66086375eb71b16ac3cd771db2f1b3105f47a`.
 - 소스·테스트 커밋: `4030f28bbf19ee9eee49a5f123f11f1072ce207c` (`Theme2Routes.kt`), `adae3b714d18c5d6fb054cafbaa7945be6bff160` (`Theme2RoutesTest.kt`).
 - 검증 상태: 소스·테스트 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 11:39:18 KST — CORE DNA 페이지 지도에 보조 라우트 어댑터·회귀 테스트 추적 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 구형 CORE DNA 라우트(1, HOLD)
+- 대형 기능 모듈: 구형 검사 메뉴 노출 제어
+- 작은 세부 모듈: `Theme2Route.isVisible(ASSESSMENT)`, `Theme2RoutesTest.retiredCoreAssessmentRouteIsHidden`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 구형 CORE DNA 라우트가 메인 화면 외 보조 메뉴/호스트 어댑터에서도 숨김 처리되었으므로 페이지 지도에 해당 경로와 회귀 테스트를 추적해야 함.
+- 변경 내용: CORE DNA 페이지의 관련 소스 목록에 보조 라우트 어댑터와 테스트 파일을 추가하고, 제거 범위를 메뉴 및 어댑터로 명시.
+- 기준 HEAD: `a04eb5538a980e05bc0eb228a93854340a3482d5`.
+- 문서 커밋: `8340a5428e29a41c74e9a1516fc9631b94e2e862`.
+- 검증 상태: 페이지 지도 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
