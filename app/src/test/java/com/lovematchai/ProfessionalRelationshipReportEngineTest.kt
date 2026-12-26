@@ -391,6 +391,33 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun coreProfessionalContextComparisonRequiresThreeAnswersPerContext() {
+        val questions = LoveDnaEngine.questionsForDepth(0)
+        val base = LoveDnaEngine.buildReport(
+            0, questions.map { LoveAnswer(it.id, 3) }, questions
+        )
+        val emotionTitle = base.dimensions.first { it.dimension.id == "emotion" }.dimension.title
+        fun profile(contextKey: String, count: Int, percent: Int) = CoreDnaContextProfile(
+            contextKey,
+            count,
+            listOf(CoreDnaContextDimensionResult("emotion", emotionTitle, percent, count, emptyList()))
+        )
+
+        val sparse = base.copy(
+            contextProfiles = listOf(profile("daily", 2, 0), profile("work", 2, 100))
+        )
+        val sparseFinding = ProfessionalAssessmentReportEngine.createCore(sparse).sections.single().finding
+        assertTrue(sparseFinding.contains("각 생활 맥락에서 같은 영역에 직접 응답한 문항이 3개 이상 확보된 비교 대상이 없어"))
+        assertFalse(sparseFinding.contains("맥락 간 범위 100%p"))
+
+        val supported = base.copy(
+            contextProfiles = listOf(profile("daily", 3, 0), profile("work", 3, 100))
+        )
+        val supportedFinding = ProfessionalAssessmentReportEngine.createCore(supported).sections.single().finding
+        assertTrue(supportedFinding.contains("맥락 간 범위 100%p"))
+    }
+
+    @Test
     fun fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative() {
         val question = CoreDnaQuestionBank.allQuestions.first {
             it.dimensionId == "emotion" && it.facetIndex == 0
