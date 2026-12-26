@@ -48,11 +48,33 @@ class AssessmentNarrativePlannerTest {
         val centeredProfessional = AssessmentNarrativeInsightComposer.compose(centered, professional = true).single()
 
         assertNotEquals(polarizedGeneral, centeredGeneral)
-        assertTrue(polarizedGeneral.contains("중간 응답은 거의 나타나지 않아요"))
+        assertTrue(polarizedGeneral.contains("중간 정도의 응답은 드물어요"))
         assertTrue(centeredGeneral.contains("중간 수준의 응답이 중심을 이루며"))
         assertNotEquals(polarizedProfessional, centeredProfessional)
         assertTrue(polarizedProfessional.contains("양끝 집중형"))
         assertTrue(centeredProfessional.contains("중간 수준의 응답이 중심"))
+    }
+
+    @Test fun sameOpposingPreferenceDirectionWithDifferentStrengthGetsDifferentGeneralNarratives() {
+        fun preferenceProfile(signals: List<Double>): AssessmentEvidenceProfile {
+            val base = facet("preference", "선호 방향", "PREFERENCE", signals, signals.size)
+            val preferenceFacet = base.copy(
+                metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+                evidence = base.evidence.map { it.copy(metric = EvidenceMetric.DIRECTIONAL_PREFERENCE) }
+            )
+            return profile(listOf(preferenceFacet))
+        }
+
+        val broad = AssessmentNarrativeInsightComposer.compose(
+            preferenceProfile(listOf(-2.0, 0.0, 2.0)), professional = false
+        ).single()
+        val moderate = AssessmentNarrativeInsightComposer.compose(
+            preferenceProfile(listOf(-1.0, 0.0, 1.0)), professional = false
+        ).single()
+
+        assertNotEquals(broad, moderate)
+        assertTrue(broad.contains("큰 폭으로 나타나며"))
+        assertTrue(moderate.contains("강도 차이는 비교적 완만해요"))
     }
 
     @Test fun safetyAndContextOnlyFacetsNeverBecomeCorePatternProse() {
