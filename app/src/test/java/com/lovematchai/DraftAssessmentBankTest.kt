@@ -401,7 +401,7 @@ class DraftAssessmentBankTest {
             assertTrue("$timingAnswer general: ${result.generalText}", result.generalText.contains(generalExpected))
             assertTrue("$timingAnswer professional: ${result.professionalText}", result.professionalText.contains(professionalExpected))
             assertTrue(result.generalText.contains("횟수나 서로 다른 시기의 수를 임의로 계산하지 않았어요."))
-            assertTrue(result.professionalText.contains("발생 횟수나 서로 다른 시기의 수는 추정하지 않습니다."))
+            assertTrue(result.professionalText.contains("정확한 횟수나 서로 다른 시기의 수는 추정하지 않습니다."))
             assertFalse(result.generalText.contains("양상이 확인돼요"))
             assertFalse(result.professionalText.contains("시기 확인 응답은"))
         }
@@ -514,7 +514,7 @@ class DraftAssessmentBankTest {
         val monthly = DraftAssessmentEngine.storyLevel(
             3.0, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.FREQUENCY
         )
-        assertTrue(occurrence.contains("발생 횟수"))
+        assertTrue(occurrence.contains("변화 시기"))
         assertTrue(observation.contains("주변"))
         assertTrue(monthly.contains("자주"))
         assertFalse(occurrence.contains("자주"))
