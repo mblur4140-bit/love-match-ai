@@ -10668,3 +10668,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `10167a83a86b9230a46909f4cfbf4f41dfe04e5a`.
 - 소스 커밋: `aa4190564ce8cda79cef45f299b3513ac2138957`.
 - 검증 상태: 저장 확인. CI 대기. APK 미빌드.
+
+
+### 2026-12-26T11:16:02+09:00 KST — Draft 리포트의 내부 분석어 비노출 및 지표별 기본 문장 회귀 테스트
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: Draft 검사 일반·전문 서술의 사용자 노출 문장 품질 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`, `fallbackNarrativesStaySpecificToTheirMeasurementMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 잔여 기본 문구를 지표별로 분리한 뒤 18개 추가 검사 전체 리포트에서 내부 분석어가 다시 노출되지 않는지와 새 측정 지표 분기가 서로 섞이지 않는지 자동 검증할 필요가 있음.
+- 변경 내용: 18개 검사 일반·전문 리포트 모두에서 '응답 신호' 표현이 노출되지 않는지, 기존 문항 처리 과정 문구가 재등장하지 않는지 검증. 자원 영향, 패턴 선호/행동, 증상 선호/행동 분기의 지표별 문장 테스트 추가. 점수·유형 산출 및 문항은 변경하지 않음.
+- 기준 HEAD: `aa4190564ce8cda79cef45f299b3513ac2138957`.
+- 테스트 커밋: `a567c31013694fea48518c1befa9f9b7292f6602`.
+- 검증 상태: 테스트 저장 확인. CI 대기. APK 미빌드.
