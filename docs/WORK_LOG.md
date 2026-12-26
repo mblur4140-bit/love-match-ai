@@ -14330,3 +14330,25 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 본 정적 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 최신 공식 브랜치의 route 123 문항, scoring, story matcher/composer/catalog 및 insight composer 정적 검토 완료. 신규 Gradle 테스트 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T23:56:54.469+09:00 KST — ACTIVE 검사 증상·부담 근거와 긍정 강점 서사의 공존 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·질문·일반/전문 리포트 (route 124 스트레스·부담감 체크 및 증상 신호를 다루는 ACTIVE 검사 공통 경로)
+- 대형 기능 모듈: 공통 근거 프로필·강점 이야기 매칭·일반/전문 리포트 및 안전 안내 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`, `relatedContrast`, `AssessmentNarrativeStoryComposer.compose`, `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `AssessmentNarrativeStoryIntegrationTest`, `AssessmentNarrativeStoryMatcherTest`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; ACTIVE 21개에서 PERSONAL_RESOURCE와 SYMPTOM_EXPERIENCE가 함께 있는 경우 긍정적 강점 서사가 증상·부담 신호를 가리거나 축소하는지 점검.
+- 기준 상태: `theme2-current` HEAD `69a8bc019efd4a18b07dbce61e6d23b2ca2e2fe6`. `AI_WORK_RULES.md`, 루트/문서 프로젝트 규칙, `docs/MENU_USAGE_STATUS.md`, 최신 작업 로그, 페이지 모듈 지도를 확인. ACTIVE 검사 114–116, 118–135 범위 안에서 조사; HOLD/RETIRED 메뉴는 수정·확장하지 않음.
+- route 124 실문항 구조: `STR-01..04` 요구·부담 누적, `STR-13..16` 일상 기능·긴장 영향은 SYMPTOM_EXPERIENCE + FREQUENCY이고, `STR-09..12` 대처 자원·회복 여지는 PERSONAL_RESOURCE + FREQUENCY다. 이 검사에는 별도의 안전 확인 문항은 확인되지 않았다.
+- 매칭 게이트: `recovery-rhythm`은 별도의 반복 자원 근거(최소 3개 점수화 응답, 적격 자원 finding/insight)와 별도의 증상·부담 근거를 함께 요구한다. 대비 근거는 지정된 두 facet 중 최소 3개 점수화 응답과 `HIGHER_SIGNAL` 패턴이 확인된 경우에만 선택한다. 자원만 있거나 증상만 있는 입력은 매칭되지 않는 기존 테스트가 있다.
+- 서술 안전성: 일반 이야기 첫 문장은 부담 누적/일상 영향 응답이 자주 나타났음을 명시한 뒤 회복 자원을 활용할 장면과 제안을 제시한다. 전문 이야기는 부담 신호가 높은 빈도로 확인됐다고 명시하고, 회복 자원이 부담을 일으키거나 줄였다는 인과관계는 응답만으로 확인할 수 없다고 직접 제한한다. 따라서 긍정적 제안이 부담 근거를 강점으로 바꾸거나 원인으로 오인시키는 구조는 확인되지 않았다.
+- 최종 리포트 안내: 일반·전문 리포트 조립 함수는 storyText 뒤에 안전 관련 별도 안내를 추가하며, safety evidence가 있을 때 그 안내를 생략하지 않는다. 전문 리포트는 별도 “건강과 안전에 관한 응답” 섹션으로 분리한다. route 124의 고부담·회복자원 통합 테스트는 실제 Draft 분석을 통해 부담 문구, 회복 제안, 전문 리포트 인과관계 제한을 확인한다.
+- 주변 경로: route 118 등 증상 중심 검사에서 자원 근거 없이 강점 이야기를 강제하지 않는 통합 테스트가 존재한다. 다만 해당 테스트의 대표 입력은 주로 고정 응답 배열이며, 모든 ACTIVE 검사·모든 응답 조합에 대한 전수 실행을 이번 차수에 수행한 것은 아니다.
+- 판정: 확인한 route 124에서는 증상·부담과 회복 자원을 별도 의미로 유지하고, 부담 신호를 먼저 명시하며, 인과관계 제한을 전문 리포트에 포함한다. 긍정 강점 서사가 증상·부담을 축소하는 확정 결함은 발견하지 못했다. 일반 리포트의 공통 안전 안내는 이야기 뒤쪽에 위치하나 누락되지는 않는다. 안전 신호가 있는 각 ACTIVE 검사에서 이야기와 안전 안내의 실제 최종 순서를 추가 확인하는 것은 후속 검증 범위로 남긴다.
+- 테스트/CI: 기존 `stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources`, `stressRecoveryStoryRequiresSeparateRepeatedResourceAndBurdenEvidence`, `recoveryResourceAloneDoesNotCreateAWeaknessToStrengthStory`, `symptomOnlyEvidenceNeverCreatesAResourceStory`, `nonResourceDraftAssessmentsNeverReceiveForcedStrengthStories`의 소스 assertion을 정적으로 확인. 이번 차수 Gradle 테스트는 실행하지 않음. 최신 CI run 정보 조회는 GitHub API 요청 거부로 확인하지 못했으며, CI 성공을 주장하지 않음.
+- 기준 커밋: `69a8bc019efd4a18b07dbce61e6d23b2ca2e2fe6`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: route 124 실문항·매처·컴포저·최종 리포트 조립 및 관련 테스트 정적 검토 완료. 전체 ACTIVE 21개 전수 실행 미수행. Gradle 미실행, APK 미빌드, 실기기 UI 미검증.
