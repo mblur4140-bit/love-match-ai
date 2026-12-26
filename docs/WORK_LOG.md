@@ -15169,3 +15169,23 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 4968d7b997f2bcecf11622a5ea32314b47e2f10c
 - 테스트 변경 커밋: 9910361681168d48cc9fa6299d2bc2de79e28062
 - 검증 상태: 테스트를 공식 브랜치에 기록했다. CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T02:14:58+09:00 KST — 섭식·음주 서술 장면 수정 및 교차 테스트 CI 완료
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 식사·신체 경험 검사 및 음주 경험 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: DraftAssessmentEngine 주제별 생활 장면 서술 및 검사 간 교차 회귀 검증
+- 작은 세부 모듈: storyScene, DraftAssessmentBankTest.eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: ACTIVE 21개 검사 서술 정합성 감사를 계속하고, 섭식·음주 도메인 장면 오분류 수정과 교차 회귀 검증 결과를 확정.
+- 추가 매핑 감사: storyScene의 75개 실제 Draft 도메인명에 대해 부분 문자열 조건이 중복 일치하는 항목을 전수 확인했다. 중복 매칭은 '공감 상황의 감정 구분·대처 자원'(대처 자원 장면이 우선되는 것이 의도됨)과 '제한·조절 경험과 생활 영향'(섭식 장면이 우선되어야 하나 기존에는 음주 조절 장면이 우선됨) 두 곳이었다. 후자는 조건 순서를 수정했고, 현재 활성 검사 내부에서 동일한 장면 도입 문구가 서로 다른 점수화 도메인에 중복되는 조합은 확인되지 않았다.
+- CI 결과:
+  - #2875 run 51980498812, source SHA 6c54fa7b155ab0cbf9a18908969d2aa877ded581: NBTI/EMP 감사 로그 포함 단위 테스트 성공.
+  - #2876 run 51980583743, source SHA 1553feb07869223bceb1ebef6a43b0e8d73ac5c4: 섭식 장면 조건 순서 수정 단위 테스트 성공.
+  - #2877 run 51980610536, source SHA 4968d7b997f2bcecf11622a5ea32314b47e2f10c: 소스 수정 로그 포함 단위 테스트 성공.
+  - #2878 run 51980634918, source SHA 9910361681168d48cc9fa6299d2bc2de79e28062, job 160716036292: 섭식·음주 상호 회귀 테스트 포함 단위 테스트 성공, BUILD SUCCESSFUL in 1m 52s.
+  - #2879 run 51980660399, source SHA 411348efcbd53eee66306c1321011f4ae9d5d961, job 160716116381: 교차 회귀 테스트 및 작업 로그 포함 canonical HEAD 단위 테스트 성공, BUILD SUCCESSFUL in 2m 2s.
+- 기준 커밋: 411348efcbd53eee66306c1321011f4ae9d5d961
+- 정확한 diff 요약: docs/WORK_LOG.md 끝에 storyScene 중복 조건 감사와 #2875–#2879 CI source SHA/run ID/결과를 append.
+- 검증 상태: CI #2879가 최신 코드·테스트·로그 포함 SHA 411348efcbd53eee66306c1321011f4ae9d5d961에서 성공. APK 패키징 없음. APK 미빌드, 실기기 UI·Android 런타임 미검증.
