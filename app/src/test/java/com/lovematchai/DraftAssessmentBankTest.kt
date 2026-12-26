@@ -288,7 +288,7 @@ class DraftAssessmentBankTest {
         val score = 4.0
         assertTrue(DraftAssessmentEngine.storyLevel(
             score, DraftSignalMeaning.PERSONAL_RESOURCE, EvidenceMetric.IMPACT
-        ).contains("일상에 보탬"))
+        ).contains("버팀목"))
         assertTrue(DraftAssessmentEngine.storyLevel(
             score, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.DIRECTIONAL_PREFERENCE
         ).contains("선호 방향"))
