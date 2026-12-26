@@ -615,7 +615,7 @@ private data class DiscoveryEntry(
 )
 
 @Composable
-internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit,
+internal fun Theme2SelfScreen(onRelation: (RelationshipContext) -> Unit, onInner: () -> Unit,
     initialRelationshipSelection: Boolean = false) {
     var relationshipSelection by rememberSaveable(initialRelationshipSelection) { mutableStateOf(initialRelationshipSelection) }
     Theme2InterceptBack(relationshipSelection && !initialRelationshipSelection) { relationshipSelection=false }
@@ -625,10 +625,9 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=20.dp,vertical=16.dp),
         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Theme2Title("나를 알아가기","내 본질과 관계 속 모습을 알아보세요.")
+        Theme2Title("나를 알아가기","관계 속에서 달라지는 나의 모습을 알아보세요.")
         Theme2ShowcaseArt("heart",Modifier.fillMaxWidth().height(134.dp),orbit=true)
         val items=listOf(
-            Triple("나의 본질 · CORE DNA","타고난 성향과 나만의 중심",onCore),
             Triple("관계별 성향 분석","사랑 · 우정 · 직장 · 가족",{ relationshipSelection=true }),
             Triple("마음 깊은 곳","심층 분석",onInner)
         )
@@ -638,7 +637,7 @@ internal fun Theme2SelfScreen(onCore: () -> Unit, onRelation: (RelationshipConte
                 border=BorderStroke(1.dp,Theme2Design.cardOutline),elevation=CardDefaults.cardElevation(defaultElevation=3.dp)) {
                 Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Theme2ShowcaseArt(listOf("star","friends","flower")[i],Modifier.size(52.dp))
+                    Theme2ShowcaseArt(listOf("friends","flower")[i],Modifier.size(52.dp))
                     Column(Modifier.weight(1f)) {
                         Text(entry.first,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,color=Theme2Design.textPrimary)
                         Text(entry.second,fontSize=13.sp,color=Theme2Design.textSecondary)
