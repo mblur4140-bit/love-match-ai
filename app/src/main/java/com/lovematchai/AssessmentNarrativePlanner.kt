@@ -221,8 +221,19 @@ internal object AssessmentNarrativeInsightComposer {
                         "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"
                     EvidenceMetric.EXPERIENCE_INTENSITY ->
                         "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"
-                    EvidenceMetric.DIRECTIONAL_PREFERENCE ->
-                        "한쪽 방향의 선호가 더 자주 나타났고" to "반대 방향의 선호가 더 자주 나타났어요"
+                    EvidenceMetric.DIRECTIONAL_PREFERENCE -> {
+                        val higherSide = preferenceSide(higher.mean)
+                        val lowerSide = preferenceSide(lower.mean)
+                        when {
+                            higherSide == "양의 방향" && lowerSide == "양의 방향" ->
+                                "양의 방향 선호가 더 뚜렷했고" to "양의 방향 선호가 상대적으로 완만했어요"
+                            higherSide == "음의 방향" && lowerSide == "음의 방향" ->
+                                "음의 방향 선호가 상대적으로 완만했고" to "음의 방향 선호가 더 뚜렷했어요"
+                            else ->
+                                preferenceSideDescription(higherSide, ending = false) to
+                                    preferenceSideDescription(lowerSide, ending = true)
+                        }
+                    }
                     EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
                         "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많았고" to
                             "낮게 보고한 응답이 더 많았어요"
@@ -231,8 +242,25 @@ internal object AssessmentNarrativeInsightComposer {
                             "실행이 비교적 수월하다는 응답이 더 많았어요"
                     }
                 }
-                return "문항이 다룬 장면에 따라 차이도 보여요. ${higher.label}에서는 $higherDescription, ${lower.label}에서는 $lowerDescription. 이는 문항 주제 사이의 차이이며 실제 상황의 원인이나 모든 행동을 단정하지 않아요."
+                val intro = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
+                    "문항이 다룬 장면에 따라 선호 방향과 강도에도 차이가 나타나요."
+                } else {
+                    "문항이 다룬 장면에 따라 차이도 보여요."
+                }
+                return "$intro ${higher.label}에서는 $higherDescription, ${lower.label}에서는 $lowerDescription. 이는 문항 주제 사이의 차이이며 실제 상황의 원인이나 모든 행동을 단정하지 않아요."
             }
+
+        private fun preferenceSide(mean: Double): String = when {
+            mean > 0.25 -> "양의 방향"
+            mean < -0.25 -> "음의 방향"
+            else -> "균형"
+        }
+
+        private fun preferenceSideDescription(side: String, ending: Boolean): String = when (side) {
+            "양의 방향" -> if (ending) "양의 방향 선호가 나타났어요" else "양의 방향 선호가 나타났고"
+            "음의 방향" -> if (ending) "음의 방향 선호가 나타났어요" else "음의 방향 선호가 나타났고"
+            else -> if (ending) "양쪽 선택이 균형에 가까웠어요" else "양쪽 선택이 균형에 가까웠고"
+        }
 
         val professionalText: String
             get() {
