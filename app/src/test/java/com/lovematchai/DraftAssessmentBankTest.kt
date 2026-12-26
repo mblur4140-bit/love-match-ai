@@ -234,7 +234,7 @@ class DraftAssessmentBankTest {
         }
 
         val result = DraftAssessmentEngine.analyze(test, answers)
-        val sharedScene = "이 영역은 공감 상황의 감정 구분·대처 자원에 관한 응답 경향을 살펴봅니다."
+        val sharedScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
 
         listOf(result.generalText, result.professionalText).forEach { report ->
             assertEquals("The shared domain scene must appear once per report",
