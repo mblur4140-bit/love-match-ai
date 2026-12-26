@@ -12009,3 +12009,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `4266909963af41dd32419b6cee5ed772caf978dc`.
 - 회귀 테스트 커밋: `6b728eba28f9b17733ab2d00559e925b6a4966f4`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:23:30 KST — BIP-13·BIP-24 '해당 시기가 없었다' 응답의 0점 채점 규칙 재확인 및 로그 정정
+
+- 앱 페이지: 검사 허브 → 양극성 관련 검사 일반·전문 리포트
+- 대형 기능 모듈: 지속 기간 문항 점수 처리 및 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentScoring.ruleFor`의 BIP-13·BIP-24 옵션 점수와 `DraftAssessmentBankTest.bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 정정 내용: 직전 작업 로그의 '해당 시기가 없었다는 응답은 점수화하지 않는다'는 설명은 잘못이었음. 실제 문항 규칙에서 해당 선택지는 0점으로 점수화되며, 두 문항 모두 선택하면 scoredCount=2, meanScore=0.0임을 재확인.
+- 변경 내용: 기존 문장 간결화는 유지하되, 회귀 테스트에서 해당 두 응답이 2개 점수화 응답·평균 0.0으로 계산되는지 명시적으로 확인. 혼합 응답의 실제 기간과 '시기 없음' 구분도 별도 문장으로 유지.
+- 기준 브랜치 커밋: `45ce61c419e299da7261e7d533f5bbeece999213`.
+- 회귀 테스트 수정 커밋: `45ce61c419e299da7261e7d533f5bbeece999213`.
+- 검증 상태: 점수 규칙 및 테스트 저장 확인. 후속 전체 CI 대기. APK 미빌드.
