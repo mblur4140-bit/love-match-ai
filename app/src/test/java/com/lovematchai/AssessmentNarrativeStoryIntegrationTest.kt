@@ -381,7 +381,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         )
 
         val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
-        assertTrue(section.generalText.contains("관계 경계에서는 자원을 자주 활용한다는 응답이 이번 검사에서 두드러지지 않았어요."))
+        assertTrue(section.generalText.contains("관계 경계에서는 자원을 활용했다는 응답이 이번 검사에서 상대적으로 적었어요."))
         assertFalse(section.generalText.contains("긍정적인 응답은 상대적으로 적었어요."))
         assertTrue(section.professionalText.contains("영역별 차이: 관계 경계의 자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."))
     }
