@@ -16575,3 +16575,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 발생 횟수 metric 도입 후에도 미정량 반복 응답 탐지기가 구 metric FREQUENCY를 확인해 해당 항목의 반복 여부를 놓치는 문제를 수정했다. 이제 OCCURRENCE_COUNT를 확인하고, 일반·전문 서술도 발생 횟수 수치화 불가 및 임의 추정 금지를 명시한다. 미확정 기간 테스트는 선택 답변을 본문에 재진술하던 이전 기대값을 제거하고, 불확실성을 부재로 간주하지 않는 해석을 검증한다. limited-evidence 테스트는 OCD-13의 하루 시간 부담 전용 서술을 일반적인 지속 기간 metric 서술과 구분한다.
 - 결과 커밋 SHA: recurrence source `11490b16265bbc798968bb773e26f740901091f8`; recurrence/duration test `96921393ec1986da4d7453f95f61af8387e4b498`; limited-evidence test correction `6d3416a2bfc303418bfcd7f46611ae92f3e5f249` (후속 전체 테스트 메서드 복구·정합화 `6a967e3a66b634c8534dbbe5c936064a24b69cd9`).
 - 검증 상태: GitHub updates succeeded. 앞선 CI #3052–#3057에서 새 enum 도입 순서에 따른 중간 컴파일 실패와 기존 기대값 실패를 확인했다. 후속 코드/테스트 수정 SHA의 CI 결과는 아직 확인 중이며 성공으로 간주하지 않는다. APK/device verification not performed.
+
+
+## 2026-12-27 09:02:00+09:00 KST — 맥락 전용 응답의 검사별 의미 설명 보강
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 공황 반응 / 외상 관련 반응 / 음주 습관 / 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: PAN-16/PAN-17, TR-00, ALC-04/ALC-07, AUT-15/AUT-16 맥락 전용 응답 서술
+- 사용자 요청/이유: 답변 선택지를 그대로 반복하지 말고, 응답이 결과 해석에서 어떤 역할을 하는지 통찰력 있게 설명한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 기존 `contextOnlyNarrative`는 어떤 검사든 단순히 맥락 응답 건수와 점수 제외만 안내했다. 이제 발달력·여러 환경(AUT-15/16), 사건 맥락(TR-00), 촉발 요인(PAN-16), 반응 최고조까지의 시간(PAN-17), 음주 상황·조절 시도(ALC-04/07)를 구분해 일반·전문 리포트에서 각 정보가 무엇을 보완하고 무엇과 혼동하면 안 되는지 설명한다. 선택 문구 자체는 복사하지 않으며, 모든 맥락 정보는 기존처럼 점수에 합산하지 않는다.
+- 추가 테스트는 7개 맥락 문항을 각각 선택해 일반·전문 해석이 표시되고 선택지 문구가 재인용되지 않는지 확인한다.
+- 결과 커밋 SHA: context narrative `447f57078bfaffad2e29dda8d5ebf2b4de7b6a55`; context regression test `192ddfa5040ba92ace3d9ea744acd33c09970bdb`.
+- 검증 상태: GitHub updates succeeded. CI #3070 / `52025783010` in_progress, #3071 / `52025815788` in_progress. 앞선 metric test correction #3069 / `52025657663` in_progress. 완료/성공 판정 전이며 APK/device verification not performed.
