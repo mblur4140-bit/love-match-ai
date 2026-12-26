@@ -11427,3 +11427,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `ce96cd867d74894b85b225dc0def44180fba93e8`.
 - 소스 수정 커밋: `948bb66543f2d74ea5b38b8ee7852ec7f276aaaf`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:39:26 KST — 빈도 지표의 '의식' 표현을 실제 발생 빈도 언어로 수정
+
+- 앱 페이지: 검사 허브 → ACTIVE 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 응답 분포 해석 및 빈도 지표 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 FREQUENCY 분기(양끝·혼합·낮은·높은 구간)
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 빈도 지표를 '거의 신경 쓰이지 않는 때/자주 의식되는 때'라고 표현해 실제 사건·행동이 얼마나 자주 발생했는지보다 인지·주의 여부처럼 읽힐 수 있었음.
+- 변경 내용: 양끝 집중은 '거의 나타나지 않는 응답/자주 나타나는 응답', 낮은 구간은 '드물게 나타남', 높은 구간은 '자주 나타남'으로 수정. 일반 패턴과 이야기 통합 회귀 테스트 기대값 동기화. 점수와 지표 정의는 변경하지 않음.
+- 기준 커밋: `07bc5b8bffc60695f13843e170b4334bd8e5aace`.
+- 소스 수정 커밋: `56bd317e7e47bb71aa427ac32bc42d8df45b38a0`.
+- 회귀 테스트 커밋: `9d0dc6bfd36d046207e90c9ed187fd5be54b953e`, `01de05446cfe1e6c78824793bbe25eecd0a45918`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
