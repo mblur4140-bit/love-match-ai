@@ -487,9 +487,14 @@ class DraftAssessmentBankTest {
                     ?: DraftAssessmentEngine.SKIPPED_ANSWER
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            val expectedDistributions = result.domains.count { domain ->
-                domain.evidence.filter { it.interpretedScore != null }
-                    .groupBy { it.meaning to it.metric }.values.any { it.size >= 3 }
+            val evidenceProfile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+            val expectedDistributions = evidenceProfile.facets.count { facet ->
+                facet.scoredResponses >= 3 &&
+                    facet.meaning !in setOf(
+                        DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                        DraftSignalMeaning.CONTEXT_ONLY.name,
+                        DraftSignalMeaning.SAFETY_CHECK.name
+                    )
             }
             val actualDistributions = Regex("동일한 측정 기준의 \\d+개 응답은")
                 .findAll(result.professionalText).count()
