@@ -13481,3 +13481,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `8ed9e95da7f794191dfd87544e05e479f96de981`
 - 정확한 diff 요약: `IntegratedPersonalityEngineTest.kt`의 자기보고 근거 경계 테스트 fixture에 응답 3건 추가 및 검증 대상 finding 선택을 단일 영역 이름으로 고정, 본 로그 append-only 추가.
 - 검증 상태: 수정 대상 fixture 및 assertion의 단일 일치 여부 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 17:01:50 KST — 관계 전문 리포트 자기보고 표현 테스트 대상 필드 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 두 사람 관계 심층 리포트
+- 대형 기능 모듈: 두 사람의 관계 응답 비교 및 개인별 강점 근거 서술
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.pairedReportStrengthNotesDescribeResponseEvidenceWithoutObservationLanguage`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2705에서 신규 테스트 assertion 실패를 확인. “확인됐어요” 문구를 생성하는 대상은 공통 강점(`sharedStrengths`)이 아니라 개인별 직접 측정 강점(`firstPersonStrengths`)임을 실제 반환 필드와 대조.
+- 변경 내용: assertion 대상을 `sharedStrengths`에서 `firstPersonStrengths`로 정정. 제품 코드·점수·문항·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `946e63548689ebe8d0d1a1329f5b8426299473e7`
+- 정확한 diff 요약: 테스트 파일의 필드 참조 3곳 교체, 본 로그 append-only 추가.
+- 검증 상태: CI #2705 실패 로그의 테스트명·줄 번호 및 `ProfessionalRelationshipReportEngine.create`의 반환 필드 구성을 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.

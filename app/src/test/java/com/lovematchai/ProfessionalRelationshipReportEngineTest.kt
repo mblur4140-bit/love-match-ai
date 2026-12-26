@@ -295,9 +295,9 @@ class ProfessionalRelationshipReportEngineTest {
             compatibility, first, second, RelationshipCoachEngine.create(first, second)
         )
 
-        assertTrue(report.sharedStrengths.isNotEmpty())
-        assertTrue(report.sharedStrengths.all { it.contains("확인됐어요") })
-        assertFalse(report.sharedStrengths.any { it.contains("관찰됐어요") })
+        assertTrue(report.firstPersonStrengths.isNotEmpty())
+        assertTrue(report.firstPersonStrengths.all { it.contains("확인됐어요") })
+        assertFalse(report.firstPersonStrengths.any { it.contains("관찰됐어요") })
     }
 
     @Test
