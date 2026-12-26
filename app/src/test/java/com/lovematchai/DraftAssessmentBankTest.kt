@@ -499,8 +499,25 @@ class DraftAssessmentBankTest {
             assertTrue("General report should distinguish trait from impact: $phrase", result.generalText.contains(phrase))
             assertTrue("Professional report should distinguish trait from impact: $phrase", result.professionalText.contains(phrase))
         }
-        assertTrue(result.generalText.contains("현재 특성을 이해하는 중요한 맥락"))
-        assertTrue(result.professionalText.contains("발달 맥락을 보완하는 단서"))
+        assertTrue(result.generalText.contains("발달 초기부터 이어짐과 여러 생활 장면에서의 반복에 관한 동의는 높게"))
+        assertTrue(result.professionalText.contains("발달 초기부터 이어짐과 여러 생활 장면에서의 반복에 관한 동의 수준은 높게"))
+
+        val lowAnswers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        listOf("AUT-15", "AUT-16").forEach { id ->
+            val index = test.questions.indexOfFirst { it.id == id }
+            lowAnswers[index] = 0
+        }
+        val lowResult = DraftAssessmentEngine.analyze(test, lowAnswers)
+        assertTrue(lowResult.generalText.contains("발달 초기부터 이어짐과 여러 생활 장면에서의 반복에 관한 동의는 낮게"))
+        assertTrue(lowResult.professionalText.contains("발달 초기부터 이어짐과 여러 생활 장면에서의 반복에 관한 동의 수준은 낮게"))
+
+        val partialAnswers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val childhoodIndex = test.questions.indexOfFirst { it.id == "AUT-15" }
+        partialAnswers[childhoodIndex] = DraftAssessmentEngine.optionsFor(test, test.questions[childhoodIndex]).lastIndex
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertTrue(partialResult.generalText.contains("발달 초기부터 이어짐에 관한 동의는 높게"))
+        assertTrue(partialResult.professionalText.contains("한 문항의 응답만으로"))
+        assertFalse(partialResult.generalText.contains("여러 생활 장면에서의 반복에 관한 동의"))
     }
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
         val score = 4.0

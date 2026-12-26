@@ -1451,7 +1451,7 @@ internal object DraftAssessmentEngine {
         domain: DraftDomainResult, professional: Boolean
     ): String {
         if (domain.evidence.any { it.questionId == "AUT-15" || it.questionId == "AUT-16" }) {
-            return autismDevelopmentalHistoryNarrative(professional)
+            return autismDevelopmentalHistoryNarrative(domain, professional)
         }
         val mean = domain.meanScore ?: return when (domain.meaning) {
             DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain, professional)
@@ -1604,12 +1604,38 @@ internal object DraftAssessmentEngine {
         }
     }
 
-    private fun autismDevelopmentalHistoryNarrative(professional: Boolean): String =
-        if (professional) {
-            "발달 시기와 여러 생활 장면에 관한 자기보고는 현재 특성의 발달 맥락을 보완하는 단서입니다. 다만 두 문항만으로 발달 초기부터의 지속성이나 모든 환경에서의 일관성을 확정할 수 없으므로, 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
-        } else {
-            "어린 시절부터 여러 생활 장면에 걸쳐 이어진 경험은 현재 특성을 이해하는 중요한 맥락이에요. 다만 이 두 문항만으로 발달 이력이나 모든 환경에서의 지속성을 확정할 수는 없으므로, 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+    private fun autismDevelopmentalHistoryNarrative(
+        domain: DraftDomainResult,
+        professional: Boolean
+    ): String {
+        val questionIds = domain.evidence.map { it.questionId }.toSet()
+        val focus = when {
+            "AUT-15" in questionIds && "AUT-16" in questionIds ->
+                "발달 초기부터 이어짐과 여러 생활 장면에서의 반복"
+            "AUT-15" in questionIds -> "발달 초기부터 이어짐"
+            "AUT-16" in questionIds -> "여러 생활 장면에서의 반복"
+            else -> "발달 맥락"
         }
+        val level = when {
+            (domain.meanScore ?: 0.0) < 0.8 -> "낮게"
+            (domain.meanScore ?: 0.0) < 1.6 -> "비교적 낮게"
+            (domain.meanScore ?: 0.0) < 2.4 -> "중간 수준으로"
+            (domain.meanScore ?: 0.0) < 3.2 -> "비교적 높게"
+            else -> "높게"
+        }
+        val evidenceScope = if (domain.scoredCount == 1) "한 문항의 응답만으로" else "두 문항의 자기보고만으로"
+        val limitation = when {
+            "AUT-15" in questionIds && "AUT-16" in questionIds ->
+                "발달 이력 전체나 모든 환경에서의 일관성을 확정할 수는"
+            "AUT-15" in questionIds -> "발달 이력 전체를 확정할 수는"
+            else -> "모든 생활 환경에서의 일관성을 확정할 수는"
+        }
+        return if (professional) {
+            "$focus에 관한 동의 수준은 $level 나타났습니다. 이는 중립적 특성의 발달 맥락을 살펴보는 자기보고이며, 생활 기능의 어려움이나 진단을 뜻하지 않습니다. $evidenceScope $limitation 없으므로 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
+        } else {
+            "$focus에 관한 동의는 $level 나타났어요. 이 응답은 중립적 특성을 이해하는 발달 맥락의 단서이지, 생활 기능의 어려움이나 장애를 뜻하지는 않아요. $evidenceScope $limitation 없으므로 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+        }
+    }
     private fun contextOnlyNarrative(domain: DraftDomainResult, professional: Boolean): String {
         if (domain.answered == 0) {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
