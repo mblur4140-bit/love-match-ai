@@ -38,24 +38,35 @@ internal object AssessmentSnapshotStore {
     private fun prefs(context: Context) =
         context.getSharedPreferences("assessment_snapshots", Context.MODE_PRIVATE)
 
+    /**
+     * Strictly decode the complete append-only store. A null result means the existing
+     * data is unreadable; callers must not treat that state as an empty archive.
+     */
+    internal fun decode(raw: String): List<Snapshot>? = runCatching {
+        val array = JSONArray(raw)
+        (0 until array.length()).map { index ->
+            val row = array.getJSONObject(index)
+            val payload = if (row.has("payload")) row.getJSONObject("payload") else JSONObject()
+            Snapshot(
+                id = row.getString("id").also { require(it.isNotBlank()) },
+                type = row.getString("type").also { require(it.isNotBlank()) },
+                stage = row.getInt("stage"),
+                title = row.getString("title"),
+                description = row.optString("description"),
+                createdAt = row.getLong("createdAt").also { require(it > 0L) },
+                payload = JSONObject(payload.toString())
+            )
+        }.sortedByDescending { it.createdAt }
+    }.getOrNull()
+
+    /** Existing unreadable data is a hard stop, not an empty starting point. */
+    internal fun recordsBeforeAppend(raw: String?): List<Snapshot>? =
+        if (raw == null) emptyList() else decode(raw)
+
     fun load(context: Context, accessToken: String): List<Snapshot> {
         val key = accountKey(accessToken) ?: return emptyList()
         val raw = prefs(context).getString(key, null) ?: return emptyList()
-        return runCatching {
-            val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { index ->
-                val row = array.optJSONObject(index) ?: return@mapNotNull null
-                Snapshot(
-                    id = row.optString("id"),
-                    type = row.optString("type"),
-                    stage = row.optInt("stage"),
-                    title = row.optString("title"),
-                    description = row.optString("description"),
-                    createdAt = row.optLong("createdAt"),
-                    payload = row.optJSONObject("payload") ?: JSONObject()
-                )
-            }.sortedByDescending { it.createdAt }
-        }.getOrDefault(emptyList())
+        return decode(raw).orEmpty()
     }
 
     /** Adds one new immutable record for every completed assessment event. */
@@ -69,7 +80,11 @@ internal object AssessmentSnapshotStore {
         payload: JSONObject
     ) {
         val key = accountKey(accessToken) ?: return
-        val current = load(context, accessToken)
+        val raw = prefs(context).getString(key, null)
+        val current = recordsBeforeAppend(raw) ?: run {
+            android.util.Log.w("AssessmentSnapshotStore", "Unreadable snapshot archive preserved; append skipped")
+            return
+        }
         val snapshot = JSONObject()
             .put("id", UUID.randomUUID().toString())
             .put("type", type)
