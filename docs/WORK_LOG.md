@@ -10821,3 +10821,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `e60c9002486beac128927b27f36b56b8c4109e26`.
 - 문서 커밋: `092a729c0f3f6f4d89678932b9f004288be1e98d`.
 - 검증 상태: 상태표 저장 확인. CI 검증 예정. APK 미빌드.
+
+
+### 2026-12-26 11:35:21 KST — 저장된 구형 검사 탭 복원 시 21개 검사 허브로 안전 전환
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117, ACTIVE), 구형 CORE DNA 검사(1, HOLD)
+- 대형 기능 모듈: Theme 2 최상위 검사 라우팅
+- 작은 세부 모듈: `LoveMatchApp`의 `selectedTab == 1` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 신규 진입 콜백을 제거해도 이전 앱 상태 복원이나 초기 탭 값으로 구형 라우트 1이 선택되면 Theme 2에서 구형 CORE DNA 검사 화면이 다시 표시될 수 있었음.
+- 변경 내용: Theme 2가 활성화된 경우 구형 라우트 1은 ACTIVE 21개 검사 허브를 표시하도록 전환. Theme 2가 아닌 기존 경로의 fallback 동작은 유지. 과거 기록 열람은 별도 읽기 전용 경로로 보존.
+- 기준 HEAD: `8aa3c67ab48524d28474c5fbc44d7fe451f412b1`.
+- 소스 커밋: `0c9dacf9c289d0c08977a2f2d9826f3f0a1021bb`.
+- 검증 상태: 소스 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
