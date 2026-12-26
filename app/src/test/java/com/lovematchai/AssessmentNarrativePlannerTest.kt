@@ -55,6 +55,18 @@ class AssessmentNarrativePlannerTest {
         assertTrue(centeredProfessional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
     }
 
+    @Test fun oneSidedExtremeResponsesAreNotPolarized() {
+        val low = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 0.0, 0.0, 0.0), 4)))
+        val high = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 4.0), 4)))
+        val lowProfessional = AssessmentNarrativeInsightComposer.compose(low, professional = true).single()
+        val highProfessional = AssessmentNarrativeInsightComposer.compose(high, professional = true).single()
+
+        assertTrue(lowProfessional.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
+        assertFalse(lowProfessional.contains("양끝 집중형"))
+        assertTrue(highProfessional.contains("응답이 높은 구간에 상대적으로 많이 모인 분포입니다."))
+        assertFalse(highProfessional.contains("양끝 집중형"))
+    }
+
     @Test fun middleDominantResponsesDoNotInventBothEnds() {
         val profile = profile(listOf(
             facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 2.0, 2.0, 2.0), 4)
