@@ -112,7 +112,9 @@ internal object AssessmentNarrativeStoryComposer {
     }
 
     private fun resourceContrastGeneral(metric: EvidenceMetric): String = when (metric) {
-        EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기의 발생 횟수 신호는 이번 응답에서 상대적으로 낮게 나타났어요."
+        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 보고 횟수는 이번 응답에서 상대적으로 낮게 나타났어요."
+EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요."
         EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도가 이번 검사에서 상대적으로 낮았어요."
         EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도가 이번 검사에서 상대적으로 낮았어요."
         EvidenceMetric.DURATION -> "자원 활용 기간이 이번 검사에서 상대적으로 짧았어요."
@@ -123,7 +125,9 @@ internal object AssessmentNarrativeStoryComposer {
     }
 
     private fun resourceContrastProfessional(metric: EvidenceMetric): String = when (metric) {
-        EvidenceMetric.FREQUENCY -> "자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기의 발생 횟수 응답은 상대적으로 낮은 편이었습니다."
+        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 보고 횟수는 상대적으로 낮은 편이었습니다."
+EvidenceMetric.FREQUENCY -> "자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."
         EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮은 편이었습니다."
         EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도에 관한 응답은 상대적으로 낮은 편이었습니다."
         EvidenceMetric.DURATION -> "자원 활용 기간은 상대적으로 짧은 편이었습니다."
