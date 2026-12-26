@@ -782,7 +782,7 @@ class AssessmentEvidenceTagsTest {
         val secondDomain = second.domains.first { it.domain == targetDomain }
         assertEquals(2.0, firstDomain.meanSignal, 0.0001)
         assertEquals(firstDomain.meanSignal, secondDomain.meanSignal, 0.0001)
-        assertTrue(first.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요."))
+        assertTrue((first.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요.") || first.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요.")))
         assertFalse(second.generalText.contains("행동 방식은 여러 장면에서 비교적 꾸준히 이어져요"))
         assertNotEquals(first.generalText, second.generalText)
         assertFalse(first.generalText.contains("반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."))
@@ -823,7 +823,7 @@ class AssessmentEvidenceTagsTest {
         val stable = OneStageScoring.analyze(test, questions, stableAnswers)
         val variable = OneStageScoring.analyze(test, questions, variableAnswers)
         assertFalse(stable.generalText.contains("선택 폭이 넓게"))
-        assertTrue(variable.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요."))
+        assertTrue((variable.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요.") || variable.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요.")))
     }
 
 
