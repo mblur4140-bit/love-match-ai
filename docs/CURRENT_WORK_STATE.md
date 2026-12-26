@@ -205,3 +205,9 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 리포트 전수 완결 묶음 2026-12-27-active-report-completion-01을 시작한다.
 - ACTIVE 21개 목록과 각 검사별 일반/전문 report route, 생성기, fixture/test 위치를 인벤토리화한다. 12절에서 이미 완료한 검토는 재사용하고 미검토·불충분 검증 대상부터 순서대로 진행한다.
 - 리포트 우선 단계가 끝나기 전에는 3단계 ACTIVE 공통 기반 감사와 나머지 검사·페이지 통합 회귀를 시작하지 않는다.
+
+### CI 상태 추가 기록 (2026-12-27 07:41 KST)
+- 취소 전파 helper/test 커밋 4803e76f28583c5d88ca91a569776e90ec2cd5b3의 run #2982 / 52018865752: completed / success.
+- 푸시 토큰 작업 직렬화 커밋 76710c5aa391d592fde1cab4ae75d680a3be6324의 run #2984 / 52018972380: failed. 원인은 CoroutineCancellationPolicyTest.kt에서 CoroutineScope 없이 async를 호출한 컴파일 오류 2건이다.
+- 테스트 호출만 수정한 10d5ce74cf62c62c2a8a47f22650e78814912882의 run #2988 / 52019531041: 마지막 확인 시 in_progress. 성공 여부 미확인.
+- 이 추가 기록이 위의 최초 상태 요약을 보완한다. 리포트 전수 완결 전에는 추가 비리포트 구현/감사를 보류하고 run #2988 결과만 확인한다.
