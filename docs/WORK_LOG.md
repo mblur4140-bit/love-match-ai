@@ -15841,3 +15841,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 3b326f9394ffa0d61ce14cef973668d4343d71fa
 - 결과 커밋: 3b326f9394ffa0d61ce14cef973668d4343d71fa
 - 검증 상태: GitHub create_file 응답에서 결과 커밋 SHA 확인. 기준 HEAD의 CI run #52013384662는 completed/success였음. 문서 추가만 수행했으며 앱 소스·테스트·APK는 변경하지 않음. 새 문서 커밋 자체의 CI는 아직 확인 전.
+
+
+## 2026-12-27 KST — 빠른 재개 인덱스를 세션 시작 규칙에 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — AI 작업 운영 규칙
+- 대형 기능 모듈: 재접속 시 작업 맥락 복원
+- 작은 세부 모듈: AI_WORK_RULES.md의 세션 시작 확인 순서
+- 사용자 요청/이유: 재접속 때 빠른 재개 파일을 먼저 확인하고 전체 작업 로그를 매번 다시 읽는 비효율을 줄이기 위함.
+- 변경 파일: AI_WORK_RULES.md — docs/RESUME.md를 새 세션/재개 시 첫 번째 빠른 인덱스로 지정하고 live HEAD·해당 SHA CI 확인 후 CURRENT_WORK_STATE 및 관련 규칙/로그의 필요한 부분을 확인하도록 절차 명시.
+- 기준 커밋: 015e0bf711b0a26de457881f934319832793c4e2
+- 결과 커밋: 015e0bf711b0a26de457881f934319832793c4e2
+- 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 문서 운영 규칙만 변경했으며 Android 소스·테스트·APK는 변경하지 않음. 이 규칙 변경 후 WORK_LOG에 별도 append-only 기록 추가.
