@@ -11801,3 +11801,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `403502186a1adcc3d2323fec6cb94e6abcf0a46a`.
 - 회귀 테스트 커밋: `1ed4c724d5c6d53f69801d3303f2358eba8198bc`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:12:35 KST — 정확한 커밋 CI 전체 검증 성공 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 전체 앱 검증 인프라
+- 대형 기능 모듈: GitHub Actions 소스 출처 검증 및 단위 테스트
+- 작은 세부 모듈: Theme 2 validation #2549, Verify canonical source, :app:testDebugUnitTest
+- 변경 파일: `docs/WORK_LOG.md` (검증 결과 후속 기록만 추가)
+- 기준 브랜치/커밋: `theme2-current` / `f1ede74c79a02f00ed74f7eb0a81842e7ac6533c`.
+- 사용자 요청/이유: 앞선 CI/APK 소스 일치 오류 보정의 실제 검증 결과를 기록.
+- 확인한 결과: 수정 커밋 `8835473f8e77aa97dffb3db04fa9f84a540485aa`의 CI run 51907295295 (#2549), job 160484237862 성공. checkout 로그와 새 Verify canonical source 단계가 동일한 `8835473f8e77aa97dffb3db04fa9f84a540485aa`를 출력했으며 `gradle :app:testDebugUnitTest --stacktrace`의 BUILD SUCCESSFUL 확인. 2026-12-26 15:11:48 KST 종료 로그. APK 패키징 없음. 이후의 다른 커밋은 이 성공 결과로 검증되었다고 간주하지 않음.
+- 변경 diff: 이 항목만 기존 이력 끝에 추가. 앱 로직·workflow 추가 변경 없음. APK·실기기 검증 미실시.
