@@ -152,7 +152,7 @@ internal object AssessmentNarrativeInsightComposer {
             val observation = generalObservation(
                 profile.assessmentId, metric, state, candidate.pattern.signalRange ?: 0.0, shape
             )
-            val contextContrast = contextContrast(candidate)
+            val contextContrast = contextContrast(profile.assessmentId, candidate)
             if (!professional) {
                 "${candidate.insight.title}: $observation" +
                     (contextContrast?.generalText?.let { " $it" } ?: "")
@@ -204,10 +204,35 @@ internal object AssessmentNarrativeInsightComposer {
 
     private data class ContextContrast(
         val lower: ContextGroupSummary,
-        val higher: ContextGroupSummary
+        val higher: ContextGroupSummary,
+        val metric: EvidenceMetric,
+        val assessmentId: String
     ) {
         val generalText: String
-            get() = "문항이 다룬 장면에 따라 차이도 보여요. ${higher.label}에서는 응답 신호가 상대적으로 높고, ${lower.label}에서는 낮았어요. 이는 문항 주제 사이의 차이이며 실제 상황의 원인이나 모든 행동을 단정하지 않아요."
+            get() {
+                val (higherDescription, lowerDescription) = when (metric) {
+                    EvidenceMetric.FREQUENCY ->
+                        "이런 경험이 더 자주 나타났고" to "드물게 나타났어요"
+                    EvidenceMetric.AGREEMENT ->
+                        "이 설명에 더 공감하는 응답이 많았고" to "덜 와닿는 응답이 많았어요"
+                    EvidenceMetric.IMPACT ->
+                        "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"
+                    EvidenceMetric.DURATION ->
+                        "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"
+                    EvidenceMetric.EXPERIENCE_INTENSITY ->
+                        "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"
+                    EvidenceMetric.DIRECTIONAL_PREFERENCE ->
+                        "한쪽 방향의 선호가 더 자주 나타났고" to "반대 방향의 선호가 더 자주 나타났어요"
+                    EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+                        "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많았고" to
+                            "낮게 보고한 응답이 더 많았어요"
+                    } else {
+                        "실행이 어렵다는 응답이 더 많았고" to
+                            "실행이 비교적 수월하다는 응답이 더 많았어요"
+                    }
+                }
+                return "문항이 다룬 장면에 따라 차이도 보여요. ${higher.label}에서는 $higherDescription, ${lower.label}에서는 $lowerDescription. 이는 문항 주제 사이의 차이이며 실제 상황의 원인이나 모든 행동을 단정하지 않아요."
+            }
 
         val professionalText: String
             get() {
@@ -217,7 +242,6 @@ internal object AssessmentNarrativeInsightComposer {
                 return "${lower.label}으로 분류된 ${lower.count}개 문항의 평균 신호는 $lowerMean, ${higher.label}으로 분류된 ${higher.count}개 문항은 ${higherMean}이며 차이는 ${difference}점입니다. 이 비교는 문항에 부여된 맥락 태그를 기준으로 한 것으로, 실제 상황의 원인이나 행동을 직접 입증하지 않습니다."
             }
     }
-
     private val contextGroupLabels = listOf(
         "interpersonal" to "대인관계 장면",
         "daily_function" to "일상 기능 장면",
@@ -230,7 +254,7 @@ internal object AssessmentNarrativeInsightComposer {
      * Uses context tags only when an item belongs to exactly one explicit context group.
      * Overlapping tags are excluded so the same answer cannot be counted in two scenes.
      */
-    private fun contextContrast(candidate: Candidate): ContextContrast? {
+    private fun contextContrast(assessmentId: String, candidate: Candidate): ContextContrast? {
         val allowedIds = candidate.insight.evidenceQuestionIds.toSet()
         val summaries = candidate.facet.evidence.asSequence()
             .filter {
@@ -260,7 +284,7 @@ internal object AssessmentNarrativeInsightComposer {
         val higher = summaries.maxByOrNull { it.mean } ?: return null
         val minimumDifference = if (candidate.facet.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) 0.75 else 1.0
         if (higher.mean - lower.mean < minimumDifference) return null
-        return ContextContrast(lower, higher)
+        return ContextContrast(lower, higher, candidate.facet.metric, assessmentId)
     }
 
     private enum class ResponseDistributionShape {
