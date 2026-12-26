@@ -80,8 +80,8 @@ class AssessmentNarrativePlannerTest {
             )
             return AssessmentNarrativeInsightComposer.compose(
                 profile(listOf(behavior)).copy(assessmentId = assessmentId),
-                professional = false
-            ).single()
+                professional = true
+            ).single().generalText
         }
 
         val psychopathy = report("assessment-psychopathy")
