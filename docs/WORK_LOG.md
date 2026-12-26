@@ -16392,3 +16392,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 브랜치 HEAD: 7f42eae1da177abbde7e187cdecc1bc4cb8abb82.
 - 결과 커밋 SHA: 14cd0fcb789e49f8f5e5228f3dec24da482b5342.
 - 검증 상태: GitHub 파일 업데이트 성공. 회귀 테스트 수정 및 CI 검증은 다음 단계이며 아직 완료로 간주하지 않는다. APK/실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:12:13+09:00 KST — 양극성 기분 변화 리포트의 지속 기간 응답 재진술 제거
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 서술
+- 작은 세부 모듈: DraftAssessmentScoring.kt의 bipolarDurationNoEpisodeNarrative
+- 사용자 요청/이유: 답변을 다시 들려주는 대신 응답 조합에서 해석해야 할 구분과 정보의 한계를 설명한다.
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt.
+- 변경 내용: 양극성 기분 변화의 지속 기간 두 지표가 모두 미발생, 서로 다른 상태, 일부 미확정 또는 미응답인 경우 선택 답변을 다시 서술하던 문장을 제거했다. 경험 여부와 지속 길이의 구분, 단일 평균의 한계, 미확정·미응답을 부재로 취급하지 않는 해석을 일반·전문 문장으로 제공한다.
+- 기준 커밋 SHA: 14cd0fcb789e49f8f5e5228f3dec24da482b5342.
+- 결과 커밋 SHA: 3da3b68759d695c74c4e2f40555871af88a5319d.
+- 검증 상태: GitHub 파일 업데이트 성공. 관련 회귀 테스트 갱신 및 CI 검증은 아직 수행 전이며, APK/실기기 검증은 수행하지 않았다.
