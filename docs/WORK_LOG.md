@@ -11400,3 +11400,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `9c565f81034bc91bf488e13bf94c2b484818e8d1`.
 - 회귀 테스트 커밋: `728e427e51cc349bf7ea50199aeb4b8e80c2e2bb`, `9527b42191d803a2192b59dea6d05a4c761a870e`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:34:38 KST — 단일 방향 집중 응답을 양끝 집중형으로 오분류하는 결함 수정
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분포 분석 및 NBTI·ADHD·사이코패스 단일검사 리포트
+- 대형 기능 모듈: 응답 분포 형태 판정과 일반·전문 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.responseDistributionShape`, `OneStageScoring.oneStageDistributionNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 양끝 집중형 판정이 낮은 구간과 높은 구간의 합계만 확인하고 각 구간에 실제 응답이 하나 이상 있는지 확인하지 않았음. 따라서 전부 낮은 응답 또는 전부 높은 응답도 양끝 집중형으로 오분류되어 존재하지 않는 반대쪽 응답을 설명할 수 있었음.
+- 변경 내용: 양끝 집중형은 낮은 구간과 높은 구간이 모두 비어 있지 않을 때만 판정. 한쪽만 집중된 응답은 낮은 구간 집중형 또는 높은 구간 집중형으로 분리. 공통 전문 리포트와 사이코패스 단일검사 fallback 각각에 한쪽 집중 사례의 회귀 테스트 추가.
+- 기준 커밋: `c8c56793df9d8591c0cadf901d6300f54e47fc75`.
+- 소스 수정 커밋: `14ec93caf5a1e0c06cf917d7f4dd8e429c77b3f9`, `206dec5bcc9b4debace951652231fd06d867aeeb`.
+- 회귀 테스트 커밋: `5f303b238f83e2221a182b7c957a3f83b0f6999d`, `d54a875012d03e655db0dd7f7e58dfb6efcbe30e`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
