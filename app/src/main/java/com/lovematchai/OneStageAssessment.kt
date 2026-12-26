@@ -1520,7 +1520,24 @@ internal object OneStageScoring {
         val context = oneStageBehaviorContext(test, domain.domain, domain.meanSignal)
         val scene = oneStageStoryScene(test, domain.domain)
         val narrative = listOf(scene, observation).joinToString(" ")
-        if (!professional) return "$narrative $context"
+        val responseVariation = if (variable) when (domain.evidence.firstOrNull()?.choiceTags?.metric) {
+            EvidenceMetric.FREQUENCY ->
+                "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
+            EvidenceMetric.AGREEMENT ->
+                "마음에 와닿는 내용과 그렇지 않은 내용이 문항에 따라 뚜렷하게 갈려요."
+            EvidenceMetric.IMPACT ->
+                "일상에서 거의 걸림돌이 되지 않는 응답과 꽤 큰 영향을 주는 응답이 함께 나타나요."
+            EvidenceMetric.DURATION ->
+                "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
+            EvidenceMetric.EXPERIENCE_INTENSITY ->
+                "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
+            EvidenceMetric.ENDORSED_BEHAVIOR ->
+                "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
+            EvidenceMetric.DIRECTIONAL_PREFERENCE, null ->
+                "문항에 따라 선호의 방향이나 강도가 달라져요."
+        } else null
+        if (!professional) return listOfNotNull(narrative, context, responseVariation)
+            .joinToString(" ")
         val livedDetail = if (variable) when (test to domain.domain) {
             OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
             OneStageTestId.ADHD to "정리·작업기억" -> "여러 단계를 한꺼번에 챙길 때와 순서대로 처리할 때 부담이 다르게 나타납니다."
