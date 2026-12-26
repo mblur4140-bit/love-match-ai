@@ -524,7 +524,7 @@ class DraftAssessmentBankTest {
         assertTrue(partialAnswers[childhoodIndex] >= 0)
         val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
         assertTrue(partialResult.generalText.contains("발달 초기부터 이어짐에 관한 동의는 높게"))
-        assertTrue(partialResult.professionalText.contains("한 문항의 응답만으로"))
+        assertTrue(partialResult.professionalText.contains("한 문항의 점수화 가능한 응답만으로"))
         assertFalse(partialResult.generalText.contains("여러 생활 장면에서의 반복에 관한 동의"))
     }
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
