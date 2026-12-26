@@ -207,6 +207,16 @@ class OneStageNarrativeContextTest {
                 result.professionalText.contains(",\n\n"))
             assertFalse(result.generalText.contains("응답 신호"))
             assertFalse(result.professionalText.contains("응답 신호"))
+            if (test == OneStageTestId.NBTI) {
+                listOf("EI", "SN", "TF", "JP").forEach { axis ->
+                    assertFalse(result.generalText.contains(axis + ": "))
+                    assertFalse(result.professionalText.contains(axis + ": "))
+                }
+                assertTrue(result.professionalText.contains("에너지와 교류 방식:"))
+                assertTrue(result.professionalText.contains("정보를 받아들이는 방식:"))
+                assertTrue(result.professionalText.contains("판단할 때 중요하게 보는 기준:"))
+                assertTrue(result.professionalText.contains("일정과 선택을 다루는 방식:"))
+            }
         }
     }
 
