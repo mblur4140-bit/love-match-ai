@@ -11843,3 +11843,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `1093d05ec0a988fc323cf6dcf12fdbacdf125847`.
 - 회귀 테스트 커밋: `939327bb29ec5b967bf509683339b8cfc0307bad`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:14:06 KST — 맥락 비교의 전문 평균 용어 및 ADHD·사이코패스 분기 검증
+
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 전문 리포트 맥락 비교
+- 대형 기능 모듈: 공통 패턴 서술엔진의 맥락 대비 수치 설명
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.ContextContrast.professionalText`의 평균 표시, `generalText`의 ENDORSED_BEHAVIOR 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 전문 리포트의 맥락 비교에서 내부 용어 '평균 신호'가 사용되고 있었으며, 새 측정 기준별 생활 문장 중 행동 경험이 ADHD 실행 어려움과 사이코패스 선택 경향을 혼동하지 않는지 검증이 필요했음.
+- 변경 내용: 전문 수치 문구를 '평균 응답값'으로 수정. ADHD는 실행의 어려움/수월함, 사이코패스는 해당 행동·선택 경향의 높고 낮은 자기보고로 구분하는 맥락 대비 회귀 테스트 추가. 일반·전문 맥락 비교가 metric에 맞는 언어를 사용하는지 검증.
+- 기준 커밋: `67e5197106b8543421d0b3ab0c3ed983bbbde240`.
+- 소스 수정 커밋: `6e65046799ccd1682dc50262c9347a8132d09359`.
+- 회귀 테스트 커밋: `67e5197106b8543421d0b3ab0c3ed983bbbde240`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
