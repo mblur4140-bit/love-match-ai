@@ -10284,3 +10284,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f7f1c73988e80193cd1bd2668b9b9f6e5219126e` 이전 소스·로그 커밋 `9883e28123586667108cbec92f1717a0e221f093`.
 - 소스 결과 커밋: `f7f1c73988e80193cd1bd2668b9b9f6e5219126e`.
 - 검증 상태: 소스 반영 후 회귀 테스트 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:34:00+09:00 KST — 패턴 분석기와 서술 엔진의 상반 응답 기준 통일
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석 모듈
+- 대형 기능 모듈: 응답 패턴 분석 및 일반·전문 리포트 근거 정합성
+- 작은 세부 모듈: `DraftAssessmentEngine.analyzePatterns`의 `opposingQuestionIds` 산출
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 패턴 분석기는 1점 이하·3점 이상을 상반 응답으로 분류했지만 서술 엔진은 극단값만 상반 패턴으로 설명해 내부 분석 결과와 리포트 표현 기준이 달랐음.
+- 변경 내용: 0~4 점수 척도에서 0.5 이하와 3.5 이상이 함께 있을 때만 상반 응답 문항 ID를 기록하도록 기준 통일. 변동 상태 판정(range >= 2.0)과 평균 점수는 변경하지 않음.
+- 기준 커밋: `9e7c8ff0c6c700a0c1241c62aed4106d950c4d93`.
+- 소스 결과 커밋: `35ee156489e6e52aea9e4ae77517d88e4a92fd3d`.
+- 검증 상태: 소스 반영 확인. 작업 로그의 첫 갱신 시도는 필수 SHA 인자 누락으로 실패했으나, 이어서 현재 로그를 다시 읽고 본 항목을 append함. CI #2289 및 후속 push 검증 결과 대기. APK 미빌드, 실기기 UI 미검증.
