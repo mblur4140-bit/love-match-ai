@@ -11982,3 +11982,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - APK 패키징 없음. APK·실기기 UI 검증 미실시.
 - 기준 브랜치 커밋: `cccb77ca4455c103b070c1365efaad65018b608c`.
 - 변경 diff: 본 검증 기록만 append-only 추가.
+
+
+### 2026-12-26 15:21:54 KST — PERSON·SCENE 혼합 이야기의 공통 안내 및 개별 주의 문구 검증
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 전문 리포트의 복수 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `seenReferenceKinds`와 story별 `caution`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: PERSON과 SCENE 각각의 단일 테스트 및 같은 종류 복수 이야기 테스트는 있었으나, 서로 다른 종류가 한 리포트에 함께 들어갈 때 두 공통 안내가 각각 한 번만 표시되는지 검증하지 않았음.
+- 변경 내용: SCENE `boundary-care`와 PERSON `self-acceptance`를 한 번에 조립해 장면 안내와 인물 안내가 각각 1회 출력되고, 두 이야기 고유 주의 문구가 각 섹션에 남는지 회귀 테스트 추가.
+- 기준 커밋: `d2bc87ee17a243583c21e8878449958a725137fe`.
+- 회귀 테스트 커밋: `d2bc87ee17a243583c21e8878449958a725137fe`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
