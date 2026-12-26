@@ -52,12 +52,12 @@ class AssessmentNarrativePlannerTest {
         assertTrue(centeredGeneral.contains("중간 수준의 응답이 중심을 이루고 있어요"))
         assertNotEquals(polarizedProfessional, centeredProfessional)
         assertTrue(polarizedProfessional.contains("양끝 집중형"))
-        assertTrue(centeredProfessional.contains("중간 수준의 응답이 중심"))
+        assertTrue(centeredProfessional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
     }
 
     @Test fun middleDominantResponsesDoNotInventBothEnds() {
         val profile = profile(listOf(
-            facet("focus", "집중과 실행", "BEHAVIOR", listOf(1.0, 2.0, 2.0, 2.0), 4)
+            facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 2.0, 2.0, 2.0), 4)
         ))
         val general = AssessmentNarrativeInsightComposer.compose(profile, professional = false).single()
         val professional = AssessmentNarrativeInsightComposer.compose(profile, professional = true).single()
