@@ -192,7 +192,7 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
             else -> "${record.title} 지수"
         }
         ReportDraftIndexGroup(label, key.first, meaning, mean,
-            rows.map { ReportResponseSignal(it.first.title.substringBefore(" · "), it.third.first) })
+            rows.map { ReportResponseSignal(it.first.title.substringBefore(" · "), it.third.first, it.third.second) })
     }.sortedBy { it.title }
 }
 
@@ -412,8 +412,9 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             draftGroups.forEachIndexed { index, group ->
                 if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
                 if(group.signals.size>=3) {
+                    val scoredResponses = group.signals.sumOf { it.answered }
                     NeonReportIndexLabel(group.title,group.mean,
-                        "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4")
+                        "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · 점수화 응답 ${scoredResponses}개")
                     // Domain means are independent measurements; do not draw synthetic links between them.
                     ResponseRadar(group.signals)
                     group.signals.forEachIndexed { signalIndex, signal ->
@@ -422,7 +423,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                             Text("${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
                                 fontSize=12.sp,fontWeight=FontWeight.Bold)
                             Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
-                            Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),
+                            Text("${signal.answered}개 · ${String.format(java.util.Locale.US,"%.2f / 4",signal.mean)}",
                                 color=n.muted,fontSize=11.sp)
                         }
                     }
@@ -465,15 +466,16 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 draftGroups.forEachIndexed { index, group ->
                     if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.6f))
                     Text(group.title,color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
-                    Text("\${group.metric} · \${group.meaning}",color=n.muted,fontSize=11.sp)
+                    Text("${group.metric} · ${group.meaning}",color=n.muted,fontSize=11.sp)
                     if(group.signals.size>=3) {
                         ResponseRadar(group.signals)
                         group.signals.forEachIndexed { signalIndex, signal ->
                             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                                 horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                Text("\${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
+                                Text("${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
                                     fontSize=12.sp,fontWeight=FontWeight.Bold)
                                 Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                                Text("${signal.answered}개",color=n.muted,fontSize=11.sp)
                             }
                         }
                     } else {
@@ -481,7 +483,8 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                             Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                                     Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
-                                    Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),color=n.muted,fontSize=11.sp)
+                                    Text("${signal.answered}개 · ${String.format(java.util.Locale.US,"%.2f / 4",signal.mean)}",
+                                        color=n.muted,fontSize=11.sp)
                                 }
                                 NeonVectorMeter((signal.mean/4.0).toFloat(),accent)
                             }
