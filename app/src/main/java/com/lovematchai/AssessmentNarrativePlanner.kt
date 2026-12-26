@@ -162,7 +162,7 @@ internal object AssessmentNarrativeInsightComposer {
                 val distribution = "동일한 측정 기준의 ${candidate.signals.size}개 응답은 ${minimumText}~${maximumText} 범위에 있으며, 평균은 ${meanText}입니다."
                 val shapeText = when (shape) {
                     ResponseDistributionShape.POLARIZED -> "응답은 낮은 쪽과 높은 쪽에 몰리고 중간 응답은 드문 양끝 집중형입니다."
-                    ResponseDistributionShape.CENTERED -> "중간 수준의 응답이 중심을 이루며 양끝 응답도 함께 포함된 분포입니다."
+                    ResponseDistributionShape.CENTERED -> "중간 수준의 응답이 절반 이상을 차지하는 분포입니다."
                     ResponseDistributionShape.LOWER_CLUSTERED -> "응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."
                     ResponseDistributionShape.UPPER_CLUSTERED -> "응답이 높은 구간에 상대적으로 많이 모인 분포입니다."
                     ResponseDistributionShape.MIXED -> "응답은 여러 구간에 나뉘어 분포합니다."
@@ -301,7 +301,7 @@ internal object AssessmentNarrativeInsightComposer {
                     "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
             ResponseDistributionShape.CENTERED ->
-                "중간 수준의 응답이 중심을 이루며, 양끝의 선택도 함께 나타나요."
+                "중간 수준의 응답이 중심을 이루고 있어요."
             ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
                 EvidenceMetric.FREQUENCY -> "이런 경험은 드물거나 거의 신경 쓰이지 않는다는 응답이 더 많아요."
                 EvidenceMetric.AGREEMENT -> "이 설명에 쉽게 동의하기 어렵다는 응답이 더 많아요."
