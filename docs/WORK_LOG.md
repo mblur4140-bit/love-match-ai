@@ -12533,3 +12533,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치 커밋: `6c99ddabf5579e95777501638b4364c4880887a3`.
 - 회귀 테스트 수정 커밋: `128801164e603c365f17904a2823d398b4afdb5c`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:34:58 KST — 전문 리포트의 추가 긍정 변화가 측정 결과가 아닌 가능성임을 명시
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 전문 리포트의 강점 활용 이야기 영역
+- 대형 기능 모듈: 개인 자원 근거 기반 이야기형 리포트 서술 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 professional benefit lead-in 및 단일 공통 가능성 안내
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 점수화된 자원 응답 수와 추가 긍정 변화 예시가 한 문단에 나란히 있어, 예시적 이점이 검사에서 직접 측정된 결과나 보장된 미래 효과처럼 읽힐 가능성이 있었음.
+- 변경 내용: 전문 문구를 '기대해 볼 수 있는 추가 긍정적 변화의 예시'로 조정하고, 응답에서 직접 측정된 결과가 아니라 자원 활용을 가정한 가능성 예시임을 리포트당 한 번 명시. 각 이야기의 고유 주의 문구와 응답 근거 수는 유지. 일반 리포트의 실제 행동 제안/긍정 결과는 그대로 유지.
+- 기준 커밋: `5c0fb826840c98ec6bfbb1d7c63291cd890f5ff8`.
+- 소스 수정 커밋: `6c99ddabf5579e95777501638b4364c4880887a3`.
+- 회귀 테스트 커밋: `e79a28178a243cb91a975c516946c4be8b5e601c`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
