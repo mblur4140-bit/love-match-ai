@@ -11278,3 +11278,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `a70f79339013b58c00bf6998dcac2f265b4578df`.
 - 회귀 테스트 커밋: `15da3cb45b0f68937086be46e63473639df23536`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:18:10 KST — 사이코패스 단일검사 분포 설명에서 ADHD 실행 곤란 문구 오용 방지
+
+- 앱 페이지: 검사 허브 → 사이코패스 성향 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 분포 기반 서술 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDistributionNarrative`의 PSYCHOPATHY 전용 행동·선택 응답 문구, `OneStageNarrativeContextTest.psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: NBTI를 제외한 단일검사가 동일한 `ENDORSED_BEHAVIOR` 지표를 사용한다는 이유로 사이코패스 검사에도 ADHD의 실행 수월함/곤란 문장을 사용하고 있었음. 자기중심성·보상 지향 등 선택 경향을 측정하는 영역에는 의미가 맞지 않는 표현임.
+- 변경 내용: 사이코패스 검사는 영역별 선택 경향 응답의 낮은/높은 분포와 문항 간 차이를 중립적으로 설명하도록 분리. ADHD의 실행 수월함 표현은 기존대로 유지. 자기중심성 응답이 양끝에 집중된 사례에서 ADHD 실행 문구가 나오지 않는 회귀 테스트 추가. 점수·질문·선택지·유형·저장 데이터는 변경하지 않음.
+- 기준 커밋: `e837f713fa12845e8ce3e223c73f2121166ea365`.
+- 소스 수정 커밋: `063b156a75ff3b3a6038d73bee08acbe0a666168`.
+- 회귀 테스트 커밋: `4bf70f5b44849bb9eb54d7df68a3df6f22196bbe`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
