@@ -215,6 +215,35 @@ class AssessmentNarrativePlannerTest {
         assertFalse(professional.contains("양끝 응답도 함께 포함된 분포"))
     }
 
+    @Test fun mixedResponsesWithoutContextTagsDescribeQuestionDifferencesNotSituationalCauses() {
+        val cases = listOf(
+            EvidenceMetric.FREQUENCY to "문항에 따라 더 잦게 보고했어요.",
+            EvidenceMetric.IMPACT to "문항에 따라 무게가 달라졌어요.",
+            EvidenceMetric.DURATION to "문항에 따라 길거나 짧게 보고됐어요.",
+            EvidenceMetric.EXPERIENCE_INTENSITY to "문항에 따라 체감 강도가 달랐어요.",
+            EvidenceMetric.ENDORSED_BEHAVIOR to "문항에 따라 다르게 보고됐어요."
+        )
+        cases.forEach { (metric, expected) ->
+            val base = facet("facet", "측정 영역", "BEHAVIOR", listOf(1.0, 3.0, 3.0, 2.0, 2.0), 5)
+            val measured = base.copy(
+                metric = metric,
+                evidence = base.evidence.map { it.copy(metric = metric) }
+            )
+            val assessmentId = if (metric == EvidenceMetric.ENDORSED_BEHAVIOR) {
+                "assessment-adhd"
+            } else {
+                "assessment-route-118"
+            }
+            val report = AssessmentNarrativeInsightComposer.compose(
+                profile(listOf(measured)).copy(assessmentId = assessmentId),
+                professional = false
+            ).single()
+            assertTrue("$metric: $report", report.contains(expected))
+            assertFalse("$metric invented context: $report", report.contains("상황에 따라"))
+            assertFalse("$metric invented time variation: $report", report.contains("때에 따라"))
+        }
+    }
+
     @Test fun sameOpposingPreferenceDirectionWithDifferentStrengthGetsDifferentGeneralNarratives() {
         fun preferenceProfile(signals: List<Double>): AssessmentEvidenceProfile {
             val base = facet("preference", "선호 방향", "PREFERENCE", signals, signals.size)
