@@ -16604,3 +16604,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: BIP-16/BIP-17은 별도 저하 구간 및 변화 시기 관계를 묻는 맥락 항목이다. 기존 일반 맥락 문구가 단순 건수만 알리던 것을, 점수에는 합산하지 않으며 변화의 순서·지속 기간·기능 영향을 해석하는 데 사용한다는 안내로 교체했다. 기존 상세 timing/low-period narrative는 그대로 유지한다.
 - 결과 커밋 SHA: source `38760f5c0aeced1a94c133138524858f94fb7260`; test `f02f385e0f5d696afa64b43051ccd1788c82aa23`.
 - 검증 상태: GitHub updates succeeded. Matching CI runs pending; do not claim passing until confirmed. APK/device verification not performed.
+
+
+## 2026-12-27 09:14:00+09:00 KST — 자폐 스펙트럼 리포트에서 중립 특성과 기능 영향 의미 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: AUT-01~16 중립 특성/발달 맥락과 AUT-17/22/23 생활 기능 영향
+- 사용자 요청/이유: 검사별 목적에 맞게 리포트를 구성하고, 그 자체로 장애를 뜻하지 않는 특성과 실제 생활 기능 영향의 의미를 혼동하지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: AUT-17, AUT-22, AUT-23은 중립적 특성 동의가 아니라 생활 기능 영향 척도다. 기존 `PATTERN_ENDORSEMENT` 의미를 사용하면 전문 리포트에서 이를 선호/특성 패턴 동의로 설명할 수 있어 `SYMPTOM_EXPERIENCE`로 분리했다. metric은 기존 `IMPACT` 유지. 그 결과 중립 특성(AGREEMENT/PATTERN_ENDORSEMENT)과 기능 영향(IMPACT/SYMPTOM_EXPERIENCE)이 별도 영역·그래프 그룹으로 분리된다. 회귀 테스트는 AUT-01/06/10/11과 AUT-17/22/23의 의미·척도 구분 및 리포트 반영을 검증한다.
+- 추가 테스트 구조 오류(4개 인자를 Triple에 전달)를 `ContextCase` 데이터 클래스로 바로잡았다. 이는 이전 맥락 전용 안내 테스트를 컴파일 가능하게 하는 테스트 코드 수정이다.
+- 결과 커밋 SHA: autism meaning source `35b2e104aea81e5f613391493a990b5dcec7e4fe`; autism separation test `233d1f118b6b97f7287bdd747a209ce160b9f507`; assertion text `211e2927e4752c6b3cb8f225aadb46d820f8025d`; context test compile correction `3f53021e1acc06539cc11cddf1765e4cb781bc3e`.
+- 검증 상태: GitHub updates succeeded. CI #3076–#3078 in_progress, latest test correction #3079 queued/in_progress. CI success not yet established. APK/device verification not performed.
