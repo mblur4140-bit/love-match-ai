@@ -10447,3 +10447,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `2cef6ae6480f7f64c0c16ab2af1a15442cdac47f`.
 - 테스트 수정 커밋: `5a744805e693fdea01df1af730dd8db36afcb7ac`.
 - 검증 상태: 새 커밋 CI `51878785899` 실행 중. 이전 실패는 컴파일 오류가 아니라 기존 테스트 2개의 오래된 문구 기대값 때문임을 확인. APK 미빌드.
+
+
+### 2026-12-26T10:40:43.540+09:00 KST — 단일검사 전문 리포트의 일반 문장 반복 축소
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 일반·전문 서술형 결과 분리
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `OneStageNarrativeContextTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 전문 리포트가 일반 리포트와 동일한 관찰 문장 및 생활 맥락 안내를 반복해 두 보고서의 정보 차이가 약했음.
+- 변경 내용: 전문 리포트는 공통 장면 도입과 측정된 응답 분포·수치 분석을 중심으로 구성하고, 응답 변동이 큰 경우에만 세부 장면 해석을 추가. 일반 리포트의 고정 관찰·생활 안내 문장을 전문 리포트에서 반복하지 않도록 조정. 회귀 테스트에 일반 문장 비반복 및 분포 정보 포함 검증 추가. 점수·채점·유형 판정 변경 없음.
+- 소스 커밋: `43dd179984bb5814cf1f4e47aa65fa23a0018b06`.
+- 테스트 커밋: `b35a54ef4d7a44dd05ebb8a9d74c54c018563212`.
+- 검증 상태: 회귀 테스트 추가. 이전 커밋의 CI 실행은 진행 중이며, 최신 변경 커밋 CI 결과 대기. APK 미빌드.
