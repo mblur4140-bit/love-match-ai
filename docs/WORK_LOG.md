@@ -13735,3 +13735,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `7e3b5b9bbfe3c4cc33f7d29bbb485ec2fdeb555d`
 - 정확한 diff 요약: 테스트 fixture에서 16문항을 축별 1문항으로 축소해 `응답 더 필요` 분기를 재현.
 - 검증 상태: fixture 수정 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:34:33 KST — CORE DNA 맥락 비교의 최소 응답 수 회귀 검증 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 심층 성향 분석
+- 대형 기능 모듈: CORE DNA 전문 리포트의 생활 맥락별 비교 근거 검증
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 `contextComparisonSection`; `ProfessionalRelationshipReportEngineTest.coreProfessionalContextComparisonRequiresThreeAnswersPerContext`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 맥락별 비교를 각 맥락·영역 직접 응답 3개 이상으로 제한한 수정이 응답 부족 시 차이 없음으로 오표현하지 않는지, 충분한 응답에서는 비교가 유지되는지 회귀 검증이 필요함.
+- 변경 내용: 동일 영역의 맥락별 응답이 2개일 때 비교를 보류하고 근거 부족 문장을 표시하는지, 각 맥락에서 3개일 때 점수 범위 비교가 유지되는지 확인하는 테스트 추가. 제품 코드·문항·점수·채점·분류·UI는 변경하지 않음.
+- 기준 커밋: `cecdd096ef7448bfdd404735d00d203b1890546c`
+- 결과 커밋: `4ff98f3a0c6a166927cd0435cb420f298665b2ac`
+- 정확한 diff 요약: 2개/3개 맥락 응답 fixture와 비교 보류·비교 유지 assertion을 갖춘 테스트 1개 추가.
+- 검증 상태: 테스트 삽입 지점 단일 일치 확인, 테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
