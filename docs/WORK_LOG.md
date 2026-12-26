@@ -15593,3 +15593,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: d31f6e7740b0ae0554cc5801b7e5c0d9ddb6c7c3
 - 결과 커밋: 8649292b0dc976889a790fb7176ec31941883914
 - 검증 상태: JWT 검증 결과와 본인/타인 분기, Storage 경로 소유 확인 순서를 정적으로 확인했다. Edge Function 배포·실행 및 Supabase 권한/서명 URL 통합 테스트는 수행하지 않았다. Android CI는 이 Edge Function을 실행 검증하지 않는다.
+
+ 
+## 2026-12-27T06:25:53.642+09:00 KST — 명시적 프로필 사진 제거 의도와 일반 저장 분리 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 설정·계정 정보(16) — ACTIVE 회원 프로필 편집
+- 대형 기능 모듈: 비공개 프로필 사진 업로드·보존·삭제 및 캐릭터 선택
+- 작은 세부 모듈: MemberProfileEditor.remotePhotoRemovalRequested; CloudProfileSyncCard.explicitPhotoRemovalRequested; shouldClearRemoteProfilePhoto; CloudProfileApi.clearOwnPhoto
+- 사용자 요청/이유: “계속해봐” — 직전의 서버 사진 보존 수정이 기존 명시적 사진 제거 동작까지 막지 않는지 후속 회귀 감사.
+- 감사 결과: 일반 저장의 잘못된 사진 삭제를 막기 위해 삭제 의도를 기본 false로 바꾼 뒤, 기존 “사진 제거하고 캐릭터 사용” 버튼과 캐릭터 칩 동작에서 명시적 제거 의도가 CloudProfileSyncCard로 전달되지 않아 서버에 이미 업로드된 사진이 남을 수 있었다. 기기 입력 초기화는 안내 문구상 서버 프로필·사진을 삭제하지 않아야 한다.
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/MainActivity.kt — 명시적 원격 사진 제거 상태를 별도로 보관. 사진 제거 버튼 및 실제 사진에서 캐릭터로 전환하는 칩을 누른 경우에만 true, 새 사진 선택·서버 프로필 다시 불러오기·기기 입력 초기화 시 false로 처리.
+  - app/src/main/java/com/lovematchai/CloudProfileSync.kt — 명시적 제거 상태를 CloudProfileSyncCard에 전달하고 서버 프로필 저장 성공 후에만 clearOwnPhoto 실행. 서버 사진 삭제 성공 시 완료 콜백으로 의도 상태를 초기화.
+- 기준 커밋: 771f57da8e5684a9ac0e6035d5e2eddb2feb1315
+- 결과 커밋: 4a49b377b6a5715c5c4ad9aa9e44364b06f72a6d
+- 검증 상태: 공식 브랜치 HEAD와 변경 파일 blob을 재조회하고, 일반 저장 기본 false·명시적 제거 전달·새 사진 선택 초기화·기기 초기화 비삭제 조건을 정적 확인했다. 기존 CloudProfilePhotoSaveTest는 helper의 명시적/비명시적 경계를 검증하도록 존재한다. 새 커밋 CI와 Android 런타임, Storage 통합 동작은 아직 미검증.
