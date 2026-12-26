@@ -10723,3 +10723,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `9b8ecce882f26c451c5dd2fe6b058aeee2a879cf`.
 - 테스트 커밋: `dd3b7e6a56a892d73b490b63cc6ccadee32d826a`.
 - 검증 상태: 저장 확인. 최신 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26 11:25:04 KST — 단일검사 실제 문항 리포트 통합 검증 및 안정 응답 중복 테스트 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → NBTI·ADHD·사이코패스 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 21개 검사 공통 응답 근거 기반 서술 및 단일검사 리포트 생성
+- 작은 세부 모듈: `OneStageScoring.analyze` 실제 문항 경로, `AssessmentNarrativeEngine.domainStory` 안정 응답 분기, 전문 리포트 측정값 표시
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 안정 응답의 일반 리포트 중복 문장을 생략하도록 한 변경 이후 기존 회귀 테스트 두 건이 이전 문장을 기대해 실패했다. 또한 18개 Draft 검사는 실제 전체 문항으로 리포트 생성 테스트가 있었지만, NBTI·ADHD·사이코패스는 실제 문항 은행 전체를 통과하는 통합 검증이 부족했다. 단일검사 리포트 표시 라벨에도 내부 분석 표현이 남아 있었다.
+- 변경 내용: 일반 리포트는 안정 응답에 대해 반복 설명을 추가하지 않는 현재 원칙에 맞춰 두 회귀 테스트를 보정하고, 전문 리포트의 실제 점수 범위 표시는 유지하도록 검증했다. NBTI·ADHD·사이코패스 각각의 실제 전체 문항을 사용해 일반·전문 리포트가 모두 생성되고 서로 구분되며 내부 표현 '응답 신호'가 노출되지 않는지 검사하는 통합 테스트를 추가했다. ADHD 전문 결과의 측정 라벨을 '자기보고 응답 평균'으로 정리했다. 문항·선택지·점수 계산·유형 판정은 변경하지 않았다.
+- 기준 HEAD: `43789a29ea53f878f9d5f680368606c88f5ba9db`.
+- 소스·테스트 커밋: `2837655bc99010254749de49b33824e7f8ecdd36` (app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt), `43847c1ef4a4412f99c08f30074eeb8886705bca` (app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt), `e718b69eabda3cfb672322b5283a4b92b8ec1ce6` (app/src/main/java/com/lovematchai/OneStageAssessment.kt), `8e7d94499d594df5ead28ab98f9b578c077138d5` (app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt).
+- 검증 상태: 저장 완료. 새 커밋의 CI 컴파일·단위 테스트 대기. APK 미빌드, 실기기 UI 미검증.
