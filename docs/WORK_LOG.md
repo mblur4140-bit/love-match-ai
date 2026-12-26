@@ -13142,3 +13142,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 낮은 행동 신호의 문구를 '이 행동이 나타났다는 응답은 적은 편이었어요.'에서 '이 행동을 보였다고 보고한 정도는 낮은 편이었어요.'로 변경. 3개 점수화 의미 × 7개 지표 조합의 낮은 평균에서 응답 수 오해 금지 및 해당 행동 응답 수준 문장 회귀 테스트 추가. 문항·채점·안전 안내·메뉴·광고·권한은 그대로 유지.
 - 기준 커밋: `48b698c5bd8559e9230c2e08720131f04f2820d2`; 변경 blob SHA: `260865abf569945c9fe75a4ca8b31d83c798b735`, `38e70507909f8f4b5e0db1aed5aabaebc596458c`. 위 문장 변경 및 신규 테스트와 기존 로그에 이 항목만 append 하는 원자적 커밋.
 - 검증 상태: 현재 파일 SHA, storyLevel의 scoredCount>=3 일반·전문 호출 경로 및 단위 테스트 정적 확인. 새 커밋 전체 CI 대기. APK 미빌드, 실제 기기 미검증.
+
+
+### 2026-12-26 15:55:34 KST — 일관된 행동 신호 리포트 실제 반환형 기준 회귀 검증 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD 성향 체크·사이코패스 성향 체크 일반·전문 리포트.
+- 대형 기능 모듈: 행동 응답 분포 서술 회귀 테스트.
+- 작은 세부 모듈: AssessmentNarrativePlannerTest.consistentBehaviorResponsesDoNotClaimItemDifferences; AssessmentNarrativeInsightComposer.compose.
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증 중 커밋 8b61e5dc514856614a4866d03567f7748c03b4a2 run 51911755823/job 160498421561의 정확한 checkout 및 :app:compileDebugUnitTestKotlin 실패 확인. 84행 Unresolved reference 'generalText'. 실제 composer는 List<String>을 반환하고 일반 모드의 CONSISTENT_RESPONSES는 중복 예방으로 필터링됨.
+- 변경 내용: 잘못된 .single().generalText 호출을 제거하고 두 실제 사용자 경로를 검증하도록 테스트 재구성. ADHD·사이코패스 각각 일관된 0점 응답 3개 → 일반 공통 패턴의 추가 문단 없음, 전문에서는 낮은 구간 및 좁은 응답 범위의 일관성 명시, 근거 없는 평균/차이 문구 미출력. 제품 코드를 변경하거나 기존 필터를 우회하지 않음.
+- 기준 커밋: `e503569baa02a69b87e81c2d82fa248e9f3e5cf7`; 변경 테스트 blob SHA `16cd57bd6d7d693d5926e7577805f4a8aa1e41fe`. 정확한 변경: 기존 consistentBehaviorResponsesDoNotClaimItemDifferences 함수만 교체 (일반 compose.isEmpty(), 전문 compose.single()의 실제 분포·일관성 및 부정 assertion 4개를 각 검사에서 테스트). 이 로그를 함께 원자적으로 append.
+- 검증 상태: 반환형·분기·실패 CI 로그를 확인, 새 커밋의 전체 CI 대기. APK 미빌드, 실기기 미검증.

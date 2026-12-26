@@ -72,25 +72,26 @@ class AssessmentNarrativePlannerTest {
     }
 
     @Test fun consistentBehaviorResponsesDoNotClaimItemDifferences() {
-        fun report(assessmentId: String): String {
+        for (assessmentId in listOf("assessment-psychopathy", "assessment-adhd")) {
             val base = facet("behavior", "행동 영역", "BEHAVIOR", listOf(0.0, 0.0, 0.0), 3)
             val behavior = base.copy(
                 metric = EvidenceMetric.ENDORSED_BEHAVIOR,
                 evidence = base.evidence.map { it.copy(metric = EvidenceMetric.ENDORSED_BEHAVIOR) }
             )
-            return AssessmentNarrativeInsightComposer.compose(
-                profile(listOf(behavior)).copy(assessmentId = assessmentId),
-                professional = true
-            ).single().generalText
+            val consistent = profile(listOf(behavior)).copy(assessmentId = assessmentId)
+            // General does not repeat consistent signals already described by the domain.
+            assertTrue(assessmentId, AssessmentNarrativeInsightComposer.compose(
+                consistent, professional = false
+            ).isEmpty())
+            // Professional returns rendered strings, not paired narrative objects.
+            val professional = AssessmentNarrativeInsightComposer.compose(
+                consistent, professional = true
+            ).single()
+            assertTrue(assessmentId, professional.contains("응답 범위가 좁아 문항별 신호가 비교적 일정하게 모였습니다."))
+            assertTrue(assessmentId, professional.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
+            assertFalse(assessmentId, professional.contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
+            assertFalse(assessmentId, professional.contains("문항 간 행동 경험 차이가 확인됩니다"))
         }
-
-        val psychopathy = report("assessment-psychopathy")
-        assertTrue(psychopathy.contains("해당 행동이나 선택 경향은 문항 전반에서 비슷한 수준으로 보고됐어요."))
-        assertFalse(psychopathy.contains("문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."))
-
-        val adhd = report("assessment-adhd")
-        assertTrue(adhd.contains("실행 부담은 문항 전반에서 비슷한 수준으로 보고됐어요."))
-        assertFalse(adhd.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때"))
     }
 
     @Test fun centeredGeneralNarrativesNameTheMeasuredMetric() {
