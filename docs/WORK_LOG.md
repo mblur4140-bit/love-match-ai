@@ -16054,3 +16054,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: a26df0de15274fc3360c61034b3688d811d2ce4f
 - 결과 커밋 SHA: 29c6681c2306b42163588fd14236ee6234c555b8
 - 검증 상태: 기존 CI run 52017599108은 419 tests 중 2개 실패(둘 다 이전 문구 기대값). 수정 커밋 후 새 SHA의 CI 재실행 결과는 아직 확인 전.
+
+
+## 2026-12-27T07:27:45.891+09:00 KST — 자기존중감 리포트 문구 개선 회귀 CI 통과
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE route 123 일반·전문 자기이해 리포트
+- 대형 기능 모듈: 공통 강점 이야기 생성 및 일반/전문 리포트 서술
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer / AssessmentNarrativeStoryIntegrationTest
+- 사용자 요청/이유: 전문 대비 문구의 조사 연결을 다듬고, 동일 대비 영역이 두 이야기에서 중복 노출되지 않는지 확인하기 위해 추가한 회귀 테스트를 검증.
+- 변경 파일: docs/WORK_LOG.md — 기존 실패 원인(이전 문구를 기대한 assertion 2건), 수정된 기대값, 최종 CI 결과를 append-only 기록.
+- 기준 커밋 SHA: 29c6681c2306b42163588fd14236ee6234c555b8
+- 결과 커밋 SHA: 이 WORK_LOG CI 결과 추가 커밋
+- 검증 상태: Theme 2 validation run #2975 / run ID 52017869765, head SHA 29c6681c2306b42163588fd14236ee6234c555b8 — completed / success. Canonical source verification 및 `:app:testDebugUnitTest` 통과. 419 tests completed, 0 failed. APK 패키징은 실행하지 않음.
