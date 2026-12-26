@@ -13797,3 +13797,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `6367661b2187427097d01c982b30f4440b69561a`
 - 정확한 diff 요약: CORE DNA 전문 리포트 `overview` 문장 1곳 교체, sparse-response 테스트에 소개 문구 assertion 3개 추가.
 - 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:40:01 KST — CORE DNA 개인화 실천 테스트 기대 문구 정합
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 전문 리포트
+- 대형 기능 모듈: 반복 응답 근거 기반 개인화 실천 제안 검증
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.coreProfessionalReportUsesMeasuredEvidenceAndSeparateUnlockScope`의 `weeklyPractice` assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2750(run ID `51922716711`)에서 396개 중 1개 실패를 확인. 구현의 주간 실천 문구는 “필요한 순간이었는지”인데 테스트가 “필요했던 순간인지”라는 다른 종결을 기대함.
+- 변경 내용: 테스트 기대 문자열을 실제 `weeklyPractice` 생성 문구와 일치시킴. 제품 코드 변경 없음.
+- 기준 커밋: `7daabc8f7755efdefbc59c189aac6178810833e7`
+- 결과 커밋: `005937fce6bbd40bc8d1b13b1ab1908677c35ef6`
+- 정확한 diff 요약: 주간 실천 문구 assertion 1곳의 기대 문자열 교체.
+- 검증 상태: 수정 후 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
