@@ -21,6 +21,20 @@ class AssessmentPatternAnalyzerTest {
     }
 
     @Test
+    fun opposingResponseThresholdMatchesTheNarrativeEngine() {
+        val middleSpread = profile(EvidenceMetric.FREQUENCY, listOf(1.0, 3.0, 2.0))
+        val extremeSpread = profile(EvidenceMetric.FREQUENCY, listOf(0.5, 3.5, 2.0))
+
+        val middlePattern = AssessmentPatternAnalyzer.analyze(middleSpread).facets.single()
+        val extremePattern = AssessmentPatternAnalyzer.analyze(extremeSpread).facets.single()
+
+        assertFalse(middlePattern.hasOpposingResponses)
+        assertEquals(AssessmentFacetPatternState.VARIABLE_RESPONSES, middlePattern.state)
+        assertTrue(extremePattern.hasOpposingResponses)
+        assertEquals(AssessmentFacetPatternState.OPPOSING_RESPONSES, extremePattern.state)
+    }
+
+    @Test
     fun twoQuestionFacetRetainsItsSignalAsLimitedEvidence() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
         val answers = test.questions.map { 0 }
