@@ -359,6 +359,7 @@ object ProfessionalAssessmentReportEngine {
             val contextComparisons = report.dimensions.mapNotNull { dimension ->
                 val observations = contextProfiles.mapNotNull { profile ->
                     profile.dimensions.firstOrNull { it.dimensionId == dimension.dimension.id }
+                        ?.takeIf { it.answeredCount >= 3 }
                         ?.let { profile.contextKey to it }
                 }
                 if (observations.size < 2) null else {
@@ -371,8 +372,10 @@ object ProfessionalAssessmentReportEngine {
                 title = "생활 맥락에 따라 달라지는 반응",
                 finding = buildString {
                     append("일상생활·일과 학습·친구 및 공동 활동의 응답을 하나의 점수로만 해석하지 않고 각각 나누어 살펴봤습니다. ")
-                    if (notableDifferences.isEmpty()) {
-                        append("현재 응답에서는 맥락별 차이가 뚜렷하다고 말할 만큼 큰 점수 범위가 확인되지 않았습니다. 이는 세 상황에서 행동이 완전히 같다는 증거가 아니라, 이번 응답에서 큰 차이가 확인되지 않았다는 뜻입니다.")
+                    if (contextComparisons.isEmpty()) {
+                        append("각 생활 맥락에서 같은 영역에 직접 응답한 문항이 3개 이상 확보된 비교 대상이 없어, 맥락별 선호 차이를 해석하지 않았습니다.")
+                    } else if (notableDifferences.isEmpty()) {
+                        append("비교 가능한 맥락별 응답에서는 큰 점수 범위가 확인되지 않았습니다. 이는 세 상황에서 행동이 완전히 같다는 증거가 아니라, 이번 응답에서 큰 차이가 확인되지 않았다는 뜻입니다.")
                     } else {
                         notableDifferences.forEach { (dimension, observations, range) ->
                             append(dimension.dimension.title).append(": ")
@@ -430,7 +433,7 @@ object ProfessionalAssessmentReportEngine {
             .sortedByDescending { it.third }
             .take(3)
         val similarResponsePatterns = responsePatterns
-            .filter { it.third <= 1 }
+            .filter { it.third <= 1 && it.second.size >= 3 }
             .sortedByDescending { it.second.size }
             .take(3)
         val responseFlowSection = ProfessionalReportSection(
@@ -467,7 +470,7 @@ object ProfessionalAssessmentReportEngine {
             practicalGuidance = "차이가 컸던 두 문항의 실제 경험을 각각 떠올리고, 상대·목표·시간 압박·감정 상태·선택 이후 결과를 비교해 보세요. 비슷한 응답이 반복된 영역에서는 그 방식이 도움이 되는 조건과 오히려 불편해지는 조건을 함께 찾아보세요."
         )
         val measuredDimensions = report.dimensions.filter { item ->
-            report.responses.count { it.dimensionId == item.dimension.id } >= 2
+            report.responses.count { it.dimensionId == item.dimension.id } >= 3
         }
         val contrastingPair = measuredDimensions.flatMapIndexed { index, first ->
             measuredDimensions.drop(index + 1).map { second -> first to second }
@@ -529,12 +532,15 @@ object ProfessionalAssessmentReportEngine {
         )
         val mixedResponseAreas = report.dimensions.filter { item ->
             val observed = item.facets.filterNot { it.isEstimated }
-            observed.size >= 2 &&
+            report.responses.count { it.dimensionId == item.dimension.id } >= 3 &&
+                observed.size >= 2 &&
                 observed.any { it.rightPercent <= 25 } &&
                 observed.any { it.rightPercent >= 75 }
         }
         val priorityCandidates = (mixedResponseAreas + ranked.filter { item ->
-            item.facets.count { !it.isEstimated } >= 2 && kotlin.math.abs(item.rightPercent - 50) <= 10
+            report.responses.count { it.dimensionId == item.dimension.id } >= 3 &&
+                item.facets.count { !it.isEstimated } >= 2 &&
+                kotlin.math.abs(item.rightPercent - 50) <= 10
         }).distinctBy { it.dimension.id }.take(3)
         val prioritySection = ProfessionalReportSection(
             title = "나를 더 깊이 이해하기 위한 탐색 지점",
@@ -552,7 +558,10 @@ object ProfessionalAssessmentReportEngine {
             }.ifBlank { "다음 일주일 동안 인상 깊었던 선택 한 가지를 기록하고, 그 선택이 나온 상황을 살펴보세요." }
         )
         val evidenceRich = report.dimensions
-            .filter { item -> item.facets.count { !it.isEstimated } >= 2 }
+            .filter { item ->
+                report.responses.count { it.dimensionId == item.dimension.id } >= 3 &&
+                    item.facets.count { !it.isEstimated } >= 2
+            }
             .sortedByDescending { item -> item.facets.count { !it.isEstimated } }
             .take(4)
         val strengths = evidenceRich.map { item ->
@@ -564,7 +573,7 @@ object ProfessionalAssessmentReportEngine {
             "${item.dimension.title}: ${item.possibleNeed} 이 내용은 약점 판정이 아니라 실제 상황에서 확인해 볼 자기이해 질문입니다."
         }
         val directlySupportedAreas = ranked.filter { item ->
-            report.responses.count { it.dimensionId == item.dimension.id } >= 2
+            report.responses.count { it.dimensionId == item.dimension.id } >= 3
         }
         val dominantAreas = directlySupportedAreas
             .filter { kotlin.math.abs(it.rightPercent - 50) >= 20 }

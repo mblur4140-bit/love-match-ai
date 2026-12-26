@@ -332,6 +332,33 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun coreProfessionalReportDoesNotPromoteTwoAnswersToDomainLevelClaims() {
+        val selectedQuestions = LoveDnaEngine.questionsForDepth(1)
+            .filter { it.dimensionId == "emotion" || it.dimensionId == "conflict" }
+            .groupBy { it.dimensionId }
+            .values
+            .flatMap { it.take(2) }
+        assertEquals(4, selectedQuestions.size)
+        val answers = selectedQuestions.map { question ->
+            LoveAnswer(question.id, if (question.dimensionId == "emotion") 1 else 5)
+        }
+        val report = LoveDnaEngine.buildReport(1, answers, selectedQuestions)
+        assertEquals(2, report.responses.count { it.dimensionId == "emotion" })
+        assertEquals(2, report.responses.count { it.dimensionId == "conflict" })
+        assertTrue(report.dimensions.first { it.dimension.id == "emotion" }.rightPercent <= 40)
+        assertTrue(report.dimensions.first { it.dimension.id == "conflict" }.rightPercent >= 60)
+
+        val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val narrative = professional.sections.single().finding
+
+        assertTrue(narrative.contains("직접 응답이 3개 미만"))
+        assertFalse(narrative.contains("두 영역의 점수 차이는"))
+        assertFalse(narrative.contains("비슷한 방향을 선택한 영역도 있습니다."))
+        assertTrue(professional.sharedStrengths.isEmpty())
+        assertTrue(professional.adjustmentPoints.isEmpty())
+    }
+
+    @Test
     fun fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative() {
         val question = CoreDnaQuestionBank.allQuestions.first {
             it.dimensionId == "emotion" && it.facetIndex == 0
