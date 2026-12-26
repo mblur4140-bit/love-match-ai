@@ -872,7 +872,7 @@ internal object DraftAssessmentEngine {
         patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
-        selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
+        selectedContext?.let { append("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다.\n\n") }
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
         }
@@ -952,7 +952,7 @@ internal object DraftAssessmentEngine {
         patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
-        selectedContext?.let { append("함께 고려한 생활 맥락: $it\n\n") }
+        selectedContext?.let { append("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다.\n\n") }
 
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
