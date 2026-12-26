@@ -460,8 +460,6 @@ class DraftAssessmentBankTest {
             val generalFragment: String, val professionalFragment: String
         )
         val cases = listOf(
-            ContextCase(Theme2Routes.AUTISM_TEST, "AUT-15", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
-            ContextCase(Theme2Routes.AUTISM_TEST, "AUT-16", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
             ContextCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
             ContextCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
             ContextCase(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
@@ -485,16 +483,25 @@ class DraftAssessmentBankTest {
     }
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
-        val answers = test.questions.map { question ->
-            DraftAssessmentEngine.optionsFor(test, question).lastIndex
+        listOf("AUT-01", "AUT-06", "AUT-10", "AUT-11", "AUT-15", "AUT-16").forEach { id ->
+            val rule = DraftAssessmentEngine.ruleFor(test, test.questions.single { it.id == id })
+            assertEquals("$id is a neutral trait or developmental-context indicator", DraftSignalMeaning.PATTERN_ENDORSEMENT, rule.meaning)
+            assertEquals("$id uses agreement", EvidenceMetric.AGREEMENT, rule.metric)
         }
+        listOf("AUT-17", "AUT-22", "AUT-23").forEach { id ->
+            val rule = DraftAssessmentEngine.ruleFor(test, test.questions.single { it.id == id })
+            assertEquals("$id is functional impact", DraftSignalMeaning.SYMPTOM_EXPERIENCE, rule.meaning)
+            assertEquals("$id uses impact", EvidenceMetric.IMPACT, rule.metric)
+        }
+        val answers = test.questions.map { question -> DraftAssessmentEngine.optionsFor(test, question).lastIndex }
         val result = DraftAssessmentEngine.analyze(test, answers)
         listOf("그 자체로 장애를 뜻하지 않는 특성", "실제 생활 영향은 구분", "발달 시기").forEach { phrase ->
             assertTrue("General report should distinguish trait from impact: $phrase", result.generalText.contains(phrase))
             assertTrue("Professional report should distinguish trait from impact: $phrase", result.professionalText.contains(phrase))
         }
+        assertTrue(result.generalText.contains("현재 특성을 이해하는 중요한 맥락"))
+        assertTrue(result.professionalText.contains("발달 맥락을 보완하는 단서"))
     }
-
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
         val score = 4.0
         assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.FREQUENCY).contains("자주"))
