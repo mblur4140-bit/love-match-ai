@@ -296,7 +296,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.EXPERIENCE_INTENSITY ->
                     "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
                 EvidenceMetric.ENDORSED_BEHAVIOR ->
-                    "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
+                    "익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
@@ -308,7 +308,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오지는 않는다는 응답이 더 많아요."
-                EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동을 수월하게 해낸다는 응답이 더 많아요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호의 강도가 낮거나 균형에 가까운 응답이 더 많아요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
@@ -366,8 +366,11 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "선호 방향과 그 강도가 비교적 한결같아요."
-                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "선호가 한 방향으로 고정되기보다 장면에 따라 크게 달라져요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES && range >= 3.0 ->
+                        "서로 반대되는 선호가 큰 폭으로 나타나며, 선택의 무게가 뚜렷하게 달라져요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES ->
+                        "서로 다른 방향의 선호가 함께 나타나지만, 강도 차이는 비교적 완만해요."
+                    range >= 3.0 -> "한쪽 선호 안에서도 선택 강도가 큰 폭으로 달라져요."
                     else -> "큰 선호 방향은 유지되지만, 상황에 따라 선택의 무게가 달라져요."
                 }
             }
