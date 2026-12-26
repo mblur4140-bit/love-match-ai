@@ -15771,3 +15771,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: b70960fde2362f639a916adda8331159bf153892
 - 결과 커밋: 07669c6a674c97de7c85843282af85cdb6864f97
 - 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서만 변경, Android 소스·테스트·APK 미변경. CI는 최종 HEAD 기준 확인 전.
+
+
+## 2026-12-27T06:45:42.721+09:00 KST — Theme 2 프로젝트 규칙에 현재 작업 상태 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — Theme 2 프로젝트 공통 규칙
+- 대형 기능 모듈: 작업 맥락 복원 및 재개 절차
+- 작은 세부 모듈: docs/PROJECT_RULES.md의 CURRENT_WORK_STATE 필수 규칙
+- 사용자 요청/이유: 실제 진행 중인 작업 묶음과 재개 지점을 새 대화에서도 놓치지 않도록 세부 프로젝트 규칙까지 연결.
+- 변경 파일: docs/PROJECT_RULES.md — CURRENT_WORK_STATE, MASTER_WORK_PLAN, WORK_LOG의 역할을 구분하고 시작/재개·상태 변경·종료 시 확인 및 갱신 절차 추가.
+- 기준 커밋: abcdd8f8fb5e69e2d3ee3a21e57b29a5ba8cd88b
+- 결과 커밋: 9640e683a507c3c586f2111c5b68a33725454ca7
+- 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서만 변경, Android 소스·테스트·APK 미변경. CI는 최종 HEAD 기준 확인 전.
