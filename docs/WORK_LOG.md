@@ -13702,3 +13702,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `b8739c966a3f369336ca701684c6955cfc928515`
 - 정확한 diff 요약: 전문 CORE DNA의 2응답 기준 6곳을 3응답 기준으로 강화(맥락별 차원 응답 수, 영역 간 대비, 혼합/균형 탐색 후보, 강점 후보, 핵심 지원 영역, 유사 선택 반복 문장); 2응답 회귀 테스트 1개 추가.
 - 검증 상태: 변경 대상 조건 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:32:11 KST — 관계별 NBTI 쌍 리포트의 근거 부족 축 비교 차단
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 연애·우정·직장·가족 관계별 NBTI 쌍 전문 리포트
+- 대형 기능 모듈: 관계별 NBTI 프로필과 LOVE DNA 호환성 결합 전문 리포트
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngine.create(compatibility, first, second)`의 축별 finding, `ranked`, strengths, 개인별 강점·성장 영역; `ProfessionalRelationshipReportEngineTest.contextPairReportDoesNotCompareInsufficientAxesOrSparseCompatibility`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 관계별 NBTI 쌍 리포트에서 두 사람 중 한 명 또는 모두의 축 응답이 부족해도 동일/상이 패턴 문장을 생성하고, LOVE DNA 비교의 직접 응답 범위가 최소 기준 미만이어도 추정값 기반 강점을 제시할 수 있는 경로를 확인.
+- 변경 내용: 한쪽 또는 양쪽 축이 `응답 더 필요`이면 비교를 보류하고 근거 부족을 명시. LOVE DNA 강점 후보는 직접 비교 항목 2개 이상인 영역이 2개 이상이고 전체 직접 응답 범위가 35% 이상일 때만 사용. 개인별 강점·성장 영역도 근거가 충분한 축만 포함. 소수 CORE DNA 응답과 축별 단일 응답을 사용한 회귀 테스트에서 강점·조정 영역·개인별 결론·비교 대화 계획이 생성되지 않는지 확인. 점수·문항·채점·관계 분류·저장·UI는 변경하지 않음.
+- 기준 커밋: `028ee458c2f015374dee2bcc5de4ef6ef4591ec4`
+- 소스 커밋: `1bc07d7c6a694055614e5229549a972b423c8524`
+- 테스트 커밋: `551e2a33c74a95595f25e78dea82b4cda803f81c`
+- 정확한 diff 요약: 부족 응답 축의 동일/상이 비교 문장을 근거 부족 안내로 교체; LOVE DNA strengths를 전체 커버리지·직접 비교 영역 수 기준으로 제한; 개인별 강점·성장 영역에서 응답 부족 축 제외; 소수 응답 통합 회귀 테스트 추가.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
