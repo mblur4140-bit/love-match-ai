@@ -11686,3 +11686,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `6473aa7d6bff9c3006db08f07d5a81c6fb518187`.
 - 테스트 수정 커밋: `477cb13f6a64baebe1140a1da0babdfc9bccd17e`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:07:46 KST — 복수 이야기 각각의 주의 문구 보존 및 참조 유형 안내 중복 방지
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 전문 리포트의 복수 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 참조 유형 안내와 story별 `caution`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 두 개의 이야기가 함께 출력될 때 첫 번째 이야기의 주의 문구만 표시되어 두 번째 이야기 고유의 해석 제한이 빠질 수 있었음. 반대로 동일한 참조 종류의 공통 비유 안내는 반복될 필요가 없음.
+- 변경 내용: PERSON/SCENE 공통 비유 안내는 각 참조 종류별 최초 1회만 표시하고, 각 이야기의 고유 주의 문구는 모든 이야기 섹션에 각각 표시. 복수 이야기 회귀 테스트에서 각 storyId의 카탈로그 주의 문구가 해당 전문 섹션에 실제 출력되는지 확인.
+- 기준 커밋: `cb2bac5b8521a43cebf9d0b1d92cf743d7181413`.
+- 소스 수정 커밋: `d6e7a43243512dadf2b079836d526b82230adbb4`.
+- 회귀 테스트 커밋: `cb2bac5b8521a43cebf9d0b1d92cf743d7181413`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
