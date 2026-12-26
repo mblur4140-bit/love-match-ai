@@ -48,7 +48,7 @@ class AssessmentNarrativePlannerTest {
         val centeredProfessional = AssessmentNarrativeInsightComposer.compose(centered, professional = true).single()
 
         assertNotEquals(polarizedGeneral, centeredGeneral)
-        assertTrue(polarizedGeneral.contains("중간 정도의 응답은 드물어요"))
+        assertTrue(polarizedGeneral.contains("중간 정도의 빈도 응답은 드물어요"))
         assertTrue(centeredGeneral.contains("중간 수준의 응답이 중심이지만, 일부 문항에서는 경험의 정도가 크게 달라져요."))
         assertNotEquals(polarizedProfessional, centeredProfessional)
         assertTrue(polarizedProfessional.contains("양끝 집중형"))
