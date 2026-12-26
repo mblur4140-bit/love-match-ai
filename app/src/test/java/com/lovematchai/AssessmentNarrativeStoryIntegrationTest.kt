@@ -114,6 +114,10 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(sections[1].professionalText.startsWith("다른 적용 장면:"))
         val professionalText = sections.joinToString(" ") { it.professionalText }
         assertEquals(1, Regex("실제 인물의 일화").findAll(professionalText).count())
+        sections.forEach { section ->
+            val story = AssessmentNarrativeStoryCatalog.findById(section.storyId)!!
+            assertTrue("Missing caution for ${section.storyId}", section.professionalText.contains(story.caution))
+        }
     }
 
     @Test fun storyReferencesReadAsPersonCenteredEverydayScenes() {
