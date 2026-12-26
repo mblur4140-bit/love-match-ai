@@ -48,7 +48,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
-| 나의 본질 (CORE DNA 결과) | 기존 차트·NBTI 시각화와 일반/전문 통합 서술 리포트 | `Theme2CoreResults`의 독립 일반/전문 탭, `CoreDnaGeneralNarrativeBuilder`의 응답 근거형 완전 서술, `ProfessionalAssessmentReportEngine.createCore`의 교차 분석·단일 통합 서사, `ProfessionalReportOverviewCard`의 CORE 전용 서술 출력, 일반/전문 공유 카드 | `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`; `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`; `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`; `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `MainActivity`의 `Theme2CoreExperience` 호출과 `ProfessionalReportPublisher.publishCore`, 일반/전문 결과 페이지 및 각 공유 콜백 | 서술 생성·표시 변경; 기존 NBTI 축, 16개 영역 및 단계별 차트는 변경하지 않음
+| 나의 본질 (CORE DNA 결과, 구형/HOLD) | 신규 검사 진입은 차단하고 과거 저장 기록만 읽기 전용으로 열람 | `Theme2CoreExperience`와 기존 누적 리포트 생성기는 과거 데이터 호환을 위해 보존; 신규 메뉴·검사 시작·재개 경로는 제공하지 않음 | `app/src/main/java/com/lovematchai/Theme2CoreExperience.kt`; `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`; `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`; `app/src/main/java/com/lovematchai/ProfessionalReportUnlock.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | 구형 자기탐색 메뉴에서는 제거. 활성 궁합 화면의 자기 검사 동작은 21개 검사 허브로 연결. 기존 CORE DNA 스냅샷과 누락된 단계 요약은 내 리포트의 이전 기록에서 읽기 전용 열람 | HOLD — 신규 사용·재검사 진입 금지; 기존 저장 데이터·과거 기록은 보존
 | 21개 검사 상세·질문·일반/전문 리포트 | 질문 응답 수집, 근거 태깅, 영역별 채점, 문항 내 일관성, 동일 측정 기준의 영역 간 비교, 생활 맥락별 응답 대비 및 이야기형 서술 | `AssessmentEvidenceTagger.forDraft`, `forOneStage`, `forDraftChoice`, `forOneStageChoice`; `AssessmentNarrativeEngine.domainStory`, `contextContrast`, `profileStory`; `DraftAssessmentEngine.analyzePatterns`, `analyzeCrossDomain`, `domainNarrative`, `generalNarrative`, `professionalNarrative`; `OneStageScoring.responseSignalRange`, `profileContrast`, `oneStageDomainNarrative` | `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`; `DraftAssessmentScoring.kt`; `OneStageAssessment.kt`; `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`; `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt` | 검사 허브 → ACTIVE 21개 검사 상세 라우트(114–116, 118–135); 질문·결과는 검사 내부 상태 | 답변 원문 라벨을 반복하는 기존 요약 제거. 동일 영역의 생활 맥락별 응답 대비와 동일 측정 기준의 영역 간 통합 서술을 일반·전문 리포트에 연결. 복수 강점 서사의 도입·근거 설명 구조를 분리하고 동일한 예시 한계 안내는 전문 리포트에서 1회만 표시하도록 개선. 일반형 응답 분포 서술은 문항 처리 과정을 말하는 반복 문구 대신 측정 지표(빈도·동의·영향·지속·강도·선호·행동)별 생활 언어로 설명. 회귀 테스트 CI 검증 대기.
 | 친구 | 친구 연결·요청·초대 관리 | `FriendRequestsInboxScreen`, `FriendInboxSection`, 친구 아이디 검색, 요청 전송·수락·거절·취소, 친구 목록 및 초대 카드 공유 | `app/src/main/java/com/lovematchai/RelationshipNetwork.kt`; `app/src/main/java/com/lovematchai/MainActivity.kt` | `MainActivity`의 `14` 화면 분기에서 `FriendRequestsInboxScreen` 호출; Theme 2 `themeScreenKey(14)`가 `friends`로 연결 | 라우트·Composable 호출 확인; 친구 목록·받은 요청·보낸 요청 탭, 친구 추가 패널 및 벡터 빈 상태 디자인 수정, 실기기 미검증 |
 | 나의 칭호 | 칭호 수집·획득·장착 및 프로필 표시 | `ReportInventoryScreen(section = Theme2Routes.TITLES)`, `CharacterTitleRewards`, `CharacterLevelTitleRewards`, `CharacterAttributeTitleRewards`, `pendingTitle`, `celebrationTitle`, `characterTitleStorageKeys` | `app/src/main/java/com/lovematchai/MainActivity.kt`; `app/src/main/java/com/lovematchai/Theme2Design.kt` | `Theme2Routes.TITLES = 112`; Theme 2 메뉴 선택 시 `ReportInventoryScreen(section = selectedTab)`; 프로필의 칭호 선택기가 `profileDataStore`에 장착 상태 저장 | 라우트·저장/표시 연결 확인; Theme 2 스타일 적용 |
@@ -73,7 +73,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 ## 승인 시안 9–16 재설계 추적 (2026-12-25)
 
 - 공통 화면: `Theme2Backdrop`, `Theme2GoldButton`, `Theme2OutlineButton`, `Theme2Art`, `Theme2VectorBadge`, `Theme2TopBar`, `Theme2BottomBar` 및 신규 `Theme2Showcase.kt`의 입체 벡터. 홈·기록·공지·더보기 4개 하단 탭, 기존 4개 핵심 기능은 홈에서 계속 진입. 친구/공지/더보기 하단 탭 표시, 검사·결과 집중 화면 숨김.
-- 관계별 성향 선택(시안 9): `Theme2SelfScreen` 내부 `Theme2RelationshipSelection`, 사랑/우정/직장/가족 기존 콜백. 로맨스 가든의 관계별 성향에서 관계 선택 화면으로 직접 진입. CORE DNA·심층분석 유지.
+- 관계별 성향 선택(시안 9): `Theme2SelfScreen` 내부 `Theme2RelationshipSelection`, 사랑/우정/직장/가족 기존 콜백. 로맨스 가든의 관계별 성향에서 관계 선택 화면으로 직접 진입. (2026-12-26 후속 정리: CORE DNA 신규 진입 타일 제거. 심층분석 HOLD 상태는 별도 유지.)
 - 관계별 검사(시안 10–13): `Theme2RelationshipLevels`, `Theme2QuestionPage`, `Theme2AnswerScale`, `CompatibilityScreen`의 완료/검토 단계 및 `Theme2CompletionPage`, `Theme2RelationshipSummary`. 실제 응답 방향 비율 및 기존 상세 리포트·공유·복습·관계 도구를 보존. 질문/완료/결과는 검사 내부 상태.
 - 로맨스 가든(시안 14): `Theme2RomanceLanding`, `Theme2ShowcaseTile`; 인연 탐색 기존 공개 조건 유지.
 - 궁합 분석(시안 15): `Theme2PairScreen`, `Theme2PairExperience`의 기존 실제 친구 선택, 검사 상태·공유 권한·오류 및 광고 정책 유지.
@@ -668,3 +668,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구현 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
 - 변경 내용: `TextUtils.ellipsize` 인자 타입 오류를 해결하기 위해 라벨 페인트를 `android.text.TextPaint`로 변경.
 - 검증 상태: 수정 저장 확인. CI 재검증 대기; APK 및 실기기 UI 미검증.
+
+
+## 구형 CORE DNA 진입 정리 (2026-12-26)
+
+- `나를 알아가기`(구형 라우트 100, HOLD)의 CORE DNA 카드와 콜백을 제거했다. 남은 관계별 선택/심층분석의 사용 상태는 별도 메뉴 상태표를 따른다.
+- 구형 궁합 화면의 "나의 검사부터 시작하기" 동작은 CORE DNA 라우트가 아닌 ACTIVE `Theme2Routes.TESTS`(117) 검사 허브로 연결한다.
+- ACTIVE 내 리포트(11)의 이전 기록에서 스냅샷이 있는 CORE DNA 결과는 기존 저장 payload로 열람한다. 스냅샷이 없는 완료 단계도 기존 누적 단계 자료를 읽기 전용 텍스트로 표시한다.
+- 기존 CORE DNA 질문은행, 채점·리포트 코드, 저장 응답, 스냅샷은 삭제하지 않는다. 새 검사 진입 경로와 과거 기록 열람을 분리한다.
