@@ -284,6 +284,25 @@ class DraftAssessmentBankTest {
         assertTrue(frequency.contains("꺼내 쓰는"))
     }
 
+    @Test fun fallbackNarrativesStaySpecificToTheirMeasurementMetric() {
+        val score = 4.0
+        assertTrue(DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.PERSONAL_RESOURCE, EvidenceMetric.IMPACT
+        ).contains("일상에 보탬"))
+        assertTrue(DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.DIRECTIONAL_PREFERENCE
+        ).contains("선호 방향"))
+        assertTrue(DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.ENDORSED_BEHAVIOR
+        ).contains("반복"))
+        assertTrue(DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.DIRECTIONAL_PREFERENCE
+        ).contains("선택 방향"))
+        assertTrue(DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.ENDORSED_BEHAVIOR
+        ).contains("행동"))
+    }
+
     @Test fun lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory() {
         val test = DraftAssessmentBank.byRoute(119)!!
         for (count in 1..2) {
@@ -317,6 +336,13 @@ class DraftAssessmentBankTest {
             assertTrue(result.professionalText.isNotBlank())
             assertTrue(result.professionalText.contains(test.title))
             assertTrue(result.professionalText.contains("에서는"))
+            assertFalse("${test.title}: general report must not expose internal signal jargon",
+                result.generalText.contains("응답 신호"))
+            assertFalse("${test.title}: professional report must not expose internal signal jargon",
+                result.professionalText.contains("응답 신호"))
+            assertFalse("${test.title}: reports must not describe the item-analysis process",
+                result.generalText.contains("문항에 따라 차이가 크게 나타나요") ||
+                    result.generalText.contains("여러 문항에서 비슷한 수준으로 모여 있어요"))
             assertFalse(result.professionalText.contains("질문 태그:"))
             assertFalse(result.professionalText.contains("선택 응답:"))
             assertFalse(result.professionalText.contains("응답 근거"))
