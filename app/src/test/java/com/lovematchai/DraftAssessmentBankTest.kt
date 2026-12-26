@@ -466,7 +466,7 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("동일한 측정 기준의 3개 응답은"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
         val expectedObservation = when (finding!!.metric) {
-            EvidenceMetric.FREQUENCY -> "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
+            EvidenceMetric.FREQUENCY -> "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
             EvidenceMetric.AGREEMENT -> "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요."
             EvidenceMetric.IMPACT -> "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
             EvidenceMetric.DURATION -> "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
