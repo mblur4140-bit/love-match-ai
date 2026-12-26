@@ -632,13 +632,16 @@ object ProfessionalAssessmentReportEngine {
                 item.dimension.id in ids && report.responses.any { it.dimensionId == item.dimension.id }
             }
             if (items.isEmpty()) return@mapNotNull null
-            val interpretation = items.joinToString(" ") { item ->
+            val supportedItems = items.filter { item ->
+                report.responses.count { it.dimensionId == item.dimension.id } >= 3
+            }
+            val interpretation = supportedItems.joinToString(" ") { item ->
                 val direction = when {
                     item.rightPercent < 40 -> item.dimension.leftPole
                     item.rightPercent > 60 -> item.dimension.rightPole
                     else -> "두 방향을 상황에 따라 조절하는 선택"
                 }
-                "${item.dimension.title}에서는 '$direction' 쪽 선택이 상대적으로 나타났습니다."
+                "${item.dimension.title}에서는 '${direction}' 쪽 선택이 상대적으로 나타났습니다."
             }
             val evidence = items.flatMap { item ->
                 report.responses.filter { it.dimensionId == item.dimension.id }
@@ -651,10 +654,14 @@ object ProfessionalAssessmentReportEngine {
                     "'${response.prompt}'라는 상황에서 '${response.selectedChoice}'를 선택한 점이 구체적인 근거입니다." +
                         if (tags.isNotBlank()) " 선택지에는 ${tags}와 같은 세부 단서가 담겨 있습니다." else ""
                 }
-            val balancedCount = items.count { it.rightPercent > 40 && it.rightPercent < 60 }
-            val interpretationText = if (interpretation.isBlank()) {
-                "이번 응답에서는 한쪽으로 뚜렷하게 기운 방향이 확인되지 않았습니다."
-            } else interpretation
+            val balancedCount = supportedItems.count { it.rightPercent > 40 && it.rightPercent < 60 }
+            val interpretationText = when {
+                supportedItems.isEmpty() ->
+                    "직접 응답이 3개 미만인 영역은 선호 방향을 단정하지 않고, 실제 선택한 문항의 단서만 살펴봅니다."
+                interpretation.isBlank() ->
+                    "충분한 응답이 확보된 영역에서는 한쪽으로 뚜렷하게 기운 방향이 확인되지 않았습니다."
+                else -> interpretation
+            }
             buildString {
                 append("${label}에서는 ")
                 append(interpretationText)
