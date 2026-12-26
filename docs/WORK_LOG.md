@@ -14071,3 +14071,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 본 항목은 조사 결과만 `docs/WORK_LOG.md`에 append-only 기록하며 제품 소스·테스트는 변경하지 않음.
 - 검증 상태: GitHub 공식 브랜치 소스 정적 검토 완료. 이번 턴에 테스트 재실행 없음. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T18:34:05.673+09:00 KST — 레거시 프로필 이야기와 신규 자원 이야기의 통합 출력 검증 범위 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 생성 인프라
+- 대형 기능 모듈: DraftAssessmentEngine의 레거시 패턴 서사와 신규 자원 이야기 통합 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.profileStory`, `generalNarrative`, `professionalNarrative`, `AssessmentNarrativeStoryComposer.compose`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 이전 로그에서 보류한 레거시 `profileStory(...)`와 신규 `storyText`가 실제 최종 리포트에서 동일 근거/내용을 반복하는지 확인.
+- 변경 내용: 현재 브랜치의 통합 테스트 `draftAssessmentReportsUsePlannerPatternsFromActualItemResponses`, `supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections`, `multipleStrengthStoriesVaryTheirOpeningsAndShareOneEvidenceCaveat`를 확인. 실제 응답 조합으로 최종 `DraftAssessmentEngine.analyze` 결과를 만드는 테스트는 존재하지만, 신규 이야기만 별도로 조립하는 테스트와 최종 결과 문자열을 검사하는 테스트가 분리되어 있으며, 최종 문자열에서 레거시 `profileStory`와 신규 `storyText` 간 동일 의미/근거 중복이 없는지를 직접 단언하는 검증은 확인하지 못함. 최종 출력은 두 경로를 모두 추가하므로 중복 가능성은 여전히 열려 있으나, 레거시 생성기의 실제 출력 문장·근거와 대조하지 않고 제거하면 정보 손실 위험이 있어 코드 변경은 보류함.
+- 추가 확인: 신규 이야기 조립 테스트는 2개 이야기의 도입 차이, 인물/장면 비유 주의문 중복 방지, 추가 이점 예시의 일반/전문 구분을 검증함. 이것은 신규 이야기끼리의 중복 보호이지 레거시 프로필 서사와의 중복 보호를 증명하지는 않음.
+- 기준 커밋: `a54adb56f3b480ecef86ed40d50da1a1baab0f8e`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 조사 결과와 미검증 경계를 `docs/WORK_LOG.md`에 append-only 기록. 제품 소스·테스트는 변경하지 않음.
+- 검증 상태: 공식 브랜치 소스·기존 통합 테스트 정적 검토 완료. 이번 턴 테스트 실행 없음. APK 미빌드, 실기기 UI 미검증.
