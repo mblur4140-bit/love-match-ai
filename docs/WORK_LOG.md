@@ -10945,3 +10945,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `e0d1bf4429ad24badc127ef5fb701105b2602675`.
 - 소스 커밋: `a51bbaa30c3fec020bcb037c71fc9b2e6622ff1d`.
 - 검증 상태: GitHub 소스 반영 확인. CI 검증 대기. APK 미빌드.
+
+### 2026-12-26 12:00:52 KST — 전문 리포트의 일관된 응답 분포 정보 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 문항 간 응답 패턴의 일반·전문 서술 차등화
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.compose`, `generalObservation`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 영역별 분포 서술을 새 패턴 문장으로 교체하면서, 일관된 응답을 보인 영역의 전문 리포트 분포 정보까지 빠질 수 있는 점을 보완.
+- 변경 내용: 전문 리포트는 변동·상반뿐 아니라 일관된 응답도 수·범위·평균과 함께 기록. 일반 리포트는 중복을 줄이기 위해 일관된 패턴을 추가 강조하지 않고, 문항 간 차이가 있는 경우에만 별도 문장으로 보여 줌.
+- 기준 HEAD: `e0bcd07c96dbd13fcbbabfb5379af98ef4c9f569`.
+- 소스 커밋: `4ab27d07015bd57015e39fa40cc987b9d03a85d5`.
+- 검증 상태: GitHub 소스 반영 확인. CI 검증 대기. APK 미빌드.
