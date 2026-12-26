@@ -11995,3 +11995,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `d2bc87ee17a243583c21e8878449958a725137fe`.
 - 회귀 테스트 커밋: `d2bc87ee17a243583c21e8878449958a725137fe`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:22:02 KST — 양극성 지속 기간 문항의 '해당 시기 없음' 응답을 점수화 응답 수에서 분리
+
+- 앱 페이지: 검사 허브 → 양극성 관련 검사 일반·전문 리포트
+- 대형 기능 모듈: 추가 18개 검사 도메인 서술
+- 작은 세부 모듈: `DraftAssessmentScoring.bipolarDurationNoEpisodeNarrative`의 혼합·전 문항 해당 시기 없음 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: '해당 시기가 없었다'는 응답은 지속 기간 점수로 계산하지 않는데, 전문 리포트가 `scoredCount`를 붙여 '점수화된 지속 기간 응답 0개에서 두 문항 모두 해당 시기가 없었다'고 표현하거나, 혼합 응답에서 점수화 응답 수와 비점수화 응답을 한 문장에 섞어 설명했음.
+- 변경 내용: 점수화 응답 개수 언급을 제거하고 실제 두 문항의 선택 상태를 직접 서술. 모두 해당 시기 없음인 경우와 한 문항은 없음·다른 문항은 실제 기간인 경우를 각각 검증하고, 잘못된 '점수화된 지속 기간 응답' 표현이 다시 나오지 않는지 확인.
+- 기준 브랜치 커밋: `c3d81bcf570e5cc879dcf8f1dec00738d1eed689`.
+- 소스 수정 커밋: `4266909963af41dd32419b6cee5ed772caf978dc`.
+- 회귀 테스트 커밋: `6b728eba28f9b17733ab2d00559e925b6a4966f4`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
