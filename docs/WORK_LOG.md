@@ -11360,3 +11360,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `e45c78016b81e2780c19a7de612dd487d2f17d44`.
 - 테스트 수정 커밋: `804fea0b837065d34180fb11446eeaca3818a1bf`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:27:48 KST — 사이코패스 분포 폭 회귀 테스트 assertNotEquals import 누락 수정
+
+- 앱 페이지: N/A — 사이코패스 단일검사 서술 회귀 테스트
+- 대형 기능 모듈: 동일 평균·다른 응답 분포의 일반 리포트 차별화 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.psychopathyDistributionDistinguishesWideAndModerateSpreadAtTheSameMean`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2472에서 Kotlin 테스트 컴파일 실패. 새 분포 비교 회귀 테스트가 `assertNotEquals`를 사용했지만 JUnit 정적 import가 누락됨.
+- 변경 내용: `org.junit.Assert.assertNotEquals` import 추가. 앱 로직은 변경하지 않음.
+- 기준 커밋: `a9dc67cb17c3c20f393d8ace3ee2a769aef3b4d8`.
+- 테스트 수정 커밋: `72ebb100c4dd91461efded51bb1e77412329a895`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
