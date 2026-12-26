@@ -15657,3 +15657,32 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 49d45ebaf7c009a951ffb519015372a5e3af3140
 - 결과 커밋: bf741e6ebd3ca620c7f462affb2c1ba7e7542f51
 - 검증 상태: 변경 파일을 브랜치에서 재조회하고 병렬 자식/부모, 국가·연령 조회, 푸시 등록의 취소 분기를 정적으로 확인했다. Compose 효과 취소와 네트워크 지연 상황의 런타임 테스트는 미실행.
+
+ 
+## 2026-12-27T06:29:14.507+09:00 KST — 프로필 사진 제거의 DB 참조·Storage 삭제 순서 안전화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 설정·계정 정보(16) — ACTIVE 회원 프로필 편집
+- 대형 기능 모듈: 비공개 프로필 사진 제거 및 프로필 메타데이터 동기화
+- 작은 세부 모듈: CloudProfileApi.clearOwnPhoto; CloudProfileSyncCard 사진 제거 후처리
+- 사용자 요청/이유: “계속해봐” — 명시적 프로필 사진 제거 경로에서 저장소 오류가 발생해도 프로필 메타데이터가 삭제된 파일을 계속 가리키지 않는지 점검.
+- 감사 결과: 기존 순서는 Storage 객체를 먼저 삭제하고 profiles.avatar_url을 null로 갱신했다. Storage 삭제 성공 후 DB PATCH가 실패하면 프로필은 존재하지 않는 객체 경로를 계속 참조한다.
+- 변경 파일: app/src/main/java/com/lovematchai/CloudProfileSync.kt — DB avatar_url 참조를 먼저 null로 갱신한 뒤 Storage 객체를 정리. Storage 삭제 실패는 프로필 사진 제거 성공과 구분해 사용자에게 정리 필요 상태를 안내하도록 Boolean 결과를 반환.
+- 기준 커밋: 1570566922ac6cd60fde5546317ad73337c81d9c
+- 결과 커밋: b660eb8e329816c8b2fd62afa01bc7c93f9b4947
+- 검증 상태: 정적 순서 및 오류 안내 분기를 확인. 실제 Storage 장애 주입·DB PATCH 실패 시나리오는 미검증.
+
+ 
+## 2026-12-27T06:29:15.507+09:00 KST — 프로필 사진 Storage 정리 취소 전파 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 설정·계정 정보(16) — ACTIVE 회원 프로필 편집
+- 대형 기능 모듈: 비공개 프로필 사진 삭제 후 Storage 정리
+- 작은 세부 모듈: CloudProfileApi.clearOwnPhoto의 Storage DELETE 예외 분기
+- 사용자 요청/이유: “계속해봐” — 직전 사진 정리 실패를 best-effort로 반환하도록 바꾼 경로가 coroutine 취소를 일반 정리 실패로 흡수하지 않는지 후속 확인.
+- 변경 파일: app/src/main/java/com/lovematchai/CloudProfileSync.kt — Storage DELETE의 일반 예외만 false로 반환하고 CancellationException은 재전파하도록 변경.
+- 기준 커밋: b660eb8e329816c8b2fd62afa01bc7c93f9b4947
+- 결과 커밋: 3840e2eb4c13a98b870af30c55c82fbf0a32e475
+- 검증 상태: 공식 브랜치 파일을 재조회하고 DB 참조 선행 갱신, Storage 삭제, 취소 재전파 순서를 정적으로 확인. 네트워크 장애/취소 런타임 테스트는 미실행.
