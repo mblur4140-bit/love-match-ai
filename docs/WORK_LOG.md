@@ -11153,3 +11153,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f3a8076aed7d75911b1f17e513eb90c4e199c712`.
 - 테스트 파일 커밋: `a732c62265271cdc0d41f371ec62b33364fb6bfb`.
 - 검증 상태: GitHub 테스트 파일 저장 및 커밋 확인. CI 실행/결과 확인 전. APK 미빌드.
+
+
+### 2026-12-26 13:56:25 KST — 단일 검사 일반 리포트에 문항별 응답 차이 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·일반/전문 리포트 (NBTI·ADHD·사이코패스)
+- 대형 기능 모듈: 단일 검사 채점 결과 및 문항 응답 기반 개인화 서술
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, 응답 분산 기반 일반형 보조 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 요청/이유: 동일 평균이라도 문항별 응답이 일정한 경우와 넓게 달라지는 경우가 일반 리포트에서 구분되지 않는 회귀 문제를 개선한다.
+- 변경 내용: 충분한 문항별 신호 차이가 확인된 경우 일반 리포트에도 측정 지표에 맞는 응답 차이 설명을 추가한다. 행동 경험·빈도·동의·영향·지속·강도·선호 지표별로 표현을 구분하며, 기존 평균 기반 영역 해석과 전문 리포트의 추가 해석은 유지했다. 채점·응답 저장·문항 데이터는 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `f619bf8992f50fcdd5a92c662416de7d91dc4400`.
+- 소스 커밋: `568325bffbecba938179119ac014d3a29f9d7109`.
+- 검증: 소스 변경은 GitHub에 기록됨. 단위 테스트/CI는 후속 실행 및 확인 필요. APK 빌드는 수행하지 않음.
