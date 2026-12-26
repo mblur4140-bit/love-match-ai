@@ -27,9 +27,10 @@ class OneStageNarrativeContextTest {
         )
 
         assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
-        assertTrue(result.generalText.contains("익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."))
+        assertTrue(result.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요."))
         assertTrue(result.professionalText.contains("문항 간 응답 구조"))
-        assertTrue(result.professionalText.contains("3개 응답은"))
+        assertTrue(result.professionalText.contains("주의 유지: 3개 응답은 0.00~4.00 범위"))
+        assertFalse(result.professionalText.contains("\\${domain.domain}"))
     }
 
     @Test
