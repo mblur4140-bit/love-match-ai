@@ -10408,3 +10408,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `5fe0d2f2f71f6863b6f3066f927fb09b2815790a`.
 - 소스 결과 커밋: `753d07fe9cb57b1316fff66be63d83c6b1df55e3`.
 - 검증 상태: Git tree/branch 반영 확인. 이전 기준 커밋의 CI는 성공(`51874386043`); 이번 변경 커밋의 CI 재검증 대기. APK 미빌드, 실기기 UI 미검증.
+
+### 2026-12-26T10:07:16.435+09:00 KST — 페이지 모듈 지도 상태 열 보정
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 분석 모듈 문서화
+- 대형 기능 모듈: 앱 페이지·공통 모듈 연결 관계 추적
+- 작은 세부 모듈: `AssessmentNarrativePlanner` 페이지 모듈 지도 행
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 직전 문서 갱신에서 Planner 행의 상태 열이 누락된 것을 확인.
+- 변경 내용: Planner가 추가 18개 검사 강점 서사 매칭에 사용되는 ACTIVE 공통 모듈임을 상태 열에 명시.
+- 기준 커밋: `bd59f806c5040a395a9e25fae743a8927d3721fa`.
+- 문서 결과 커밋: `2855414c022630a242657c4f22a03c4704d69014`.
+- 검증 상태: 문서 행 갱신 확인. 소스 CI 실행 중; APK 미빌드.
