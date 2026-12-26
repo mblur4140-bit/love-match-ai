@@ -385,6 +385,23 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
     }
 
+    @Test fun generalAndProfessionalReportsDiscloseExcludedUncertainResponses() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[test.questions.indexOfFirst { it.id == "BIP-13" }] = 3
+        answers[test.questions.indexOfFirst { it.id == "BIP-24" }] = 5
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains(
+            "판단하기 어렵다고 답한 1개 항목은 점수에 더하지 않았어요."
+        ))
+        assertTrue(result.generalText.contains("점수화된 응답을 중심으로"))
+        assertTrue(result.professionalText.contains(
+            "판단하기 어렵다고 응답한 1개 항목은 점수 산출에서 제외했습니다."
+        ))
+    }
+
 
     @Test fun responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation() {
         val candidate = DraftAssessmentBank.tests.asSequence().mapNotNull { test ->
