@@ -13090,3 +13090,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 사이코패스는 선택 경향, ADHD는 실행 부담을 유지하면서 CONSISTENT는 문항 전반에서 비슷한 수준, OPPOSING/넓은 분포는 낮게·높게 보고한 문항이 함께 나타남으로 구분. 기타 행동 경험은 측정된 행동 경험 수준으로 중립 서술. 질문·선택지·채점은 변경하지 않음.
 - 기준 커밋: `0b00005c48a5324e5ce7d67363087173abd8361a`; 소스 변경 커밋: `44bb12019b53a1a6f2195a4c5fb9a3af18235e45`.
 - 검증 상태: GitHub 저장 확인. 일관성·양끝 분포 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:50:55 KST — ADHD·사이코패스 일관 응답의 분포 서술 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크·사이코패스 성향 체크 일반 리포트
+- 대형 기능 모듈: 행동 응답 분포 해석 회귀 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.consistentBehaviorResponsesDoNotClaimItemDifferences`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 행동 응답이 일관된 경우에도 문항별 차이가 있다고 서술하지 않는지, ADHD 실행 부담과 사이코패스 선택 경향을 혼동하지 않는지 확인할 필요가 있었음.
+- 변경 내용: 0점 응답 3개가 일관된 ADHD·사이코패스 프로필을 각각 생성해, 문항 전반의 비슷한 응답 수준을 설명하고 차이·상황 변동을 주장하지 않는지 회귀 테스트 추가.
+- 기준 커밋: `4e6d195e3ca1763e263b107305eed98d6bf17cac`; 테스트 변경 커밋: `b1c757a83e414cd335e60bfb07d8c7ef4a84de90`.
+- 검증 상태: GitHub 저장 확인. 최신 전체 CI 대기. APK 미빌드.
