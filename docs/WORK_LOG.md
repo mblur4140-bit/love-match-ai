@@ -13556,3 +13556,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `528fea99420549a834d635d46053d88725c7b58d`
 - 정확한 diff 요약: `AssessmentNarrativeStoryIntegrationTest.kt`의 assertion 문자열 1곳 교체.
 - 검증 상태: 수정 전 구 문구 1곳, 수정 후 새 문구 1곳 및 구 문구 0곳을 확인. 새 커밋 CI 단위 테스트 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-26T17:17:05 KST — 관계 코칭의 소수 응답 추정 차이 서술 차단
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 두 사람 관계 심층 리포트 및 관계 코칭 결과
+- 대형 기능 모듈: LOVE DNA 두 사람 응답 비교, 전문 관계 리포트 및 대화 코칭
+- 작은 세부 모듈: `RelationshipCoachEngine.create`의 비교 가능 영역 선별·차이 순위·다음 대화 문장; `RelationshipEngineTest.relationshipCoachDoesNotInferDifferencesFromSparseEstimatedFacets`
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipCoachEngine.kt`, `app/src/test/java/com/lovematchai/RelationshipEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 관계 전문 리포트의 섹션·강점·성장 영역은 근거가 부족하면 비워지지만, 코칭 엔진은 추정 세부값을 포함한 영역 평균만으로 두 사람의 선호가 다르다고 단정하고 대화 문장을 생성하는 경로를 확인.
+- 변경 내용: 두 사람이 직접 응답한 공통 세부 항목만 사용해 영역별 평균 차이를 계산하고, 전체 직접 응답 범위 35% 이상 및 직접 비교 항목 2개 이상인 영역이 2개 이상일 때만 차이 중심 코칭을 생성. 기준 미달이면 차이를 전제하지 않는 중립적 탐색 문장과 일반 요청 문장을 사용. 충분한 응답에서는 직접 비교 근거를 표시하도록 기존 완전 응답 테스트도 보강. 점수·문항·채점·분류·저장·권한·UI는 변경하지 않음.
+- 기준 커밋: `3369c3564506021a62f0a11bab98df6bb1aeda8e`
+- 소스 커밋: `a6a8d3544f22909ee42c0d0ffbdfb01960309b06`
+- 테스트 커밋: `d2ff3a7e5de63ce23fe5c4d409543ef4077919b8`
+- 정확한 diff 요약: 코칭 엔진은 추정 포함 영역 평균 정렬을 직접 측정 세부 응답 기반 비교로 교체하고, 근거 범위 기준을 적용. 회귀 테스트는 영역별 한 문항만 응답한 두 사람의 차이 단정이 나오지 않는지와 완전 응답의 차이 안내 유지 여부를 확인.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 단위 테스트 CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
