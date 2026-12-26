@@ -202,22 +202,27 @@ internal object CloudProfileApi {
             ?: throw IllegalStateException("로그인 회원 정보를 확인할 수 없습니다.")
     }
 
-    suspend fun clearOwnPhoto(connection: SupabaseConnection) {
+    suspend fun clearOwnPhoto(connection: SupabaseConnection): Boolean {
         val id = currentUserId(connection)
         val rows = JSONArray(request(connection, "GET", "/rest/v1/profiles?select=avatar_url&id=eq.$id"))
-        if (rows.length() == 0) return
+        if (rows.length() == 0) return true
         val objectPath = rows.getJSONObject(0).optString("avatar_url")
-        if (objectPath.isBlank()) return
+        if (objectPath.isBlank()) return true
         require(objectPath.startsWith("$id/") && !objectPath.contains("..")) {
             "내 계정에 속한 사진만 삭제할 수 있습니다."
         }
-        request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath")
+        // Remove the profile reference first. A later Storage cleanup failure must
+        // not leave the profile pointing at an object that has already been deleted.
         request(
             connection,
             "PATCH",
             "/rest/v1/profiles?id=eq.$id",
             JSONObject().put("avatar_url", JSONObject.NULL)
         )
+        return runCatching {
+            request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath")
+            true
+        }.getOrDefault(false)
     }
 
     suspend fun signedPhotoUrl(connection: SupabaseConnection, profileId: String): String =
@@ -513,12 +518,17 @@ fun CloudProfileSyncCard(
                         scope.launch {
                             try {
                                 CloudProfileApi.save(connection, nickname, introduction, interests, visibility, allowDiscovery, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle, growthBadgeIcon, growthBadgeName, equippedCharacterTitle, showGrowthBadgePublic)
-                                if (shouldClearRemoteProfilePhoto(photoUri, explicitPhotoRemovalRequested)) {
-                                    CloudProfileApi.clearOwnPhoto(connection)
+                                val photoCleanupComplete = if (shouldClearRemoteProfilePhoto(photoUri, explicitPhotoRemovalRequested)) {
+                                    val cleaned = CloudProfileApi.clearOwnPhoto(connection)
                                     signedPhotoUrl = null
                                     onPhotoRemovalCompleted()
+                                    cleaned
+                                } else true
+                                message = if (photoCleanupComplete) {
+                                    "프로필과 인연찾기 노출 동의를 저장했습니다. 친구 연결은 요청 수락 후, 연인 매칭은 양쪽의 별도 동의 후 확정됩니다."
+                                } else {
+                                    "프로필 사진은 제거했지만 저장소 파일 정리가 완료되지 않았습니다. 고객센터에 문의해 주세요."
                                 }
-                                message = "프로필과 인연찾기 노출 동의를 저장했습니다. 친구 연결은 요청 수락 후, 연인 매칭은 양쪽의 별도 동의 후 확정됩니다."
                             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                 throw cancelled
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
