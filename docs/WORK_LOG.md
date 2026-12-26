@@ -16709,3 +16709,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `3ef77bd91c0392261890e4e7de672014e1b3d204`.
 - 결과 커밋 SHA: `87eba17d2ea0150324f5aefd3d8da37a21768980`.
 - 검증 상태: 기대값 정합화 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 앞선 run #3088/#3090/#3091은 동일한 제목 기대값 불일치로 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:52:30.657+09:00 KST — 리포트 레이더 다각형의 시각적 연결과 실제 측정 관계를 명확히 구분
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 일반·전문 리포트의 영역별 응답 패턴 그래프
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonReportVisuals.ResponseRadar / NeonReportDataVisual graph explanatory copy
+- 사용자 요청/이유: 벡터 그래프가 실제 측정 정보와 해석 가능한 관계를 정확히 전달하고, 시각적 장식이 측정되지 않은 상관·인과를 암시하지 않도록 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 변경 내용: 레이더 다각형은 같은 측정 의미·척도 안의 독립 영역 평균을 한눈에 보여주는 윤곽이지만, 축 사이의 상관이나 인과를 측정하지 않는다. 일반 리포트 안내, 전문 리포트 안내, 접근성 contentDescription에 이 경계를 명시했다. 그래프 데이터·축·점수·시각적 벡터는 변경하지 않았다.
+- 기준 HEAD SHA: `c081017d08c83f63641e221799bf1b0c7492f04e`.
+- 결과 커밋 SHA: `aecc686a7d70563f7b61aff03862e6ad32a268cf`.
+- 검증 상태: 설명 문구 및 접근성 텍스트 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
