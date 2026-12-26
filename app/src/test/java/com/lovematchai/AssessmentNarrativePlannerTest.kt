@@ -288,8 +288,9 @@ class AssessmentNarrativePlannerTest {
         val professional = AssessmentNarrativeInsightComposer.compose(tagged, professional = true).single()
 
         assertTrue(general.contains("문항이 다룬 장면에 따라 차이도 보여요"))
-        assertTrue(general.contains("대인관계 장면"))
-        assertTrue(general.contains("일상 기능 장면"))
+        assertTrue(general.contains("대인관계 장면에서는 이런 경험이 더 자주 나타났고"))
+        assertTrue(general.contains("일상 기능 장면에서는 드물게 나타났어요"))
+        assertFalse(general.contains("응답 신호"))
         assertTrue(professional.contains("대인관계 장면으로 분류된 3개 문항"))
         assertTrue(professional.contains("일상 기능 장면으로 분류된 3개 문항"))
         assertTrue(professional.contains("차이는 4.00점"))
