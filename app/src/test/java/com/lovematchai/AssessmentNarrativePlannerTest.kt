@@ -35,6 +35,26 @@ class AssessmentNarrativePlannerTest {
         assertTrue(professional.single().contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
     }
 
+    @Test fun sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives() {
+        val polarized = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 0.0, 4.0, 4.0), 4)))
+        val centered = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 2.0, 2.0, 4.0), 4)))
+
+        assertEquals(polarized.facets.single().meanSignal, centered.facets.single().meanSignal)
+        assertEquals(polarized.facets.single().signalRange, centered.facets.single().signalRange)
+
+        val polarizedGeneral = AssessmentNarrativeInsightComposer.compose(polarized, professional = false).single()
+        val centeredGeneral = AssessmentNarrativeInsightComposer.compose(centered, professional = false).single()
+        val polarizedProfessional = AssessmentNarrativeInsightComposer.compose(polarized, professional = true).single()
+        val centeredProfessional = AssessmentNarrativeInsightComposer.compose(centered, professional = true).single()
+
+        assertNotEquals(polarizedGeneral, centeredGeneral)
+        assertTrue(polarizedGeneral.contains("중간 응답은 거의 나타나지 않아요"))
+        assertTrue(centeredGeneral.contains("중간 수준의 응답이 중심을 이루며"))
+        assertNotEquals(polarizedProfessional, centeredProfessional)
+        assertTrue(polarizedProfessional.contains("양끝 집중형"))
+        assertTrue(centeredProfessional.contains("중간 수준의 응답이 중심"))
+    }
+
     @Test fun safetyAndContextOnlyFacetsNeverBecomeCorePatternProse() {
         val safetyBase = facet("safety", "안전 확인", DraftSignalMeaning.SAFETY_CHECK.name, listOf(0.0, 4.0, 4.0), 3)
         val safety = safetyBase.copy(evidence = safetyBase.evidence.map { it.copy(isSafetySignal = true) })
