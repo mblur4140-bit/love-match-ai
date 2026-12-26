@@ -13750,3 +13750,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `4ff98f3a0c6a166927cd0435cb420f298665b2ac`
 - 정확한 diff 요약: 2개/3개 맥락 응답 fixture와 비교 보류·비교 유지 assertion을 갖춘 테스트 1개 추가.
 - 검증 상태: 테스트 삽입 지점 단일 일치 확인, 테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:36:41 KST — CORE DNA 개인화 코칭·실천 제안의 반복 응답 기준 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 전문 리포트
+- 대형 기능 모듈: CORE DNA 종합 분석의 개인화 대화 제안·주간 실천 계획
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 `ranked`, `conversationPlan`, `weeklyPractice`; `ProfessionalRelationshipReportEngineTest.coreProfessionalReportDoesNotPromoteTwoAnswersToDomainLevelClaims`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 종합 서술의 영역 방향은 3개 직접 응답 이상으로 제한했지만, 개인화 대화 제안과 주간 실천 계획은 0~2개 응답 영역의 점수·필요를 사용해 구체 제안을 생성할 수 있는 잔여 경로를 확인.
+- 변경 내용: 개인화 제안·실천 후보를 만드는 `ranked` 목록도 영역별 직접 응답 3개 이상인 영역으로 제한. 근거가 부족하면 일반적인 성찰 실천만 남기고 특정 영역의 필요를 전제로 한 코칭은 생성하지 않음. 전문 리포트 내 일부 근거 설명의 기준 문구도 실제 3개 응답 조건과 일치시킴. 1~2개 응답에서는 개인화 코칭 부재, 3개 이상에서는 제안 유지 여부를 회귀 테스트로 확인. 점수·문항·채점·분류·저장·UI는 변경하지 않음.
+- 기준 커밋: `808eaa5f1a8e47dafc97fb86d82673f5ba437c76`
+- 소스 커밋: `fc2ba29ec16195f9f2e0560aeefcf3ae0bbed544`
+- 테스트 커밋: `a177be7e97296b80009fb5f8d32a7f13111df4a1`
+- 정확한 diff 요약: `ranked`를 영역별 직접 응답 3개 이상으로 필터링; CORE DNA 코칭·주간 실천 계획에서 미충족 영역 제외; 전체/소수 응답 회귀 assertion 5개 추가.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
