@@ -15827,3 +15827,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 280dca8270f155fe200dfeb51ddc6ddf64817b83
 - 결과 커밋: 3f6c19ae82c5935ce7433a4d176d2d6cab79a2bb
 - 검증 상태: 조회 시 공식 브랜치 HEAD는 3f6c19ae82c5935ce7433a4d176d2d6cab79a2bb였고, 여섯 문서 모두 조회 성공 및 CURRENT_WORK_STATE 참조 반영을 확인했다. 이 HEAD의 push CI run #52013340284는 queued로 확인되어 미완료이며, 앞선 기준 HEAD 17ed50c287e740409de5810c4568fd08195b330e의 run #52012275284는 completed/success였다. 최종 HEAD의 CI 성공은 아직 주장하지 않는다. Android 소스·테스트·APK는 변경하지 않았다.
+
+
+## 2026-12-27 KST — 빠른 세션 재개 인덱스 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 및 작업 맥락 복원
+- 대형 기능 모듈: 작업 재개 절차 효율화
+- 작은 세부 모듈: docs/RESUME.md
+- 사용자 요청/이유: 접속을 다시 시작할 때 진행 중인 작업 묶음과 바로 실행할 다음 행동을 빠르게 파악할 수 있도록 재개 전용 요약 인덱스를 추가.
+- 변경 파일: docs/RESUME.md — 저장소/브랜치/기준 HEAD/CI, 현재 작업 묶음, 확인된 프로필 생명주기 근거, 다음 실행 순서 및 빠른 재개 규칙을 기록.
+- 기준 커밋: 3b326f9394ffa0d61ce14cef973668d4343d71fa
+- 결과 커밋: 3b326f9394ffa0d61ce14cef973668d4343d71fa
+- 검증 상태: GitHub create_file 응답에서 결과 커밋 SHA 확인. 기준 HEAD의 CI run #52013384662는 completed/success였음. 문서 추가만 수행했으며 앱 소스·테스트·APK는 변경하지 않음. 새 문서 커밋 자체의 CI는 아직 확인 전.
