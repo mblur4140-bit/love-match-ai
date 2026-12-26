@@ -15025,3 +15025,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `8588ca3e4f5ba635a77b0a72d30f2b8f4828f748`
 - 테스트 수정 커밋: `f4d9b9ebd352eee1a50aa1dde444fc291e6312d0`
 - 검증 상태: 실패 로그에서 테스트명과 assertion 위치를 확인하고 실제 `storyScene` 매핑을 대조해 원인을 확정했다. 수정 후 CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:44:02+09:00 KST — 근거가 적은 동일 지표·상이한 의미 서술의 의미 구분 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: 저근거 영역의 의미별 해석 및 개인화 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.limitedEvidenceNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 1단계 동일 영역 다중 의미 서술을 더 깊게 검증하던 중, 동일 지표·응답 수·수준을 가진 서로 다른 의미 그룹이 근거 부족 분기에서 사실상 같은 문장을 생성하는 문제를 확인.
+- 재현 근거: 공감 검사 `공감 상황의 감정 구분·대처 자원` 도메인은 EMP-09/10이 증상 경험, EMP-17/18이 개인 자원으로 분리되며 모두 AGREEMENT 지표다. 각 의미 그룹의 점수화 응답이 2개면 `domainNarrative`가 `scoredCount < 3` 분기를 선택하고, 기존 `limitedEvidenceNarrative`는 지표 라벨과 수준만 표시해 의미 차이를 설명하지 않았다. 공통 장면 중복만 제거하면 두 그룹의 제한 근거 문장이 거의 동일하게 남는다.
+- 변경 내용: 제한 근거 서술에 meaning별 한 문장을 추가했다. SYMPTOM_EXPERIENCE는 해당 경험의 보고 수준, PERSONAL_RESOURCE는 활용 가능한 자원·기술, PATTERN_ENDORSEMENT는 특정 경험·선호 패턴을 별도로 설명한다. 기존 측정 지표 라벨·응답 개수·수준·근거 제한 문구와 점수 계산은 보존했다.
+- 기준 커밋: `1440332ac455f105549b5f5d886a38cc9fedfea6`
+- 소스 변경 커밋: `4ce2af35ee9e0e7a6da56913d4922adc1e1e8544`
+- 검증 상태: 현재 질문은행의 EMP-09/10 및 EMP-17/18 실제 규칙 조합과 저근거 분기 로직을 대조해 원인을 확정했다. 의미별 문구 회귀 테스트 수정 및 CI는 후속 작업 예정. APK 미빌드, 실기기 UI 미검증.
