@@ -13116,3 +13116,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 전체 패턴 계획을 생성하는 `professional=true` 경로에서 반환된 `generalText`를 검사하도록 테스트 helper 수정. 제품 생성 경로와 필터링 동작은 변경하지 않음.
 - 기준 커밋: `b74237187d03daf860848e23fb3c37f293c2bc1f`; 테스트 수정 커밋: `86b46d2a9b4484d89243a0f4bedb1ecfdf04a605`.
 - 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:52:09 KST — 자원 대비 응답 수준 수정 CI 검증 완료
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트 강점 이야기, 공통 리포트 회귀 검증.
+- 대형 기능 모듈: 지표별 자원 대비 서술.
+- 작은 세부 모듈: :app:testDebugUnitTest, AssessmentNarrativeStoryIntegrationTest.
+- 변경 파일: `docs/WORK_LOG.md` (검증 기록만 추가).
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증 실제 결과 기록.
+- 검증 결과: 이전 fixture/IMPACT 기대값 수정 후 커밋 `3b97d01f8490e56cbd18af66f3f4c054b5e37199` run 51911318862/job 160497032788 정확한 checkout SHA 및 BUILD SUCCESSFUL(2m 4s) 확인. 자원 대비 응답 수준 문장 변경 커밋 `0b00005c48a5324e5ce7d67363087173abd8361a` run 51911427028/job 160497379632에서 실제 checkout SHA 일치, :app:testDebugUnitTest, BUILD SUCCESSFUL(2m 1s) 및 결과 success 확인.
+- 후속 조사: DraftAssessmentEngine.storyLevel의 SYMPTOM_EXPERIENCE × ENDORSED_BEHAVIOR 낮은 밴드에도 응답 수와 응답 수준 혼동 가능성 발견. 병행 branch 갱신으로 expected SHA 조건 두 차례 거부되어 해당 추가 변경은 공식 브랜치에 반영하지 않고 보류. 기존 커밋과 로그를 덮어쓰지 않았음. 다음 회차 최신 파일/CI부터 확인할 것.
+- 기준 커밋: `8b61e5dc514856614a4866d03567f7748c03b4a2`. 정확한 diff: 기존 WORK_LOG 내용 유지, 이 항목만 끝에 append. APK 미빌드 및 실제 기기 미검증; 마지막 성공 APK run 51744743068/artifact 17832591368/source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 새 소스와 구분.
