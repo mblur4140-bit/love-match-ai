@@ -15040,3 +15040,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `1440332ac455f105549b5f5d886a38cc9fedfea6`
 - 소스 변경 커밋: `4ce2af35ee9e0e7a6da56913d4922adc1e1e8544`
 - 검증 상태: 현재 질문은행의 EMP-09/10 및 EMP-17/18 실제 규칙 조합과 저근거 분기 로직을 대조해 원인을 확정했다. 의미별 문구 회귀 테스트 수정 및 CI는 후속 작업 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:44:23+09:00 KST — 저근거 공감 서술의 의미별 차이 회귀 테스트 보강
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공감 능력 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: 동일 도메인 다중 의미·저근거 서술 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.empathyDomainIntroducesItsSharedSceneOnceAcrossDistinctMeanings`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 실제 저근거 분기가 storyLevel 문구를 생성하지 않는 점을 확인해, 회귀 테스트가 구현 경로와 일치하면서도 의미 구분을 검증하도록 수정.
+- 변경 내용: 기존 테스트의 고근거용 해석 문구 기대값을 제거하고, 실제 저근거 서술에 새로 추가한 증상 경험 단서 문구와 개인 자원 단서 문구를 각각 검증하도록 변경했다. 동일 도메인 공통 장면이 각 보고서에 정확히 한 번만 나타나는 검증은 유지했다.
+- 기준 커밋: `bd4502172e5dfb6880179ca73b35798667a915c0`
+- 테스트 변경 커밋: `460cd38f340d524ba7b8b5667a7543a469c6ca86`
+- 검증 상태: 저근거 분기의 실제 출력 계약을 기준으로 회귀 기대값을 맞췄다. CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
