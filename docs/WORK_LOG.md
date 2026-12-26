@@ -14055,3 +14055,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: CI #2778 결과·정적 검증 기록을 담은 직전 로그 커밋 SHA를 이력으로 추가.
 - 검증 상태: 직전 커밋의 브랜치 반영과 로그 내용 확인 완료. 본 로그 항목의 결과 커밋은 다음 조회에서 확정.
+
+
+## 2026-12-26T18:32:07.713+09:00 KST — 일반·전문 리포트 중복 서술 경로 정적 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 인프라 정적 검증
+- 대형 기능 모듈: 공통 근거 프로필·패턴·자원 이야기 생성 및 일반/전문 리포트 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.analyze`, `generalNarrative`, `professionalNarrative`, `domainNarrative`, `AssessmentNarrativeInsightComposer.compose`, `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryComposer.compose`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 직전 점검 순서에 따라 같은 응답 근거가 영역 본문·패턴 분석·강점 이야기·프로필 이야기에서 중복 서술되는지 확인.
+- 변경 내용: 최신 HEAD `d4211802a7b2ede8ca9fc93df7e4d65ac1b463d2`에서 일반/전문 생성 경로를 재확인. 핵심 패턴 composer는 PERSONAL_RESOURCE 의미를 제외하고, story matcher는 PERSONAL_RESOURCE 근거만 사용하며, story composer는 storyId 중복 제거 및 최대 2개 제한을 적용함. planner도 insight ID 중복을 제거함. 1~2개 점수 응답은 별도 제한 문구를 사용하며 미채점 안내는 해당 domain 내부에서 한 번 생성됨. 기존 테스트에는 패턴·자원 이야기의 서로 다른 문장 및 여러 이야기의 도입 다양성 검증이 있음.
+- 발견/보류: `generalNarrative`와 `professionalNarrative` 양쪽에서 레거시 `profileStory(...)`와 신규 `storyText`를 모두 추가하는 구조는 확인됨. 다만 현재 확인한 소스 범위만으로 두 생성기가 동일 문장을 실제 출력하는지 또는 동일 근거를 반복하는지 확정하지 못했으므로 중복 오류로 판정하거나 소스를 변경하지 않음. 다음 단계에서 `AssessmentNarrativeEngine.profileStory`의 실제 구현·출력과 신규 이야기의 근거/문장 겹침을 통합 테스트로 대조해야 함.
+- 기준 커밋: `d4211802a7b2ede8ca9fc93df7e4d65ac1b463d2`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 항목은 조사 결과만 `docs/WORK_LOG.md`에 append-only 기록하며 제품 소스·테스트는 변경하지 않음.
+- 검증 상태: GitHub 공식 브랜치 소스 정적 검토 완료. 이번 턴에 테스트 재실행 없음. APK 미빌드, 실기기 UI 미검증.
