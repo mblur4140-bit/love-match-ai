@@ -11414,3 +11414,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `14ec93caf5a1e0c06cf917d7f4dd8e429c77b3f9`, `206dec5bcc9b4debace951652231fd06d867aeeb`.
 - 회귀 테스트 커밋: `5f303b238f83e2221a182b7c957a3f83b0f6999d`, `d54a875012d03e655db0dd7f7e58dfb6efcbe30e`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:35:44 KST — 중간 집중형 일반 문장에 넓은 응답 폭 반영
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분포 서술 엔진
+- 대형 기능 모듈: 일반 리포트 응답 분포 해석
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 CENTERED 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 동일 평균·동일 중간 집중형이라도 [0,2,2,4]와 [0,2,2,2]처럼 응답 폭이 다른 경우, 일반 문장이 중간 응답 중심이라는 점만 말해 두 프로필을 구분하지 못했음.
+- 변경 내용: 중간 응답이 절반 이상인 경우에도 range가 3점 이상이면 일부 문항에서 경험의 정도가 크게 달라진다는 추가 정보를 표현. range가 좁은 경우에는 기존 중간 중심 문장을 유지.
+- 기준 커밋: `ce96cd867d74894b85b225dc0def44180fba93e8`.
+- 소스 수정 커밋: `948bb66543f2d74ea5b38b8ee7852ec7f276aaaf`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
