@@ -904,9 +904,9 @@ internal object DraftAssessmentEngine {
             }
             .flatMap { it.evidence.asSequence() }
             .count { item ->
-                item.interpretedScore == null && item.selectedTexts.any { text ->
-                    text.contains("판단하기 어렵다") || text.contains("잘 모르겠다")
-                }
+                // Every non-context, non-safety null score is an excluded response,
+                // except the separately narrated bipolar recurrence-with-unknown-count item.
+                item.interpretedScore == null && !isUnquantifiedBipolarRecurrence(item)
             }
         if (uncertainCount == 0) return null
         return if (professional) {
