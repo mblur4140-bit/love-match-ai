@@ -13299,3 +13299,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `014cffd1e19ff2683790da82c391430d8c626cb3` (작업 로그 커밋에서 포함)
 - 정확한 diff 요약: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`의 무발생 기간 문장 검증 1건을 현재 문장으로 교체.
 - 검증 상태: 파일 수정 커밋 확인. 단위 테스트 재실행은 아직 수행하지 않음.
+
+
+## 2026-12-26T16:19:58 KST — 단일 검사 소수 응답 과잉 해석 회귀 기대값 정합
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·21개 검사 상세/질문/일반·전문 리포트 (ACTIVE)
+- 대형 모듈: 단일 검사 응답 분포 서술
+- 작은 모듈: `OneStageScoring.oneStageDistributionNarrative` 연계 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2688에서 중간 신호(0, 2, 0)를 높은 부담의 소수 응답으로 단정하는 과거 기대 문구가 현재의 분포 경계 기준과 충돌함.
+- 변경 내용: 중간 응답을 높은 부담 응답으로 잘못 분류하지 않도록 테스트가 해당 과잉 서술의 부재를 확인하게 수정. 점수 산식·응답 선택지·UI는 변경하지 않음.
+- 기준 커밋: `1053e5dd66a9f7d87c3a3f3533fec09137f7750c`
+- 결과 커밋: `3782e4d626d156e13f7023abd4416962840210be` (작업 로그 커밋에서 포함)
+- 정확한 diff 요약: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`의 소수 고부담 응답 기대 assertion 1건을 과잉 단정 금지 assertion으로 전환.
+- 검증 상태: 테스트 파일 수정 커밋 확인. 단위 테스트 재실행은 아직 수행하지 않음.
