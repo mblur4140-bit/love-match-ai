@@ -394,6 +394,7 @@ class AssessmentNarrativeStoryIntegrationTest {
             EvidenceMetric.IMPACT to ("자원이 일상에 보탬이 된 정도가" to "자원이 일상에 보탬이 된 정도에 관한 응답은"),
             EvidenceMetric.DURATION to ("자원 활용 기간이" to "자원 활용 기간은"),
             EvidenceMetric.EXPERIENCE_INTENSITY to ("자원이 도움이 된 체감 강도가" to "자원이 도움이 된 체감 강도는"),
+            EvidenceMetric.QUANTITY to ("자원 활용량은 이번 응답에서 상대적으로 낮게 나타났어요." to "자원 활용량 응답은"),
             EvidenceMetric.DIRECTIONAL_PREFERENCE to ("해당 방식에 대한 선호가" to "해당 방식에 대한 선호 응답은"),
             EvidenceMetric.ENDORSED_BEHAVIOR to ("자원을 행동으로 옮긴 정도는 이번 응답에서 상대적으로 낮게 나타났어요." to "자원 관련 행동 실행 정도에 관한 응답 수준은")
         )
