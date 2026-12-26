@@ -14458,3 +14458,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: #2803 성공 결과 및 최신 로그-only CI 상태 정정만 append. 제품 소스·테스트 변경 없음.
 - 검증 상태: 소스 SHA 전체 unit test 성공, 로그 포함 동일 소스 SHA의 추가 unit test도 성공. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:10:55.654+09:00 KST — 기억하기 어렵다 응답의 완전 미해석 영역 누락 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 검사 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 관련 검사 응답의 점수 제외·근거 제한·리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.omittedUnscoredResponseNote`, `DraftAssessmentBankTest.fullyUnscoredRememberDifficultyIsDisclosedWithoutDomainInference`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 직전 미해석 응답 안내 수정의 ACTIVE 검사 전체 적용 범위를 확장하던 중, “기억하기 어렵다”처럼 기존 helper가 정확한 두 표현만 찾는 응답이 완전히 미해석된 영역에서 누락되는 경로를 고정.
+- 재현 시나리오: route 131 양극성 관련 검사에서 BIP-14의 “기억하기 어렵다”(선택 index 5)만 응답하고 나머지는 건너뛴다. BIP-14는 점수화되지 않은 응답이지만 현재 helper의 “판단하기 어렵다”/“잘 모르겠다” 문자열 조건에 맞지 않아, 해당 영역이 점수·서술에서 빠지면서 미해석 안내도 누락된다.
+- 테스트 변경: 응답 수 1, 점수화 응답 수 0, 평균 null을 확인하고 일반·전문 리포트의 제외 안내 및 영역 제목 미생성을 검사하는 회귀 테스트를 추가.
+- 기준 커밋: `7a2433385c1aab63f62f01a6d162ea9abbc4b13c`
+- 테스트 커밋: `0062388168d64c3e34df272ab9a334e672a3bccf`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: 테스트 파일에 `fullyUnscoredRememberDifficultyIsDisclosedWithoutDomainInference` 1개 추가. 제품 소스는 아직 변경하지 않음.
+- 검증 상태: 테스트 우선 RED 단계. 실행 결과는 아직 없음. APK 미빌드, 실기기 UI 미검증.
