@@ -50,10 +50,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 | 현재 공식 브랜치 HEAD 확인 | 완료 | `17ed50c287e740409de5810c4568fd08195b330e` |
 | 기준 HEAD의 push CI 확인 | 완료 | run `52012275284`, status `completed`, conclusion `success` |
 | 프로필 row와 관계 연결의 개념/API 분리 | 1차 확인 완료 | 이전 코드 조사; 이번 묶음에서 실제 생성 경로까지 추적 필요 |
-| AuthGate 회원가입/게스트 전환 추적 | 미착수 | 호출 함수와 요청 payload, 사용자 ID 처리 추적 |
-| profiles 테이블 최초 생성·trigger·RLS 전체 조사 | 미착수 | migration뿐 아니라 schema/seed/함수/정책 파일 전체 검색 |
-| 신규 가입 직후 profile row 생성 보장 여부 | 미착수 | 코드·DB 정의 근거로 결론 |
-| 프로필 저장·복원·부분 실패 흐름 통합 감사 | 진행 예정 | CloudProfileSync 및 AuthScreen/MainActivity 경로 대조 |
+| AuthGate 회원가입/게스트 전환 추적 | 1차 완료 | 이메일 가입과 게스트 signup 요청/metadata, 세션 저장 호출 확인. 계정 영구 전환 경로는 추가 조사 필요 |
+| profiles 테이블 최초 생성·trigger·RLS 전체 조사 | 부분 완료 | backend schema의 profiles FK/RLS/본인 insert·update 정책 및 backend trigger migration 확인. top-level migration 경로와 운영 적용 여부는 미확인 |
+| 신규 가입 직후 profile row 생성 보장 여부 | 조건부 보장 구조 확인 | backend auth hardening migration 적용 시 auth.users AFTER INSERT trigger가 row 생성. 실제 프로젝트 적용 여부와 top-level migration만 적용한 환경은 미검증 |
+| 프로필 저장·복원·부분 실패 흐름 통합 감사 | 부분 완료 | load 본인 row 조회/누락 오류, save upsert, MainActivity 로그인 토큰 변경 시 설정 일부 load 확인. 전체 저장 복원/부분 실패 경로 추가 조사 필요 |
 | 회귀 테스트/최소 수정 | 미착수 | 재현 가능한 결함 확인 시에만 수행 |
 | 운영 DB 및 실기기 검증 | 미검증 | 접근/실행 권한과 실제 테스트 필요 |
 
@@ -83,3 +83,16 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 마스터 계획 연결: `docs/MASTER_WORK_PLAN.md` → `e4b29ca7d7792446a610196b3f1e0aa92a8177f5`
 - 각 쓰기 직후 `docs/WORK_LOG.md`에 별도 append-only 기록을 추가했다. 마지막 기록 커밋은 `8d6843d438340bc940188ffc075a962d2fddc4e5`.
 - 위 SHA는 순차 변경 이력이며, 재접속 시 이 문서의 SHA를 현재 HEAD로 간주하지 말고 live branch를 다시 조회한다.
+
+
+## 8. 2026-12-27 재개 후 프로필 생명주기 감사 진행 기록
+
+- 기준 브랜치 HEAD(조사 기준): `5f51820f845de98e828ff0bee64a047988acfdab`
+- AuthScreen: 이메일 가입은 Supabase Auth `signup`에 nickname/referral_code/country_code/locale_tag/birth_date metadata를 전달한다. 응답 access_token이 있으면 `storeSession`으로 세션 저장을 요청하고, 이메일 인증이 필요한 경우 로그인 화면으로 전환한다. 게스트 시작은 `signup`에 nickname/display_name/country_code/locale_tag를 전달하고 세션 저장을 요청한다.
+- DB 자동 생성: `backend/supabase/migrations/20261220_auth_profile_hardening.sql`에 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile` 및 `public.handle_new_auth_user()`가 존재한다. `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`는 같은 함수를 교체하고 국가 가입 가능 여부/게스트 여부/생년월일 검증 후 profiles insert를 수행하지만, 해당 파일 자체에는 trigger 생성문이 없다.
+- 문서상 적용 절차: README.md는 `backend/supabase/schema.sql` 다음 `backend/supabase/migrations/20261220_auth_profile_hardening.sql` 등을 Supabase SQL Editor에서 실행하도록 안내한다. 따라서 이 문서의 수동 적용 경로에서는 trigger 생성 SQL이 포함된다. 실제 운영 DB 반영 여부는 미확인.
+- RLS: backend schema는 profiles RLS를 켜고 본인 row insert/update 정책을 정의한다. backend hardening migration은 본인 row delete 정책도 추가한다.
+- 앱 동작: `CloudProfileApi.load()`는 `/auth/v1/user`에서 본인 ID를 가져와 profiles row를 조회하며 row가 없으면 오류를 반환한다. `CloudProfileApi.save()`는 `POST /rest/v1/profiles?on_conflict=id` upsert를 사용한다. MainActivity는 access token 변경 시 seeking_romantic을 load하되 실패는 false 기본값으로 처리한다.
+- 미해결 핵심: top-level `supabase/migrations` 경로의 실제 배포 기준 및 backend 수동 SQL 경로와의 관계, trigger가 누락된 환경의 자동 복구 여부, 운영 DB 적용 상태. top-level guest migration에 trigger 생성문이 없다는 사실만으로 실제 trigger가 없다고 단정하지 않는다.
+- 변경 판단: 현재 확인된 코드상 backend migration + schema 적용 경로에서는 신규 Auth user의 profiles row 자동 생성 구조가 있다. 운영 적용 여부를 알 수 없고 배포 경로가 둘로 나뉘어 있어 앱 코드 임의 수정은 보류하고 배포 기준/마이그레이션 정합성 조사를 계속한다.
+- 다음 행동: README의 수동 적용 SQL 목록과 top-level migration 순서/의존성, CI·배포 자동화 유무를 확인하고 계정 전환 및 profile 복원 경로를 추가 추적한다.
