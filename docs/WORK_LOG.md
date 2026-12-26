@@ -11925,3 +11925,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `101292b0a0a985b5ac611d7977880eeb7786c645`.
 - 회귀 테스트 수정 커밋: `81f186bc7da0f4e86e489f75f313cb8681fa3cbe`.
 - 검증 상태: 수정 저장 확인. 후속 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:18:52 KST — NBTI 맥락 대비의 일반 문장 기준과 7개 지표 전수 테스트 정합성
+
+- 앱 페이지: 검사 허브 → NBTI 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 공통 문항 맥락 대비 서술
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes`의 DIRECTIONAL_PREFERENCE 기대 문구
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트에서 내부 축의 양·음 부호를 직접 노출하지 않고 '한쪽 방향/반대 방향'의 독자 친화 표현으로 정리한 뒤, 7개 측정 기준 전수 테스트 하나가 이전의 부호 명시 문구를 계속 기대하고 있었음.
+- 변경 내용: 실제 NBTI fixture(+2/+2/+2, -2/-2/-2)에서 생성되는 일반 문구인 '한쪽 방향의 선호가 나타났고 / 반대 방향의 선호가 나타났어요'로 기대값을 동기화. 부호를 내부적으로 판단하는 동작은 유지.
+- 실패 원인 판정: 이전 커밋 CI #2574·#2575 이전 단계의 실패는 구형 assertion과의 불일치. 최신 테스트 수정분에서 같은 기대 문구를 일치시킴.
+- 기준 커밋: `cf12467c2c517d4582aca48760c984bd87d396e2`.
+- 테스트 수정 커밋: `cf12467c2c517d4582aca48760c984bd87d396e2`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
