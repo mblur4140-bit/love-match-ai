@@ -1450,6 +1450,9 @@ internal object DraftAssessmentEngine {
     private fun domainNarrative(
         domain: DraftDomainResult, professional: Boolean
     ): String {
+        if (domain.evidence.any { it.questionId == "AUT-15" || it.questionId == "AUT-16" }) {
+            return autismDevelopmentalHistoryNarrative(professional)
+        }
         val mean = domain.meanScore ?: return when (domain.meaning) {
             DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain, professional)
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
@@ -1601,17 +1604,18 @@ internal object DraftAssessmentEngine {
         }
     }
 
+    private fun autismDevelopmentalHistoryNarrative(professional: Boolean): String =
+        if (professional) {
+            "발달 시기와 여러 생활 장면에 관한 자기보고는 현재 특성의 발달 맥락을 보완하는 단서입니다. 다만 두 문항만으로 발달 초기부터의 지속성이나 모든 환경에서의 일관성을 확정할 수 없으므로, 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
+        } else {
+            "어린 시절부터 여러 생활 장면에 걸쳐 이어진 경험은 현재 특성을 이해하는 중요한 맥락이에요. 다만 이 두 문항만으로 발달 이력이나 모든 환경에서의 지속성을 확정할 수는 없으므로, 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+        }
     private fun contextOnlyNarrative(domain: DraftDomainResult, professional: Boolean): String {
         if (domain.answered == 0) {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
         }
         val questionIds = domain.evidence.map { it.questionId }.toSet()
         return when {
-            questionIds.any { it == "AUT-15" || it == "AUT-16" } -> if (professional) {
-                "발달력 및 상황 간 일관성 항목은 맥락 정보로 분리하여 점수화하지 않았습니다. 현재 자기보고 점수만으로 발달 초기부터의 지속성과 여러 환경에서의 양상을 확정할 수 없으므로, 발달 이력·주변 관찰·환경별 기능 영향을 별도로 확인해야 합니다."
-            } else {
-                "발달 시기와 환경 범위는 점수에 합산하지 않은 별도 맥락이에요. 현재 특성 점수만으로는 어린 시절부터 이어졌는지나 여러 환경에서 비슷하게 나타났는지 판단할 수 없으므로, 발달 이력과 가정·학교·일상에서의 경험을 함께 살펴야 해요."
-            }
             "TR-00" in questionIds -> if (professional) {
                 "사건 맥락 항목은 증상 점수에 합산하지 않았습니다. 사건 특성과 이후 반응은 별도 근거로 확인해야 하며, 이 맥락 정보만으로 외상 사건 기준이나 진단을 확정하지 않습니다."
             } else {
@@ -1633,9 +1637,9 @@ internal object DraftAssessmentEngine {
                 "반응이 가장 강해지기까지 걸린 시간은 빈도 점수와 별도로 살펴봐요. 강도가 빠르게 높아지는 양상과 얼마나 자주 발생하는지는 서로 다른 정보예요."
             }
             questionIds.any { it == "ALC-04" || it == "ALC-07" } -> if (professional) {
-                "음주가 일어나는 상황과 조절 시도는 음주량·빈도 점수에 합산하지 않는 보조 정보입니다. 음주 동기와 상황, 조절 시도의 지속 가능성을 별도로 확인해야 합니다."
+                "맥락 확인 응답 ${domain.answered}건은 점수나 종합지수에 더하지 않았습니다. 음주가 일어나는 상황과 조절 시도는 음주량·빈도와 별개인 보조 정보이며, 음주 동기와 조절 시도의 지속 가능성을 별도로 확인해야 합니다."
             } else {
-                "음주가 일어나는 상황과 조절을 시도한 경험은 음주량·빈도 점수와 별개로 살펴봐요. 음주가 어떤 기능을 하는지와 조절 시도가 생활에서 얼마나 이어지는지 이해하는 데 도움이 되는 맥락이에요."
+                "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 점수나 종합지수에 더하지 않고 살펴봐요. 음주가 일어나는 상황과 조절을 시도한 경험은 음주량·빈도와 별개로, 음주가 어떤 기능을 하는지 이해하는 데 도움이 되는 맥락이에요."
             }
             else -> if (professional) {
                 "이 영역의 맥락 확인 응답 ${domain.answered}건은 점수나 종합지수에 합산하지 않았습니다. 응답이 나타난 배경을 이해하기 위한 참고 정보로만 활용합니다."
