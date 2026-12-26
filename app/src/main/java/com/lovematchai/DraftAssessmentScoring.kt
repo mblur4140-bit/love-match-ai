@@ -897,8 +897,26 @@ internal object DraftAssessmentEngine {
         storyText?.let { append("\n\n$it") }
         omittedUnscoredResponseNote(domains, professional = false)?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
-        if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
+        if (safety.isNotEmpty()) append("\n\n${safetyGuidance(safety)}")
 
+    }
+
+    private fun safetyGuidance(safety: List<DraftAnswerEvidence>): String {
+        val questionIds = safety.map { it.questionId }.toSet()
+        val guidance = buildList {
+            if ("MOOD-13" in questionIds) {
+                add("죽고 싶거나 스스로를 다치게 할 생각이 지금도 이어지거나 스스로 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 바로 알리세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청하세요. 대한민국에서는 자살예방상담전화 109를 24시간 이용할 수 있습니다.")
+            }
+            if ("ALC-12" in questionIds) {
+                add("음주 후에는 운전이나 기계 조작을 하지 말고 위험한 이동을 피하세요. 음주와 관련해 다치거나 안전이 위협받은 일이 있었다면 의료진 또는 중독 관련 전문기관과 상의해 안전한 대처 방법을 확인하세요.")
+            }
+            if ("ATE-16" in questionIds) {
+                add("구토 유도·하제 사용·장시간 금식·몸을 해칠 정도의 운동이 있었다면 자신을 비난하거나 혼자 해결하려 하지 말고 의료·정신건강 전문가와 상의하세요. 몸 상태가 급격히 나빠지거나 응급 증상이 있으면 즉시 응급 진료를 받으세요.")
+            }
+        }
+        return guidance.ifEmpty {
+            listOf("일부 응답은 일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다. 현재 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
+        }.joinToString("\n")
     }
 
     private fun omittedUnscoredResponseNote(
@@ -962,7 +980,8 @@ internal object DraftAssessmentEngine {
         omittedUnscoredResponseNote(domains, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전에 관한 응답\n")
-            append("일부 응답은 일반 영역 점수와 분리해 살펴봤습니다. 현재 안전이 걱정되거나 일상 유지가 어려울 정도라면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.\n\n")
+            append(safetyGuidance(safety))
+            append("\n\n")
         }
         if (coverage < 0.8) {
             append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
