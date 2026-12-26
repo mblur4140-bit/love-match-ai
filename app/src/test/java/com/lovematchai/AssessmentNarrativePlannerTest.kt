@@ -266,6 +266,8 @@ class AssessmentNarrativePlannerTest {
     @Test fun mixedResponsesWithoutContextTagsDescribeQuestionDifferencesNotSituationalCauses() {
         val cases = listOf(
             EvidenceMetric.FREQUENCY to "경험 빈도는 대체로 비슷하지만, 일부 문항에서는 더 자주 나타나요.",
+            EvidenceMetric.OCCURRENCE_COUNT to "변화 시기의 발생 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요.",
+            EvidenceMetric.OBSERVATION_COUNT to "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요.",
             EvidenceMetric.IMPACT to "일상에 미치는 영향은 대체로 비슷하지만, 문항에 따라 무게가 달라졌어요.",
             EvidenceMetric.DURATION to "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 지속 시간이 달라졌어요.",
             EvidenceMetric.EXPERIENCE_INTENSITY to "경험이 다가오는 강도는 대체로 비슷하지만, 문항에 따라 체감 강도가 달랐어요.",
@@ -486,6 +488,8 @@ class AssessmentNarrativePlannerTest {
     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
         val cases = listOf(
             Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"),
+            Triple(EvidenceMetric.OCCURRENCE_COUNT, "EPISODE_COUNT", "서로 구분되는 변화 시기가 더 많이 보고됐고" to "보고된 변화 시기는 상대적으로 적었어요"),
+            Triple(EvidenceMetric.OBSERVATION_COUNT, "OBSERVATION_COUNT", "주변에서 변화를 알아차렸다고 언급한 횟수가 더 많았고" to "그런 언급은 상대적으로 적었어요"),
             Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 동의가 적은 반응이 많았어요"),
             Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"),
             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
