@@ -1576,7 +1576,7 @@ internal object OneStageScoring {
         val observation = if (test == OneStageTestId.PSYCHOPATHY) {
             when {
                 domain.meanSignal < 1.6 -> "${meaning}은 이번 응답에서 두드러지지 않았습니다."
-                domain.meanSignal < 2.4 -> "${meaning}은 상황에 따라 달라지는 모습으로 나타났습니다."
+                domain.meanSignal < 2.4 -> "${meaning}은 중간 범위로 나타났습니다."
                 else -> "${meaning}은 이번 응답에서 비교적 뚜렷하게 나타났습니다."
             }
         } else {
