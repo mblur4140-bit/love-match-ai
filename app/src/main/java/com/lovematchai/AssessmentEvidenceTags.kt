@@ -239,12 +239,39 @@ internal object AssessmentNarrativeEngine {
             minimum <= 0.5 && maximum >= 3.5
         }
         val pattern = when {
-            range >= 3.0 -> buildString {
-                append("이 영역의 $signalLabel 응답은 문항에 따라 차이가 크게 나타나요. 한 가지 모습으로 묶기보다 어떤 경험에서 차이가 커지는지 나누어 살펴보는 편이 정확해요.")
-                if (opposingResponses) append(" 낮은 응답과 높은 응답이 함께 있어 평균 하나로는 이 차이를 충분히 설명하기 어려워요.")
+            meaning == "PERSONAL_RESOURCE" && range >= 3.0 ->
+                "필요한 순간에는 이 자원을 자연스럽게 꺼내 쓰지만, 모든 상황에서 같은 힘으로 이어지지는 않아요."
+            meaning == "PERSONAL_RESOURCE" && range >= 1.5 ->
+                "이 자원은 대체로 활용되고 있어요. 다만 상황에 따라 꺼내 쓰기 쉬운 정도가 달라져요."
+            meaning == "PERSONAL_RESOURCE" ->
+                "여러 장면에서 이 자원을 비교적 꾸준히 활용하는 모습이 보여요."
+            range >= 3.0 -> when (scored.first().metric) {
+                EvidenceMetric.FREQUENCY -> "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
+                EvidenceMetric.AGREEMENT -> "마음이 가는 설명과 그렇지 않은 설명이 뚜렷하게 갈려요."
+                EvidenceMetric.IMPACT -> "일상에 미치는 무게가 가벼운 때와 크게 느껴지는 때로 나뉘어요."
+                EvidenceMetric.DURATION -> "짧게 지나가는 때와 오래 이어지는 때의 차이가 커요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호가 한 방향으로 고정되기보다 상황에 따라 달라져요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
             }
-            range >= 1.5 -> "이 영역의 $signalLabel 응답은 대체로 비슷한 방향을 보이지만, 세부 내용에 따라 차이도 함께 나타나요."
-            else -> "이 영역의 $signalLabel 응답은 여러 문항에서 비슷한 수준으로 모여 있어요."
+            range >= 1.5 -> when (scored.first().metric) {
+                EvidenceMetric.FREQUENCY -> "대체로 비슷한 빈도로 나타나지만, 상황에 따라 잦아지는 때도 있어요."
+                EvidenceMetric.AGREEMENT -> "전반적으로 비슷한 설명에 공감하지만, 일부 주제에서는 생각이 달라져요."
+                EvidenceMetric.IMPACT -> "생활에 미치는 영향은 대체로 비슷하지만, 상황에 따라 무게가 달라져요."
+                EvidenceMetric.DURATION -> "대체로 비슷한 시간 이어지지만, 때로는 길어지거나 짧아져요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "대체로 비슷한 강도로 다가오지만, 때로는 체감이 달라져요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호의 큰 방향은 유지되지만, 상황에 따라 선택이 달라져요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙한 행동 방식은 대체로 유지되지만, 상황에 따라 실행 정도가 달라져요."
+            }
+            else -> when (scored.first().metric) {
+                EvidenceMetric.FREQUENCY -> "이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."
+                EvidenceMetric.AGREEMENT -> "이 설명에 대한 생각은 여러 주제에서 한결같은 편이에요."
+                EvidenceMetric.IMPACT -> "생활에 미치는 영향은 여러 장면에서 비교적 일정해요."
+                EvidenceMetric.DURATION -> "이 경험이 이어지는 시간은 비교적 일정한 편이에요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 다가오는 강도는 비교적 일정한 편이에요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향이 비교적 한결같아요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 방식은 여러 장면에서 비교적 꾸준히 이어져요."
+            }
         }
         val distributionBase = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(minimum)}~${"%.2f".format(maximum)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
         val distribution = if (opposingResponses) {
