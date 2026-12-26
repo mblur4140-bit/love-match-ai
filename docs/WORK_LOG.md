@@ -10681,3 +10681,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `aa4190564ce8cda79cef45f299b3513ac2138957`.
 - 테스트 커밋: `a567c31013694fea48518c1befa9f9b7292f6602`.
 - 검증 상태: 테스트 저장 확인. CI 대기. APK 미빌드.
+
+
+### 2026-12-26T11:17:18+09:00 KST — 소수 응답 전문 설명의 행동 지표 라벨 정리
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 검사 전문 리포트(118–135)
+- 대형 기능 모듈: 응답 수가 적은 영역의 측정 한계 설명
+- 작은 세부 모듈: `DraftAssessmentEngine.metricLabel`의 `ENDORSED_BEHAVIOR` 표시명
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 잔여 내부 용어 점검 중 소수 응답 전문 설명에서 `행동·경험 신호`라는 분석 중심 측정 라벨이 노출될 수 있음을 확인.
+- 변경 내용: 표시명을 `행동 경험 정도`로 교체. 실제 점수·측정 정의·문항·유형 판정은 변경하지 않음.
+- 기준 HEAD: `6dbbf3455756e5f021d3d734ff9ded0dbc6cecda`.
+- 소스 커밋: `eaaa615058f535046f889faee4bc14f4fd663fc0`.
+- 검증 상태: 저장 확인. CI 대기. APK 미빌드.
