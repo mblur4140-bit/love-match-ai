@@ -10603,3 +10603,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `5dab893333f85f0b8c15e6ce2334c6b983dd31d3`.
 - 테스트 수정 커밋: `737a5e115d241221ffae0bd9602c2374e188dcda`.
 - 검증 상태: 기대값 보정 저장 확인. 최신 CI 실행 대기. APK 미빌드.
+
+
+### 2026-12-26T11:01:06.677+09:00 KST — 일반 서술 교체 후 미사용 지표 라벨 계산 제거
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 공통 응답 근거 기반 서술 엔진
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 미사용 `metricLabel` 계산
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 서술을 지표별 생활 언어로 직접 구성하도록 변경한 뒤 이전 분석 라벨 문자열 계산이 더 이상 소비되지 않음.
+- 변경 내용: 미사용 `metricLabel` 지역 변수 계산만 제거. 전문 리포트의 숫자 분포 및 점수·유형 산출에는 영향 없음.
+- 기준 HEAD: `7ae2b33aea1d1b6393d7a7e654235868d8c29b72`.
+- 소스 정리 커밋: `1c0e875ccfa1afc8efa1541910d6c2bcf373a58a`.
+- 검증 상태: 저장 확인. 최신 회귀 테스트 CI 대기. APK 미빌드.
