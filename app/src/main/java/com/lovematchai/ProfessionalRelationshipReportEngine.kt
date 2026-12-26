@@ -402,7 +402,9 @@ object ProfessionalAssessmentReportEngine {
                 practicalGuidance = "점수 차이가 나타난 영역에서 실제 경험을 하나씩 떠올려 보세요. 일상과 일·학습, 친구·공동 활동에서 내가 맡은 역할과 기대가 무엇이었는지, 시간과 에너지가 충분했는지, 함께한 사람과의 관계가 어땠는지 기록하면 차이가 생긴 조건을 더 구체적으로 이해할 수 있습니다."
             )
         } else null
-        val ranked = report.dimensions.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
+        val ranked = report.dimensions
+            .filter { item -> report.responses.count { it.dimensionId == item.dimension.id } >= 3 }
+            .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
         val stronglyTilted = ranked.filter { kotlin.math.abs(it.rightPercent - 50) >= 20 }
         val balanced = ranked.filter { kotlin.math.abs(it.rightPercent - 50) <= 10 }
         val developing = ranked.filter { kotlin.math.abs(it.rightPercent - 50) in 11..19 }
@@ -530,7 +532,7 @@ object ProfessionalAssessmentReportEngine {
                     }
                 }
             },
-            evidence = "각 영역에서 직접 답한 질문이 2개 이상인 경우만 조합 비교에 사용했습니다. 영역별 점수는 별개의 자기보고 응답이며, 상관관계나 인과관계를 검증한 통계 분석은 아닙니다.",
+            evidence = "각 영역에서 직접 답한 질문이 3개 이상인 경우만 조합 비교에 사용했습니다. 영역별 점수는 별개의 자기보고 응답이며, 상관관계나 인과관계를 검증한 통계 분석은 아닙니다.",
             practicalGuidance = "대비되는 두 영역이 제시되었다면 각각의 선택이 실제로 나타났던 장면을 하나씩 기록해 보세요. 사람, 목표, 시간 압박, 감정 상태 중 무엇이 달랐는지 비교하되, 검사 결과에 맞추어 경험을 끼워 맞추지는 마세요. 비슷한 방향의 영역은 두 경향이 함께 나타났던 경험이 있는지 확인해 보세요."
         )
         val profileSection = ProfessionalReportSection(
@@ -597,7 +599,7 @@ object ProfessionalAssessmentReportEngine {
             title = "나의 본질과 핵심 작동 방식",
             finding = buildString {
                 if (directlySupportedAreas.isEmpty()) {
-                    append("현재는 두 개 이상의 직접 응답이 확보된 영역이 없어 핵심 작동 방식을 하나의 이야기로 묶기 어렵습니다. 결과를 확정적인 자기 설명으로 받아들이기보다 추가 응답과 실제 경험을 함께 살펴보는 것이 적절합니다.")
+                    append("현재는 세 개 이상의 직접 응답이 확보된 영역이 없어 핵심 작동 방식을 하나의 이야기로 묶기 어렵습니다. 결과를 확정적인 자기 설명으로 받아들이기보다 추가 응답과 실제 경험을 함께 살펴보는 것이 적절합니다.")
                 } else {
                     if (dominantAreas.isNotEmpty()) {
                         append("이번 응답에서 비교적 뚜렷한 선호가 확인된 영역은 ")
@@ -630,7 +632,7 @@ object ProfessionalAssessmentReportEngine {
                 }
                 append("결국 이번 결과는 당신을 한 문장이나 하나의 유형으로 고정하기보다, 반복해서 편안하게 선택한 방식과 상황에 따라 달라진 선택을 함께 이해하도록 돕는 자료입니다. 실제 경험이 결과와 다르다면 경험을 우선해 해석을 조정하세요.")
             },
-            evidence = "핵심 서술에는 영역별 직접 응답이 2개 이상인 결과와 실제 문항별 응답만 사용했습니다. 뚜렷한 선호는 50%에서 20%p 이상, 균형에 가까운 응답은 10%p 이내로 구분했습니다. 문항 간 차이는 선택 강도의 차이로만 해석하며 원인이나 실제 행동을 단정하지 않습니다.",
+            evidence = "핵심 서술에는 영역별 직접 응답이 3개 이상인 결과와 실제 문항별 응답만 사용했습니다. 뚜렷한 선호는 50%에서 20%p 이상, 균형에 가까운 응답은 10%p 이내로 구분했습니다. 문항 간 차이는 선택 강도의 차이로만 해석하며 원인이나 실제 행동을 단정하지 않습니다.",
             practicalGuidance = buildString {
                 append("뚜렷한 선호가 확인된 영역에서는 그 방식이 실제로 도움이 된 경험과 부담이 된 경험을 각각 찾아보세요. ")
                 append("균형에 가까운 영역에서는 상황에 따라 어떤 기준으로 한쪽을 선택하는지 살펴보세요. ")
