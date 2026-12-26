@@ -10835,3 +10835,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `8aa3c67ab48524d28474c5fbc44d7fe451f412b1`.
 - 소스 커밋: `0c9dacf9c289d0c08977a2f2d9826f3f0a1021bb`.
 - 검증 상태: 소스 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 11:35:52 KST — CORE DNA 상태표에 구형 탭 복원 전환 정책 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 메뉴 상태 기준 문서 보완
+- 대형 기능 모듈: 구형 라우트의 신규 진입 및 상태 복원 처리
+- 작은 세부 모듈: `docs/MENU_USAGE_STATUS.md`의 CORE DNA 정리 문구
+- 변경 파일: `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 구형 CORE DNA 진입 정리 범위에 이전 앱 상태에서 저장된 라우트 복원 시의 fallback 전환도 포함됨.
+- 변경 내용: 구형 궁합 화면 버튼뿐 아니라 이전 앱 상태에서 복원된 구형 검사 탭도 ACTIVE 21개 검사 허브로 연결된다는 점을 메뉴 상태 기준에 명시.
+- 기준 HEAD: `01ef7c36e3d196869c7194d6b39fa8f53fe96491`.
+- 문서 커밋: `5fe4a76c7660e622911ce848a667604cb9f14b70`.
+- 검증 상태: 상태표 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
