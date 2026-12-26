@@ -1194,7 +1194,11 @@ internal object DraftAssessmentEngine {
         if (domain.scoredCount < 3) {
             // Keep the item-level evidence limitation, but anchor it in this
             // facet's actual life scene instead of repeating one generic opener.
-            return "${storyScene(domain.domain)} ${limitedEvidenceNarrative(domain, mean, professional)}"
+            return listOfNotNull(
+                storyScene(domain.domain),
+                limitedEvidenceNarrative(domain, mean, professional),
+                unscoredResponseNote(domain, professional)
+            ).joinToString(" ")
         }
         val scores = domain.evidence.mapNotNull { it.interpretedScore }
         val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
@@ -1203,11 +1207,30 @@ internal object DraftAssessmentEngine {
         val opening = "$scene $story"
         val contextualOpening = opening
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
-        if (!professional) return listOfNotNull(contextualOpening, personalizedStory).joinToString(" ")
+        if (!professional) {
+            return listOfNotNull(
+                contextualOpening,
+                personalizedStory,
+                unscoredResponseNote(domain, professional)
+            ).joinToString(" ")
+        }
         val detail = if (domain.scoredCount < domain.answered) {
-            "판단하기 어렵다고 답한 내용은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
+            "판단하기 어렵다고 답한 ${domain.answered - domain.scoredCount}개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
         } else null
         return listOfNotNull(scene, personalizedStory, detail).joinToString(" ")
+    }
+
+    private fun unscoredResponseNote(
+        domain: DraftDomainResult,
+        professional: Boolean
+    ): String? {
+        val unscoredCount = domain.answered - domain.scoredCount
+        if (unscoredCount <= 0) return null
+        return if (professional) {
+            "판단하기 어렵다고 응답한 ${unscoredCount}개 항목은 점수 산출에서 제외했습니다."
+        } else {
+            "판단하기 어렵다고 답한 ${unscoredCount}개 항목은 점수에 더하지 않았어요. 이번 해석은 점수화된 응답을 중심으로 살펴봐 주세요."
+        }
     }
 
     private fun bipolarDurationNoEpisodeNarrative(
