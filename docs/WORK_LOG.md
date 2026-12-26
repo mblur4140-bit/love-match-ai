@@ -13219,3 +13219,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: BIP-01·02의 반복/횟수 미상 응답과 BIP-17의 동일 시기·서로 다른 시기·기억 어려움 세 조합을 실제 기존 선택지로 구성. 일반·전문 리포트가 각 시기 응답을 정확히 반영하면서 반복 횟수를 추정하지 않고, 더 이상 시기 확인 불가 문장을 중복 생성하지 않는지 검사.
 - 기준 커밋: `e2538a06627c5f6fd7e46a3127f175401beed0ed`; 테스트 변경 커밋: `c5228370d1f687ca3e7c0ee94b7193566e05cc06`.
 - 검증 상태: GitHub 저장 확인. BIP-17 조합 테스트와 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 16:01:52 KST — 양극성 관련 별도 기분·에너지 저하 시기 응답 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 관련 자기보고 검사(131) 일반·전문 리포트
+- 대형 기능 모듈: 점수화하지 않는 시기 맥락 응답의 질적 해석
+- 작은 세부 모듈: `DraftAssessmentEngine.bipolarLowPeriodNarrative`, `generalNarrative`, `professionalNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 질문은행의 BIP-16은 별도의 기분·에너지 저하 시기 유무를 묻는 CONTEXT_ONLY 항목인데, 기존 리포트는 BIP-17 시기 관계만 서술하고 BIP-16의 응답을 누락했음.
+- 변경 내용: BIP-16의 '없었다/그런 시기가 있었다/잘 모르겠다' 세 응답을 일반·전문 리포트에 각각 중립적으로 보존. 별도 저하 시기 보고를 진단명으로 바꾸지 않고, 맥락 정보이며 점수에 합산하지 않는다고 표시. BIP-17 동시·상이 시기 응답 및 반복 횟수 미확정 문구와 분리.
+- 기준 커밋: `c1d88b53ca104edbf324bfe636e61213e54e4e14`; 소스 변경 커밋: `c8d24a03a6c26672e9cb335ff776748d178ea0d2`.
+- 검증 상태: GitHub 저장 확인. BIP-16 세 선택지의 일반·전문 문장 및 점수 비합산 회귀 테스트 추가 예정. APK 미빌드.
