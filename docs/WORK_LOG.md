@@ -14024,3 +14024,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 20b1ff86e1052d1f16d9affe56ea833302315767 (테스트 파일 수정)
 - 정확한 diff 요약: assertTrue(quantity.contains("자원 활용량")) → assertTrue(quantity.contains("자원의 활용량"))
 - 검증 상태: CI run 51927389638은 400개 중 1개 테스트 실패로 종료. 실패 원인은 위 테스트 기대 문자열 불일치로 확인했으며, 수정 커밋 후 전체 단위 테스트 CI 재실행 결과는 아직 미확정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T18:29:17.897+09:00 KST — QUANTITY 자원 서술 테스트 CI #2778 성공 및 공통 리포트 경로 재검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 검사 서술 엔진의 CI 결과 및 정적 경로 검증 기록
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 공통 근거 기반 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.generalNarrative`, `professionalNarrative`, `domainNarrative`, `limitedEvidenceNarrative`, `unscoredResponseNote`, `AssessmentNarrativeInsightComposer.compose`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 이전 턴에서 대기 중이던 QUANTITY/PERSONAL_RESOURCE 서술 회귀 테스트 CI 결과를 확정하고, 일반·전문 리포트의 근거 제한·미응답·판단 어려움·안전 안내 경로를 재대조.
+- 변경 내용: GitHub Actions #2778(run ID `51927728615`)이 source/test commit `20b1ff86e1052d1f16d9affe56ea833302315767`에서 전체 workflow success로 완료됐음을 기록. `Compile and run unit tests (no APK packaging)` 단계 성공 확인. 정적 재검토에서 일반·전문 리포트가 동일한 `domainNarrative` 근거 처리 경로를 공유하고, 3개 미만 점수 응답은 `limitedEvidenceNarrative`로 제한하며, 판단 어려움 응답은 평균에서 제외하고 별도 안내하고, 안전 응답은 별도 안내로 유지함을 확인. 현재 활성 문항 매핑에서는 PERSONAL_RESOURCE/QUANTITY 조합이 확인되지 않아 `metricLabel(QUANTITY)`의 “음주량” 문구를 실제 오표시로 판정하지 않았으며 불필요한 소스 변경은 하지 않음.
+- 기준 커밋: `7ca5d8814c9021bcac5aeb3106f4caa40242170b`
+- 검증 대상 소스·테스트 커밋: `20b1ff86e1052d1f16d9affe56ea833302315767`
+- 로그 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 항목은 CI 및 정적 검증 결과를 `docs/WORK_LOG.md`에 append-only로 추가하며 제품 소스·테스트는 변경하지 않음.
+- 검증 상태: CI #2778 전체 성공. 최신 공식 브랜치 HEAD는 `7ca5d8814c9021bcac5aeb3106f4caa40242170b`. APK 미빌드, 실기기 UI 미검증.
