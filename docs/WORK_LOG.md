@@ -16590,3 +16590,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 추가 테스트는 7개 맥락 문항을 각각 선택해 일반·전문 해석이 표시되고 선택지 문구가 재인용되지 않는지 확인한다.
 - 결과 커밋 SHA: context narrative `447f57078bfaffad2e29dda8d5ebf2b4de7b6a55`; context regression test `192ddfa5040ba92ace3d9ea744acd33c09970bdb`.
 - 검증 상태: GitHub updates succeeded. CI #3070 / `52025783010` in_progress, #3071 / `52025815788` in_progress. 앞선 metric test correction #3069 / `52025657663` in_progress. 완료/성공 판정 전이며 APK/device verification not performed.
+
+
+## 2026-12-27 09:06:00+09:00 KST — 양극성 맥락 전용 문항의 점수 제외 의미를 명확화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 양극성 기분 변화 체크 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: BIP-16/BIP-17 context-only narrative
+- 사용자 요청/이유: 답변을 그대로 반복하지 않고, 점수화하지 않은 맥락 응답이 결과 해석에 어떤 역할을 하는지 설명한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: BIP-16/BIP-17은 별도 저하 구간 및 변화 시기 관계를 묻는 맥락 항목이다. 기존 일반 맥락 문구가 단순 건수만 알리던 것을, 점수에는 합산하지 않으며 변화의 순서·지속 기간·기능 영향을 해석하는 데 사용한다는 안내로 교체했다. 기존 상세 timing/low-period narrative는 그대로 유지한다.
+- 결과 커밋 SHA: source `38760f5c0aeced1a94c133138524858f94fb7260`; test `f02f385e0f5d696afa64b43051ccd1788c82aa23`.
+- 검증 상태: GitHub updates succeeded. Matching CI runs pending; do not claim passing until confirmed. APK/device verification not performed.
