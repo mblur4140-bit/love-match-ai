@@ -14390,3 +14390,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`에 독립 회귀 테스트 1개 추가. 제품 소스는 아직 변경하지 않음.
 - 검증 상태: 테스트 우선 단계. 이 시점에서 Gradle 테스트 미실행이며, 현재 코드에서는 새 안내 assertion이 실패할 것으로 예상됨(아직 실행 결과 아님). APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:05:12.244+09:00 KST — 전부 미해석된 영역의 판단 어려움 응답을 리포트에 명시
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 응답 채점·근거 제한·일반/전문 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.omittedUnscoredResponseNote`, `generalNarrative`, `professionalNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “내게 묻는것을 줄이고 알아서 길게 수정해 계속”; 전부 점수화되지 않은 영역의 판단 어려움 응답이 조용히 누락되는 재현 결함 수정.
+- 변경 내용: 완전히 점수화되지 않은 영역(`meanScore == null`) 중 SYMPTOM_EXPERIENCE/PERSONAL_RESOURCE/PATTERN_ENDORSEMENT 의미의 실제 “판단하기 어렵다/잘 모르겠다” 응답만 세어, 일반 리포트에는 “점수화되지 않은 N개 응답은 영역 점수에서 제외했어요.”, 전문 리포트에는 “...제외했습니다.”를 별도 안내한다. CONTEXT_ONLY와 SAFETY_CHECK는 집계에서 제외한다. 일부 점수화된 영역은 기존 `unscoredResponseNote`가 이미 안내하므로 중복하지 않는다. 영역 제목·평균·특성 서술은 새로 만들지 않는다.
+- 재현 경로: route 127 `ALC-02`에 “잘 모르겠다 / 판단하기 어렵다”를 선택하고 나머지를 건너뛰는 경우. 앞선 테스트 커밋 `c10aa1c2a676df646add93390db8d4edb6705ee7`에서 이 조건을 일반·전문 리포트 회귀 테스트로 추가했다.
+- 기준 커밋: `51a0ca3ea64baf7e8d30d3dfdb2563cfaacd2cf1`
+- 소스 커밋: `ae8e7bb69d3e08162f49941b0372ebc255f55ca1`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: 공통 미해석 응답 안내 helper 1개 추가, 일반·전문 리포트 조립부 각각 한 줄 연결. 검사 문항·선택지·점수·안전 플래그·기존 영역 제목 정책은 변경하지 않음.
+- 검증 상태: 새 회귀 테스트는 추가되어 있으나 아직 해당 소스 SHA 대상 Gradle 결과는 대기 중. 테스트 커밋 `c10aa1c2a676df646add93390db8d4edb6705ee7`의 CI는 실행 중으로 확인됨. APK 미빌드, 실기기 UI 미검증.
