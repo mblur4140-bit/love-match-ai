@@ -13495,3 +13495,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `946e63548689ebe8d0d1a1329f5b8426299473e7`
 - 정확한 diff 요약: 테스트 파일의 필드 참조 3곳 교체, 본 로그 append-only 추가.
 - 검증 상태: CI #2705 실패 로그의 테스트명·줄 번호 및 `ProfessionalRelationshipReportEngine.create`의 반환 필드 구성을 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 17:03:47 KST — 소수 응답 전문 리포트의 자기보고 근거 범위 표현 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 18개 검사 공통 점수 해석 및 근거 기반 일반·전문 서술 엔진
+- 작은 세부 모듈: `DraftAssessmentEngine.limitedEvidenceNarrative`의 전문 리포트 근거 경계 문장 및 `DraftAssessmentBankTest.lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 소수 응답 전문 리포트가 자기보고 문항 응답을 실제 관찰 결과처럼 표현하는 “해당 문항에서 관찰된 범위” 문구를 발견.
+- 변경 내용: “해당 문항 응답으로 해석할 수 있는 범위”로 정정하고, 1~2개 점수화 응답 회귀 테스트에 새 문구 포함 및 기존 관찰형 문구 부재 assertion 추가. 점수·문항·척도·계산·분류·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `854aee038ea5f646b367dd221e8756559639c8ad`
+- 결과 커밋: 소스 `b3d456a81189c7dd0a2b776c3d6cf7adfcd42df7`, 테스트 `e921606027214d2399a846e03c019c784c7816e9` (작업 로그 갱신 커밋 후 최종 HEAD 재확인 예정).
+- 정확한 diff 요약: `DraftAssessmentScoring.kt`의 소수 응답 전문 해석 문장 1곳 교체, `DraftAssessmentBankTest.kt`의 저근거 회귀 테스트에 새 문장 확인과 과거 관찰형 문구 부재 확인 2개 assertion 추가, 본 기록 append-only 추가.
+- 검증 상태: 변경 대상 원문 단일 위치 및 테스트 삽입 지점 확인. CI #2708은 별도 기준 커밋에서 실행 중이며, 본 수정 커밋의 CI 단위 테스트 결과 대기. APK 미빌드, 실기기 미검증.
