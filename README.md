@@ -35,7 +35,7 @@ Every new Markdown document MUST begin with this header. For formats without saf
 - 서버가 계산한 궁합 점수
 - RLS(Row Level Security)와 `can_view_profile` 정책 함수
 
-Supabase SQL Editor에서 스키마를 적용한 뒤, Android 앱에 Supabase Auth/Database/Storage 연결을 별도로 구현해야 합니다. 현재 앱에는 프로젝트 URL·공개 anon key 설정이나 로그인 화면이 없으므로 실제 계정/클라우드 데이터 연결은 아직 활성화되지 않았습니다.
+Android 앱에는 Supabase Auth 계정 화면과 Database/Storage REST 연동이 구현되어 있습니다. 실제 계정·클라우드 데이터 사용에는 Supabase 프로젝트 설정, 이메일/익명 Auth provider 활성화, 아래 기준 스키마와 후속 마이그레이션 적용이 필요합니다.
 
 **보안 원칙:** 클라이언트가 궁합 점수나 매칭 확정 상태를 임의로 기록하지 못하도록 서버 측 Edge Function 또는 신뢰할 수 있는 백엔드에서 계산·기록해야 합니다. 서비스 역할 키(service role key)는 Android 앱에 절대 포함하지 않습니다. 프로필 사진 저장소도 인증된 사용자만 업로드·삭제하도록 별도 Storage 정책이 필요합니다.
 
@@ -48,6 +48,11 @@ Supabase SQL Editor에서 스키마를 적용한 뒤, Android 앱에 Supabase Au
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`
 3. `backend/supabase/migrations/20261220_profile_photo_300kb.sql`
 4. `backend/supabase/migrations/20261220_discovery_thresholds.sql`
+
+
+**현재 Android 앱용 DB 적용 주의:** 위 네 파일은 초기 기반 스키마/기능의 기준 단계이며, 최신 앱에서 요구하는 전체 DB 구성을 완료하지 않습니다. 반드시 `backend/supabase/migrations/20261220_auth_profile_hardening.sql`로 `auth.users` AFTER INSERT 프로필 생성 trigger를 먼저 설치한 뒤, 저장소의 `supabase/migrations/` 아래 후속 SQL도 파일명(타임스탬프) 순서와 각 파일의 선행조건에 따라 적용해야 합니다. 예를 들어 `seeking_romantic`, `country_code`, `locale_tag`, `allow_discovery`, 성장 뱃지 및 꾸미기 필드는 후속 migration에서 추가됩니다. `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`은 trigger 함수를 교체하지만 trigger 자체를 생성하지 않으므로, backend auth hardening migration을 건너뛰면 신규 가입자의 profiles 자동 생성이 보장되지 않습니다.
+
+저장소에는 현재 `supabase/config.toml` 또는 DB migration 자동 배포 workflow가 확인되지 않았습니다. 따라서 GitHub에 SQL 파일이 있다는 사실만으로 원격 Supabase DB에 적용되었다고 판단하지 말고, 실제 프로젝트의 migration 적용 내역을 별도로 확인해야 합니다.
 
 추가되는 기능:
 - Supabase Auth 회원 생성 시 프로필 행 자동 생성
