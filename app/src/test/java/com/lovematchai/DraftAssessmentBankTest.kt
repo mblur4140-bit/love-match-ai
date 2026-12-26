@@ -353,6 +353,25 @@ class DraftAssessmentBankTest {
         assertFalse(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.EXPERIENCE_INTENSITY).contains("자주"))
     }
 
+    @Test fun alcoholQuantityMetricUsesDrinkAmountLanguageInReports() {
+        val test = DraftAssessmentBank.byRoute(127)!!
+        val question = test.questions.single { it.id == "ALC-02" }
+        val rule = DraftAssessmentEngine.ruleFor(test, question)
+        assertEquals(EvidenceMetric.QUANTITY, rule.metric)
+        assertTrue(rule.interpretation.contains("마신 양"))
+        assertTrue(DraftAssessmentEngine.storyLevel(
+            4.0, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.QUANTITY
+        ).contains("마신 양"))
+
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[test.questions.indexOf(question)] = 4
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertTrue(result.generalText.contains("음주량"))
+        assertTrue(result.professionalText.contains("음주량"))
+        assertFalse(result.generalText.contains("경험 강도"))
+        assertFalse(result.professionalText.contains("경험 강도"))
+    }
+
     @Test fun resourceNarrativeUsesAgreementOrFrequencyLanguageAccordingToItsMetric() {
         val score = 4.0
         val agreement = DraftAssessmentEngine.storyLevel(

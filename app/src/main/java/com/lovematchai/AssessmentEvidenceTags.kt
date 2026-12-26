@@ -4,7 +4,7 @@ package com.lovematchai
 internal enum class EvidencePolarity { POSITIVE, NEGATIVE, MIXED, UNASSESSED }
 
 internal enum class EvidenceMetric {
-    FREQUENCY, AGREEMENT, IMPACT, DURATION, EXPERIENCE_INTENSITY, DIRECTIONAL_PREFERENCE, ENDORSED_BEHAVIOR
+    FREQUENCY, AGREEMENT, IMPACT, DURATION, EXPERIENCE_INTENSITY, QUANTITY, DIRECTIONAL_PREFERENCE, ENDORSED_BEHAVIOR
 }
 
 internal data class AssessmentQuestionTags(
@@ -240,6 +240,7 @@ internal object AssessmentNarrativeEngine {
                 EvidenceMetric.IMPACT -> "일상에 미치는 무게가 가벼운 때와 크게 느껴지는 때로 나뉘어요."
                 EvidenceMetric.DURATION -> "짧게 지나가는 때와 오래 이어지는 때의 차이가 커요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
+                EvidenceMetric.QUANTITY -> "적은 양을 마신 응답과 많은 양을 마신 응답이 함께 보여요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호가 한 방향으로 고정되기보다 상황에 따라 달라져요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
             }
@@ -249,6 +250,7 @@ internal object AssessmentNarrativeEngine {
                 EvidenceMetric.IMPACT -> "생활에 미치는 영향은 대체로 비슷하지만, 상황에 따라 무게가 달라져요."
                 EvidenceMetric.DURATION -> "대체로 비슷한 시간 이어지지만, 때로는 길어지거나 짧아져요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "대체로 비슷한 강도로 다가오지만, 때로는 체감이 달라져요."
+                EvidenceMetric.QUANTITY -> "대체로 비슷한 양을 마셨지만, 응답한 음주량에 차이가 있어요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호의 큰 방향은 유지되지만, 상황에 따라 선택이 달라져요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙한 행동 방식은 대체로 유지되지만, 상황에 따라 실행 정도가 달라져요."
             }
@@ -258,6 +260,7 @@ internal object AssessmentNarrativeEngine {
                 EvidenceMetric.IMPACT -> "생활에 미치는 영향은 여러 장면에서 비교적 일정해요."
                 EvidenceMetric.DURATION -> "이 경험이 이어지는 시간은 비교적 일정한 편이에요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 다가오는 강도는 비교적 일정한 편이에요."
+                EvidenceMetric.QUANTITY -> "보고한 음주량은 비교적 일정한 편이에요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향이 비교적 한결같아요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 방식은 여러 장면에서 비교적 꾸준히 이어져요."
             }
