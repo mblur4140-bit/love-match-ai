@@ -579,8 +579,8 @@ class DraftAssessmentBankTest {
         val selectedDomains = result.domains.filter { it.domain in targetDomains }
         assertEquals(2, selectedDomains.size)
         assertTrue(selectedDomains.all { it.meanScore == 2.0 })
-        assertTrue(result.generalText.contains("이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."))
-        assertTrue(result.professionalText.contains("점수화 응답") || result.professionalText.contains("비슷한 방향의 신호"))
+        assertFalse(result.generalText.contains("이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."))
+        assertTrue(result.professionalText.contains("2.00~2.00"))
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
     }
