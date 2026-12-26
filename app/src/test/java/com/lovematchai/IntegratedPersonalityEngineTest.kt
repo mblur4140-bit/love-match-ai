@@ -256,4 +256,22 @@ class IntegratedPersonalityEngineTest {
         assertTrue(behavioral.synthesis.contains("응답이 없어"))
     }
 
+    @Test
+    fun behavioralCoreFoundationDoesNotPromoteSingleAnswerToDimensionTendency() {
+        val question = CoreDnaQuestionBank.allQuestions.first {
+            it.dimensionId == "emotion" && it.facetIndex == 0
+        }
+        val sparseCore = LoveDnaEngine.buildReport(
+            depth = 0,
+            answers = listOf(LoveAnswer(question.id, 5)),
+            selectedQuestions = listOf(question)
+        )
+
+        val report = IntegratedPersonalityEngine.analyze(sparseCore, emptyList())
+        val behavioral = report.behavioralPsychology!!
+
+        assertTrue(behavioral.coreFoundation.contains("근거가 아직 충분하지 않습니다"))
+        assertFalse(behavioral.coreFoundation.contains("정서 인식과 표현"))
+    }
+
 }
