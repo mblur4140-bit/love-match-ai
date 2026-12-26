@@ -10958,3 +10958,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `e0bcd07c96dbd13fcbbabfb5379af98ef4c9f569`.
 - 소스 커밋: `4ab27d07015bd57015e39fa40cc987b9d03a85d5`.
 - 검증 상태: GitHub 소스 반영 확인. CI 검증 대기. APK 미빌드.
+
+### 2026-12-26 12:01:49 KST — 전문 패턴 범위 확대 및 서술 통합 테스트 문구 정합성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 전문 리포트의 영역별 응답 분포 및 일반·전문 문장 검증
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.compose`, `AssessmentNarrativePlannerTest`, `AssessmentNarrativeStoryIntegrationTest`, `OneStageNarrativeContextTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 전문 리포트가 반복 근거가 있는 일부 영역만 표시하지 않고 모든 해당 영역의 분포를 보존하도록 하고, 새 문장과 실제 테스트 단언이 일치하도록 보완.
+- 변경 내용: 전문 리포트 패턴은 최대 4개 제한을 제거하고 근거가 충족된 모든 영역을 출력. 일반 리포트는 중복 방지를 위해 상위 3개 차이만 표시. 테스트 문구를 지표별 실제 서술과 맞춤.
+- 기준 HEAD: `7d7b35cce728509e670d5b29b3d1569e12dbc32b`.
+- 소스·테스트 커밋: `cb1be5cfc76ec33388cc764738ccaf8e342a22a4`.
+- 검증 상태: GitHub 소스 반영 확인. CI 검증 대기. APK 미빌드.
