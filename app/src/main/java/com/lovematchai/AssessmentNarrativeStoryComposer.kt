@@ -64,7 +64,7 @@ internal object AssessmentNarrativeStoryComposer {
                 AssessmentStoryReferenceKind.PERSON -> "인물 예시로는"
                 AssessmentStoryReferenceKind.SCENE -> "일상 장면의 예로는"
             }
-            append("전환 조건: $activation. 근거: ${facet.facetLabel}의 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit $referenceLabel ${analogy}를 들 수 있습니다. 이는 실제 인물의 일화나 개인의 성과를 입증하는 자료는 아닙니다. ${story.caution}")
+            append("전환 조건: $activation. 근거: ${facet.facetLabel}의 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit $referenceLabel ${analogy}${objectParticle(analogy)} 들 수 있습니다. 이는 실제 인물의 일화나 개인의 성과를 입증하는 자료는 아닙니다. ${story.caution}")
         }
         AssessmentNarrativeStorySections(
             storyId = story.id,
@@ -72,4 +72,10 @@ internal object AssessmentNarrativeStoryComposer {
             professionalText = professional
         )
     }.distinctBy { it.storyId }.take(2)
+
+    private fun objectParticle(phrase: String): String {
+        val last = phrase.lastOrNull() ?: return "를"
+        val code = last.code
+        return if (code in 0xAC00..0xD7A3 && (code - 0xAC00) % 28 != 0) "을" else "를"
+    }
 }
