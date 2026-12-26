@@ -14373,3 +14373,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 안전 문항 3개와 현재 강점 이야기 rule prefix 간 정적 대조 및 기존 테스트 assertion 확인 완료. 모든 ACTIVE 검사 응답 조합 실행 미수행. Gradle 결과 대기 중, APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:04:31.540+09:00 KST — 전부 미해석된 영역의 응답 제외 안내 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 응답 채점·근거 제한·일반/전문 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.analyze`, `generalNarrative`, `professionalNarrative`, `DraftAssessmentBankTest.fullyUnscoredDomainDisclosesUncertainResponsesWithoutInventingDomainNarrative`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “내게 묻는것을 줄이고 알아서 길게 수정해 계속”; 완전히 점수화되지 않은 영역의 판단 어려움 응답이 리포트에서 설명 없이 누락되는 결함을 실제 ACTIVE 검사 입력으로 고정.
+- 재현 시나리오: route 127 음주 습관 체크에서 `ALC-02`만 “잘 모르겠다 / 판단하기 어렵다”(선택 index 5)로 답하고 나머지는 건너뛴다. 기존 코드는 해당 영역을 `meanScore == null`로 만들어 리포트 영역 제목을 생략하지만, 그 영역이 전부 미해석 응답이라는 사실을 일반·전문 리포트에 표시하지 않는다.
+- 테스트 변경: 새 회귀 테스트는 답변 수 1, 점수화 응답 수 0, 평균 null을 확인하고, 두 리포트에 각각 “점수화되지 않은 1개 응답은 영역 점수에서 제외했어요/했습니다.” 안내가 있는지 검사한다. 기존 원칙대로 해당 영역 제목이나 점수 해석을 만들어내지 않는다는 assertion도 포함.
+- 기준 커밋: `4f171c9113fd3fd48284e95083a58af11a539493`
+- 테스트 커밋: `c10aa1c2a676df646add93390db8d4edb6705ee7`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`에 독립 회귀 테스트 1개 추가. 제품 소스는 아직 변경하지 않음.
+- 검증 상태: 테스트 우선 단계. 이 시점에서 Gradle 테스트 미실행이며, 현재 코드에서는 새 안내 assertion이 실패할 것으로 예상됨(아직 실행 결과 아님). APK 미빌드, 실기기 UI 미검증.
