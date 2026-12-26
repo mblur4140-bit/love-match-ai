@@ -45,6 +45,17 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun lowerMiddleScoresKeepObservationAndContextInTheSameBand() {
+        val result = OneStageScoring.analyze(
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW-MID"), listOf(0, 1, 1)
+        )
+
+        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertTrue(result.generalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
+        assertFalse(result.generalText.contains("중간 범위"))
+    }
+
+    @Test
     fun middleAdhdSignalsDoNotAssumeEitherSmoothOrDifficultExperience() {
         val result = OneStageScoring.analyze(
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-MID"), listOf(1, 1, 1)
