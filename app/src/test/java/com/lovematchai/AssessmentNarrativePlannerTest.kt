@@ -298,6 +298,42 @@ class AssessmentNarrativePlannerTest {
         assertFalse(professional.contains("평균 신호는"))
     }
 
+    @Test fun directionalContextContrastUsesSignedPreferenceInsteadOfInventingOpposites() {
+        fun report(signals: List<Double>): String {
+            val base = facet("preference", "선호 방향", "PREFERENCE", signals, signals.size)
+            val directional = base.copy(
+                metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+                evidence = base.evidence.mapIndexed { index, item ->
+                    item.copy(
+                        metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+                        contextTags = if (index < 3) {
+                            setOf("self_report", "interpersonal")
+                        } else {
+                            setOf("self_report", "daily_function")
+                        }
+                    )
+                }
+            )
+            return AssessmentNarrativeInsightComposer.compose(
+                profile(listOf(directional)).copy(assessmentId = "assessment-nbti"),
+                professional = false
+            ).single()
+        }
+
+        val opposite = report(listOf(2.0, 2.0, 2.0, -2.0, -2.0, -2.0))
+        assertTrue(opposite.contains("대인관계 장면에서는 양의 방향 선호가 나타났고"))
+        assertTrue(opposite.contains("일상 기능 장면에서는 음의 방향 선호가 나타났어요"))
+        assertFalse(opposite.contains("반대 방향의 선호가 더 자주"))
+
+        val samePositive = report(listOf(2.0, 2.0, 2.0, 0.0, 1.0, 1.0))
+        assertTrue(samePositive.contains("양의 방향 선호가 더 뚜렷했고"))
+        assertTrue(samePositive.contains("양의 방향 선호가 상대적으로 완만했어요"))
+
+        val sameNegative = report(listOf(-1.0, -1.0, 0.0, -2.0, -2.0, -2.0))
+        assertTrue(sameNegative.contains("음의 방향 선호가 상대적으로 완만했고"))
+        assertTrue(sameNegative.contains("음의 방향 선호가 더 뚜렷했어요"))
+    }
+
     @Test fun contextContrastUsesAssessmentSpecificBehaviorLanguage() {
         fun report(assessmentId: String): String {
             val base = profile(listOf(
