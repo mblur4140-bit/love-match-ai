@@ -4,7 +4,7 @@ package com.lovematchai
 internal enum class EvidencePolarity { POSITIVE, NEGATIVE, MIXED, UNASSESSED }
 
 internal enum class EvidenceMetric {
-    FREQUENCY, AGREEMENT, IMPACT, DURATION, EXPERIENCE_INTENSITY, QUANTITY, DIRECTIONAL_PREFERENCE, ENDORSED_BEHAVIOR
+    FREQUENCY, OCCURRENCE_COUNT, OBSERVATION_COUNT, AGREEMENT, IMPACT, DURATION, EXPERIENCE_INTENSITY, QUANTITY, DIRECTIONAL_PREFERENCE, ENDORSED_BEHAVIOR
 }
 
 internal data class AssessmentQuestionTags(
@@ -236,6 +236,8 @@ internal object AssessmentNarrativeEngine {
                 "여러 장면에서 이 자원을 비교적 꾸준히 활용하는 모습이 보여요."
             range >= 3.0 -> when (scored.first().metric) {
                 EvidenceMetric.FREQUENCY -> "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 드물게 나타난 시기와 여러 차례 반복된 시기가 함께 보고돼요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다고 언급한 횟수가 적은 응답과 많은 응답이 함께 있어요."
                 EvidenceMetric.AGREEMENT -> "마음이 가는 설명과 그렇지 않은 설명이 뚜렷하게 갈려요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 무게가 가벼운 때와 크게 느껴지는 때로 나뉘어요."
                 EvidenceMetric.DURATION -> "짧게 지나가는 때와 오래 이어지는 때의 차이가 커요."
@@ -246,6 +248,8 @@ internal object AssessmentNarrativeEngine {
             }
             range >= 1.5 -> when (scored.first().metric) {
                 EvidenceMetric.FREQUENCY -> "대체로 비슷한 빈도로 나타나지만, 상황에 따라 잦아지는 때도 있어요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타난 시기는 대체로 비슷한 횟수로 보고되지만, 일부 차이가 있어요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 일부 차이가 있어요."
                 EvidenceMetric.AGREEMENT -> "전반적으로 비슷한 설명에 공감하지만, 일부 주제에서는 생각이 달라져요."
                 EvidenceMetric.IMPACT -> "생활에 미치는 영향은 대체로 비슷하지만, 상황에 따라 무게가 달라져요."
                 EvidenceMetric.DURATION -> "대체로 비슷한 시간 이어지지만, 때로는 길어지거나 짧아져요."
@@ -256,6 +260,8 @@ internal object AssessmentNarrativeEngine {
             }
             else -> when (scored.first().metric) {
                 EvidenceMetric.FREQUENCY -> "이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타난 시기는 여러 문항에서 비교적 비슷한 횟수로 보고돼요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다고 언급한 횟수는 여러 문항에서 비교적 일정해요."
                 EvidenceMetric.AGREEMENT -> "이 설명에 대한 생각은 여러 주제에서 한결같은 편이에요."
                 EvidenceMetric.IMPACT -> "생활에 미치는 영향은 여러 장면에서 비교적 일정해요."
                 EvidenceMetric.DURATION -> "이 경험이 이어지는 시간은 비교적 일정한 편이에요."
