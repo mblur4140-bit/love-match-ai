@@ -15189,3 +15189,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 411348efcbd53eee66306c1321011f4ae9d5d961
 - 정확한 diff 요약: docs/WORK_LOG.md 끝에 storyScene 중복 조건 감사와 #2875–#2879 CI source SHA/run ID/결과를 append.
 - 검증 상태: CI #2879가 최신 코드·테스트·로그 포함 SHA 411348efcbd53eee66306c1321011f4ae9d5d961에서 성공. APK 패키징 없음. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+## 2026-12-27T05:12:00+09:00 KST — 전문 리포트 맥락 전용 응답의 문체 일관성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 추가 18개 검사 일반/전문 리포트 (라우트 118–135)
+- 대형 기능 모듈: DraftAssessmentEngine 일반·전문 리포트의 맥락 전용 응답 서술
+- 작은 세부 모듈: domainNarrative, contextOnlyNarrative
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: `theme2-current` 작업 규칙·로그 확인 후 이어서 진행. 일반·전문 리포트의 동일한 맥락 응답 문체를 비교하던 중 전문 리포트가 구어체 문장을 그대로 사용함을 확인.
+- 재현 근거: ALC-04는 CONTEXT_ONLY로 분류되어 점수·종합지수에서 제외되고 두 리포트의 맥락 설명에 포함된다. 기존 `domainNarrative`는 전문/일반 구분 없이 `contextOnlyNarrative(domain)`를 호출했고, 이 helper는 전문 리포트에도 “살펴봤어요/사용했어요”를 출력했다. 동일 전문 리포트의 다른 설명은 격식체 “했습니다”를 사용하므로 문체 불일치가 재현된다.
+- 변경 내용: `contextOnlyNarrative`에 `professional` 인자를 전달하고, 전문 리포트에는 “검토했습니다/합산하지 않고/사용했습니다” 문장을, 일반 리포트에는 기존 자연스러운 구어체를 사용하도록 분기했다. 점수·응답·맥락 분류·표시 범위는 변경하지 않았다.
+- 기준 커밋: c9baef24f63c05ddeacd4e04188423db97cc66f0
+- 소스 변경 커밋: 7e7b758c286ba5a3cdf669ce202bf414a0fe37df
+- 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
+- 검증 상태: 현재 소스의 ALC-04 CONTEXT_ONLY 분류와 두 리포트 생성 경로를 대조해 문체 결함을 확인하고 수정 저장. 회귀 테스트 추가 및 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
