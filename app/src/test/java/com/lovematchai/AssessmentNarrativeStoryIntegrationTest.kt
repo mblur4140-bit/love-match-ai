@@ -382,20 +382,20 @@ class AssessmentNarrativeStoryIntegrationTest {
         )
 
         val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
-        assertTrue(section.generalText.contains("관계 경계에서는 자원 활용 빈도를 이번 검사에서 상대적으로 낮게 보고했어요."))
+        assertTrue(section.generalText.contains("관계 경계에서는 자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요."))
         assertFalse(section.generalText.contains("긍정적인 응답은 상대적으로 적었어요."))
         assertTrue(section.professionalText.contains("영역별 차이: 관계 경계의 자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."))
     }
 
     @Test fun lessEstablishedResourceChallengeUsesItsActualMeasurementMetric() {
         val expected = mapOf(
-            EvidenceMetric.FREQUENCY to ("자원 활용 빈도를 이번 검사에서 상대적으로 낮게 보고했어요." to "자원 활용 빈도 응답은"),
+            EvidenceMetric.FREQUENCY to ("자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요." to "자원 활용 빈도 응답은"),
             EvidenceMetric.AGREEMENT to ("자원에 관한 설명과 자신의 모습이 맞닿는 정도가" to "자원에 관한 설명과 자신의 모습이 맞닿는 정도는"),
             EvidenceMetric.IMPACT to ("자원이 일상에 보탬이 된 정도가" to "자원이 일상에 보탬이 된 정도에 관한 응답은"),
             EvidenceMetric.DURATION to ("자원 활용 기간이" to "자원 활용 기간은"),
             EvidenceMetric.EXPERIENCE_INTENSITY to ("자원이 도움이 된 체감 강도가" to "자원이 도움이 된 체감 강도는"),
             EvidenceMetric.DIRECTIONAL_PREFERENCE to ("해당 방식에 대한 선호가" to "해당 방식에 대한 선호 응답은"),
-            EvidenceMetric.ENDORSED_BEHAVIOR to ("자원을 행동으로 옮긴 정도를 이번 검사에서 상대적으로 낮게 보고했어요." to "자원 관련 행동 실행 정도에 관한 응답 수준은")
+            EvidenceMetric.ENDORSED_BEHAVIOR to ("자원을 행동으로 옮긴 정도는 이번 응답에서 상대적으로 낮게 나타났어요." to "자원 관련 행동 실행 정도에 관한 응답 수준은")
         )
 
         expected.forEach { (metric, phrases) ->

@@ -13341,3 +13341,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `8ad9d8b076c03ebe465ca92c60783bffe2cceea9`
 - 정확한 diff 요약: 위 두 파일의 잔여 보고형 문구 3개 및 관련 회귀 테스트 기대값 교체, 본 항목을 WORK_LOG 끝에 append.
 - 검증 상태: 변경 전후 문자열 치환 및 대상 두 파일 내 `보고했어요`, `보고됐어요`, `보고된` 잔여 여부를 정적 확인. 새 커밋 CI 전체 단위 테스트 대기. APK 미빌드, 실기기 미검증.
+
+
+### 2026-12-26 16:31:09 KST — 스토리형·전문 관계 리포트의 잔여 보고형 표현 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트 및 전문 관계 리포트
+- 대형 기능 모듈: 근거 기반 서술 스토리 생성, 관계 프로필 전문 리포트
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.resourceContrastGeneral`, `ProfessionalRelationshipReportEngine.create`; 스토리 통합 테스트의 문구 회귀 검증
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 공통 서술 엔진의 CI 성공 후 다른 리포트 생성 경로를 확장 점검하여 `보고했어요` 문구 3곳(스토리형 일반 서술 2곳, 전문 관계 리포트 1곳)을 확인.
+- 변경 내용: 자원 활용 빈도와 행동 실행 정도를 “이번 응답에서 상대적으로 낮게 나타났어요”로 바꿔 응답 근거를 자연스럽게 표현. 두 사람의 관계 경향은 “경향을 보였어요”로 바꿔 자기보고 서술 반복을 줄임. 스토리 통합 테스트 기대 문자열 동기화. 점수·문항·분류·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `5f024a369c96cfbdd02242ba8069b5b421caa69f`
+- 정확한 diff 요약: 위 세 문구와 스토리 통합 테스트의 관련 기대값 교체, WORK_LOG append-only 기록.
+- 검증 상태: 대상 문구의 소스·테스트 문자열 일치 및 기존 표현 제거를 정적 확인. 새 커밋 전체 CI 단위 테스트 대기. APK 미빌드, 실기기 미검증.

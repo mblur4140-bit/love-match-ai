@@ -112,13 +112,13 @@ internal object AssessmentNarrativeStoryComposer {
     }
 
     private fun resourceContrastGeneral(metric: EvidenceMetric): String = when (metric) {
-        EvidenceMetric.FREQUENCY -> "자원 활용 빈도를 이번 검사에서 상대적으로 낮게 보고했어요."
+        EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요."
         EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도가 이번 검사에서 상대적으로 낮았어요."
         EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도가 이번 검사에서 상대적으로 낮았어요."
         EvidenceMetric.DURATION -> "자원 활용 기간이 이번 검사에서 상대적으로 짧았어요."
         EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된 체감 강도가 이번 검사에서 상대적으로 낮았어요."
         EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호가 이번 검사에서 상대적으로 약했어요."
-        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮긴 정도를 이번 검사에서 상대적으로 낮게 보고했어요."
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮긴 정도는 이번 응답에서 상대적으로 낮게 나타났어요."
     }
 
     private fun resourceContrastProfessional(metric: EvidenceMetric): String = when (metric) {

@@ -210,7 +210,7 @@ object ProfessionalRelationshipReportEngine {
             val (a, b) = pair
             val title = axisTitles[index]
             val finding = if (a.pattern == b.pattern) {
-                "두 사람 모두 ${a.pattern} 경향을 보고했어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
+                "두 사람 모두 ${a.pattern} 경향을 보였어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
             } else {
                 "두 사람의 응답 패턴은 서로 다르게 나타났어요. 한쪽의 방식이 더 옳다는 뜻은 아니며, 서로에게 편안한 속도와 표현을 조율하는 것이 중요해요."
             }
