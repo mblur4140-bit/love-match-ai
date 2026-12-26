@@ -118,13 +118,31 @@ class AssessmentNarrativePlannerTest {
             ).single()
         }
 
-        val negative = preference(listOf(-2.0, -2.0, -1.0, 0.0))
-        val positive = preference(listOf(0.0, 1.0, 2.0, 2.0))
+        val negativeSignals = listOf(-2.0, -2.0, -1.0, 0.0)
+        val positiveSignals = listOf(0.0, 1.0, 2.0, 2.0)
+        val negative = preference(negativeSignals)
+        val positive = preference(positiveSignals)
 
         assertTrue(negative.contains("음의 방향 선호가 상대적으로 많이 나타나요."))
         assertFalse(negative.contains("선호의 강도가 낮거나 균형에 가까운"))
         assertTrue(positive.contains("양의 방향 선호가 상대적으로 많이 나타나요."))
         assertFalse(positive.contains("선호의 강도가 낮거나 균형에 가까운"))
+
+        fun professional(signals: List<Double>): String {
+            val base = facet("preference", "선호 방향", "PREFERENCE", signals, signals.size)
+            val directional = base.copy(
+                metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+                evidence = base.evidence.map {
+                    it.copy(metric = EvidenceMetric.DIRECTIONAL_PREFERENCE)
+                }
+            )
+            return AssessmentNarrativeInsightComposer.compose(
+                profile(listOf(directional)).copy(assessmentId = "assessment-nbti"),
+                professional = true
+            ).single()
+        }
+        assertTrue(professional(negativeSignals).contains("음의 방향 선호 응답이 더 많이 나타난 분포입니다."))
+        assertTrue(professional(positiveSignals).contains("양의 방향 선호 응답이 더 많이 나타난 분포입니다."))
     }
 
     @Test fun oneSidedExtremeResponsesAreNotPolarized() {
