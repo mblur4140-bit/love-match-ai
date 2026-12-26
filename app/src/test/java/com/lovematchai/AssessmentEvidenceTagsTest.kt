@@ -1049,7 +1049,7 @@ class AssessmentEvidenceTagsTest {
                 domain = "수면 경험",
                 prompt = "수면 상태를 확인한다 $index",
                 selectedText = "대화와 사람들의 반응을 확인한다 $index",
-                score = 1.0,
+                score = listOf(0.0, 2.0, 4.0)[index],
                 meaning = "SYMPTOM_EXPERIENCE",
                 metric = EvidenceMetric.FREQUENCY,
                 contextTags = emptySet(),
@@ -1060,9 +1060,30 @@ class AssessmentEvidenceTagsTest {
 
         val report = AssessmentNarrativeEngine.domainStory(evidence, professional = false)!!
 
-        assertTrue(report.contains("이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."))
+        assertTrue(report.contains("거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."))
         assertFalse(report.contains("선택 기준"))
         assertFalse(report.contains("선택도 여러 답변"))
+    }
+
+    @Test fun stableGeneralNarrativeDoesNotRepeatTheAlreadyDescribedLevel() {
+        val evidence = (0..2).map { index ->
+            AssessmentNarrativeEvidence(
+                domain = "경험 빈도",
+                prompt = "경험 빈도를 확인한다 $index",
+                selectedText = "일상에서 경험한다 $index",
+                score = 1.0,
+                meaning = "SYMPTOM_EXPERIENCE",
+                metric = EvidenceMetric.FREQUENCY,
+                contextTags = emptySet(),
+                comparisonGroup = null,
+                comparisonValue = null
+            )
+        }
+
+        assertNull(AssessmentNarrativeEngine.domainStory(evidence, professional = false))
+        val professional = AssessmentNarrativeEngine.domainStory(evidence, professional = true)
+        assertNotNull(professional)
+        assertTrue(professional!!.contains("1.00~1.00"))
     }
 
     @Test fun nbtiNarrativeKeepsPreferenceLanguage() {
@@ -1071,7 +1092,7 @@ class AssessmentEvidenceTagsTest {
                 domain = "EI",
                 prompt = "교류와 회복 방식 $index",
                 selectedText = "혼자 생각을 정리한다 $index",
-                score = -1.0,
+                score = listOf(-1.0, 0.0, 1.0)[index],
                 meaning = "PREFERENCE",
                 metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
                 contextTags = emptySet(),
@@ -1082,6 +1103,6 @@ class AssessmentEvidenceTagsTest {
 
         val report = AssessmentNarrativeEngine.domainStory(evidence, professional = false)!!
 
-        assertTrue(report.contains("선호 방향"))
+        assertTrue(report.contains("선호의 큰 방향은 유지되지만"))
     }
 }
