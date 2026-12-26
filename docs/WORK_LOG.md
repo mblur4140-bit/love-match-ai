@@ -11897,3 +11897,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `c7cbcc1c72c4ee0529245868e1420f3a39b909eb`.
 - 회귀 테스트 커밋: `d3c435ee8f2404bc8e6ac5790dbaac820a6ffc94`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:16:13 KST — NBTI 맥락 비교 회귀 데이터의 실제 선호 척도 및 방향 표현 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 공통 맥락 비교 및 NBTI 일반 리포트
+- 대형 기능 모듈: 측정 기준별 맥락 비교 서술 회귀 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`
+- 변경 이유: NBTI의 맥락 비교 문장이 실제 평균 방향을 기준으로 양·음의 선호를 구분하도록 개선된 뒤, 기존 7개 metric 통합 테스트는 이전의 빈도식 표현을 계속 기대하고 있었고 NBTI 척도에 존재하지 않는 4.0 값을 테스트 데이터로 사용하고 있었음.
+- 변경 내용: NBTI 케이스의 기대 문장을 양의 방향·음의 방향 선호로 수정하고, NBTI 실제 척도 범위인 +2/-2 값을 사용해 대인관계·일상 기능 맥락을 분리. 나머지 metric은 기존 0–4 데이터 유지. 전용 테스트는 반대 방향, 같은 양의 방향 강도 차이, 같은 음의 방향 강도 차이를 각각 검증.
+- 기준 커밋: `101292b0a0a985b5ac611d7977880eeb7786c645`.
+- 테스트 수정 커밋: `81f186bc7da0f4e86e489f75f313cb8681fa3cbe`.
+- 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
