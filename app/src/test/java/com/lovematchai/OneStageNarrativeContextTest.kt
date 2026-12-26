@@ -167,7 +167,7 @@ class OneStageNarrativeContextTest {
         }
         val result = OneStageScoring.analyze(test, questions, answers)
 
-        assertTrue(result.generalText.contains("선택 응답이 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며"))
+        assertTrue(result.generalText.contains("해당 선택 경향을 낮게 보고한 응답과 높게 보고한 응답이 함께 나타나며"))
         assertFalse(result.generalText.contains("실행이 수월한 응답"))
         assertFalse(result.generalText.contains("실행이 쉽지 않은 응답"))
     }
