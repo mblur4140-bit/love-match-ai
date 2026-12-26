@@ -449,6 +449,34 @@ class DraftAssessmentBankTest {
         assertFalse(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.EXPERIENCE_INTENSITY).contains("자주"))
     }
 
+    @Test fun obsessiveDailyTimeBurdenIsNotDescribedAsEpisodeDuration() {
+        val test = DraftAssessmentBank.byRoute(120)!!
+        val question = test.questions.single { it.id == "OCD-13" }
+        val rule = DraftAssessmentEngine.ruleFor(test, question)
+        assertEquals(EvidenceMetric.DURATION, rule.metric)
+        assertTrue(rule.interpretation.contains("하루 중 반복 사고·행동이 차지한 시간 부담"))
+
+        val answers = test.questions.map { item ->
+            if (item.id == "OCD-13") {
+                DraftAssessmentEngine.optionsFor(test, item).indexOfFirst { it.text == "하루 1~3시간" }
+            } else {
+                4
+            }
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val timeDomain = result.domains.single { domain ->
+            domain.evidence.any { it.questionId == "OCD-13" }
+        }
+        assertEquals(3.0, timeDomain.meanScore!!, 0.0)
+        assertEquals("하루 시간 부담", draftMetricDisplayLabel(timeDomain))
+        assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지한 시간"))
+        assertTrue(result.professionalText.contains("하루의 시간 사용량"))
+        assertTrue(result.professionalText.contains("단일 문항이므로"))
+        assertFalse(result.generalText.contains("하루 1~3시간"))
+        assertFalse(result.professionalText.contains("하루 1~3시간"))
+        assertFalse(result.generalText.contains("경험이 며칠 동안 이어졌는지"))
+    }
+
     @Test fun eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes() {
         val eating = DraftAssessmentBank.byRoute(128)!!
         val alcohol = DraftAssessmentBank.byRoute(127)!!
