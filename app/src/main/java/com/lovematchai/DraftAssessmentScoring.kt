@@ -804,7 +804,11 @@ internal object DraftAssessmentEngine {
                 evidence = items
             )
         }.sortedWith(compareBy<DraftDomainResult>({ it.domain }, { it.meaning.name }, { it.metric.name }))
-        val safety = evidence.filter { it.safetyConcern }
+        val safetyFlags = evidence.filter { it.safetyConcern }
+        val safetyContext = evidence.filter { item ->
+            item.meaning == DraftSignalMeaning.SAFETY_CHECK &&
+                (item.safetyConcern || item.selectedTexts.any { it == "답하기 어렵다" })
+        }
         val patterns = analyzePatterns(evidence)
         val crossDomain = analyzeCrossDomain(domains)
         val answered = test.questions.indices.count { isAnswered(test, test.questions[it], answers.getOrNull(it) ?: -1) }
@@ -812,7 +816,7 @@ internal object DraftAssessmentEngine {
         val context = selectedContext?.takeIf { it.isNotBlank() }
         val baseResult = DraftAssessmentResult(
             route = test.route, title = test.title, answered = answered, total = test.questions.size,
-            coverage = coverage, domains = domains, safetyFlags = safety, patternFindings = patterns,
+            coverage = coverage, domains = domains, safetyFlags = safetyFlags, patternFindings = patterns,
             crossDomainFindings = crossDomain, selectedContext = context, generalText = "", professionalText = "",
             disclaimer = disclaimerFor(test)
         )
@@ -825,8 +829,8 @@ internal object DraftAssessmentEngine {
         val professionalStories = storySections.joinToString("\n\n") { it.professionalText }.ifBlank { null }
         val generalPatterns = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = false)
         val professionalPatterns = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = true)
-        val general = generalNarrative(test, domains, coverage, safety, context, generalStories, generalPatterns)
-        val professional = professionalNarrative(test, domains, coverage, safety, context, professionalStories, professionalPatterns)
+        val general = generalNarrative(test, domains, coverage, safetyContext, context, generalStories, generalPatterns)
+        val professional = professionalNarrative(test, domains, coverage, safetyContext, context, professionalStories, professionalPatterns)
         // A report may synthesize answer signals, but it must never reproduce a selected option verbatim.
         val selectedAnswerTexts = evidence.asSequence()
             .flatMap { it.selectedTexts.asSequence() }
@@ -921,13 +925,28 @@ internal object DraftAssessmentEngine {
         val questionIds = safety.map { it.questionId }.toSet()
         val guidance = buildList {
             if ("MOOD-13" in questionIds) {
-                add("죽고 싶거나 스스로를 다치게 할 생각이 지금도 이어지거나 스스로 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 바로 알리세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청하세요. 대한민국에서는 자살예방상담전화 109를 24시간 이용할 수 있습니다.")
+                val concern = safety.any { it.questionId == "MOOD-13" && it.safetyConcern }
+                add(if (concern) {
+                    "죽고 싶거나 스스로를 다치게 할 생각이 지금도 이어지거나 스스로 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 바로 알리세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청하세요. 대한민국에서는 자살예방상담전화 109를 24시간 이용할 수 있습니다."
+                } else {
+                    "현재 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다. 스스로를 다치게 할 생각이 이어지거나 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 알리세요. 즉각적인 위험이 있으면 112·119, 가까운 응급실 또는 자살예방상담전화 109(24시간)에 도움을 요청하세요."
+                })
             }
             if ("ALC-12" in questionIds) {
-                add("음주 후에는 운전이나 기계 조작을 하지 말고 위험한 이동을 피하세요. 음주와 관련해 다치거나 안전이 위협받은 일이 있었다면 의료진 또는 중독 관련 전문기관과 상의해 안전한 대처 방법을 확인하세요.")
+                val concern = safety.any { it.questionId == "ALC-12" && it.safetyConcern }
+                add(if (concern) {
+                    "음주 후에는 운전이나 기계 조작을 하지 말고 위험한 이동을 피하세요. 음주와 관련해 다치거나 안전이 위협받은 일이 있었다면 의료진 또는 중독 관련 전문기관과 상의해 안전한 대처 방법을 확인하세요."
+                } else {
+                    "음주 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다. 음주 후 운전이나 기계 조작은 피하고, 사고·부상 또는 음주 조절에 관한 걱정이 있다면 의료진이나 중독 관련 전문기관과 상의하세요."
+                })
             }
             if ("ATE-16" in questionIds) {
-                add("구토 유도·하제 사용·장시간 금식·몸을 해칠 정도의 운동이 있었다면 자신을 비난하거나 혼자 해결하려 하지 말고 의료·정신건강 전문가와 상의하세요. 몸 상태가 급격히 나빠지거나 응급 증상이 있으면 즉시 응급 진료를 받으세요.")
+                val concern = safety.any { it.questionId == "ATE-16" && it.safetyConcern }
+                add(if (concern) {
+                    "구토 유도·하제 사용·장시간 금식·몸을 해칠 정도의 운동이 있었다면 자신을 비난하거나 혼자 해결하려 하지 말고 의료·정신건강 전문가와 상의하세요. 몸 상태가 급격히 나빠지거나 응급 증상이 있으면 즉시 응급 진료를 받으세요."
+                } else {
+                    "섭식 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다. 구토 유도·하제 사용·장시간 금식·과도한 운동이 있었거나 건강이 걱정된다면 의료·정신건강 전문가와 상의하세요. 응급 증상이 있으면 즉시 진료를 받으세요."
+                })
             }
         }
         return guidance.ifEmpty {
