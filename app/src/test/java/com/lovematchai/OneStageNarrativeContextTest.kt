@@ -93,6 +93,30 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage() {
+        val test = OneStageTestId.PSYCHOPATHY
+        val questions = OneStageQuestionBank.questions(test)
+        val targetDomain = "자기중심성"
+        val targetQuestions = questions.filter { it.domain == targetDomain }
+        assertTrue(targetQuestions.size >= 3)
+
+        var targetIndex = 0
+        val answers = questions.map { question ->
+            val signal = if (question.domain == targetDomain) {
+                if (targetIndex++ % 2 == 0) 0 else 4
+            } else 2
+            question.choices.indexOfFirst { it.signal == signal }.also {
+                assertTrue("A matching choice must exist for signal=$signal", it >= 0)
+            }
+        }
+        val result = OneStageScoring.analyze(test, questions, answers)
+
+        assertTrue(result.generalText.contains("자기중심성에 관한 선택은 낮은 쪽과 높은 쪽 응답으로 뚜렷하게 나뉘며"))
+        assertFalse(result.generalText.contains("실행이 수월한 응답"))
+        assertFalse(result.generalText.contains("실행이 쉽지 않은 응답"))
+    }
+
+    @Test
     fun psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity() {
         val result = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(2, 2, 2)
