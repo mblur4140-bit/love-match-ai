@@ -10849,3 +10849,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `01ef7c36e3d196869c7194d6b39fa8f53fe96491`.
 - 문서 커밋: `5fe4a76c7660e622911ce848a667604cb9f14b70`.
 - 검증 상태: 상태표 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 11:36:59 KST — 구형 CORE DNA 잔여 표시명을 과거 기록으로 구분
+
+- 작업자: ChatGPT
+- 앱 페이지: 구형 검사 라우트(1, HOLD → 검사 허브 fallback), 구형 프로필 화면(3, HOLD)
+- 대형 기능 모듈: Theme 2 라우트 제목 및 과거 프로필 응답 요약
+- 작은 세부 모듈: `Theme2Routes.title`의 라우트 1 제목, 프로필 카드의 CORE DNA 응답 건수 라벨
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 신규 CORE DNA 라우트를 검사 허브로 전환한 뒤에도 상단 제목이 CORE DNA로 보일 수 있고, 구형 프로필에 남은 응답 수 라벨도 현재 검사처럼 오해될 수 있음.
+- 변경 내용: 구형 라우트 fallback 제목을 "검사"로 변경하고, 보존된 응답 수 라벨을 "과거 CORE DNA 응답"으로 명확히 표시. 데이터·점수·화면 진입 권한은 변경하지 않음.
+- 기준 HEAD: `6a4b4f787432b39da4677be97fc9146fe0f97235`.
+- 소스 커밋: `9df9521e28ed01bf11fc49ca0686520b1464df8d` (`Theme2Design.kt`), `68de3be821263d00bf4eee582f98e2c4f5fe460d` (`Theme2Screens.kt`).
+- 검증 상태: 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
