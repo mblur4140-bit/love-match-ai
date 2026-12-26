@@ -417,6 +417,38 @@ class DraftAssessmentBankTest {
         assertFalse(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.EXPERIENCE_INTENSITY).contains("자주"))
     }
 
+    @Test fun eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes() {
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        val eatingAnswers = MutableList(eating.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val alcoholAnswers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+
+        listOf("ATE-13", "ATE-14", "ATE-15").forEach { id ->
+            val question = eating.questions.single { it.id == id }
+            val index = eating.questions.indexOf(question)
+            eatingAnswers[index] = DraftAssessmentEngine.encodeSelection(eating, question, setOf(0))
+        }
+        listOf("ALC-07", "ALC-08", "ALC-09").forEach { id ->
+            val question = alcohol.questions.single { it.id == id }
+            val index = alcohol.questions.indexOf(question)
+            alcoholAnswers[index] = DraftAssessmentEngine.encodeSelection(alcohol, question, setOf(0))
+        }
+
+        val eatingResult = DraftAssessmentEngine.analyze(eating, eatingAnswers)
+        val alcoholResult = DraftAssessmentEngine.analyze(alcohol, alcoholAnswers)
+        val eatingScene = "먹는 양이나 종류를 조절하려는 순간에는,"
+        val alcoholScene = "마시는 양이나 횟수를 조절해 보려는 순간에는,"
+
+        listOf(eatingResult.generalText, eatingResult.professionalText).forEach { report ->
+            assertTrue("Eating-related domain must use its own scene", report.contains(eatingScene))
+            assertFalse("Eating report must not use an alcohol-control scene", report.contains(alcoholScene))
+        }
+        listOf(alcoholResult.generalText, alcoholResult.professionalText).forEach { report ->
+            assertTrue("Alcohol-control domain must retain its alcohol-specific scene", report.contains(alcoholScene))
+            assertFalse("Alcohol report must not use an eating-restriction scene", report.contains(eatingScene))
+        }
+    }
+
     @Test fun alcoholQuantityMetricUsesDrinkAmountLanguageInReports() {
         val test = DraftAssessmentBank.byRoute(127)!!
         val question = test.questions.single { it.id == "ALC-02" }
