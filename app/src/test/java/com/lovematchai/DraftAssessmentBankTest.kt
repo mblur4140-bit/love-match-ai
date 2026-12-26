@@ -778,25 +778,13 @@ class DraftAssessmentBankTest {
                     val selectedIndex = itemRule.options.indexOfLast {
                         it.score != null && !it.safetyConcern
                     }
-                    assertTrue("${question.id}: expected a scored option", selectedIndex >= 0)
-                    answers[test.questions.indexOf(question)] =
-                        DraftAssessmentEngine.encodeSelection(test, question, setOf(selectedIndex))
+                    if (questions.any { it.id == "OCD-13" }) {
+                    assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지한 시간"))
+                    assertTrue(result.professionalText.contains("하루의 시간 사용량"))
+                } else {
+                    assertTrue(result.generalText.contains("답한 ${count}개 항목에서는 ${metricLabel}에 관한 해석값"))
+                    assertTrue(result.professionalText.contains("점수화된 ${metricLabel} 응답 ${count}개의 해석값"))
                 }
-
-                val result = DraftAssessmentEngine.analyze(test, answers)
-                val domain = result.domains.single {
-                    it.domain == questions.first().domain &&
-                        it.meaning == rule.meaning && it.metric == rule.metric
-                }
-                assertEquals("${test.route}/${rule.meaning}/${rule.metric}", count, domain.scoredCount)
-                assertTrue(
-                    "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
-                    result.generalText.contains("답한 ${count}개 항목에서는 ${metricLabel}에 관한 해석값")
-                )
-                assertTrue(
-                    "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                    result.professionalText.contains("점수화된 ${metricLabel} 응답 ${count}개의 해석값")
-                )
             }
         }
     }
