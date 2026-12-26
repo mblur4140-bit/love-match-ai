@@ -13782,3 +13782,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `551e2a33c74a95595f25e78dea82b4cda803f81c`
 - 수정 커밋: `7e3b5b9bbfe3c4cc33f7d29bbb485ec2fdeb555d`
 - 검증 상태: #2743/#2744의 테스트 fixture 실패 원인을 확인하고 수정 후 #2745 전체 단위 테스트 성공을 확인. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:38:02 KST — CORE DNA 전문 리포트 첫 소개의 응답 범위 오표현 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 심층 성향 분석
+- 대형 기능 모듈: CORE DNA 전문 리포트 개요 및 근거 수준 안내
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 `overview`; `ProfessionalRelationshipReportEngineTest.fiveChoiceEvidenceTagsReachTheProfessionalCoreNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 응답이 1개뿐인 경우에도 첫 소개에서 “확인된 16개 핵심 영역을 분석”한다고 표현해 모든 영역의 근거가 확보된 것처럼 읽힐 수 있는 문제를 확인.
+- 변경 내용: 첫 소개를 16개 핵심 영역을 기준으로 직접 응답 범위와 근거 수준을 살펴보며, 응답이 충분한 영역만 선호 방향을 설명하고 나머지는 방향을 단정하지 않는다고 수정. 1개 응답 회귀 테스트에서 새 소개 문구와 기존 오표현의 부재를 확인. 점수·문항·계산·분류·실천 계획·UI는 변경하지 않음.
+- 기준 커밋: `028557d584857d6cd43b581396bb9348b544f335`
+- 결과 커밋: `6367661b2187427097d01c982b30f4440b69561a`
+- 정확한 diff 요약: CORE DNA 전문 리포트 `overview` 문장 1곳 교체, sparse-response 테스트에 소개 문구 assertion 3개 추가.
+- 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
