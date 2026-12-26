@@ -1375,11 +1375,11 @@ internal object OneStageScoring {
         val broad = range >= 3.0
         val observation = if (test == OneStageTestId.PSYCHOPATHY) {
             when (shape) {
-                "양끝 집중형" -> "${domain.domain}에 관한 선택은 낮은 쪽과 높은 쪽 응답으로 뚜렷하게 나뉘며, 중간 응답은 드물어요."
-                "중간 중심형" -> "${domain.domain}에 관한 선택은 중간 수준의 응답이 중심이에요."
-                "낮은 구간 집중형" -> "${domain.domain}에 관한 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
-                "높은 구간 집중형" -> "${domain.domain}에 관한 행동이나 선택 경향을 높게 보고한 응답이 더 많아요."
-                else -> "${domain.domain}에 관한 응답은 문항에 따라 차이가 있어요."
+                "양끝 집중형" -> "선택 응답이 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며, 중간 응답은 드물어요."
+                "중간 중심형" -> "중간 수준의 선택 응답이 중심이에요."
+                "낮은 구간 집중형" -> "해당 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
+                "높은 구간 집중형" -> "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많아요."
+                else -> "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."
             }
         } else when (metric) {
             EvidenceMetric.ENDORSED_BEHAVIOR -> when (shape) {
@@ -1605,7 +1605,7 @@ internal object OneStageScoring {
         // range sentence here would repeat the same evidence.
         // The professional report adds measured distribution and variability detail;
         // do not repeat the general report's fixed observation and everyday guidance.
-        return listOfNotNull(scene, livedDetail)
+        return listOfNotNull("$scene $observation", livedDetail)
             .joinToString(" ")
     }
 
