@@ -235,7 +235,7 @@ internal object AssessmentNarrativeEngine {
             meaning == "PERSONAL_RESOURCE" ->
                 "여러 장면에서 이 자원을 비교적 꾸준히 활용하는 모습이 보여요."
             range >= 3.0 -> when (scored.first().metric) {
-                EvidenceMetric.FREQUENCY -> "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
+                EvidenceMetric.FREQUENCY -> "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
                 EvidenceMetric.AGREEMENT -> "마음이 가는 설명과 그렇지 않은 설명이 뚜렷하게 갈려요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 무게가 가벼운 때와 크게 느껴지는 때로 나뉘어요."
                 EvidenceMetric.DURATION -> "짧게 지나가는 때와 오래 이어지는 때의 차이가 커요."
