@@ -11939,3 +11939,30 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `cf12467c2c517d4582aca48760c984bd87d396e2`.
 - 테스트 수정 커밋: `cf12467c2c517d4582aca48760c984bd87d396e2`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:18:00 KST — NBTI 맥락 비교 일반 문장의 부호식 표현 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI 일반 리포트의 문항 맥락 비교
+- 대형 기능 모듈: 공통 패턴 서술엔진의 선호 방향 대비
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.ContextContrast.generalText`의 DIRECTIONAL_PREFERENCE 분기와 `preferenceSideDescription`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`
+- 변경 이유: 일반 리포트의 맥락 비교에 '양의 방향/음의 방향 선호'라는 내부 분석용 부호 표현이 남아 있었음. NBTI 각 축의 본문은 이미 일상적인 선택 방식으로 설명하므로 맥락 비교에서도 같은 독자 친화적 언어가 필요했음.
+- 변경 내용: 반대 선호는 '한쪽 방향/반대 방향의 선호', 같은 방향의 강도 차이는 '같은 방향의 선호가 더 뚜렷/완만', 균형 응답은 '양쪽 선택이 균형에 가까움'으로 표현. 전문 리포트의 수치·방향 근거는 유지.
+- 기준 커밋: `2caddf5ad7e0fc4b980e4ba7fc7ce0a5e2d0234a`.
+- 소스 수정 커밋: `668cea2562663e6c8e603b9997dfa42a4e2b4470`.
+- 검증 상태: GitHub 저장 확인. 후속 회귀 테스트 및 전체 CI 대기. APK 미빌드.
+
+### 2026-12-26 15:18:02 KST — NBTI 맥락 대비의 반대·동일·균형 선호 문장 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI 일반 리포트의 문항 맥락 비교
+- 대형 기능 모듈: 공통 패턴 서술엔진의 선호 방향 대비 회귀 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.directionalContextContrastUsesSignedPreferenceInsteadOfInventingOpposites`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`
+- 변경 이유: 부호식 표현을 제거한 뒤에도 반대 방향, 같은 방향의 강도 차이, 한쪽 선호와 균형 응답을 서로 혼동하지 않는지 검증해야 했음.
+- 변경 내용: 세 가지 경우와 균형 조합을 실제 -2~+2 NBTI 응답값으로 검증하고, 일반 리포트에 '양의 방향 선호/음의 방향 선호'가 노출되지 않는지 확인.
+- 기준 커밋: `668cea2562663e6c8e603b9997dfa42a4e2b4470`.
+- 회귀 테스트 커밋: `21d6a685c02a4bb93390266f5b6319501f94571a`.
+- 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
