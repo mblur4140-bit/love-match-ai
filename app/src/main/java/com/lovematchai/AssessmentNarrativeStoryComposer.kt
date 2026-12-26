@@ -52,7 +52,7 @@ internal object AssessmentNarrativeStoryComposer {
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")}에 관한 긍정적인 응답은 상대적으로 적었어요."
+                        "${it.joinToString("·")}에서는 자원을 자주 활용한다는 응답이 이번 검사에서 두드러지지 않았어요."
                     }
                 null -> null
             }
