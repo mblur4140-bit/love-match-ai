@@ -1540,7 +1540,9 @@ internal object OneStageScoring {
         // Keep the measured direction and answer-profile analysis in the professional report.
         // domainStory already includes the numeric distribution, so a second range sentence
         // would repeat the same evidence.
-        return listOfNotNull(scene, observation, personalizedStory, livedDetail ?: context)
+        // The professional report adds measured distribution and variability detail;
+        // do not repeat the general report's fixed observation and everyday guidance.
+        return listOfNotNull(scene, personalizedStory, livedDetail)
             .joinToString(" ")
     }
 
