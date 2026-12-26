@@ -148,13 +148,21 @@ internal object AssessmentNarrativeInsightComposer {
             val minimum = candidate.signals.minOrNull() ?: 0.0
             val maximum = candidate.signals.maxOrNull() ?: 0.0
             val mean = candidate.signals.average()
-            val observation = generalObservation(metric, state, candidate.pattern.signalRange ?: 0.0)
+            val shape = responseDistributionShape(metric, candidate.signals)
+            val observation = generalObservation(metric, state, candidate.pattern.signalRange ?: 0.0, shape)
             if (!professional) "${candidate.insight.title}: $observation" else {
                 val minimumText = String.format(java.util.Locale.US, "%.2f", minimum)
                 val maximumText = String.format(java.util.Locale.US, "%.2f", maximum)
                 val meanText = String.format(java.util.Locale.US, "%.2f", mean)
                 val metricText = metricLabel(metric)
                 val distribution = "동일한 측정 기준의 ${candidate.signals.size}개 응답은 ${minimumText}~${maximumText} 범위에 있으며, 평균은 ${meanText}입니다."
+                val shapeText = when (shape) {
+                    ResponseDistributionShape.POLARIZED -> "응답은 낮은 쪽과 높은 쪽에 몰리고 중간 응답은 드문 양끝 집중형입니다."
+                    ResponseDistributionShape.CENTERED -> "중간 수준의 응답이 중심을 이루며 양끝 응답도 함께 포함된 분포입니다."
+                    ResponseDistributionShape.LOWER_CLUSTERED -> "응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."
+                    ResponseDistributionShape.UPPER_CLUSTERED -> "응답이 높은 구간에 상대적으로 많이 모인 분포입니다."
+                    ResponseDistributionShape.MIXED -> "응답은 여러 구간에 나뉘어 분포합니다."
+                }
                 val interpretation = when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
                         "낮은 신호와 높은 신호가 함께 확인되어 평균만으로 문항별 차이를 대표하기 어렵습니다."
@@ -163,16 +171,53 @@ internal object AssessmentNarrativeInsightComposer {
                     else ->
                         "문항 간 ${metricText} 차이가 확인됩니다. 평균은 중심 경향을 보여 주지만 각 문항의 응답 차이도 함께 살펴야 합니다."
                 }
-                "${candidate.insight.title}: $distribution $interpretation 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
+                "${candidate.insight.title}: $distribution $shapeText $interpretation 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
             }
+        }
+    }
+
+    private enum class ResponseDistributionShape {
+        POLARIZED, CENTERED, LOWER_CLUSTERED, UPPER_CLUSTERED, MIXED
+    }
+
+    private fun responseDistributionShape(
+        metric: EvidenceMetric,
+        signals: List<Double>
+    ): ResponseDistributionShape {
+        if (signals.size < 3) return ResponseDistributionShape.MIXED
+        val lowerBoundary = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) -1.0 else 1.0
+        val upperBoundary = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) 1.0 else 3.0
+        val lower = signals.count { it <= lowerBoundary }
+        val upper = signals.count { it >= upperBoundary }
+        val middle = signals.size - lower - upper
+        val total = signals.size.toDouble()
+        return when {
+            (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
+                ResponseDistributionShape.POLARIZED
+            middle / total >= 0.5 -> ResponseDistributionShape.CENTERED
+            lower / total >= 0.6 -> ResponseDistributionShape.LOWER_CLUSTERED
+            upper / total >= 0.6 -> ResponseDistributionShape.UPPER_CLUSTERED
+            else -> ResponseDistributionShape.MIXED
         }
     }
 
     private fun generalObservation(
         metric: EvidenceMetric,
         state: AssessmentFacetPatternState,
-        range: Double
+        range: Double,
+        shape: ResponseDistributionShape
     ): String {
+        when (shape) {
+            ResponseDistributionShape.POLARIZED ->
+                return "낮은 쪽과 높은 쪽 응답이 양끝에 모이고, 중간 응답은 거의 나타나지 않아요."
+            ResponseDistributionShape.CENTERED ->
+                return "중간 수준의 응답이 중심을 이루며, 양끝의 선택도 함께 나타나요."
+            ResponseDistributionShape.LOWER_CLUSTERED ->
+                return "응답이 낮은 구간에 더 많이 모여 있어요."
+            ResponseDistributionShape.UPPER_CLUSTERED ->
+                return "응답이 높은 구간에 더 많이 모여 있어요."
+            ResponseDistributionShape.MIXED -> Unit
+        }
         // A wide spread and a moderate split can share the same mean and even the
         // same "opposing" state. Keep that difference visible in everyday prose.
         if (range >= 3.5) return when (metric) {
