@@ -12746,3 +12746,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 +
 +
 ```
+
+
+### 2026-12-26 15:37:51 KST — 일반 이야기형 긍정 결과를 가능성 표현으로 통일
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반 리포트의 강점 활용 이야기
+- 대형 기능 모듈: 개인 자원 기반 실천 제안 및 결과 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.generalApplication`의 자기친절·감정 알아차림·감정 표현 결과 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 행동 제안 뒤의 긍정 결과 중 일부가 확정형으로 읽혀, 제안된 행동을 하면 결과가 반드시 발생하는 것처럼 보일 수 있었음.
+- 변경 내용: '쉬워져요/생겨요/도움이 돼요'를 '쉬워질 수 있어요/생길 수 있어요/도움이 될 수 있어요'로 조정해 행동을 시도했을 때 기대 가능한 결과임을 명확히 함. 이야기 근거와 제안 내용은 변경하지 않음.
+- 기준 커밋: `5afbed805d30f933e499bc1114e738ac806f7185`.
+- 소스 수정 커밋: `2ac380999eb3bfe5cec7a183f6e1bed76f7bd8b9`.
+- 회귀 테스트 커밋: `5afbed805d30f933e499bc1114e738ac806f7185`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
