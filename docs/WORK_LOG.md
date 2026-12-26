@@ -15968,3 +15968,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: a9ccbec8d12eeeceddbbedfb5bc0cc622b840a1d
 - 결과 커밋 SHA: 6999393fad14c915e28c01d2989926c27f38995a
 - 검증 상태: GitHub update_file 성공 응답에서 결과 SHA 확인. WORK_LOG에 즉시 append-only 기록. 문서만 변경했으며 Android 소스·테스트·APK는 변경하지 않음.
+
+
+## 2026-12-27 07:15:52 KST — 새 계정에서도 식별 가능한 재개 명령으로 정정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: 대화 맥락 독립적인 저장소 식별 및 재개
+- 작은 세부 모듈: docs/RESUME.md의 공식 재개 명령
+- 사용자 요청/이유: 새 계정·새 대화에서는 일반 표현 “문서 하나 읽어봐”만으로 저장소를 알 수 없다는 한계를 해결.
+- 변경 파일: docs/RESUME.md — 공식 명령을 `mblur4140-bit/love-match-ai theme2-current 재개`로 변경하고, 이 문장만으로 저장소·브랜치·진입 문서·재개 절차를 식별하도록 명시. “문서 하나 읽어봐”는 현재 대화 내 편의 별칭일 뿐 새 계정/대화에서는 보장되지 않는다고 구분.
+- 기준 커밋 SHA: 243b7ddd335fd95fcf645f06748a071525e96368
+- 결과 커밋 SHA: 후속 WORK_LOG 기록 커밋에서 확인
+- 검증 상태: RESUME 변경의 GitHub 성공 응답 확인. 다음 단계로 WORK_LOG append-only 기록 추가.
