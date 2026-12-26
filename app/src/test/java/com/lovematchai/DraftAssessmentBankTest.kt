@@ -493,7 +493,13 @@ class DraftAssessmentBankTest {
             assertEquals("$id is functional impact", DraftSignalMeaning.SYMPTOM_EXPERIENCE, rule.meaning)
             assertEquals("$id uses impact", EvidenceMetric.IMPACT, rule.metric)
         }
-        val answers = test.questions.map { question -> DraftAssessmentEngine.optionsFor(test, question).lastIndex }
+        val answers = test.questions.map { question -> DraftAssessmentEngine.optionsFor(test, question).lastIndex }.toMutableList()
+        listOf("AUT-15", "AUT-16").forEach { id ->
+            val index = test.questions.indexOfFirst { it.id == id }
+            val options = DraftAssessmentEngine.optionsFor(test, test.questions[index])
+            answers[index] = options.indexOfFirst { it.score == 4 }
+            assertTrue("$id must have a scored high-agreement option", answers[index] >= 0)
+        }
         val result = DraftAssessmentEngine.analyze(test, answers)
         listOf("그 자체로 장애를 뜻하지 않는 특성", "실제 생활 영향은 구분", "발달 시기").forEach { phrase ->
             assertTrue("General report should distinguish trait from impact: $phrase", result.generalText.contains(phrase))
