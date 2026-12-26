@@ -16130,3 +16130,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: d4464e09a9bb4babff9df4a575af54b081059bb3
 - 결과 커밋 SHA: 76710c5aa391d592fde1cab4ae75d680a3be6324
 - 검증 상태: GitHub commit diff에서 두 파일과 변경 범위를 재확인. 해당 SHA의 Theme 2 validation run #2984 / 52018972380은 in_progress로 확인되어 테스트/CI 통과를 주장하지 않음. 실제 FCM 서버 등록·해제, 계정 전환 경쟁 조건의 기기 검증은 미실시.
+
+
+## 2026-12-27T07:39:23.924+09:00 KST — 사용자 결정에 따라 ACTIVE 21개 리포트 전수 완결을 최우선으로 재배치
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 전체 검사·리포트 작업 순서와 공통 AI 실행 규칙
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 전수 품질 완결 및 후속 검사 단계
+- 작은 세부 모듈: AI_WORK_RULES.md의 리포트 우선 완결 게이트; docs/MASTER_WORK_PLAN.md 2·3단계 및 재개 순서; docs/CURRENT_WORK_STATE.md 13절; docs/RESUME.md의 작업 포인터
+- 사용자 요청/이유: “리포트부터 완전히 끝나면 나머지 검사하도록 계획에 넣자.” 리포트가 완전히 끝나기 전에는 다른 검사·공통 기반 감사로 넘어가지 않도록 우선순위를 명문화.
+- 변경 파일: AI_WORK_RULES.md, docs/MASTER_WORK_PLAN.md, docs/CURRENT_WORK_STATE.md, docs/RESUME.md.
+- 변경 내용: ACTIVE 21개 전체의 실제 리포트 생성 경로와 일반/전문 출력, 점수·응답 근거, 개인화·중복·누락·모순, 그래프 축/범례, 비진단·안전 안내, 회귀 테스트의 완료 조건을 정의했다. 기존 route 123 및 교차 감사는 완료 근거로 재사용하고, 리포트 단계가 끝나기 전까지 인증·푸시·프로필·계정 삭제·페이지 통합 회귀 등 비리포트 검사는 보류하도록 했다. 마스터 계획의 2단계와 3단계 순서를 바꾸고, 새 재개 작업 묶음을 지정했다.
+- 기준 커밋 SHA: 64593c999b9fc1aa8139479d013e34af5b8066d4
+- 결과 커밋 SHA: 8688435ac8a860c75b07c9a7c464d3f1b9ba73c9
+- 검증 상태: GitHub blob/tree/commit 생성 및 expected-SHA fast-forward branch update 성공. 문서 내용은 저장소에서 재조회해 확인할 예정. 앱 소스/테스트는 이번 우선순위 변경 커밋에서 수정하지 않음.
