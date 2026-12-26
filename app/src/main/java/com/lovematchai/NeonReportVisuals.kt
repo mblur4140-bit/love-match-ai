@@ -304,7 +304,7 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     if(signals.size<3) return
     val colors=signalColors
     Canvas(Modifier.fillMaxWidth().height(232.dp).semantics {
-        contentDescription="번호가 각 영역 축을 가리키며 아래 번호 목록과 대응하는 0–4 응답 신호 레이더 도표."
+        contentDescription="번호가 각 영역 축을 가리키며 아래 번호 목록과 대응하는 0–4 응답 신호 레이더 도표. 다각형 연결은 축 사이의 상관이나 인과를 뜻하지 않습니다."
     }) {
         val radius=minOf(size.width*.265f,size.height*.315f)
         val center=Offset(size.width/2f,size.height/2f)
@@ -431,6 +431,10 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 Text("관계 불안과 친밀감 회피는 서로 독립적인 두 축입니다. 각 축을 따로 읽으며 하나의 종합 점수로 합산하지 않습니다.",
                     color=n.muted,fontSize=12.sp,lineHeight=18.sp)
             }
+            if (draftGroups.any { it.signals.size >= 3 }) {
+                Text("각 축은 독립적인 영역 평균입니다. 다각형 연결은 높낮이를 비교하기 위한 시각적 윤곽이며, 축 사이의 상관이나 인과를 의미하지 않습니다.",
+                    color=n.muted,fontSize=12.sp,lineHeight=18.sp)
+            }
             draftGroups.forEachIndexed { index, group ->
                 if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
                 if(group.signals.size>=3) {
@@ -486,7 +490,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 Text(if (record.route == 122)
                     "관계 불안과 친밀감 회피는 서로 독립적인 두 축입니다. 각 영역을 따로 표시하며 하나의 종합 점수로 합산하지 않습니다."
                 else
-                    "같은 측정 의미와 척도 안에서 각 영역의 상대적인 높낮이를 보여줍니다. 축은 0–4 평균이며 서로 다른 기준은 합산하지 않았습니다.",
+                    "같은 측정 의미와 척도 안에서 각 영역의 상대적인 높낮이를 보여줍니다. 각 축은 독립적인 0–4 평균이며, 다각형 연결은 상관·인과가 아닌 시각적 윤곽입니다. 서로 다른 기준은 합산하지 않았습니다.",
                     color=n.muted,fontSize=12.sp,lineHeight=18.sp)
                 draftGroups.forEachIndexed { index, group ->
                     if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.6f))
