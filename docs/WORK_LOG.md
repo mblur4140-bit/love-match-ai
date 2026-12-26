@@ -13194,3 +13194,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 횟수 미확정 안내는 반복 보고 사실·정량 평균 제외·문항 수와 실제 발생/시기 수의 구분만 설명. 동시 발생 여부는 별도 BIP-17 응답을 읽는 `bipolarTimingNarrative`가 전담하도록 분리. 질문·점수·진단 판단 변경 없음.
 - 기준 커밋: `0c1ee032f8a3f3c8028c7f90903b909233dba66c`; 소스 변경 커밋: `1e8e85cf502530b7d7f21e8ab5877ba07ea0abf2`.
 - 검증 상태: GitHub 저장 확인. BIP-17 동시/상이 시기 응답과 반복 횟수 미확정 조합 회귀 테스트 추가 예정. APK 미빌드.
+
+
+### 2026-12-26 16:00:03 KST — 행동 평균·테스트 오류·비수치 반복 응답 수정 CI 결과
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 및 ADHD·사이코패스 일반·전문 리포트.
+- 대형 기능 모듈: 공통 서술 회귀 검증 및 질적 응답 보존.
+- 작은 세부 모듈: :app:testDebugUnitTest; DraftAssessmentBankTest.lowerBehaviorAverageDescribesResponseLevelRatherThanAnswerCount, bipolarUnquantifiedRecurrenceIsPreservedWithoutAnInventedCountOrScore; AssessmentNarrativePlannerTest 일관 응답 테스트.
+- 변경 파일: `docs/WORK_LOG.md` (검증 기록만 추가).
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증의 실제 결과 누락 없이 기록.
+- 실제 CI: `e503569baa02a69b87e81c2d82fa248e9f3e5cf7` run 51911935797/job 160498999450 checkout SHA 일치, 기존 테스트의 Unresolved reference 'generalText' 오류로 compileDebugUnitTestKotlin 실패. 이를 고친 `5f39ae00079372292c17c68b96712812137d9dbf` run 51912125616/job 160499601666 checkout SHA 일치 및 :app:testDebugUnitTest, BUILD SUCCESSFUL(1m 22s) 확인. 반복 정보 보존 수정 `0c1ee032f8a3f3c8028c7f90903b909233dba66c` run 51912272756/job 160500073207 checkout SHA 일치 및 :app:testDebugUnitTest, BUILD SUCCESSFUL(1m 37s) 확인. 3개 수정의 후속 통합 소스 검증 성공. 단위 테스트는 임상 타당도/실기기 검증과 다름.
+- 기준 커밋: `aa470033e3be4b418f44d1966f48af0dcdf54f83`. 정확한 diff: 기존 WORK_LOG 유지, 이 항목만 끝에 append. 병행 후속 커밋이 있으면 각각의 CI와 구분. APK 미빌드·실기기 미검증. 마지막 성공 APK run 51744743068/artifact 17832591368/source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 이번 작업 반영본 아님.
