@@ -13994,3 +13994,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: QUANTITY의 의미별 측정 설명·높은 값 설명을 분기하고 PERSONAL_RESOURCE 단계별 문구 5개 교체; 회귀 assertion 2개 추가.
 - 검증 상태: 소스 및 회귀 테스트 diff 정적 확인. 새 커밋 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+ 
+## 2026-12-26T18:20:07+09:00 KST — QUANTITY 자원/음주 서술 분기 위치 정밀화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 공통 일반·전문 리포트 서술 엔진
+- 대형 기능 모듈: 의미 유형별 단계 서술 분기
+- 작은 세부 모듈: DraftAssessmentEngine.storyLevel의 PERSONAL_RESOURCE/QUANTITY 및 SYMPTOM_EXPERIENCE/QUANTITY
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 직전 수정 diff 재검토 중 동일한 QUANTITY 5단계 배열이 여러 의미 분기에 존재함을 확인. 첫 수정에서 PERSONAL_RESOURCE가 아닌 SYMPTOM_EXPERIENCE 분기를 교체한 위치 오류를 발견해 즉시 바로잡음.
+- 변경 내용: PERSONAL_RESOURCE/QUANTITY에 자원 활용량 5단계 문장을 배치하고, SYMPTOM_EXPERIENCE/QUANTITY는 ALC-02의 술을 마신 날의 음주량 5단계 문장으로 복원. 의미별 interpretationFor 분기와 회귀 테스트는 유지. 문항·선택지·점수·채점·저장·UI 변경 없음.
+- 기준 커밋: 2b601025082a6d7f41db923dc9c21f76a750de4e
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 두 의미 분기의 QUANTITY 5단계 문구를 올바른 위치로 교차 정렬.
+- 검증 상태: 두 분기의 코드 위치와 문구를 원문 라인 기준으로 재대조 완료. 정정 커밋 CI 대기. APK 미빌드, 실기기 UI 미검증.
