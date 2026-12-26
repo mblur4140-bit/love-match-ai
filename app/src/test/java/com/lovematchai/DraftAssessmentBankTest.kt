@@ -1178,6 +1178,24 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.ruleFor(bipolar, impactQuestion).metric)
     }
 
+    @Test fun attachmentAnxietyAndIntimacyAvoidanceAreNotCollapsedIntoOneNarrativeScore() {
+        val test = DraftAssessmentBank.byRoute(122)!!
+        val answers = test.questions.map { question ->
+            if (question.id.startsWith("ATT-A")) 4 else 0
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers, test.contextOptions.first())
+        assertTrue(result.domains.any { it.domain == "관계 불안" && it.meanScore == 4.0 })
+        assertTrue(result.domains.any { it.domain == "친밀감 회피" && it.meanScore == 0.0 })
+        assertTrue(result.crossDomainFindings.isEmpty())
+        listOf(result.generalText, result.professionalText).forEach { report ->
+            assertTrue(report.contains("관계 불안"))
+            assertTrue(report.contains("친밀감 회피"))
+            assertFalse(report.contains(test.contextOptions.first()))
+            assertFalse(report.contains("전체 답변을 함께 보면"))
+            assertFalse(report.contains("동일한 측정 기준을 적용한 두 영역의 평균 차이는"))
+        }
+    }
+
     @Test fun moodAnxietyOcdAndSocialPromptsMatchTheirResponseMetrics() {
         val mood = DraftAssessmentBank.byRoute(118)!!
         (1..19).filter { it != 13 }.forEach { number ->
