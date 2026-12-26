@@ -48,7 +48,7 @@ internal object AssessmentNarrativeStoryComposer {
             val generalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")}에 관해 부담을 자주 느낀다는 응답도 함께 나타났어요."
+                        "${it.joinToString("·")}에서 부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요."
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
@@ -59,7 +59,7 @@ internal object AssessmentNarrativeStoryComposer {
             val professionalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "동시에 확인된 응답: ${it.joinToString("·")}에서 부담 경험에 해당하는 응답이 자주 확인됐습니다. 회복 자원이 부담을 일으켰거나 줄였다는 인과관계는 이 응답만으로 확인할 수 없습니다."
+                        "동시에 확인된 응답: ${it.joinToString("·")}에서 부담 누적 또는 일상 기능 영향에 해당하는 응답이 높은 빈도로 확인됐습니다. 회복 자원이 부담을 일으켰거나 줄였다는 인과관계는 이 응답만으로 확인할 수 없습니다."
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
