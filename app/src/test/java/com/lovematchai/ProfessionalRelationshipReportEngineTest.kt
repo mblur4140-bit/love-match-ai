@@ -320,6 +320,8 @@ class ProfessionalRelationshipReportEngineTest {
         val story = professional.sections.single()
 
         assertTrue(report.responses.any { story.finding.contains(it.prompt) })
+        assertTrue(story.finding.contains("정서 인식과 표현에서는 '감정을 적극 표현하는 편' 쪽 선택이 상대적으로 나타났습니다."))
+        assertTrue(story.finding.contains("갈등·문제 대처에서는 '숙고 후 대응' 쪽 선택이 상대적으로 나타났습니다."))
         assertTrue(story.finding.contains("실제 경험"))
         assertTrue(story.finding.contains("유형으로 고정"))
         assertTrue(story.evidence.contains("실제 문항별 응답"))
@@ -336,10 +338,25 @@ class ProfessionalRelationshipReportEngineTest {
             selectedQuestions = listOf(question)
         )
         val response = report.responses.single()
+        val dimension = LoveDnaEngine.dimensions.first { it.id == question.dimensionId }
         assertTrue(response.evidenceTags.contains("감정_명료화"))
+        val general = CoreDnaGeneralNarrativeBuilder.build(report)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
+        val generalDirectionalClaim =
+            "${dimension.title}에서는 ${dimension.rightPole} 쪽 선택이 상대적으로 나타났습니다."
+        val professionalDirectionalClaim =
+            "${dimension.title}에서는 '${dimension.rightPole}' 쪽 선택이 상대적으로 나타났습니다."
+
+        assertTrue(general.contains(question.prompt))
+        assertTrue(general.contains(response.selectedChoice))
+        assertTrue(general.contains("직접 응답이 3개 미만"))
+        assertFalse(general.contains(generalDirectionalClaim))
         assertEquals(1, professional.sections.size)
+        assertTrue(professional.sections.single().finding.contains(question.prompt))
+        assertTrue(professional.sections.single().finding.contains(response.selectedChoice))
+        assertTrue(professional.sections.single().finding.contains("직접 응답이 3개 미만"))
         assertTrue(professional.sections.single().finding.contains("감정 명료화"))
+        assertFalse(professional.sections.single().finding.contains(professionalDirectionalClaim))
     }
 
 
