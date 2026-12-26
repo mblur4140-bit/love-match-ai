@@ -215,6 +215,10 @@ internal object AssessmentNarrativeEngine {
             } ?: return null
         val scores = scored.mapNotNull { it.score }
         val range = (scores.maxOrNull() ?: 0.0) - (scores.minOrNull() ?: 0.0)
+        // General reports already describe the overall level before this point.
+        // Add a second paragraph only when the response spread contributes a
+        // genuinely different observation; professional reports retain the numbers.
+        if (!professional && range < 1.5) return null
         val meaning = scored.first().meaning
         val minimum = scores.minOrNull() ?: 0.0
         val maximum = scores.maxOrNull() ?: 0.0
