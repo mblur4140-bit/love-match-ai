@@ -666,6 +666,24 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
     }
 
+    @Test fun bipolarNoEpisodeAndUncertainDurationDiscloseExcludedResponse() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[test.questions.indexOfFirst { it.id == "BIP-13" }] = 0 // "해당 시기가 없었다"
+        answers[test.questions.indexOfFirst { it.id == "BIP-24" }] = 5 // "잘 모르겠다 / 판단하기 어렵다"
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val duration = result.domains.single()
+
+        assertEquals(2, result.answered)
+        assertEquals(1, duration.scoredCount)
+        assertEquals(0.0, duration.meanScore!!, 0.0001)
+        assertTrue(result.generalText.contains("한 지속 기간 문항에서는 해당 시기가 없었다고 답했지만"))
+        assertTrue(result.professionalText.contains("한 지속 기간 문항에서는 해당 시기가 없었다는 응답이 확인됐지만"))
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."))
+    }
+
     @Test fun generalAndProfessionalReportsDiscloseExcludedUncertainResponses() {
         val test = DraftAssessmentBank.byRoute(131)!!
         val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
