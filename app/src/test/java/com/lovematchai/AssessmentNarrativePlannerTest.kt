@@ -122,6 +122,55 @@ class AssessmentNarrativePlannerTest {
         )
     }
 
+    @Test fun explicitNonOverlappingContextTagsAddGroundedSceneContrast() {
+        val base = profile(listOf(
+            facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0), 6)
+        ))
+        val taggedFacets = base.facets.map { facet ->
+            facet.copy(evidence = facet.evidence.mapIndexed { index, item ->
+                item.copy(
+                    contextTags = if (index < 3) {
+                        setOf("self_report", "interpersonal")
+                    } else {
+                        setOf("self_report", "daily_function")
+                    }
+                )
+            })
+        }
+        val tagged = base.copy(facets = taggedFacets, evidence = taggedFacets.flatMap { it.evidence })
+
+        val general = AssessmentNarrativeInsightComposer.compose(tagged, professional = false).single()
+        val professional = AssessmentNarrativeInsightComposer.compose(tagged, professional = true).single()
+
+        assertTrue(general.contains("문항이 다룬 장면에 따라 차이도 보여요"))
+        assertTrue(general.contains("대인관계 장면"))
+        assertTrue(general.contains("일상 기능 장면"))
+        assertTrue(professional.contains("대인관계 장면으로 분류된 3개 문항"))
+        assertTrue(professional.contains("일상 기능 장면으로 분류된 3개 문항"))
+        assertTrue(professional.contains("차이는 4.00점"))
+    }
+
+    @Test fun overlappingContextTagsAreExcludedFromSceneContrast() {
+        val base = profile(listOf(
+            facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0), 6)
+        ))
+        val taggedFacets = base.facets.map { facet ->
+            facet.copy(evidence = facet.evidence.mapIndexed { index, item ->
+                item.copy(
+                    contextTags = if (index < 3) {
+                        setOf("self_report", "interpersonal", "situational_context")
+                    } else {
+                        setOf("self_report", "daily_function", "situational_context")
+                    }
+                )
+            })
+        }
+        val tagged = base.copy(facets = taggedFacets, evidence = taggedFacets.flatMap { it.evidence })
+
+        val general = AssessmentNarrativeInsightComposer.compose(tagged, professional = false).single()
+        assertFalse(general.contains("문항이 다룬 장면에 따라 차이도 보여요"))
+    }
+
     private fun profile(facets: List<AssessmentFacetProfile>): AssessmentEvidenceProfile {
         val all = facets.flatMap { it.evidence }
         return AssessmentEvidenceProfile(
