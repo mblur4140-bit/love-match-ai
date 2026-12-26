@@ -16469,3 +16469,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 파일 blob: scoring `ea2e345d8248dbeabd336139930fd4b1a7e65998`, screen `2dd68683725030389f9e4331a598d18feaf5414a`, test `59e13346269a7fe13a75f22651a6c428e4df855c`.
 - 결과 커밋 SHA: scoring `3abd15bc0d6f189965e29860c6c1569732102c8b`, screen `d2257c1727101236fd5cd143c37c7e26e3f63157`, test `a358373d0524e8f2d8316d30081a2c960c24d7b7`, assertion correction `46faafe889dbf532da050c9cb9d0e3bec3249d16`.
 - 검증 상태: GitHub source/test updates succeeded. CI and unit-test results for these commits are not yet verified. APK and device UI verification were not performed.
+
+
+## 2026-12-27 08:30:00+09:00 KST — 안전 확인 문항의 미확정 응답을 리포트에서 누락하지 않도록 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·기분 변화 / 음주 습관·생활 영향 / 식습관·섭식 패턴 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: MOOD-13, ALC-12, ATE-16 안전 확인 응답의 비점수 맥락 안내
+- 사용자 요청/이유: 각 검사 리포트가 실제 응답 근거를 정확히 반영하고, 위험 신호·안전 경계 및 미확정 응답을 빠뜨리지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 기존에는 `safetyConcern=true`인 긍정 응답만 일반·전문 리포트의 안전 안내에 전달되어, 세 안전 문항의 `답하기 어렵다` 선택은 점수·안전 플래그에서 제외되는 동시에 안내 본문에서도 조용히 사라졌다. 안전 플래그는 실제 우려 응답만 유지하고, 리포트 안내에는 우려 응답과 미확정 응답을 구분해 전달하도록 분리했다. 미확정 응답에는 위험이 없다는 뜻이 아님을 명시하고 각 문항별 적절한 지원·안전 확인 안내를 제공한다. 일반 점수나 진단 판단에는 합산하지 않는다.
+- 기준 파일 blob: scoring `4812cc43daeb3ddd39240cf91f1a8587aa874cad`, test `e0d7cbc9a34361229eaa9d76dbe04388798affed`.
+- 결과 커밋 SHA: scoring `280b60f1d76a932d12bbacf7f6e522e829993232`, test `d79e3d06ad17bbcde9e5f50eee6f78959209b9aa`.
+- 검증 상태: GitHub source/test updates succeeded. CI/unit tests for these SHAs are pending; do not report as passing until the matching workflow runs complete. APK/device verification not performed.
