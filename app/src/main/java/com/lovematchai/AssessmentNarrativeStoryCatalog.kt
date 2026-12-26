@@ -12,11 +12,17 @@ internal enum class AssessmentStorySourceKind {
     CLASSIC_WORK
 }
 
+internal enum class AssessmentStoryReferenceKind {
+    PERSON,
+    SCENE
+}
+
 internal data class AssessmentNarrativeStory(
     val id: String,
     val tags: Set<String>,
     val sourceKind: AssessmentStorySourceKind,
     val reference: String,
+    val referenceKind: AssessmentStoryReferenceKind,
     val sourceNote: String,
     val difficulty: String,
     val activationCondition: String,
@@ -50,7 +56,8 @@ internal object AssessmentNarrativeStoryCatalog {
         story("boundary-care", setOf("relationship.overaccommodation", "relationship.boundaries", "strength.reliable_support"),
             "부탁을 거절하기 어려웠던 사람이 가능한 범위를 먼저 설명하는 장면", "도움을 줄 범위와 자신의 한계를 함께 말하는 연습을 한 상황",
             "배려를 오래 지속하면서도 약속을 지키고 관계의 피로를 줄인다.",
-            setOf("accommodation_evidence", "boundary_or_self_regulation_evidence"), "거절 어려움을 이타심으로 단정하지 않는다."),
+            setOf("accommodation_evidence", "boundary_or_self_regulation_evidence"), "거절 어려움을 이타심으로 단정하지 않는다.",
+            AssessmentStoryReferenceKind.SCENE),
         story("adaptable-planner", setOf("planning.rigidity", "planning.flexibility", "strength.contingency"),
             "여행 계획에 대안 경로를 함께 준비하는 사람", "핵심 일정은 정하되 변수가 생길 여지를 남긴 상황",
             "계획이 틀어져도 우선순위를 빠르게 재정렬해 일행의 혼란을 줄인다.",
@@ -70,7 +77,8 @@ internal object AssessmentNarrativeStoryCatalog {
         story("high-standards", setOf("thinking.high_standards", "strength.quality_control", "growth.prioritization"),
             "모든 일을 같은 완성도로 처리하던 사람이 중요도별 기준을 세우는 장면", "핵심 과제와 충분한 수준이면 되는 과제를 구분한 상황",
             "중요한 곳에는 높은 완성도를 집중하고 전체 일정과 에너지도 지킨다.",
-            setOf("high_standard_evidence", "prioritization_resource"), "높은 기준과 실제 성취를 동일시하지 않는다."),
+            setOf("high_standard_evidence", "prioritization_resource"), "높은 기준과 실제 성취를 동일시하지 않는다.",
+            AssessmentStoryReferenceKind.SCENE),
         story("social-energy", setOf("social.stimulation", "social.recovery", "strength.energy_management"),
             "모임 뒤 혼자 정리하는 시간을 일정에 포함하는 사람", "교류와 회복 시간을 모두 계획할 수 있는 생활",
             "사람들과의 교류에서 얻은 아이디어를 혼자 정리해 다음 대화와 실행으로 연결한다.",
@@ -86,7 +94,8 @@ internal object AssessmentNarrativeStoryCatalog {
         story("conflict-avoidance", setOf("relationship.conflict_avoidance", "communication.assertiveness", "strength.deescalation"),
             "갈등을 피하던 사람이 쟁점을 작게 나누어 말하는 장면", "비난 없이 사실·영향·요청을 차례로 표현하는 상황",
             "불필요한 대립은 낮추면서도 중요한 문제를 미루지 않고 해결의 실마리를 만든다.",
-            setOf("conflict_response_evidence", "assertive_communication_evidence"), "갈등 회피를 평화주의나 배려로 미화하지 않는다."),
+            setOf("conflict_response_evidence", "assertive_communication_evidence"), "갈등 회피를 평화주의나 배려로 미화하지 않는다.",
+            AssessmentStoryReferenceKind.SCENE),
         story("routine-support", setOf("execution.routine_dependence", "environment.structure", "strength.reliable_system"),
             "해야 할 일을 눈에 보이는 순서로 배치한 사람", "외부 구조와 알림을 스스로 선택해 사용할 수 있는 환경",
             "기억 부담을 낮추고 반복 업무의 누락을 줄여 꾸준한 실행을 돕는다.",
@@ -180,12 +189,14 @@ internal object AssessmentNarrativeStoryCatalog {
         activationCondition: String,
         additionalBenefit: String,
         evidenceRequirements: Set<String>,
-        caution: String
+        caution: String,
+        referenceKind: AssessmentStoryReferenceKind = AssessmentStoryReferenceKind.PERSON
     ) = AssessmentNarrativeStory(
         id = id,
         tags = tags,
         sourceKind = AssessmentStorySourceKind.COMPOSITE_EVERYDAY,
         reference = reference,
+        referenceKind = referenceKind,
         sourceNote = "여러 일상 상황을 바탕으로 구성한 가상 예시이며 실제 인물의 일화가 아님",
         difficulty = difficultyFor(id),
         activationCondition = activationCondition,
