@@ -13397,3 +13397,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `c6e00aa1ca34d10b23d6fcfebf1f63ddd7377e3d`
 - 정확한 diff 요약: `AssessmentNarrativePlanner.kt`의 행동 측정 지표 서술 9곳 교체, `AssessmentNarrativePlannerTest.kt`에 낮은·높은·혼합 분포 및 보고형 표현 부재 테스트 1건 추가, 본 기록 append-only 추가.
 - 검증 상태: CI #2700의 실패 테스트명·실패 줄 번호 및 공통 생성 경로를 확인. 신규 커밋 push 후 전체 단위 테스트 재검증 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:44:19 KST — 행동 경험 리포트의 자기보고 근거 범위 명확화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트(검사 허브 라우트 117에서 진입하는 118–135)
+- 대형 기능 모듈: 검사별 측정 지표의 일반형 점수대 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 `SYMPTOM_EXPERIENCE + ENDORSED_BEHAVIOR` 문장 및 `symptomBehaviorStoryLevelKeepsTheSelfReportBoundaryAcrossAllBands` 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 행동 경험 자기보고 분포를 설명하는 일부 점수대 문장이 실제 행동을 직접 관찰한 것처럼 단정하거나 “보고한 정도”를 반복하는 문제를 발견.
+- 변경 내용: 다섯 점수대 문장을 “이번 응답에서 이 행동 경험이 … 나타났어요” 형태로 정리해 자기보고 근거 범위를 명시. 다섯 점수대 전체를 대상으로 정확한 문장과 기존 보고형 표현 부재를 회귀 검증. 점수 구간·측정 기준·문항·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `429d8a15f3694c566fa38d3ed8e2a7b2100b5234`
+- 정확한 diff 요약: `DraftAssessmentScoring.kt`의 SYMPTOM_EXPERIENCE/ENDORSED_BEHAVIOR 점수대 문장 5곳 교체, `DraftAssessmentBankTest.kt`의 기존 기대값 1곳 갱신 및 다섯 점수대 검증 1건 추가, 본 기록 append-only 추가.
+- 검증 상태: 변경 대상 문자열 5곳과 기존 테스트 기대값 1곳의 유일성을 확인. CI #2701은 이전 커밋에서 실행 중이며, 이 신규 커밋 push 후 전체 단위 테스트 재검증 예정. APK 미빌드, 실기기 미검증.

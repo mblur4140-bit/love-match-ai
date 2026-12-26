@@ -423,11 +423,30 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun symptomBehaviorStoryLevelKeepsTheSelfReportBoundaryAcrossAllBands() {
+        val expected = listOf(
+            0.0 to "이번 응답에서는 이 행동 경험이 거의 나타나지 않았어요.",
+            1.0 to "이번 응답에서는 이 행동 경험이 드물게 나타났어요.",
+            2.0 to "이번 응답에서 이 행동 경험은 중간 수준으로 나타났어요.",
+            3.0 to "이번 응답에서는 이 행동 경험이 비교적 자주 나타났어요.",
+            4.0 to "이번 응답에서는 이 행동 경험이 여러 생활 장면에서 자주 나타났어요."
+        )
+        expected.forEach { (signal, sentence) ->
+            assertEquals(
+                sentence,
+                DraftAssessmentEngine.storyLevel(
+                    signal, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.ENDORSED_BEHAVIOR
+                )
+            )
+        }
+    }
+
     @Test fun lowerBehaviorAverageDescribesResponseLevelRatherThanAnswerCount() {
         val text = DraftAssessmentEngine.storyLevel(
             1.0, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.ENDORSED_BEHAVIOR
         )
-        assertTrue(text.contains("보고한 정도는 낮은 편"))
+        assertTrue(text.contains("이번 응답에서는 이 행동 경험이 드물게 나타났어요."))
+        assertFalse(text.contains("보고한 정도"))
         assertFalse(text.contains("응답은 적은 편"))
         for (meaning in listOf(
             DraftSignalMeaning.PERSONAL_RESOURCE,
