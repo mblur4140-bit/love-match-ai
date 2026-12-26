@@ -10919,3 +10919,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `473124edc1875151d7ec64ad8f4077c60c84ca83`.
 - 테스트 커밋: `a322f2b5117efe8375c2cbff8ceb4c6039f987e0`.
 - 검증 상태: 테스트 저장 확인. 최신 CI 대기. APK 미빌드.
+
+### 2026-12-26 11:59:17 KST — 반복 응답 패턴을 21개 검사 일반·전문 리포트 서술에 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 문항 간 응답 패턴 분석 및 일반·전문 서술 조립
+- 작은 세부 모듈: `AssessmentNarrativePlanner`, `AssessmentPatternAnalyzer`, `AssessmentNarrativeInsightComposer`, `DraftAssessmentEngine.analyze`, `OneStageScoring.analyze`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 CORE_PATTERN 분석 결과가 추가 18개 검사 서사 매칭 외에는 일반·전문 리포트 문장으로 연결되지 않아, 21개 검사 공통의 응답 조합 해석이 실제 결과에 반영되지 않는 문제를 해결.
+- 변경 내용: 반복 근거가 있는 문항 간 변동·상반 응답을 일반 리포트에는 읽기 쉬운 비교 문장으로, 전문 리포트에는 동일 척도 내 응답 수·범위·평균과 해석 경계로 연결. NBTI의 방향 선호와 0–4 행동·경험 지표를 구분. 안전 확인·맥락 전용 신호는 패턴 계산과 서사 후보에서 제외. 기존 영역별 분포 문장과 새 패턴 설명이 같은 내용을 반복하지 않도록 중복 서술 경로를 정리. 채점·질문·선택지·응답 저장 구조는 변경하지 않음.
+- 기준 HEAD: `2470c302f94b88b7cb2650b58c90c6b8de202ad3`.
+- 소스·테스트 커밋: `21eff8f553783e39552aa42078eb2133e899ca8f`.
+- 검증 상태: GitHub 소스 반영 및 커밋 생성 확인. 신규 단위·통합 테스트는 추가했으나 CI 결과 대기. APK 미빌드; 실기기 리포트 화면 미검증.
