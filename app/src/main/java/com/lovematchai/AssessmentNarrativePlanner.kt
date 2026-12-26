@@ -215,7 +215,7 @@ internal object AssessmentNarrativeInsightComposer {
                     EvidenceMetric.FREQUENCY ->
                         "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"
                     EvidenceMetric.AGREEMENT ->
-                        "이 설명에 더 동의하는 쪽으로 답했고" to "상대적으로 덜 동의하는 쪽으로 답했어요"
+                        "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 동의가 적은 반응이 많았어요"
                     EvidenceMetric.IMPACT ->
                         "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"
                     EvidenceMetric.DURATION ->
@@ -490,7 +490,7 @@ internal object AssessmentNarrativeInsightComposer {
                         "경험이 이어지는 시간은 대체로 비슷한 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
-                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 길거나 짧게 보고됐어요."
+                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 지속 시간이 달라졌어요."
                 }
                 EvidenceMetric.EXPERIENCE_INTENSITY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
@@ -502,7 +502,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.ENDORSED_BEHAVIOR -> when {
                     assessmentId == "assessment-psychopathy" &&
                         state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "해당 행동이나 선택 경향은 문항 전반에서 비슷한 수준으로 보고됐어요."
+                        "해당 행동이나 선택 경향은 문항 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-psychopathy" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
                         "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 큰 폭으로 달라져요."
@@ -510,14 +510,14 @@ internal object AssessmentNarrativeInsightComposer {
                         "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."
                     assessmentId == "assessment-adhd" &&
                         state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "실행 부담은 문항 전반에서 비슷한 수준으로 보고됐어요."
+                        "실행 부담은 문항 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-adhd" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
                         "실행 부담을 낮게 보고한 문항과 높게 보고한 문항이 함께 나타나요."
                     assessmentId == "assessment-adhd" ->
-                        "실행의 수월함은 대체로 비슷하지만, 문항에 따라 다르게 보고됐어요."
+                        "실행의 수월함은 대체로 비슷하지만, 문항에 따라 차이가 있어요."
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "해당 행동 경험은 문항 전반에서 비슷한 수준으로 보고됐어요."
+                        "해당 행동 경험은 문항 전반에서 비슷하게 나타나요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "해당 행동 경험을 낮게 보고한 문항과 높게 보고한 문항이 함께 나타나요."
                     else -> "문항에 따라 해당 행동 경험을 보고한 정도가 달라져요."

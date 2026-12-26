@@ -13258,3 +13258,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 소수 응답 문장을 문항에서 실제로 드러난 경험·선호 중심으로 수정하고 `답했어요` 종결 제거. BIP-16의 없음/있음/불명확 선택지와 기간·영향·강도 문장을 직접적인 자연어로 정리. 반복 횟수 문구 및 BIP-17 동일 시기 문장의 테스트 기대값을 현행 의도된 출력과 일치시킴. 응답 점수, 분포 임계값, 문항, 데이터, 진단 기준, UI 및 기능은 변경하지 않음.
 - 기준 커밋: `0113404b0d7b1fad0d2ca96ab6810b1e8c4030be`; 정확한 diff: 위 3개 코드/테스트 파일의 지정 문자열 교체와 본 항목의 WORK_LOG append.
 - 검증 상태: 실패 테스트 3개의 정확한 이름·줄 번호 및 384개 중 3개 실패를 CI 로그에서 확인. 새 커밋 push validation으로 재검증 예정. 이 실행에서 로컬 Gradle 테스트는 수행하지 않음. APK 미빌드, 실기기 미검증.
+
+
+### 2026-12-26T16:14:43 KST — 공통 서술 엔진 잔여 답변·보고형 종결 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135)
+- 대형 기능 모듈: 공통 영역 간 맥락 대비 및 응답 분포 서술
+- 작은 세부 모듈: `AssessmentNarrativePlanner.ContextContrast.generalText`, `generalObservation`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 직전 수정 후 생성 문자열을 다시 정적 검사한 결과 공통 서술 엔진에 `답했어요` 1곳과 `보고됐어요` 5곳이 남아 anti-repetition 회귀 테스트를 계속 실패시킬 수 있음을 확인.
+- 변경 내용: 동의 반응의 비교 문장을 응답 내용 중심으로 수정하고, 지속 시간·행동 경향·실행 부담 문장을 보고 회고형 종결 대신 현재 관찰형 표현으로 통일. 문항·점수·분포·데이터·진단 기준은 변경하지 않음.
+- 기준 커밋: `be08f250c1d3cf39bb4dcc8739b27b553a30e232`; 정확한 diff: 위 6개 문자열 교체 및 본 항목 WORK_LOG append.
+- 검증 상태: 수정된 공통 서술 엔진 파일 전체에서 `답했어요`, `보고됐어요`, `보고된` 문자열이 남지 않는 정적 검사 통과. 이전 커밋 `be08f250c1d3cf39bb4dcc8739b27b553a30e232`의 CI는 push 직후 queued 상태였으며, 이 후속 커밋의 CI 재검증 대기. 로컬 Gradle 테스트 미실행, APK 미빌드, 실기기 미검증.
