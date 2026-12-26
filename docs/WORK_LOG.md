@@ -10364,3 +10364,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `6d1e1f014ad98bb296725675f86351527d866420`의 현재 브랜치 기준 HEAD `3b7fd6869e80099607e8b6370dec31cc7d95540f`.
 - 결과 커밋: 로그 반영 후 기록.
 - 검증 상태: 소스 참조 경로 조사 및 Git tree에서 삭제 반영 확인. 테스트/CI 재실행 전; APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T10:02:00+09:00 KST — 삭제된 서술 Composer를 참조하던 Planner 테스트 정리
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석 엔진 단위 테스트
+- 대형 기능 모듈: 응답 근거 기반 리포트 분석 계획 계층
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest`의 `independentResourceMetricsKeepSeparateEvidenceAndInsights`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 미연결 중복 `AssessmentNarrativeComposer` 제거 후 CI에서 Planner 테스트 한 곳이 삭제된 Composer를 호출하는 컴파일 오류가 확인됨.
+- 변경 내용: Planner 자체의 근거 분리·일반/전문 insight 검증은 유지하고, 삭제된 Composer의 문장 출력에 의존하던 5줄의 낡은 단언만 제거.
+- 기준 커밋: `fa3de7a98a29fb9b0dbe85979c624e78dd6364a2`.
+- 소스 결과 커밋: `a0d74706431bf71fd2ed563c7e009b8ba0e93731`.
+- 검증 상태: CI 실패 로그에서 단일 미해결 참조 위치 확인 후 해당 테스트 참조 제거. 새 커밋 CI 재실행 대기; APK 미빌드, 실기기 UI 미검증.
