@@ -10351,3 +10351,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치 HEAD: `c251383cd5b140b4529f12d1354971d4f1becf11`.
 - 테스트 결과 커밋: `330ff7bf0a905c8d8df104be0e7b3596b7e7daf6`.
 - 검증 상태: 회귀 테스트 코드 저장 및 브랜치 반영 확인. CI 실행 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T00:54:24.307Z KST — 미연결 중복 서술 Composer 제거
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 엔진 내부 모듈 정리
+- 대형 기능 모듈: 응답 근거 분석 및 일반·전문 리포트 서술 파이프라인
+- 작은 세부 모듈: 미호출 `AssessmentNarrativeComposer` 및 전용 단위 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt` (삭제), `app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt` (삭제), `docs/WORK_LOG.md`
+- 변경 이유: 현재 앱의 21개 검사 리포트 생성 경로에서 이 Composer가 호출되지 않고, 기존 `AssessmentNarrativeEngine` 및 `AssessmentNarrativeStoryComposer` 경로와 별도로 독립 구현·테스트만 남아 있어 중복 서술 계층으로 확인됨.
+- 변경 내용: 미연결 `AssessmentNarrativeComposer` 구현과 해당 전용 테스트를 제거. `AssessmentNarrativePlanner`, `AssessmentPatternAnalyzer`, `AssessmentStrengthContextAnalyzer`, `AssessmentFacetInteractionAnalyzer`는 `AssessmentNarrativeStoryMatcher`에서 실제 사용되는 경로가 확인되어 삭제하지 않음.
+- 기준 커밋: `6d1e1f014ad98bb296725675f86351527d866420`의 현재 브랜치 기준 HEAD `3b7fd6869e80099607e8b6370dec31cc7d95540f`.
+- 결과 커밋: 로그 반영 후 기록.
+- 검증 상태: 소스 참조 경로 조사 및 Git tree에서 삭제 반영 확인. 테스트/CI 재실행 전; APK 미빌드, 실기기 UI 미검증.
