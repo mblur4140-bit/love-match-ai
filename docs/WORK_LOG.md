@@ -15743,3 +15743,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 17ed50c287e740409de5810c4568fd08195b330e
 - 결과 커밋: e231cc788371932cfa8e3d22878f57bd829d292f
 - 검증 상태: GitHub 생성 응답에서 커밋 SHA 확인. 기준 HEAD의 push CI run #52012275284는 completed/success였음. 신규 문서 커밋 이후 CI는 별도 확인 전이며, Android 소스·테스트·APK는 변경하지 않음.
+
+
+## 2026-12-27T06:45:11.379+09:00 KST — 현재 작업 상태 문서의 세션 재개 필수 규칙 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — AI 작업 운영 규칙
+- 대형 기능 모듈: 접속 중단 후 작업 맥락 복원
+- 작은 세부 모듈: AI_WORK_RULES.md의 CURRENT_WORK_STATE 필수 확인·갱신 규칙
+- 사용자 요청/이유: 마스터 계획만이 아니라 지금 진행 중인 작업 묶음과 정확한 재개 지점을 접속 재개 시 즉시 알 수 있도록 운영 절차를 보완.
+- 변경 파일: AI_WORK_RULES.md — CURRENT_WORK_STATE를 현재 작업 묶음의 단일 재개 상태 문서로 정의하고, 시작·진행·중단·종료 시 갱신, WORK_LOG 기록, 재접속 시 우선 확인 및 저장소 사실 대조를 의무화.
+- 기준 커밋: e231cc788371932cfa8e3d22878f57bd829d292f
+- 결과 커밋: b70960fde2362f639a916adda8331159bf153892
+- 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서 규칙 변경만 수행했으며 Android 소스·테스트·APK는 변경하지 않음. 이 커밋 이후 CI는 최종 확인 전.
