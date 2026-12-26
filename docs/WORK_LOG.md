@@ -15925,3 +15925,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 4916910fb45ceb43058f61ea878f160104fdb92c
 - 결과 커밋: 4916910fb45ceb43058f61ea878f160104fdb92c
 - 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. WORK_LOG 별도 append-only 기록.
+
+
+## 2026-12-27 07:08:03 KST — 모든 AI 에이전트의 공통 작업·재개 운영 프로토콜 확정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 저장소 공통 AI 작업 운영 규칙 및 문서 체계
+- 대형 기능 모듈: 세션 재개, 자율 작업 묶음, 변경 기록 효율, 위험 기반 검증 및 CI 운영
+- 작은 세부 모듈: AI_WORK_RULES.md; PROJECT_RULES.md; docs/PROJECT_RULES.md; docs/MASTER_WORK_PLAN.md; docs/RESUME.md; docs/CURRENT_WORK_STATE.md
+- 사용자 요청/이유: 다른 AI 에이전트도 동일한 작업 원칙을 읽고 따르도록 최종 운영안을 공식 저장소 규칙으로 반영.
+- 변경 내용: AI_WORK_RULES.md에 단일 공통 프로토콜을 추가했다. RESUME 우선 재개와 live HEAD/SHA별 CI 확인, CURRENT_WORK_STATE 중심 재개, 문서별 단일 책임, 보통 5~8개의 독립 작업 묶음(고정 할당량 아님), 중간 확인 최소화, CI 대기 중 독립 작업 병행, 위험 시 중단, 조사와 변경 로그 분리, 응집된 커밋 및 정확한 append-only WORK_LOG 기록, 검증 증거 구분을 명문화했다. PROJECT_RULES.md와 docs/PROJECT_RULES.md는 공통 규약을 참조하도록 연결했고, MASTER_WORK_PLAN.md는 장기 계획으로 역할을 한정했다. CURRENT_WORK_STATE.md에 현재 프로필 감사와 새 운영 규칙의 분리 및 다음 행동을 기록했다. RESUME.md의 과거 HEAD/CI 포인터를 마지막 확인 스냅샷으로 정정하고 공통 규약을 연결했다.
+- 변경 파일: AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, docs/MASTER_WORK_PLAN.md, docs/RESUME.md, docs/CURRENT_WORK_STATE.md
+- 기준 커밋 SHA: b1721bc2726fd0b43761e34fba94ee93698f1960
+- 규칙 반영 결과 커밋 SHA: 355548348a0b8b55ca0adb06f212818b838c91bf
+- 검증 상태: GitHub Git object 생성 및 fast-forward branch update 성공. theme2-current live branch가 결과 커밋을 가리키는 것을 재조회했다. 결과 커밋의 CI는 후속 SHA별 조회 전이며 성공으로 간주하지 않는다. Android 소스·테스트·APK는 변경하지 않았다.
