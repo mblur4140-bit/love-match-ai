@@ -16634,3 +16634,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `5442f66dbdf99c9aa95bbe73fe5f2fbcf1659a7c`.
 - 결과 커밋 SHA: `2404104647d105543336de1da27340fa77209ba3`.
 - 검증 상태: 기준 HEAD의 run #3087 / `52026780276`는 430 tests 중 이 테스트 1건 실패. 실패 원인은 assertion 기대 제목과 metric별 표시 로직의 불일치다. 기대값 수정은 반영됐으며 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:47:53.019+09:00 KST — 자폐 스펙트럼 그래프의 발달 맥락·기능 영향 분리 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: reportDraftIndexGroups / NeonAssessmentDesignTest.autismDevelopmentalContextAndFunctionalImpactRemainSeparateGraphGroups
+- 사용자 요청/이유: 중립 특성, 발달 맥락, 실제 생활 기능 영향은 서로 다른 정보를 나타내므로 그래프에서 하나의 평균으로 섞이지 않아야 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용: route 124의 metric별 범례 기대값 정합화에 이어, route AUTISM_TEST의 그래프 집계가 중립 특성 두 영역은 같은 척도 안에서 집계하고 발달 맥락 및 생활 기능 영향은 각각 독립 그룹으로 유지하는지 검증하는 테스트를 추가했다. 각 그룹의 평균과 포함 영역도 확인한다. 운영 그래프 코드는 변경하지 않았다.
+- 기준 HEAD SHA: `21cb87e81d72eaf3ff244a422000c3ddf503274b`.
+- 결과 커밋 SHA: `14673862d295d9002f1f6be97816935ffc245d3d`.
+- 검증 상태: GitHub test update succeeded. 이 SHA의 push CI는 아직 확인 전이다. 앞선 최신 HEAD run #3087은 430 tests 중 route 124 그래프 라벨 assertion 1건이 실패했고, 해당 기대값 정합화는 선행 커밋 `2404104647d105543336de1da27340fa77209ba3`에 반영했다. APK 패키징·실기기 검증은 수행하지 않았다.
