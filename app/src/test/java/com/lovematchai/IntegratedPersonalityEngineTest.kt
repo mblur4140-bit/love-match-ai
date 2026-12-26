@@ -210,6 +210,21 @@ class IntegratedPersonalityEngineTest {
                 "im_emotion_1",
                 InnerMindDomain.EMOTIONAL_ROOTS,
                 "최근 실제 상황에서 서운함을 느꼈던 경험과 당시의 반응을 구체적으로 돌아보았습니다."
+            ),
+            InnerMindAnswer(
+                "im_attachment_1",
+                InnerMindDomain.ATTACHMENT_SECURITY,
+                "가까운 관계에서 혼자 생각할 시간과 대화로 확인하는 시간이 각각 필요했던 장면을 돌아보았습니다."
+            ),
+            InnerMindAnswer(
+                "im_repetition_1",
+                InnerMindDomain.RELATIONSHIP_REPETITION,
+                "지난 갈등에서 반복된 시작 신호와 서로의 첫 반응이 어땠는지 실제 사례를 적었습니다."
+            ),
+            InnerMindAnswer(
+                "im_love_1",
+                InnerMindDomain.LOVE_NEEDS,
+                "중요한 욕구를 구체적으로 표현했을 때와 말하지 못했을 때의 차이를 돌아보았습니다."
             )
         )
         val report = IntegratedPersonalityEngine.analyze(
@@ -221,7 +236,7 @@ class IntegratedPersonalityEngineTest {
             answers
         )
         val behavioral = report.behavioralPsychology!!
-        val finding = behavioral.findings.single()
+        val finding = behavioral.findings.first { it.domainTitle == "감정의 뿌리" }
 
         assertTrue(behavioral.coreFoundation.contains("직접 응답한 세부 항목"))
         assertFalse(behavioral.coreFoundation.contains("직접 관찰된"))

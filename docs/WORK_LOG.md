@@ -13467,3 +13467,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `521409fd1f7e0a5f1e8db28eae18243b9559eb5a`
 - 정확한 diff 요약: `ProfessionalRelationshipReportEngine.kt` 내 자기보고 응답 분포·차이 서술 5곳 교체, `ProfessionalRelationshipReportEngineTest.kt`의 개인별 응답 차이 및 상호 역동 회귀 테스트에 관찰형 잔여 표현 부재 assertion 추가, 본 기록 append-only 추가.
 - 검증 상태: 각 수정 대상 문자열과 테스트 삽입 지점의 단일 일치 여부 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 17:00:27 KST — 행동심리 자기보고 근거 테스트의 종합 분기 조건 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 행동심리 심층 리포트
+- 대형 기능 모듈: CORE DNA·심층분석·관계별 응답 통합 해설
+- 작은 세부 모듈: `IntegratedPersonalityEngineTest.behavioralFormulationKeepsSelfReportedEvidenceDistinctFromObservedBehavior`의 입력 fixture
+- 변경 파일: `app/src/test/java/com/lovematchai/IntegratedPersonalityEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 직전 회귀 테스트가 네 개 내면 영역이 확보됐을 때만 선택되는 종합 해석 분기를 검증하도록 테스트 입력을 보완할 필요를 확인.
+- 변경 내용: 테스트 입력을 감정·애착·관계 반복·사랑 욕구의 네 개 실제 응답으로 확장하고, 단일 영역 문구 검증은 감정 영역 결과를 명시적으로 선택하도록 수정. 제품 코드·점수·문항·분류·데이터·UI는 변경하지 않음.
+- 기준 커밋: `8ed9e95da7f794191dfd87544e05e479f96de981`
+- 정확한 diff 요약: `IntegratedPersonalityEngineTest.kt`의 자기보고 근거 경계 테스트 fixture에 응답 3건 추가 및 검증 대상 finding 선택을 단일 영역 이름으로 고정, 본 로그 append-only 추가.
+- 검증 상태: 수정 대상 fixture 및 assertion의 단일 일치 여부 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
