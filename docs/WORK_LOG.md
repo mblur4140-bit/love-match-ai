@@ -16422,3 +16422,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 6ef000eb45145a48de9dd42bd49c76835982b074.
 - 결과 커밋 SHA: 86ef6656ac2b99363558fbc95faeee444b990aab.
 - 검증 상태: GitHub 테스트 파일 업데이트 성공. CI/단위 테스트 실행 및 결과 확인 전이며 성공으로 간주하지 않는다.
+
+
+## 2026-12-27 08:20:00+09:00 KST — 양극성 리포트 통찰형 서술 회귀 테스트 기대값 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.kt의 BIP-17 시기 관계 및 반복 횟수 미상 조합
+- 사용자 요청/이유: 답변 선택 문구를 결과 본문에서 재진술하지 않고, 응답이 의미하는 해석 범위와 추가 확인할 관계를 통찰 중심으로 전달한다.
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt.
+- 변경 내용: BIP-17의 세 가지 시간 관계 선택 조합 테스트가 과거의 직접 재진술 문구를 기대하던 부분을 통찰형 문장 기대값으로 교체했다. 반복 횟수 미상 테스트도 현행 일반·전문 서술이 임의의 발생 횟수/시기를 추정하지 않는다는 실제 문구를 검증하도록 정합화했다. 답변 문구 비노출 검증은 유지하고 강화했다.
+- 기준 파일 blob: db1490253ef048c14f69b301da4cb80e74cb5c23.
+- 테스트 변경 커밋 SHA: a52414130b34429839b756f01307a6a471d87a96.
+- WORK_LOG 기준 blob: 50815420fba0b882f1f72dff4e864a10f09d2ce2.
+- 검증 상태: GitHub 테스트 파일 업데이트 성공. 해당 최신 커밋 CI/단위 테스트 결과는 확인 전이며 성공으로 간주하지 않는다. APK·실기기 검증은 수행하지 않았다.
