@@ -29,6 +29,12 @@ internal data class SelfKnowledgeLevels(
     val work: Int = 0, val family: Int = 0, val innerMind: Int = 0
 ) { val total: Int get() = core + romantic + friend + work + family + innerMind }
 
+/** A missing local selection means keep the existing server photo, not delete it. */
+internal fun shouldClearRemoteProfilePhoto(
+    photoUri: String?,
+    explicitRemovalRequested: Boolean = false
+): Boolean = explicitRemovalRequested && photoUri.isNullOrBlank()
+
 internal object CloudProfileApi {
     private suspend fun request(connection: SupabaseConnection, method: String, path: String, body: JSONObject? = null): String {
         val result = connection.authorizedRequest { bearerToken ->
@@ -501,7 +507,7 @@ fun CloudProfileSyncCard(
                         scope.launch {
                             try {
                                 CloudProfileApi.save(connection, nickname, introduction, interests, visibility, allowDiscovery, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle, growthBadgeIcon, growthBadgeName, equippedCharacterTitle, showGrowthBadgePublic)
-                                if (photoUri.isNullOrBlank()) {
+                                if (shouldClearRemoteProfilePhoto(photoUri)) {
                                     CloudProfileApi.clearOwnPhoto(connection)
                                     signedPhotoUrl = null
                                 }
