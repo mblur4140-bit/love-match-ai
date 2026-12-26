@@ -148,7 +148,10 @@ internal object AssessmentNarrativeInsightComposer {
             val minimum = candidate.signals.minOrNull() ?: 0.0
             val maximum = candidate.signals.maxOrNull() ?: 0.0
             val mean = candidate.signals.average()
-            val observation = generalObservation(metric, state, candidate.pattern.signalRange ?: 0.0)
+            val observation = generalObservation(
+                metric, state, candidate.pattern.signalRange ?: 0.0,
+                minimum, maximum
+            )
             if (!professional) "${candidate.insight.title}: $observation" else {
                 val minimumText = String.format(java.util.Locale.US, "%.2f", minimum)
                 val maximumText = String.format(java.util.Locale.US, "%.2f", maximum)
@@ -171,8 +174,21 @@ internal object AssessmentNarrativeInsightComposer {
     private fun generalObservation(
         metric: EvidenceMetric,
         state: AssessmentFacetPatternState,
-        range: Double
+        range: Double,
+        minimum: Double,
+        maximum: Double
     ): String {
+        // A wide spread and a moderate split can share the same mean and even the
+        // same "opposing" state. Keep that difference visible in everyday prose.
+        if (range >= 3.5) return when (metric) {
+            EvidenceMetric.FREQUENCY -> "거의 경험하지 않는 응답부터 자주 경험한다는 응답까지 척도 전반에 걸쳐 나타나요."
+            EvidenceMetric.AGREEMENT -> "동의하기 어려운 내용과 강하게 와닿는 내용이 척도의 양 끝에 함께 놓여 있어요."
+            EvidenceMetric.IMPACT -> "생활에 미치는 영향이 거의 없다는 응답부터 큰 영향을 준다는 응답까지 폭넓게 나타나요."
+            EvidenceMetric.DURATION -> "짧게 지나간다는 응답과 오래 이어진다는 응답이 척도의 양 끝에 함께 나타나요."
+            EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험부터 강하게 다가오는 경험까지 폭이 크게 벌어져 있어요."
+            EvidenceMetric.ENDORSED_BEHAVIOR -> "수월하게 해낸다는 응답부터 실행이 어렵다는 응답까지 척도 전반에 펼쳐져 있어요."
+            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호가 강한 응답과 반대쪽 선호가 강한 응답이 함께 나타나요."
+        }
         val wideDifference = range >= 3.0
         return when (metric) {
             EvidenceMetric.FREQUENCY -> when {
