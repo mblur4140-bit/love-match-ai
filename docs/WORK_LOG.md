@@ -15010,3 +15010,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `eb2dfc78a3459d7886f82bcf5adf653884aa1ebd`
 - 테스트 변경 커밋: `292c7a238fb6af5cafecb7745b3096d75e15c6ce`
 - 검증 상태: 회귀 테스트를 공식 브랜치에 기록했다. CI 실행 및 테스트 통과 여부는 후속 확인 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:42:29+09:00 KST — 공감 영역 회귀 테스트의 장면 문구 기대값 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공감 능력 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: 동일 도메인 다중 의미 서술 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.empathyDomainIntroducesItsSharedSceneOnceAcrossDistinctMeanings`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 1단계 회귀 테스트 CI 실패를 확인하고 실패 원인을 추적해 수정.
+- 실패 원인: CI #2857(run `51976701172`, source SHA `74455ef9f2c07507fb0d1280ff669233617cb1b4`)에서 408개 테스트 중 새 EMP 장면 중복 테스트 1개 실패. 구현의 실제 `storyScene`은 공감 도메인에 대해 일반 도메인명 문구가 아니라 `상대의 감정이 낯설거나 부담스럽게 느껴질 때는,`를 반환한다. 테스트가 존재하지 않는 일반 문구를 기대한 테스트 픽스처 오류였다.
+- 변경 내용: 회귀 테스트의 공통 장면 기대값을 실제 도메인 장면 문자열로 정정했다. 제품 코드의 동작은 변경하지 않았다.
+- 기준 커밋: `8588ca3e4f5ba635a77b0a72d30f2b8f4828f748`
+- 테스트 수정 커밋: `f4d9b9ebd352eee1a50aa1dde444fc291e6312d0`
+- 검증 상태: 실패 로그에서 테스트명과 assertion 위치를 확인하고 실제 `storyScene` 매핑을 대조해 원인을 확정했다. 수정 후 CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
