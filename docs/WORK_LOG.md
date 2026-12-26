@@ -15388,3 +15388,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: a5f9b8e2dc974c6475eb5176d5903850d769cbb1
 - 정확한 diff 요약: docs/WORK_LOG.md 끝에 경로 정정 항목만 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 현재 theme2-current HEAD 및 WORK_LOG blob을 재확인한 뒤 append-only 기록.
+
+
+## 2026-12-27T05:53:18+09:00 KST — ACTIVE 리포트 화면 3개 계층 흐름 감사
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과·일반/전문 리포트(114–116, 118–135); 내 리포트 보관함(11)
+- 대형 기능 모듈: (1) 일반/전문 리포트 탭 및 전문 열람 게이트, (2) 결과 본문·응답 영역·그래프 렌더링, (3) 암호화 보관함·진척 대시보드·검색/필터/빈 상태
+- 작은 세부 모듈: AssessmentReportTabs; assessmentReportCanOpen; AssessmentReportContent; NeonReportDataVisual; reportPreferenceAxes; reportResponseSignals; reportDraftIndexGroups; AssessmentArchiveSession.add/persist; assessmentArchiveCards; assessmentArchiveCanPersist; assessmentArchiveProgress; AssessmentArchiveScreen의 LazyVerticalGrid 빈 상태 분기
+- 확인 파일: app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt, AssessmentArchive.kt, AssessmentArchiveDashboard.kt, OneStageAssessment.kt, DraftAssessmentScreen.kt, NeonReportVisuals.kt; app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt; AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, docs/MENU_USAGE_STATUS.md, docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md.
+- 사용자 요청/이유: “응” — 앞선 제안에 따라 ACTIVE 리포트 화면의 섹션 순서·빈 상태·일반/전문 표시 연결을 3개 독립 작업으로 조사.
+- 작업 1 — 탭 전환 및 전문 열람 게이트: 일반 탭은 무료 열람, 전문 탭/전문 카드 상세는 매 열람의 현재 서버 광고 정책 확인과 해당 방문의 보상 완료 조건을 사용한다. 광고 실패·설정 확인 실패는 일반 리포트 열람을 막지 않는다. 탭을 벗어나거나 새 방문하면 이전 방문 보상은 재사용되지 않는다. 전문 카드 상세에서는 전문 본문 접근이 허가된 경우에만 AssessmentReportContent를 호출한다. NeonAssessmentDesignTest의 전문 열람 정책, stale 설정, 탭 이탈, 새 방문 및 테스트 광고 ID 분리 테스트와 대조했으며 권한 우회·일반 리포트 차단 결함은 확인되지 않았다.
+- 작업 2 — 리포트 본문·그래프·섹션 연결: OneStageAssessmentScreen과 DraftAssessmentScreen은 각각 generalText/professionalText 및 같은 순서의 ArchivedReportSection 목록을 저장 모델로 전달한다. AssessmentReportContent는 선택된 종류의 본문을 렌더링하고, 전문 모드에서 raw evidence line을 필터링하며, 섹션별 commonLines·유효 범위 신호·종류별 상세 라인을 표시한 뒤 비진단/주의 안내를 마지막에 둔다. NeonReportDataVisual은 전문 전용 상단 지수·선호 그래프와 영역 데이터만 해당 측정 종류에서 생성하고 preview는 지수에서 제외한다. 안전·맥락 신호는 null score 경로에 남는다. 섹션 순서·일반/전문 분리·안내 유지에서 재현 가능한 표시 결함은 확인되지 않았다. 실제 기기 크기·스크롤·글꼴 확대 렌더링은 이번 소스 감사로 검증하지 않았다.
+- 작업 3 — 보관함·빈 상태·진척도: AssessmentArchiveSession.add는 세션 기록을 갱신하되 persist가 assessmentArchiveCanPersist를 다시 확인해 preview/sample/미완료/비대상 route를 디스크에 쓰지 않는다. 실제 검사 시도는 시도별 ID로 분리하고, 카드 생성은 날짜 역순으로 일반/전문 두 종류를 별도 표시한다. 보관함 화면은 로딩 중 선택 상세 대기, 기록 없음, 검색/필터 결과 없음의 상태를 분리하며, 필터 초기화와 검사 둘러보기 동작을 제공한다. 진척도는 현재 공개 catalog를 분모로 사용하고 중복 시도는 route 완료 수에서 한 번만 계산한다. 관련 NeonAssessmentDesignTest의 카드 고유성·저장 허용/거부·미완료 draft·진척도·광고 접근 테스트와 대조했다. 재현 가능한 빈 상태·중복·보관 결함은 확인되지 않았다.
+- 통합 판정: 세 작업 모두 재현 가능한 제품 결함 없음. 코드/테스트 변경을 하지 않았다. UI 시각 확인 없이 추측으로 섹션을 재배치하거나 광고/보관 권한을 수정하지 않았다.
+- CI 상태: #2895 run 52006849433, SHA a5f9b8e2dc974c6475eb5176d5903850d769cbb1 completed/success. #2896 run 52006880268, SHA 36c184d95a05f71deec96faacc9c6b956c93cc89은 canonical source verification 성공 후 “Compile and run unit tests (no APK packaging)” 단계가 in_progress인 것을 확인했으며, 본 로그 작성 시점에는 최종 결과 미확정.
+- 기준 커밋: 36c184d95a05f71deec96faacc9c6b956c93cc89
+- 정확한 diff 요약: 본 항목을 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 저장소 규칙·ACTIVE 메뉴 범위·페이지 매핑 및 대상 소스/기존 회귀 테스트 정적 대조 완료. CI #2895 성공 확인, #2896 단위 테스트 진행 중. 별도 로컬 Gradle 실행, APK 빌드, 실기기 UI/접근성/런타임 검증은 하지 않았다. 로그 추가 커밋은 새 SHA이므로 후속 CI 별도 확인 필요.
