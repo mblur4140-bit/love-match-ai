@@ -14240,3 +14240,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 직전 검증 결과 기록의 커밋 SHA를 별도 이력으로 추가.
 - 검증 상태: 직전 로그 커밋의 브랜치 반영을 확인. 본 SHA 확정 항목의 결과 커밋은 다음 조회에서 확정.
+
+
+## 2026-12-26T23:49:57.987+09:00 KST — route 123 강점 이야기 대비 영역 중복 선택 경로 재확인
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 검사 21개 상세·질문·일반/전문 리포트 (route 123 자기이해 검사); 공통 서술 인프라
+- 대형 기능 모듈: 근거 기반 강점 이야기 매칭 및 일반·전문 이야기 문단 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.rules`, `match`, `relatedContrast`, `AssessmentNarrativeStoryComposer.compose`, `AssessmentNarrativeStoryMatcherTest`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 직전 작업 로그에서 구조적 결함으로 분류한 route 123의 복수 강점 이야기 간 동일 대비 영역 반복 선택을 최신 공식 HEAD에서 재검증.
+- 재확인한 코드 경로: 매처 규칙은 `self-acceptance` 다음 `self-trust` 순서로 평가되고, 각각의 적격 규칙에서 `relatedContrast(profile, rule, ...)`를 별도로 호출한다. 자기이해 분기에서 대비 후보는 현재 이야기의 facet ID만 제외하며, 동일 meaning·metric의 LOWER_SIGNAL이고 점수화 근거가 3개 이상인 facet 중 첫 항목 하나를 선택한다. 앞선 이야기에서 이미 선택한 대비 facet ID를 전달하거나 제외하는 공유 상태는 없다. 이후 결과는 storyId만 기준으로 중복 제거하고 최대 2개를 반환한다.
+- 최종 문장 영향: `AssessmentNarrativeStoryComposer.compose`는 각 match의 `contrastFacetIds`를 독립적으로 라벨로 변환한다. 라벨 중복 제거는 한 match 내부에서만 수행되며 서로 다른 이야기 사이의 대비 facet 중복은 제거하지 않는다. 따라서 이전 로그에 기록한 두 이야기 + 단일 낮은 자원 대비 영역의 응답 조합에서는 같은 영역명이 각 이야기의 일반·전문 도전/차이 문장에 반복될 수 있다는 경로가 코드상 재확인됐다.
+- 테스트 공백: 현재 `AssessmentNarrativeStoryMatcherTest`에는 복수 자기이해 이야기의 `contrastFacetIds` 집합이 서로 겹치지 않는지 확인하는 회귀 테스트가 없다. 기존 테스트는 개별 매칭의 의미·metric 필터 및 단일 대비 라벨 변환을 검사한다. 실제 route 123 응답 레시피는 이전 로그에 명시되어 있으나 이번 차수에서 앱 실행이나 Gradle 테스트로 실행하지 않았다.
+- 판정/조치: 동일 대비 facet 재선택은 단순 문자열 유사성이 아닌 매처의 상태 공유 부재에서 발생 가능한 구조적 중복으로 재확인. 사용자의 현재 요청은 오류검증 지속이므로 소스·테스트를 변경하지 않았다. 수정이 별도 요청되거나 구현 단계로 전환되면 매칭 간 대비 facet 사용 상태만 제한하고, 후보가 없을 때 후속 이야기의 대비 문구만 생략하는 최소 변경과 회귀 테스트를 우선 검토한다. 이야기별 자원 근거·전환 조건·추가 이점 및 증상/안전 근거는 변경하지 않는다.
+- 기준 커밋: `b2a856452f4eae76ee60576c42c019c124d7564b`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 재검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 최신 공식 HEAD의 매처·문장 조립기·단위 테스트 정적 검토 완료. 신규 테스트 및 Gradle 실행 없음. APK 미빌드, 실기기 UI 미검증.
