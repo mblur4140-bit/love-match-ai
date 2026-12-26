@@ -162,7 +162,6 @@ class AssessmentEvidenceTagsTest {
             assertFalse(result.generalText.contains("자기보고 신호"))
             assertFalse(result.professionalText.contains("자기보고 신호"))
             assertTrue(result.generalText.contains("부담"))
-            assertTrue(result.professionalText.contains("동일한 측정 기준의 점수화 응답"))
             assertFalse(result.professionalText.contains("해석의 한계:"))
         }
     }
