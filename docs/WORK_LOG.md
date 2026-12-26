@@ -15073,3 +15073,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스·테스트 최종 검증 커밋: `460cd38f340d524ba7b8b5667a7543a469c6ca86`
 - 검증 로그 포함 최신 커밋: `0108700cd66abcb58987cede87fcb9045d00a45a`
 - 검증 상태: 최신 공식 브랜치 HEAD `0108700cd66abcb58987cede87fcb9045d00a45a`에서 CI #2867 전체 성공. CI는 단위 테스트 검증이며 APK 패키징을 하지 않았다. APK 미빌드, 실제 Android 기기 UI/음성·네트워크·저장소 런타임 미검증.
+
+
+## 2026-12-27T02:06:24+09:00 KST — NBTI 영역 간 비교의 네 축 전체 근거 조건 강제
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: OneStageScoring NBTI 축별 선호 분석 및 영역 간 선명도 비교
+- 작은 세부 모듈: `OneStageScoring.profileContrast`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: ACTIVE 21개 검사 전체로 서술 중복·상충·개인화 누락 감사를 확장. NBTI 리포트 문구가 네 축 전체를 비교한다고 말하지만, 비교 함수는 응답 근거가 3개 이상인 축이 2개만 있어도 비교를 실행할 수 있는 조건 불일치를 발견.
+- 재현 근거: `profileContrast`는 기존에 `eligible.size < 2`만 차단하고, NBTI의 실제 네 축 EI/SN/TF/JP 모두가 아니라 일부 축만으로 `profileContrastSummary`의 “네 축을 함께 놓으면” 문장을 만들 수 있었다. `docs/APP_PAGE_MODULE_MAP.md`의 NBTI 원칙은 네 축 각각 3개 이상 응답과 선호 강도 차이 기준 충족 시에만 상대적 선명도를 설명한다고 명시한다.
+- 변경 내용: 비교 가능한 축 집합이 정확히 `EI, SN, TF, JP`이고 각 축 응답이 3개 이상인 경우에만 영역 간 비교를 생성하도록 변경했다. NBTI 유형 표시 기준과 축별 점수/응답 계산은 변경하지 않았다.
+- 기준 커밋: `e559d12ac554b13f19e244cd19876c709dbabdb0`
+- 소스 변경 커밋: `e1190535d7d8f82e006e16904b7febd074cc811d`
+- 검증 상태: 코드 조건과 페이지 지도 정책을 대조해 결함을 특정하고 수정했다. 회귀 테스트 추가 및 CI 실행은 후속 작업 예정. APK 미빌드, 실기기 UI 미검증.
