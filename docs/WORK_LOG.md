@@ -11027,3 +11027,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 1e98e8575e26ba454ce4a75392136da4efb9fd6e.
 - 소스 커밋: 5ed074d5be0db30a6f596cc44b5dd7dc03a2a552.
 - 검증 상태: GitHub 소스 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
+
+
+### 2026-12-26 13:45:41 KST — 전문 리포트 응답 범위 테스트의 소수점 정밀도 정합
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 회귀 테스트
+- 대형 기능 모듈: 21개 검사 공통 전문 리포트 서술 검증
+- 작은 세부 모듈: AssessmentNarrativePlannerTest.variableCorePatternsBecomeReadableGeneralAndProfessionalProse
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt, docs/WORK_LOG.md
+- 변경 이유: 구현은 수치 범위를 소수점 둘째 자리로 출력하도록 변경됐지만 테스트 기대값은 소수점 한 자리로 남아 있었음.
+- 변경 내용: 전문 리포트 분포 문장의 기대 범위를 0.0~4.0에서 실제 출력 형식인 0.00~4.00으로 수정. 소스 동작은 변경하지 않음.
+- 기준 커밋: 45aaaceec40baa0bb030f5d7e8e55f2d9fa16aed.
+- 테스트 변경 커밋: 9509013d7a535e4477f4599dfaeb9c96fae6f907.
+- 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
