@@ -304,6 +304,78 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(sections[1].professionalText.contains("짧게 메모해 보세요"))
     }
 
+    @Test fun everyReviewedResourceStoryHasItsOwnPracticalActionAndPositiveOutcome() {
+        val evidence = (1..3).map { index ->
+            AssessmentEvidenceUnit(
+                questionId = "RESOURCE-$index",
+                facetId = "reviewed-resource",
+                facetLabel = "개인 자원",
+                prompt = "자원을 어떻게 활용하나요?",
+                selectedResponses = listOf("자원을 활용한다."),
+                rawSignals = listOf(2),
+                interpretedSignal = 2.0,
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                polarity = EvidencePolarity.POSITIVE,
+                contextTags = emptySet(),
+                signalDirections = listOf("positive"),
+                isContextOnly = false,
+                isSafetySignal = false
+            )
+        }
+        val facet = AssessmentFacetProfile(
+            facetId = "reviewed-resource",
+            facetLabel = "개인 자원",
+            meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            metric = EvidenceMetric.FREQUENCY,
+            totalQuestions = 3,
+            answeredQuestions = 3,
+            scoredResponses = 3,
+            meanSignal = 2.0,
+            signalRange = 0.0,
+            evidence = evidence
+        )
+        val profile = AssessmentEvidenceProfile(
+            assessmentId = "resource-application-audit",
+            title = "자원 활용 문장 검증",
+            timeframe = "평소 경험",
+            totalQuestions = 3,
+            answeredQuestions = 3,
+            answerCoverage = 1.0,
+            facets = listOf(facet),
+            evidence = evidence
+        )
+        val expectedOutcomes = mapOf(
+            "self-acceptance" to "자기 가치 전체로 번지는 일을 줄이는 데 도움이 될 수 있어요.",
+            "self-trust" to "작은 성공 경험을 쌓을 수 있어요.",
+            "self-kindness" to "다음 시도를 준비하기 쉬워져요.",
+            "inner-standard" to "필요한 배움은 가져올 수 있어요.",
+            "recovery-rhythm" to "다음 일을 이어가기 쉬워질 수 있어요.",
+            "emotion-noticing" to "대응할 여지가 생겨요.",
+            "emotion-labeling" to "구체적인 말로 바꾸는 데 도움이 돼요.",
+            "perspective-taking" to "함께 선택할 수 있는 방법을 넓힐 수 있어요.",
+            "attuned-support" to "필요한 도움을 건넬 수 있어요."
+        )
+
+        expectedOutcomes.forEach { (storyId, expectedOutcome) ->
+            val match = AssessmentNarrativeStoryMatch(
+                storyId = storyId,
+                facetId = "reviewed-resource",
+                metric = EvidenceMetric.FREQUENCY,
+                evidenceQuestionIds = evidence.map { it.questionId },
+                semanticTags = emptySet(),
+                contrastFacetIds = emptyList(),
+                contrastKind = null
+            )
+            val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
+            val story = AssessmentNarrativeStoryCatalog.findById(storyId)!!
+
+            assertTrue("$storyId: practical action/outcome missing", section.generalText.contains(expectedOutcome))
+            assertTrue("$storyId: professional benefit missing", section.professionalText.contains(story.additionalBenefit))
+            assertFalse("$storyId: professional benefit duplicated in general", section.generalText.contains(story.additionalBenefit))
+        }
+    }
+
     @Test fun storyCatalogDistinguishesPersonReferencesFromSceneReferences() {
         assertEquals(
             AssessmentStoryReferenceKind.PERSON,
