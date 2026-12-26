@@ -11700,3 +11700,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `d6e7a43243512dadf2b079836d526b82230adbb4`.
 - 회귀 테스트 커밋: `cb2bac5b8521a43cebf9d0b1d92cf743d7181413`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:07:29 KST — 이야기 주의 문구 테스트의 중복 assertion 및 미정의 변수 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 이야기 참조·주의 문구 회귀 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.sceneReferencesUseSceneSpecificEvidenceCaveats`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`
+- 변경 이유: 테스트 코드에 동일한 카탈로그 주의 문구 assertion이 중복되고, 미정의 `story` 변수를 참조하는 보간식이 추가되어 Kotlin 테스트 컴파일을 막을 수 있었음.
+- 변경 내용: 중복 assertion과 미정의 변수 참조를 제거하고, 올바르게 이스케이프한 리터럴 `"\${story.caution}"`이 결과에 남지 않는지 확인하는 assertion 하나만 유지. 실제 카탈로그 주의 문구 출력 assertion도 한 번만 유지.
+- 기준 커밋: `f0d1d5831dcb642d60ffc3a60a47d78480ec4252`.
+- 테스트 수정 커밋: `60b3493752d250e494833e116e3b530376aef0d4`.
+- 검증 상태: GitHub 저장 확인. 후속 CI 컴파일·전체 단위 테스트 대기. APK 미빌드.
