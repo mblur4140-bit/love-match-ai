@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,6 +23,15 @@ import java.net.URL
 import kotlin.coroutines.resume
 
 
+internal suspend fun <T> runBestEffortPreservingCancellation(operation: suspend () -> T): Result<T> =
+    try {
+        Result.success(operation())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
+
 internal object PushTokenManager {
     suspend fun sync(context: Context, connection: SupabaseConnection, token: String? = null) {
         val fcmToken = token ?: com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken()
@@ -29,7 +39,9 @@ internal object PushTokenManager {
     }
 
     suspend fun unregister(context: Context, connection: SupabaseConnection) {
-        val token = runCatching { com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken() }.getOrNull() ?: return
+        val token = runBestEffortPreservingCancellation {
+            com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken()
+        }.getOrNull() ?: return
         callRpc(connection.baseUrl, connection.anonKey, connection.accessToken, "unregister_push_device", JSONObject().put("p_token", token))
     }
 
@@ -39,7 +51,7 @@ internal object PushTokenManager {
         val key = saved[AuthAnonKey].orEmpty()
         val access = saved[AuthAccessKey].orEmpty()
         if (url.isNotBlank() && key.isNotBlank() && access.isNotBlank()) {
-            runCatching { register(context, url, key, access, token) }
+            runBestEffortPreservingCancellation { register(context, url, key, access, token) }
         }
     }
 

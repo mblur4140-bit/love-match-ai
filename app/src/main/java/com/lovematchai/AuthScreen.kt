@@ -477,9 +477,15 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     fun signOut() {
         scope.launch {
             val activeToken = accessToken
-            if (!activeToken.isNullOrBlank()) runCatching { PushTokenManager.unregister(context, SupabaseConnection(baseUrl, anonKey, activeToken)) }
+            if (!activeToken.isNullOrBlank()) {
+                runBestEffortPreservingCancellation {
+                    PushTokenManager.unregister(context, SupabaseConnection(baseUrl, anonKey, activeToken))
+                }
+            }
             val revoked = if (!activeToken.isNullOrBlank()) {
-                runCatching { SupabaseAuth.revokeSession(baseUrl, anonKey, activeToken) }.isSuccess
+                runBestEffortPreservingCancellation {
+                    SupabaseAuth.revokeSession(baseUrl, anonKey, activeToken)
+                }.isSuccess
             } else true
             context.authDataStore.edit {
                 it.remove(AuthAccessKey)

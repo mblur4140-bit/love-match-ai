@@ -356,13 +356,17 @@ internal object CloudProfileApi {
                 }
             } catch (error: Exception) {
                 // Avoid leaving an unreferenced private object when profile metadata cannot be updated.
-                runCatching { request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath") }
+                runBestEffortPreservingCancellation {
+                    request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath")
+                }
                 throw error
             } finally { http.disconnect() }
         }
         if (!previousObjectPath.isNullOrBlank() && previousObjectPath != objectPath) {
             // The new photo is now referenced by the profile; remove the previous private object.
-            runCatching { request(connection, "DELETE", "/storage/v1/object/profile-photos/$previousObjectPath") }
+            runBestEffortPreservingCancellation {
+                request(connection, "DELETE", "/storage/v1/object/profile-photos/$previousObjectPath")
+            }
         }
         return objectPath
     }
@@ -443,8 +447,9 @@ fun CloudProfileSyncCard(
     var signedPhotoUrl by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(connection.baseUrl, connection.accessToken) {
         if (connection.accessToken.isNotBlank()) {
-            runCatching { CloudProfileApi.load(connection).optBoolean("allow_discovery", false) }
-                .onSuccess(onDiscoveryConsentLoaded)
+            runBestEffortPreservingCancellation {
+                CloudProfileApi.load(connection).optBoolean("allow_discovery", false)
+            }.onSuccess(onDiscoveryConsentLoaded)
         }
     }
     Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = if (Theme2Design.active) Theme2Design.cardSurface else Lavender), border = if (Theme2Design.active) androidx.compose.foundation.BorderStroke(1.dp, Theme2Design.cardOutline) else null) {
