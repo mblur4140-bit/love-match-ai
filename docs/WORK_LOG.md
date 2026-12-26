@@ -14816,3 +14816,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `63928d7ef2015aeeeb33c71d3bc8d26bf426f51d` (페이지 지도 문서 변경); 본 작업 로그 항목은 후속 append-only 로그 커밋.
 - 정확한 diff 요약: 페이지 지도 21개 검사 행의 대형 기능/세부 모듈/활성 비교 범위/검증 근거 설명을 코드 실행 경로와 일치하도록 교체.
 - 검증 상태: #2835/#2836 단위 테스트 CI 성공, 관련 Kotlin 소스와 회귀 테스트 정적 대조, 페이지 지도 수정 반영 확인 예정. 새 문서 변경 커밋의 CI는 별도 추적. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:20:03+09:00 KST — 검사 기록 비교(136) 데이터 대응·보관 조건 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 기록 비교(136), 내 리포트 보관함
+- 대형 기능 모듈: 검사 기록 보관·복원, 동일 검사 시도 선택, 리포트 비교 시각화
+- 작은 세부 모듈: `assessmentComparisonGroups`, `chooseComparisonPair`, `comparedPreferences`, `comparedSignals`, `reportPreferenceAxes`, `reportResponseSignals`, `OneStageScoring.analyze`
+- 변경 파일: `docs/WORK_LOG.md`만 추가 기록
+- 사용자 요청/이유: “계속해봐”, “응”; 검사 기록 비교 화면에서 서로 다른 검사/시도/측정축의 값이 섞이거나 평균·응답 수가 잘못 대응되는지 확인.
+- CI 결과: #2837 run `51973738392`, source SHA `63928d7ef2015aeeeb33c71d3bc8d26bf426f51d`, job `160694282854` 성공, `BUILD SUCCESSFUL in 1m 30s`, `:app:testDebugUnitTest` 성공. #2838 run `51973787927`, source SHA `03e9b171dff8e4c03a5f78c2347aeafdfdcdd46d`, job `160694432497` 성공, `BUILD SUCCESSFUL in 2m 5s`, `:app:testDebugUnitTest` 성공. APK 패키징 없음.
+- 검토 결과: 비교 그룹은 보관 가능한 기록 또는 DEBUG 전용 테스트 완료 기록만 포함하고 `route`로 그룹화한다. 그룹당 2개 이상일 때만 비교 가능. `chooseComparisonPair`는 동일 route 그룹 안에서 서로 다른 record ID를 선택하고, 선택 ID가 무효·동일할 때도 최신/다음 기록으로 안전하게 대체한다. 검사 변경 시 라우트 선택 콜백이 두 선택 ID를 초기화한다. NBTI 비교는 `reportPreferenceAxes`에서 NBTI route만 허용하고 EI/SN/TF/JP의 고정 키로 대응한다. ADHD·사이코패스 응답 비교는 각 route의 section signal을 0..4 범위로 제한하며 같은 제목을 기준으로 짝짓는다. `OneStageScoring.analyze`가 답변을 domain별 `groupBy`하여 report section을 생성하므로 현재 생성 경로에서는 route 내 domain 제목이 고유하다. 응답 평균은 점수화 signal만 사용하고 응답 수는 각 section의 answered 수를 보존한다. 비교 화면은 같은 영역의 자기보고 평균이며 진단/악화·호전 지표가 아님을 명시하고, 축별 선호 비교도 우열·성장 점수가 아니라고 표시한다. 그 외 검사 및 비교 신호가 없는 기록은 점수 추정을 하지 않고 응답 문항 수만 표시한다. 이 코드 경로에서 잘못된 검사 간 혼합이나 재현 가능한 수치 대응 결함은 발견되지 않아 제품 코드·테스트는 변경하지 않음.
+- 남은 호환성 위험: 보관 모델은 route/section 제목/평균/응답 수는 보존하지만 질문지·채점 규칙 버전을 별도 보존하지 않는다. 향후 같은 route의 문항 구성이나 척도가 변경되면 과거 기록과 현재 기록의 같은 제목 signal이 완전히 동등한 근거인지 추가 확인이 필요하다. 현재 실제 버전 불일치 데이터가 확인된 것은 아니므로 결함으로 단정하거나 임의로 비교를 차단하지 않음.
+- 기준 HEAD: `03e9b171dff8e4c03a5f78c2347aeafdfdcdd46d`
+- 정확한 diff 요약: `docs/WORK_LOG.md` 끝에 검사 기록 비교 화면의 데이터 경계 검토, CI #2837/#2838 결과, 미해결 호환성 위험을 append-only 추가.
+- 검증 상태: 두 CI의 canonical source 검증 및 단위 테스트 성공 확인. APK 미빌드, 실기기 UI 미검증.
