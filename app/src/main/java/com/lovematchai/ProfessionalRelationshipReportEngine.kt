@@ -77,12 +77,12 @@ object ProfessionalRelationshipReportEngine {
         other: LoveDnaReport
     ): List<String> {
         val sufficientlySupported = compatibility.observedCoveragePercent >= 35 &&
-            compatibility.dimensions.count { it.observedFacetCount >= 2 } >= 2
+            compatibility.dimensions.count { it.observedFacetCount >= 3 } >= 2
         if (!sufficientlySupported) return emptyList()
         val personById = person.dimensions.associateBy { it.dimension.id }
         val otherById = other.dimensions.associateBy { it.dimension.id }
         return compatibility.dimensions
-            .filter { it.observedFacetCount >= 2 && it.alignmentPercent < 75 }
+            .filter { it.observedFacetCount >= 3 && it.alignmentPercent < 75 }
             .sortedBy { it.alignmentPercent }
             .take(3)
             .mapNotNull { fit ->
@@ -93,7 +93,7 @@ object ProfessionalRelationshipReportEngine {
     }
 
     private fun mutualDynamicNotes(compatibility: RelationshipCompatibilityReport): List<String> {
-        val measured = compatibility.dimensions.filter { it.observedFacetCount >= 2 }
+        val measured = compatibility.dimensions.filter { it.observedFacetCount >= 3 }
         if (compatibility.observedCoveragePercent < 35 || measured.size < 2) return emptyList()
         val strongestFirst = measured.sortedByDescending { it.alignmentPercent }
         val highlightCount = (measured.size / 2).coerceAtLeast(1)
@@ -128,7 +128,7 @@ object ProfessionalRelationshipReportEngine {
         // the areas that may need active coordination. Showing only the
         // highest-alignment dimensions can hide the most meaningful differences.
         val rankedFits = compatibility.dimensions
-            .filter { it.observedFacetCount >= 2 }
+            .filter { it.observedFacetCount >= 3 }
             .sortedByDescending { it.alignmentPercent }
         val pairEvidenceSufficient = compatibility.observedCoveragePercent >= 35 && rankedFits.size >= 2
         val reportFits = if (pairEvidenceSufficient) {
@@ -231,7 +231,7 @@ object ProfessionalRelationshipReportEngine {
             )
         }
 
-        val reportable = compatibility.dimensions.filter { it.observedFacetCount >= 2 }
+        val reportable = compatibility.dimensions.filter { it.observedFacetCount >= 3 }
         val ranked = if (compatibility.observedCoveragePercent >= 35 && reportable.size >= 2) {
             reportable.sortedByDescending { it.alignmentPercent }
         } else emptyList()
