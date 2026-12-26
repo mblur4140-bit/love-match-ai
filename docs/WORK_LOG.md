@@ -16531,3 +16531,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - RESUME 커밋 SHA: `4de324453cbbccfb3f9dce79a5fda2ff4c1d0213`.
 - WORK_LOG 기준 blob: 5c9c5bd6c58ac84680027f55bc7c6c1db74a7be7.
 - 검증 상태: 두 문서 업데이트 성공. 해당 문서 커밋의 CI는 최신 HEAD 확인 후 기록한다. route 122 source/test CI #3042–#3043 in_progress, 최신 문서 갱신 전 HEAD #3045 queued; narrative test SHA push run은 미확인.
+
+
+## 2026-12-27 08:42:00+09:00 KST — Draft 124–128 감사 결과 및 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 리포트 감사 상태·재개 인덱스
+- 대형 기능 모듈: `2026-12-27-active-report-completion-01`
+- 작은 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-4절 및 `docs/RESUME.md`
+- 사용자 요청/이유: ACTIVE 21개 일반·전문 리포트 전수 완결을 우선하고, 다음 작업과 검증 상태를 저장소 문서에 보존한다.
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`.
+- 변경 내용: route 124–128의 점수 의미, 역할·상황 맥락, 음주량/안전/섭식 자원 구분, 기존 회귀 테스트 근거와 추가 수정이 없었던 이유를 기록했다. RESUME의 live 포인터 및 다음 작업을 route 129–131과 나머지 추가 Draft 검사로 갱신했다.
+- CURRENT_WORK_STATE 커밋 SHA: `3cc18de10c9a485e137c1b2922c14893be14d9ba`.
+- RESUME 커밋 SHA: `ca8f3c40bfb430c9ae098252b0736cdda4781f92`.
+- WORK_LOG 기준 blob: 9f02d0bc375ab0f045089657da1fda33d0822107.
+- 검증 상태: 문서 업데이트 성공. 최신 HEAD 확인 전 run #3049 / `52024309858` queued. route 122 source/test #3042–#3043 in_progress, 앞선 문서 HEAD #3048 in_progress. 성공 판정 전이다.
