@@ -11829,3 +11829,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 리포트 조립 수정 커밋: `57c3d14970ca8f88e70cd07079f479ab37ce602a`.
 - 회귀 테스트 커밋: `b25f60cc8bbd4d7d51a762e0e729b36e09a5398c`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:13:35 KST — 맥락 비교 일반 문장의 내부 용어 제거 및 측정 기준별 표현
+
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 일반·전문 리포트의 문항 맥락 비교
+- 대형 기능 모듈: 공통 패턴 서술엔진의 맥락 대비 해석
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.ContextContrast.generalText` 및 `contextContrast` 생성 인자
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트에 내부 분석 용어인 '응답 신호'가 노출되고, 빈도·동의·영향·지속 시간·강도·선호·행동 경험의 실제 측정 의미를 독자가 알기 어려웠음.
+- 변경 내용: 맥락 비교 문장에 metric과 assessmentId를 전달해 경험 빈도, 동의 정도, 생활 영향, 지속 시간, 체감 강도, 선호 방향, ADHD 실행 수월함, 사이코패스 선택 경향을 각각 생활 언어로 설명. 전문 리포트의 수치 비교와 맥락 태그 기반 한계 문구는 유지. 빈도 비교 테스트에서 내부 용어가 나오지 않고 높은/낮은 맥락이 실제 의미로 설명되는지 검증.
+- 기준 커밋: `939327bb29ec5b967bf509683339b8cfc0307bad`.
+- 소스 수정 커밋: `1093d05ec0a988fc323cf6dcf12fdbacdf125847`.
+- 회귀 테스트 커밋: `939327bb29ec5b967bf509683339b8cfc0307bad`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
