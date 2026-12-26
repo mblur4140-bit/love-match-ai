@@ -469,7 +469,7 @@ internal object AssessmentNarrativeInsightComposer {
                         "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
-                    else -> "경험이 나타나는 빈도는 대체로 비슷하지만, 때에 따라 더 잦아지기도 해요."
+                    else -> "경험이 나타나는 빈도는 대체로 비슷하지만, 문항에 따라 더 잦게 보고했어요."
                 }
                 EvidenceMetric.AGREEMENT -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
@@ -483,21 +483,21 @@ internal object AssessmentNarrativeInsightComposer {
                         "일상에 미치는 영향은 전반적으로 비슷한 무게로 느껴져요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
-                    else -> "일상에 미치는 영향은 대체로 비슷하지만, 때에 따라 무게가 달라져요."
+                    else -> "일상에 미치는 영향은 대체로 비슷하지만, 문항에 따라 무게가 달라졌어요."
                 }
                 EvidenceMetric.DURATION -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "경험이 이어지는 시간은 대체로 비슷한 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
-                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 때로 길어지거나 짧아져요."
+                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 길거나 짧게 보고됐어요."
                 }
                 EvidenceMetric.EXPERIENCE_INTENSITY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "경험이 다가오는 강도는 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-                    else -> "경험이 다가오는 강도는 대체로 비슷하지만, 체감이 달라질 때도 있어요."
+                    else -> "경험이 다가오는 강도는 대체로 비슷하지만, 문항에 따라 체감 강도가 달랐어요."
                 }
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
                     if (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) {
@@ -510,7 +510,7 @@ internal object AssessmentNarrativeInsightComposer {
                         "이 영역에서의 행동 방식은 일상에서 비교적 한결같이 이어져요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
-                    else -> "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+                    else -> "실행의 수월함은 대체로 비슷하지만, 문항에 따라 다르게 보고됐어요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
@@ -520,7 +520,7 @@ internal object AssessmentNarrativeInsightComposer {
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES ->
                         "서로 다른 방향의 선호가 함께 나타나지만, 강도 차이는 비교적 완만해요."
                     range >= 3.0 -> "한쪽 선호 안에서도 선택 강도가 큰 폭으로 달라져요."
-                    else -> "큰 선호 방향은 유지되지만, 상황에 따라 선택의 무게가 달라져요."
+                    else -> "선호 방향이 한쪽으로 뚜렷하게 모이지 않고, 문항에 따라 선택의 무게가 달라져요."
                 }
             }
         }
