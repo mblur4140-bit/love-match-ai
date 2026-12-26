@@ -5,6 +5,31 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentNarrativeStoryIntegrationTest {
+    @Test fun opposingResponsesAreDistinguishedFromOrdinaryVariation() {
+        val evidence = listOf(0.0, 2.0, 4.0).mapIndexed { index, score ->
+            AssessmentNarrativeEvidence(
+                domain = "정서 경험",
+                prompt = "정서 경험 문항 ${index + 1}",
+                selectedText = "",
+                score = score,
+                meaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                contextTags = emptySet(),
+                comparisonGroup = null,
+                comparisonValue = null
+            )
+        }
+
+        val general = AssessmentNarrativeEngine.domainStory(evidence, professional = false)
+        val professional = AssessmentNarrativeEngine.domainStory(evidence, professional = true)
+
+        assertNotNull(general)
+        assertTrue(general!!.contains("낮은 응답과 높은 응답이 함께"))
+        assertNotNull(professional)
+        assertTrue(professional!!.contains("낮은 값과 높은 값이 함께"))
+        assertTrue(professional.contains("평균만으로 단일한 응답 양상을 대표하기 어렵습니다"))
+    }
+
     @Test fun supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections() {
         val test = DraftAssessmentBank.byRoute(123)!!
         val answers = test.questions.map { question ->
