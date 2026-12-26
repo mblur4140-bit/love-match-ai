@@ -14475,3 +14475,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: 테스트 파일에 `fullyUnscoredRememberDifficultyIsDisclosedWithoutDomainInference` 1개 추가. 제품 소스는 아직 변경하지 않음.
 - 검증 상태: 테스트 우선 RED 단계. 실행 결과는 아직 없음. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:11:12.812+09:00 KST — 완전 미해석 응답 집계 기준을 선택 문구에서 채점 근거로 변경
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 검사 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 관련 검사 응답 채점·근거 제한·일반/전문 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.omittedUnscoredResponseNote`, `isUnquantifiedBipolarRecurrence`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 직전 회귀 테스트에서 확인한 BIP-14 “기억하기 어렵다” 응답 누락을 수정하고, 동일한 문제를 다른 문구의 null 점수 선택지에서도 방지.
+- 변경 내용: 완전히 미해석된 영역에서 제외 안내 대상을 특정 한국어 문구(“판단하기 어렵다”, “잘 모르겠다”) 검색으로 판정하지 않고, 점수 null인 실제 응답 전체를 집계하도록 변경. 단, 별도 양극성 반복 횟수 미상 서술이 이미 담당하는 `isUnquantifiedBipolarRecurrence`는 중복 집계에서 제외. CONTEXT_ONLY와 SAFETY_CHECK는 기존 필터로 계속 제외되며, 영역 제목·점수·진단 추론은 변경하지 않음.
+- 재현 시나리오: route 131 BIP-14에서 “기억하기 어렵다”만 선택하고 나머지는 건너뛰는 경우.
+- 기준 커밋: `cfb36369c47e4ec8d27796a74b8f3e8f0b5d1b4b`
+- 소스 커밋: `3b831b5067bb27db02afbdf5daa961d3fdafde0c`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: `omittedUnscoredResponseNote`의 텍스트 부분 문자열 조건을 `interpretedScore == null && !isUnquantifiedBipolarRecurrence(item)`로 교체.
+- 검증 상태: 신규 회귀 테스트의 RED/GREEN CI 결과 대기. APK 미빌드, 실기기 UI 미검증.
