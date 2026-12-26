@@ -111,18 +111,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     professionalHeading = "심층 해석",
                     professionalText = result.professionalText,
                     sections = result.domains.map { domain ->
-                        val metricName = when (domain.metric) {
-                            EvidenceMetric.FREQUENCY -> "빈도"
-                            EvidenceMetric.AGREEMENT -> "동의"
-                            EvidenceMetric.IMPACT -> "영향"
-                            EvidenceMetric.DURATION -> "지속 기간"
-                            EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
-                            EvidenceMetric.QUANTITY -> "음주량"
-                            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호"
-                            EvidenceMetric.ENDORSED_BEHAVIOR -> "행동·경험"
-                        }
+                        val metricName = draftMetricDisplayLabel(domain)
                         val meaningName = when (domain.meaning) {
-                            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "경험 빈도·불편 신호"
+                            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "증상 경험·생활 영향"
                             DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
                             DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (domain.metric == EvidenceMetric.AGREEMENT) "경험 패턴 동의" else "변화 양상"
                             DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
