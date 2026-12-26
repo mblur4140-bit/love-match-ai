@@ -14492,3 +14492,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: `omittedUnscoredResponseNote`의 텍스트 부분 문자열 조건을 `interpretedScore == null && !isUnquantifiedBipolarRecurrence(item)`로 교체.
 - 검증 상태: 신규 회귀 테스트의 RED/GREEN CI 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:18:19.329+09:00 KST — 양극성 지속 기간의 혼합 응답에서 제외 항목 안내 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 지속 기간 분석 및 일반·전문 서술
+- 작은 세부 모듈: `bipolarDurationNoEpisodeNarrative`, `domainNarrative`, `DraftAssessmentBankTest.bipolarNoEpisodeAndUncertainDurationDiscloseExcludedResponse`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 점수화 응답과 점수 제외 응답이 섞인 영역에서 특수 서술 조기 반환이 제외 항목 안내를 누락하는지 검증.
+- 재현 시나리오: route 131에서 BIP-13 “해당 시기가 없었다”(index 0)와 BIP-24 “잘 모르겠다 / 판단하기 어렵다”(index 5)를 함께 선택. 같은 지속 기간 영역은 응답 2개 중 1개만 점수화되어 평균 0.0이 되며, `bipolarDurationNoEpisodeNarrative`가 일반 `unscoredResponseNote` 호출보다 먼저 반환해 점수 제외 안내를 생략하는 경로를 대상으로 함.
+- 테스트 변경: 응답 수 2, 점수화 수 1, 평균 0.0 및 일반·전문 리포트의 특수 기간 설명과 점수 제외 항목 수 안내를 함께 검사.
+- 기준 커밋: `84efe0906a73162ccac19b6d5be1f1bbf8b41b5b`
+- 테스트 커밋: `f4bde4f5b576cf294da5d547bd064b0c665c897e`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: `DraftAssessmentBankTest.kt`에 혼합 응답 조기 반환 경로 회귀 테스트 1개 추가. 제품 소스는 아직 변경하지 않음.
+- 검증 상태: 테스트 우선 RED 대기. APK 미빌드, 실기기 UI 미검증.
