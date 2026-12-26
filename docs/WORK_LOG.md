@@ -13891,3 +13891,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 보완 커밋: 후속 기록
 - 정확한 diff 요약: 소스 커밋에서 `observedFacetCount >= 2` 조건 4곳을 `>= 3`으로 통일. 본 항목에서는 소스 수정 없이 이 변경의 누락 로그만 append.
 - 검증 상태: 소스 커밋 diff와 기존 회귀 테스트를 확인. 소스 커밋 대상 CI #2762 진행 중. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:48:52 KST — 관계 전문 리포트 응답 기준 변경 건수 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · 두 사람 CORE DNA 비교 전문 리포트
+- 대형 기능 모듈: 영역별 직접 응답 근거 기준 통일
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngine`의 개인별 조율 노트, 상호 역동, 쌍 리포트 순위, 관계별 쌍 리포트 순위
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 직전 공식 로그 보완 항목의 diff 건수가 실제 커밋과 다른지 재확인.
+- 변경 내용: 소스 커밋 `4e50b8b4c4351182cfa626c79de1544a427dafb7`의 실제 diff를 확인한 결과 `observedFacetCount >= 2`에서 `>= 3`으로 변경된 조건은 4곳이 아니라 5곳임을 정정 기록. 소스 변경 없음.
+- 기준 커밋: `ce0e861da72fb04ed918e4d1850844a7ed4e65b1`
+- 확인 커밋: `4e50b8b4c4351182cfa626c79de1544a427dafb7`
+- 정확한 diff 요약: `individualAdjustmentNotes`의 지원 영역 수·영역 필터, `mutualDynamicNotes`, 첫 번째 쌍 리포트 `rankedFits`, 관계별 쌍 리포트 `reportable` 등 총 5개 조건.
+- 검증 상태: 실제 커밋 diff와 대조 완료. 최신 쌍 리포트 어댑터 CI #2763 진행 중. APK 미빌드, 실기기 UI 미검증.
