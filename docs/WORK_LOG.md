@@ -16184,3 +16184,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: f06721cfdc855660b70aaa31b9c31b26ea9a396e
 - 결과 커밋 SHA: 2465144bad6e0211689c3fd4e0af8abccaeb388a
 - 검증 상태: GitHub docs blob/tree/commit 및 expected-SHA branch update 성공. 이 상태 갱신 시점의 run #2988은 in_progress였으며 성공 여부 미확인.
+
+## 2026-12-27T07:52:55.607+09:00 KST — 리포트 문장력·자기 발견·벡터 그래프 품질 기준 명문화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 전 검사 리포트 공통 품질 규칙
+- 대형 기능 모듈: 일반·전문 리포트 경험 및 시각화 품질
+- 작은 세부 모듈: AI_WORK_RULES.md의 “리포트 경험·문장력·벡터 그래프 품질 기준”
+- 사용자 요청/이유: 리포트의 핵심 목표를 문장력 있는 자기 발견 경험으로 명확히 하고, 기존에 설계된 벡터 그래프를 전문성과 이해의 폭을 넓히는 수단으로 적극 활용하도록 모든 AI 작업 규칙에 명시.
+- 변경 파일: AI_WORK_RULES.md — 질문 응답만으로 미처 몰랐던 자신을 발견하게 하는 목표, 검사별 디자인 맥락·문체, 재미·전문성·쉬운 가독성, 전체 구조와 흐름, 일반/전문 차별성, 기존 벡터 그래프의 분석적 활용 및 축·방향·범례·단위·데이터 정합성, 검사별 필수 평가 질문 8개를 공통 규칙으로 추가.
+- 기준 커밋 SHA: 6968b334847b35292f3f0f2f38e6454033ba1b55
+- 결과 커밋 SHA: 050e6e3d1202ced4425fbd6068b7c1e289fb6fa8
+- 검증 상태: theme2-current의 AI_WORK_RULES.md를 갱신하고 새 파일 내용을 GitHub에서 재조회 가능한 상태로 저장. 문서 전용 변경이며 앱 소스·테스트는 변경하지 않음. 기준 HEAD 6968b334의 push CI run #2993 / 52019717381은 completed/success 확인. 이번 문서 커밋 자체의 CI는 별도 확인 대상.
