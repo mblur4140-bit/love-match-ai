@@ -278,7 +278,7 @@ class NeonAssessmentDesignTest {
         }
         val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, List(questions.size) { 0 })
         assertTrue(result.generalText.contains("뚜렷한 선호 축 · ?ST?"))
-        assertTrue(result.generalText.contains("EI·JP 축은 양쪽 선택 차이가 작아"))
+        assertTrue(result.generalText.contains("EI·JP 축은 평균 선호가 중앙에 가까워"))
         assertFalse(result.generalText.contains("대표 유형 ·"))
         assertTrue(result.professionalText.contains("뚜렷한 선호 축 조합 · ?ST?"))
         assertFalse(result.professionalText.contains("친절한 관찰자"))

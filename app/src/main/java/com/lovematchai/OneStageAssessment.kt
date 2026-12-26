@@ -1297,7 +1297,7 @@ internal object OneStageScoring {
         return when {
             signal > 0.25 -> left
             signal < -0.25 -> right
-            else -> "두 방식을 상황에 맞게 함께 활용하는 방식"
+            else -> "한쪽 선호가 뚜렷하지 않은 응답"
         }
     }
 
@@ -1311,7 +1311,7 @@ internal object OneStageScoring {
 
     private fun axisPreferenceNarrative(domain: String, signal: Double): String =
         if (kotlin.math.abs(signal) <= 0.25) {
-            "두 방식을 비슷하게 활용하며, 상황에 따라 선택이 달라지는 모습이에요."
+            "평균 선호가 중앙에 가까워 한 방향으로 정하기 어려워요."
         } else {
             "${axisDirection(domain, signal)}을 더 편안하게 선택하는 모습이 나타났어요."
         }
@@ -1546,7 +1546,16 @@ internal object OneStageScoring {
             val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
             val direction = axisDirection(domain.domain, domain.meanSignal)
             val observation = if (balanced) {
-                "두 방식을 비슷하게 활용하며, 상황에 맞춰 선택의 무게를 조절합니다."
+                val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
+                when {
+                    signals.isNotEmpty() && signals.all { it == 0 } ->
+                        "이번 문항에서는 모두 중간 선택을 했으며, 한쪽 선호가 뚜렷하지 않습니다."
+                    signals.any { it > 0 } && signals.any { it < 0 } ->
+                        "서로 다른 방향의 선택이 함께 나타나 평균 선호가 중앙에 가깝습니다."
+                    signals.any { it == 0 } ->
+                        "중간 선택이 많고 일부 문항에서 한쪽 선호가 나타났지만, 평균 선호는 중앙에 가깝습니다."
+                    else -> "평균 선호가 중앙에 가까워 한 방향으로 정하기 어렵습니다."
+                }
             } else {
                 "${direction}을 더 편안하게 선택하는 모습이 나타납니다."
             }
@@ -1564,8 +1573,11 @@ internal object OneStageScoring {
                 } else {
                     "%.2f".format(domain.meanSignal)
                 }
-                val preferenceDetail =
+                val preferenceDetail = if (balanced) {
+                    "선호 방향은 한쪽으로 정하지 않았으며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
+                } else {
                     "선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
+                }
                 listOf(scene, preferenceDetail, context).joinToString(" ")
             } else narrative
         }
@@ -1667,7 +1679,7 @@ internal object OneStageScoring {
                 append(if (type.displayName != null) "나의 NBTI 유형\n" else "나의 NBTI 성향 조합\n")
                 if (type.displayName != null) append("${type.displayName} · ${type.code}\n")
                 else append("뚜렷한 선호 축 · ${type.code}\n")
-                if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택 차이가 작아 한쪽 글자로 정하지 않았습니다. ?는 균형에 가까운 축입니다.\n")
+                if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 평균 선호가 중앙에 가까워 한쪽 글자로 정하지 않았습니다. ?는 평균이 중앙에 가까운 축입니다.\n")
                 append("\n")
             } else if (test == OneStageTestId.NBTI) {
                 append("대표 유형은 네 축 각각에 점수화 응답이 3개 이상 모였을 때 표시합니다. 현재는 유형을 확정하지 않고, 근거가 확보된 영역만 따로 설명합니다.\n\n")
@@ -1713,7 +1725,7 @@ internal object OneStageScoring {
                 if (type != null) {
                     if (type.displayName != null) append("대표 유형 · ${type.displayName} (${type.code})\n")
                     else append("뚜렷한 선호 축 조합 · ${type.code}\n")
-                    if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 양쪽 선택 차이가 작아 한쪽 글자로 확정하지 않았습니다. ?는 균형에 가까운 축입니다.\n")
+                    if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 평균 선호가 중앙에 가까워 한쪽 글자로 확정하지 않았습니다. ?는 평균이 중앙에 가까운 축입니다.\n")
                     append("\n")
                 } else {
                     append("대표 유형은 네 축 각각에 점수화 응답이 3개 이상 모였을 때 표시합니다. 현재는 유형을 확정하지 않고, 근거가 확보된 영역만 따로 설명합니다.\n\n")

@@ -13232,3 +13232,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: BIP-16의 '없었다/그런 시기가 있었다/잘 모르겠다' 세 응답을 일반·전문 리포트에 각각 중립적으로 보존. 별도 저하 시기 보고를 진단명으로 바꾸지 않고, 맥락 정보이며 점수에 합산하지 않는다고 표시. BIP-17 동시·상이 시기 응답 및 반복 횟수 미확정 문구와 분리.
 - 기준 커밋: `c1d88b53ca104edbf324bfe636e61213e54e4e14`; 소스 변경 커밋: `c8d24a03a6c26672e9cb335ff776748d178ea0d2`.
 - 검증 상태: GitHub 저장 확인. BIP-16 세 선택지의 일반·전문 문장 및 점수 비합산 회귀 테스트 추가 예정. APK 미빌드.
+
+
+### 2026-12-26 16:03:38 KST — NBTI 중앙 평균의 중립·상반·약한 한쪽 선호 구분
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI 성향 검사(114) 일반·전문 리포트.
+- 대형 기능 모듈: 네 축 선호 결과와 근거 기반 서술.
+- 작은 세부 모듈: OneStageScoring.axisDirection, axisPreferenceNarrative, oneStageDomainNarrative, analyze의 대표 유형 중앙 축 안내; AssessmentEvidenceTagsTest.oneStageNBTIReportsDistinguishClearAndBalancedPreferences, nbtiCenteredMeanDistinguishesNeutralOpposingAndSparseDirectionalChoices, nbtiProfessionalReportExplainsDirectionAndStrengthForEveryAxis; NeonAssessmentDesignTest.nbtiBalancedAxesAreNotForcedIntoATypeLetter.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증. 중앙에 가까운 축 평균만으로 양쪽 방식을 실제로 상황에 맞춰 조절·활용한다고 단정할 수 없음. 모든 중립 응답, 반대 선호가 상쇄된 응답, 중립 중심의 드문 한쪽 선호가 동일한 균형형 평균을 가질 수 있음.
+- 변경 내용: 일반 리포트는 실제 응답 신호에 따라 세 분포를 구분해 서술(모두 중간, 양방향 상반, 중간 중심 일부 한쪽). 전문 리포트는 중앙 평균에서 한 방향을 정하지 않는다는 점과 실제 평균 척도를 표시하고 이미 생성되는 문항분포 근거와 중복하지 않음. 대표 유형 '?' 안내는 양쪽 선택 각각의 강도가 작다는 의미가 아니라 평균이 중앙에 가깝다는 의미로 명확화. 실제 NBTI 은행 전체 문항으로 세 조합의 평균, '?' 코드, 문장 차이, 근거 없는 상황 적응 단정 금지를 확인하도록 회귀 테스트 추가 및 기존 기대값 정렬. 유형 분류 임계값·비율·문항·점수·저장·권한·디자인은 변경 없음.
+- 기준 커밋: `a396cd7a731f506cbdead3fe576d0c6ef0ea545b`; 변경 blob SHA `d1e3d46c0649fb745762952488e71a6c3ce48429`, `ac15cb8cd30499b01957ffe9ac42f1140da830f2`, `887f16db8d5fd88ed4d1a3a3d92481ac0dab3b0b`. 이 세 blob의 서술 분기 및 회귀 테스트 변경과 WORK_LOG 끝 append만 포함한 원자적 커밋.
+- 검증 상태: 정확한 최신 소스·테스트 blob과 실제 NBTI 척도, 호출 분기 정적 확인. 새 커밋 CI 대기. 중간 APK 미빌드, 실기기 미검증.

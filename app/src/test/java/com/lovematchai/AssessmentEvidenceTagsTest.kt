@@ -416,11 +416,53 @@ class AssessmentEvidenceTagsTest {
         val strongAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 2 } }
         val strong = OneStageScoring.analyze(OneStageTestId.NBTI, questions, strongAnswers)
         assertTrue(strong.generalText.contains("더 편안하게 선택하는 모습이 나타납니다."))
-        assertFalse(strong.generalText.contains("두 방식을 비슷하게 활용하며"))
+        assertFalse(strong.generalText.contains("모두 중간 선택을 했으며"))
 
         val balancedAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 0 } }
         val balanced = OneStageScoring.analyze(OneStageTestId.NBTI, questions, balancedAnswers)
-        assertTrue(balanced.generalText.contains("두 방식을 비슷하게 활용하며"))
+        assertTrue(balanced.generalText.contains("이번 문항에서는 모두 중간 선택을 했으며"))
+        assertFalse(balanced.generalText.contains("상황에 맞춰 선택의 무게를 조절합니다"))
+        assertFalse(balanced.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
+    }
+
+    @Test fun nbtiCenteredMeanDistinguishesNeutralOpposingAndSparseDirectionalChoices() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val axisSizes = questions.groupingBy { it.domain }.eachCount()
+        fun resultFor(mode: Int): OneStageResult {
+            val axisIndices = mutableMapOf<String, Int>()
+            val answers = questions.map { question ->
+                val index = axisIndices.getOrDefault(question.domain, 0)
+                axisIndices[question.domain] = index + 1
+                val signal = when (mode) {
+                    0 -> 0
+                    1 -> if (axisSizes.getValue(question.domain) % 2 == 1 &&
+                        index == axisSizes.getValue(question.domain) - 1) 0
+                        else if (index % 2 == 0) 2 else -2
+                    else -> if (index == 0) 1 else 0
+                }
+                question.choices.indexOfFirst { it.signal == signal }.also {
+                    assertTrue("${question.id}: signal $signal", it >= 0)
+                }
+            }
+            return OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+        }
+        val neutral = resultFor(0)
+        val opposing = resultFor(1)
+        val sparse = resultFor(2)
+        for (result in listOf(neutral, opposing, sparse)) {
+            assertTrue(result.domains.all { kotlin.math.abs(it.meanSignal) <= 0.25 })
+            assertTrue(result.generalText.contains("????"))
+            assertTrue(result.professionalText.contains("선호 방향은 한쪽으로 정하지 않았으며"))
+            assertFalse(result.generalText.contains("상황에 맞춰 선택의 무게를 조절합니다"))
+            assertFalse(result.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
+        }
+        assertTrue(neutral.domains.all { it.meanSignal == 0.0 })
+        assertTrue(opposing.domains.all { it.meanSignal == 0.0 })
+        assertTrue(neutral.generalText.contains("모두 중간 선택을 했으며"))
+        assertFalse(opposing.generalText.contains("모두 중간 선택을 했으며"))
+        assertTrue(opposing.generalText.contains("서로 다른 방향의 선택이 함께 나타나 평균 선호가 중앙에 가깝습니다"))
+        assertTrue(sparse.generalText.contains("중간 선택이 많고 일부 문항에서 한쪽 선호가 나타났지만"))
+        assertFalse(sparse.generalText.contains("서로 다른 방향의 선택이 함께 나타나 평균 선호가 중앙에 가깝습니다"))
     }
 
     @Test fun behaviorReportsUseTheForwardZeroToFourSignalBands() {
@@ -717,7 +759,7 @@ class AssessmentEvidenceTagsTest {
         assertEquals(4, result.professionalText.split("선호 방향은").size - 1)
         assertEquals(4, result.professionalText.split("평균 선호 신호는").size - 1)
         assertTrue(result.professionalText.contains("사람들과 주고받으며 생각을 키우는 방식"))
-        assertTrue(result.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
+        assertTrue(result.professionalText.contains("선호 방향은 한쪽으로 정하지 않았으며"))
         assertTrue(result.professionalText.contains("계획과 순서를 정해 차근차근 진행하는 방식"))
         assertTrue(result.professionalText.contains("평균 선호 신호는 0.00점"))
         assertTrue(result.professionalText.contains("(-2~+2 척도)"))
