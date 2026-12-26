@@ -15304,3 +15304,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 371136f2a7de788ff1e1e81bb9539f87c538bb45
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 #2890 CI 결과와 점수 제외 응답 조립 경로 감사 결과를 append-only 추가.
 - 검증 상태: #2890 단위 테스트 CI 성공. 이번 감사는 현재 소스·회귀 테스트의 정적 대조이며 별도 로컬 Gradle 실행은 하지 않았다. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+## 2026-12-27T05:38:23.874+09:00 KST — 3개 독립 감사 완료 및 CI #2891 일괄 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석·리포트 인프라 정적 감사
+- 대형 기능 모듈: (1) 추가 18개 검사 영역 간 비교 안전성, (2) 동일 영역 생활 맥락 대비 분석, (3) 일반/전문 리포트의 응답 패턴 서술 조립
+- 작은 세부 모듈: DraftAssessmentEngine.analyzeCrossDomain; AssessmentNarrativeInsightComposer.contextContrast/compose; AssessmentNarrativePlanner.plan; AssessmentPatternAnalyzer.analyze; generalNarrative/professionalNarrative의 patternText 조립; 관련 Planner/Pattern 단위 테스트
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 사용자가 제안한 “독립 작업 3개를 진행한 뒤 결과를 묶어 확인” 방식으로, 매 작업마다 CI 확인을 반복하지 않고 서로 다른 세부 경로 3개를 조사한 후 통합 검증.
+- 작업 1 — 영역 간 비교 안전성: DraftAssessmentEngine.analyzeCrossDomain은 현재 명시적으로 emptyList()를 반환한다. DraftDomainResult에 승인된 comparisonGroup 메타데이터가 없고 meaning/metric만으로는 서로 다른 영역의 비교 가능성을 추론하지 않는다는 코드 주석을 확인했다. docs/APP_PAGE_MODULE_MAP.md도 추가 18개 검사에 승인된 교차 영역 비교 메타데이터가 없다고 명시한다. 근거 없는 순위·비교가 생성되지 않으므로 변경하지 않았다.
+- 작업 2 — 생활 맥락 대비의 근거량·중복 태그: AssessmentNarrativeInsightComposer.contextContrast는 승인된 contextGroupLabels 중 각 응답이 정확히 하나의 그룹에만 속하도록 하고, 각 그룹에서 점수화된 고유 문항 3개 이상, 두 그룹 간 metric별 최소 차이를 요구한다. 중복/공통 태그가 섞인 응답은 제외된다. 단위 테스트 contextContrastDoesNotCallRelativelyLowerHighResponsesRareOrEasy 및 overlappingContextTagsAreExcludedFromSceneContrast가 상대적 차이를 절대적 빈도/실행 용이성으로 오해하지 않게 하고 중복 장면 분류를 제외하는 것을 확인했다. 재현 가능한 오류 없음.
+- 작업 3 — 일반/전문 서술 조립 차이: 공통 composer는 일반 리포트에서 이미 영역 본문에 반영된 일관된 신호를 반복하지 않고 최대 3개 핵심 패턴을 선택한다. 전문 리포트는 일관된 신호의 범위·분포와 해석 한계를 포함하고 더 많은 facet을 검토한다. consistentBehaviorResponsesAreNotDescribedAsVariableInProfessionalNarrative 및 sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives가 이 차이와 평균·범위가 같아도 분포가 다르면 서술이 달라지는 것을 검증한다. 일반/전문 문구 차이는 중복 방지 및 근거 상세화라는 역할 차이와 일치하며 변경하지 않았다.
+- 통합 판정: 세 감사 모두에서 재현 가능한 결함이나 승인되지 않은 변경 필요성을 찾지 못했다. 제품 소스·테스트는 수정하지 않았다.
+- CI 결과: 이전 작업 로그 커밋 50316728f2eb97f1ff18da4af23c5877e7356cc6에 대한 Theme 2 validation #2891, run 52004812271, job 160793200093이 완료(success)했다. canonical source 확인과 “Compile and run unit tests (no APK packaging)”를 포함한 모든 단계가 성공했다.
+- 기준 커밋: 50316728f2eb97f1ff18da4af23c5877e7356cc6
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 독립 감사 3건과 CI #2891 성공 결과를 append-only 추가.
+- 검증 상태: 세 항목은 현재 공식 소스·기존 단위 테스트·프로젝트 매핑 문서의 정적 대조이며, 이번 턴에서 별도 로컬 Gradle 실행은 하지 않았다. CI #2891 단위 테스트 성공. APK 미빌드, 실기기 UI·Android 런타임 미검증.
