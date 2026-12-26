@@ -13439,3 +13439,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `8beba7baa0155361d5e3504b857bcc6a04672133`
 - 정확한 diff 요약: `ProfessionalRelationshipReportEngine.kt`에서 축별 선택 문항·기계적 evidence tag 중복 출력 제거, 축별 해석을 summary에서 반복하던 `narrativeAxes` 제거, 요약 섹션의 개요 반복 제거 및 상단 overview를 범위 소개로 재구성. `ProfessionalRelationshipReportEngineTest.kt`에 4개 관계 맥락의 섹션별 역할 분리·문항 중복 부재 회귀 테스트 추가. 본 기록 append-only 추가.
 - 검증 상태: 수정 블록·테스트 삽입 지점의 단일 일치 여부 확인. 신규 커밋 CI 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:57:10 KST — 심층 행동심리·관계 전문 리포트의 자기보고 근거 표현 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 행동심리 심층 리포트 및 관계별 NBTI 전문 리포트(연애·우정·직장·가족)
+- 대형 기능 모듈: CORE DNA·심층분석·관계별 응답을 연결하는 행동심리 해설, 두 사람/관계별 전문 근거 서술
+- 작은 세부 모듈: `BehavioralPsychologyReportEngine.analyze`의 CORE DNA 근거·관계 패턴·종합 해석, `ProfessionalRelationshipReportEngine.observedStrengthNotes`
+- 변경 파일: `app/src/main/java/com/lovematchai/BehavioralPsychologyReportEngine.kt`, `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/IntegratedPersonalityEngineTest.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 자기보고 응답으로 산출한 성향을 “직접 관찰된” 자료처럼 읽히게 하는 표현과 여러 관계에서의 응답 경향을 실제 행동 관찰처럼 서술하는 표현을 확인.
+- 변경 내용: CORE DNA의 세부 항목은 “직접 응답한 세부 항목”, 관련 근거는 “CORE DNA 응답에서 확인된”, 관계 간 반복은 “비슷하게 나타난 응답 경향”으로 정리. 종합 문장에서 CORE DNA를 “관찰 축”이 아닌 “기본 성향을 살펴보는 기준”으로 설명. 두 사람 전문 리포트의 직접 측정 응답 문장도 “관찰됐어요”에서 “확인됐어요”로 수정. 자기보고 결과와 실제 행동 관찰을 구분하고, 점수·문항·측정 기준·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `3f8839af35bdaf0e22fbe45fe5a3649704e13128`
+- 정확한 diff 요약: `BehavioralPsychologyReportEngine.kt`의 자기보고 근거 표현 5곳 교체, `ProfessionalRelationshipReportEngine.kt`의 관계 강점 근거 표현 1곳 교체, 관련 두 테스트 파일에 자기보고/실제 관찰 구분 회귀 테스트 추가, 본 기록 append-only 추가.
+- 검증 상태: 대상 표현 6곳 및 테스트 삽입 지점의 유일성을 확인. 신규 커밋 CI 전체 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.

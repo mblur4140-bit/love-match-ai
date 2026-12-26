@@ -282,6 +282,21 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun pairedReportStrengthNotesDescribeResponseEvidenceWithoutObservationLanguage() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val first = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 4) })
+        val second = LoveDnaEngine.buildReport(2, questions.map { LoveAnswer(it.id, 2) })
+        val compatibility = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.ROMANTIC)
+        val report = ProfessionalRelationshipReportEngine.create(
+            compatibility, first, second, RelationshipCoachEngine.create(first, second)
+        )
+
+        assertTrue(report.sharedStrengths.isNotEmpty())
+        assertTrue(report.sharedStrengths.all { it.contains("확인됐어요") })
+        assertFalse(report.sharedStrengths.any { it.contains("관찰됐어요") })
+    }
+
+    @Test
     fun coreProfessionalReportBuildsAnIntegratedNarrativeFromActualChoices() {
         val questions = LoveDnaEngine.questionsForDepth(1)
         val answers = questions.map { question ->

@@ -204,6 +204,36 @@ class IntegratedPersonalityEngineTest {
     }
 
     @Test
+    fun behavioralFormulationKeepsSelfReportedEvidenceDistinctFromObservedBehavior() {
+        val answers = listOf(
+            InnerMindAnswer(
+                "im_emotion_1",
+                InnerMindDomain.EMOTIONAL_ROOTS,
+                "최근 실제 상황에서 서운함을 느꼈던 경험과 당시의 반응을 구체적으로 돌아보았습니다."
+            )
+        )
+        val report = IntegratedPersonalityEngine.analyze(
+            coreReport(),
+            listOf(
+                contextReport(RelationshipContext.ROMANTIC, mapOf("EI" to 2, "SN" to 2, "TF" to 2, "JP" to 2)),
+                contextReport(RelationshipContext.FAMILY, mapOf("EI" to 2, "SN" to 2, "TF" to 2, "JP" to 2))
+            ),
+            answers
+        )
+        val behavioral = report.behavioralPsychology!!
+        val finding = behavioral.findings.single()
+
+        assertTrue(behavioral.coreFoundation.contains("직접 응답한 세부 항목"))
+        assertFalse(behavioral.coreFoundation.contains("직접 관찰된"))
+        assertTrue(finding.coreDnaContext.contains("CORE DNA 응답에서 확인된"))
+        assertFalse(finding.coreDnaContext.contains("직접 관찰된"))
+        assertTrue(finding.relationshipContext.contains("여러 관계에서 비슷하게 나타난 응답 경향"))
+        assertFalse(finding.relationshipContext.contains("관찰된 경향"))
+        assertTrue(behavioral.synthesis.contains("기본 성향을 살펴보는 기준"))
+        assertFalse(behavioral.synthesis.contains("관찰 축"))
+    }
+
+    @Test
     fun behavioralFormulationDoesNotInventInnerMindDomainsWithoutAnswers() {
         val report = IntegratedPersonalityEngine.analyze(coreReport(), emptyList(), emptyList())
         val behavioral = report.behavioralPsychology!!

@@ -42,7 +42,7 @@ object BehavioralPsychologyReportEngine {
             .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
             .take(3)
             .joinToString(" · ") { dimension ->
-                "${dimension.dimension.title}: ${dimension.tendency} (직접 관찰된 세부 응답 ${dimension.facets.count { !it.isEstimated }}개)"
+                "${dimension.dimension.title}: ${dimension.tendency} (직접 응답한 세부 항목 ${dimension.facets.count { !it.isEstimated }}개)"
             }.ifBlank { "CORE DNA의 직접 응답 근거가 아직 충분하지 않습니다." }
 
         val findings = InnerMindDomain.values().mapNotNull { domain ->
@@ -61,8 +61,8 @@ object BehavioralPsychologyReportEngine {
             val stablePattern = integrated.stablePatterns.firstOrNull { it.axisCode in matchingAxes }
             val contextualPattern = integrated.contextualPatterns.firstOrNull { it.axisCode in matchingAxes }
             val coreContext = integrated.coreAnchors.firstOrNull()?.let {
-                "CORE DNA에서 직접 관찰된 '${it.title}: ${it.tendency}'와 함께 살펴볼 수 있습니다. 두 자료가 같은 특성을 측정한다는 뜻은 아닙니다."
-            } ?: "CORE DNA에서 이 영역과 직접 연결되는 충분한 관찰 단서는 아직 없습니다."
+                "CORE DNA 응답에서 확인된 '${it.title}: ${it.tendency}'와 함께 살펴볼 수 있습니다. 두 자료가 같은 특성을 측정한다는 뜻은 아닙니다."
+            } ?: "CORE DNA에서 이 영역과 직접 연결되는 충분한 응답 근거는 아직 없습니다."
             val lens = when (domain) {
                 InnerMindDomain.EMOTIONAL_ROOTS -> "감정이 커진 장면에서 촉발 상황, 순간적으로 떠오른 해석, 실제 감정, 이후 행동을 나누어 살펴보세요. 감정 자체보다 이 네 단계의 연결이 행동 선택을 이해하는 단서가 됩니다."
                 InnerMindDomain.ATTACHMENT_SECURITY -> "친밀감이나 거리감이 달라질 때 내가 필요로 하는 확인·자율성·안정감이 무엇인지 살펴보세요. 한두 장면만으로 애착유형을 단정하지 않습니다."
@@ -81,7 +81,7 @@ object BehavioralPsychologyReportEngine {
             }
             val relationship = when {
                 matchingPattern != null -> "${matchingPattern.title}: ${matchingPattern.interpretation} 근거 수준은 '${matchingPattern.confidenceLabel}'이며, 관계별 차이를 보조적으로 참고합니다."
-                stablePattern != null -> "${stablePattern.title}: ${stablePattern.interpretation} 근거 수준은 '${stablePattern.confidenceLabel}'이며, 여러 관계에서 비슷하게 관찰된 경향을 보조적으로 참고합니다."
+                stablePattern != null -> "${stablePattern.title}: ${stablePattern.interpretation} 근거 수준은 '${stablePattern.confidenceLabel}'이며, 여러 관계에서 비슷하게 나타난 응답 경향을 보조적으로 참고합니다."
                 contextualPattern != null -> "${contextualPattern.title}: ${contextualPattern.interpretation} 근거 수준은 '${contextualPattern.confidenceLabel}'이며, 관계별 차이를 보조적으로 참고합니다."
                 else -> "현재 관계별 NBTI 자료에서는 이 주제와 연결해 비교할 만큼 충분한 패턴이 확인되지 않았습니다."
             }
@@ -112,7 +112,7 @@ object BehavioralPsychologyReportEngine {
         }
         val synthesis = when {
             findings.isEmpty() -> "심층분석 응답이 없어 행동심리 해설을 생성하지 않았습니다. 자료가 없는 영역은 추정하지 않습니다."
-            findings.size >= 4 -> "여러 내면 영역의 자기보고가 확보되었습니다. CORE DNA를 기본 성향의 관찰 축으로 두고, 심층분석은 감정·욕구·보호 반응을 이해하는 맥락으로, 관계별 NBTI는 상황에 따른 차이를 살펴보는 보조 자료로 사용합니다. 세 자료의 일치와 차이를 실제 행동 사례로 검토하세요."
+            findings.size >= 4 -> "여러 내면 영역의 자기보고가 확보되었습니다. CORE DNA 응답을 기본 성향을 살펴보는 기준으로 두고, 심층분석은 감정·욕구·보호 반응을 이해하는 맥락으로, 관계별 NBTI는 상황에 따른 차이를 살펴보는 보조 자료로 사용합니다. 세 자료의 일치와 차이를 실제 행동 사례로 검토하세요."
             else -> "현재 ${findings.size}개 내면 영역의 응답을 바탕으로 제한적인 행동심리 해설을 제공합니다. 응답하지 않은 영역은 추정하지 않으며, 더 많은 실제 사례가 쌓이면 해석 범위를 넓힐 수 있습니다."
         }
         return BehavioralPsychologyReport(

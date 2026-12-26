@@ -64,7 +64,7 @@ object ProfessionalRelationshipReportEngine {
         ).take(4).map { (item, measured) ->
             val names = measured.sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
                 .take(3).joinToString(" · ") { it.name }
-            "${item.dimension.title}: '${item.tendency}' 쪽 선호가 직접 측정된 세부 응답 ${measured.size}/${item.facets.size}개에서 관찰됐어요. 특히 ${names} 응답이 단서입니다. 이는 활용 가능한 관계 자원 후보이지, 실제 행동 능력을 증명하는 결과는 아니므로 경험과 함께 확인해 보세요."
+            "${item.dimension.title}: '${item.tendency}' 쪽 선호가 직접 측정된 세부 응답 ${measured.size}/${item.facets.size}개에서 확인됐어요. 특히 ${names} 응답이 단서입니다. 이는 활용 가능한 관계 자원 후보이지, 실제 행동 능력을 증명하는 결과는 아니므로 경험과 함께 확인해 보세요."
         }
 
     /**
