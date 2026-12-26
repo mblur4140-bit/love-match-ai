@@ -12392,3 +12392,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 사이코패스 낮음/높음 회귀 기대 문장을 실제 측정 대상인 감정 신호에 대한 반응 경향으로 정렬하고, 높은 신호 테스트 입력을 4점으로 맞춤. 제품 소스·질문·선택지·채점 로직은 변경하지 않음.
 - 기준 커밋: `1142adf0044ed61a60c7ec263d34d17cb4e7add9`; 테스트 변경 커밋: `02eb732e0f3355f3edbe3e9ddf1c4809aefe93c0`.
 - 검증 상태: GitHub 저장 확인. 변경 테스트의 전체 diff 재확인 및 다음 CI 검증 대기. APK 미빌드.
+
+
+### 2026-12-26 15:30:38 KST — ADHD 회귀 테스트의 척도 기대값 복원
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD 성향 체크 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 근거 기반 서술 회귀 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.lowAdhdSignalsDescribeExistingResourcesInsteadOfPrescribingAccommodations`, `highAdhdSignalsRetainRelevantPracticalSupport`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 사이코패스 테스트 문구 정렬 과정에서 ADHD 테스트의 기대 문구와 입력 점수까지 잘못 치환된 것을 변경 직후 재검토에서 발견함. ADHD는 0–4 실행 부담 척도이며 높은 신호는 4점이어야 함.
+- 변경 내용: 낮은 ADHD 테스트는 부담 응답이 적다는 원래 기대 문구로 복원. 높은 ADHD 테스트는 입력을 4점으로 맞추고 높은 부담 문구를 검증. 사이코패스 테스트의 별도 선택 경향 문구는 유지. 제품 소스·채점 로직은 변경하지 않음.
+- 기준 커밋: `a2adcc38856d37f33317380866ab8ab712797f94`; 테스트 변경 커밋: `cb41c465b81ce7494f9e62b9c082e47bdab8e8d6`.
+- 검증 상태: GitHub 저장 확인. 다음 CI에서 전체 테스트 재검증 대기. APK 미빌드.
