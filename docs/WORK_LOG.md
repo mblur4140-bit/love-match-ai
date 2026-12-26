@@ -16500,3 +16500,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - RESUME 커밋 SHA: `c6dba466f4b1560472bfba5e165f1116676b69da`.
 - WORK_LOG 기준 blob: 90d3d2a7491bfb59e839e2432b2ee579b3234a7a.
 - 검증 상태: 두 문서 업데이트 성공. 이 로그 커밋의 CI는 최신 HEAD 확인 후 기록한다. 관련 source/test CI는 #3031–#3037 in_progress, 앞선 #3038 in_progress였으며 완료로 간주하지 않는다.
+
+
+## 2026-12-27 08:36:00+09:00 KST — 애착 패턴 리포트의 두 독립 축을 단일 지수로 합산하지 않도록 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 애착 패턴 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: route 122 관계 불안/친밀감 회피의 ArchivedReportSection → reportDraftIndexGroups → NeonReportDataVisual
+- 사용자 요청/이유: 검사 성향에 맞는 의미 있는 벡터 그래프를 사용하되, 측정되지 않은 관계나 종합 점수를 만들어내지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`, `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: route 122는 관계 불안과 친밀감 회피를 별개의 두 축으로 명시한다. 기존 그래프 집계는 같은 metric/meaning이라는 이유만으로 두 축의 평균을 합쳐 전문 리포트에서 단일 `애착 패턴 체크 지수`로 표시할 수 있었다. route 122에 한해 graph grouping key에 영역명을 추가해 각 축을 개별 그룹으로 유지하고, 전문/일반 그래프 설명에도 하나의 종합 점수로 합산하지 않는다고 명시했다. narrative 테스트는 한 축이 높고 다른 축이 낮은 조합에서 두 영역을 모두 유지하고 영역 간 합성 비교 문구를 만들지 않는지 검증한다. 그래프 테스트는 각 축이 독립된 단일 신호 그룹과 각자의 평균값으로 남는지 확인한다.
+- 기준 파일 blob: visuals `a332f36c3f38127dc603d01e7da7f94f77ea8e9c`, graph test `563a4ab355cf5581af4daa06cb9e5ca41fed3975`, narrative test `8beb2690865c1519cd0fb216cda7f98cda50f27a`.
+- 결과 커밋 SHA: visuals `e934bad5e3898a46f529753844c9254cdf3ba815`, graph test `d99e8a2f86cf662ba53641b79cbc67ea97013fc7`, narrative test `4ea61b518ffa42031d110852c522a88046ed5f7e`.
+- 검증 상태: GitHub source/test updates succeeded. CI and unit tests for these SHAs are pending; do not claim success until matching runs complete. APK/device verification not performed.
