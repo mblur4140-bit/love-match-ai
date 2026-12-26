@@ -345,18 +345,18 @@ class DraftAssessmentBankTest {
         val timingCases = listOf(
             Triple(
                 "여러 변화가 같은 시기에 함께 나타났다",
-                "여러 변화가 같은 시기에 함께 나타난 양상이 확인돼요.",
-                "시기 확인 응답은 여러 변화가 동일 시기에 겹쳤음을 시사하는 맥락 정보입니다."
+                "변화가 겹친 구간을 이해하려면",
+                "시간적 관계는 하나의 점수로 묶지 않습니다"
             ),
             Triple(
                 "각 변화가 서로 다른 시기에 나타났다",
-                "변화가 서로 다른 시기에 나타난 양상이 확인돼요.",
-                "시기 확인 응답은 변화가 서로 다른 시기에 나타났음을 시사합니다."
+                "변화마다 시작과 끝",
+                "변화별 시점을 하나의 흐름으로 합치면"
             ),
             Triple(
                 "기억하기 어렵다",
-                "여러 변화가 언제 함께 나타났는지 분명하지 않아요.",
-                "시기 확인 응답만으로 동시 발생 여부를 판단하기 어렵습니다."
+                "어떤 순서와 간격으로 이어졌는지 구성하기 어려워요",
+                "시간적 연결을 구성하기 어렵습니다"
             )
         )
         timingCases.forEach { (timingAnswer, generalExpected, professionalExpected) ->
@@ -374,9 +374,10 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             assertTrue("$timingAnswer general: ${result.generalText}", result.generalText.contains(generalExpected))
             assertTrue("$timingAnswer professional: ${result.professionalText}", result.professionalText.contains(professionalExpected))
-            assertFalse(result.generalText.contains("반복을 보고했다는 정보는 남기되"))
-            assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않습니다."))
-            assertFalse(result.professionalText.contains("같은 시기에 있었는지는 이 응답만으로 확인할 수 없습니다."))
+            assertTrue(result.generalText.contains("횟수나 서로 다른 시기의 수를 임의로 계산하지 않았어요."))
+            assertTrue(result.professionalText.contains("발생 횟수나 서로 다른 시기의 수는 추정하지 않습니다."))
+            assertFalse(result.generalText.contains("양상이 확인돼요"))
+            assertFalse(result.professionalText.contains("시기 확인 응답은"))
         }
     }
 
