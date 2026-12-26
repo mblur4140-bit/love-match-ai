@@ -14784,3 +14784,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 본 append-only 로그 기록 커밋
 - 정확한 diff 요약: CI #2832–#2834 성공과 응답 경계 분석/기존 회귀 테스트 대조 결과를 기록.
 - 검증 상태: 세 기준 커밋의 단위 테스트 CI 성공 및 정적 소스/테스트 대조. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:10:30+09:00 KST — 21개 ACTIVE 검사 근거 태그·역채점 신호 보존 검토
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 근거 태깅·리포트 분석 계층
+- 대형 기능 모듈: 21개 검사 질문·선택지의 측정 의미, 맥락 태그, 원점수/해석점수 전달
+- 작은 세부 모듈: `AssessmentEvidenceTagger.forDraft`, `forDraftChoice`, `forOneStage`, `forOneStageChoice`, `questionTags`, `AssessmentEvidenceProfileBuilder.fromDraft`, `AssessmentNarrativePlanner`, `AssessmentNarrativeInsightComposer`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “응”; 응답 경계 검증을 이어 21개 ACTIVE 질문은행 전체의 근거 태그와 역채점 원점수/해석점수 보존 경로를 교차 검토.
+- 정적 검토: ACTIVE는 기존 NBTI·ADHD·사이코패스 3개와 추가 18개 검사로 구성됨을 메뉴 상태 문서 및 21개 고유 라우트/381개 추가 질문 테스트와 대조했다. Draft 선택지 태그는 정방향·역방향·맥락 전용·안전·불확실 응답을 구분하며, 원점수(rawSignals/selectedScores)와 역채점이 반영된 해석 점수(interpretedSignal/interpretedScore)를 별도 보존한다. EvidenceProfileBuilder.fromDraft와 PatternAnalyzer/Planner는 해석 점수로 패턴·평균·분포를 계산하므로 역채점 문항이 패턴 방향을 뒤집거나 원응답의 의미를 덮지 않는다. NBTI는 양극 선호축을 행동의 정·역방향 성향으로 잘못 표기하지 않도록 polarity를 UNASSESSED로 두고, ADHD/사이코패스는 정방향 자기보고 행동 신호로 분리한다. 문항 텍스트에서 유도된 context tag는 기술 메타데이터이며 응답자 상황이나 인과관계를 추론하는 근거로 쓰지 않는 기존 테스트가 확인됨. 전체 질문/선택지 태그 부여, 역채점, 세 검사, 보고서 비복제, 상황 태그의 시간/인과 구분을 검증하는 테스트가 존재한다. 신규 재현 결함은 확인되지 않아 제품 소스·테스트 변경 없음.
+- CI 상태: #2832–#2834 성공은 직전 로그 항목 참조. 기준 HEAD `8c2e72887ca5afd48577cf51e1d9b1eb26a3d495`의 #2835 run `51973069011`은 기록 시점 in_progress이며 결과 미확정.
+- 기준 커밋: `8c2e72887ca5afd48577cf51e1d9b1eb26a3d495`
+- 결과 커밋: 본 append-only 로그 기록 커밋
+- 정확한 diff 요약: ACTIVE 21개 검사 공통 근거 태그 및 역채점 신호 보존 검토, CI #2835 진행 상태 기록.
+- 검증 상태: 정적 소스·기존 테스트 대조. #2835 미완료. APK 미빌드, 실기기 UI 미검증.
