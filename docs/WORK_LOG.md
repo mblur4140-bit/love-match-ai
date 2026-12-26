@@ -16158,3 +16158,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 4d897c440ba3653869733f02f8e57f7d86780f42
 - 결과 커밋 SHA: 10d5ce74cf62c62c2a8a47f22650e78814912882
 - 검증 상태: 원인 run #2984 / 52018972380은 :app:compileDebugUnitTestKotlin에서 CoroutineScope 없는 async 호출 2건으로 실패한 것을 job log에서 확인. 수정 커밋의 CI 결과는 실행/확인 전이므로 성공으로 간주하지 않는다.
+
+## 2026-12-27T07:41:03.449+09:00 KST — 푸시 토큰 테스트 CI 실패 원인 및 재검증 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 묶음/재개 상태
+- 대형 기능 모듈: 리포트 우선 단계와 선행 비리포트 CI 상태
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 13절; docs/RESUME.md의 CI blocker 및 NEXT ACTION
+- 사용자 요청/이유: 리포트 전수 완결을 최우선으로 바꾸면서 이미 시작된 공통 기반 변경은 CI 상태만 닫기로 했으므로, 확인된 실패와 최소 수정 후 재검증 상태를 새 세션에 보존.
+- 변경 파일: docs/CURRENT_WORK_STATE.md — run #2982 success, run #2984 compile failure 원인, test fix SHA 10d5ce7 및 run #2988 in_progress 기록; docs/RESUME.md — 동일 CI blocker와 비리포트 보류 상태 기록.
+- 기준 커밋 SHA: 433b912050f3873c9ec2c7c63df08fd2d8f0cf8a
+- 결과 커밋 SHA: e21089d77d1f939e9865c95825b33f7b10acf1de
+- 검증 상태: GitHub docs blob/tree/commit 및 expected-SHA branch update 성공. 소스 SHA 10d5ce74cf62c62c2a8a47f22650e78814912882의 run #2988 / 52019531041은 마지막 확인 시 in_progress. 최종 성공 여부는 확인되지 않음.
