@@ -150,7 +150,7 @@ class ProfessionalRelationshipReportEngineTest {
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
         assertTrue(professional.sections.any { it.finding.contains(report.responses.first().prompt) })
         assertTrue(professional.conversationPlan.isNotEmpty())
-        assertTrue(professional.weeklyPractice.any { it.contains("필요했던 순간인지") })
+        assertTrue(professional.weeklyPractice.any { it.contains("필요한 순간이었는지") })
         assertEquals("core", professional.unlockScope)
         assertEquals(null, professional.context)
         assertEquals(ProfessionalReportKind.CORE_DNA, professional.kind)
