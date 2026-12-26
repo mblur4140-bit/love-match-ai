@@ -5969,6 +5969,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                                     romanticPreferenceMessage = if (requested)
                                         "연인 찾기가 켜졌어요. 연애 상대 탐색을 이용할 수 있습니다."
                                     else "연인 찾기가 꺼졌어요. 신규 연애 추천과 자동 매칭에서 제외됩니다."
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
                                 } catch (error: Exception) {
                                     romanticPreferenceMessage = error.message ?: "설정을 저장하지 못했습니다. 다시 시도해 주세요."
                                 } finally {
@@ -6231,18 +6233,24 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                                 accountDeletionScope.launch {
                                     try {
                                         val result = CloudProfileApi.deleteMyAccount(connection, accountDeletionPassword)
-                                        val archiveCleanupOk = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                            runCatching {
-                                                assessmentArchiveOwner(connection)?.let { AssessmentArchiveStorage.deleteAccount(context, it) }
-                                            }.isSuccess
+                                        // Once the server confirms deletion, finish local cleanup and sign-out
+                                        // even if the composable scope is cancelled during navigation.
+                                        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                                            val archiveCleanupOk = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                                runCatching {
+                                                    assessmentArchiveOwner(connection)?.let { AssessmentArchiveStorage.deleteAccount(context, it) }
+                                                }.isSuccess
+                                            }
+                                            context.profileDataStore.edit { it.clear() }
+                                            accountDeletionPassword = ""
+                                            accountDeletionMessage = if (result.optBoolean("cleanup_required") || !archiveCleanupOk) {
+                                                "계정은 삭제됐지만 사진 또는 기기 기록 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
+                                            } else "회원 탈퇴가 완료됐습니다."
+                                            showAccountDeletionDialog = false
+                                            onAccountDeleted()
                                         }
-                                        context.profileDataStore.edit { it.clear() }
-                                        accountDeletionPassword = ""
-                                        accountDeletionMessage = if (result.optBoolean("cleanup_required") || !archiveCleanupOk) {
-                                            "계정은 삭제됐지만 사진 또는 기기 기록 정리 확인이 필요합니다. 고객센터에 문의해 주세요."
-                                        } else "회원 탈퇴가 완료됐습니다."
-                                        showAccountDeletionDialog = false
-                                        onAccountDeleted()
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
                                     } catch (error: Exception) {
                                         accountDeletionMessage = error.message ?: "계정 삭제에 실패했습니다."
                                     } finally {
