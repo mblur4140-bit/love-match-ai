@@ -327,7 +327,7 @@ internal object AssessmentNarrativeInsightComposer {
                     EvidenceMetric.EXPERIENCE_INTENSITY ->
                         "체감 강도는 중간 수준이 중심이지만, 일부 문항에서는 강도가 크게 달라져요."
                     EvidenceMetric.ENDORSED_BEHAVIOR ->
-                        "행동을 해내는 수월함은 중간 수준이 중심이지만, 일부 문항에서는 실행의 수월함이 크게 달라져요."
+                        "실행의 수월함은 중간 수준을 중심으로 나타나지만, 일부 문항에서는 실행의 어려움이 크게 달라져요."
                     EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                         "중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."
                 }
