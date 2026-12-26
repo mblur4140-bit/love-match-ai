@@ -12405,3 +12405,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 낮은 ADHD 테스트는 부담 응답이 적다는 원래 기대 문구로 복원. 높은 ADHD 테스트는 입력을 4점으로 맞추고 높은 부담 문구를 검증. 사이코패스 테스트의 별도 선택 경향 문구는 유지. 제품 소스·채점 로직은 변경하지 않음.
 - 기준 커밋: `a2adcc38856d37f33317380866ab8ab712797f94`; 테스트 변경 커밋: `cb41c465b81ce7494f9e62b9c082e47bdab8e8d6`.
 - 검증 상태: GitHub 저장 확인. 다음 CI에서 전체 테스트 재검증 대기. APK 미빌드.
+
+
+### 2026-12-26 15:31:25 KST — 사이코패스 중간 신호 회귀 기대 문구 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 검사 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 근거 기반 서술 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.behaviorReportsUseTheForwardZeroToFourSignalBands`의 사이코패스 중간 신호 assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 최신 CI에서 확인된 사이코패스 중간 점수 테스트가 실제 엔진의 중간 밴드 문장과 다른 표현을 기대하고 있었음. 현재 엔진은 중간 선택 경향을 고정적 중간 성격이 아니라 상황에 따라 달라지는 모습으로 표현함.
+- 변경 내용: 기대 문장을 실제 생성기 문구인 `선택 경향은 상황에 따라 달라지는 모습으로 나타났습니다.`로 정렬. ADHD의 부담 척도와 사이코패스 선택 경향 구분, 제품 소스·채점 로직은 유지.
+- 기준 커밋: `793db50c75ced9c4e9fff2209295b3fc1d8fa38e`; 테스트 변경 커밋: `f47d12adcde71412b4da9a1c0ace5bfccfa27047`.
+- 검증 상태: GitHub 저장 확인. 다음 CI 전체 테스트 대기. APK 미빌드.
