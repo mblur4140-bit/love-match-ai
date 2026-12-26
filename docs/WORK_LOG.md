@@ -12352,3 +12352,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치 커밋: `accf8ce036243e14f194a8f2ca780cdd568caf45`.
 - 회귀 테스트 수정 커밋: `accf8ce036243e14f194a8f2ca780cdd568caf45`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:28:19 KST — 사이코패스 중간 평균을 실제 문항 변동으로 오해하지 않도록 중간 밴드 표현 수정
+
+- 앱 페이지: 검사 허브 → 사이코패스 성향 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 영역별 응답 해석
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 PSYCHOPATHY 중간 평균 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 중간 평균만으로는 응답이 실제 상황에 따라 달라졌는지, 모든 문항에서 중간 선택을 했는지 구분할 수 없는데 '상황에 따라 달라지는 모습'이라고 단정할 수 있었음.
+- 변경 내용: 중간 밴드는 '중간 범위로 나타났습니다'로 중립화. 네 영역 각각에서 낮음·중간·높음 응답을 넣어 세 밴드 문장이 일치하고 ADHD식 부담 표현이나 근거 없는 상황 변동 단정이 없는지 검증.
+- 기준 브랜치 커밋: `9f3c8963aa0d9280adc09f7cd587fa09cafcd940`.
+- 소스 수정 커밋: `b74ffdab51ce1ebfc54e76492bee955efd6eabf8`.
+- 회귀 테스트 커밋: `9f3c8963aa0d9280adc09f7cd587fa09cafcd940`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
