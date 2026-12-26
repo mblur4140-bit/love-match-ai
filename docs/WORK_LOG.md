@@ -15407,3 +15407,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 36c184d95a05f71deec96faacc9c6b956c93cc89
 - 정확한 diff 요약: 본 항목을 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 저장소 규칙·ACTIVE 메뉴 범위·페이지 매핑 및 대상 소스/기존 회귀 테스트 정적 대조 완료. CI #2895 성공 확인, #2896 단위 테스트 진행 중. 별도 로컬 Gradle 실행, APK 빌드, 실기기 UI/접근성/런타임 검증은 하지 않았다. 로그 추가 커밋은 새 SHA이므로 후속 CI 별도 확인 필요.
+
+
+## 2026-12-27T05:56:28+09:00 KST — ACTIVE 21개 검사 서술 다양성·근거 연결·약한 근거 처리 감사
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135)
+- 대형 기능 모듈: (1) 검사별 이야기·비유 카탈로그와 실제 매칭 범위, (2) 문항 ID·영역·측정 의미·지표에 기반한 자원 서사 근거 연결, (3) 근거 부족·미응답·안전 신호에서의 서술 억제 및 결과 조립 순서
+- 작은 세부 모듈: AssessmentNarrativeStoryCatalog.all/findById/findByTags; AssessmentNarrativeStoryMatcher.rules/match/relatedContrast; AssessmentNarrativeStoryComposer.compose/generalApplication; AssessmentEvidenceProfileBuilder.fromDraft/fromOneStage; AssessmentNarrativePlanner.plan; AssessmentNarrativeInsightComposer.compose; DraftAssessmentEngine.analyze/generalNarrative/professionalNarrative/domainNarrative/omittedUnscoredResponseNote/safetyGuidance
+- 확인 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt, AssessmentNarrativeStoryMatcher.kt, AssessmentNarrativeStoryComposer.kt, AssessmentNarrativePlanner.kt, AssessmentEvidenceProfile.kt, AssessmentEvidenceTags.kt, AssessmentPatternAnalyzer.kt, AssessmentStrengthContextAnalyzer.kt, DraftAssessmentBank.kt, DraftAssessmentScoring.kt, OneStageAssessment.kt; app/src/test/java/com/lovematchai/AssessmentNarrativeStoryCatalogTest.kt, AssessmentNarrativeStoryMatcherTest.kt, AssessmentNarrativeStoryIntegrationTest.kt, AssessmentNarrativePlannerTest.kt, AssessmentEvidenceProfileTest.kt; AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, docs/MENU_USAGE_STATUS.md, docs/APP_PAGE_MODULE_MAP.md, docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md, docs/WORK_LOG.md.
+- 사용자 요청/이유: “계속해봐” — 앞서 합의한 독립 작업 3개 묶음 cadence에 따라 ACTIVE 검사별 실제 서술 자료의 중복·다양성, 응답 근거 연결, 낮은 근거·안전·빈 응답 처리의 재현 가능한 결함을 조사.
+- 작업 1 — 카탈로그 중복·실제 노출 범위·표현 다양성: 카탈로그 26개 story ID는 모두 고유하며 각 항목에 의미 태그·근거 요건·주의 문구가 있다. 실제 matcher는 검토된 9개 문항 접두어/영역 조합만 활성 매칭하며, 이는 추가 검사 중 자존감(123), 스트레스(124), 감정 표현(133), 공감(134)의 특정 자원 영역에 한정된다. 나머지 17개 카탈로그 항목은 현 matcher 규칙에서 호출되지 않는 라이브러리 항목이며 현재 리포트에 표시되지 않는다. 이를 근거 없이 21개 검사 전반에 강제 연결하면 미검토 질문·구성개념을 추정 연결하게 되므로 변경하지 않았다. 실제 composer는 첫 번째/두 번째 사례의 도입 문구를 구분하고 이야기별 활용 조건·추가 이점을 달리하며, 일반/전문 문장과 예시 한계 안내를 분리한다. 카탈로그 고유성·시나리오·주의 문구 및 복수 서사 순서 테스트와 대조했으며 중복 표시나 표현 다양성의 재현 가능한 결함은 확인되지 않았다.
+- 작업 2 — 서술별 응답 근거 결속: 활성 9개 매칭 규칙은 SE-/STR-/EMO-/EMP- 문항 ID, 고정 facet ID, PERSONAL_RESOURCE 의미, 실제 metric을 함께 확인한다. 점수화 신호가 있는 서로 다른 문항 3개 이상, planner의 개인 자원 insight, strength finding의 지원/중간 지원 상태를 모두 요구하며, context-only·safety·null score 응답은 제외한다. 동일 facet의 서로 다른 metric 후보가 복수로 성립하면 목록 순서로 고르지 않고 매칭을 보류한다. 대비 문장도 meaning과 metric이 일치하는 facet만 읽고, 스트레스 회복 서사는 별도의 반복된 부담 신호가 확인될 때만 허용한다. 기존 matcher 테스트는 metric 충돌, context-only 오염, 증상만 있는 근거, 회복 자원 단독, 자존감 대비 및 부담-자원 연결을 다룬다. 현재 문항은행의 ID/facet 연결에서 잘못된 근거 매핑 사례는 확인되지 않았다.
+- 작업 3 — 약한 근거·미응답·안전 신호와 조립 순서: planner는 반복 핵심 패턴과 개인 자원 모두 점수화 근거 3개 미만이면 통찰 후보에서 제외하고, context-only·safety 의미를 핵심 패턴에서 제외한다. composer는 서로 다른 근거 질문 ID 3개를 재확인한다. Draft 결과 조립은 응답 기반 영역 서술, 문항 간 분포 차이, 별도 유형/패턴 해석, 프로필 이야기, 자원 서사, 미점수 응답 안내, 미응답 안내, 안전 안내 순으로 유지한다. 빈 점수 영역은 영역별 특징을 만들지 않고 근거 부족 문구를 사용하며, 안전 신호는 일반 점수와 분리해 안내한다. 기존 통합 테스트의 낮은 근거·응답 분포·다중 자원 서사·안전 분리 테스트 및 구현과 대조했으며 과장·중복·안전 신호의 강점 전환 결함은 확인되지 않았다.
+- 통합 판정: 세 작업 모두 현재 활성 경로에서 재현 가능한 제품 결함을 확인하지 못했다. 카탈로그의 미연결 17개 항목은 향후 검토 후보이지 현재 결함으로 간주하지 않았다. 제품 소스·테스트 변경 없음.
+- CI 상태: 직전 로그 커밋 aa032d6a6deb566d41953febdc3329ff81b7c0e7 대상 Theme 2 validation #2897, run 52007196498, job 160800827648은 확인 시점에 in_progress. 본 감사는 소스 정적 대조 및 기존 테스트 코드 검토이며 별도 로컬 Gradle 테스트 실행은 하지 않았다.
+- 기준 커밋: aa032d6a6deb566d41953febdc3329ff81b7c0e7
+- 정확한 diff 요약: 본 감사 항목만 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 공식 HEAD, 필수 규칙, ACTIVE 메뉴 상태, 페이지 지도, 설계 문서, 관련 소스 및 기존 테스트를 확인했다. CI #2897은 미완료 상태로 기록. APK 빌드 및 실기기 UI/접근성 검증은 하지 않았다. 로그 전용 후속 커밋은 별도 SHA와 CI 상태로 확인해야 한다.
