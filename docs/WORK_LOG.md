@@ -15897,3 +15897,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 403cffd26e10321fca2c67f18e147f99554d0ef9
 - 결과 커밋: 403cffd26e10321fca2c67f18e147f99554d0ef9
 - 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 문서 내용 수정만 수행했으며 SQL/앱 소스는 변경하지 않음. WORK_LOG 별도 append-only 갱신.
+
+
+## 2026-12-27 KST — 현재 작업 상태에 DB 적용 안내 감사 결과 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 묶음 상태 기록
+- 대형 기능 모듈: 프로필 생명주기/DB migration 정합성
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 9절
+- 사용자 요청/이유: 재개 시 README 수정 사유, trigger 생성 위치, 후속 프로필 migration 필요성과 남은 검증을 빠르게 복원하도록 상세 상태를 갱신.
+- 변경 파일: docs/CURRENT_WORK_STATE.md — README 적용 절차 수정, backend trigger와 top-level function replacement 차이, 자동 DB 배포 설정 부재 및 운영 DB 검증 미완료를 기록.
+- 기준 커밋: ddaa56a79258960d43f6304d1ad2ffcbe03ee473
+- 결과 커밋: ddaa56a79258960d43f6304d1ad2ffcbe03ee473
+- 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 상태 문서만 변경, WORK_LOG 별도 append-only 기록.
