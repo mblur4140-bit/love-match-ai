@@ -10525,3 +10525,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 회귀 테스트 커밋: `fcf6e178a5babc890fe0a940b4dac86bbaad7cad`.
 - 모듈 맵 커밋: `5c1e1a04b0556e80acadae0573617e77025d62e3`.
 - 검증 상태: 회귀 테스트 추가 완료. 최신 CI 결과 대기. APK 미빌드, 실제 앱 UI 미검증.
+
+
+### 2026-12-26T10:57:20.174+09:00 KST — 이야기형 리포트 통합 테스트의 오래된 문구 기대값 갱신
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 추가 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 근거 기반 이야기형 강점 서술의 회귀 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 최신 CI에서 해당 테스트의 58행이 실패했다. 실패 원인은 서술 조립기가 새 문장 구조로 변경된 뒤에도 테스트가 이전 표현 `대응 방식이 달라질 수 있어요`를 고정 기대값으로 유지한 것이었다.
+- 변경 내용: 이전 문구 기대값을 현재 이야기형 서술이 실제로 제공하는 `자원이 대응의 실마리가 될 수 있어요`로 교체. 일반 리포트의 이야기 도입, 부담 표현 비강제, 전문 리포트의 근거 및 한계 안내 검증은 유지. 운영 코드·문항·채점·유형 판정은 변경하지 않음.
+- 기준 HEAD: `53b759a79426b6770ab1f645918c673186d1f86e`.
+- 테스트 수정 커밋: `bd782aba32dcb74983980f7aa05177b999e9e541`.
+- 검증 상태: 테스트 수정 및 원격 저장 확인. 수정 커밋 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
