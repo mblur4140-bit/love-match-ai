@@ -1088,12 +1088,40 @@ internal object DraftAssessmentEngine {
                     "여러 장면에서 꽤 든든한 역할을 했어요.",
                     "여러 상황에서 자연스럽게 꺼내 쓰는 든든한 도구로 나타났어요."
                 )[band]
-                else -> listOf(
-                    "이 자원이 생활에 보탬이 되는 정도는 크지 않았어요.",
+                EvidenceMetric.IMPACT -> listOf(
+                    "이 자원이 일상에 보탬이 되는 순간은 아직 많지 않았어요.",
                     "필요할 때 조금씩 힘을 보태는 정도였어요.",
                     "상황에 따라 도움이 되는 정도가 달라졌어요.",
                     "여러 상황에서 꽤 든든하게 힘을 보탰어요.",
                     "일상의 여러 장면에서 확실한 버팀목이 되어 주었어요."
+                )[band]
+                EvidenceMetric.DURATION -> listOf(
+                    "이 자원을 꾸준히 이어 가기는 쉽지 않았어요.",
+                    "잠시 활용할 수는 있지만 오래 유지되지는 않았어요.",
+                    "상황에 따라 이어 가는 시간이 달랐어요.",
+                    "필요한 동안 비교적 꾸준히 활용했어요.",
+                    "여러 상황에서 안정적으로 이어 가는 힘이 되었어요."
+                )[band]
+                EvidenceMetric.EXPERIENCE_INTENSITY -> listOf(
+                    "이 자원이 힘을 발휘하는 순간은 많지 않았어요.",
+                    "가끔 도움이 되지만 크게 체감되지는 않았어요.",
+                    "상황에 따라 힘이 되는 정도가 달랐어요.",
+                    "필요한 순간에 꽤 든든한 힘이 되었어요.",
+                    "중요한 순간마다 분명한 힘으로 발휘되었어요."
+                )[band]
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> listOf(
+                    "이 방식에 끌리는 마음은 크지 않았어요.",
+                    "상황에 따라 이 방식을 선택하기도 했어요.",
+                    "이 방식과 다른 방식 사이에서 균형을 이루었어요.",
+                    "대체로 이 방식이 편하고 자연스러웠어요.",
+                    "여러 상황에서 이 방식을 선호하는 모습이 뚜렷했어요."
+                )[band]
+                EvidenceMetric.ENDORSED_BEHAVIOR -> listOf(
+                    "이 방법을 실제 행동으로 옮기기는 쉽지 않았어요.",
+                    "필요할 때 가끔 실천하는 정도였어요.",
+                    "상황에 따라 실천하는 정도가 달라졌어요.",
+                    "여러 상황에서 비교적 자연스럽게 실천했어요.",
+                    "이 방법을 일상에서 꾸준히 활용했어요."
                 )[band]
             }
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> when (metric) {
@@ -1122,12 +1150,19 @@ internal object DraftAssessmentEngine {
                     "동의하는 부분과 그렇지 않은 부분이 함께 있어요.", "대체로 이 설명에 가까운 선택을 했어요.",
                     "이 설명에 매우 동의했어요."
                 )[band]
-                else -> listOf(
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> listOf(
                     "이런 선택 방향은 자신과 잘 맞지 않았어요.",
                     "상황에 따라 선택 방향이 달라졌어요.",
                     "선호하는 방향이 장면마다 조금씩 달랐어요.",
                     "대체로 한 방향을 편하게 선택했어요.",
                     "여러 상황에서 선호 방향이 한결같았어요."
+                )[band]
+                EvidenceMetric.ENDORSED_BEHAVIOR -> listOf(
+                    "이 행동은 생활 속에서 거의 반복되지 않았어요.",
+                    "이 행동은 가끔 나타나는 편이었어요.",
+                    "반복되는 때와 그렇지 않은 때가 함께 있었어요.",
+                    "이 행동은 생활 속에서 자주 반복되었어요.",
+                    "이 행동은 여러 장면에서 꾸준히 반복되었어요."
                 )[band]
             }
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
@@ -1155,7 +1190,14 @@ internal object DraftAssessmentEngine {
                     "동의하는 부분과 그렇지 않은 부분이 함께 있어요.", "대체로 이 설명에 동의했어요.",
                     "이 설명에 매우 동의했어요."
                 )[band]
-                else -> listOf(
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> listOf(
+                    "이런 선택 방향이 자신과 맞는 순간은 많지 않았어요.",
+                    "일부 상황에서만 이 선택이 편하게 느껴졌어요.",
+                    "상황에 따라 선호하는 방향이 달라졌어요.",
+                    "대체로 이 선택 방향이 자신과 잘 맞았어요.",
+                    "여러 상황에서 이 선택 방향이 자연스럽게 드러났어요."
+                )[band]
+                EvidenceMetric.ENDORSED_BEHAVIOR -> listOf(
                     "이 행동은 실제 생활에서 거의 나타나지 않았어요.",
                     "이 행동은 일부 상황에서만 나타났어요.",
                     "이 행동은 상황에 따라 나타나는 정도가 달랐어요.",
