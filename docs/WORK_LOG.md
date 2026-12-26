@@ -11441,3 +11441,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `56bd317e7e47bb71aa427ac32bc42d8df45b38a0`.
 - 회귀 테스트 커밋: `9d0dc6bfd36d046207e90c9ed187fd5be54b953e`, `01de05446cfe1e6c78824793bbe25eecd0a45918`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:43:41 KST — 빈도 표현 변경에 따른 구형 보조 서술기 및 테스트 기대값 정합성 수정
+
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 서술 및 회귀 테스트
+- 대형 기능 모듈: 응답 빈도 서술과 보조 도메인 스토리 생성
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 FREQUENCY 표현, `AssessmentNarrativePlannerTest`, `DraftAssessmentBankTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2492에서 361개 중 3개 실패. 새 공통 서술기 문구는 실제 발생 빈도를 표현하도록 바뀌었지만, 구형 보조 스토리 엔진과 일부 테스트 기대값에는 '신경 쓰임/의식' 표현이 남아 있었음.
+- 변경 내용: 구형 도메인 스토리의 빈도 문장도 발생 여부·빈도로 통일. 일반 분포 테스트는 빈도 응답의 중간 선택 문구를, Draft 회귀 테스트는 새 발생 빈도 문구를 기대하도록 갱신.
+- 기준 커밋: `c715503aac168505d41a5c9361bb39d92c590395`.
+- 소스 수정 커밋: `d65843b172dca85936074d27a35c7f22eab755bc`.
+- 회귀 테스트 커밋: `7e11874c22a54dccdce649ef140653f065f36196`, `b1a3d2425e3e70033d3aab78a15ef3cfa303b688`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
