@@ -14800,3 +14800,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 본 append-only 로그 기록 커밋
 - 정확한 diff 요약: ACTIVE 21개 검사 공통 근거 태그 및 역채점 신호 보존 검토, CI #2835 진행 상태 기록.
 - 검증 상태: 정적 소스·기존 테스트 대조. #2835 미완료. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:15:05+09:00 KST — ACTIVE 검사 영역 간 비교 경계 문서 정정 및 CI #2835·#2836 확정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 및 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135); 문서상 페이지·모듈 관계 정정
+- 대형 기능 모듈: ACTIVE 검사 근거 태깅, 동일 영역 패턴/맥락 분석, NBTI 축 대비, Draft 추가 18개 검사 영역 비교 게이트
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.contextContrast`, `AssessmentPatternAnalyzer.analyze`, `DraftAssessmentEngine.analyzeCrossDomain`, `AssessmentNarrativeEngine.profileStory`, `OneStageScoring.profileContrast`, `AssessmentEvidenceProfileBuilder.fromDraft/fromOneStage`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 실제 실행 경로와 문서의 영역 간 비교 지원 설명이 일치하는지 검토하고, 미승인 비교가 활성화된 것처럼 보이는 문구를 바로잡음.
+- CI 결과: #2835 run `51973069011`, source SHA `8c2e72887ca5afd48577cf51e1d9b1eb26a3d495`, job `160692179066` 성공, `BUILD SUCCESSFUL in 1m 16s`, `:app:testDebugUnitTest` 성공. #2836 run `51973223627`, source SHA `9c49d7fd9444f7aeaaca5cc1dab822b8f0076931`, job `160692658587` 성공, `BUILD SUCCESSFUL in 1m 11s`, `:app:testDebugUnitTest` 성공. 두 실행 모두 APK 패키징 없음.
+- 정적 검토 및 문서 정정: Draft 추가 18개 검사는 `analyzeCrossDomain`이 의도적으로 빈 결과를 반환하며, `fromDraft` 증거의 `comparisonGroup/comparisonValue`는 null이다. 비교 그룹이 승인되지 않은 상태에서 동일 metric만으로 다른 구성개념을 비교하지 않기 위한 안전 게이트다. NBTI의 네 축은 동일한 DIRECTIONAL_PREFERENCE 구성개념 안에서 축별 3개 이상 응답 및 선호 강도 차이 기준을 충족할 때만 `profileContrast`가 상대적 선명도를 설명한다. ADHD·사이코패스는 서로 다른 행동 구성개념이므로 축간 순위화하지 않는다. 동일 영역 내 맥락 대비는 같은 meaning/metric, 점수화·비안전 증거, 겹치지 않는 단일 context group, 각 그룹 3개 이상, 최소 평균 차이를 요구한다. 레거시 `AssessmentNarrativeEngine.profileStory`는 현재 Draft/OneStage 증거 경로의 비교 메타데이터가 null이므로 실제 교차 영역 출력 경로에서 활성화되지 않는다. 따라서 `docs/APP_PAGE_MODULE_MAP.md`의 이전 “21개 검사에 동일 측정 기준 영역 간 통합 서술 연결” 문구를 실제 범위로 정정: NBTI 네 축만 별도 대비, Draft 추가 18개 교차 영역 비교 미승인·비활성, ADHD/사이코패스 영역 간 순위화 없음, 같은 영역의 맥락 대비 조건을 명시. 제품 소스·테스트 변경 없음.
+- 기준 커밋: `9c49d7fd9444f7aeaaca5cc1dab822b8f0076931`
+- 결과 커밋: `63928d7ef2015aeeeb33c71d3bc8d26bf426f51d` (페이지 지도 문서 변경); 본 작업 로그 항목은 후속 append-only 로그 커밋.
+- 정확한 diff 요약: 페이지 지도 21개 검사 행의 대형 기능/세부 모듈/활성 비교 범위/검증 근거 설명을 코드 실행 경로와 일치하도록 교체.
+- 검증 상태: #2835/#2836 단위 테스트 CI 성공, 관련 Kotlin 소스와 회귀 테스트 정적 대조, 페이지 지도 수정 반영 확인 예정. 새 문서 변경 커밋의 CI는 별도 추적. APK 미빌드, 실기기 UI 미검증.
