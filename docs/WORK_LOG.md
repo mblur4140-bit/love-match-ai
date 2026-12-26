@@ -11305,3 +11305,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `b5983cfbcfb4f57df4236083ef4a4da9a19efd2f`.
 - 테스트 수정 커밋: `6e572b9e7ba3dabfed3736c583d9d57551531200`, `4b8416c24743767f90e871ba0f8596b96499f437`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:20:52 KST — NBTI·ADHD·사이코패스 전문 리포트 미완결 장면 및 사이코패스 문구 중복 수정
+
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 영역별 해석 및 전문 리포트 문장 조립
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative` 전문 분기, `oneStageDistributionNarrative`의 사이코패스 전용 표현, `OneStageNarrativeContextTest.everyOneStageAssessmentBuildsDistinctReportsFromItsActualQuestionBank`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 추가 18개 전문 리포트에서 발견한 것과 같은 미완결 장면 문제가 단일검사 전문 리포트에도 존재했음. ADHD·사이코패스 전문 분기에서 장면 도입부만 반환하고 평균 기반 해석을 생략하면 문단이 쉼표로 끝날 수 있었음. 사이코패스 분포 설명은 영역명을 문장 안에 다시 반복해 중복 표현이 발생했음.
+- 변경 내용: 단일검사 전문 리포트의 영역 장면 뒤에 해당 영역 평균과 측정 의미에 맞는 완결된 관찰 문장을 붙이고, 가변 응답일 때만 추가 장면 차이를 이어 붙임. 사이코패스 분포 문장은 영역명을 중복하지 않고 선택 응답의 분포를 중립적으로 설명. 실제 문항은행을 사용하는 NBTI·ADHD·사이코패스 전체 검사 회귀 테스트에 미완결 쉼표 문단 검사를 추가.
+- 기준 커밋: `b9167572f5dda3faaaab553e5677a911f40aaf02`.
+- 소스 수정 커밋: `6e2532d280c04df2579e95e645cad944d0d9051d`.
+- 회귀 테스트 커밋: `db94f79bd2ef70bc2ab5032e7d412decd25e8c6a`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
