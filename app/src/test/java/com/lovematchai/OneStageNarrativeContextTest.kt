@@ -137,6 +137,18 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun psychopathyOneSidedClustersAreNotDescribedAsPolarized() {
+        val questions = questions("자기중심성", "PSY-SIDED")
+        val low = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(0, 0, 1))
+        val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(1, 2, 2))
+
+        assertTrue(low.generalText.contains("해당 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."))
+        assertFalse(low.generalText.contains("낮은 쪽과 높은 쪽 응답"))
+        assertTrue(high.generalText.contains("해당 행동이나 선택 경향을 높게 보고한 응답이 더 많아요."))
+        assertFalse(high.generalText.contains("낮은 쪽과 높은 쪽 응답"))
+    }
+
+    @Test
     fun psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage() {
         val test = OneStageTestId.PSYCHOPATHY
         val questions = OneStageQuestionBank.questions(test)
