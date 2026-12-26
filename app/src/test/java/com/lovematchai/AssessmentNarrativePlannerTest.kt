@@ -49,7 +49,7 @@ class AssessmentNarrativePlannerTest {
 
         assertNotEquals(polarizedGeneral, centeredGeneral)
         assertTrue(polarizedGeneral.contains("중간 정도의 빈도 응답은 드물어요"))
-        assertTrue(centeredGeneral.contains("중간 수준의 응답이 중심이지만, 일부 문항에서는 경험의 정도가 크게 달라져요."))
+        assertTrue(centeredGeneral.contains("중간 정도의 빈도 응답이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
         assertNotEquals(polarizedProfessional, centeredProfessional)
         assertTrue(polarizedProfessional.contains("양끝 집중형"))
         assertTrue(centeredProfessional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
@@ -69,6 +69,27 @@ class AssessmentNarrativePlannerTest {
         assertTrue(general.contains("선택 경향"))
         assertFalse(general.contains("실행이 수월한"))
         assertFalse(general.contains("실행이 쉽지 않은"))
+    }
+
+    @Test fun centeredGeneralNarrativesNameTheMeasuredMetric() {
+        val frequency = profile(listOf(
+            facet("frequency", "경험 빈도", "SYMPTOM_EXPERIENCE", listOf(0.0, 2.0, 2.0, 4.0), 4)
+        ))
+        val frequencyGeneral = AssessmentNarrativeInsightComposer.compose(frequency, professional = false).single()
+
+        val preferenceBase = facet(
+            "preference", "선호 방향", "PREFERENCE", listOf(-2.0, 0.0, 0.0, 2.0), 4
+        )
+        val preferenceFacet = preferenceBase.copy(
+            metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+            evidence = preferenceBase.evidence.map { it.copy(metric = EvidenceMetric.DIRECTIONAL_PREFERENCE) }
+        )
+        val preference = profile(listOf(preferenceFacet))
+        val preferenceGeneral = AssessmentNarrativeInsightComposer.compose(preference, professional = false).single()
+
+        assertTrue(frequencyGeneral.contains("중간 정도의 빈도 응답이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
+        assertTrue(preferenceGeneral.contains("중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."))
+        assertFalse(preferenceGeneral.contains("경험의 정도"))
     }
 
     @Test fun oneSidedExtremeResponsesAreNotPolarized() {
