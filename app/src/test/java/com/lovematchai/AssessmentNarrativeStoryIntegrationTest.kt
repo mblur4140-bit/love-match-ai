@@ -124,11 +124,11 @@ class AssessmentNarrativeStoryIntegrationTest {
             val expectedOutcome = when (section.storyId) {
                 "self-acceptance" -> "자기 가치 전체로 번지는 일을 줄이는 데 도움이 될 수 있어요."
                 "self-trust" -> "작은 성공 경험을 쌓을 수 있어요."
-                "self-kindness" -> "다음 시도를 준비하기 쉬워져요."
+                "self-kindness" -> "다음 시도를 준비하기 쉬워질 수 있어요."
                 "inner-standard" -> "필요한 배움은 가져올 수 있어요."
                 "recovery-rhythm" -> "다음 일을 이어가기 쉬워질 수 있어요."
-                "emotion-noticing" -> "대응할 여지가 생겨요."
-                "emotion-labeling" -> "구체적인 말로 바꾸는 데 도움이 돼요."
+                "emotion-noticing" -> "대응할 여지가 생길 수 있어요."
+                "emotion-labeling" -> "구체적인 말로 바꾸는 데 도움이 될 수 있어요."
                 "perspective-taking" -> "함께 선택할 수 있는 방법을 넓힐 수 있어요."
                 "attuned-support" -> "필요한 도움을 건넬 수 있어요."
                 else -> error("No reviewed general outcome for \${section.storyId}")
