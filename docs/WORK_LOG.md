@@ -11069,3 +11069,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: a3225f5656a78094e3aa4c16c38107aa3e7220da.
 - 테스트 변경 커밋: b1e5d5d8b6d29a595f28eb130ca4eff1cd6c5be3.
 - 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
+
+
+### 2026-12-26 13:46:48 KST — 단일검사 중간 범위 응답 테스트 기대 문장 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 단일검사 리포트 회귀 테스트
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 응답 분포 일반·전문 서술
+- 작은 세부 모듈: OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer
+- 변경 파일: app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt, docs/WORK_LOG.md
+- 변경 이유: 테스트의 응답 신호는 0·2·0으로 범위가 2이므로 척도 전반의 극단 분포 문장이 아니라 중간 변동 문장이 출력되어야 함.
+- 변경 내용: 기대 문장을 실제 측정 범위와 metric별 일반 서술에 맞게 수정. 넓은 분포(범위 3.5 이상)를 검증하는 별도 동일 평균 테스트는 유지.
+- 기준 커밋: 911f2c6da38d32ee8d85e0f847395a3185ec474f.
+- 테스트 수정 커밋: 4f87d37675a88904789471ba87026788db4284c5.
+- 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 재실행 대기. APK 미빌드.
