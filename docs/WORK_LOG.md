@@ -11604,3 +11604,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `bbc1d90775e2be92405734bf694e93f393cb8ee7`.
 - 회귀 테스트 커밋: `bd7897ee63b7777c8b4d4f9be06c40d9c34c62c2`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:04:57 KST — NBTI 전문 리포트 분포 설명에 음·양 축 방향 명시
+
+- 앱 페이지: 검사 허브 → NBTI 전문 리포트
+- 대형 기능 모듈: 공통 패턴 분석 및 전문 분포 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.compose`의 DIRECTIONAL_PREFERENCE / POLARIZED·LOWER_CLUSTERED·UPPER_CLUSTERED 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트의 음·양 방향 표현을 바로잡은 뒤 확인한 결과, 전문 리포트도 NBTI의 음수·양수 응답을 단순 '낮은 구간·높은 구간'으로만 설명해 축 방향을 독자가 다시 추론해야 했음.
+- 변경 내용: NBTI 전문 리포트의 양끝 집중형은 음·양 방향 선호가 함께 나타난다고 명시하고, 낮은 구간·높은 구간 집중형은 각각 음의 방향·양의 방향 선호가 더 많이 나타난다고 표시. 일반·전문 리포트 모두에 대한 회귀 검증 추가.
+- 기준 커밋: `86268a5d878128a8419bd9087bc63e77222f4ec5`.
+- 소스 수정 커밋: `23c5817f76a9fb515008da4ba37e5119c80599c9`.
+- 회귀 테스트 커밋: `06587a1c2f585503c2a23752e127421874b72235`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
