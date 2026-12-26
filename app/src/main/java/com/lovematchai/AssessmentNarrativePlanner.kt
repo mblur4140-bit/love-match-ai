@@ -148,10 +148,7 @@ internal object AssessmentNarrativeInsightComposer {
             val minimum = candidate.signals.minOrNull() ?: 0.0
             val maximum = candidate.signals.maxOrNull() ?: 0.0
             val mean = candidate.signals.average()
-            val observation = generalObservation(
-                metric, state, candidate.pattern.signalRange ?: 0.0,
-                minimum, maximum
-            )
+            val observation = generalObservation(metric, state, candidate.pattern.signalRange ?: 0.0)
             if (!professional) "${candidate.insight.title}: $observation" else {
                 val minimumText = String.format(java.util.Locale.US, "%.2f", minimum)
                 val maximumText = String.format(java.util.Locale.US, "%.2f", maximum)
@@ -174,9 +171,7 @@ internal object AssessmentNarrativeInsightComposer {
     private fun generalObservation(
         metric: EvidenceMetric,
         state: AssessmentFacetPatternState,
-        range: Double,
-        minimum: Double,
-        maximum: Double
+        range: Double
     ): String {
         // A wide spread and a moderate split can share the same mean and even the
         // same "opposing" state. Keep that difference visible in everyday prose.
