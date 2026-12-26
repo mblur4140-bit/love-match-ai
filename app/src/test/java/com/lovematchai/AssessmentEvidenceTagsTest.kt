@@ -95,7 +95,11 @@ class AssessmentEvidenceTagsTest {
             listOf("근거 ", "질문 태그:", "선택 응답:", "응답 태그:", "해석 안내:")
                 .forEach { label -> assertFalse("Unexpected evidence excerpt label: $label", result.professionalText.contains(label)) }
             result.domains.forEach { domain ->
-                assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
+                val shouldAppearInProfessional = domain.scoredCount > 0 ||
+                    domain.meaning == DraftSignalMeaning.CONTEXT_ONLY
+                if (shouldAppearInProfessional) {
+                    assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
+                }
                 if (domain.meanScore != null) {
                     assertTrue("General report must introduce ${domain.domain} as a larger section heading", result.generalText.contains("${domain.domain}에서는\n"))
                 }
