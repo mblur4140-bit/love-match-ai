@@ -11083,3 +11083,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 911f2c6da38d32ee8d85e0f847395a3185ec474f.
 - 테스트 수정 커밋: 4f87d37675a88904789471ba87026788db4284c5.
 - 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 재실행 대기. APK 미빌드.
+
+
+### 2026-12-26 13:54:26 KST — 공통 리포트 엔진에 응답 분포 형태 분석 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석·서술 계층
+- 대형 기능 모듈: 응답 근거 분석 및 일반·전문 서술형 리포트
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.responseDistributionShape, generalObservation, 전문 리포트 분포 해석
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 평균·최솟값·최댓값과 응답 상태만으로는 같은 평균·범위 안에 있는 양끝 집중형과 중간 응답 포함형 분포가 같은 문장으로 축약될 수 있음.
+- 변경 내용: 지표별 척도 경계를 사용해 응답 분포를 양끝 집중·중간 중심·낮은 구간 집중·높은 구간 집중·혼합으로 구분하고, 일반 리포트에는 읽기 쉬운 분포 문장을, 전문 리포트에는 분포 형태 설명을 추가했다. 상황 원인이나 고정 성향을 추론하지 않는 기존 근거 제한은 유지했다.
+- 기준 커밋: 911f2c6da38d32ee8d85e0f847395a3185ec474f.
+- 소스 커밋: 9a990a943d634c8cff3883f13f01a7bd80ca3958.
+- 검증 상태: 소스 저장 확인 단계. 단위 테스트 및 CI는 아직 실행 전. APK 미빌드.
