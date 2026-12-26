@@ -11482,3 +11482,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `bc7d000129f7ab9a307ae4785e262b9f3a32cdb8`, `ccccbb184b953c8200114c6dc87829bab22a54ae`.
 - 회귀 테스트 커밋: `240f288af5da6482751b27917f6f2c7e0cd529ec`, `51b0e83b51811f557e776cad643cc2c43cb462f5`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:49:59 KST — 사이코패스 혼합 분포 회귀 테스트 문구를 실제 분류에 맞춤
+
+- 앱 페이지: N/A — 사이코패스 공통 패턴 서술 회귀 테스트
+- 대형 기능 모듈: 공통 서술엔진의 검사별 ENDORSED_BEHAVIOR 표현
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.psychopathyBehaviorPatternsUseChoiceLanguageInTheSharedComposer`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 회귀 테스트의 3개 응답 [낮음·중간·높음]은 양끝 집중형이 아니라 혼합형 분류에 해당함. assertion이 양끝 집중형 문장을 기대해 실제 분류와 맞지 않았음.
+- 변경 내용: 혼합형 사이코패스 서술에서 생성되는 선택 경향 중심 문장을 기대하도록 assertion 정합성 수정. 앱 로직은 변경하지 않음.
+- 기준 커밋: `f297276709ee34286ef5508d7f4f057cd865a5a7`.
+- 테스트 수정 커밋: `c965ac6e3d259ae1d25217f8276ab53ebdb7ac5d`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
