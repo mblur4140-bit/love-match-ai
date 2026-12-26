@@ -30,6 +30,8 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("안정된 흐름은 여러 일을 이어 갈 때 여유를 만드는 바탕"))
         assertFalse(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
         assertFalse(result.professionalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
+        assertFalse(result.professionalText.contains("안정된 흐름은 여러 일을 이어 갈 때 여유를 만드는 바탕"))
+        assertTrue(result.professionalText.contains("범위에 있으며, 평균은"))
     }
 
     @Test
