@@ -11814,3 +11814,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 사용자 요청/이유: 앞선 CI/APK 소스 일치 오류 보정의 실제 검증 결과를 기록.
 - 확인한 결과: 수정 커밋 `8835473f8e77aa97dffb3db04fa9f84a540485aa`의 CI run 51907295295 (#2549), job 160484237862 성공. checkout 로그와 새 Verify canonical source 단계가 동일한 `8835473f8e77aa97dffb3db04fa9f84a540485aa`를 출력했으며 `gradle :app:testDebugUnitTest --stacktrace`의 BUILD SUCCESSFUL 확인. 2026-12-26 15:11:48 KST 종료 로그. APK 패키징 없음. 이후의 다른 커밋은 이 성공 결과로 검증되었다고 간주하지 않음.
 - 변경 diff: 이 항목만 기존 이력 끝에 추가. 앱 로직·workflow 추가 변경 없음. APK·실기기 검증 미실시.
+
+
+### 2026-12-26 15:13:21 KST — NBTI 분포 문단의 내부 축 코드 노출 제거
+
+- 앱 페이지: 검사 허브 → NBTI 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 근거 프로필 및 분포 문장 조립
+- 작은 세부 모듈: `AssessmentEvidenceProfileBuilder.fromOneStage`의 facetLabel, `OneStageScoring.oneStageDistributionNarrative`의 제목, 일반 리포트 fallback 중복 필터
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: NBTI 본문 영역 제목은 한국어 축 이름을 쓰지만 공통 분포 분석기가 내부 코드 EI·SN·TF·JP를 그대로 제목으로 출력해, 일반·전문 리포트의 '문항 사이에서 드러난 차이'에 내부 코드가 노출될 수 있었음.
+- 변경 내용: NBTI 응답 근거 프로필의 표시용 facetLabel을 '에너지와 교류 방식', '정보를 받아들이는 방식', '판단할 때 중요하게 보는 기준', '일정과 선택을 다루는 방식'으로 변환. fallback 분포 제목과 중복 제외 필터도 같은 표시명을 사용해 동일 영역의 중복 출력 방지. 실제 NBTI 질문은행을 사용하는 회귀 테스트에서 네 축 모두 한국어 제목으로 출력되고 내부 코드 제목은 나타나지 않는지 확인.
+- 기준 커밋: `b237a4b29b533f340eda2f2e316d998254644afa`.
+- 프로필 수정 커밋: `423b11ad2b2e788ad207a5243a3f4133108abd5f`.
+- 리포트 조립 수정 커밋: `57c3d14970ca8f88e70cd07079f479ab37ce602a`.
+- 회귀 테스트 커밋: `b25f60cc8bbd4d7d51a762e0e729b36e09a5398c`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
