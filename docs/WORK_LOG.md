@@ -14610,3 +14610,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: `DraftAssessmentBankTest.kt`의 잘못된 일반/전문 리포트 기대 문자열 2개를 소스의 실제 출력 문장과 일치시켰다.
 - 검증 상태: 실패 원인 로그 확인 및 테스트 수정 완료. 새 커밋의 전체 unit test CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-27 00:52:30 KST — 양극성 지속 기간 제외 안내 테스트 기대값 정합
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 추가 검사 공통 리포트 테스트
+- 대형 기능 모듈: 양극성 지속 기간의 비채점 응답 안내 및 근거 제한 서술 검증
+- 작은 세부 모듈: `generalAndProfessionalReportsDiscloseExcludedUncertainResponses`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 요청/이유: 사용자의 무한 리포트 서술형 오류 검증 지속 요청. CI #2821/#2822에서 403개 중 해당 테스트 1개 실패. 입력은 점수화 응답 1개와 비채점 응답 1개이므로 전문 서술은 3개 미만 근거 경로를 타며 평균 제외 문구가 아닌 점수 산출 제외 문구를 출력함을 소스에서 확인.
+- 변경 요약: 전문 리포트 assertion을 실제 `unscoredResponseNote` 출력인 `점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다.`로 정정. 제품 소스·채점·질문·선택지 변경 없음.
+- 기준 커밋: `40c609fedf4570a1a148f3f3ffd2f38d9fe71a92`
+- 테스트 변경 커밋: `26f3a86c90d921fb201c0be97b4c9319f1d23fb6`
+- 검증 상태: 실패 로그와 실제 `domainNarrative` 분기 대조로 기대값 정합 확인. 새 커밋의 CI 단위 테스트는 아직 미실행/대기. APK 빌드 및 실기기 UI 검증 안 함.
