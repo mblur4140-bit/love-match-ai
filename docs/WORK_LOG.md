@@ -12520,3 +12520,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 이유: 직전 로그에 잘못된 fixture 수정의 기준 커밋을 `da16ef0630e038bf29c90614d6783279949a5767`로 적었으나, GitHub commit API에서 `b3e51d3a51109e8477d5dbf7e669390d79da73ff`의 실제 parent가 `b7c1761f4d569267fdbbf0d787263eaff35d64eb`임을 확인함.
 - 정정 내용: 해당 변경의 정확한 기준 커밋은 `b7c1761f4d569267fdbbf0d787263eaff35d64eb`임. 이전 기록은 유지하고 정정 이력을 추가.
 - 검증 상태: GitHub commit API의 parent SHA 확인. 코드 변경 없음.
+
+
+### 2026-12-26 15:34:37 KST — ADHD 저·중간 밴드 회귀 테스트의 관찰 문장 범위 정밀화
+
+- 앱 페이지: 검사 허브 → ADHD 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 단일검사 0~4 정방향 행동 신호 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.behaviorReportsUseTheForwardZeroToFourSignalBands`의 ADHD 저·중간 응답 assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 저 신호 리포트 전체에 '중간 범위'라는 단어가 어디에도 없어야 한다고 검사했지만, 이 단어 자체가 다른 문맥에서 등장하는 것과 해당 영역이 중간 밴드로 잘못 해석되는 것은 다른 문제임.
+- 변경 내용: 저 신호에서는 실제 중간 밴드 관찰문 전체가 없는지 확인하고, 중간 신호에서는 그 관찰문이 정확히 출력되는지 확인하도록 assertion 범위를 정밀화. 고 신호의 부담 표현 검증은 유지.
+- 기준 브랜치 커밋: `6c99ddabf5579e95777501638b4364c4880887a3`.
+- 회귀 테스트 수정 커밋: `128801164e603c365f17904a2823d398b4afdb5c`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
