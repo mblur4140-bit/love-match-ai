@@ -13181,3 +13181,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 해당 문항/측정 의미/빈도/기존 비수치 선택만 식별해 일반 리포트에는 반복 보고 사실 및 횟수 추정·점수 합산 안 함을, 전문에는 평균 제외 및 문항 수와 실제 반복/시기 수의 구분을 별도 문장으로 한 번 표시. 순수 판단 불가 응답 수에서는 이미 해석한 반복 보고 항목 제외. 실제 BIP-01~04에서 반복만 보고한 조합과 낮은 점수 및 판단 불가 혼합 조합에 대해 점수·수치·커버리지 동작 유지, 문장 생성 및 원문 선택지 미복제 확인하는 테스트 추가. 진단·삽화·동시 발생 추정 없음; 질문, 채점, 데이터, 권한, 광고, 안전 안내 변경 없음.
 - 기준 커밋: `598e9cd38da37e50502926497d412ffee1bdb3c8`; 결과 blob SHA `9c830bce31701f14cb094d8b144d9c60209618f8`, `491d2dc2a3aaec7414179302e1a5bca3e4d25129`. 이 두 blob의 정확한 변경은 위 함수·테스트 수정이고 WORK_LOG는 이 항목만 append하는 단일 커밋.
 - 검증 상태: 실제 BIP 질문/기존 선택지와 데이터 구조·일반/전문 결합 경로 정적 확인; 새 CI 전체 테스트 대기. 중간 APK 미빌드, 실제 기기 미검증.
+
+
+### 2026-12-26 15:59:50 KST — 반복 횟수 미확정 안내와 동시 시기 근거 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 관련 자기보고 검사(131) 일반·전문 리포트
+- 대형 기능 모듈: 반복 경험의 비수치 근거와 시기 맥락 분리
+- 작은 세부 모듈: `DraftAssessmentEngine.bipolarUnquantifiedRecurrenceNarrative`, `bipolarTimingNarrative`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 반복 경험의 횟수 미확정 문장에 '같은 시기였는지는 확인할 수 없다'는 문구가 포함되어, 별도 BIP-17 문항에서 동시 시기 또는 서로 다른 시기를 명시한 응답과 충돌할 수 있었음.
+- 변경 내용: 횟수 미확정 안내는 반복 보고 사실·정량 평균 제외·문항 수와 실제 발생/시기 수의 구분만 설명. 동시 발생 여부는 별도 BIP-17 응답을 읽는 `bipolarTimingNarrative`가 전담하도록 분리. 질문·점수·진단 판단 변경 없음.
+- 기준 커밋: `0c1ee032f8a3f3c8028c7f90903b909233dba66c`; 소스 변경 커밋: `1e8e85cf502530b7d7f21e8ab5877ba07ea0abf2`.
+- 검증 상태: GitHub 저장 확인. BIP-17 동시/상이 시기 응답과 반복 횟수 미확정 조합 회귀 테스트 추가 예정. APK 미빌드.
