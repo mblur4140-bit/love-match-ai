@@ -10877,3 +10877,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `86d66086375eb71b16ac3cd771db2f1b3105f47a`.
 - 문서 커밋: `27aa72e3eac1bc3ee930c67a4804895137d61c41`.
 - 검증 상태: 페이지 지도 저장 확인. 최신 소스 CI 진행 중. APK 미빌드.
+
+
+### 2026-12-26 11:38:56 KST — 보조 Theme 2 라우트 어댑터에서도 구형 CORE DNA 숨김 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117, ACTIVE) 및 구형 CORE DNA 라우트(1, HOLD)
+- 대형 기능 모듈: Theme 2 보조 라우트 표시 정책
+- 작은 세부 모듈: `Theme2Route.isVisible`의 `ASSESSMENT` 분기와 `Theme2RoutesTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/theme2/Theme2Routes.kt`, `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 현재 메인 화면 외에도 보조 Theme 2 메뉴/호스트 어댑터가 구형 라우트 1을 기본 노출하도록 되어 있어 향후 해당 어댑터가 연결될 경우 CORE DNA가 다시 노출될 여지가 있었음.
+- 변경 내용: 보조 라우트 어댑터에서 `Theme2Route.ASSESSMENT`를 숨김 처리하고, 회귀 테스트를 추가. 나머지 기존 라우트 정책은 유지.
+- 기준 HEAD: `86d66086375eb71b16ac3cd771db2f1b3105f47a`.
+- 소스·테스트 커밋: `4030f28bbf19ee9eee49a5f123f11f1072ce207c` (`Theme2Routes.kt`), `adae3b714d18c5d6fb054cafbaa7945be6bff160` (`Theme2RoutesTest.kt`).
+- 검증 상태: 소스·테스트 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
