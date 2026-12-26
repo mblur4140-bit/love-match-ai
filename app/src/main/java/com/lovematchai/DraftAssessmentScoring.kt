@@ -883,9 +883,37 @@ internal object DraftAssessmentEngine {
         bipolarLowPeriodNarrative(domains, professional = false)?.let { append("\n\n$it") }
         profileStory(domains, professional = false)?.let { append("\n\n$it") }
         storyText?.let { append("\n\n$it") }
+        omittedUnscoredResponseNote(domains, professional = false)?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
         if (safety.isNotEmpty()) append("\n\n건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다. 이런 어려움이 이어지거나 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
 
+    }
+
+    private fun omittedUnscoredResponseNote(
+        domains: List<DraftDomainResult>,
+        professional: Boolean
+    ): String? {
+        // A fully unscored facet is omitted from the domain narrative, but an explicit
+        // uncertainty answer must still be disclosed so it is not mistaken for a skip.
+        // Partially scored facets already receive their item-level note in domainNarrative.
+        val uncertainCount = domains.asSequence()
+            .filter {
+                it.meanScore == null &&
+                    it.meaning != DraftSignalMeaning.CONTEXT_ONLY &&
+                    it.meaning != DraftSignalMeaning.SAFETY_CHECK
+            }
+            .flatMap { it.evidence.asSequence() }
+            .count { item ->
+                item.interpretedScore == null && item.selectedTexts.any { text ->
+                    text.contains("판단하기 어렵다") || text.contains("잘 모르겠다")
+                }
+            }
+        if (uncertainCount == 0) return null
+        return if (professional) {
+            "점수화되지 않은 ${uncertainCount}개 응답은 영역 점수에서 제외했습니다."
+        } else {
+            "점수화되지 않은 ${uncertainCount}개 응답은 영역 점수에서 제외했어요."
+        }
     }
 
     private fun professionalNarrative(
@@ -919,6 +947,7 @@ internal object DraftAssessmentEngine {
         bipolarLowPeriodNarrative(domains, professional = true)?.let { append("$it\n\n") }
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
+        omittedUnscoredResponseNote(domains, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전에 관한 응답\n")
             append("일부 응답은 일반 영역 점수와 분리해 살펴봤습니다. 현재 안전이 걱정되거나 일상 유지가 어려울 정도라면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.\n\n")
