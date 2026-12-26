@@ -30,3 +30,30 @@ class CoroutineCancellationPolicyTest {
         assertEquals("network unavailable", result.exceptionOrNull()?.message)
     }
 }
+
+
+class PushTokenOperationGateTest {
+    @Test
+    fun tokenRegistrationAndUnregistrationOperationsAreSerialized() = runBlocking {
+        val firstEntered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val releaseFirst = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val secondEntered = kotlinx.coroutines.CompletableDeferred<Unit>()
+
+        val first = kotlinx.coroutines.async(kotlin.coroutines.EmptyCoroutineContext) {
+            PushTokenOperationGate.run {
+                firstEntered.complete(Unit)
+                releaseFirst.await()
+            }
+        }
+        firstEntered.await()
+        val second = kotlinx.coroutines.async(kotlin.coroutines.EmptyCoroutineContext) {
+            PushTokenOperationGate.run { secondEntered.complete(Unit) }
+        }
+        kotlinx.coroutines.yield()
+        assertTrue(!secondEntered.isCompleted)
+        releaseFirst.complete(Unit)
+        first.await()
+        second.await()
+        assertTrue(secondEntered.isCompleted)
+    }
+}

@@ -16,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -32,28 +34,37 @@ internal suspend fun <T> runBestEffortPreservingCancellation(operation: suspend 
         Result.failure(error)
     }
 
+internal object PushTokenOperationGate {
+    private val mutex = Mutex()
+
+    suspend fun <T> run(operation: suspend () -> T): T = mutex.withLock { operation() }
+}
+
 internal object PushTokenManager {
-    suspend fun sync(context: Context, connection: SupabaseConnection, token: String? = null) {
-        val fcmToken = token ?: com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken()
-        register(context, connection.baseUrl, connection.anonKey, connection.accessToken, fcmToken)
-    }
-
-    suspend fun unregister(context: Context, connection: SupabaseConnection) {
-        val token = runBestEffortPreservingCancellation {
-            com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken()
-        }.getOrNull() ?: return
-        callRpc(connection.baseUrl, connection.anonKey, connection.accessToken, "unregister_push_device", JSONObject().put("p_token", token))
-    }
-
-    suspend fun registerFromSavedSession(context: Context, token: String) {
-        val saved = context.authDataStore.data.first()
-        val url = saved[AuthUrlKey].orEmpty()
-        val key = saved[AuthAnonKey].orEmpty()
-        val access = saved[AuthAccessKey].orEmpty()
-        if (url.isNotBlank() && key.isNotBlank() && access.isNotBlank()) {
-            runBestEffortPreservingCancellation { register(context, url, key, access, token) }
+    suspend fun sync(context: Context, connection: SupabaseConnection, token: String? = null) =
+        PushTokenOperationGate.run {
+            val fcmToken = token ?: com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken()
+            register(context, connection.baseUrl, connection.anonKey, connection.accessToken, fcmToken)
         }
-    }
+
+    suspend fun unregister(context: Context, connection: SupabaseConnection) =
+        PushTokenOperationGate.run {
+            val token = runBestEffortPreservingCancellation {
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().token.awaitToken()
+            }.getOrNull() ?: return@run
+            callRpc(connection.baseUrl, connection.anonKey, connection.accessToken, "unregister_push_device", JSONObject().put("p_token", token))
+        }
+
+    suspend fun registerFromSavedSession(context: Context, token: String) =
+        PushTokenOperationGate.run {
+            val saved = context.authDataStore.data.first()
+            val url = saved[AuthUrlKey].orEmpty()
+            val key = saved[AuthAnonKey].orEmpty()
+            val access = saved[AuthAccessKey].orEmpty()
+            if (url.isNotBlank() && key.isNotBlank() && access.isNotBlank()) {
+                runBestEffortPreservingCancellation { register(context, url, key, access, token) }
+            }
+        }
 
     private suspend fun register(context: Context, url: String, key: String, access: String, token: String) {
         callRpc(url, key, access, "register_push_device", JSONObject().put("p_token", token))
