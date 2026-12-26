@@ -11563,3 +11563,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `d456aa834684945ce9c8deef135b78ef1a65eeeb`.
 - 회귀 테스트 커밋: `8153287491eb55333504480b99b0f9b0910c881e`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 15:00:27 KST — ADHD 단일검사 분포 fallback 문장 공통 서술과 통일
+
+- 앱 페이지: 검사 허브 → ADHD 단일검사 일반 리포트
+- 대형 기능 모듈: 단일검사 분포 fallback과 공통 서술엔진
+- 작은 세부 모듈: `OneStageScoring.oneStageDistributionNarrative` CENTERED / ENDORSED_BEHAVIOR 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 엔진이 상위 패턴 3개를 설명하지 못한 영역에 사용하는 fallback 문장이 공통 엔진의 중간 집중형 ADHD 표현과 달라 같은 의미가 두 가지 문장으로 나타날 수 있었음.
+- 변경 내용: fallback도 실행 수월함은 중간 수준을 중심으로 나타나지만 문항별 실행 어려움은 달라질 수 있다는 동일한 표현으로 통일.
+- 기준 커밋: `566505571d4eb51bdd1fbcdc23c164872cd9233d`.
+- 소스 수정 커밋: `ddfe735065672ac6a549b4df4fa63ff3864f6a24`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
