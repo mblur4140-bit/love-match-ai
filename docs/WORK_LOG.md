@@ -16272,3 +16272,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `7bb4d292d5867c3371de49d36e6d69d197c3d29c`.
 - 결과 커밋 SHA: `fcd83f91753b18a70d60c4661e7437ce6816ff49`.
 - 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. CI/단위 테스트 결과는 확인 전이며 성공으로 간주하지 않는다.
+
+
+## 2026-12-27 08:04:43+09:00 레이더 벡터 축 번호·전체 범례 대응 강화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 결과·내 리포트
+- 대형 기능 모듈: 일반·전문 리포트 데이터 시각화
+- 작은 세부 모듈: `NeonReportVisuals.kt`의 `ResponseRadar` 축 표식 및 Draft 일반 리포트 범례
+- 사용자 요청/이유: 작은 화면에서도 그래프의 각 축·영역을 식별할 수 있고, 그래프와 본문/범례가 같은 측정 영역을 가리켜야 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 변경 내용: 레이더의 각 축 끝에 색상과 번호가 표시되는 표식을 추가하고, 접근성 설명을 번호-영역 목록 대응 관계로 갱신했다. Draft 일반 리포트에도 레이더 아래 전체 영역명을 번호 목록으로 표시해 축 제목이 좁은 화면에서 축약되더라도 정확히 대응하도록 했다. 전문 리포트의 기존 번호 목록은 유지했다.
+- 기준 커밋 SHA: `8f784a5c536d5a77808c5776c28e569fc0682d2d`.
+- 결과 커밋 SHA: `310cd406d6c9503982cb002b1a3b2042690067e9`.
+- 검증 상태: GitHub 파일 업데이트 커밋 성공. Compose 렌더링 및 단위 테스트는 해당 SHA의 CI 결과 확인 전이며 성공으로 간주하지 않는다. 실제 작은 화면·기기 UI 검증과 APK 빌드는 수행하지 않았다.
