@@ -56,11 +56,15 @@ internal object AssessmentNarrativeStoryComposer {
         }
         val general = buildString {
             challenge?.let { append("$it ") }
-            append("특히 ${activation}에서 ${facet.facetLabel} 자원을 활용하면 대응 방식이 달라질 수 있어요. 그 결과 $benefit 예를 들어, ${analogy}의 모습을 떠올릴 수 있어요.")
+            append("특히 ${activation}에서 ${facet.facetLabel} 자원을 활용하면 대응 방식이 달라질 수 있어요. 그 결과 $benefit 예를 들어, ${analogy}를 떠올릴 수 있어요.")
         }
         val professional = buildString {
             challenge?.let { append("함께 확인된 맥락: $it ") }
-            append("전환 조건: $activation. 근거: ${facet.facetLabel}의 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit 일상 장면으로 바꾸어 보면, ${analogy}의 모습으로 그려볼 수 있습니다. 이는 실제 인물의 일화나 개인의 성과를 입증하는 자료는 아닙니다. ${story.caution}")
+            val referenceLabel = when (story.referenceKind) {
+                AssessmentStoryReferenceKind.PERSON -> "인물 예시로는"
+                AssessmentStoryReferenceKind.SCENE -> "일상 장면의 예로는"
+            }
+            append("전환 조건: $activation. 근거: ${facet.facetLabel}의 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit $referenceLabel ${analogy}를 들 수 있습니다. 이는 실제 인물의 일화나 개인의 성과를 입증하는 자료는 아닙니다. ${story.caution}")
         }
         AssessmentNarrativeStorySections(
             storyId = story.id,
