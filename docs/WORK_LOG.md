@@ -15438,3 +15438,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 818371d13cf5881238d42a1ad1958ba49c8a65f7
 - 정확한 diff 요약: 본 CI 후속 확인 항목만 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 현재 theme2-current HEAD 및 WORK_LOG blob을 재확인하고 기록했다. 본 로그 커밋 SHA에 대한 새 validation #2898 run 52007536488은 queued이며 아직 실행 결과 미확정. #2897 성공은 이전 SHA aa032d6...에 대한 결과로 분리 기록한다.
+
+
+## 2026-12-27T06:00:02+09:00 KST — ACTIVE 21개 검사별 문항은행·측정영역·서술 출력 연결 감사
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135)
+- 대형 기능 모듈: (1) 18개 추가 검사 및 3개 단일 단계 검사 문항은행과 ACTIVE 라우트 연결, (2) 문항별 응답 척도·의미·측정 metric·facet 태그 연결, (3) 검사별 일반/전문 서술 조립과 영역별 문장 다양성·근거 한계 표시
+- 작은 세부 모듈: DraftAssessmentBank.tests/byRoute; DraftAssessmentEngine.ruleFor/customRule/domainSpecificRule/optionsFor/analyze/domainNarrative/storyScene/storyLevel; OneStageQuestionBank.questions; OneStageScoring.domainMeaning/oneStageStoryScene/analyze; AssessmentEvidenceTagger.forDraft/forOneStage/forDraftChoice/forOneStageChoice; generalNarrative/professionalNarrative/domainNarratives
+- 확인 파일: app/src/main/java/com/lovematchai/DraftAssessmentBank.kt, DraftAssessmentScoring.kt, OneStageAssessment.kt, AssessmentEvidenceTags.kt, AssessmentNarrativePlanner.kt, app/src/main/java/com/lovematchai/theme2/Theme2Routes.kt; app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, AssessmentEvidenceTagsTest.kt, AssessmentNarrativePlannerTest.kt, theme2/Theme2RoutesTest.kt; AI_WORK_RULES.md, PROJECT_RULES.md, docs/PROJECT_RULES.md, docs/MENU_USAGE_STATUS.md, docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md.
+- 사용자 요청/이유: “응 진행해줘” — 앞선 감사에서 예고한 ACTIVE 검사별 실제 질문은행·영역·서술 출력 연결을 세 개 독립 작업으로 대조.
+- 작업 1 — ACTIVE 21개 검사 및 질문은행/영역 매핑: DraftAssessmentBank는 route 118–135의 18개 검사, 총 381개 질문을 제공하며 OneStageQuestionBank는 NBTI 80개, ADHD 30개, 사이코패스 35개로 총 145개 질문을 제공한다. 전체 526개 질문 ID는 중복 없이 관리되고, Draft route 집합과 21개 메뉴 라우트의 개수·유일성은 기존 테스트에서 확인한다. 18개 Draft 검사에는 총 75개 고유 표시 영역이 있으며, Draft storyScene의 영역 매핑은 점수화 영역 전체를 커버한다. 매핑되지 않는 두 영역은 MOOD의 안전 확인과 TR-00 외상 경험 맥락으로, 각각 별도 안전 안내 및 비점수 맥락 문장 경로이므로 일반 점수형 영역 서사에 편입하지 않는 것이 의도와 일치한다. OneStage의 네 NBTI 축, ADHD 5개 영역, 사이코패스 4개 영역은 각각 전용 장면/영역 해석 분기를 갖는다. 관련 테스트의 18개 Draft/21개 메뉴/145개 OneStage 문항 수와 질문 ID 유일성 assertion을 대조했으며 route 누락이나 표시 영역의 미연결은 확인되지 않았다.
+- 작업 2 — 질문별 응답 척도·의미·metric·태그 연결: Draft의 381개 문항 모두 item override 또는 facet profile을 통해 응답 규칙을 얻고, 선택지·해석·metric이 비어 있지 않으며 점수 범위는 0–4로 제한된다. CONTEXT_ONLY/SAFETY_CHECK는 점수 선택지가 없고 polarity NONE을 사용한다. 특수 척도는 ALC-02 음주량(QUANTITY), OCD-13 지속 기간(DURATION), BIP-13/BIP-24 지속 기간(DURATION), BIP 월간 후속 빈도, TR 후속 생활 영향(IMPACT), AUT-17/22/23 기능 영향(IMPACT), PAN-17·TR-00·BIP-16/17 및 ALC-04/07 맥락 응답 등 개별 규칙과 기존 회귀 테스트를 대조했다. SE 역채점, EMO/EMP 일부 역채점, EMP-08 패턴 동의, EMP-09/10 불편감, EMP-17/18 자원 의미 및 STR 자원 영역 분리도 확인했다. EvidenceTagsTest는 모든 Draft 질문/선택지 381개와 모든 OneStage 질문/선택지 145개에 assessment·facet·context·metric·방향 태그가 생성되는지 검사한다. 테스트가 문항별 의미 타당성을 임상적으로 검증하는 것은 아니며, 현행 척도 정의·코드 연결에서 재현 가능한 잘못된 metric/meaning 매핑은 확인되지 않았다.
+- 작업 3 — 검사별 일반/전문 서술 생성 및 출력 품질: 모든 Draft 검사에 대해 실제 선택 응답으로 결과를 생성하고 일반/전문 보고서의 비어 있지 않음·서로 다른 본문·미해결 템플릿 부재·선택 답변 원문 미복사·내부 분석 용어 비노출을 확인하는 기존 통합 테스트가 있다. 별도 테스트는 18개 Draft와 3개 OneStage 검사에서 영역별 문단 첫 문장 다양성, 동일 영역 제목 중복 방지, 지표별 언어, 점수 1–2개일 때 제한된 근거 안내, 미응답/불확실 응답 분리, 안전/맥락 비점수 처리, 일반/전문 간 상세 수준 차이를 검증한다. 526개 문항의 태그 경로 및 각 검사별 기본 서술 생성 테스트와 대조했으며 잘못된 선택 답변 노출, 반복 영역 제목, 근거 없는 상황 차이 생성 또는 일반·전문 서술 경로 누락은 재현되지 않았다.
+- 통합 판정: 세 작업 모두 재현 가능한 제품 결함 없음. 제품 소스·테스트 변경 없음. 현행 질문은행과 서술 경로의 비임상적 자기이해 참고 도구 경계를 유지하고, 검사 점수/질문/권한/저장 동작을 변경하지 않았다.
+- CI 상태: #2898 run 52007536488, 기준 SHA 818371d13cf5881238d42a1ad1958ba49c8a65f7, job 160801926948 completed/success. #2899 run 52007575567, 기준 SHA c9efc7dc6be5fc66824d3014634bb8228aa7b20c, job 160802057129 completed/success. 두 실행 모두 Checkout canonical Theme 2 source, Verify canonical source, “Compile and run unit tests (no APK packaging)” 및 정리 단계가 success.
+- 기준 커밋: c9efc7dc6be5fc66824d3014634bb8228aa7b20c
+- 정확한 diff 요약: 본 감사 항목만 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 공식 HEAD, 작업 규칙, 프로젝트 규칙, ACTIVE 메뉴 상태, 페이지 지도, 관련 질문은행·채점·태그·서술 소스 및 기존 회귀 테스트를 확인했다. CI #2899는 기준 SHA c9efc7dc...에서 단위 테스트까지 성공. 별도 로컬 Gradle 실행, APK 빌드, 실기기 UI/접근성 검증은 하지 않았다. 본 로그 커밋은 새 SHA이므로 그 SHA의 CI는 별도 확인해야 한다.
