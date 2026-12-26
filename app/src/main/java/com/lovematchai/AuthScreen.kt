@@ -326,20 +326,28 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
     LaunchedEffect(baseUrl, anonKey) {
         // Only countries explicitly opened by an administrator are discoverable.
         // With Korea as the sole active market, no country selector is shown.
-        val enabledCountries = runCatching {
+        val enabledCountries = try {
             coroutineScope {
                 supportedCountryOptions.map { (code, _) ->
                     async(Dispatchers.IO) {
-                        val status = runCatching {
+                        val status = try {
                             SupabaseAuth.countryServiceStatus(baseUrl, anonKey, code)
-                        }.getOrNull()
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            null
+                        }
                         code to (status?.optBoolean("enabled", false) == true &&
                             status.optBoolean("signup_enabled", false) &&
                             !status.optBoolean("maintenance_mode", false))
                     }
                 }.awaitAll().filter { it.second }.map { it.first }.toSet()
             }
-        }.getOrDefault(emptySet())
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptySet()
+        }
         availableSignupCountryCodes = enabledCountries
         countryAvailabilityLoaded = true
         countryCode = if ("KR" in enabledCountries) "KR"
@@ -418,8 +426,20 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
         countryServiceLoaded = false
         if (!activeToken.isNullOrBlank()) {
             val connection = SupabaseConnection(baseUrl, anonKey, activeToken)
-            val countrySettings = runCatching { CloudProfileApi.countryServiceSettings(connection) }.getOrNull()
-            val ageStatus = runCatching { SupabaseAuth.ageStatus(connection) }.getOrNull()
+            val countrySettings = try {
+                CloudProfileApi.countryServiceSettings(connection)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            val ageStatus = try {
+                SupabaseAuth.ageStatus(connection)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
             needsBirthDate = ageStatus != null && !ageStatus.optBoolean("birth_date_set", false) && email != "게스트"
             val romanticAgeEligible = ageStatus?.optBoolean("romantic_eligible", false) == true
             countryServiceAvailable = countrySettings?.let {
@@ -435,7 +455,13 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 countryServiceAvailable && countrySettings?.optBoolean("paid_services_enabled", false) == true
             )
             countryServiceLoaded = true
-            runCatching { PushTokenManager.sync(context, connection) }
+            try {
+                PushTokenManager.sync(context, connection)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Push registration is best-effort; keep authentication usable when push is unavailable.
+            }
             if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
