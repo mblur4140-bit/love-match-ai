@@ -1341,7 +1341,7 @@ internal object OneStageScoring {
     }
 
     private fun oneStageDistributionNarrative(
-        test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
+        test: OneStageTestId, domain: OneStageDomainResult
     ): String? {
         val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal?.toDouble() }
         if (signals.size < MIN_DOMAIN_EVIDENCE) return null
@@ -1365,13 +1365,6 @@ internal object OneStageScoring {
             upper / total >= 0.6 -> "높은 구간 집중형"
             else -> "혼합형"
         }
-        if (professional) {
-            val minText = String.format(java.util.Locale.US, "%.2f", minimum)
-            val maxText = String.format(java.util.Locale.US, "%.2f", maximum)
-            val meanText = String.format(java.util.Locale.US, "%.2f", signals.average())
-            return "${domain.domain}: ${signals.size}개 응답은 ${minText}~${maxText} 범위, 평균 ${meanText}이며 낮은 구간 ${lower}개·중간 구간 ${middle}개·높은 구간 ${upper}개의 ${shape}입니다."
-        }
-
         val broad = range >= 3.0
         val observation = if (test == OneStageTestId.PSYCHOPATHY) {
             when (shape) {
@@ -1679,9 +1672,9 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, professional = false))
                 append("\n\n")
             }
-            val distributionInsights = domains.mapNotNull {
-                oneStageDistributionNarrative(test, it, professional = false)
-            }
+            val distributionInsights = domains
+                .filter { domain -> generalPatternInsights.none { it.startsWith("${domain.domain}: ") } }
+                .mapNotNull { oneStageDistributionNarrative(test, it) }
             val generalInsights = generalPatternInsights + distributionInsights
             if (generalInsights.isNotEmpty()) {
                 append("문항 사이에서 드러난 차이\n")
@@ -1722,10 +1715,7 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, professional = true))
                 append("\n\n")
             }
-            val distributionDetails = domains.mapNotNull {
-                oneStageDistributionNarrative(test, it, professional = true)
-            }
-            val professionalInsights = professionalPatternInsights + distributionDetails
+            val professionalInsights = professionalPatternInsights
             if (professionalInsights.isNotEmpty()) {
                 append("문항 간 응답 구조\n")
                 append(professionalInsights.joinToString("\n\n"))
