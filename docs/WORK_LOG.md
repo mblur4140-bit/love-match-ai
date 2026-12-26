@@ -10629,3 +10629,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `f0674e8a1691a89f342e7c3ceafeb445633cc42f`.
 - 테스트 커밋: `4adb62d6770377f088f51a7d6888a05523b63885`, `08f23dec241f60c3520c37139f2d3f4344a01922`, `f0cb2c96166f1d05ed40081d61ac79710ae6d1e6`.
 - 검증 상태: 네 실패 지점에 대응하는 테스트 기대값 갱신 완료. 최신 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26T11:13:08.896+09:00 KST — Draft 리포트의 미사용 서술 중간값 정리
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 검사 상세·질문·일반/전문 리포트(라우트 118–135)
+- 대형 기능 모듈: Draft 검사 결과의 영역별 일반·전문 서술 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative` 및 미사용 `domainMeasureLabel`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI 성공 후 공통 서술 호출 경로를 재검토한 결과, 이전 보고서 구성에서 사용하던 `domainMeasureLabel` 함수와 분포 서술로 이동한 뒤 쓰이지 않는 지역 `range`, 같은 문자열을 다시 담는 `contextualOpening`이 남아 있었음.
+- 변경 내용: 참조되지 않는 `domainMeasureLabel` 함수 및 미사용 `range` 계산 제거. 일반 리포트 도입 문자열은 별도 중간 변수 없이 동일한 `opening`을 직접 전달. 실제 문장 구성·영역 평균·응답 분포·점수/유형 판정은 변경하지 않음.
+- 기준 HEAD: `44b00a9c068b8f586bf477dc0fe85010cd61274f`.
+- 소스 커밋: `05356b6593b54943872ce9ba72625c8c580097eb`.
+- 검증 상태: 변경 저장 확인. 새 커밋 CI 대기. APK 미빌드, 실기기 UI 미검증.
