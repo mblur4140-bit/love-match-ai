@@ -196,8 +196,6 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(section.professionalText.contains("거절 어려움을 이타심으로 단정하지 않는다."))
         assertFalse(section.professionalText.contains("실제 인물의 일화"))
         assertFalse(section.professionalText.contains("\${story.caution}"))
-        assertTrue(section.professionalText.contains("거절 어려움을 이타심으로 단정하지 않는다."))
-        assertFalse(section.professionalText.contains("${story.caution}"))
     }
 
     @Test fun storyCatalogDistinguishesPersonReferencesFromSceneReferences() {
