@@ -15377,3 +15377,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: d69a023b14c9aee3fbf297804286740181ee1cd4
 - 정확한 diff 요약: 본 항목을 docs/WORK_LOG.md 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 공식 HEAD와 규칙·메뉴·페이지 매핑을 재확인하고 관련 소스 및 기존 회귀 테스트를 정적 대조했다. CI #2894의 canonical source 검증과 단위 테스트 성공 확인. 별도 로컬 Gradle 실행, APK 빌드, 실기기 UI·Android 런타임 검증은 하지 않았다. 로그 전용 커밋 이후의 CI는 새 SHA 기준으로 별도 확인해야 한다.
+
+
+## 2026-12-27T05:50:54+09:00 KST — 직전 감사 로그의 규칙 파일 경로 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 문서 경로 표기 정정
+- 작은 세부 모듈: docs/WORK_LOG.md 감사 항목의 확인 파일 목록
+- 정정 이유: 직전 항목의 확인 파일 목록에 `docs/AI_WORK_RULES.md`라고 잘못 적었다. 실제로 읽고 확인한 파일 경로는 저장소 루트의 `AI_WORK_RULES.md`다. 기존 항목은 append-only 원칙에 따라 수정·삭제하지 않고 이 항목으로 정확한 경로를 보충한다.
+- 기준 커밋: a5f9b8e2dc974c6475eb5176d5903850d769cbb1
+- 정확한 diff 요약: docs/WORK_LOG.md 끝에 경로 정정 항목만 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 현재 theme2-current HEAD 및 WORK_LOG blob을 재확인한 뒤 append-only 기록.
