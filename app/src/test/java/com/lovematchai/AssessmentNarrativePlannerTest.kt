@@ -49,7 +49,7 @@ class AssessmentNarrativePlannerTest {
 
         assertNotEquals(polarizedGeneral, centeredGeneral)
         assertTrue(polarizedGeneral.contains("중간 정도의 빈도 응답은 드물어요"))
-        assertTrue(centeredGeneral.contains("중간 정도의 빈도 응답이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
+        assertTrue(centeredGeneral.contains("경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
         assertNotEquals(polarizedProfessional, centeredProfessional)
         assertTrue(polarizedProfessional.contains("양끝 집중형"))
         assertTrue(centeredProfessional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
