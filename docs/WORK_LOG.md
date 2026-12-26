@@ -11590,3 +11590,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치 커밋: `10498e60b9132b7caef1f193bde1af10f2683f7f`.
 - 테스트 수정 커밋: `d0ee24618d8d1f9db38a203af8caabe687a2914b`.
 - 검증 상태: 수정 저장 확인. 후속 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:04:07 KST — NBTI 한쪽 방향 선호 분포 문장 오류 수정 및 회귀 테스트 추가
+
+- 앱 페이지: 검사 허브 → NBTI 일반·전문 리포트
+- 대형 기능 모듈: 21개 검사 공통 응답 분포 해석
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 LOWER_CLUSTERED / UPPER_CLUSTERED · DIRECTIONAL_PREFERENCE 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: NBTI의 부호 있는 선호 척도에서 음수 방향 응답이 많은 경우를 '선호 강도가 낮거나 균형에 가깝다'고 설명해 축 방향을 강도와 혼동했음. 양수 방향 응답도 방향을 명시하지 않아 해석이 모호했음.
+- 변경 내용: 낮은 구간 집중형은 '음의 방향 선호', 높은 구간 집중형은 '양의 방향 선호'가 상대적으로 많다고 표현. 양쪽 선호의 강도나 우열로 바꾸어 읽지 않도록 음·양 방향 응답 분포의 회귀 테스트 추가.
+- 기준 커밋: `c1d05fec767ab464c310617b5aefdc73f8dca13a`.
+- 소스 수정 커밋: `bbc1d90775e2be92405734bf694e93f393cb8ee7`.
+- 회귀 테스트 커밋: `bd7897ee63b7777c8b4d4f9be06c40d9c34c62c2`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
