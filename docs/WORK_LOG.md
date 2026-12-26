@@ -14967,3 +14967,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `f0bb685642f1b2dd1408252c3fd9304c1a43c758`
 - 소스 변경 커밋: `4ac1d82698cd203f39c58f68a78e276dcb5ad063`
 - 검증 상태: 현재 공식 브랜치 소스와 ACTIVE 검사 질문은행에서 EMP-09/10 및 EMP-17/18의 실제 동일 도메인·상이한 의미 그룹을 확인하고 수정했다. 회귀 테스트 추가 및 CI 검증은 후속 작업으로 진행 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:40:12+09:00 KST — 공감 검사 동일 도메인 장면 중복 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공감 능력 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: DraftAssessmentEngine 의미별 영역 서술 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.empathyDomainIntroducesItsSharedSceneOnceAcrossDistinctMeanings`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 1단계에서 확인한 동일 도메인 장면 도입 중복 수정이 실제 응답 조합에서 재발하지 않도록 일반·전문 리포트 양쪽의 회귀 테스트를 추가.
+- 변경 내용: EMP-09/10(불편감)과 EMP-17/18(개인 자원)에 모두 높은 점수 응답을 넣어 동일 도메인 내 두 의미 그룹이 생성되도록 구성했다. 각 리포트에서 공통 장면 문장이 정확히 한 번만 나타나는지, 불편감 해석과 자원 해석이 모두 남아 있는지 검증한다.
+- 기준 커밋: `b1cf52f22b23c141a2574543339778e6d4500f28`
+- 테스트 변경 커밋: `95f80ac3a68492907db03ecddfc6b5342fccccab`
+- 검증 상태: 테스트 코드를 공식 브랜치에 기록했다. CI 단위 테스트 실행은 다음 검증 단계에서 확인 예정. APK 미빌드, 실기기 UI 미검증.
