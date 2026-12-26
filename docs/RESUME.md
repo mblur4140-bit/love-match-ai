@@ -26,16 +26,16 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD(취소 전파·푸시 토큰 직렬화 변경 및 로그 반영 전): `64593c999b9fc1aa8139479d013e34af5b8066d4`
-- 해당 HEAD push CI: 문서 커밋 SHA별 run을 별도 확인할 것
-- 현재 작업 묶음: `2026-12-27-active-report-completion-01` — 사용자 결정으로 ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
+- 마지막 확인 live HEAD: `63b11bde18964065e508183e3da060d01ead1c23` (상태 문서·WORK_LOG 갱신 포함)
+- 해당 HEAD push CI: run #3009 / `52022435355` — queued; 완료 전 성공으로 간주하지 않는다.
+- 최신 리포트 소스 커밋: `310cd406d6c9503982cb002b1a3b2042690067e9`; run #3006 / `52022269583`은 마지막 확인 시 in_progress.
+- 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-회원가입 → Supabase Auth 사용자 생성 → `public.profiles` row 생성 → 최초 프로필 조회 → 저장·복원 생명주기 감사. 프로필과 친구/관계 연결 데이터는 별도 개념이며 혼동하지 않는다.
-
+ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 route 123 및 교차 감사는 재사용하고, 현재 진행·수정·CI 상태는 `docs/CURRENT_WORK_STATE.md` 14절을 기준으로 한다.
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
@@ -110,3 +110,12 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 상세 완료 조건 및 NEXT ACTION: docs/CURRENT_WORK_STATE.md 13절. 공통 실행 우선순위: AI_WORK_RULES.md의 “리포트 우선 완결 게이트”.
 - 기존 12절 route 123 및 교차 감사는 완료 근거로 재사용한다. 이미 끝난 검토를 새 근거 없이 반복하지 않는다.
 - 리포트 완료 전 비리포트 수정은 중단. 이미 시작된 취소 전파/푸시 직렬화 변경은 SHA별 CI 상태 확인·기록만 하고 추가 구현은 보류한다.
+
+
+## 2026-12-27 1차 리포트 작업 재개 포인터
+
+- 현재 상세 상태 및 다음 작업: `docs/CURRENT_WORK_STATE.md` 14절.
+- 이번 묶음에서 Draft 일반 리포트 벡터 시각화, 레이더 축 번호·범례, 미측정 스트레스 요인 연결 제거, contextOptions 본문 재진술 제거를 반영했다.
+- 맥락 재진술 방지 테스트 조합 run #3000 / `52022061388`은 completed/success. route 124 그래프 수정 run #2996 / `52021924584`도 completed/success.
+- 최신 코드/테스트 CI #3002, #3004, #3006은 마지막 확인 시 실행 중. 최신 문서 HEAD #3009는 queued. 각 결과를 정확한 SHA 기준으로 다시 확인한다.
+- 전체 ACTIVE 21개 전수 평가 매트릭스는 아직 미완료다. 완료 전 비리포트 작업을 시작하지 않는다.
