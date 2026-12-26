@@ -474,7 +474,8 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("단일 문항이므로"))
         assertFalse(result.generalText.contains("하루 1~3시간"))
         assertFalse(result.professionalText.contains("하루 1~3시간"))
-        assertFalse(result.generalText.contains("경험이 며칠 동안 이어졌는지"))
+        assertFalse(result.generalText.contains("경험은 짧게 이어졌어요"))
+        assertFalse(result.generalText.contains("지속 기간 점수"))
     }
 
     @Test fun eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes() {
