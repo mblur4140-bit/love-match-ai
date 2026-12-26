@@ -14258,3 +14258,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 본 재검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: 최신 공식 HEAD의 매처·문장 조립기·단위 테스트 정적 검토 완료. 신규 테스트 및 Gradle 실행 없음. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T23:50:21.969+09:00 KST — 대비 영역 중복 재검증 로그 커밋 SHA 확정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 검사 리포트 검증 이력 추적
+- 대형 기능 모듈: 강점 이야기 매칭 오류검증 기록
+- 작은 세부 모듈: `docs/WORK_LOG.md`의 route 123 대비 영역 중복 재검증 항목
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 직전 append-only 검증 항목의 실제 GitHub 반영 커밋 SHA를 확정하기 위함.
+- 변경 내용: route 123의 복수 강점 이야기에서 동일 대비 facet이 재선택되는 경로를 재확인한 로그 항목의 결과 커밋 SHA는 `b97d3be13afba5f95312a44a1c4bb276ea914b2d`임을 별도 기록한다. 이전 로그 항목은 수정하지 않는다.
+- 기준 커밋: `b97d3be13afba5f95312a44a1c4bb276ea914b2d`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 직전 검증 결과 기록의 GitHub 반영 SHA만 별도 append-only 추가.
+- 검증 상태: 직전 검증 로그 커밋이 `theme2-current` HEAD로 반영된 사실 확인. 본 SHA 확정 항목의 결과 커밋은 다음 조회에서 확정.
