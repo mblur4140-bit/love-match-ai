@@ -11576,3 +11576,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `566505571d4eb51bdd1fbcdc23c164872cd9233d`.
 - 소스 수정 커밋: `ddfe735065672ac6a549b4df4fa63ff3864f6a24`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 15:00:55 KST — 중간 집중형 빈도 서술 회귀 테스트 기대 문구 동기화
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반 서술엔진 회귀 테스트
+- 대형 기능 모듈: `AssessmentNarrativeInsightComposer`
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.centeredGeneralNarrativesNameTheMeasuredMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI #2513에서 363개 테스트 중 1개 실패. 같은 테스트의 첫 번째 빈도 분포 검증은 자연스럽게 바뀐 새 문구를 기대했지만, 두 번째 검증은 이전 문구를 기대하고 있었음.
+- 변경 내용: 오래된 assertion 한 줄을 현재 공통 서술엔진의 실제 출력인 '경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요.'로 갱신. 앱 로직·점수·문항은 변경하지 않음.
+- 실패 원인 판정: 서술엔진 오류가 아닌 회귀 테스트 기대 문자열 불일치.
+- 기준 브랜치 커밋: `10498e60b9132b7caef1f193bde1af10f2683f7f`.
+- 테스트 수정 커밋: `d0ee24618d8d1f9db38a203af8caabe687a2914b`.
+- 검증 상태: 수정 저장 확인. 후속 CI 전체 테스트 대기. APK 미빌드.
