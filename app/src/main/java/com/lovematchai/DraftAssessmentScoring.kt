@@ -1035,7 +1035,7 @@ internal object DraftAssessmentEngine {
     private fun isUnquantifiedBipolarRecurrence(item: DraftAnswerEvidence): Boolean =
         item.questionId.startsWith("BIP-") &&
             item.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT &&
-            item.metric == EvidenceMetric.FREQUENCY &&
+            item.metric == EvidenceMetric.OCCURRENCE_COUNT &&
             item.interpretedScore == null &&
             item.selectedTexts.any { it.substringBefore(" · ") == "반복되었으나 횟수는 기억하기 어렵다" }
 
@@ -1046,9 +1046,9 @@ internal object DraftAssessmentEngine {
             .filter(::isUnquantifiedBipolarRecurrence).distinctBy { it.questionId }.size
         if (count == 0) return null
         return if (professional) {
-            "빈도를 수치로 환산할 만큼의 정보가 없는 ${count}개 항목은 평균에서 제외했습니다. 확인 가능한 범위는 반복 여부까지이며, 발생 횟수나 서로 다른 시기의 수는 추정하지 않습니다."
+            "발생 횟수를 수치로 환산할 만큼의 정보가 없는 ${count}개 항목은 평균에서 제외했습니다. 확인 가능한 범위는 반복 여부까지이며, 정확한 횟수나 서로 다른 시기의 수는 추정하지 않습니다."
         } else {
-            "빈도를 수치로 환산하기 어려운 ${count}개 항목은 평균에서 제외했어요. 확인할 수 있는 범위는 반복 여부까지이며, 횟수나 서로 다른 시기의 수를 임의로 계산하지 않았어요."
+            "발생 횟수를 수치로 환산하기 어려운 ${count}개 항목은 평균에서 제외했어요. 확인할 수 있는 범위는 반복 여부까지이며, 정확한 횟수나 서로 다른 시기의 수를 임의로 계산하지 않았어요."
         }
     }
 
