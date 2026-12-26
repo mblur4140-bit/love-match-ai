@@ -35,6 +35,7 @@ internal fun Theme2Route.isVisible(
     premiumEnabled: Boolean,
     isAdmin: Boolean
 ): Boolean = when (this) {
+    Theme2Route.ASSESSMENT -> false
     Theme2Route.ROMANCE_GARDEN, Theme2Route.DISCOVERY,
     Theme2Route.RELATIONSHIP_QUEST -> romanceEnabled
     Theme2Route.PREMIUM -> premiumEnabled
