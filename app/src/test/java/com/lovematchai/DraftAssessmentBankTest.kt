@@ -142,8 +142,10 @@ class DraftAssessmentBankTest {
             relationship.questions.map { 0 },
             relationship.contextOptions.first()
         )
-        assertTrue(relationshipResult.generalText.contains(relationship.contextOptions.first()))
-        assertTrue(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
+        assertFalse(relationshipResult.generalText.contains(relationship.contextOptions.first()))
+        assertFalse(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
+        assertTrue(relationshipResult.generalText.contains("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
+        assertTrue(relationshipResult.professionalText.contains("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
     }
 
     @Test fun safetyConcernReportsGiveQuestionSpecificActionableGuidance() {
@@ -715,6 +717,13 @@ class DraftAssessmentBankTest {
             result.domains.flatMap { it.evidence }.flatMap { it.selectedTexts }.filter { it.length >= 16 }.forEach { selected ->
                 assertFalse("${test.title}: general report must not copy a selected answer", result.generalText.contains(selected))
                 assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
+            }
+            test.contextOptions.firstOrNull()?.let { selectedContext ->
+                val contextNote = "선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."
+                assertFalse("\${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
+                assertFalse("\${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
+                assertTrue(result.generalText.contains(contextNote))
+                assertTrue(result.professionalText.contains(contextNote))
             }
             assertTrue(result.professionalText.contains(test.title))
             assertTrue(result.professionalText.contains("에서는"))
