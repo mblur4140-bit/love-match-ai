@@ -26,9 +26,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD(리포트 다듬기 1차 상태 통합): `1093afa435c76a345064c5cd067419bc8b2f069a`
+- 마지막 확인 live HEAD(취소 전파·푸시 토큰 직렬화 변경 및 로그 반영 전): `64593c999b9fc1aa8139479d013e34af5b8066d4`
 - 해당 HEAD push CI: 문서 커밋 SHA별 run을 별도 확인할 것
-- 현재 작업 묶음: `2026-12-27-profile-lifecycle-01` — 프로필 감사 완료; ACTIVE 리포트 다듬기 1차 3단계 완료
+- 현재 작업 묶음: `2026-12-27-active-report-completion-01` — 사용자 결정으로 ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
@@ -48,8 +48,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 1. live branch HEAD와 해당 SHA의 push CI를 확인한다. docs-only 커밋의 CI를 source/test SHA의 CI와 혼동하지 않는다.
 2. 프로필 생명주기 감사는 완료 상태다. 상세 근거는 `docs/CURRENT_WORK_STATE.md` 11절을 확인한다.
 3. ACTIVE 리포트 다듬기 1차 3단계는 완료 상태다. route 123의 대비 문장 수정과 회귀 테스트, ACTIVE 21 및 연계 리포트 교차 감사의 근거는 `docs/CURRENT_WORK_STATE.md` 12절을 확인한다.
-4. 다음 리포트 작업은 새로 추가된 리포트 경로나 사용자가 지정한 새 대상부터 조사한다. 이미 검토한 route 123, OneStage 3종, 통합/관계/누적 리포트, 보관함/그래프 경로는 같은 검사를 반복하지 않는다.
-5. source/test SHA `29c6681c2306b42163588fd14236ee6234c555b8`의 CI #2975 / run 52017869765는 completed/success, 419 tests / 0 failures다. APK 패키징은 하지 않았다.
+4. 사용자 확정 우선순위: ACTIVE 21개 검사 전체의 일반·전문 리포트 전수 완결을 먼저 수행한다. 12절의 route 123 및 기존 교차 감사 결과는 재사용하고 이미 완료된 검토를 반복하지 않는다.
+5. 리포트 전수 완료 조건은 CURRENT_WORK_STATE 13절 및 AI_WORK_RULES.md의 “리포트 우선 완결 게이트”를 따른다. 완료 전에는 인증·푸시·프로필 등 공통 기반과 나머지 검사/페이지 감사로 넘어가지 않는다.
+6. 직전 공통 기반 수정 SHA 4803e76f28583c5d88ca91a569776e90ec2cd5b3, 76710c5aa391d592fde1cab4ae75d680a3be6324의 CI는 각 SHA별 상태를 재확인한다. 성공으로 확인되지 않은 결과는 미검증으로 유지한다.
 
 ## 최신 감사 추가 사항
 
@@ -101,3 +102,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 첫 CI 52017599108은 기존 기대값 2건 실패. 기대값을 실제 수정 문구로 갱신한 뒤 run 52017869765 (#2975)는 completed/success, 419 tests / 0 failures.
 - 변경 커밋: `4c8fc0eed8729c3fe1cd13b0917b965377b7d1f6` (Composer + route 123 regression test), `29c6681c2306b42163588fd14236ee6234c555b8` (기존 테스트 기대값).
 - 상태 문서: `docs/CURRENT_WORK_STATE.md` 12절. append-only 작업 기록은 `docs/WORK_LOG.md`.
+
+## 사용자 확정 우선순위 — 리포트 전수 완결 먼저
+
+- ACTIVE 21개 검사 전체의 일반·전문 리포트(실제 존재 유형)를 먼저 완전히 마무리한다. 리포트 단계가 끝나기 전까지 공통 기반 안정성·인증/푸시/프로필/계정 삭제·나머지 기능/페이지 검사는 보류한다.
+- 검사별 리포트 생성 경로, 응답/점수 근거, 일반·전문 차별성, 중복·누락·모순, 그래프 축/범례, 비진단·안전 안내, 회귀 테스트를 모두 확인하고 완료/미해당/차단을 기록해야 종료할 수 있다.
+- 상세 완료 조건 및 NEXT ACTION: docs/CURRENT_WORK_STATE.md 13절. 공통 실행 우선순위: AI_WORK_RULES.md의 “리포트 우선 완결 게이트”.
+- 기존 12절 route 123 및 교차 감사는 완료 근거로 재사용한다. 이미 끝난 검토를 새 근거 없이 반복하지 않는다.
+- 리포트 완료 전 비리포트 수정은 중단. 이미 시작된 취소 전파/푸시 직렬화 변경은 SHA별 CI 상태 확인·기록만 하고 추가 구현은 보류한다.
