@@ -14832,3 +14832,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `03e9b171dff8e4c03a5f78c2347aeafdfdcdd46d`
 - 정확한 diff 요약: `docs/WORK_LOG.md` 끝에 검사 기록 비교 화면의 데이터 경계 검토, CI #2837/#2838 결과, 미해결 호환성 위험을 append-only 추가.
 - 검증 상태: 두 CI의 canonical source 검증 및 단위 테스트 성공 확인. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:23:16+09:00 KST — 보관 리포트 포맷 버전·비교 기준 호환성 점검
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 리포트 보관함(11), 검사 기록 비교(136), ACTIVE 검사 결과 보관
+- 대형 기능 모듈: 암호화 리포트 보관·복원, JSON 포맷 호환성, 동일 검사 기록 비교
+- 작은 세부 모듈: `ArchivedAssessmentReport.toJson`, `JSONObject.toArchivedReport`, `AssessmentArchiveStorage.read/load/save`, `assessmentArchiveCanPersist`, `reportPreferenceAxes`, `reportResponseSignals`, `assessmentComparisonGroups`, `comparedPreferences`, `comparedSignals`
+- 변경 파일: `docs/WORK_LOG.md`만 append-only 추가
+- 사용자 요청/이유: “응”; 앞선 검토에서 남긴 질문지·채점 규칙 버전 부재 위험이 실제 보관·복원 및 비교 코드에서 어떤 안전장치와 한계를 갖는지 확인.
+- CI 결과: #2839 run `51974396243`, source SHA `11b766a531126a3843a01b87855e05871eaa9384`, job `160696347868` 성공. Canonical source 검증 성공, `:app:testDebugUnitTest` 성공, `BUILD SUCCESSFUL in 1m 59s`. APK 패키징 없음.
+- 코드 검토 결과: 암호화 JSON에 `version: 1`이 기록되고 로더는 정확히 버전 1만 허용한다. 지원하지 않는 버전·손상된 레코드는 `runCatching` 실패로 `Loaded.failed`에 반영되며 정상 레코드 목록에서 제외된다. 원본 파일을 자동 삭제하거나 미지원 버전으로 덮어쓰지 않는다. AES-GCM 인증, owner/id AAD, AtomicFile 저장으로 파일 무결성·원자적 쓰기를 보호한다. `assessmentArchiveCanPersist`는 preview/sample을 거부하고 ACTIVE assessment route 및 완료 응답 조건을 확인한다. 비교는 동일 route 그룹만 허용하며 NBTI preference axes는 고정 키, ADHD/사이코패스는 동일 제목의 0..4 response signal로 대응한다. 지원하지 않는 비교 신호는 생성하지 않는다.
+- 남은 호환성 위험 구체화: `version: 1`은 저장 JSON 스키마 버전이지 질문지/척도/채점 알고리즘 버전이 아니다. `ArchivedAssessmentReport`에 route/title/createdAt/section title·answered·total·signal 및 리포트 텍스트는 있지만 질문지 버전·채점 규칙 버전·축 정의 버전은 없다. 따라서 향후 동일 route의 질문 또는 척도가 바뀐 뒤에도 기존 기록과 새 기록이 같은 section title로 대응되면 비교 UI가 수치를 나란히 표시할 수 있다. 현재 실제 버전 변경으로 의미가 달라진 보관 레코드는 확인되지 않았고, 지금 버전 정보 없이 임의로 차단하거나 새 필드를 추가하면 기존 기록 호환성과 비교 의도를 추측해 변경하게 되므로 제품 코드·테스트는 수정하지 않음. 향후 질문/척도 변경이 확정될 때 별도 assessment definition version을 생성·보관하고 비교 시 버전 동일성 또는 명시적 호환성 매핑을 적용해야 함.
+- 테스트 범위 한계: 현재 트리의 테스트 파일 목록에서 전용 `AssessmentArchiveStorage` JSON version migration/unsupported-version fixture 회귀 테스트는 발견하지 못했다. 본 검증은 저장·복원·비교 코드 정적 경로 및 CI 전체 단위 테스트에 근거하며, 파일 저장소 런타임/실기기 검증을 주장하지 않음.
+- 기준 HEAD: `11b766a531126a3843a01b87855e05871eaa9384`
+- 정확한 diff 요약: WORK_LOG 끝에 JSON schema version과 assessment-definition version의 구분, 로드 실패/파일 보존 경로, 비교 키 제한, 향후 버전 호환성 위험 및 테스트 범위를 기록.
+- 검증 상태: CI #2839 성공. APK 미빌드, 실기기 UI 및 실제 Android Keystore/파일 I/O 미검증.
