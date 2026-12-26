@@ -1533,8 +1533,8 @@ internal object OneStageScoring {
             else -> "바로 행동할 수 있는 순간과 잠시 멈출 수 있는 순간에 선택이 달라집니다."
         } else null
         // Keep the measured direction and answer-profile analysis in the professional report.
-        // domainStory already includes the numeric distribution, so a second range sentence
-        // would repeat the same evidence.
+        // The professional pattern insight carries the numeric distribution, so a second
+        // range sentence here would repeat the same evidence.
         // The professional report adds measured distribution and variability detail;
         // do not repeat the general report's fixed observation and everyday guidance.
         return listOfNotNull(scene, livedDetail)
