@@ -300,8 +300,11 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
-            ResponseDistributionShape.CENTERED ->
+            ResponseDistributionShape.CENTERED -> if (range >= 3.0) {
+                "중간 수준의 응답이 중심이지만, 일부 문항에서는 경험의 정도가 크게 달라져요."
+            } else {
                 "중간 수준의 응답이 중심을 이루고 있어요."
+            }
             ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
                 EvidenceMetric.FREQUENCY -> "이런 경험은 드물거나 거의 신경 쓰이지 않는다는 응답이 더 많아요."
                 EvidenceMetric.AGREEMENT -> "이 설명에 쉽게 동의하기 어렵다는 응답이 더 많아요."
