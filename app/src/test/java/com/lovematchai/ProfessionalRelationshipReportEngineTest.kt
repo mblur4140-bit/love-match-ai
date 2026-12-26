@@ -114,6 +114,50 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun pairReportDoesNotPromoteTwoAnswerDomainsWhenCoverageIsBroad() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val selectedQuestions = questions.groupBy { it.dimensionId }.flatMap { (dimensionId, items) ->
+            items.take(if (dimensionId == "emotion" || dimensionId == "conflict") 2 else 3)
+        }
+        val sparseIds = setOf("emotion", "conflict")
+        val first = LoveDnaEngine.buildReport(
+            2,
+            selectedQuestions.map { LoveAnswer(it.id, if (it.dimensionId in sparseIds) 1 else 3) },
+            selectedQuestions
+        )
+        val second = LoveDnaEngine.buildReport(
+            2,
+            selectedQuestions.map { LoveAnswer(it.id, if (it.dimensionId in sparseIds) 5 else 3) },
+            selectedQuestions
+        )
+        val compatibility = RelationshipCompatibilityEngine.analyze(
+            first, second, RelationshipContext.ROMANTIC
+        )
+        val report = ProfessionalRelationshipReportEngine.create(
+            compatibility, first, second, RelationshipCoachEngine.create(first, second)
+        )
+        val sparseTitles = sparseIds.map { id ->
+            first.dimensions.first { it.dimension.id == id }.dimension.title
+        }.toSet()
+
+        assertTrue(compatibility.observedCoveragePercent >= 35)
+        assertTrue(compatibility.dimensions.filter { it.dimensionId in sparseIds }.all {
+            it.observedFacetCount == 2
+        })
+        assertFalse(compatibility.strongestAlignment.any { it.dimensionId in sparseIds })
+        assertFalse(compatibility.areasToDiscuss.any { it.dimensionId in sparseIds })
+        assertFalse(report.sections.any { it.title in sparseTitles })
+        assertFalse(report.sharedStrengths.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.adjustmentPoints.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.firstPersonStrengths.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.firstPersonGrowthAreas.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.secondPersonStrengths.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.secondPersonGrowthAreas.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.mutualDynamics.any { note -> sparseTitles.any(note::contains) })
+        assertFalse(report.conversationPlan.any { note -> sparseTitles.any(note::contains) })
+    }
+
+    @Test
     fun pairReportWithSparseResponsesDoesNotInventRelationshipPatterns() {
         val sparseQuestions = LoveDnaEngine.questionsForDepth(2)
             .groupBy { it.dimensionId }
