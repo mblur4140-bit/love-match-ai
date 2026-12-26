@@ -11251,3 +11251,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `f07129ed5a470a74ddee4c310c1ccf62b91291a7`.
 - 회귀 테스트 커밋: `070450ce0c4ea118a473608d4d40632ab204faf5`.
 - 검증 상태: GitHub 저장 확인. 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:15:22 KST — 공통 서술엔진과 단일검사 분포 문구 회귀 assertion 분리
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술엔진 및 단일검사 회귀 테스트
+- 대형 기능 모듈: 응답 분포 문장 검증
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`와 `OneStageScoring.oneStageDistributionNarrative`의 테스트 기대값 구분
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2447에서 356개 중 2개 테스트 실패. 공통 서술엔진 테스트 두 곳의 기대 문장을 단일검사 전용 분포 서술 문장으로 잘못 바꿔, 실제 공통 엔진이 생성하는 기존의 더 구체적인 양끝 집중형 문장과 불일치했음.
+- 변경 내용: 공통 `AssessmentNarrativeEngine.domainStory` 테스트 2곳은 공통 엔진의 실제 문구(뚜렷하게 갈림·중간 응답 드묾)를 기대하도록 복원. 단일검사 전용 두 테스트는 새 분포 문장을 그대로 검증하도록 유지.
+- 기준 커밋: `db4b7297db23e95b429198df16a7910d4f769431`.
+- 테스트 수정 커밋: `bfbccee0998ba686963c56e2429efb8dcbb603b5`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
