@@ -50,10 +50,11 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         val result = DraftAssessmentEngine.analyze(test, answers)
 
-        assertTrue(result.generalText.contains("의 모습을 떠올릴 수 있어요."))
+        assertTrue(result.generalText.contains("예를 들어,"))
+        assertTrue(result.generalText.contains("사람을 떠올릴 수 있어요."))
         assertFalse(result.generalText.contains("같은 장면을 떠올릴 수 있어요."))
-        assertTrue(result.professionalText.contains("일상 장면으로 바꾸어 보면"))
-        assertTrue(result.professionalText.contains("의 모습으로 그려볼 수 있습니다."))
+        assertTrue(result.professionalText.contains("인물 예시로는"))
+        assertTrue(result.professionalText.contains("사람을 들 수 있습니다."))
         assertTrue(result.professionalText.contains("실제 인물의 일화"))
     }
 
