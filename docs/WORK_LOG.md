@@ -16769,3 +16769,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `62a62e2cac59dff14b834b17641eaa05b0b4acd8`.
 - 결과 커밋 SHA: `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`.
 - 검증 상태: 테스트 fixture 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 기준 source/test SHA `a18409e84f1c510f6035d6dcf02a045200ad9de0`의 run #3102는 431 tests 중 이 테스트 1건 실패했으며, 실패 원인은 partial fixture의 점수 선택 불명확이었다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:56:55.500+09:00 KST — 0–100 리포트 지수의 환산값·백분위·진단 경계 명시
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 내 리포트·검사 결과의 전문 지수 시각화
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonReportIndexLabel / NeonReportIndexHero
+- 사용자 요청/이유: 그래프의 수치·단위·변환 기준을 명확히 하고, 측정하지 않은 백분위·진단 점수로 오해되지 않게 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 변경 내용: 전문 리포트의 0–100 표시는 0–4 자기보고 평균을 단순 환산한 값이다. 기존 detail에는 0–4 척도 정보가 있었지만 0–100 값이 백분위나 진단 점수가 아님을 명시하지 않았다. `NeonReportIndexLabel`과 `NeonReportIndexHero`의 안내 문구에 단순 환산이며 백분위·진단 점수가 아니라는 설명을 추가했다. 수치 계산과 그래프는 변경하지 않았다.
+- 기준 HEAD SHA: `bda8c147944e78e14aa22ae660544f64c4fe3213`.
+- 결과 커밋 SHA: `746f06c3e8fb8f11623599219ae077d3c56da80b`.
+- 검증 상태: 설명 문구 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
