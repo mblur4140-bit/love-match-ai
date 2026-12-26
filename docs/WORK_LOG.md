@@ -15982,3 +15982,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 243b7ddd335fd95fcf645f06748a071525e96368
 - 결과 커밋 SHA: 후속 WORK_LOG 기록 커밋에서 확인
 - 검증 상태: RESUME 변경의 GitHub 성공 응답 확인. 다음 단계로 WORK_LOG append-only 기록 추가.
+
+
+## 2026-12-27 07:16:09 KST — 공통 AI 규칙에 계정 독립 재개 명령 명시
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 공통 AI 작업 규칙
+- 대형 기능 모듈: 대화·계정 맥락에 의존하지 않는 재개 진입
+- 작은 세부 모듈: AI_WORK_RULES.md의 세션 시작·빠른 재개 규칙
+- 사용자 요청/이유: 새 계정/새 대화에서 “문서 하나 읽어봐”만으로는 저장소를 식별할 수 없는 문제를 공통 규칙에도 반영.
+- 변경 파일: AI_WORK_RULES.md — 공식 호출을 `mblur4140-bit/love-match-ai theme2-current 재개`로 명시하고, 일반 별칭은 이미 저장소 맥락이 있는 대화에서만 사용하도록 구분.
+- 기준 커밋 SHA: 588fd6eceed2b56cffa9435b0643772242e2e6a9
+- 결과 커밋 SHA: 이 로그 추가 커밋
+- 검증 상태: GitHub update_file 성공 응답에서 규칙 변경 커밋 확인. WORK_LOG append-only 기록 추가.
