@@ -16242,3 +16242,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `d1665433fd1ad1102d7ea39639514349381e1b53`.
 - 결과 커밋 SHA: `d598fb9004ebaaa9df26437c00e9cf59f3003eb1`.
 - 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. 테스트/CI 결과는 확인 전이며 성공으로 간주하지 않는다.
+
+
+## 2026-12-27 08:03:31+09:00 KST — Draft 일반 리포트에 실제 영역 벡터 패턴 시각화 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE Draft 18개 검사 일반·전문 리포트 시각화
+- 작은 세부 모듈: `NeonReportVisuals.kt`의 일반 리포트 데이터 시각화 분기
+- 사용자 요청/이유: 기존 벡터 그래프를 장식이 아닌 분석 도구로 적극 활용해 영역 간 실제 패턴을 이해하도록 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 변경 내용: Draft 검사의 일반 리포트가 기존에는 응답 완료 수(progress)만 보여주던 경로를 개선했다. 동일한 측정 의미·척도로 묶인 실제 영역 평균을 3개 이상 보유한 그룹은 영역명이 표시된 레이더 벡터로, 1~2개 그룹은 독립 영역 미터로 보여준다. 서로 다른 측정 기준은 합산하지 않는다는 설명을 표시한다. 전문 리포트의 상세 지수·수치 목록은 유지해 일반/전문 정보 깊이를 구분했다.
+- 기준 커밋 SHA: `ae58591be30864ae2687e434944856b25424c899`.
+- 결과 커밋 SHA: `9e52be368259a8b1e8a75e00a9cb18f1e7fe5a61`.
+- 검증 상태: GitHub 파일 업데이트 커밋 성공. 기존 `reportDraftIndexGroups` 단위 테스트가 동일 metric/meaning 그룹 분리와 가중 평균을 검증하지만, 새 Compose 렌더 분기는 CI 결과 확인이 필요하다. 실제 Android 화면/기기 검증 및 APK 빌드는 수행하지 않았다.
