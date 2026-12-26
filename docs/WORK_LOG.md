@@ -14849,3 +14849,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `11b766a531126a3843a01b87855e05871eaa9384`
 - 정확한 diff 요약: WORK_LOG 끝에 JSON schema version과 assessment-definition version의 구분, 로드 실패/파일 보존 경로, 비교 키 제한, 향후 버전 호환성 위험 및 테스트 범위를 기록.
 - 검증 상태: CI #2839 성공. APK 미빌드, 실기기 UI 및 실제 Android Keystore/파일 I/O 미검증.
+
+
+## 2026-12-27T01:24:30+09:00 KST — 전문 리포트 비채점 응답 회귀 테스트 기대 문구 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 서술 검증
+- 대형 기능 모듈: 영역별 점수화 응답·비채점 응답의 일반/전문 리포트 고지
+- 작은 세부 모듈: DraftAssessmentEngine.analyze, domainNarrative, unscoredResponseNote, DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: “계속해봐”; CI #2822/#2823의 동일 테스트 실패 원인을 재현 가능한 코드 분기와 assertion 문구를 대조해 바로잡음.
+- 실패 원인: 해당 테스트의 BIP-13 답변은 점수화된 기간 선택(3), BIP-24는 비채점 불확실 응답(5)이다. 이 조합은 bipolarDurationNoEpisodeNarrative 특수 분기가 아니라 일반 전문 domainNarrative의 uncertaintyCount 상세 분기를 탄다. 따라서 전문 리포트는 “점수화되지 않은 1개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다.”를 출력한다. 테스트는 다른 조합(특수 지속 기간 서술의 unscoredResponseNote)에서 사용하는 “점수 산출에서 제외했습니다” 문구를 잘못 기대하고 있었다.
+- 변경 내용: 전문 리포트 assertion을 실제 해당 분기의 전체 출력 문구로 교체. 일반 리포트 assertion과 특수 BIP-13/BIP-24 혼합 응답 회귀 테스트는 유지. 제품 소스 및 기존 검증 강도는 변경하지 않음.
+- 기준 커밋: a1f7412ec1aff77a91b7fabc665cf326e79acedb
+- 테스트 변경 커밋: 7f94df3227435afc386e930ff867021d084cef17
+- 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
+- 검증 상태: CI #2822/#2823의 실패 테스트·행 번호·실제 Kotlin 분기를 대조해 원인을 특정하고 assertion 수정 저장을 확인. 수정 커밋의 CI 실행/결과 대기. APK 미빌드, 실기기 UI 미검증.
