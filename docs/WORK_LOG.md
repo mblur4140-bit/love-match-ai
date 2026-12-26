@@ -11373,3 +11373,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `a9dc67cb17c3c20f393d8ace3ee2a769aef3b4d8`.
 - 테스트 수정 커밋: `72ebb100c4dd91461efded51bb1e77412329a895`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:28:31 KST — 단일검사 분포 중복 제거 후 공통 일반 문장 회귀 기대값 정합성 수정
+
+- 앱 페이지: N/A — NBTI·ADHD·사이코패스 단일검사 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 공통 패턴 서술과 단일검사 fallback 결합
+- 작은 세부 모듈: `OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 분포 중복 제거 후 해당 테스트는 공통 패턴 분석기가 이미 출력한 영역을 전용 fallback에서 제외하도록 바뀌었지만, assertion은 제거된 fallback 문장을 계속 기대하고 있었음.
+- 변경 내용: 일반 리포트 assertion을 실제 공통 패턴 분석기가 생성하는 양끝 집중형 문장으로 변경. 동일 영역 설명이 한 번만 출력되는 횟수 검사는 유지.
+- 기준 커밋: `ec4eef1e2a4979f733b019abd022a2366e6bb658`.
+- 테스트 수정 커밋: `a305ade3d2171128b3a46d5c5d73b52b9b123b4f`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
