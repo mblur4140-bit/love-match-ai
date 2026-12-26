@@ -15220,3 +15220,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 변경 커밋: 914557b92af14616064ed810f75256b8d9fa2d4e
 - 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
 - 검증 상태: 회귀 assertion 저장 확인. 수정 커밋과 후속 로그 커밋의 CI 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T05:15:00+09:00 KST — 맥락 전용 문체 변경의 근거 부족 판정 및 원복
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 추가 18개 검사 일반/전문 리포트 (라우트 118–135)
+- 대형 기능 모듈: DraftAssessmentEngine 공통 맥락 전용 서술
+- 작은 세부 모듈: domainNarrative, contextOnlyNarrative, DraftAssessmentBankTest.contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 앞선 문체 감사의 후속 검토에서 전문 리포트의 공통 서술 톤과 일관성을 재검증.
+- 사실 정정: 앞선 항목은 전문 리포트에서 맥락 전용 문구의 구어체가 부적절하다고 판단했으나, 현재 전문 리포트의 `storyLevel`·제한 근거·양극성 맥락 서술도 동일한 친근한 해요체를 공통 사용한다. 프로젝트 규칙은 전문 리포트에 추가 근거·해석을 요구하지만 격식체로 바꾸라는 문체 기준은 두지 않는다. 따라서 맥락 문구만 격식체로 바꾸면 같은 전문 리포트 안에서 문체가 오히려 혼합된다. ALC-04 테스트는 원래 의도된 공통 친근 문체와 점수 제외 경계를 확인하는 것이며, 구어체 자체를 결함으로 볼 근거가 없다.
+- 변경 내용: `contextOnlyNarrative(domain, professional)` 임시 분기와 그에 맞춘 문체 assertion을 원래 공통 서술로 원복했다. 원본 함수 시그니처·문장 및 기존 점수 제외 assertion을 복원했다. 이 변경으로 사용자 응답·점수·맥락 처리에는 차이가 없다.
+- 기준 커밋: 1a195dc64204c806b52a7c46eeba12416f1ef06d
+- 소스 원복 커밋: 7841f92afdf0cfe4d3230877cb0f65fe5dfd1c1b
+- 테스트 원복 커밋: d088eb6ff6559def2130c7de7b203dc8a3d96669
+- 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
+- 검증 상태: 소스 helper와 테스트의 기존 내용이 저장소 blob SHA 기준 원본으로 복원된 것을 확인했다. 임시 수정의 CI는 완료 여부를 별도로 확인하며, 원복 이후 최신 HEAD 단위 테스트 재실행 대기. APK 미빌드, 실기기 UI 미검증.
