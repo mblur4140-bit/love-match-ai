@@ -14913,3 +14913,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - 기준 `6a761e94eac2e63a510c8f2120cdc083867c38ab` → `a07d290817b2ef152948ba76a878690a5534cb9f`: `recordsBeforeAppend`에 decoder 주입 지점을 추가해 누락·정상·손상 저장소의 append 게이트를 독립 테스트할 수 있도록 함.
   - 기준 `a07d290817b2ef152948ba76a878690a5534cb9f` → `30bdf48bdf22ec4152d4637404a123a28caf3d8f`: 최초 저장은 빈 목록에서 시작, 손상 저장소는 append 차단, 정상 저장소는 decoder에 전달되는지 확인하는 세 단위 테스트 추가.
 - 검증 상태: 세 커밋의 실제 Git diff와 현재 소스/테스트를 확인. 해당 커밋들의 전체 CI #2843/#2844/#2845는 `DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses`의 기존 assertion 실패로 실패했으며, 스냅샷 테스트의 독립 성공 여부는 해당 실행 요약만으로 분리 확인할 수 없음. 후속 assertion 정정 커밋 CI #2848 및 최신 HEAD CI #2849 결과 추적 중. APK 미빌드, 실기기 UI 및 실제 SharedPreferences 런타임 I/O 미검증.
+
+
+
+## 2026-12-27T01:29:59+09:00 KST — ACTIVE 추가 검사 제한 근거 서술의 지표 라벨 회귀 범위 확장
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 서술 엔진 및 단위 테스트
+- 대형 기능 모듈: 점수화 근거 1~2개인 영역의 일반·전문 리포트 제한 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `limitedEvidenceNarrative`, `metricLabel`, `DraftAssessmentBankTest.limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “진행해줘”; 앞선 제한 근거 분기 오류를 바로잡은 뒤, 기존 단일 불안 검사 테스트에만 의존하지 않고 실제 ACTIVE 추가 검사에서 사용하는 측정 의미·지표 조합이 제한 근거 서술에 올바르게 반영되는지 확대 검증.
+- 조사 결과: `limitedEvidenceNarrative`는 `metricLabel(domain.metric)`을 사용한다. QUANTITY 라벨은 현재 일반 함수에서 “음주량”으로 고정되어 있으나, 현재 ACTIVE 18개 검사 질문은행의 실제 규칙에서 QUANTITY는 음주 경험 문항에만 사용되고 PERSONAL_RESOURCE+QUANTITY 조합은 존재하지 않는다. 자원 활용량 QUANTITY 문구는 `interpretationFor`와 `storyLevel`의 의미별 경로에서 지원되지만 현재 실제 질문 규칙에는 연결되어 있지 않다. 따라서 잠재적 일반화 위험을 현재 사용자에게 노출되는 재현 결함으로 단정하지 않고 제품 소스는 수정하지 않았다.
+- 변경 내용: 실제 DraftAssessmentBank의 문항을 domain/meaning/metric으로 그룹화하고, 현재 활성화된 각 meaning/metric 조합의 1개 및 가능한 경우 2개 점수화 응답을 구성해 일반·전문 리포트의 제한 근거 문구가 실제 측정 지표 라벨을 사용하는지 검증하는 회귀 테스트를 추가했다. 테스트는 점수화 가능한 단일 선택 문항만 사용하고 비채점·맥락·안전 문항을 제외한다.
+- 기준 커밋: `497f41bddc49f0c01948bd8db82c47977e0e08c8`
+- 테스트 수정 커밋: `f56112da093876a598580aeca4b36ef9e5c8c084`
+- 결과 커밋: 본 WORK_LOG append 커밋
+- 검증 상태: 실제 저장소 질문 규칙 및 현재 ACTIVE 범위 정적 대조 완료. 새 테스트의 컴파일·실행 결과는 새 push CI 대기. 기존 CI #2848/#2849 결과도 추적 중. APK 미빌드, 실기기 UI 미검증.
