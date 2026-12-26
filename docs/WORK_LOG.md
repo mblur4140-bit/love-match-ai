@@ -13573,3 +13573,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `d2ff3a7e5de63ce23fe5c4d409543ef4077919b8`
 - 정확한 diff 요약: 코칭 엔진은 추정 포함 영역 평균 정렬을 직접 측정 세부 응답 기반 비교로 교체하고, 근거 범위 기준을 적용. 회귀 테스트는 영역별 한 문항만 응답한 두 사람의 차이 단정이 나오지 않는지와 완전 응답의 차이 안내 유지 여부를 확인.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 단위 테스트 CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-26T17:18:24 KST — 관계 코칭 문장 보간 및 개인별 근거 표현 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 두 사람 관계 심층 리포트 및 관계 코칭 결과
+- 대형 기능 모듈: 직접 측정 응답 기반 관계 차이 설명과 개인별 코칭 메시지
+- 작은 세부 모듈: `RelationshipCoachEngine.create`의 `sharedUnderstanding`, `nextConversation`, `firstLetter`, `secondLetter`; `RelationshipEngineTest.relationshipCoachUsesBothReportsAndCreatesWeeklyPractices`
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipCoachEngine.kt`, `app/src/test/java/com/lovematchai/RelationshipEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 코칭 근거 기준 적용 후 정적 재검토에서 문자열 보간 이스케이프가 남으면 화면에 변수식이 그대로 노출될 수 있고, 개인별 편지에 추정 포함 영역 평균의 성향 문구가 남는 문제를 추가 확인.
+- 변경 내용: Kotlin 문자열 보간을 정상화하고, 개인별 편지는 추정 포함 영역의 성향을 단정하지 않고 직접 비교 가능한 세부 선택이 확인됐다는 범위로 표현. 회귀 테스트에 출력 문자열의 미치환 변수식 부재와 새 근거 문구를 확인하는 assertion 추가. 점수·문항·채점·분류·저장·권한·UI는 변경하지 않음.
+- 기준 커밋: `334e5011dd38d3429ae40b0c41c13a37f4553f42`
+- 소스 커밋: `cb85543da9d6ff2e501f316bc12fda8d5020ad53`
+- 테스트 커밋: `909a35837bab55ef03b7f87b06cbb473c5970e81`
+- 정확한 diff 요약: 코칭 메시지의 문자열 보간 수정, 개인별 편지의 추정 성향 문구 제거 및 직접 응답 근거 표현으로 교체, 관련 회귀 assertion 4개 추가.
+- 검증 상태: 소스·테스트 커밋 저장. 최신 HEAD CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
