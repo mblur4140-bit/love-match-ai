@@ -29,7 +29,7 @@ class OneStageNarrativeContextTest {
         )
 
         assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
-        assertTrue(result.generalText.contains("실행 부담을 낮게 보고한 응답이 더 많아요."))
+        assertTrue(result.generalText.contains("실행 부담은 낮은 쪽 응답이 더 많아요."))
         assertFalse(result.generalText.contains("다만 1개 문항에서는 실행 부담이 크다고 답했어요."))
         assertFalse(result.professionalText.contains("양끝 집중형"))
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
@@ -171,7 +171,7 @@ class OneStageNarrativeContextTest {
         }
         val result = OneStageScoring.analyze(test, questions, answers)
 
-        assertTrue(result.generalText.contains("해당 선택 경향을 낮게 보고한 응답과 높게 보고한 응답이 함께 나타나며"))
+        assertTrue(result.generalText.contains("낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 응답은 드물어요."))
         assertFalse(result.generalText.contains("실행이 수월한 응답"))
         assertFalse(result.generalText.contains("실행이 쉽지 않은 응답"))
     }

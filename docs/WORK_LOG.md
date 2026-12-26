@@ -13411,3 +13411,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `429d8a15f3694c566fa38d3ed8e2a7b2100b5234`
 - 정확한 diff 요약: `DraftAssessmentScoring.kt`의 SYMPTOM_EXPERIENCE/ENDORSED_BEHAVIOR 점수대 문장 5곳 교체, `DraftAssessmentBankTest.kt`의 기존 기대값 1곳 갱신 및 다섯 점수대 검증 1건 추가, 본 기록 append-only 추가.
 - 검증 상태: 변경 대상 문자열 5곳과 기존 테스트 기대값 1곳의 유일성을 확인. CI #2701은 이전 커밋에서 실행 중이며, 이 신규 커밋 push 후 전체 단위 테스트 재검증 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:45:20 KST — 공통 응답 분포 문구 변경에 따른 통합 테스트 기대값 정합
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 검사 일반 리포트 공통 서술 엔진 통합 테스트
+- 대형 기능 모듈: 단일 검사 응답 분포와 공통 행동 경험 서술 연결
+- 작은 세부 모듈: `OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer`, `psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2701(run 51917027559)에서 386개 중 2개 실패를 확인. 두 테스트가 공통 서술 엔진에서 이미 교체한 ADHD 낮은 실행 부담 및 사이코패스 양끝 선택 분포의 과거 문장을 계속 기대함.
+- 변경 내용: 두 통합 테스트의 기대 문자열을 현재 공통 서술 엔진의 “실행 부담은 낮은 쪽 응답이 더 많아요”, “낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 응답은 드물어요”로 동기화. 제품 서술 코드·점수·문항·분포 기준·UI는 변경하지 않음.
+- 기준 커밋: `f0d3affe2ee51597c9c2cd13a5724d93b16b613a`
+- 정확한 diff 요약: `OneStageNarrativeContextTest.kt`의 기존 assertion 기대 문자열 2곳 교체, 본 기록 append-only 추가.
+- 검증 상태: CI #2701 실패 테스트 2개의 이름·줄 번호 및 실제 공통 생성 문자열을 소스와 대조. 신규 커밋 push 후 전체 단위 테스트 재검증 예정. APK 미빌드, 실기기 미검증.
