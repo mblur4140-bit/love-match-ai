@@ -1294,11 +1294,11 @@ internal object DraftAssessmentEngine {
         }
         return when {
             hasDuration && professional ->
-                "점수화된 지속 기간 응답 ${domain.scoredCount}개에 해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어, 하나의 지속 기간으로 요약하지 않습니다."
+                "두 지속 기간 문항 중에는 해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어, 하나의 지속 기간으로 요약하지 않습니다."
             hasDuration ->
                 "기간 문항 중에는 해당 시기가 없었다는 답과 실제 기간을 선택한 답이 함께 있어, 지속 기간을 하나로 단정하지 않아요."
             allDurationItemsConfirmNoEpisode && professional ->
-                "점수화된 지속 기간 응답 ${domain.scoredCount}개에서 최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다는 응답이 확인됩니다. 이를 짧은 지속 기간을 보고한 것으로 해석하지 않습니다."
+                "최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다는 응답이 확인됩니다. 이를 짧은 지속 기간을 보고한 것으로 해석하지 않습니다."
             allDurationItemsConfirmNoEpisode ->
                 "최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다고 답했어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."
             hasUnresolvedAnswer && professional ->
