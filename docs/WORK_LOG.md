@@ -10434,3 +10434,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `ecfce0179bb95249afc5705435eb198cd3db8cfa`, `226776eb5c05ab92a70b8bcf8c1a95283e707872`.
 - 테스트 커밋: `d63efe1dcea954945ec5175435eb198cd3db8cfa` (초기 테스트), `fcf7a028b5d511df66f51a10b65a62f9c6d01008`, `67527a57b6433cd45eb94b5efae31c370b3fcdbf` (최종 fixture 보정).
 - 검증 상태: 최종 소스·테스트 파일의 브랜치 반영 확인. 응답 낮음·중간·높음과 ADHD·사이코패스 양쪽의 회귀 테스트 코드 작성 완료. CI 컴파일·단위 테스트 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T10:40:12.290+09:00 KST — 단일검사 서술 변경에 맞춘 기존 회귀 테스트 정합성 수정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 단일검사 서술형 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`, `behaviorReportsUseTheForwardZeroToFourSignalBands`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 이전 서술 표현을 고정 검사하던 두 테스트가 응답 수준별 새 문장 정책과 충돌하여 CI 단위 테스트 실패.
+- 변경 내용: 내부 용어 `자기보고 신호`를 기대하던 검증을 제거하고, 낮음·중간·높음 구간에서 새 생활 언어가 표시되는지 확인하도록 갱신. 문항·채점·분석 로직은 변경하지 않음.
+- 기준 HEAD: `2cef6ae6480f7f64c0c16ab2af1a15442cdac47f`.
+- 테스트 수정 커밋: `5a744805e693fdea01df1af730dd8db36afcb7ac`.
+- 검증 상태: 새 커밋 CI `51878785899` 실행 중. 이전 실패는 컴파일 오류가 아니라 기존 테스트 2개의 오래된 문구 기대값 때문임을 확인. APK 미빌드.
