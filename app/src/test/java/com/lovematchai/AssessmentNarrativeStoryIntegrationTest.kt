@@ -305,6 +305,87 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(sections[1].professionalText.contains("짧게 메모해 보세요"))
     }
 
+    @Test fun lessEstablishedResourceChallengeUsesGentleResponseBasedLanguage() {
+        val storyEvidence = (1..3).map { index ->
+            AssessmentEvidenceUnit(
+                questionId = "STORY-$index",
+                facetId = "reviewed-resource",
+                facetLabel = "자기 수용",
+                prompt = "자원을 어떻게 활용하나요?",
+                selectedResponses = listOf("자원을 활용한다."),
+                rawSignals = listOf(2),
+                interpretedSignal = 2.0,
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                polarity = EvidencePolarity.POSITIVE,
+                contextTags = emptySet(),
+                signalDirections = listOf("positive"),
+                isContextOnly = false,
+                isSafetySignal = false
+            )
+        }
+        val contrastEvidence = (1..3).map { index ->
+            AssessmentEvidenceUnit(
+                questionId = "CONTRAST-$index",
+                facetId = "contrast-resource",
+                facetLabel = "관계 경계",
+                prompt = "관계에서 경계를 어떻게 세우나요?",
+                selectedResponses = listOf("경계를 세운다."),
+                rawSignals = listOf(0),
+                interpretedSignal = 0.0,
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                polarity = EvidencePolarity.POSITIVE,
+                contextTags = emptySet(),
+                signalDirections = listOf("neutral"),
+                isContextOnly = false,
+                isSafetySignal = false
+            )
+        }
+        fun facet(id: String, label: String, evidence: List<AssessmentEvidenceUnit>, mean: Double) =
+            AssessmentFacetProfile(
+                facetId = id,
+                facetLabel = label,
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                totalQuestions = 3,
+                answeredQuestions = 3,
+                scoredResponses = 3,
+                meanSignal = mean,
+                signalRange = 0.0,
+                evidence = evidence
+            )
+        val facets = listOf(
+            facet("reviewed-resource", "자기 수용", storyEvidence, 2.0),
+            facet("contrast-resource", "관계 경계", contrastEvidence, 0.0)
+        )
+        val profile = AssessmentEvidenceProfile(
+            assessmentId = "resource-contrast-audit",
+            title = "자원 대비 표현 검증",
+            timeframe = "평소 경험",
+            totalQuestions = 6,
+            answeredQuestions = 6,
+            answerCoverage = 1.0,
+            facets = facets,
+            evidence = storyEvidence + contrastEvidence
+        )
+        val match = AssessmentNarrativeStoryMatch(
+            storyId = "self-acceptance",
+            facetId = "reviewed-resource",
+            metric = EvidenceMetric.FREQUENCY,
+            evidenceQuestionIds = storyEvidence.map { it.questionId },
+            semanticTags = emptySet(),
+            contrastFacetIds = listOf("contrast-resource"),
+            contrastKind = AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE,
+            contrastMetric = EvidenceMetric.FREQUENCY
+        )
+
+        val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
+        assertTrue(section.generalText.contains("관계 경계에서는 자원을 자주 활용한다는 응답이 이번 검사에서 두드러지지 않았어요."))
+        assertFalse(section.generalText.contains("긍정적인 응답은 상대적으로 적었어요."))
+        assertTrue(section.professionalText.contains("관계 경계에 대한 긍정적 자기보고는 낮은 편이었습니다."))
+    }
+
     @Test fun everyReviewedResourceStoryHasItsOwnPracticalActionAndPositiveOutcome() {
         val evidence = (1..3).map { index ->
             AssessmentEvidenceUnit(
