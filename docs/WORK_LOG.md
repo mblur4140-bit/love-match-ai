@@ -13767,3 +13767,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `a177be7e97296b80009fb5f8d32a7f13111df4a1`
 - 정확한 diff 요약: `ranked`를 영역별 직접 응답 3개 이상으로 필터링; CORE DNA 코칭·주간 실천 계획에서 미충족 영역 제외; 전체/소수 응답 회귀 assertion 5개 추가.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-26T17:37:39 KST — 관계별 NBTI 근거 부족 회귀 테스트 CI fixture 오류 해소
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 연애·우정·직장·가족 관계별 NBTI 쌍 전문 리포트
+- 대형 기능 모듈: 근거 부족 축 비교 차단 회귀 테스트 검증
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.contextPairReportDoesNotCompareInsufficientAxesOrSparseCompatibility`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 초기 회귀 테스트 CI #2743(run ID `51922230606`) 및 #2744(run ID `51922263195`)에서 동일 테스트가 실패해 원인을 확인.
+- 변경 내용: 실패 원인은 제품 코드가 아니라 관계별 NBTI 레벨 0의 16문항 fixture가 축별 4개 응답을 제공해 `응답 더 필요` 조건을 충족하지 못한 테스트 설정이었음. 축별 1문항만 남기는 fixture로 수정한 결과 CI #2745(run ID `51922334371`)에서 전체 395개 단위 테스트 성공. 제품 코드 변경 없음.
+- 기준 커밋: `551e2a33c74a95595f25e78dea82b4cda803f81c`
+- 수정 커밋: `7e3b5b9bbfe3c4cc33f7d29bbb485ec2fdeb555d`
+- 검증 상태: #2743/#2744의 테스트 fixture 실패 원인을 확인하고 수정 후 #2745 전체 단위 테스트 성공을 확인. APK 미빌드, 실기기 UI 미검증.
