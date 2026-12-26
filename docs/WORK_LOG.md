@@ -10510,3 +10510,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `b5ad8dad0b2f57230237da67028dc1cdd42115ad`.
 - 테스트 수정 커밋: `0113d3a864086458588025f6f9e124086c660bb5`.
 - 검증 상태: 실패 원인 확인 및 테스트 수정 저장 확인. 수정 커밋의 CI 재실행 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T10:54:19+09:00 KST — 복수 강점 이야기의 반복 문장 구조 분리
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 결과 리포트(114–116, 118–135)
+- 대형 기능 모듈: 일반·전문 리포트의 근거 기반 이야기형 강점 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 1·2번째 이야기 문장 조립 및 `AssessmentNarrativeStoryIntegrationTest.multipleStrengthStoriesVaryTheirOpeningsAndShareOneEvidenceCaveat`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 두 개 이상의 강점 이야기가 매번 같은 '특히 ... 자원을 활용하면 ... 그 결과 ... 예를 들어' 구조와 전문 리포트의 동일한 한계 안내를 반복해 읽는 흐름이 기계적으로 느껴질 수 있었음.
+- 변경 내용: 첫 번째와 두 번째 이야기의 일반 리포트 도입 및 설명 순서를 다르게 구성. 전문 리포트도 첫 이야기는 '전환 조건·근거', 두 번째는 '다른 적용 장면·근거'로 분리. 두 번째 이야기에서 이미 설명한 부담/자원 맥락을 반복하지 않으며, 실제 인물 일화가 아니라는 공통 한계 안내는 전문 리포트에서 첫 이야기 뒤 한 번만 표시. 이야기 예시·근거 문항 수·점수/유형 산출은 변경하지 않음.
+- 기준 HEAD: `178d590959ac92468621c9097dffce5f98f138f4`.
+- 서술 조립 소스 커밋: `5b2ab73bd2e77e1b2c0da8453f345f669ba57723`.
+- 회귀 테스트 커밋: `fcf6e178a5babc890fe0a940b4dac86bbaad7cad`.
+- 모듈 맵 커밋: `5c1e1a04b0556e80acadae0573617e77025d62e3`.
+- 검증 상태: 회귀 테스트 추가 완료. 최신 CI 결과 대기. APK 미빌드, 실제 앱 UI 미검증.
