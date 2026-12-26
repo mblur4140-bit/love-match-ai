@@ -15287,3 +15287,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: e4224ee5488e8857176d1cb9e1e6063cf98465bd
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 CI #2889 성공과 route 123 후보 순서 감사의 과거 기록 대조·정정만 추가.
 - 검증 상태: #2889 단위 테스트 성공. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+## 2026-12-27T05:33:05.328+09:00 KST — CI #2890 확정 및 점수 제외 응답의 일반·전문 리포트 조립 경로 감사
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 인프라의 정적 코드·단위 테스트 감사
+- 대형 기능 모듈: 추가 18개 검사 점수화·영역별 일반/전문 리포트 조립 및 Theme 2 단위 테스트 CI
+- 작은 세부 모듈: DraftAssessmentEngine.domainNarratives, domainNarrative, unscoredResponseNote, omittedUnscoredResponseNote, generalNarrative, professionalNarrative 및 DraftAssessmentBankTest의 점수 제외 응답 회귀 테스트
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 이전 작업을 이어 최신 공식 브랜치 CI 결과를 확정하고, 서로 다른 영역·의미·지표에 점수화되지 않은 응답이 섞일 때 일반/전문 리포트의 누락 안내가 중복되거나 빠지는지 점검.
+- CI 결과: #2890 run 52004182591, job 160791214016이 완료(success)했다. 대상 브랜치는 theme2-current, head SHA는 371136f2a7de788ff1e1e81bb9539f87c538bb45이며 canonical source 확인과 “Compile and run unit tests (no APK packaging)”를 포함한 모든 job 단계가 성공했다.
+- 정적 감사: 부분 점수화된 영역 묶음은 domainNarrative가 해당 영역의 점수화되지 않은 문항 수를 계산해 개별 영역 서술에 포함한다. 완전히 점수화되지 않은 일반 응답 영역은 영역 본문에서 제외하고 omittedUnscoredResponseNote가 별도로 집계하며, 맥락 전용·안전 확인·양극성 반복 횟수 미정 항목은 이 집계에서 제외한다. 따라서 부분 점수화 경로와 완전 미점수화 경로 사이에 동일 응답을 이중 집계하거나 누락하는 경로는 확인되지 않았다. 일반·전문 리포트는 같은 범위의 집계 결과를 각 문체에 맞게 출력한다.
+- 회귀 테스트 대조: fullyUnscoredDomainDisclosesUncertainResponsesWithoutInventingDomainNarrative, fullyUnscoredRememberDifficultyIsDisclosedWithoutDomainInference, generalAndProfessionalReportsDiscloseExcludedUncertainResponses, bipolarNoEpisodeAndUncertainDurationDiscloseExcludedResponse가 완전 미점수화, 부분 점수화, 양극성 특수 서술 경로의 제외 안내를 각각 검증한다.
+- 판정: 이번 소스·테스트 대조에서 재현 가능한 누락 또는 이중 집계 결함은 확인되지 않았다. 같은 표시 영역 안에 서로 다른 의미/지표의 부분 미점수화 묶음이 복수로 존재할 때 각 묶음별 안내가 반복될 수 있으나, 이를 전역 한 문장으로 합쳐야 한다는 제품 규칙이나 현재 사용자 영향의 재현 근거는 확인하지 못했으므로 변경하지 않았다.
+- 기준 커밋: 371136f2a7de788ff1e1e81bb9539f87c538bb45
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 #2890 CI 결과와 점수 제외 응답 조립 경로 감사 결과를 append-only 추가.
+- 검증 상태: #2890 단위 테스트 CI 성공. 이번 감사는 현재 소스·회귀 테스트의 정적 대조이며 별도 로컬 Gradle 실행은 하지 않았다. APK 미빌드, 실기기 UI·Android 런타임 미검증.
