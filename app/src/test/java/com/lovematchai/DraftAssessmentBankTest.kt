@@ -96,7 +96,7 @@ class DraftAssessmentBankTest {
         val autism = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
         assertEquals(23, autism.questions.size)
         val autismImpact = DraftAssessmentEngine.ruleFor(autism, autism.questions.first { it.id == "AUT-17" })
-        assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT, autismImpact.meaning)
+        assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, autismImpact.meaning)
         assertEquals(EvidenceMetric.IMPACT, autismImpact.metric)
         assertEquals(5, autismImpact.options.size)
 
@@ -478,6 +478,28 @@ class DraftAssessmentBankTest {
                 assertFalse("$questionId professional must not repeat the selected choice", result.professionalText.contains(selected))
             }
         }
+    }
+    @Test fun autismNeutralTraitsAndFunctionalImpactUseSeparateInterpretationMeanings() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        listOf("AUT-01", "AUT-06", "AUT-10", "AUT-11").forEach { id ->
+            val rule = DraftAssessmentEngine.ruleFor(test, test.questions.single { it.id == id })
+            assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT, rule.meaning)
+            assertEquals(EvidenceMetric.AGREEMENT, rule.metric)
+        }
+        listOf("AUT-17", "AUT-22", "AUT-23").forEach { id ->
+            val rule = DraftAssessmentEngine.ruleFor(test, test.questions.single { it.id == id })
+            assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, rule.meaning)
+            assertEquals(EvidenceMetric.IMPACT, rule.metric)
+        }
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY) DraftAssessmentEngine.SKIPPED_ANSWER else 4
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertTrue(result.domains.any { it.domain == "관심의 집중과 반복" && it.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT })
+        assertTrue(result.domains.any { it.domain == "생활 기능 영향" && it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE })
+        assertTrue(result.generalText.contains("중립적 특성"))
+        assertTrue(result.professionalText.contains("해당 경험의 보고 수준을 보여주는 단서"))
     }
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
