@@ -143,6 +143,12 @@ class AssessmentNarrativePlannerTest {
         }
         assertTrue(professional(negativeSignals).contains("음의 방향 선호 응답이 더 많이 나타난 분포입니다."))
         assertTrue(professional(positiveSignals).contains("양의 방향 선호 응답이 더 많이 나타난 분포입니다."))
+
+        val polarizedSignals = listOf(-2.0, -2.0, 2.0, 2.0)
+        assertTrue(preference(polarizedSignals).contains("서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."))
+        assertTrue(professional(polarizedSignals).contains(
+            "음의 방향과 양의 방향 선호가 함께 나타나고 중간 선택은 드문 양끝 집중형입니다."
+        ))
     }
 
     @Test fun oneSidedExtremeResponsesAreNotPolarized() {
