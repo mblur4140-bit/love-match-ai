@@ -10311,3 +10311,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `06f239466bf6bb58218d2932eaf5c77adb258e17`.
 - 회귀 테스트 커밋: `b0208e1b4a171730f929efcf2b31923040e5cbb8`.
 - 검증 상태: 소스 및 회귀 테스트 저장 확인. 신규 CI 실행 및 테스트 결과 대기. 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:45:29.737+09:00 KST — 공통 패턴 분석기의 상반 응답 임계값 정합성 수정
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답 분석 모듈
+- 대형 기능 모듈: 응답 패턴 분석 및 리포트 분포 해석 기준
+- 작은 세부 모듈: `AssessmentPatternAnalyzer.hasOpposingResponses`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentPatternAnalyzer.kt`, `app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 앞선 수정에서 Draft 분석기와 이야기형 서술 엔진은 0~4 척도의 0.5 이하·3.5 이상을 상반 응답으로 통일했지만, 공통 `AssessmentPatternAnalyzer`에는 이전 1.0 이하·3.0 이상 기준이 남아 있어 분석기 간 판정이 여전히 달랐음.
+- 변경 내용: 공통 분석기도 0.5 이하와 3.5 이상이 함께 있을 때만 상반 응답으로 분류하도록 통일. 1.0·3.0 응답 조합은 일반 변동으로 유지하고, 정확히 0.5·3.5 경계는 상반 응답으로 판별하는 회귀 테스트 추가. 점수 평균·범위·기타 상태 기준은 변경하지 않음.
+- 기준 브랜치 HEAD: `f1bcaae11dca0d486ec5334d11d2f1270c00610e`.
+- 소스 커밋: `70f1884879a47614a1e920554fb8bf135d037f06`.
+- 회귀 테스트 커밋: `f1bcaae11dca0d486ec5334d11d2f1270c00610e`.
+- 검증 상태: 소스 및 테스트 저장 확인. CI 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
