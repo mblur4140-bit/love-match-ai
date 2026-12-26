@@ -16347,3 +16347,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 40e4154a364c3831a2160f4ac8894cb9871a10e8.
 - 결과 커밋 SHA: 1343df7c2de34cb6b588b43d060b591d70c2fcd3.
 - 검증 상태: GitHub 파일 업데이트 커밋 성공. 새 문자열 보정·근거량 UI의 CI/테스트 결과는 확인 전이며 성공으로 간주하지 않는다.
+
+
+## 2026-12-27 08:09:05+09:00 KST — Draft 벡터 축별 점수화 응답 수 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 결과·내 리포트
+- 대형 기능 모듈: Draft 영역 벡터 데이터 근거량
+- 작은 세부 모듈: NeonAssessmentDesignTest.kt의 route 124 metric/meaning 그룹 fixture
+- 사용자 요청/이유: 그래프에 표시하는 영역별 평균과 근거 응답 수가 원본 데이터에 정확히 대응해야 한다.
+- 변경 파일: app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt.
+- 변경 내용: 스트레스 지수 레이더 축의 업무·관계 영역 평균(3.0, 1.0)에 대응하는 점수화 응답 수(3개, 1개)를 검증하도록 추가했다. 기존 영역명·평균·가중 종합값 및 metric/meaning 분리 검증은 유지했다.
+- 기준 커밋 SHA: 0c9292658c735f07283af42db7ff32ece6b33d1d.
+- 결과 커밋 SHA: 4449d0e4071f774b4ce6d39ef204549d84ab92da.
+- 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. CI/단위 테스트 결과는 확인 전이며 성공으로 간주하지 않는다.
