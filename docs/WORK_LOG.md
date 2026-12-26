@@ -15757,3 +15757,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: e231cc788371932cfa8e3d22878f57bd829d292f
 - 결과 커밋: b70960fde2362f639a916adda8331159bf153892
 - 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서 규칙 변경만 수행했으며 Android 소스·테스트·APK는 변경하지 않음. 이 커밋 이후 CI는 최종 확인 전.
+
+
+## 2026-12-27T06:45:27.006+09:00 KST — 루트 프로젝트 규칙에 현재 작업 상태 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 프로젝트 공통 규칙
+- 대형 기능 모듈: 세션 재개 및 현재 작업 맥락 보존
+- 작은 세부 모듈: PROJECT_RULES.md의 CURRENT_WORK_STATE 참조 규칙
+- 사용자 요청/이유: 장기 계획과 별도로 현재 작업 묶음을 접속 재개 시 복원할 수 있도록 모든 진입 규칙 문서에서 동일한 절차를 사용.
+- 변경 파일: PROJECT_RULES.md — 현재 작업 묶음 상태 문서의 역할, 작업 시작/재개 시 확인, 상태 변화 시 갱신 및 로그 기록 규칙 추가.
+- 기준 커밋: b70960fde2362f639a916adda8331159bf153892
+- 결과 커밋: 07669c6a674c97de7c85843282af85cdb6864f97
+- 검증 상태: GitHub 쓰기 응답에서 커밋 SHA 확인. 문서만 변경, Android 소스·테스트·APK 미변경. CI는 최종 HEAD 기준 확인 전.
