@@ -10737,3 +10737,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `43789a29ea53f878f9d5f680368606c88f5ba9db`.
 - 소스·테스트 커밋: `2837655bc99010254749de49b33824e7f8ecdd36` (app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt), `43847c1ef4a4412f99c08f30074eeb8886705bca` (app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt), `e718b69eabda3cfb672322b5283a4b92b8ec1ce6` (app/src/main/java/com/lovematchai/OneStageAssessment.kt), `8e7d94499d594df5ead28ab98f9b578c077138d5` (app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt).
 - 검증 상태: 저장 완료. 새 커밋의 CI 컴파일·단위 테스트 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26 11:32:00 KST — 구형 자기탐색 메뉴의 신규 CORE DNA 진입 항목 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 나를 알아가기(구형 라우트 100, HOLD)
+- 대형 기능 모듈: 구형 자기탐색 메뉴의 항목 노출
+- 작은 세부 모듈: `Theme2SelfScreen`의 메뉴 목록·제목·벡터 항목 인덱스
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사용자가 구형 CORE DNA 기능을 정리하도록 위임함. 현재 ACTIVE 검사 체계는 별도 21개 검사 허브이며, CORE DNA 메뉴는 HOLD 구형 진입점임.
+- 변경 내용: 구형 자기탐색 화면에서 CORE DNA 카드와 콜백을 제거하고, 화면 설명 및 남은 두 메뉴의 벡터 인덱스를 맞춤. 기존 검사 코드·응답 데이터·과거 기록은 삭제하지 않음.
+- 기준 HEAD: `fc86e0fb50c0f579f423170aa1fe6ac4783577b9`.
+- 소스 커밋: `ac0632112d5a6b5763458d7465939f9b9731c273`.
+- 검증 상태: 소스 저장 확인. 후속 진입 경로 정리 및 CI 검증 예정. APK 미빌드.
