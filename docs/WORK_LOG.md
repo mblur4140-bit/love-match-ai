@@ -10590,3 +10590,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `1d1a40a1fa29792e22ee8e1cedd76c614588e1cc`.
 - 모듈 맵 커밋: `521928ada15c65fabe7b8bc22a27e723d1a67aa6`.
 - 검증 상태: 문서 반영 및 저장 확인. 단위 테스트 CI 진행 중. APK 미빌드.
+
+
+### 2026-12-26T11:00:41.393+09:00 KST — 측정 지표별 생활형 테스트 기대값 정밀 보정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 공통 응답 분포 해석 회귀 테스트
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest`의 행동 측정 지표 기반 분산 서술 단언
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 이전 테스트 문구 일괄 교체 과정에서 일부 행동 측정 테스트가 빈도 측정용 문구를 기대하거나 이전 표현을 유지하는 불일치를 확인.
+- 변경 내용: 행동 경험(ENDORSED_BEHAVIOR) 측정 테스트 3곳이 행동의 실행 차이를 설명하는 새 문구를 정확히 검증하도록 보정. 테스트 데이터·점수·유형 판정과 운영 코드는 변경하지 않음.
+- 기준 HEAD: `5dab893333f85f0b8c15e6ce2334c6b983dd31d3`.
+- 테스트 수정 커밋: `737a5e115d241221ffae0bd9602c2374e188dcda`.
+- 검증 상태: 기대값 보정 저장 확인. 최신 CI 실행 대기. APK 미빌드.
