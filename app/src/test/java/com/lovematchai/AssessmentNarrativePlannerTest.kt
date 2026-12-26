@@ -240,7 +240,7 @@ class AssessmentNarrativePlannerTest {
 
     @Test fun mixedResponsesWithoutContextTagsDescribeQuestionDifferencesNotSituationalCauses() {
         val cases = listOf(
-            EvidenceMetric.FREQUENCY to "경험이 나타나는 빈도는 대체로 비슷하지만, 문항에 따라 더 잦게 보고했어요.",
+            EvidenceMetric.FREQUENCY to "경험 빈도는 대체로 비슷하지만, 일부 문항에서는 더 자주 나타나요.",
             EvidenceMetric.IMPACT to "일상에 미치는 영향은 대체로 비슷하지만, 문항에 따라 무게가 달라졌어요.",
             EvidenceMetric.DURATION to "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 지속 시간이 달라졌어요.",
             EvidenceMetric.EXPERIENCE_INTENSITY to "경험이 다가오는 강도는 대체로 비슷하지만, 문항에 따라 체감 강도가 달랐어요.",
@@ -450,12 +450,12 @@ class AssessmentNarrativePlannerTest {
         }
 
         val adhd = report("assessment-adhd")
-        assertTrue(adhd.contains("대인관계 장면에서는 실행의 어려움을 더 크게 보고했고"))
-        assertTrue(adhd.contains("일상 기능 장면에서는 그 어려움을 상대적으로 덜 보고했어요"))
+        assertTrue(adhd.contains("대인관계 장면에서는 실행의 어려움이 더 크게 나타났고"))
+        assertTrue(adhd.contains("일상 기능 장면에서는 그 어려움은 상대적으로 덜 두드러졌어요"))
 
         val psychopathy = report("assessment-psychopathy")
-        assertTrue(psychopathy.contains("대인관계 장면에서는 해당 행동이나 선택 경향을 더 강하게 보고했고"))
-        assertTrue(psychopathy.contains("일상 기능 장면에서는 그 경향을 상대적으로 약하게 보고했어요"))
+        assertTrue(psychopathy.contains("대인관계 장면에서는 해당 행동이나 선택 경향이 더 뚜렷하게 나타났고"))
+        assertTrue(psychopathy.contains("일상 기능 장면에서는 그 경향은 상대적으로 덜 두드러졌어요"))
         assertFalse(psychopathy.contains("실행의 어려움을 더 크게 보고했고"))
     }
     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
@@ -466,7 +466,7 @@ class AssessmentNarrativePlannerTest {
             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
             Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"),
             Triple(EvidenceMetric.DIRECTIONAL_PREFERENCE, "PREFERENCE", "한쪽 방향의 선호가 나타났고" to "반대 방향의 선호가 나타났어요"),
-            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행의 어려움을 더 크게 보고했고" to "그 어려움을 상대적으로 덜 보고했어요")
+            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행의 어려움이 더 크게 나타났고" to "그 어려움은 상대적으로 덜 두드러졌어요")
         )
 
         cases.forEach { (metric, meaning, expected) ->
@@ -526,7 +526,7 @@ class AssessmentNarrativePlannerTest {
         assertFalse(frequency.contains("드물게 나타났어요"))
 
         val behavior = report(EvidenceMetric.ENDORSED_BEHAVIOR, "assessment-adhd")
-        assertTrue(behavior.contains("일상 기능 장면에서는 그 어려움을 상대적으로 덜 보고했어요"))
+        assertTrue(behavior.contains("일상 기능 장면에서는 그 어려움은 상대적으로 덜 두드러졌어요"))
         assertFalse(behavior.contains("실행이 비교적 수월하다는 응답"))
     }
 

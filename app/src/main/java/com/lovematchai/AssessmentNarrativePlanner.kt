@@ -238,11 +238,11 @@ internal object AssessmentNarrativeInsightComposer {
                         }
                     }
                     EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                        "해당 행동이나 선택 경향을 더 강하게 보고했고" to
-                            "그 경향을 상대적으로 약하게 보고했어요"
+                        "해당 행동이나 선택 경향이 더 뚜렷하게 나타났고" to
+                            "그 경향은 상대적으로 덜 두드러졌어요"
                     } else {
-                        "실행의 어려움을 더 크게 보고했고" to
-                            "그 어려움을 상대적으로 덜 보고했어요"
+                        "실행의 어려움이 더 크게 나타났고" to
+                            "그 어려움은 상대적으로 덜 두드러졌어요"
                     }
                 }
                 val intro = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
@@ -469,7 +469,7 @@ internal object AssessmentNarrativeInsightComposer {
                         "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
-                    else -> "경험이 나타나는 빈도는 대체로 비슷하지만, 문항에 따라 더 잦게 보고했어요."
+                    else -> "경험 빈도는 대체로 비슷하지만, 일부 문항에서는 더 자주 나타나요."
                 }
                 EvidenceMetric.AGREEMENT -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->

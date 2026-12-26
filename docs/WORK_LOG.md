@@ -13327,3 +13327,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `ee3f040f2fb9bc448ccdd0f16d7e0ea6d31446df` (후속 로그 커밋에서 포함)
 - 정확한 diff 요약: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`의 AGREEMENT 기대 문자열 1곳 교체.
 - 검증 상태: 실패 테스트와 실제 구현 문자열을 CI 로그·소스에서 대조하고 테스트 파일 저장 확인. 새 HEAD 전체 CI는 대기 중. APK 미빌드, 실기기 미검증.
+
+
+### 2026-12-26 16:26:55 KST — 공통 리포트 서술의 잔여 보고형 종결 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(공통 서술 엔진)
+- 대형 기능 모듈: 응답 분포 및 문항 맥락 대비 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.contextContrast`, `generalObservation`; `AssessmentNarrativePlannerTest`의 지표별·장면별 문구 회귀 검증
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 성공한 CI 이후 공통 서술 엔진의 잔여 생성 문구를 다시 정적 검사해 `보고했어요` 종결 3개와 이에 결합된 테스트 기대 문구를 발견.
+- 변경 내용: 행동 경향은 “더 뚜렷하게 나타났고/덜 두드러졌어요”, 실행 어려움은 “더 크게 나타났고/덜 두드러졌어요”로 관찰형 표현으로 교체. 빈도 혼합 응답은 “경험 빈도는 대체로 비슷하지만, 일부 문항에서는 더 자주 나타나요”로 바꿔 문항 차이 의미를 유지. 해당 테스트 기대 문자열도 동일하게 정합. 문항·점수·측정 임계값·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `8ad9d8b076c03ebe465ca92c60783bffe2cceea9`
+- 정확한 diff 요약: 위 두 파일의 잔여 보고형 문구 3개 및 관련 회귀 테스트 기대값 교체, 본 항목을 WORK_LOG 끝에 append.
+- 검증 상태: 변경 전후 문자열 치환 및 대상 두 파일 내 `보고했어요`, `보고됐어요`, `보고된` 잔여 여부를 정적 확인. 새 커밋 CI 전체 단위 테스트 대기. APK 미빌드, 실기기 미검증.
