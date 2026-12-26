@@ -266,7 +266,7 @@ internal object AssessmentNarrativeInsightComposer {
         val middle = signals.size - lower - upper
         val total = signals.size.toDouble()
         return when {
-            (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
+            lower > 0 && upper > 0 && (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
                 ResponseDistributionShape.POLARIZED
             middle / total >= 0.5 -> ResponseDistributionShape.CENTERED
             lower / total >= 0.6 -> ResponseDistributionShape.LOWER_CLUSTERED
