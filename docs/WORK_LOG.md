@@ -10197,3 +10197,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `b3bfa99aa26f0fe6fcd53d37524005f4579a8c2c`.
 - 순차 변경 커밋: 카탈로그 `6951b3fc8969c42707eb24b841075c02d9cf42d1`, 서술 조립 `33c5ef95b93c746a2e610719dd269e4f4ed08d6c`, 회귀 테스트 `e7259d347f20a17ae9f9d6e9ce63c661d92337df`.
 - 검증 상태: 소스·테스트 변경 반영. CI #2267은 기존 `AssessmentEvidenceTagsTest` 및 `DraftAssessmentBankTest` 실패 2건으로 실패했으며, 신규 이야기 문구 테스트 자체는 실패 목록에 나타나지 않음. 새 변경분 CI 재실행 대기. APK 미빌드 및 실기기 UI 미검증.
+
+
+### 2026-12-26T09:03:15+09:00 KST — 인물·장면 예시의 한국어 목적격 조사 호응 보완
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기형 리포트 엔진
+- 대형 기능 모듈: 이야기형 일반·전문 리포트 문장 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.objectParticle` 및 전문 예시 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 인물·장면 참조 문구 끝 글자에 따라 목적격 조사가 달라져야 하는데, 전문 리포트에서 '사람를'처럼 어색한 조사가 만들어질 수 있었음.
+- 변경 내용: 한글 음절의 종성 여부에 따라 '을/를'을 선택하는 문장 조립 보조 함수를 추가하고, 사람 참조 예시에서 올바른 조사 사용을 회귀 테스트로 확인하도록 보완. 이야기의 내용과 분류·근거 조건은 변경하지 않음.
+- 기준 커밋: `8b41cb9c27bf7af991470ee247d39929d4b8652f`.
+- 소스 커밋: `c80af674a8cd3072666918adf62a452bd7cb1120`; 테스트 커밋: `e4fd6a7020364d5c15cd7c959b4548d3d461b5c4`.
+- 검증 상태: 소스·테스트 반영 확인. 새 CI 결과 대기. APK 미빌드 및 실기기 UI 미검증.
