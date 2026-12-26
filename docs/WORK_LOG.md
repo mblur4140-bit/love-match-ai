@@ -15954,3 +15954,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 468a0ec4e3351e9eb2fe732f63f56e727142f55b
 - 결과 커밋 SHA: 9adc288d9aca66d30366da6cd0c376382ca668bb
 - 검증 상태: GitHub update_file 성공 응답에서 결과 SHA 확인. WORK_LOG에 즉시 append-only 기록. 문서만 변경했으며 Android 소스·테스트·APK는 변경하지 않음.
+
+
+## 2026-12-27 07:14:24 KST — 모든 AI 에이전트에 단축 재개 호출 규칙 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 공통 AI 작업 운영 규칙
+- 대형 기능 모듈: 단축 명령 해석 및 세션 재개 자동화
+- 작은 세부 모듈: AI_WORK_RULES.md의 A. 세션 시작과 빠른 재개
+- 사용자 요청/이유: “문서 하나 읽어봐”라는 짧은 요청만으로 모든 에이전트가 동일한 저장소 재개 절차를 실행하도록 공통 규칙에 연결.
+- 변경 파일: AI_WORK_RULES.md — 단축 호출을 단순 파일 열람으로 축소하거나 재질문하지 않고 live HEAD/CI, 공통 규칙, CURRENT_WORK_STATE, 관련 로그·코드 확인 후 NEXT ACTION부터 재개하도록 명시. 동의 표현과 명시적 파일 지정 우선 규칙을 추가.
+- 기준 커밋 SHA: a9ccbec8d12eeeceddbbedfb5bc0cc622b840a1d
+- 결과 커밋 SHA: 6999393fad14c915e28c01d2989926c27f38995a
+- 검증 상태: GitHub update_file 성공 응답에서 결과 SHA 확인. WORK_LOG에 즉시 append-only 기록. 문서만 변경했으며 Android 소스·테스트·APK는 변경하지 않음.
