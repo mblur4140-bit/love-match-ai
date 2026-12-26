@@ -37,6 +37,12 @@ App page: N/A — 빠른 세션 재개 인덱스
 6. 재현 가능한 결함에 한해 최소 수정·회귀 테스트를 적용한다.
 7. 묶음 종료 시 RESUME 및 CURRENT_WORK_STATE 갱신, WORK_LOG append-only 기록, 최종 HEAD와 해당 SHA CI 확인.
 
+## 최신 감사 추가 사항
+
+- README 적용 안내를 보완했다: 초기 backend SQL 목록만으로 최신 앱 DB가 완성되지 않으며 후속 `supabase/migrations/` 적용이 필요하다. Auth trigger 생성은 backend auth hardening migration에 있고, top-level guest migration은 함수 교체만 한다.
+- README 변경 커밋: `403cffd26e10321fca2c67f18e147f99554d0ef9`. 상세 근거/다음 단계는 CURRENT_WORK_STATE 8~9절.
+- 현재 코드 수정은 하지 않았다. 운영 DB의 실제 migration 적용 여부는 미확인.
+
 ## 빠른 재개 규칙
 - 먼저 이 파일과 live HEAD/CI를 확인하고, 그 다음 CURRENT_WORK_STATE와 필요한 코드·마이그레이션만 선택적으로 읽는다.
 - WORK_LOG 전체를 반복해서 읽지 말고 최신 관련 기록만 확인한다.
