@@ -16257,3 +16257,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `ae58591be30864ae2687e434944856b25424c899`.
 - 결과 커밋 SHA: `9e52be368259a8b1e8a75e00a9cb18f1e7fe5a61`.
 - 검증 상태: GitHub 파일 업데이트 커밋 성공. 기존 `reportDraftIndexGroups` 단위 테스트가 동일 metric/meaning 그룹 분리와 가중 평균을 검증하지만, 새 Compose 렌더 분기는 CI 결과 확인이 필요하다. 실제 Android 화면/기기 검증 및 APK 빌드는 수행하지 않았다.
+
+
+## 2026-12-27 08:03:45+09:00 KST — 일반 리포트 벡터 축·측정값 대응 회귀 테스트 보강
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: Draft 영역 벡터 데이터 정합성
+- 작은 세부 모듈: `NeonAssessmentDesignTest.kt`의 Draft metric/meaning 그룹 fixture
+- 사용자 요청/이유: 그래프의 축 이름과 값이 실제 측정 영역 및 점수에 정확히 대응해야 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용: 스트레스 Draft 그룹 fixture에서 레이더 축에 전달되는 영역명이 업무·관계 순서인지, 각 축 평균이 원본 영역값 3.0·1.0인지 직접 검증하도록 추가했다. 기존 서로 다른 metric/meaning 그룹 분리와 가중 평균 검증은 유지했다.
+- 기준 커밋 SHA: `7bb4d292d5867c3371de49d36e6d69d197c3d29c`.
+- 결과 커밋 SHA: `fcd83f91753b18a70d60c4661e7437ce6816ff49`.
+- 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. CI/단위 테스트 결과는 확인 전이며 성공으로 간주하지 않는다.
