@@ -11883,3 +11883,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `797acd37e63299a0ff2c973a7b4cb2c7bc53b474`.
 - 회귀 테스트 커밋: `dc6e5d332c73d0796bd0d0c534785bd5167672a1`, `797acd37e63299a0ff2c973a7b4cb2c7bc53b474`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:15:51 KST — NBTI 문항 장면 대비에서 실제 부호 방향·같은 방향 강도 차이 구분
+
+- 앱 페이지: 검사 허브 → NBTI 일반·전문 리포트
+- 대형 기능 모듈: 공통 문항 맥락 대비 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.ContextContrast.generalText`의 DIRECTIONAL_PREFERENCE 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 문항 장면별 평균 선호 신호의 차이를 무조건 '한쪽 방향과 반대 방향 선호'라고 설명해, 두 장면 모두 음수 또는 모두 양수 방향이어도 서로 반대 선호가 나타난 것처럼 오해할 수 있었음.
+- 변경 내용: 장면별 평균의 부호를 확인해 양·음 방향이 실제로 반대인 경우만 각각의 방향을 표시. 같은 양의 방향 안에서는 강한 쪽·완만한 쪽을, 같은 음의 방향 안에서도 완만한 쪽·더 뚜렷한 쪽을 구분. 반대 방향·같은 양의 방향·같은 음의 방향 세 분포 회귀 테스트 추가.
+- 기준 브랜치 커밋: `7b88dad0f87132cca478aafabed1b4a36404655c`.
+- 소스 수정 커밋: `c7cbcc1c72c4ee0529245868e1420f3a39b909eb`.
+- 회귀 테스트 커밋: `d3c435ee8f2404bc8e6ac5790dbaac820a6ffc94`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
