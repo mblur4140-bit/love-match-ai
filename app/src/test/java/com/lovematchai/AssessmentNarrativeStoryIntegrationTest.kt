@@ -138,6 +138,64 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("실제 인물의 일화"))
     }
 
+    @Test fun sceneReferencesUseSceneSpecificEvidenceCaveats() {
+        val evidence = (1..3).map { index ->
+            AssessmentEvidenceUnit(
+                questionId = "SCENE-\${index}",
+                facetId = "scene-resource",
+                facetLabel = "관계 경계 자원",
+                prompt = "관계에서 가능한 범위를 어떻게 설명하나요?",
+                selectedResponses = listOf("가능한 범위를 설명한다."),
+                rawSignals = listOf(2),
+                interpretedSignal = 2.0,
+                meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+                metric = EvidenceMetric.FREQUENCY,
+                polarity = EvidencePolarity.POSITIVE,
+                contextTags = emptySet(),
+                signalDirections = listOf("positive"),
+                isContextOnly = false,
+                isSafetySignal = false
+            )
+        }
+        val facet = AssessmentFacetProfile(
+            facetId = "scene-resource",
+            facetLabel = "관계 경계 자원",
+            meaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            metric = EvidenceMetric.FREQUENCY,
+            totalQuestions = 3,
+            answeredQuestions = 3,
+            scoredResponses = 3,
+            meanSignal = 2.0,
+            signalRange = 0.0,
+            evidence = evidence
+        )
+        val profile = AssessmentEvidenceProfile(
+            assessmentId = "scene-reference-test",
+            title = "장면 비유 검증",
+            timeframe = "최근 경험",
+            totalQuestions = 3,
+            answeredQuestions = 3,
+            answerCoverage = 1.0,
+            facets = listOf(facet),
+            evidence = evidence
+        )
+        val match = AssessmentNarrativeStoryMatch(
+            storyId = "boundary-care",
+            facetId = "scene-resource",
+            metric = EvidenceMetric.FREQUENCY,
+            evidenceQuestionIds = evidence.map { it.questionId },
+            semanticTags = emptySet(),
+            contrastFacetIds = emptyList(),
+            contrastKind = null
+        )
+
+        val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
+
+        assertTrue(section.professionalText.contains("일상 장면의 예로는"))
+        assertTrue(section.professionalText.contains("특정 개인의 실제 경험을 재현한 이야기가 아니라"))
+        assertFalse(section.professionalText.contains("실제 인물의 일화"))
+    }
+
     @Test fun storyCatalogDistinguishesPersonReferencesFromSceneReferences() {
         assertEquals(
             AssessmentStoryReferenceKind.PERSON,
