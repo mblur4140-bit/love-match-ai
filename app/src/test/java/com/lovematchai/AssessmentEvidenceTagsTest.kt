@@ -159,8 +159,10 @@ class AssessmentEvidenceTagsTest {
                 assertTrue("General report must introduce ${domain.domain} as a conversational heading", result.generalText.contains("${domain.domain}에서는\n"))
                 assertTrue("Professional report must introduce ${domain.domain} as a conversational heading", result.professionalText.contains("${domain.domain}에서는\n"))
             }
-            assertTrue(result.generalText.contains("자기보고 신호"))
-            assertTrue(result.professionalText.contains("자기보고 신호"))
+            assertFalse(result.generalText.contains("자기보고 신호"))
+            assertFalse(result.professionalText.contains("자기보고 신호"))
+            assertTrue(result.generalText.contains("부담"))
+            assertTrue(result.professionalText.contains("응답 분포"))
             assertFalse(result.professionalText.contains("해석의 한계:"))
         }
     }
@@ -431,14 +433,15 @@ class AssessmentEvidenceTagsTest {
             }
 
             val low = OneStageScoring.analyze(test, questions, answersFor(0)).generalText
-            assertTrue("$test: zero endorsement must be low", low.contains("자기보고 신호는 낮은 쪽에 있습니다."))
-            assertFalse("$test: zero endorsement must not be middle", low.contains("자기보고 신호는 중간 범위에 있습니다."))
+            assertTrue("$test: zero endorsement must describe low burden", low.contains("부담을 나타내는 응답은 적은 편입니다."))
+            assertFalse("$test: zero endorsement must not be middle", low.contains("중간 범위"))
 
             val middle = OneStageScoring.analyze(test, questions, answersFor(2)).generalText
-            assertTrue("$test: midpoint must be middle", middle.contains("자기보고 신호는 중간 범위에 있습니다."))
+            assertTrue("$test: midpoint must describe contextual variation", middle.contains("중간 범위"))
+            assertFalse("$test: midpoint must not be described as clearly high", middle.contains("부담 신호가 뚜렷하게 나타났습니다."))
 
             val high = OneStageScoring.analyze(test, questions, answersFor(4)).generalText
-            assertTrue("$test: maximum endorsement must be high", high.contains("자기보고 신호는 높은 쪽에 있습니다."))
+            assertTrue("$test: maximum endorsement must describe clear burden", high.contains("부담 신호가 뚜렷하게 나타났습니다."))
         }
     }
 
