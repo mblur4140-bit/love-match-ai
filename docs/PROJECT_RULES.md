@@ -87,3 +87,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 ## 9. 현재 사용 메뉴 기준
 
 `docs/MENU_USAGE_STATUS.md`를 모든 디자인·기능·UI 점검의 우선 범위 기준으로 사용한다. ACTIVE만 일반 작업 대상, RETIRED/HOLD는 보존 및 재노출·재설계 금지, 미분류는 HOLD다. 상태를 변경할 때 사용자 명시 결정을 기록하고 작업 로그를 갱신한다. 기존 21개 검사 노출/대표 4개 및 관리자 권한 정책과 완전히 별개로 관리한다. 상태표만으로 코드·데이터·서버 설정을 삭제하거나 변경하지 않는다.
+
+
+## 9. 현재 작업 묶음 상태와 재개 지점
+
+- `docs/CURRENT_WORK_STATE.md`는 현재 작업 묶음의 목표·범위·진행 상태·발견 사항·검증 상태·바로 다음 행동을 보존하는 필수 문서다. `docs/MASTER_WORK_PLAN.md`는 전체 로드맵, `docs/WORK_LOG.md`는 실제 수행 사실의 append-only 기록으로 역할을 구분한다.
+- 작업 시작/재개 시 CURRENT_WORK_STATE를 읽고 현재 공식 브랜치 HEAD, MASTER_WORK_PLAN, WORK_LOG 최신 기록 및 SHA별 CI와 대조한다.
+- 작업 묶음 시작, 중요 상태 변화, 종료 또는 중단 시 CURRENT_WORK_STATE를 갱신하고 해당 변경을 WORK_LOG에 별도 append-only 기록한다.
+- 상태 문서와 저장소 실제 상태가 다르면 현재 공식 HEAD의 파일·커밋·검증 결과를 우선하고 차이를 기록한다. 과거 대화 요약만으로 미완료 작업을 추측하거나 사용자에게 이미 기록된 맥락을 다시 묻지 않는다.
