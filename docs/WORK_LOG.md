@@ -10807,3 +10807,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `6b35faa6e352abf06825b4fb82c4dca38c8722ca`.
 - 소스 커밋: `8fe8e9fe84d49f8e8b74790e61085318f19c4d9b`.
 - 검증 상태: 저장 확인. CI 검증 예정. APK 미빌드.
+
+
+### 2026-12-26 11:34:29 KST — 메뉴 사용 상태표에 CORE DNA 구형 진입 정리 결과 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 메뉴 상태 기준 문서 갱신
+- 대형 기능 모듈: ACTIVE/HOLD 메뉴 노출 및 과거 데이터 보존 정책
+- 작은 세부 모듈: `docs/MENU_USAGE_STATUS.md`의 HOLD 정책 설명
+- 변경 파일: `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`
+- 변경 이유: HOLD인 구형 CORE DNA의 신규 진입 경로를 사용자 요청에 따라 정리했으므로 공식 메뉴 기준에 현재 상태를 남겨 이후 작업에서 다시 노출하지 않도록 함.
+- 변경 내용: CORE DNA는 HOLD로 유지하고 신규 검사 진입·재개 메뉴는 제거, 궁합 화면 자기 검사 동작은 ACTIVE 21개 검사 허브로 연결, 과거 스냅샷/단계 요약 및 기존 질문·응답·채점 데이터는 읽기 전용 보존한다고 기록.
+- 기준 HEAD: `e60c9002486beac128927b27f36b56b8c4109e26`.
+- 문서 커밋: `092a729c0f3f6f4d89678932b9f004288be1e98d`.
+- 검증 상태: 상태표 저장 확인. CI 검증 예정. APK 미빌드.
