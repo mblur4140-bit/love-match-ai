@@ -10258,3 +10258,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `c47b0b3e2e0df158092d8200cf579a44e11e0c07`.
 - 소스 결과 커밋: `f76f1c01b980e54c69b568560fc22240230cbe6f`.
 - 검증 상태: 소스 변경 반영 확인. 회귀 테스트 추가 및 CI 검증 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:24:30+09:00 KST — 상반 응답 조합 서술 회귀 테스트 추가
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기형 서술 엔진 테스트
+- 대형 기능 모듈: 응답 분포 기반 일반·전문 리포트 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.opposingResponsesAreDistinguishedFromOrdinaryVariation`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 낮은 응답과 높은 응답이 함께 나타나는 동일 영역의 분포를 일반·전문 서술이 각각 구분하는지 회귀 방지.
+- 변경 내용: 0·2·4 응답 조합을 사용해 일반 리포트의 상반 응답 설명과 전문 리포트의 범위·평균 및 단일 대표값 한계 문구를 검증하는 테스트 추가.
+- 기준 커밋: `70ede74405d80b69777cd09bf28546371596b5c2` 이전 소스·로그 커밋 `f4184e33d1e9d770d342e3ad22441f6dcf71b8ab`.
+- 테스트 결과 커밋: `70ede74405d80b69777cd09bf28546371596b5c2`.
+- 검증 상태: 테스트 코드 저장 확인. CI 실행 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
