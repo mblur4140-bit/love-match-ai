@@ -103,6 +103,30 @@ class AssessmentNarrativePlannerTest {
         assertTrue(behaviorGeneral.contains("실행의 수월함은 중간 수준을 중심으로 나타나지만, 일부 문항에서는 실행의 어려움이 크게 달라져요."))
     }
 
+    @Test fun oneSidedDirectionalPreferenceUsesAxisDirectionRatherThanStrength() {
+        fun preference(signals: List<Double>): String {
+            val base = facet("preference", "선호 방향", "PREFERENCE", signals, signals.size)
+            val directional = base.copy(
+                metric = EvidenceMetric.DIRECTIONAL_PREFERENCE,
+                evidence = base.evidence.map {
+                    it.copy(metric = EvidenceMetric.DIRECTIONAL_PREFERENCE)
+                }
+            )
+            return AssessmentNarrativeInsightComposer.compose(
+                profile(listOf(directional)).copy(assessmentId = "assessment-nbti"),
+                professional = false
+            ).single()
+        }
+
+        val negative = preference(listOf(-2.0, -2.0, -1.0, 0.0))
+        val positive = preference(listOf(0.0, 1.0, 2.0, 2.0))
+
+        assertTrue(negative.contains("음의 방향 선호가 상대적으로 많이 나타나요."))
+        assertFalse(negative.contains("선호의 강도가 낮거나 균형에 가까운"))
+        assertTrue(positive.contains("양의 방향 선호가 상대적으로 많이 나타나요."))
+        assertFalse(positive.contains("선호의 강도가 낮거나 균형에 가까운"))
+    }
+
     @Test fun oneSidedExtremeResponsesAreNotPolarized() {
         val low = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 0.0, 0.0, 0.0), 4)))
         val high = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 4.0), 4)))
