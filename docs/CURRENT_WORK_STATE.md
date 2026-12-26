@@ -96,3 +96,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 미해결 핵심: top-level `supabase/migrations` 경로의 실제 배포 기준 및 backend 수동 SQL 경로와의 관계, trigger가 누락된 환경의 자동 복구 여부, 운영 DB 적용 상태. top-level guest migration에 trigger 생성문이 없다는 사실만으로 실제 trigger가 없다고 단정하지 않는다.
 - 변경 판단: 현재 확인된 코드상 backend migration + schema 적용 경로에서는 신규 Auth user의 profiles row 자동 생성 구조가 있다. 운영 적용 여부를 알 수 없고 배포 경로가 둘로 나뉘어 있어 앱 코드 임의 수정은 보류하고 배포 기준/마이그레이션 정합성 조사를 계속한다.
 - 다음 행동: README의 수동 적용 SQL 목록과 top-level migration 순서/의존성, CI·배포 자동화 유무를 확인하고 계정 전환 및 profile 복원 경로를 추가 추적한다.
+
+
+## 9. DB 적용 안내 정합성 수정
+
+- README.md의 오래된 “로그인 화면/클라우드 연결 미구현” 문구를 현재 Android Auth/REST 코드 상태에 맞게 수정했다.
+- README에 초기 backend schema/migration 4개만으로 최신 앱 DB가 완성되지 않음을 명시했다. 최신 앱이 사용하는 프로필 컬럼들은 top-level `supabase/migrations/` 후속 SQL에서 추가된다.
+- 신규 Auth user trigger 생성은 `backend/supabase/migrations/20261220_auth_profile_hardening.sql`에서 수행된다. `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`은 trigger 함수 교체만 하므로, 선행 trigger 설치를 건너뛰지 않도록 README에 경고를 추가했다.
+- 저장소 트리에서 `supabase/config.toml` 및 DB migration 자동 배포 workflow는 찾지 못했다. 운영 DB 적용 내역은 별도 확인이 필요하다.
+- 변경 커밋: README 수정 `403cffd26e10321fca2c67f18e147f99554d0ef9`; WORK_LOG 기록은 후속 커밋으로 관리.
+- 다음 단계: profile 관련 top-level migrations의 선행조건/적용 순서를 더 검토하고, 계정 전환 및 프로필 복원 경로를 추적한다. 운영 DB가 실제로 최신 스키마인지 확인하기 전까지 런타임 성공을 단정하지 않는다.
