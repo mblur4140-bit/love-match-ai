@@ -13369,3 +13369,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `0fdd89e709c7486aa6d3f4ac5095f61bacbb4ab5`
 - 정확한 diff 요약: 위 전문 서술 문자열 1곳 교체, `AssessmentNarrativeStoryMatcherTest.kt`에 전문형 부담 응답 문장 회귀 테스트 1건 추가, 본 기록 append-only 추가.
 - 검증 상태: 수정 대상 문구가 유일하게 존재하는지 및 테스트 삽입 지점 유일성을 확인. CI 검증은 신규 커밋 push 후 수행 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:38:39 KST — 사이코패스 검사 응답 분포 서술의 보고형 표현 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135)
+- 대형 기능 모듈: 단일 검사 응답 분포 및 사이코패스 행동 선택 서술
+- 작은 세부 모듈: `OneStageScoring.oneStageDistributionNarrative`의 사이코패스 분포 문구 및 `psychopathyOneSidedClustersAreNotDescribedAsPolarized` 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 리포트 경로 정적 점검에서 사이코패스 단일 구간 응답 분포가 “낮게/높게 보고한 응답” 및 “보고한 정도”로 중복 서술되는 표현을 확인.
+- 변경 내용: 낮은·높은 구간 집중형은 “낮은/높은 쪽 응답이 더 많아요”로, 혼합 분포는 “응답 수준이 달라져요”로 수정해 응답 분포 자체를 직접 설명. 관련 테스트 기대 문구를 동기화하고 이전 보고형 표현이 생성되지 않는지 추가 확인. 자기보고 결과를 실제 행동 관찰로 바꾸지 않았으며, 점수·문항·분포 임계값·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `786bbea891fe091871385f9432ba262a4101db25`
+- 정확한 diff 요약: `OneStageAssessment.kt` 문구 4곳 교체, `OneStageNarrativeContextTest.kt`의 낮은/높은 구간 회귀 기대 2곳 교체 및 잔여 보고형 표현 부재 assertion 추가, 본 기록 append-only 추가.
+- 검증 상태: 변경 대상 문자열 4곳 및 테스트 기대값 2곳의 유일성을 확인. CI 검증은 신규 커밋 push 후 수행 예정. APK 미빌드, 실기기 미검증.
