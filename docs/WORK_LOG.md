@@ -10484,3 +10484,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 영역별 전문 분포 문장 존재를 무조건 요구하던 과도한 단언 제거. 실제 수치 분포 출력은 근거 3개 이상이 확보된 전용 테스트에서 검증.
 - 테스트 수정 커밋: `670fbafcf1502ae0f13e7831fc3f3b51ea12ac94`.
 - 검증 상태: 최신 커밋 CI 실행 대기. 이전 실패 원인은 문항 수/근거 임계치에 대한 테스트 가정 오류이며 운영 코드 컴파일은 통과. APK 미빌드.
+
+
+### 2026-12-26T10:42:59.121+09:00 KST — 단일검사 관찰 문장과 생활 맥락의 응답 구간 일치
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 응답 수준별 영역 서술
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `oneStageBehaviorContext`, `OneStageNarrativeContextTest.lowerMiddleScoresKeepObservationAndContextInTheSameBand`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 평균 0.8~1.6 구간에서 관찰 문장은 '낮지만 일부 상황에서 신경 쓸 수 있음'으로, 생활 맥락은 '비교적 수월함'으로 출력되어 한 영역 안에서 해석이 어긋날 수 있었음.
+- 변경 내용: 관찰 문장과 생활 맥락을 동일한 낮음(1.6 미만)·중간(1.6 이상 2.4 미만)·높음(2.4 이상) 구간으로 정렬. 경계 인접 점수의 회귀 테스트 추가. 채점·평균·유형 판정 변경 없음.
+- 소스 커밋: `4ad59b7558fb1ac57df92d603a765fc5a2cb27b6`.
+- 테스트 커밋: `3584515076c4ce7b986373fd3ae0855d77c2c2ec`.
+- 검증 상태: 최신 CI 실행 대기. APK 미빌드.
