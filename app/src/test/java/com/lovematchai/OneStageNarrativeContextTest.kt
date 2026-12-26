@@ -44,7 +44,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 두드러지지 않았습니다."))
+        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
         assertTrue(result.generalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertTrue(result.generalText.contains("안정된 흐름은 여러 일을 이어 갈 때 여유를 만드는 바탕"))
         assertFalse(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
@@ -56,10 +56,10 @@ class OneStageNarrativeContextTest {
     @Test
     fun highAdhdSignalsRetainRelevantPracticalSupport() {
         val result = OneStageScoring.analyze(
-            OneStageTestId.ADHD, questions("주의 유지", "ADHD-HIGH"), listOf(2, 2, 2)
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-HIGH"), listOf(4, 4, 4)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+        assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
         assertTrue(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
     }
 
