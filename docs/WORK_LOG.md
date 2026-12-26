@@ -11139,3 +11139,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `911f2c6da38d32ee8d85e0f847395a3185ec474f`.
 - 소스 커밋: `0f1216de8afd7a3ab2f60d21eb4988173f67e7b7`.
 - 검증: 소스 변경은 GitHub에 기록됨. 단위 테스트/CI는 후속 실행 및 확인 필요. APK 빌드는 수행하지 않음.
+
+
+### 2026-12-26 13:55:51 KST — 맥락 대비 서술의 근거·중복 방지 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석 단위 테스트
+- 대형 기능 모듈: 문항 맥락 태그 기반 응답 대비 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.explicitNonOverlappingContextTagsAddGroundedSceneContrast`, `overlappingContextTagsAreExcludedFromSceneContrast`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 맥락 대비 분석이 서로 겹치지 않는 근거 그룹만 비교하고, 맥락 태그가 중첩된 문항을 중복 집계하지 않는지 확인한다.
+- 변경 내용: 대인관계/일상 기능 각 3개 응답에서 일반·전문 리포트의 장면 대비가 생성되는 경우와, 맥락 태그가 중첩된 경우 대비 서술이 생성되지 않는 경우를 검증하는 테스트 2개를 추가했다.
+- 기준 커밋: `f3a8076aed7d75911b1f17e513eb90c4e199c712`.
+- 테스트 파일 커밋: `a732c62265271cdc0d41f371ec62b33364fb6bfb`.
+- 검증 상태: GitHub 테스트 파일 저장 및 커밋 확인. CI 실행/결과 확인 전. APK 미빌드.
