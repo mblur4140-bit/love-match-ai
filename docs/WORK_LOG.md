@@ -14407,3 +14407,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: 공통 미해석 응답 안내 helper 1개 추가, 일반·전문 리포트 조립부 각각 한 줄 연결. 검사 문항·선택지·점수·안전 플래그·기존 영역 제목 정책은 변경하지 않음.
 - 검증 상태: 새 회귀 테스트는 추가되어 있으나 아직 해당 소스 SHA 대상 Gradle 결과는 대기 중. 테스트 커밋 `c10aa1c2a676df646add93390db8d4edb6705ee7`의 CI는 실행 중으로 확인됨. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:07:43.029+09:00 KST — 미해석 응답 안내 회귀 테스트 및 수정 검증 결과
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 응답 채점·근거 제한·일반/전문 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.omittedUnscoredResponseNote`, `generalNarrative`, `professionalNarrative`, `DraftAssessmentBankTest.fullyUnscoredDomainDisclosesUncertainResponsesWithoutInventingDomainNarrative`
+- 변경 파일: `docs/WORK_LOG.md` (검증 이력 append-only 추가)
+- 사용자 요청/이유: “내게 묻는것을 줄이고 알아서 길게 수정해 계속”; 새로 추가한 회귀 테스트와 구현의 실제 CI 결과를 정확히 기록.
+- RED 확인: Theme 2 validation #2800, run ID `51965389063`, 테스트 전용 커밋 `c10aa1c2a676df646add93390db8d4edb6705ee7`에서 실패. 401개 테스트 중 1개 실패, 신규 `fullyUnscoredDomainDisclosesUncertainResponsesWithoutInventingDomainNarrative`의 첫 일반 리포트 안내 assertion(`DraftAssessmentBankTest.kt:632`)에서 기존 코드가 미해석 응답을 안내하지 않아 실패한 것을 로그로 확인. 이는 의도한 RED 재현.
+- 구현: `ae8e7bb69d3e08162f49941b0372ebc255f55ca1`에서 전부 미해석된 영역의 실제 “판단하기 어렵다/잘 모르겠다” 응답만 집계하는 helper를 추가하고 일반·전문 리포트에 각각 한 문장 안내. 점수/영역 제목/안전 신호는 변경하지 않음.
+- GREEN 검증 대기: 소스 커밋 `ae8e7bb69d3e08162f49941b0372ebc255f55ca1` 대상 run #2802 (ID `51965470134`) 및 로그 포함 커밋 `62e1ab9cb2b2311950d68d1112ab4787aa6c86ca` 대상 run #2803 (ID `51965481779`)은 마지막 조회 시 모두 `in_progress`, 테스트 단계 실행 중. 아직 통과를 주장하지 않음.
+- 이전 로그 전용 검증: Theme 2 validation #2799 (ID `51964821320`)는 `4f171c9113fd3fd48284e95083a58af11a539493` 대상 `success` 확인.
+- 기준 커밋: `62e1ab9cb2b2311950d68d1112ab4787aa6c86ca`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 검증 상태와 RED 재현 결과만 이 로그에 append. 제품 코드·테스트 변경 없음.
+- 검증 상태: 새 테스트에서 기존 결함이 실제 실패하는 것을 확인. 수정 후 GREEN 결과는 대기 중. APK 미빌드, 실기기 UI 미검증.
