@@ -15883,3 +15883,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: a59b68e2ed11ee6dce0db85924605f532005c138
 - 결과 커밋: a59b68e2ed11ee6dce0db85924605f532005c138
 - 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. WORK_LOG 별도 append-only 기록.
+
+
+## 2026-12-27 KST — 최신 Android 프로필 DB 적용 절차 문서 정합성 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — Supabase DB 설치·마이그레이션 안내
+- 대형 기능 모듈: 회원가입/프로필 자동 생성 및 프로필 필드 스키마 정합성
+- 작은 세부 모듈: README.md의 Supabase 설정 안내
+- 사용자 요청/이유: 프로필 생명주기 감사 중 현재 Android 앱이 조회·저장하는 프로필 필드와 README의 초기 DB 적용 목록 사이의 불일치를 확인해 설치자가 최신 스키마 누락으로 실패하지 않도록 안내를 보완.
+- 변경 파일: README.md — 오래된 “로그인 화면/클라우드 연결 미구현” 설명을 현재 코드 상태에 맞게 수정하고, 초기 backend schema/migration 이후 top-level supabase/migrations 후속 SQL 필요성, auth trigger 생성과 함수 교체의 차이, 자동 DB 배포 설정 부재 및 운영 DB 별도 확인 원칙을 명시.
+- 기준 커밋: 403cffd26e10321fca2c67f18e147f99554d0ef9
+- 결과 커밋: 403cffd26e10321fca2c67f18e147f99554d0ef9
+- 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 문서 내용 수정만 수행했으며 SQL/앱 소스는 변경하지 않음. WORK_LOG 별도 append-only 갱신.
