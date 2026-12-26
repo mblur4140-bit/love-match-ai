@@ -1451,7 +1451,7 @@ internal object DraftAssessmentEngine {
         domain: DraftDomainResult, professional: Boolean
     ): String {
         val mean = domain.meanScore ?: return when (domain.meaning) {
-            DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain)
+            DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain, professional)
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
@@ -1601,13 +1601,44 @@ internal object DraftAssessmentEngine {
         }
     }
 
-    private fun contextOnlyNarrative(domain: DraftDomainResult): String {
+    private fun contextOnlyNarrative(domain: DraftDomainResult, professional: Boolean): String {
         if (domain.answered == 0) {
             return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
         }
-        return "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 살펴봤어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
+        val questionIds = domain.evidence.map { it.questionId }.toSet()
+        return when {
+            questionIds.any { it == "AUT-15" || it == "AUT-16" } -> if (professional) {
+                "발달력 및 상황 간 일관성 항목은 맥락 정보로 분리하여 점수화하지 않았습니다. 현재 자기보고 점수만으로 발달 초기부터의 지속성과 여러 환경에서의 양상을 확정할 수 없으므로, 발달 이력·주변 관찰·환경별 기능 영향을 별도로 확인해야 합니다."
+            } else {
+                "발달 시기와 환경 범위는 점수에 합산하지 않은 별도 맥락이에요. 현재 특성 점수만으로는 어린 시절부터 이어졌는지나 여러 환경에서 비슷하게 나타났는지 판단할 수 없으므로, 발달 이력과 가정·학교·일상에서의 경험을 함께 살펴야 해요."
+            }
+            "TR-00" in questionIds -> if (professional) {
+                "사건 맥락 항목은 증상 점수에 합산하지 않았습니다. 사건 특성과 이후 반응은 별도 근거로 확인해야 하며, 이 맥락 정보만으로 외상 사건 기준이나 진단을 확정하지 않습니다."
+            } else {
+                "경험의 사건 맥락은 증상 점수와 분리해 확인했어요. 어떤 경험과 연결되는지와 그 이후 나타난 반응을 함께 살펴야 하며, 이 정보만으로 외상 사건 기준이나 진단을 확정하지는 않아요."
+            }
+            "PAN-16" in questionIds -> if (professional) {
+                "촉발 요인과 당시의 신체·생활 상태는 점수에 합산하지 않은 맥락 정보입니다. 이는 반응이 나타난 상황을 이해하는 데 활용하며, 증상 빈도와 구분해 해석해야 합니다."
+            } else {
+                "촉발 요인과 당시의 신체·생활 상태는 점수에 더하지 않은 맥락 정보예요. 반응이 나타난 상황을 이해하는 데 쓰이며, 증상이 얼마나 자주 나타났는지와는 구분해 살펴봐요."
+            }
+            "PAN-17" in questionIds -> if (professional) {
+                "반응이 가장 강해지기까지 걸린 시간은 빈도·생활 영향 점수와 분리한 시간 맥락입니다. 강도가 높아지는 속도와 발생 빈도는 서로 다른 정보로 해석해야 합니다."
+            } else {
+                "반응이 가장 강해지기까지 걸린 시간은 빈도 점수와 별도로 살펴봐요. 강도가 빠르게 높아지는 양상과 얼마나 자주 발생하는지는 서로 다른 정보예요."
+            }
+            questionIds.any { it == "ALC-04" || it == "ALC-07" } -> if (professional) {
+                "음주가 일어나는 상황과 조절 시도는 음주량·빈도 점수에 합산하지 않는 보조 정보입니다. 음주 동기와 상황, 조절 시도의 지속 가능성을 별도로 확인해야 합니다."
+            } else {
+                "음주가 일어나는 상황과 조절을 시도한 경험은 음주량·빈도 점수와 별개로 살펴봐요. 음주가 어떤 기능을 하는지와 조절 시도가 생활에서 얼마나 이어지는지 이해하는 데 도움이 되는 맥락이에요."
+            }
+            else -> if (professional) {
+                "이 영역의 맥락 확인 응답 ${domain.answered}건은 점수나 종합지수에 합산하지 않았습니다. 응답이 나타난 배경을 이해하기 위한 참고 정보로만 활용합니다."
+            } else {
+                "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 살펴봤어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
+            }
+        }
     }
-
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
         evidence.filter { it.interpretedScore != null }
             .groupBy { Triple(it.questionTags.facetId, it.meaning, it.metric) }
