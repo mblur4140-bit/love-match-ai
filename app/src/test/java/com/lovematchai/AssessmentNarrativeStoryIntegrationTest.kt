@@ -141,7 +141,7 @@ class AssessmentNarrativeStoryIntegrationTest {
     @Test fun sceneReferencesUseSceneSpecificEvidenceCaveats() {
         val evidence = (1..3).map { index ->
             AssessmentEvidenceUnit(
-                questionId = "SCENE-\${index}",
+                questionId = "SCENE-$index",
                 facetId = "scene-resource",
                 facetLabel = "관계 경계 자원",
                 prompt = "관계에서 가능한 범위를 어떻게 설명하나요?",
