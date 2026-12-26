@@ -622,17 +622,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
-| N/A — ACTIVE 21개 검사 공통 분석 인프라 | 명시적으로 비교 가능한 측정 영역의 상호작용 분석 | `AssessmentFacetProfile.comparisonGroup`, `AssessmentFacetInteractionAnalyzer`, `AssessmentFacetInteractionState` | `app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt`; `app/src/main/java/com/lovematchai/AssessmentFacetInteractionAnalyzer.kt`; `app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt` | 검사 결과 리포트가 공유하는 파생 근거 프로필. UI 라우트에 직접 연결하지 않는 공통 분석 계층. | 동일 metric만으로 서로 다른 구성개념을 비교하지 않도록 명시적 비교 그룹을 요구. 1~2개 응답은 제한 상태로 보존. 검사별 비교 그룹 메타데이터는 검토 전까지 미등록이며 리포트 연결 전. |
 
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
-| N/A — ACTIVE 21개 검사 공통 분석 인프라(UI 미연결) | 일반·전문 리포트의 근거 기반 서술 주제 선정 | `AssessmentNarrativePlanner`, `AssessmentNarrativeInsight`, `AssessmentNarrativePlan` | `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`; `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt` | 공통 EvidenceProfile, Pattern, StrengthContext, FacetInteraction 분석 결과를 입력받는 파생 계층. | 근거 주제와 리포트별 사용 가능 여부를 구조화. 문장 생성·UI 연결은 미실시. |
+| N/A — ACTIVE 추가 18개 검사 공통 리포트 분석 인프라 | 강점 서사 매칭을 위한 반복 근거 주제 선별 | `AssessmentNarrativePlanner`, `AssessmentNarrativeInsight`, `AssessmentNarrativePlan` | `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`; `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt` | `DraftAssessmentScoring`의 `AssessmentNarrativeStoryMatcher.match`가 `generalInsights`를 실제 소비. 미사용 전문 insight 계층은 기존 `AssessmentNarrativeEngine`의 분포 서술과 중복되어 정리. |
 
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
-| N/A — ACTIVE 21개 검사 공통 리포트 분석 인프라(UI 미연결) | 분석 계획을 근거 수준에 맞는 일반·전문 리포트 문장으로 구성 | `AssessmentNarrativeComposer`, `AssessmentNarrativeComposition`, `AssessmentNarrativeSection` | `app/src/main/java/com/lovematchai/AssessmentNarrativeComposer.kt`; `app/src/test/java/com/lovematchai/AssessmentNarrativeComposerTest.kt` | `AssessmentNarrativePlanner`가 배분한 근거 주제를 입력으로 받아 텍스트 결과를 생성하는 공통 파생 계층 | NBTI 축 선호·증상 경험·개인 자원·전문 응답 분포·제한 근거를 구분해 문장화. 기존 리포트 생성·저장·UI 경로에는 아직 연결하지 않음. CI 검증 대기. |
 
 
 

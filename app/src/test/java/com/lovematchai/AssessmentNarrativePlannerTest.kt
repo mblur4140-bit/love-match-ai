@@ -1,57 +1,39 @@
-// App page: N/A — ACTIVE 21개 검사 공통 서술 계획 계층 단위 테스트
+// App page: N/A — ACTIVE 추가 18개 검사 공통 강점 서사 선별 단위 테스트
 package com.lovematchai
 
 import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentNarrativePlannerTest {
-    @Test fun limitedEvidenceIsRetainedForProfessionalOnly() {
-        val profile = profile(listOf(facet("short", "짧은 영역", "BEHAVIOR", listOf(4.0, 4.0), 2)))
+    @Test fun repeatedBehaviorEvidenceCanBecomeACorePattern() {
+        val profile = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(1.0, 3.0, 4.0), 3)))
         val plan = AssessmentNarrativePlanner.plan(profile)
-        assertTrue(plan.generalInsights.none { "short" in it.facetIds })
-        val item = plan.professionalInsights.single { "short" in it.facetIds }
-        assertEquals(AssessmentNarrativeEvidenceLevel.LIMITED_RESPONSES, item.evidenceLevel)
-        assertEquals(2, item.evidenceCount)
-        assertEquals(AssessmentNarrativeInsightKind.LIMITED_EVIDENCE, item.kind)
+        assertEquals(AssessmentNarrativeInsightKind.CORE_PATTERN, plan.generalInsights.single().kind)
+        assertEquals(3, plan.generalInsights.single().evidenceCount)
     }
 
-    @Test fun resourceEvidenceIsNotDuplicatedAsACorePattern() {
-        val profile = profile(listOf(facet("resource", "자기조절 자원", DraftSignalMeaning.PERSONAL_RESOURCE.name, listOf(3.0, 3.0, 3.0), 3)))
+    @Test fun supportedResourceEvidenceIsSelectedOnlyForTheExistingStoryMatcher() {
+        val profile = profile(listOf(facet(
+            "resource", "자기조절 자원", DraftSignalMeaning.PERSONAL_RESOURCE.name,
+            listOf(3.0, 3.0, 3.0), 3
+        )))
         val plan = AssessmentNarrativePlanner.plan(profile)
         assertEquals(1, plan.generalInsights.size)
         assertEquals(AssessmentNarrativeInsightKind.PERSONAL_RESOURCE, plan.generalInsights.single().kind)
-        val professional = plan.professionalInsights.single()
-        assertEquals(AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION, professional.kind)
-        assertEquals(3, professional.evidenceCount)
-        assertEquals(3.0, professional.meanSignal!!, 0.0)
-        assertEquals(0.0, professional.signalRange!!, 0.0)
+        assertTrue(plan.generalInsights.none { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
     }
 
-    @Test fun unscoredEvidenceIsNotPresentedAsNarrativeSupport() {
-        val base = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(3.0, 3.0), 3)))
+    @Test fun unscoredEvidenceNeverEntersSelectedStoryEvidence() {
+        val base = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 4)))
         val unscored = evidence("unscored", "focus", 0.0).copy(interpretedSignal = null)
         val updated = base.copy(
             facets = base.facets.map { it.copy(evidence = it.evidence + unscored) },
             evidence = base.evidence + unscored
         )
-        val plan = AssessmentNarrativePlanner.plan(updated)
-        val insight = plan.professionalInsights.single()
-        assertEquals(AssessmentNarrativeInsightKind.LIMITED_EVIDENCE, insight.kind)
-        assertEquals(2, insight.evidenceCount)
-        assertEquals(setOf("focus-0", "focus-1"), insight.evidenceQuestionIds.toSet())
+        val insight = AssessmentNarrativePlanner.plan(updated).generalInsights.single()
+        assertEquals(3, insight.evidenceCount)
+        assertEquals(setOf("focus-0", "focus-1", "focus-2"), insight.evidenceQuestionIds.toSet())
         assertFalse("unscored" in insight.evidenceQuestionIds)
-    }
-
-    @Test fun generalAndProfessionalPlansUseDifferentAnalyticalRoles() {
-        val profile = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(1.0, 3.0, 4.0), 3)))
-        val plan = AssessmentNarrativePlanner.plan(profile)
-        assertEquals(AssessmentNarrativeInsightKind.CORE_PATTERN, plan.generalInsights.single().kind)
-        assertEquals(AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION, plan.professionalInsights.single().kind)
-        assertTrue(plan.generalInsights.none { it.kind == AssessmentNarrativeInsightKind.RESPONSE_DISTRIBUTION })
-        assertTrue(plan.professionalInsights.none { it.kind == AssessmentNarrativeInsightKind.CORE_PATTERN })
-        assertEquals(3, plan.professionalInsights.single().evidenceCount)
-        assertEquals(8.0 / 3.0, plan.professionalInsights.single().meanSignal!!, 0.0001)
-        assertEquals(3.0, plan.professionalInsights.single().signalRange!!, 0.0)
     }
 
     @Test fun safetyEvidenceIsExcludedFromNarrativeCandidates() {
@@ -66,14 +48,6 @@ class AssessmentNarrativePlannerTest {
         val plan = AssessmentNarrativePlanner.plan(updated)
         assertEquals(listOf("safety-question"), plan.safetyReviewQuestionIds)
         assertTrue(plan.generalInsights.flatMap { it.evidenceQuestionIds }.none { it == "safety-question" })
-        assertTrue(plan.professionalInsights.flatMap { it.evidenceQuestionIds }.none { it == "safety-question" })
-    }
-
-    @Test fun explicitComparableFacetsCanBecomeInteractionTopics() {
-        val first = facet("a", "영역 A", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 3).copy(comparisonGroup = "reviewed")
-        val second = facet("b", "영역 B", "BEHAVIOR", listOf(3.0, 3.0, 3.0), 3).copy(comparisonGroup = "reviewed")
-        val plan = AssessmentNarrativePlanner.plan(profile(listOf(first, second)))
-        assertTrue(plan.professionalInsights.any { it.kind == AssessmentNarrativeInsightKind.CROSS_FACET_INTERACTION })
     }
 
     @Test fun duplicateResourceFacetIdsRemainSeparatedByMetric() {
@@ -93,11 +67,9 @@ class AssessmentNarrativePlannerTest {
 
         val frequency = resourceFacet("자원 활용 빈도", EvidenceMetric.FREQUENCY, "frequency")
         val impact = resourceFacet("자원 활용 영향", EvidenceMetric.IMPACT, "impact")
-        val profile = profile(listOf(frequency, impact))
-        val plan = AssessmentNarrativePlanner.plan(profile)
+        val plan = AssessmentNarrativePlanner.plan(profile(listOf(frequency, impact)))
 
         assertEquals(2, plan.generalInsights.size)
-        assertEquals(2, plan.professionalInsights.size)
         assertEquals(
             frequency.evidence.map { it.questionId }.toSet(),
             plan.generalInsights.single { it.title == "자원 활용 빈도" }.evidenceQuestionIds.toSet()
@@ -106,24 +78,25 @@ class AssessmentNarrativePlannerTest {
             impact.evidence.map { it.questionId }.toSet(),
             plan.generalInsights.single { it.title == "자원 활용 영향" }.evidenceQuestionIds.toSet()
         )
-        assertEquals(
-            setOf("resource-distribution:shared-resource:FREQUENCY", "resource-distribution:shared-resource:IMPACT"),
-            plan.professionalInsights.map { it.id }.toSet()
-        )
-
     }
 
     private fun profile(facets: List<AssessmentFacetProfile>): AssessmentEvidenceProfile {
         val all = facets.flatMap { it.evidence }
-        return AssessmentEvidenceProfile("synthetic", "합성 검사", "최근",
+        return AssessmentEvidenceProfile(
+            "synthetic", "합성 검사", "최근",
             facets.sumOf { it.totalQuestions }, all.map { it.questionId }.distinct().size,
-            1.0, facets, all)
+            1.0, facets, all
+        )
     }
 
     private fun facet(id: String, label: String, meaning: String, signals: List<Double>, total: Int): AssessmentFacetProfile {
         val items = signals.mapIndexed { index, signal -> evidence("$id-$index", id, signal).copy(meaning = meaning) }
-        return AssessmentFacetProfile(id, label, meaning, EvidenceMetric.FREQUENCY, total, signals.size,
-            signals.size, signals.average(), if (signals.size > 1) signals.maxOrNull()!! - signals.minOrNull()!! else null, items)
+        return AssessmentFacetProfile(
+            id, label, meaning, EvidenceMetric.FREQUENCY, total, signals.size,
+            signals.size, signals.average(),
+            if (signals.size > 1) signals.maxOrNull()!! - signals.minOrNull()!! else null,
+            items
+        )
     }
 
     private fun evidence(id: String, facetId: String, signal: Double) = AssessmentEvidenceUnit(
