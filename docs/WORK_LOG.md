@@ -11857,3 +11857,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `6e65046799ccd1682dc50262c9347a8132d09359`.
 - 회귀 테스트 커밋: `67e5197106b8543421d0b3ab0c3ed983bbbde240`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:14:44 KST — 7개 측정 기준 맥락 비교 문구 전수 회귀 테스트
+
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 공통 일반 리포트의 문항 맥락 비교
+- 대형 기능 모듈: `AssessmentNarrativeInsightComposer.ContextContrast`
+- 작은 세부 모듈: FREQUENCY·AGREEMENT·IMPACT·DURATION·EXPERIENCE_INTENSITY·DIRECTIONAL_PREFERENCE·ENDORSED_BEHAVIOR 일반 문장
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 측정 기준별 맥락 대비 문장을 추가했지만, 최초 검증은 빈도와 ADHD·사이코패스 행동 표현에 집중되어 나머지 기준의 문구 오류를 놓칠 수 있었음.
+- 변경 내용: 7개 측정 기준 각각에 대해 높은 맥락/낮은 맥락의 생활 언어가 정확히 출력되고 내부 용어 '응답 신호'가 노출되지 않는지 순회 검증. NBTI는 양방향 선호 의미로 별도 assessmentId 사용.
+- 기준 커밋: `bfc30ab9e906dd53d25f907bae60a06d8119f70c`.
+- 회귀 테스트 커밋: `bfc30ab9e906dd53d25f907bae60a06d8119f70c`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
