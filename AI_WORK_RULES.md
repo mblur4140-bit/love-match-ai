@@ -197,7 +197,7 @@ JSON 등 주석을 허용하지 않는 엄격한 형식은 파일 내용을 변�
 
 ### A. 세션 시작과 빠른 재개
 
-**사용자용 단축 호출:** 사용자가 파일명을 지정하지 않고 “문서 하나 읽어봐”라고 말하면 `docs/RESUME.md`를 시작점으로 하는 전체 작업 재개 절차를 실행하라는 뜻이다. 이를 단순 파일 열람으로 축소하거나 어떤 문서인지 되묻지 않는다. live `theme2-current` HEAD와 해당 SHA의 push CI 확인 → `AI_WORK_RULES.md` → `docs/CURRENT_WORK_STATE.md` → 관련 최신 WORK_LOG/코드 선택 확인 → 저장된 NEXT ACTION부터 자율 재개 순서로 진행한다. “재개 문서 읽어봐”와 “작업 이어서 해”도 같은 호출로 취급한다. 단, 사용자가 구체적인 파일 경로·다른 문서를 명시하면 그 명시적 요청을 우선한다.
+**대화·계정 독립 재개 명령:** 새 계정/새 대화에서도 저장소를 식별할 수 있도록 공식 호출 문장은 `mblur4140-bit/love-match-ai theme2-current 재개`로 한다. 이 문장은 저장소 owner/name과 브랜치를 포함하므로 이전 대화 기억 없이도 `docs/RESUME.md`를 찾아 시작할 수 있다. 이 호출을 받으면 live HEAD와 해당 SHA의 push CI → `AI_WORK_RULES.md` → `docs/CURRENT_WORK_STATE.md` → 관련 최신 WORK_LOG/코드 선택 확인 → 저장된 NEXT ACTION부터 자율 재개 순서로 진행한다. “문서 하나 읽어봐”와 “재개 문서 읽어봐”는 현재 대화에서 저장소 맥락이 이미 확립된 경우에만 편의 별칭으로 사용하며, 새 계정/새 대화에서 독립적으로 통하는 명령이라고 가정하지 않는다. 사용자가 구체적인 파일 경로·다른 문서를 명시하면 그 요청을 우선한다.
 1. 새 세션/중단 후 재개 시 `docs/RESUME.md`를 첫 번째로 읽는다.
 2. 즉시 GitHub에서 공식 브랜치 `theme2-current`의 live HEAD, 최근 변경, 해당 HEAD SHA의 push CI 상태를 조회한다. RESUME의 SHA·CI는 참고 포인터일 뿐 live 결과를 대체하지 않는다.
 3. `docs/CURRENT_WORK_STATE.md`에서 현재 묶음의 목표·범위·완료/미완료·위험·다음 행동을 확인한다.
