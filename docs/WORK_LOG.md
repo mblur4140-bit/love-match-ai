@@ -11041,3 +11041,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 45aaaceec40baa0bb030f5d7e8e55f2d9fa16aed.
 - 테스트 변경 커밋: 9509013d7a535e4477f4599dfaeb9c96fae6f907.
 - 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
+
+
+### 2026-12-26 13:45:50 KST — 전문 리포트 분포 개수 검증 기준을 실제 facet 단위로 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 회귀 테스트
+- 대형 기능 모듈: 추가 18개 검사 공통 응답 분포 및 전문 리포트 검증
+- 작은 세부 모듈: DraftAssessmentBankTest.professionalDomainRangeIsReportedOnlyOnce
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 변경 이유: 기존 테스트는 화면 출력 도메인 수를 세었지만 생성기는 facet·측정 의미·지표 조합별로 분포를 출력하므로 기준 단위가 달랐음.
+- 변경 내용: 테스트 기대 개수를 실제 AssessmentEvidenceProfileBuilder가 구성한 facet 기준으로 계산하고, 점수화 응답 3개 이상이며 강점 자원·맥락 전용·안전 신호가 아닌 facet만 집계.
+- 기준 커밋: 49b700f2122577f81f19056fac088d015f341b15.
+- 테스트 변경 커밋: 51ffdd227c40a6f3570cabe6d6ec4d3c31af6967.
+- 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
