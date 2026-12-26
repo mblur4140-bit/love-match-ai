@@ -225,12 +225,6 @@ internal object AssessmentNarrativeEngine {
             EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
             EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
         }
-        val signalLabel = when (meaning) {
-            "PREFERENCE" -> "선호 방향"
-            "PERSONAL_RESOURCE" -> "활용 자원"
-            "PATTERN_ENDORSEMENT" -> "반복 양상"
-            else -> metricLabel
-        }
         val minimum = scores.minOrNull() ?: 0.0
         val maximum = scores.maxOrNull() ?: 0.0
         val opposingResponses = if (scored.first().metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
