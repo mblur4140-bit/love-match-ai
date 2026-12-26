@@ -11292,3 +11292,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `063b156a75ff3b3a6038d73bee08acbe0a666168`.
 - 회귀 테스트 커밋: `4bf70f5b44849bb9eb54d7df68a3df6f22196bbe`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:19:35 KST — 공통 엔진 문구 기대값 및 중간 집중형 테스트 분포 보정
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술엔진·분포 회귀 테스트
+- 대형 기능 모듈: 응답 분포 분석의 엔진별 문장 검증
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`, `AssessmentNarrativeInsightComposer`, `AssessmentNarrativePlannerTest.middleDominantResponsesDoNotInventBothEnds`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2454·#2455에서 357개 중 4개 실패. 서로 다른 두 서술기(`AssessmentNarrativeEngine`와 `AssessmentNarrativeInsightComposer`)의 문구를 같은 것으로 오인해 공통 엔진 테스트 기대값 2곳이 틀렸음. 새 중간 집중형 테스트는 [1,2,2,2]를 사용해 신호 범위가 1점에 불과하여 일반 리포트 후보에서 제외됐고, 전문 리포트 assertion도 새 문구와 불일치했음.
+- 변경 내용: 공통 엔진 테스트 2곳은 실제 `AssessmentNarrativeEngine.domainStory`의 양끝 응답 문구로 복원. 중간 집중형 fixture를 [0,2,2,2]로 바꿔 응답 범위가 충분하면서 양끝 중 한쪽만 존재하는 경우를 검증. 전문 리포트 assertion은 '중간 수준 응답이 절반 이상'이라는 새 문구를 확인하도록 수정.
+- 기준 커밋: `b5983cfbcfb4f57df4236083ef4a4da9a19efd2f`.
+- 테스트 수정 커밋: `6e572b9e7ba3dabfed3736c583d9d57551531200`, `4b8416c24743767f90e871ba0f8596b96499f437`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
