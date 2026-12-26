@@ -15699,3 +15699,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 52c24803adce66c7f9260b1d82887f6de10eab11
 - 규칙 변경 커밋: bc413dada00e315bd74eabe72b352e45b8b9a5a2
 - 검증 상태: 공식 브랜치 HEAD 확인 후 규칙 파일 append 방식으로 갱신하고, 커밋 직후 HEAD가 규칙 변경 커밋과 일치함을 확인. WORK_LOG 갱신을 후속 수행함. 이 문서 변경은 정책 문서만 수정하며 Android 코드/테스트/빌드에는 영향 없음.
+
+
+## 2026-12-27 06:36:35.972 KST — 마스터 작업계획 및 세션 재개 문서 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 저장소 전체 작업계획 및 세션 재개 절차
+- 대형 기능 모듈: 프로젝트 로드맵·작업 상태 복원·AI 작업 운영
+- 작은 세부 모듈: docs/MASTER_WORK_PLAN.md; AI_WORK_RULES.md 마스터 계획 필수 확인 규칙
+- 사용자 요청/이유: 접속이 중단된 뒤 재접속하면 WORK_LOG에서 수행한 작업은 알 수 있지만 전체 작업계획의 큰 방향과 현재 위치를 복원하기 어렵다는 문제를 해결하기 위함.
+- 변경 파일:
+  - docs/MASTER_WORK_PLAN.md — 최종 목표, 규칙/로그 문서 역할 구분, 0~5단계 전체 로드맵, 현재 확인된 작업 흐름과 상태, 다음 재개 시 구체적 순서, 작업 묶음별 계획 갱신 규칙을 신규 작성.
+  - AI_WORK_RULES.md — 새 세션/재접속 때 마스터 계획과 WORK_LOG를 함께 읽고, 작업 묶음 시작·종료 시 계획 상태를 갱신하도록 의무화.
+- 기준 커밋: e372c900f0a451d4879c27055df3375ce5b9f090
+- 마스터 계획 생성 커밋: 76799f092c4ce818cc910b4fb1d3478104ca636a
+- 작업 규칙 갱신 커밋: bf4d7cb8985597fde418209328030dc33bc3ff5b
+- 검증 상태: 두 파일의 GitHub 쓰기 응답에서 커밋 SHA를 확인했다. WORK_LOG 갱신과 최종 브랜치 HEAD/파일 재조회는 이어서 수행한다. 이 변경은 문서 운영 규칙만 수정하며 Android 소스·테스트·APK에는 영향이 없다. CI 결과는 별도 SHA별로 확인해야 한다.
