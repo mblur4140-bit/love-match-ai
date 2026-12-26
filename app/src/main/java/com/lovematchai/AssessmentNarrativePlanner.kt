@@ -355,7 +355,7 @@ internal object AssessmentNarrativeInsightComposer {
                 } else {
                     "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
                 }
-                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "음의 방향 선호가 상대적으로 많이 나타나요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
                 EvidenceMetric.FREQUENCY -> "이런 경험이 자주 나타난다는 응답이 더 많아요."
@@ -368,7 +368,7 @@ internal object AssessmentNarrativeInsightComposer {
                 } else {
                     "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
                 }
-                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "양의 방향 선호가 상대적으로 많이 나타나요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
             ResponseDistributionShape.MIXED -> when (metric) {
                 EvidenceMetric.FREQUENCY -> when {
