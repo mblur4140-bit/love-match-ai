@@ -13038,3 +13038,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 분포만으로 생성되는 혼합 응답 서술을 '문항에 따라' 응답 수준이 달랐다는 표현으로 조정. 선호 방향의 혼합 분기는 한쪽 선호가 유지된다고 전제하지 않도록 중립 문장으로 변경. 실제 맥락 차이는 기존 태그 기반 ContextContrast가 충분한 근거가 있을 때만 별도 설명.
 - 기준 커밋: `fa71d32835591421e33379aa78e8947c78c210a6`; 소스 변경 커밋: `2057c7f4c0d2ad74075f33a07abb8cad36095206`.
 - 검증 상태: GitHub 저장 확인. 혼합 분포 문장 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:46:35 KST — 명시적 맥락 태그가 없는 혼합 분포 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 공통 일반·전문 리포트 회귀 테스트
+- 대형 기능 모듈: 문항별 응답 분포와 실제 맥락 비교의 분리 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.mixedResponsesWithoutContextTagsDescribeQuestionDifferencesNotSituationalCauses`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 맥락 태그가 없는 합성 혼합 분포에서 일반 리포트가 실제 상황 차이를 주장하지 않고 문항별 응답 차이만 설명하는지 확인할 필요가 있었음.
+- 변경 내용: FREQUENCY·IMPACT·DURATION·EXPERIENCE_INTENSITY·ENDORSED_BEHAVIOR 다섯 측정 지표에서 명시적 맥락 태그가 없을 때 문항별 표현이 생성되고 '상황에 따라'·'때에 따라' 표현이 생성되지 않는지 검사.
+- 기준 커밋: `588cb3df4fb7e966e6a77f61c0460f8ad7c8e7c2`; 테스트 변경 커밋: `20b3bdee022dea567395b4d27ef5a56ff338877d`.
+- 검증 상태: GitHub 저장 확인. 최신 전체 CI 대기. APK 미빌드.
