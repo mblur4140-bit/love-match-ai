@@ -16096,3 +16096,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 1093afa435c76a345064c5cd067419bc8b2f069a
 - 결과 커밋 SHA: 3f207d10490551a327b2d32c23fa000cc1ca3532
 - 검증 상태: GitHub update_file 성공 응답으로 커밋 확인. 문서 변경만 수행. source/test SHA 29c6681의 CI #2975 성공은 별도 증거로 유지.
+
+
+## 2026-12-27T07:34:26.985+09:00 KST — ACTIVE 인증·푸시·프로필 사진 best-effort 취소 전파 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 로그인·가입·로그아웃(AuthGate), 설정·계정 정보(16), 공지사항(5)·고객센터(4) 공통 푸시 인프라
+- 대형 기능 모듈: coroutine 취소 전파와 best-effort 네트워크/Storage 정리 경계
+- 작은 세부 모듈: PushTokenManager.unregister/registerFromSavedSession; AuthGate.signOut; CloudProfileSyncCard 초기 프로필 조회; 프로필 사진 업로드 실패 후 객체 정리 및 이전 사진 정리
+- 사용자 요청/이유: “계속해봐” — 마스터 작업계획 2단계 ACTIVE 공통 기반 안정성 감사에서 기존 취소 전파 보완 이후 남은 best-effort 경로가 coroutine 취소를 일반 실패로 흡수하는지 확인.
+- 감사 결과: 푸시 토큰 조회·세션 기반 재등록, 로그아웃의 unregister/revoke, 프로필 동기화 카드의 초기 동의 조회, 사진 교체 후 이전 객체 정리에서 runCatching이 CancellationException을 실패/무시 결과로 변환할 수 있었다. 일반 네트워크 실패를 best-effort로 처리하는 기존 정책은 유지하면서 취소는 호출자까지 전파하도록 공통 helper를 도입.
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/LoveMatchFirebaseMessagingService.kt — runBestEffortPreservingCancellation을 추가하고 unregister의 FCM token await 및 saved-session 등록에 적용.
+  - app/src/main/java/com/lovematchai/AuthScreen.kt — 로그아웃의 push unregister와 session revoke를 cancellation-preserving best-effort로 변경.
+  - app/src/main/java/com/lovematchai/CloudProfileSync.kt — 프로필 동의 초기 조회와 업로드 실패/사진 교체 후 Storage 정리에서 취소 전파를 보존.
+  - app/src/test/java/com/lovematchai/CoroutineCancellationPolicyTest.kt — CancellationException identity 재전파 및 일반 예외 Result 변환 테스트 추가.
+- 기준 커밋 SHA: e199ed02860acc2cf5a6822fde7416109a7b0da5
+- 결과 커밋 SHA: 4803e76f28583c5d88ca91a569776e90ec2cd5b3
+- 검증 상태: GitHub Git blob/tree/commit 생성과 expected-SHA fast-forward branch update 성공. 새 단위 테스트 및 최종 HEAD CI는 실행 결과 확인 전이며 성공으로 간주하지 않음. 서버/Storage 장애 주입, Android 실기기 취소 시나리오 및 APK 빌드는 수행하지 않음.
