@@ -209,10 +209,19 @@ object ProfessionalRelationshipReportEngine {
         val sections = first.axisInsights.zip(second.axisInsights).take(4).mapIndexed { index, pair ->
             val (a, b) = pair
             val title = axisTitles[index]
-            val finding = if (a.pattern == b.pattern) {
-                "두 사람 모두 ${a.pattern} 경향을 보였어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
-            } else {
-                "두 사람의 응답 패턴은 서로 다르게 나타났어요. 한쪽의 방식이 더 옳다는 뜻은 아니며, 서로에게 편안한 속도와 표현을 조율하는 것이 중요해요."
+            val firstInsufficient = a.pattern == "응답 더 필요"
+            val secondInsufficient = b.pattern == "응답 더 필요"
+            val finding = when {
+                firstInsufficient && secondInsufficient ->
+                    "두 사람 모두 이 영역의 직접 응답 근거가 부족해 아직 비교하지 않았습니다. 추가 응답이 쌓이면 각자 편안한 방식을 살펴볼 수 있어요."
+                firstInsufficient ->
+                    "첫 번째 사람의 이 영역은 직접 응답 근거가 부족해 두 사람의 패턴 비교를 보류했습니다. 추가 응답 후 함께 살펴보세요."
+                secondInsufficient ->
+                    "두 번째 사람의 이 영역은 직접 응답 근거가 부족해 두 사람의 패턴 비교를 보류했습니다. 추가 응답 후 함께 살펴보세요."
+                a.pattern == b.pattern ->
+                    "두 사람 모두 ${a.pattern} 경향을 보였어요. 비슷한 방식이 편안함을 줄 수 있지만, 실제 필요는 상황마다 확인하는 것이 좋아요."
+                else ->
+                    "두 사람의 응답 패턴은 서로 다르게 나타났어요. 한쪽의 방식이 더 옳다는 뜻은 아니며, 서로에게 편안한 속도와 표현을 조율하는 것이 중요해요."
             }
             ProfessionalReportSection(
                 title = title,
@@ -222,7 +231,10 @@ object ProfessionalRelationshipReportEngine {
             )
         }
 
-        val ranked = compatibility.dimensions.sortedByDescending { it.alignmentPercent }
+        val reportable = compatibility.dimensions.filter { it.observedFacetCount >= 2 }
+        val ranked = if (compatibility.observedCoveragePercent >= 35 && reportable.size >= 2) {
+            reportable.sortedByDescending { it.alignmentPercent }
+        } else emptyList()
         val strengths = ranked.take(3).map {
             "${it.title}: 응답 유사도 ${it.alignmentPercent}% — ${it.explanation}"
         }
@@ -259,16 +271,16 @@ object ProfessionalRelationshipReportEngine {
             weeklyPractice = practices,
             limitations = "분석은 두 사람이 직접 제출한 자기보고 응답에 한정됩니다. 응답하지 않은 상황, 실제 행동, 관계의 안전성이나 상대의 숨은 의도는 판정할 수 없습니다. 응답 범위가 낮으면 결과가 달라질 수 있으며, 중요한 문제는 당사자 간 대화와 실제 경험을 함께 살펴보세요. 강점과 보완점은 성격의 우열이 아니라 각자 보고한 관계 선호와 조율 과제를 뜻합니다.",
             isPairReport = true,
-            firstPersonStrengths = first.axisInsights.take(4).map {
+            firstPersonStrengths = first.axisInsights.filter { it.pattern != "응답 더 필요" }.take(4).map {
                 "${it.axisLabel}: ${it.helpfulSide} 실제 관계에서 이 방식이 도움이 된 장면을 확인해 보세요."
             },
-            firstPersonGrowthAreas = first.axisInsights.take(4).map {
+            firstPersonGrowthAreas = first.axisInsights.filter { it.pattern != "응답 더 필요" }.take(4).map {
                 "${it.axisLabel}: ${it.watchPoint} 약점으로 단정하기보다 상황에 따라 조정할 수 있는 행동으로 살펴보세요."
             },
-            secondPersonStrengths = second.axisInsights.take(4).map {
+            secondPersonStrengths = second.axisInsights.filter { it.pattern != "응답 더 필요" }.take(4).map {
                 "${it.axisLabel}: ${it.helpfulSide} 실제 관계에서 이 방식이 도움이 된 장면을 확인해 보세요."
             },
-            secondPersonGrowthAreas = second.axisInsights.take(4).map {
+            secondPersonGrowthAreas = second.axisInsights.filter { it.pattern != "응답 더 필요" }.take(4).map {
                 "${it.axisLabel}: ${it.watchPoint} 약점으로 단정하기보다 상황에 따라 조정할 수 있는 행동으로 살펴보세요."
             },
             mutualDynamics = sections.take(4).map { "${it.title}: ${it.finding}" }
