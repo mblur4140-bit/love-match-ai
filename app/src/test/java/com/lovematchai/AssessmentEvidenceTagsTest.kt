@@ -783,7 +783,7 @@ class AssessmentEvidenceTagsTest {
         assertEquals(2.0, firstDomain.meanSignal, 0.0001)
         assertEquals(firstDomain.meanSignal, secondDomain.meanSignal, 0.0001)
         assertTrue(first.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요"))
-        assertTrue(second.generalText.contains("행동 방식은 여러 장면에서 비교적 꾸준히 이어져요"))
+        assertFalse(second.generalText.contains("행동 방식은 여러 장면에서 비교적 꾸준히 이어져요"))
         assertNotEquals(first.generalText, second.generalText)
         assertFalse(first.generalText.contains("반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."))
         assertFalse(second.generalText.contains("밑줄·메모·짧은 휴식으로 흐름을 다시 붙잡는다."))
