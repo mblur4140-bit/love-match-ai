@@ -461,7 +461,7 @@ class AssessmentNarrativePlannerTest {
     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
         val cases = listOf(
             Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"),
-            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 덜 동의하는 쪽으로 답했어요"),
+            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 동의가 적은 반응이 많았어요"),
             Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"),
             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
             Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"),
