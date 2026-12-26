@@ -219,10 +219,14 @@ internal object CloudProfileApi {
             "/rest/v1/profiles?id=eq.$id",
             JSONObject().put("avatar_url", JSONObject.NULL)
         )
-        return runCatching {
+        return try {
             request(connection, "DELETE", "/storage/v1/object/profile-photos/$objectPath")
             true
-        }.getOrDefault(false)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
     }
 
     suspend fun signedPhotoUrl(connection: SupabaseConnection, profileId: String): String =
