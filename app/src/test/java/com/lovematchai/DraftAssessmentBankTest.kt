@@ -618,6 +618,23 @@ class DraftAssessmentBankTest {
         assertFalse(uncertainResult.professionalText.contains("${uncertainQuestion.domain}에서는"))
     }
 
+    @Test fun fullyUnscoredDomainDisclosesUncertainResponsesWithoutInventingDomainNarrative() {
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        val uncertainQuestion = alcohol.questions.first { it.id == "ALC-02" }
+        val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[alcohol.questions.indexOf(uncertainQuestion)] = 5
+
+        val result = DraftAssessmentEngine.analyze(alcohol, answers)
+
+        assertEquals(1, result.answered)
+        assertEquals(0, result.domains.single().scoredCount)
+        assertNull(result.domains.single().meanScore)
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 응답은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화되지 않은 1개 응답은 영역 점수에서 제외했습니다."))
+        assertFalse(result.generalText.contains("${uncertainQuestion.domain}에서는"))
+        assertFalse(result.professionalText.contains("${uncertainQuestion.domain}에서는"))
+    }
+
     @Test fun uncertainResponsesRemainAnsweredButDoNotCreateScores() {
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
