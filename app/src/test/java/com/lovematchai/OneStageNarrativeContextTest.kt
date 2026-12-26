@@ -56,7 +56,7 @@ class OneStageNarrativeContextTest {
     @Test
     fun highAdhdSignalsRetainRelevantPracticalSupport() {
         val result = OneStageScoring.analyze(
-            OneStageTestId.ADHD, questions("주의 유지", "ADHD-HIGH"), listOf(4, 4, 4)
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-HIGH"), listOf(2, 2, 2)
         )
 
         assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
@@ -175,7 +175,7 @@ class OneStageNarrativeContextTest {
     @Test
     fun psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity() {
         val result = OneStageScoring.analyze(
-            OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(4, 4, 4)
+            OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(2, 2, 2)
         )
 
         assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
