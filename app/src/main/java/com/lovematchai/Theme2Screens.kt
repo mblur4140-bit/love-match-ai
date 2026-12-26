@@ -1414,7 +1414,7 @@ internal fun Theme2ProfileHeader(nickname: String, title: String, selfKnowledge:
                 color=Theme2Design.textSecondary,fontSize=12.sp,lineHeight=18.sp)
         }
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Text("CORE DNA 응답",color=Theme2Design.textSecondary,fontSize=13.sp)
+            Text("과거 CORE DNA 응답",color=Theme2Design.textSecondary,fontSize=13.sp)
             Spacer(Modifier.weight(1f))
             Text("$completedQuestions 문항",color=ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
         }
