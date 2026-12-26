@@ -14576,3 +14576,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: #2815의 실패와 최신 두 run의 실행 상태만 추가. 제품 코드·테스트 변경 없음.
 - 검증 상태: 최신 중립 문구 소스의 GREEN 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:41:08.659+09:00 KST — 중립 점수 제외 안내에 맞춰 기존 양극성 회귀 기대값 정합
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 응답의 점수 제외 처리 및 공통 리포트 서술
+- 작은 세부 모듈: `unscoredResponseNote`, `DraftAssessmentBankTest.bipolarUnquantifiedRecurrenceIsPreservedWithoutAnInventedCountOrScore`, `DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속”; 최신 CI #2816–#2818의 실제 실패 원인을 확인하고, 구현이 의도한 중립 점수 제외 안내와 과거 테스트의 구형 문구 기대값이 충돌하는 문제를 정합.
+- 실패 원인: 세 run 모두 403개 테스트 중 2개 실패. #2816(run `51967669801`, source SHA `d43685ccaab1e080dc0a6d2ae6898f10d312ce9b`), #2817(`51967681696`), #2818(`51967835702`)의 실패는 기존 테스트가 “판단하기 어렵다고 답한/응답한 1개 항목”을 기대하지만, 공통 점수 제외 안내는 null 점수의 원인을 단정하지 않도록 “점수화되지 않은 1개 항목은 점수에서 제외했어요/점수 산출에서 제외했습니다”로 바뀐 데 따른 assertion 불일치였다. 새 혼합 지속 기간 회귀 테스트는 실패 목록에 없었으며, 해당 경로의 신규 안내 검사는 통과했다.
+- 변경 내용: 기존 두 테스트의 일반·전문 리포트 기대 문자열 총 4곳을 실제 공통 중립 문구와 일치시켰다. 검사 문항·선택지·점수·제품 서술 구현은 변경하지 않았다.
+- 기준 커밋: `59e4a4b8796edbfffa16e6f75bdbcb51b53da251`
+- 테스트 커밋: `c76dd3a42fda9ed52398fb3e1284c31fc4eab904`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: `DraftAssessmentBankTest.kt`에서 일반/전문 리포트의 구형 제외 안내 기대값 4개를 중립 문구로 교체.
+- 검증 상태: CI #2816–#2818 실패 로그 분석 완료. 새 테스트 기대값 정합 후 GREEN 검증 대기. APK 미빌드, 실기기 UI 미검증.
