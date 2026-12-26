@@ -150,7 +150,11 @@ internal object AssessmentNarrativeInsightComposer {
             val mean = candidate.signals.average()
             val shape = responseDistributionShape(metric, candidate.signals)
             val observation = generalObservation(metric, state, candidate.pattern.signalRange ?: 0.0, shape)
-            if (!professional) "${candidate.insight.title}: $observation" else {
+            val contextContrast = contextContrast(candidate)
+            if (!professional) {
+                "${candidate.insight.title}: $observation" +
+                    (contextContrast?.generalText?.let { " $it" } ?: "")
+            } else {
                 val minimumText = String.format(java.util.Locale.US, "%.2f", minimum)
                 val maximumText = String.format(java.util.Locale.US, "%.2f", maximum)
                 val meanText = String.format(java.util.Locale.US, "%.2f", mean)
@@ -171,9 +175,79 @@ internal object AssessmentNarrativeInsightComposer {
                     else ->
                         "문항 간 ${metricText} 차이가 확인됩니다. 평균은 중심 경향을 보여 주지만 각 문항의 응답 차이도 함께 살펴야 합니다."
                 }
-                "${candidate.insight.title}: $distribution $shapeText $interpretation 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
+                "${candidate.insight.title}: $distribution $shapeText $interpretation" +
+                    (contextContrast?.professionalText?.let { " $it" } ?: "") +
+                    " 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
             }
         }
+    }
+
+    private data class ContextGroupSummary(
+        val tag: String,
+        val label: String,
+        val count: Int,
+        val mean: Double
+    )
+
+    private data class ContextContrast(
+        val lower: ContextGroupSummary,
+        val higher: ContextGroupSummary
+    ) {
+        val generalText: String
+            get() = "문항이 다룬 장면에 따라 차이도 보여요. ${higher.label}에서는 응답 신호가 상대적으로 높고, ${lower.label}에서는 낮았어요. 이는 문항 주제 사이의 차이이며 실제 상황의 원인이나 모든 행동을 단정하지 않아요."
+
+        val professionalText: String
+            get() {
+                val lowerMean = String.format(java.util.Locale.US, "%.2f", lower.mean)
+                val higherMean = String.format(java.util.Locale.US, "%.2f", higher.mean)
+                val difference = String.format(java.util.Locale.US, "%.2f", higher.mean - lower.mean)
+                return "${lower.label}으로 분류된 ${lower.count}개 문항의 평균 신호는 $lowerMean, ${higher.label}으로 분류된 ${higher.count}개 문항은 $higherMean이며 차이는 $difference점입니다. 이 비교는 문항에 부여된 맥락 태그를 기준으로 한 것으로, 실제 상황의 원인이나 행동을 직접 입증하지 않습니다."
+            }
+    }
+
+    private val contextGroupLabels = listOf(
+        "interpersonal" to "대인관계 장면",
+        "daily_function" to "일상 기능 장면",
+        "body_or_sensory" to "몸·감각 경험",
+        "developmental_history" to "성장 과정 관련 문항",
+        "situational_context" to "상황을 가정한 문항"
+    )
+
+    /**
+     * Uses context tags only when an item belongs to exactly one explicit context group.
+     * Overlapping tags are excluded so the same answer cannot be counted in two scenes.
+     */
+    private fun contextContrast(candidate: Candidate): ContextContrast? {
+        val allowedIds = candidate.insight.evidenceQuestionIds.toSet()
+        val summaries = candidate.facet.evidence.asSequence()
+            .filter {
+                it.questionId in allowedIds &&
+                    it.meaning == candidate.facet.meaning &&
+                    it.metric == candidate.facet.metric &&
+                    it.interpretedSignal != null &&
+                    !it.isContextOnly &&
+                    !it.isSafetySignal
+            }
+            .distinctBy { it.questionId }
+            .mapNotNull { evidence ->
+                val matchingGroups = contextGroupLabels.filter { (tag, _) -> tag in evidence.contextTags }
+                if (matchingGroups.size != 1) null
+                else matchingGroups.single().first to evidence.interpretedSignal!!
+            }
+            .groupBy({ it.first }, { it.second })
+            .mapNotNull { (tag, signals) ->
+                if (signals.size < 3) null
+                else {
+                    val label = contextGroupLabels.single { it.first == tag }.second
+                    ContextGroupSummary(tag, label, signals.size, signals.average())
+                }
+            }
+        if (summaries.size < 2) return null
+        val lower = summaries.minByOrNull { it.mean } ?: return null
+        val higher = summaries.maxByOrNull { it.mean } ?: return null
+        val minimumDifference = if (candidate.facet.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) 0.75 else 1.0
+        if (higher.mean - lower.mean < minimumDifference) return null
+        return ContextContrast(lower, higher)
     }
 
     private enum class ResponseDistributionShape {
