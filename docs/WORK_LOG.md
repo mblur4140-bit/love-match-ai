@@ -14273,3 +14273,23 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 직전 검증 결과 기록의 GitHub 반영 SHA만 별도 append-only 추가.
 - 검증 상태: 직전 검증 로그 커밋이 `theme2-current` HEAD로 반영된 사실 확인. 본 SHA 확정 항목의 결과 커밋은 다음 조회에서 확정.
+
+
+## 2026-12-26T23:52:41.046+09:00 KST — route 123 최종 문장 중복 여부 재판정 및 이전 보고 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 검사 21개 상세·질문·일반/전문 리포트 (route 123 자기이해 검사)
+- 대형 기능 모듈: 공통 강점 이야기 매칭 및 최종 리포트 문단 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryComposer.compose`, `DraftAssessmentEngine.generalNarrative`, `DraftAssessmentEngine.professionalNarrative`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 직전 보고의 route 123 동일 대비 영역이 두 강점 이야기에서 반복 출력된다는 주장을 최신 공식 브랜치 코드의 실제 출력 조립 순서로 재검증하고 정확히 정정.
+- 기준 상태: 공식 브랜치 `theme2-current`, 기준 HEAD `c5dc2a534852378658510820ef04e820db3329ff`. `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`, `docs/APP_PAGE_MODULE_MAP.md`를 다시 확인.
+- 코드 확인 결과: `AssessmentNarrativeStoryMatcher.match`는 SE- 자기이해 이야기별로 `relatedContrast`를 독립 호출하므로 여러 매치의 `contrastFacetIds`에 동일 낮은 자원 facet이 포함될 수 있다. 그러나 `AssessmentNarrativeStoryComposer.compose`는 `generalChallenge` 및 `professionalChallenge`를 `index == 0` 분기 안에서만 문장에 추가한다. 두 번째 이야기(`index == 1`)는 다른 활용 장면으로 시작하며 대비 설명을 출력하지 않는다. 따라서 동일 대비 facet의 매치 데이터 중복 가능성은 확인되지만, 그 사실만으로 두 이야기의 최종 사용자 노출 문장이 중복된다고 보고한 이전 판정은 부정확하다.
+- 최종 리포트 경로: `DraftAssessmentScoring.kt`에서 매칭 결과를 `AssessmentNarrativeStoryComposer.compose`에 전달하고 일반·전문 story section을 각각 합친 뒤 `generalNarrative`/ `professionalNarrative`의 `storyText` 위치에 삽입한다. 두 리포트 모두 영역별 본문과 패턴 문장을 먼저 출력하고 이야기 문단을 뒤에 추가한다. `profileStory`는 Draft evidence에 `comparisonGroup = null`, `comparisonValue = null`을 설정하므로 이전 조사대로 이 Draft 경로에서는 비교 근거 기반 문장을 만들지 않는다.
+- 테스트 확인: `AssessmentNarrativeStoryIntegrationTest.multipleStrengthStoriesVaryTheirOpeningsAndShareOneEvidenceCaveat`는 route 123에서 두 story section 및 도입부 차이를 확인하지만 서로 다른 story match의 대비 facet ID 중복 여부와 최종 report의 중복 대비 문장 여부를 직접 단언하지 않는다. 이번 차수에서는 Gradle 테스트를 실행하지 않았다.
+- 판정/정정: 이전 로그의 “같은 대비 설명이 각 이야기의 일반·전문 문장에 반복될 수 있다”는 최종 출력 관련 주장은 철회한다. 실제로 확인된 것은 내부 match 데이터의 중복 가능성이며, 현재 composer의 index 분기로 인해 동일 대비 설명은 첫 번째 이야기에서만 출력된다. 이를 사용자 노출 결함으로 간주하거나 매칭 로직을 수정하지 않는다.
+- 미해결 후속 범위: 영역별 `domainNarrative`의 측정 수준 설명과 강점 story의 적용 장면·행동 제안이 실제 동일 의미를 반복하는지 여부는 문장 단위 비교가 더 필요하다. 영역명 재등장만으로 중복 판정하지 않는다.
+- 기준 커밋: `c5dc2a534852378658510820ef04e820db3329ff`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: `docs/WORK_LOG.md` 끝에 본 재검증과 이전 판정 정정만 append. 제품 소스·테스트 변경 없음.
+- 검증 상태: 최신 공식 HEAD의 matcher, composer, Draft report assembly 및 통합 테스트 정적 검토 완료. 신규 Gradle 테스트 미실행. APK 미빌드, 실기기 UI 미검증.
