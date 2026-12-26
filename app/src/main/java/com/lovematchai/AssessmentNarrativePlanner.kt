@@ -212,7 +212,7 @@ internal object AssessmentNarrativeInsightComposer {
         val generalText: String
             get() {
                 val (higherDescription, lowerDescription) = when (metric) {
-                                        EvidenceMetric.OCCURRENCE_COUNT ->
+                    EvidenceMetric.OCCURRENCE_COUNT ->
                         "서로 구분되는 변화 시기가 더 많이 보고됐고" to "보고된 변화 시기는 상대적으로 적었어요"
                     EvidenceMetric.OBSERVATION_COUNT ->
                         "주변에서 변화를 알아차렸다고 언급한 횟수가 더 많았고" to "그런 언급은 상대적으로 적었어요"
@@ -365,7 +365,7 @@ internal object AssessmentNarrativeInsightComposer {
         val count = signals.count { if (lowerClustered) it >= upper else it <= lower }
         if (count == 0) return null
         val detail = when (metric) {
-                        EvidenceMetric.OCCURRENCE_COUNT ->
+            EvidenceMetric.OCCURRENCE_COUNT ->
                 if (lowerClustered) "변화 시기가 여러 차례 보고된 모습이" else "변화 시기가 적게 보고된 모습이"
             EvidenceMetric.OBSERVATION_COUNT ->
                 if (lowerClustered) "주변에서 변화를 알아차렸다는 언급이 많은 경우가" else "그런 언급이 적은 경우가"
@@ -404,7 +404,7 @@ internal object AssessmentNarrativeInsightComposer {
         // refine it. A generic "low/high answers" sentence hides what the test measures.
         return when (shape) {
             ResponseDistributionShape.POLARIZED -> when (metric) {
-                                EvidenceMetric.OCCURRENCE_COUNT ->
+                EvidenceMetric.OCCURRENCE_COUNT ->
                     "변화 시기가 거의 없었다는 응답과 여러 차례 있었다는 응답이 함께 있어요."
                 EvidenceMetric.OBSERVATION_COUNT ->
                     "주변에서 변화를 알아차렸다는 언급이 적은 응답과 여러 차례 있었다는 응답이 함께 있어요."
@@ -438,7 +438,7 @@ internal object AssessmentNarrativeInsightComposer {
                 metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "중간 선택이 중심을 이루고 양쪽 선호의 차이는 비교적 완만해요."
                 range >= 3.0 -> when (metric) {
-                                        EvidenceMetric.OCCURRENCE_COUNT ->
+                    EvidenceMetric.OCCURRENCE_COUNT ->
                         "변화 시기의 발생 횟수는 중간 범위가 중심이지만, 문항에 따라 차이가 있어요."
                     EvidenceMetric.OBSERVATION_COUNT ->
                         "주변에서 변화를 알아차렸다고 언급한 횟수는 중간 범위가 중심이지만, 문항에 따라 차이가 있어요."
@@ -494,7 +494,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
             ResponseDistributionShape.MIXED -> when (metric) {
-                                EvidenceMetric.OCCURRENCE_COUNT -> when {
+                EvidenceMetric.OCCURRENCE_COUNT -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "변화 시기의 발생 횟수는 문항 전반에서 비슷하게 보고돼요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
