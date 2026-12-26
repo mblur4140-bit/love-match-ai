@@ -449,6 +449,29 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     NeonVectorMeter((s.mean/4.0).toFloat(),color)
                 }
             }
+            !professional && draftGroups.isNotEmpty() -> {
+                Text("영역별 응답 패턴",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Text("같은 측정 의미와 척도 안에서 각 영역의 상대적인 높낮이를 보여줍니다. 축은 0–4 평균이며 서로 다른 기준은 합산하지 않았습니다.",
+                    color=n.muted,fontSize=12.sp,lineHeight=18.sp)
+                draftGroups.forEachIndexed { index, group ->
+                    if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.6f))
+                    Text(group.title,color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                    Text("\${group.metric} · \${group.meaning}",color=n.muted,fontSize=11.sp)
+                    if(group.signals.size>=3) {
+                        ResponseRadar(group.signals)
+                    } else {
+                        group.signals.forEach { signal ->
+                            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                                    Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                                    Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),color=n.muted,fontSize=11.sp)
+                                }
+                                NeonVectorMeter((signal.mean/4.0).toFloat(),accent)
+                            }
+                        }
+                    }
+                }
+            }
             else -> {
                 Text("영역별 응답 기록",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("문항 응답의 범위만 표시하며 분석 점수나 위험 등급이 아닙니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
