@@ -14865,3 +14865,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 변경 커밋: 7f94df3227435afc386e930ff867021d084cef17
 - 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
 - 검증 상태: CI #2822/#2823의 실패 테스트·행 번호·실제 Kotlin 분기를 대조해 원인을 특정하고 assertion 수정 저장을 확인. 수정 커밋의 CI 실행/결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:27:37+09:00 KST — 검사은행 문항 수와 설계 문서 매핑 전수 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 질문은행·공통 분석 설계 문서
+- 대형 기능 모듈: 21개 검사 질문은행 목록, 검사별 영역 배분 및 리포트 엔진 설계 인벤토리
+- 작은 세부 모듈: DraftAssessmentBank.tests, OneStageQuestionBank.all, allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions, all21MenuRoutesRemainUniqueAndEveryDraftQuestionCanBeAnswered
+- 변경 파일: docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md, docs/WORK_LOG.md
+- 사용자 요청/이유: “계속해봐”; 양극성 리포트 회귀 검증에 이어 ACTIVE 21개 검사 문항 수와 설계 문서의 현재 소스 매핑이 일치하는지 확인.
+- 발견: 설계 문서 표는 과거 387문항(단일 단계 125 + 추가 18개 262)으로 남아 있었으나, 현재 소스와 테스트는 단일 단계 145문항(NBTI 80, ADHD 30, 사이코패스 35) 및 추가 18개 381문항, 총 526문항을 확인한다. 추가 검사별 현재 수량은 118:19, 119:19, 120:20, 121:20, 122:24, 123:20, 124:20, 125:20, 126:20, 127:20, 128:20, 129:24, 130:24, 131:24, 132:24, 133:20, 134:20, 135:23이다.
+- 변경 내용: 설계 문서의 21개 검사 표를 현재 DraftAssessmentBank의 문항 ID·영역명·영역별 문항 수와 OneStageQuestionBank/테스트 집계에 맞춰 전면 정합화했다. 안전 확인 및 맥락 전용 문항도 실제 소스 영역으로 구분했다. 총계·단일 단계·추가 검사 수량 설명의 오래된 387/125/262 수치를 526/145/381로 수정했다. 질문은행·선택지·점수·제품 코드는 변경하지 않음.
+- 기준 커밋: c3a17140a6874ba738d24c9c025b60bc48c6a4ab
+- 설계 문서 수정 커밋: c3a17140a6874ba738d24c9c025b60bc48c6a4ab
+- 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
+- 검증 상태: DraftAssessmentBank.kt의 18개 DraftTest·381개 DraftQuestion을 실제 파싱해 route/domain별 수량을 재집계했고, OneStageAssessment.kt의 NBTI 80·ADHD 30·PSY 35 ID 수와 테스트의 145 총계를 대조했다. 설계 문서의 387 문자열 잔존 없음 확인. CI #2841/#2842 및 설계 문서 커밋 CI 결과 대기. APK 미빌드, 실기기 UI 미검증.
