@@ -11236,3 +11236,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 출력 문자열에 리터럴 `${domain.domain}`이 남는지 확인하는 회귀 assertion의 Kotlin 달러 기호 이스케이프를 바로잡아 테스트 코드 자체의 잘못된 변수 참조 가능성을 제거.
 - 테스트 수정 커밋: `8e77439aab78e3df3066e40afeeb30cc69065a13`.
 - 검증 상태: GitHub 저장 확인. 전체 CI 재실행 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:14:31 KST — 추가 18개 검사 전문 리포트의 미완결 영역 문장 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 추가 18개 검사 일반·전문 리포트
+- 대형 기능 모듈: 문항 응답 기반 영역별 서술 생성 및 전문 리포트 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative` 전문 분기, `DraftAssessmentBankTest.everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 전문 리포트의 충분한 근거(점수화 응답 3개 이상)가 있는 영역에서 `storyScene()`의 쉼표로 끝나는 도입부만 반환하고 해석 문장을 생략하는 구조를 발견. 그 결과 전문 리포트 문단이 미완결 문장으로 끝날 수 있었음.
+- 변경 내용: 전문 리포트도 영역 장면 뒤에 해당 점수·측정 의미에 맞는 완결된 `storyLevel()` 해석을 붙이고, 판단 유보 응답이 있을 때만 추가 설명을 이어 붙이도록 수정. 모든 추가 검사 보고서 생성 회귀 테스트에 쉼표로 끝난 채 빈 문단으로 넘어가는 패턴(`,\\n\\n`)이 없는지 검사 추가. 점수·질문·선택지·응답 저장 로직은 변경하지 않음.
+- 기준 커밋: `6ed035b59ae48fad3a8fed73af31a49e93142ebf`.
+- 소스 수정 커밋: `f07129ed5a470a74ddee4c310c1ccf62b91291a7`.
+- 회귀 테스트 커밋: `070450ce0c4ea118a473608d4d40632ab204faf5`.
+- 검증 상태: GitHub 저장 확인. 전체 CI 결과 대기. APK 미빌드.
