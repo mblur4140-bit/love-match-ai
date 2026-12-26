@@ -202,14 +202,14 @@ class AssessmentNarrativePlannerTest {
 
         val low = texts(listOf(0.0, 0.0, 0.0, 0.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
-        assertTrue(low.first.contains("다만 1개 문항에서는 자주 경험했다고 답했어요."))
+        assertTrue(low.first.contains("다만 1개 문항에서는 자주 경험하는 모습이 나타나요."))
         assertTrue(low.second.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포"))
         assertTrue(low.second.contains("낮은 신호와 높은 신호가 함께 확인"))
         assertFalse(low.second.contains("양끝 집중형"))
 
         val high = texts(listOf(0.0, 4.0, 4.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
-        assertTrue(high.first.contains("다만 1개 문항에서는 드물게 경험했다고 답했어요."))
+        assertTrue(high.first.contains("다만 1개 문항에서는 드물게 경험하는 모습이 나타나요."))
         assertTrue(high.second.contains("응답이 높은 구간에 상대적으로 많이 모인 분포"))
         assertFalse(high.second.contains("양끝 집중형"))
 
@@ -219,7 +219,7 @@ class AssessmentNarrativePlannerTest {
         val preference = texts(listOf(-2.0, -2.0, -2.0, -2.0, 2.0), EvidenceMetric.DIRECTIONAL_PREFERENCE)
         assertTrue(preference.second.contains("음의 방향 선호 응답이 더 많이 나타난 분포"))
         assertFalse(preference.second.contains("양끝 집중형"))
-        assertTrue(preference.first.contains("다만 1개 문항에서는 반대 방향을 선택한다고 답했어요."))
+        assertTrue(preference.first.contains("다만 1개 문항에서는 반대 방향의 선호가 나타나요."))
 
         val genuine = texts(listOf(0.0, 0.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(genuine.second.contains("양끝 집중형"))
@@ -240,11 +240,11 @@ class AssessmentNarrativePlannerTest {
 
     @Test fun mixedResponsesWithoutContextTagsDescribeQuestionDifferencesNotSituationalCauses() {
         val cases = listOf(
-            EvidenceMetric.FREQUENCY to "문항에 따라 더 잦게 보고했어요.",
-            EvidenceMetric.IMPACT to "문항에 따라 무게가 달라졌어요.",
-            EvidenceMetric.DURATION to "문항에 따라 길거나 짧게 보고됐어요.",
-            EvidenceMetric.EXPERIENCE_INTENSITY to "문항에 따라 체감 강도가 달랐어요.",
-            EvidenceMetric.ENDORSED_BEHAVIOR to "문항에 따라 다르게 보고됐어요."
+            EvidenceMetric.FREQUENCY to "경험이 나타나는 빈도는 대체로 비슷하지만, 문항에 따라 더 잦게 보고했어요.",
+            EvidenceMetric.IMPACT to "일상에 미치는 영향은 대체로 비슷하지만, 문항에 따라 무게가 달라졌어요.",
+            EvidenceMetric.DURATION to "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 지속 시간이 달라졌어요.",
+            EvidenceMetric.EXPERIENCE_INTENSITY to "경험이 다가오는 강도는 대체로 비슷하지만, 문항에 따라 체감 강도가 달랐어요.",
+            EvidenceMetric.ENDORSED_BEHAVIOR to "실행의 수월함은 대체로 비슷하지만, 문항에 따라 차이가 있어요."
         )
         cases.forEach { (metric, expected) ->
             val base = facet("facet", "측정 영역", "BEHAVIOR", listOf(1.0, 3.0, 3.0, 2.0, 2.0), 5)
@@ -461,7 +461,7 @@ class AssessmentNarrativePlannerTest {
     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
         val cases = listOf(
             Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"),
-            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 쪽으로 답했고" to "상대적으로 덜 동의하는 쪽으로 답했어요"),
+            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 덜 동의하는 쪽으로 답했어요"),
             Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"),
             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
             Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"),
