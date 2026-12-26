@@ -11870,3 +11870,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `bfc30ab9e906dd53d25f907bae60a06d8119f70c`.
 - 회귀 테스트 커밋: `bfc30ab9e906dd53d25f907bae60a06d8119f70c`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:15:24 KST — ACTIVE 21개 전체 리포트의 미치환 템플릿·답변 복사·일반/전문 구분 전수 검사 강화
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 및 NBTI·ADHD·사이코패스 일반·전문 리포트
+- 대형 기능 모듈: 전체 21개 검사 리포트 생성 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`, `OneStageNarrativeContextTest.everyOneStageAssessmentBuildsDistinctReportsFromItsActualQuestionBank`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 실제 문항은행 순회 검사는 리포트 생성·비어 있지 않음·내부 용어 등을 확인했지만, 모든 검사에서 일반/전문 구분과 미치환 템플릿·선택 답변 원문 노출을 동시에 검사하지는 않았음.
+- 변경 내용: 추가 18개 전부 일반·전문 리포트가 서로 다른지, `${` 형태의 미치환 템플릿이 없는지, 16자 이상 선택 답변이 리포트에 원문 복사되지 않는지 검사. NBTI·ADHD·사이코패스 실제 질문은행에도 같은 템플릿/답변 노출 검사를 적용. 질문·점수·서술 로직 변경 없음.
+- 기준 커밋: `797acd37e63299a0ff2c973a7b4cb2c7bc53b474`.
+- 회귀 테스트 커밋: `dc6e5d332c73d0796bd0d0c534785bd5167672a1`, `797acd37e63299a0ff2c973a7b4cb2c7bc53b474`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
