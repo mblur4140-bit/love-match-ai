@@ -1643,8 +1643,8 @@ internal object DraftAssessmentEngine {
             else -> "모든 생활 환경에서의 일관성을 확정할 수는"
         }
         val excludedNote = (domain.answered - domain.scoredCount).takeIf { it > 0 }?.let {
-            if (professional) " 점수화되지 않은 $it개 응답은 평균에서 제외했습니다."
-            else " 점수화되지 않은 $it개 응답은 평균에 넣지 않았어요."
+            if (professional) " 점수화되지 않은 ${it}개 응답은 평균에서 제외했습니다."
+            else " 점수화되지 않은 ${it}개 응답은 평균에 넣지 않았어요."
         }.orEmpty()
         return if (professional) {
             "${focus}에 관한 동의 수준은 $level 나타났습니다.$excludedNote 이는 중립적 특성의 발달 맥락을 살펴보는 자기보고이며, 생활 기능의 어려움이나 진단을 뜻하지 않습니다. $evidenceScope $limitation 없으므로 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
