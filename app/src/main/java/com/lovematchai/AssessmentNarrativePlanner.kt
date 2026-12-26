@@ -226,9 +226,11 @@ internal object AssessmentNarrativeInsightComposer {
                         val lowerSide = preferenceSide(lower.mean)
                         when {
                             higherSide == "양의 방향" && lowerSide == "양의 방향" ->
-                                "양의 방향 선호가 더 뚜렷했고" to "양의 방향 선호가 상대적으로 완만했어요"
+                                "같은 방향의 선호가 더 뚜렷했고" to "같은 방향의 선호가 상대적으로 완만했어요"
                             higherSide == "음의 방향" && lowerSide == "음의 방향" ->
-                                "음의 방향 선호가 상대적으로 완만했고" to "음의 방향 선호가 더 뚜렷했어요"
+                                "같은 방향의 선호가 상대적으로 완만했고" to "같은 방향의 선호가 더 뚜렷했어요"
+                            higherSide != "균형" && lowerSide != "균형" ->
+                                "한쪽 방향의 선호가 나타났고" to "반대 방향의 선호가 나타났어요"
                             else ->
                                 preferenceSideDescription(higherSide, ending = false) to
                                     preferenceSideDescription(lowerSide, ending = true)
@@ -257,8 +259,8 @@ internal object AssessmentNarrativeInsightComposer {
         }
 
         private fun preferenceSideDescription(side: String, ending: Boolean): String = when (side) {
-            "양의 방향" -> if (ending) "양의 방향 선호가 나타났어요" else "양의 방향 선호가 나타났고"
-            "음의 방향" -> if (ending) "음의 방향 선호가 나타났어요" else "음의 방향 선호가 나타났고"
+            "양의 방향", "음의 방향" ->
+                if (ending) "한쪽 방향의 선호가 나타났어요" else "한쪽 방향의 선호가 나타났고"
             else -> if (ending) "양쪽 선택이 균형에 가까웠어요" else "양쪽 선택이 균형에 가까웠고"
         }
 
