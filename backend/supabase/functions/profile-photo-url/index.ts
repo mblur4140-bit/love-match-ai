@@ -56,16 +56,17 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Run the permission function with the caller's JWT so auth.uid() is the viewer.
-  // Discovery-only consent is separate from general profile visibility.
-  // This RPC also checks age, romantic-discovery availability, mutual opt-in,
-  // compatibility eligibility, country scope, and blocks.
-  const { data: allowed, error: permissionError } = await userClient.rpc("can_view_profile_for_discovery", {
-    target_profile_id: profileId,
-  });
+  // Owners may view their own private photo without opting into romantic discovery.
+  // Apply the discovery-only consent, age, country, compatibility, and block gates
+  // only when the requested profile belongs to another member.
+  if (profileId !== userData.user.id) {
+    const { data: allowed, error: permissionError } = await userClient.rpc("can_view_profile_for_discovery", {
+      target_profile_id: profileId,
+    });
 
-  if (permissionError) return json({ error: "permission_check_failed" }, 500);
-  if (allowed !== true) return json({ error: "profile_not_visible" }, 403);
+    if (permissionError) return json({ error: "permission_check_failed" }, 500);
+    if (allowed !== true) return json({ error: "profile_not_visible" }, 403);
+  }
 
   const { data: profile, error: profileError } = await admin
     .from("profiles")
