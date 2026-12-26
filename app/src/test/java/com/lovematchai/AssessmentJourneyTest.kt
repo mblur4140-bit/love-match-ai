@@ -81,3 +81,31 @@ class AssessmentJourneyTest {
         assertTrue(comparedSignals(AssessmentRecordPair(adhdA,b)).isEmpty())
     }
 }
+
+
+class AssessmentSnapshotAppendGuardTest {
+    @Test fun firstSnapshotWriteStartsWithAnEmptyArchive() {
+        val result = AssessmentSnapshotStore.recordsBeforeAppend(null) {
+            fail("A missing archive must not be decoded")
+            null
+        }
+        assertNotNull(result)
+        assertTrue(result!!.isEmpty())
+    }
+
+    @Test fun unreadableExistingSnapshotArchiveBlocksAppend() {
+        val result = AssessmentSnapshotStore.recordsBeforeAppend("unsupported-or-corrupt") { null }
+        assertNull(result)
+    }
+
+    @Test fun readableExistingSnapshotArchiveIsRetainedForAppend() {
+        var decodedRaw: String? = null
+        val result = AssessmentSnapshotStore.recordsBeforeAppend("valid-existing-archive") { raw ->
+            decodedRaw = raw
+            emptyList()
+        }
+        assertEquals("valid-existing-archive", decodedRaw)
+        assertNotNull(result)
+        assertTrue(result!!.isEmpty())
+    }
+}
