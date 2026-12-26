@@ -1326,10 +1326,10 @@ internal object OneStageScoring {
             else -> "기다림과 순서 변경, 다른 활동으로 전환하는 과정"
         }
         OneStageTestId.PSYCHOPATHY -> when (domain) {
-            "자기중심성" -> "의견이 다를 때 자신의 관점과 상대의 필요를 함께 고려하는 방식"
-            "물질·보상 지향" -> "즉각적인 이익과 장기적인 결과를 비교하는 방식"
-            "냉담성" -> "다른 사람의 감정 신호를 알아차리고 반응하는 방식"
-            else -> "빠르게 행동하기 전에 결과를 살피고 선택을 조절하는 방식"
+            "자기중심성" -> "자신의 목적을 상대의 필요보다 앞세우는 선택 경향"
+            "물질·보상 지향" -> "즉각적인 보상이나 물질적 이익을 우선하는 선택 경향"
+            "냉담성" -> "타인의 감정 신호에 거리를 두는 반응 경향"
+            else -> "결과를 충분히 살피기 전에 행동으로 옮기는 충동적 선택 경향"
         }
         else -> domain
     }
@@ -1573,10 +1573,18 @@ internal object OneStageScoring {
         val meaning = domainMeaning(test, domain.domain)
         // ADHD and psychopathy use a forward 0–4 endorsement scale.
         // NBTI's separate -2–+2 preference scale returns above this branch.
-        val observation = when {
-            domain.meanSignal < 1.6 -> "${meaning}에서 부담을 나타내는 응답은 적은 편입니다."
-            domain.meanSignal < 2.4 -> "${meaning}에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."
-            else -> "${meaning}에서 부담 신호가 뚜렷하게 나타났습니다."
+        val observation = if (test == OneStageTestId.PSYCHOPATHY) {
+            when {
+                domain.meanSignal < 1.6 -> "${meaning}은 이번 응답에서 두드러지지 않았습니다."
+                domain.meanSignal < 2.4 -> "${meaning}은 상황에 따라 달라지는 모습으로 나타났습니다."
+                else -> "${meaning}은 이번 응답에서 비교적 뚜렷하게 나타났습니다."
+            }
+        } else {
+            when {
+                domain.meanSignal < 1.6 -> "${meaning}에서 부담을 나타내는 응답은 적은 편입니다."
+                domain.meanSignal < 2.4 -> "${meaning}에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."
+                else -> "${meaning}에서 부담 신호가 뚜렷하게 나타났습니다."
+            }
         }
         val context = oneStageBehaviorContext(test, domain.domain, domain.meanSignal)
         val scene = oneStageStoryScene(test, domain.domain)
