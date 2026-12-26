@@ -13355,3 +13355,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `5f024a369c96cfbdd02242ba8069b5b421caa69f`
 - 정확한 diff 요약: 위 세 문구와 스토리 통합 테스트의 관련 기대값 교체, WORK_LOG append-only 기록.
 - 검증 상태: 대상 문구의 소스·테스트 문자열 일치 및 기존 표현 제거를 정적 확인. 새 커밋 전체 CI 단위 테스트 대기. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:35:51 KST — 전문 스토리 리포트의 부담 응답 근거 표현 정밀화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135)
+- 대형 기능 모듈: 근거 기반 자원·부담 대비 스토리 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `HIGHER_BURDEN_SIGNAL` 전문 문장 및 `higherBurdenStoryDescribesTheObservedResponseWithoutReportStyleWording` 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 전체 서술 경로 정적 점검 중 전문 스토리 리포트에 남은 “부담 경험을 자주 보고했습니다”가 보고 행위 중심으로 읽히고, 실제 근거가 응답 선택이라는 점을 더 정확히 드러낼 필요를 확인.
+- 변경 내용: “동시에 확인된 경험”을 “동시에 확인된 응답”으로 바꾸고, “부담 경험을 자주 보고했습니다”를 “부담 경험에 해당하는 응답이 자주 확인됐습니다”로 수정. 일반형의 생활 언어 표현과 인과관계 한계 안내는 유지. 새 회귀 테스트에서 일반형 표현 유지, 전문형 응답 근거 문구, 기존 보고형 문구 부재를 검증. 문항·점수·측정 기준·분류·데이터·UI는 변경하지 않음.
+- 기준 커밋: `0fdd89e709c7486aa6d3f4ac5095f61bacbb4ab5`
+- 정확한 diff 요약: 위 전문 서술 문자열 1곳 교체, `AssessmentNarrativeStoryMatcherTest.kt`에 전문형 부담 응답 문장 회귀 테스트 1건 추가, 본 기록 append-only 추가.
+- 검증 상태: 수정 대상 문구가 유일하게 존재하는지 및 테스트 삽입 지점 유일성을 확인. CI 검증은 신규 커밋 push 후 수행 예정. APK 미빌드, 실기기 미검증.
