@@ -14425,3 +14425,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 검증 상태와 RED 재현 결과만 이 로그에 append. 제품 코드·테스트 변경 없음.
 - 검증 상태: 새 테스트에서 기존 결함이 실제 실패하는 것을 확인. 수정 후 GREEN 결과는 대기 중. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:08:10.098+09:00 KST — 전부 미해석 응답 안내 수정 GREEN 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 응답 채점·근거 제한·일반/전문 리포트 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.omittedUnscoredResponseNote`, `generalNarrative`, `professionalNarrative`, `DraftAssessmentBankTest.fullyUnscoredDomainDisclosesUncertainResponsesWithoutInventingDomainNarrative`
+- 변경 파일: `docs/WORK_LOG.md` (검증 이력 append-only 추가)
+- 사용자 요청/이유: “내게 묻는것을 줄이고 알아서 길게 수정해 계속”; 회귀 테스트 RED 확인 뒤 수정된 공통 서술 경로의 전체 단위 테스트 통과 여부 기록.
+- RED: run #2800 (ID `51965389063`), 테스트 커밋 `c10aa1c2a676df646add93390db8d4edb6705ee7`, 401개 중 신규 테스트 1개 실패. 미해석 안내가 없다는 재현 성공.
+- GREEN: run #2802 (ID `51965470134`), 소스 SHA `ae8e7bb69d3e08162f49941b0372ebc255f55ca1`, `Compile and run unit tests (no APK packaging)` 성공. job ID `160668103192`; 신규 회귀 테스트를 포함한 전체 workflow 성공 확인.
+- 후속 중복 CI: run #2803 (ID `51965481779`), SHA `62e1ab9cb2b2311950d68d1112ab4787aa6c86ca`, 마지막 조회 시 `in_progress`. 최신 로그 커밋 SHA `6fa0978dd84e3419a76b19521eb792077d2f82b2`의 run #2804 (ID `51965780789`)는 `queued`. GREEN은 소스 SHA #2802에서 이미 확인했으며 후속 로그-only run의 완료 여부는 별도로 확인한다.
+- 기준 커밋: `6fa0978dd84e3419a76b19521eb792077d2f82b2`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: CI RED/GREEN 결과만 이 로그에 append. 제품 소스·테스트 변경 없음.
+- 검증 상태: 소스 SHA 전체 unit test 성공. workflow는 APK 패키징을 하지 않으며, APK 미빌드·실기기 UI 미검증.
