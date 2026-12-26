@@ -16814,3 +16814,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `55facdea72875c95f4ca029c2a7e156ffa4f1744`.
 - 결과 커밋 SHA: `9b538a9a76432d7c04b688dec233357e02d61a97`.
 - 검증 상태: 테스트 기대값 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 기준 SHA `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`의 run #3106은 431 tests 중 이 assertion 1건 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:59:28.999+09:00 KST — 공황 반응 최고조 시간 맥락을 실제 발생·미확정 응답에 맞게 분기
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 공황 반응 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.contextOnlyNarrative PAN-17 / DraftAssessmentBankTest.panicPeakContextDoesNotAssumeAnEpisodeOrInventPeakTiming
+- 사용자 요청/이유: 맥락 응답을 실제 응답 조합에 맞게 해석하고, 발생하지 않은 경험이나 기억하지 못하는 시간을 발생 사실처럼 단정하지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: PAN-17은 최고조까지 걸리는 시간을 묻는 비점수화 맥락 문항이다. 기존 문장은 선택 응답과 관계없이 반응이 실제 발생해 정점에 도달한 것처럼 읽힐 수 있었다. 이제 ① 해당 기간에 갑작스러운 불안 반응이 없었다면 최고조 시간을 해석하지 않고, ② 기억하기 어렵다면 미확정으로 두며 빠름/느림을 추정하지 않고, ③ 실제 시간 응답이 있을 때만 반응 속도와 빈도·생활 영향의 차이를 설명한다. 선택지 문구 자체를 리포트에 재인용하지 않는다. 일반·전문 각각 세 응답 조합의 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `6cc26aba2683c901a3b65cb6db11eb7fc50c0e5b`.
+- 결과 커밋 SHA: `753fe3a29b552413344a3e58526b2f7130eae345`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
