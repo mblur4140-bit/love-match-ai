@@ -11521,3 +11521,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `3ee0d4be3d8f3a8158ef00f4a3b125e0b008dd9f`.
 - 테스트 수정 커밋: `4e5db63eb8d190193b23397e9b56a738f82831c0`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:56:16 KST — 중간 집중형 분포의 일반 문장을 측정 지표별로 구체화
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반 리포트 서술
+- 대형 기능 모듈: 공통 응답 분포 해석
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 CENTERED 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 중간 집중형 응답의 폭이 넓을 때 공통 문장이 '경험의 정도'라고만 표현해 빈도·동의·영향·지속 시간·강도·선호 방향 중 실제 측정한 내용을 구체적으로 전달하지 못했음.
+- 변경 내용: 넓은 CENTERED 분포는 metric별로 발생 빈도·동의 정도·일상 영향·지속 시간·체감 강도·실행 수월함·선호 방향을 직접 명시. psychopathy는 선택 경향 언어를 유지. range가 좁은 경우 기존 간결한 중간 중심 표현 유지. 빈도·선호 방향 회귀 테스트 추가.
+- 기준 커밋: `9a5b8ae627dae177d326b3dc7d73bb7ce1697a51`.
+- 소스 수정 커밋: `ea230f940cf71668089f2ee629e3b4fa74b2ccae`.
+- 회귀 테스트 커밋: `9f9c88a8b255a574163fe1104cd697fb5774496e`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
