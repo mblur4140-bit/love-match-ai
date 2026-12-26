@@ -12826,3 +12826,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 일반 리포트는 영역명 뒤에 자연스럽게 이어지는 주격 문장으로, 전문 리포트는 영역명의 관형격과 지표별 설명이 이어지도록 조사·호응을 정리. 측정 의미나 해석 기준은 변경하지 않음.
 - 기준 커밋: `cb0b8acee06e4cee7024101c4d45a4de333a9aad`; 소스 변경 커밋: `c53d10cd089c0a05f852f6bf65d7525730d98569`.
 - 검증 상태: GitHub 저장 확인. 지표별 회귀 테스트 및 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:41:31 KST — 강점 대비 7개 측정 지표별 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트의 강점 이야기
+- 대형 기능 모듈: 개인 자원 기반 대조 서술 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.lessEstablishedResourceChallengeUsesItsActualMeasurementMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 같은 의미의 강점 자원 비교라도 빈도·동의·생활 영향·지속 기간·체감 강도·선호·행동은 서로 다른 측정이므로 문장 혼용 여부를 전수 검증할 필요가 있었음.
+- 변경 내용: 7개 `EvidenceMetric` 각각에 대해 낮은 자원 대비의 일반·전문 문장이 해당 측정 의미를 정확히 표현하는지 검사. 빈도 전용 '자주 활용' 표현이나 기존의 포괄적 '긍정적 자기보고' 문구가 다른 척도에 섞이지 않는지 확인. 제품 소스·채점 로직은 변경하지 않음.
+- 기준 커밋: `e19e7f98ab2f7653ed6ca8fc512d9d3599dbeb67`; 테스트 변경 커밋: `f59a106f616e7d08d2bd2d730e7279a94c85e9d7`.
+- 검증 상태: GitHub 저장 확인. 7개 지표 회귀 및 전체 CI 대기. APK 미빌드.
