@@ -16547,3 +16547,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - RESUME 커밋 SHA: `ca8f3c40bfb430c9ae098252b0736cdda4781f92`.
 - WORK_LOG 기준 blob: 9f02d0bc375ab0f045089657da1fda33d0822107.
 - 검증 상태: 문서 업데이트 성공. 최신 HEAD 확인 전 run #3049 / `52024309858` queued. route 122 source/test #3042–#3043 in_progress, 앞선 문서 HEAD #3048 in_progress. 성공 판정 전이다.
+
+
+## 2026-12-27 08:48:00+09:00 KST — 양극성 검사 연간 발생 횟수·월평균 빈도·외부 관찰 횟수 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 양극성 기분 변화 체크 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: BIP-01~12 연간 변화 시기 발생 횟수, BIP-14 주변 관찰 횟수, BIP-18~23 월평균 빈도
+- 사용자 요청/이유: 점수·영역·그래프가 실제 질문이 측정하는 단위와 일치해야 하며, 서로 다른 응답 단위를 하나의 평균으로 섞지 않는다.
+- 변경 파일: `AssessmentEvidenceTags.kt`, `DraftAssessmentScoring.kt`, `AssessmentNarrativePlanner.kt`, `AssessmentNarrativeStoryComposer.kt`, `DraftAssessmentBankTest.kt`, `AssessmentNarrativePlannerTest.kt`.
+- 변경 내용: BIP-01~12는 지난 12개월 동안 서로 구분되는 변화 시기의 발생 횟수로 `OCCURRENCE_COUNT`; BIP-14는 주변 사람이 변화를 알아차렸다고 언급한 횟수로 `OBSERVATION_COUNT`; BIP-18~23은 한 달 평균 빈도로 기존 `FREQUENCY`를 사용하도록 분리했다. 같은 영역 안에서도 metric이 다르면 `DraftDomainResult`가 별도 그룹을 만들기 때문에 연간 사건 수와 월평균 빈도가 평균·그래프에서 혼합되지 않는다. 의미별 해석, 그래프 라벨, 서술형 분포 문장, context contrast 처리 및 회귀 테스트를 추가했다. 기존 ‘횟수 미상’ 응답은 점수 제외 규칙을 유지한다.
+- 결과 커밋 SHA: `AssessmentEvidenceTags.kt` `47f29b7561c2cf168972f0a9ef63792223b5f951`; `DraftAssessmentScoring.kt` `fa6b2c6e2e98f2e994772f7e3fe553ab5288b195`, `d3e25e195c724b43d1234ab50b6d3286bdd75d9b`; `AssessmentNarrativePlanner.kt` `fb266baf87b08fa403ec60576c81d088018cf8c5`, formatting `792218f7d33e59662f9389917c517fda669de186`, `63459263457f714a5021bdc396bb279aae6f4ed4`; `AssessmentNarrativeStoryComposer.kt` `0dfb9f7116d63608eae5e67a4614ba082b181ba3`; `DraftAssessmentBankTest.kt` `b8b56b53094e43d8ad1d8fdafef5547248fc8f08`, `05cc823e3a81827d2d9df1cc50747e687271509a`, `9440506c7099a4a14ffa1ef5af18c6075cdf0e41`; `AssessmentNarrativePlannerTest.kt` `62dfd0ba7cb493cef0c2df9417fef3293cbf71ea`.
+- 검증 상태: GitHub source/test updates succeeded. CI for these commits is not yet confirmed; all new metric enum branches and tests must pass the matching push validation before this item is complete. APK/device verification not performed.
