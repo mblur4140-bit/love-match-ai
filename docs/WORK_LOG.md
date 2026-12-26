@@ -16024,3 +16024,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 148b8cc1f31481774683048efd468194a3a6c9a7
 - 결과 커밋 SHA: f9a94d07addf2d95ef2ef2b1d7bc768214cf3996
 - 검증 상태: GitHub update_file 성공 응답으로 커밋 확인. 문서 변경만 수행. 최신 HEAD의 push CI는 후속 SHA별 조회 필요.
+
+
+## 2026-12-27T07:23:17.690+09:00 KST — 123번 자기존중감 전문 리포트 대비 문장 다듬기
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·추가 검사 문항 검토·자기이해 리포트 (ACTIVE route 123)
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 공통 이야기 서술
+- 작은 세부 모듈: 자기 수용/자기 신뢰 강점 이야기의 낮은 자원 대비 문장 및 실제 생성 결과 회귀 검증
+- 사용자 요청/이유: 기존 프로필 감사 종료 후 리포트 서술 품질을 다듬고, 동일 대비 영역이 여러 강점 이야기에서 반복 선택될 때 실제 리포트에 중복 노출되는지 확인.
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt — 전문 리포트 대비 문구의 어색한 조사 연결을 “영역별 차이: [영역]에서 …”로 교정.
+  - app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — route 123에서 자기 수용·자기 신뢰 이야기가 동일한 낮은 자원 대비 영역을 선택하는 조합을 구성하고, 두 리포트에 대비 문장이 각각 한 번만 나타나며 두 번째 이야기에서 반복되지 않는지 검증.
+- 기준 커밋 SHA: b5eef6d64949a850cf8d89a642923837df6db789
+- 결과 커밋 SHA: 4c8fc0eed8729c3fe1cd13b0917b965377b7d1f6
+- 검증 상태: 두 파일을 하나의 Git tree/commit으로 반영하고 branch ref 갱신 성공. 새 회귀 테스트 및 Gradle CI는 아직 실행 결과 확인 전이며, 성공으로 간주하지 않음.
