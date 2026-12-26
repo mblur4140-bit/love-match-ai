@@ -15642,3 +15642,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 05500ce5cfb71fbb7a2d11586dc0a83c31cda971
 - 결과 커밋: 21beafe08932a4ffc62422569cb5b333f13c8148
 - 검증 상태: 변경된 공식 파일을 재조회하고 취소 전파, NonCancellable 후처리, 프로필 데이터 초기화, 로그아웃 콜백 존재를 정적으로 확인했다. 실제 서버 삭제 후 앱 프로세스/화면 취소 시나리오와 기기 암호화 저장소 정리는 미검증이다.
+
+ 
+## 2026-12-27T06:28:12.871+09:00 KST — 인증 초기화·국가 설정 조회의 취소 전파 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 로그인·가입·비밀번호 찾기·게스트 진입(AuthGate)
+- 대형 기능 모듈: 국가별 가입 가능 여부·서비스 상태·연령 자격·푸시 토큰 초기화
+- 작은 세부 모듈: AuthGate LaunchedEffect(baseUrl, anonKey), LaunchedEffect(accessToken), supportedCountryOptions 병렬 조회, PushTokenManager.sync
+- 사용자 요청/이유: “계속해봐” — 직전 인증 비동기 취소 수정 이후 초기 진입의 병렬 국가 조회와 세션별 서비스 설정·푸시 등록 경로를 추가 확인.
+- 감사 결과: 국가별 가입 가능 여부 병렬 조회, 국가 서비스 설정, 연령 상태 조회, 푸시 토큰 등록에서 runCatching이 coroutine CancellationException을 일반 실패/기본값으로 흡수했다. 화면 효과가 취소된 뒤에도 기본 국가·서비스 상태·권한 요청 UI가 후속 실행될 수 있었다.
+- 변경 파일: app/src/main/java/com/lovematchai/AuthScreen.kt — 병렬 국가 조회의 자식·부모 취소를 재전파하고 일반 네트워크 오류만 기본값으로 처리. 세션별 국가 설정·연령 상태·푸시 등록도 취소는 재전파하되 푸시 등록의 일반 실패는 기존 best-effort 정책을 유지.
+- 기준 커밋: 49d45ebaf7c009a951ffb519015372a5e3af3140
+- 결과 커밋: bf741e6ebd3ca620c7f462affb2c1ba7e7542f51
+- 검증 상태: 변경 파일을 브랜치에서 재조회하고 병렬 자식/부모, 국가·연령 조회, 푸시 등록의 취소 분기를 정적으로 확인했다. Compose 효과 취소와 네트워크 지연 상황의 런타임 테스트는 미실행.
