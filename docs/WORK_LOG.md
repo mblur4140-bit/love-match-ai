@@ -10210,3 +10210,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `8b41cb9c27bf7af991470ee247d39929d4b8652f`.
 - 소스 커밋: `c80af674a8cd3072666918adf62a452bd7cb1120`; 테스트 커밋: `e4fd6a7020364d5c15cd7c959b4548d3d461b5c4`.
 - 검증 상태: 소스·테스트 반영 확인. 새 CI 결과 대기. APK 미빌드 및 실기기 UI 미검증.
+
+
+### 2026-12-26T09:03:55+09:00 KST — 기존 CI 실패 2건의 테스트 기대 조건 정합성 수정
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 회귀 테스트
+- 대형 기능 모듈: 전문 리포트 영역 출력 정책 및 불확실 응답의 점수 제외 안내 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples`, `DraftAssessmentBankTest.uncertainResponsesRemainAnsweredButDoNotCreateScores`, 이야기 카탈로그 참조 종류 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI #2267에서 기존 테스트 2건 실패를 확인. 첫 테스트는 점수화 근거가 없는 안전·불확실 영역도 전문 리포트에 항상 표시된다고 가정해 현재의 미채점 영역 숨김 정책과 충돌했고, 두 번째 테스트는 현재 안내 문구 '점수화할 수 있는 응답이 충분하지 않아' 대신 과거 문구를 기대하고 있었음.
+- 변경 내용: 전문 리포트 제목 검증을 실제 출력 대상(점수화 근거가 있거나 CONTEXT_ONLY인 영역)으로 제한하고, 불확실 응답 안내의 기대 문구를 현재 구현과 일치시킴. 인물/장면 분류가 의도한 카탈로그 항목에 연결됐는지 확인하는 테스트도 추가.
+- 기준 커밋: `b34231145934c3ea7c8db37a54912e9912a1a928`.
+- 순차 변경 커밋: evidence test `20087f03057c650060b9c0f2a4ba8b1fe043e5c9`, uncertain-response test `b03ef3489b04c055e919fad0395e1a3bb2e26ba2`, story catalog test `bad37ea63b45c4b2ed0330f410a2b8ae6627e895`.
+- 검증 상태: 테스트 소스 반영. 새 CI 결과 대기; 로컬 Gradle 미실행. APK 미빌드 및 실기기 UI 미검증.
