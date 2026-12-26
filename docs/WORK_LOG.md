@@ -14768,3 +14768,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 본 append-only 로그 기록 커밋
 - 정확한 diff 요약: CI #2831 성공을 확정하고 #2832/#2833 상태를 기록.
 - 검증 상태: #2831 단위 테스트 CI 성공. #2832/#2833 진행 중. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:09:16+09:00 KST — 비채점·건너뛰기·맥락 응답 경계 및 CI #2832–#2834 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석·리포트 경로 검증; 단일 단계 검사 UI 진행 조건은 보조 확인
+- 대형 기능 모듈: 추가 18개 검사 응답 인코딩/채점/안전 분리/리포트 고지, NBTI·ADHD·사이코패스 응답 완료 및 결과 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.selectedIndexes`, `encodeSelection`, `isAnswered`, `isComplete`, `analyze`, `omittedUnscoredResponseNote`, `unscoredResponseNote`, `OneStageScoring.analyze`, `OneStageAssessmentScreen`, `NeonQuestionNav`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “응” (계속 진행 승인); CI #2832–#2834 결과 확정 및 점수화 응답·미응답·비채점 응답·다중 선택 맥락 경계의 정적/회귀 테스트 교차 검토.
+- CI 결과: #2832 run `51972612483`, commit `c21d1dbcef96331dbe37a6b75136ee661bfc0bb2`, job `160690727341` 성공, `BUILD SUCCESSFUL in 2m 1s`; #2833 run `51972664093`, commit `0e74e7ecc4bc91c16b33ea63b826c9e8dbf80f82`, job `160690893075` 성공, `BUILD SUCCESSFUL in 2m 3s`; #2834 run `51972721760`, commit `a0a128225bbba72790992e1cffcbd55b52694451`, job `160691079326` 성공, `BUILD SUCCESSFUL in 1m 45s`. 세 실행 모두 `:app:testDebugUnitTest`를 실행했고 APK 패키징은 하지 않음.
+- 정적 검토: 추가 18개 검사의 선택 인덱스는 SINGLE_CHOICE와 MULTI_SELECT를 구분하며, 음수 미응답 sentinel은 빈 선택으로 처리한다. MULTI_SELECT는 선택 옵션 비트마스크를 유효 인덱스에 한정해 인코딩하고, 질문 응답/coverage는 선택 옵션 개수가 아니라 응답한 문항 수로 계산한다. 채점 제외 응답은 answered/coverage에는 반영되지만 meanScore에는 반영되지 않고, 부분 점수화 영역의 항목별 안내 및 완전 비채점 영역의 전역 안내로 드러난다. CONTEXT_ONLY와 SAFETY_CHECK는 일반 비채점 집계에서 제외되며 safetyConcern은 별도 safetyFlags로 관리된다. 기존 테스트는 ALC-04 다중 선택이 옵션 2개가 아닌 맥락 응답 1건으로 표시되는 것, ALC-02/BIP-14 비채점 응답과 완전 비채점 영역 고지, BIP-13+BIP-24 혼합 지속기간 응답, 건너뛴 응답 미채점, MOOD/ATE 안전 항목의 도메인 점수 분리를 검증한다. 단일 단계 검사 화면은 현재 문항 응답이 존재할 때만 다음/결과 버튼을 활성화하고, 진행률 및 보관 리포트의 응답 수를 문항 단위로 계산한다. 실제 분석 함수는 미응답을 점수화하지 않으며, 실제 화면 흐름은 미응답 제출을 차단한다. 추가 재현 결함은 확인되지 않아 제품 코드·테스트 변경 없음.
+- 기준 커밋: `a0a128225bbba72790992e1cffcbd55b52694451`
+- 결과 커밋: 본 append-only 로그 기록 커밋
+- 정확한 diff 요약: CI #2832–#2834 성공과 응답 경계 분석/기존 회귀 테스트 대조 결과를 기록.
+- 검증 상태: 세 기준 커밋의 단위 테스트 CI 성공 및 정적 소스/테스트 대조. APK 미빌드, 실기기 UI 미검증.
