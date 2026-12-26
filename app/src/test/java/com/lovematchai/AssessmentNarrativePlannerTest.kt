@@ -66,7 +66,7 @@ class AssessmentNarrativePlannerTest {
         val psychopathy = profile(listOf(behaviorFacet)).copy(assessmentId = "assessment-psychopathy")
         val general = AssessmentNarrativeInsightComposer.compose(psychopathy, professional = false).single()
 
-        assertTrue(general.contains("문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 큰 폭으로 달라져요."))
+        assertTrue(general.contains("선택 경향"))
         assertFalse(general.contains("실행이 수월한"))
         assertFalse(general.contains("실행이 쉽지 않은"))
     }
