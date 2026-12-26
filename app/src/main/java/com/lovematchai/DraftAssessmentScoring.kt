@@ -1376,7 +1376,7 @@ internal object DraftAssessmentEngine {
         domain: DraftDomainResult, professional: Boolean
     ): String {
         val mean = domain.meanScore ?: return when (domain.meaning) {
-            DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain)
+            DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain, professional)
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
@@ -1506,11 +1506,22 @@ internal object DraftAssessmentEngine {
         }
     }
 
-    private fun contextOnlyNarrative(domain: DraftDomainResult): String {
+    private fun contextOnlyNarrative(
+        domain: DraftDomainResult,
+        professional: Boolean
+    ): String {
         if (domain.answered == 0) {
-            return "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
+            return if (professional) {
+                "이 응답은 점수에 합산하지 않고 상황을 이해하기 위한 맥락 정보로만 반영했습니다."
+            } else {
+                "이 응답은 점수에 합산하지 않고 상황을 이해하는 맥락 정보로만 반영했어요."
+            }
         }
-        return "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 살펴봤어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
+        return if (professional) {
+            "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 검토했습니다. 이 정보는 점수나 종합지수에 합산하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했습니다."
+        } else {
+            "이 영역에서는 맥락 확인 응답 ${domain.answered}건을 함께 살펴봤어요. 이 정보는 점수나 종합지수에 더하지 않고, 응답이 나타난 배경을 이해하는 데만 사용했어요."
+        }
     }
 
     private fun analyzePatterns(evidence: List<DraftAnswerEvidence>): List<DraftPatternFinding> =
