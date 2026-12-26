@@ -149,14 +149,19 @@ class AssessmentNarrativeStoryMatcherTest {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE.name, EvidenceMetric.FREQUENCY,
             listOf("STR-01", "STR-02", "STR-03"), 3.0
         )
-        val profile = profile("assessment-route-124", listOf(resource, burden))
+        val dailyImpact = facet(
+            "일상-기능과-긴장의-영향", "일상 기능과 긴장의 영향",
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE.name, EvidenceMetric.FREQUENCY,
+            listOf("STR-13", "STR-14", "STR-15"), 3.0
+        )
+        val profile = profile("assessment-route-124", listOf(resource, burden, dailyImpact))
         val match = AssessmentNarrativeStoryMatch(
             storyId = "recovery-rhythm",
             facetId = resource.facetId,
             metric = EvidenceMetric.FREQUENCY,
             evidenceQuestionIds = listOf("STR-09", "STR-10", "STR-11"),
             semanticTags = emptySet(),
-            contrastFacetIds = listOf(burden.facetId),
+            contrastFacetIds = listOf(burden.facetId, dailyImpact.facetId),
             contrastKind = AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL,
             contrastMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE.name,
             contrastMetric = EvidenceMetric.FREQUENCY
@@ -164,10 +169,12 @@ class AssessmentNarrativeStoryMatcherTest {
 
         val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
 
-        assertTrue(section.generalText.contains("부담을 자주 느낀다는 응답도 함께 나타났어요."))
+        assertTrue(section.generalText.contains("부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요."))
         assertTrue(section.professionalText.contains(
-            "부담 경험에 해당하는 응답이 자주 확인됐습니다."
+            "부담 누적 또는 일상 기능 영향에 해당하는 응답이 높은 빈도로 확인됐습니다."
         ))
+        assertFalse(section.generalText.contains("부담을 자주 느낀다는 응답"))
+        assertFalse(section.professionalText.contains("부담 경험에 해당하는 응답이 자주 확인됐습니다."))
         assertFalse(section.professionalText.contains("부담 경험을 자주 보고했습니다."))
     }
 
