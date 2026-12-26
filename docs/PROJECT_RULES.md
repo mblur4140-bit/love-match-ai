@@ -95,3 +95,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 작업 시작/재개 시 CURRENT_WORK_STATE를 읽고 현재 공식 브랜치 HEAD, MASTER_WORK_PLAN, WORK_LOG 최신 기록 및 SHA별 CI와 대조한다.
 - 작업 묶음 시작, 중요 상태 변화, 종료 또는 중단 시 CURRENT_WORK_STATE를 갱신하고 해당 변경을 WORK_LOG에 별도 append-only 기록한다.
 - 상태 문서와 저장소 실제 상태가 다르면 현재 공식 HEAD의 파일·커밋·검증 결과를 우선하고 차이를 기록한다. 과거 대화 요약만으로 미완료 작업을 추측하거나 사용자에게 이미 기록된 맥락을 다시 묻지 않는다.
+
+## 모든 AI 에이전트의 공통 실행 절차
+
+`AI_WORK_RULES.md`의 “표준 AI 작업 운영 프로토콜”을 공통 실행 기준으로 사용한다. 새 세션은 `docs/RESUME.md`부터 시작해 live 공식 브랜치 HEAD와 해당 SHA CI를 확인하고, `docs/CURRENT_WORK_STATE.md`의 정확한 NEXT ACTION부터 재개한다. 이 문서는 Theme 2 제품·메뉴 제약을 정의하며 세션 재개·작업 묶음·로그 효율·CI 비대기 원칙을 별도로 복제하지 않는다.

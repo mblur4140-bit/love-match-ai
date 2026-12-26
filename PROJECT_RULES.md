@@ -82,3 +82,7 @@ The user-confirmed `docs/MENU_USAGE_STATUS.md` governs development and design sc
 - 작업 시작/재개 시 이 문서를 `docs/MASTER_WORK_PLAN.md` 및 `docs/WORK_LOG.md`와 함께 확인하고, 공식 브랜치 HEAD와 대조한다.
 - 작업 묶음 시작·진행 중 중요한 상태 변화·종료/중단 때 CURRENT_WORK_STATE를 갱신하고 매 갱신을 WORK_LOG에 append-only 기록한다.
 - 이 문서는 실제 저장소 상태와 다를 수 있으므로 현재 HEAD·파일·CI를 재검증한다. 불일치 시 저장소 사실을 우선한다.
+
+## 공통 AI 실행 규약
+
+모든 AI 에이전트는 `AI_WORK_RULES.md`의 “표준 AI 작업 운영 프로토콜”을 따른다. 세션 재개는 `docs/RESUME.md`부터 시작하고 live `theme2-current` HEAD·해당 SHA CI를 확인한 뒤 `docs/CURRENT_WORK_STATE.md`의 NEXT ACTION을 이어간다. 이 문서와 AI_WORK_RULES가 충돌하면 AI_WORK_RULES의 공통 운영 절차와 이 문서의 제품·브랜치·APK 제약을 함께 적용한다.

@@ -116,3 +116,7 @@ App page: N/A — 저장소 전체 마스터 작업계획 및 세션 재개 안�
 - 바로 다음 행동: CURRENT_WORK_STATE 5절의 순서에 따라 AuthGate 가입/게스트 전환과 Supabase profiles schema/trigger/RLS/migration을 조사한다.
 - 기준 시점 HEAD: `17ed50c287e740409de5810c4568fd08195b330e` (문서 변경 후에는 반드시 현재 HEAD를 다시 확인).
 - 이 작업 묶음의 완료/진행/보류/미착수, 정확한 파일·함수 위치, 검증 및 CI 결과는 CURRENT_WORK_STATE와 WORK_LOG를 기준으로 갱신한다.
+
+## 8. 세션 재개 및 작업 실행 규약의 위임
+
+세션 재개, 독립 작업 묶음 크기, 사용자 중간 확인 최소화, CI 대기 중 병행 작업, 기록 계층 분리, 위험 기반 검증 및 중단 기준은 `AI_WORK_RULES.md`의 “표준 AI 작업 운영 프로토콜”을 단일 기준으로 따른다. 이 마스터 계획은 장기 목표·단계·우선순위만 관리하며, 세션마다 전체 내용을 재독하거나 현재 작업 세부사항을 중복 기록하지 않는다. 재개는 `docs/RESUME.md` → live HEAD/해당 SHA CI 확인 → `docs/CURRENT_WORK_STATE.md`의 NEXT ACTION 순서로 한다.

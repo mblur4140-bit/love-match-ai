@@ -11,8 +11,8 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 작성 기준 HEAD: `6ca951db3e5ce6a4adda7ae291d98c21aefaa58b`
-- 기준 HEAD CI: run #52013384662 — completed / success
+- 마지막 확인 live HEAD(운영 규칙 반영 전): `b1721bc2726fd0b43761e34fba94ee93698f1960`
+- 해당 HEAD push CI: run #52014803577 — completed / success (운영 규칙 문서 커밋 이후 SHA는 별도 확인 필요)
 - 현재 작업 묶음: `2026-12-27-profile-lifecycle-01`
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
@@ -57,3 +57,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 - `CloudProfileApi.load()`는 본인 profiles row가 없으면 오류를 반환하고, `save()`는 본인 ID 기준 upsert를 사용한다. MainActivity는 로그인 토큰 변경 시 프로필의 seeking_romantic 값을 조회하되 실패하면 false로 기본 처리한다.
 - 운영 DB 적용 여부와 top-level migration 경로의 배포 방식은 미확인. 현재 근거만으로 실제 계정의 프로필 생성 여부를 단정하지 않는다.
 - 상세 조사 결과와 다음 행동: `docs/CURRENT_WORK_STATE.md`의 8절.
+
+## 공통 AI 작업 규약
+
+- 다른 AI/에이전트도 `AI_WORK_RULES.md`의 “표준 AI 작업 운영 프로토콜”을 공통 기준으로 따른다. 개별 대화의 기억이나 프롬프트가 저장소 규칙을 대체하지 않는다.
+- 재개 순서: 이 파일 → live `theme2-current` HEAD 및 해당 SHA CI → `docs/CURRENT_WORK_STATE.md` → 관련 코드/규칙만 선택 조회.
+- 기록은 RESUME(진입), CURRENT_WORK_STATE(현재 묶음), WORK_LOG(실제 변경), MASTER_WORK_PLAN(장기 로드맵)으로 분리한다. 조사만으로 WORK_LOG를 늘리지 않으며 같은 사실을 반복하지 않는다.
+- 독립 작업은 보통 5~8개를 묶고, CI 대기 중에도 독립 작업을 진행한다. 중간 보고는 차단·위험·권한·사용자 결정 상황으로 제한한다.
+- 현재 포인터는 마지막 확인 스냅샷이다. 실제 작업 전 live 브랜치/CI를 반드시 다시 조회한다.
