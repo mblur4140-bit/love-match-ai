@@ -13858,3 +13858,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `fb3bdd7934d844fc13b3d15c9f454581d2de8e9e`
 - 정확한 diff 요약: `observedFacetCount >= 2`를 `>= 3`으로 변경하고 주석의 기준 설명 정합; 2응답/3응답 혼합 커버리지 궁합 회귀 테스트 1개 추가.
 - 검증 상태: 변경 대상 조건·주석·테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:47:08 KST — 관계 궁합 전문 리포트의 2응답 영역 노출 차단
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11)에서 생성·열람하는 두 사람의 CORE DNA 비교 전문 리포트
+- 대형 기능 모듈: 관계 궁합 지수와 전문 리포트의 강점·조율·개인별 코칭 통합
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngine.observedStrengthNotes`, `individualAdjustmentNotes`, `mutualDynamicNotes`, 두 쌍 리포트 생성 경로의 `reportableFits`; `ProfessionalRelationshipReportEngineTest.pairReportDoesNotPromoteTwoAnswerDomainsWhenCoverageIsBroad`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 궁합 지수와 코칭은 영역별 직접 응답 3개 이상으로 기준을 강화했지만, 전문 관계 리포트 어댑터의 섹션·개인별 강점/성장·상호 역동은 여전히 2개 응답 영역을 포함할 수 있는 불일치를 확인.
+- 변경 내용: 전문 관계 리포트의 비교 가능 영역, 개인별 조율 제안, 상호 역동 및 두 생성 경로의 영역 필터를 직접 측정 세부 항목 3개 이상으로 통일. 전체 응답 커버리지 35%와 비교 가능 영역 2개 조건은 유지. 2개 응답 영역 두 곳과 3개 응답 영역 나머지를 혼합해 커버리지가 충분한 경우에도 부족 영역이 섹션·강점·조율·개인별 메시지·대화 계획에 나타나지 않는지 회귀 테스트 추가. 점수·문항·채점·저장·UI는 변경하지 않음.
+- 기준 커밋: `ce0e861da72fb04ed918e4d1850844a7ed4e65b1`
+- 소스 커밋: `4e50b8b4c4351182cfa626c79de1544a427dafb7`
+- 테스트 커밋: `26ebba2dc8eecbaaf400a2225cd5a192e526c85a`
+- 정확한 diff 요약: 전문 관계 리포트 내 5개 `observedFacetCount >= 2` 조건을 `>= 3`으로 강화하고, 혼합 커버리지 회귀 테스트 1개 추가.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
