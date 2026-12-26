@@ -38,7 +38,7 @@ object BehavioralPsychologyReportEngine {
         val validAnswers = innerMindAnswers.filter { it.answer.isNotBlank() }
         val innerReport = InnerMindAnalysisEngine.analyze(validAnswers)
         val coreFoundation = coreDna.dimensions
-            .filter { dimension -> dimension.facets.any { !it.isEstimated } }
+            .filter { dimension -> dimension.facets.count { !it.isEstimated } >= 3 }
             .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
             .take(3)
             .joinToString(" · ") { dimension ->
