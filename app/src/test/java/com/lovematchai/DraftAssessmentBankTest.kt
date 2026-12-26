@@ -504,6 +504,23 @@ class DraftAssessmentBankTest {
         assertFalse(result.generalText.contains("지속 기간 점수"))
     }
 
+    @Test fun bipolarAnnualEpisodeCountsAndExternalObservationsUseDistinctNarrativeLabels() {
+        val occurrence = DraftAssessmentEngine.storyLevel(
+            3.0, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.OCCURRENCE_COUNT
+        )
+        val observation = DraftAssessmentEngine.storyLevel(
+            3.0, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.OBSERVATION_COUNT
+        )
+        val monthly = DraftAssessmentEngine.storyLevel(
+            3.0, DraftSignalMeaning.PATTERN_ENDORSEMENT, EvidenceMetric.FREQUENCY
+        )
+        assertTrue(occurrence.contains("발생 횟수"))
+        assertTrue(observation.contains("주변"))
+        assertTrue(monthly.contains("자주"))
+        assertFalse(occurrence.contains("자주"))
+        assertFalse(observation.contains("발생 횟수"))
+    }
+
     @Test fun eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes() {
         val eating = DraftAssessmentBank.byRoute(128)!!
         val alcohol = DraftAssessmentBank.byRoute(127)!!
