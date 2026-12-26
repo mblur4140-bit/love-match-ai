@@ -1369,7 +1369,7 @@ internal object OneStageScoring {
             val minText = String.format(java.util.Locale.US, "%.2f", minimum)
             val maxText = String.format(java.util.Locale.US, "%.2f", maximum)
             val meanText = String.format(java.util.Locale.US, "%.2f", signals.average())
-            return "\${domain.domain}: \${signals.size}개 응답은 \${minText}~\${maxText} 범위, 평균 \${meanText}이며 낮은 구간 \${lower}개·중간 구간 \${middle}개·높은 구간 \${upper}개의 \${shape}입니다."
+            return "${domain.domain}: ${signals.size}개 응답은 ${minText}~${maxText} 범위, 평균 ${meanText}이며 낮은 구간 ${lower}개·중간 구간 ${middle}개·높은 구간 ${upper}개의 ${shape}입니다."
         }
 
         val broad = range >= 3.0
@@ -1396,7 +1396,7 @@ internal object OneStageScoring {
                 else -> if (broad) "질문에 따라 경험의 정도가 큰 폭으로 달라져요." else "전반적인 응답은 비슷하지만 일부 질문에서 차이가 나타나요."
             }
         }
-        return "\${domain.domain}: $observation"
+        return "${domain.domain}: $observation"
     }
 
     private fun profileContrast(
