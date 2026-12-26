@@ -15526,3 +15526,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 3d64a3b28d1a6d7fa220d1cea224f1ad853a0e64
 - 정확한 변경 파일: 없음 — SQL 및 정책 경로 감사만 수행. 본 기록만 docs/WORK_LOG.md에 append-only 추가.
 - 검증 상태: migration 본문 및 함수 정의를 정적으로 교차 확인했다. CI #2901/#2902는 success였고, 제품 수정 SHA #2903 및 이전 감사 SHA #2904의 상태는 직전 확인 시 in_progress였다. 본 로그 커밋의 CI도 별도 확인한다. 실제 DB migration replay, RPC 권한 테스트, 앱 실기기 UI 검증은 하지 않았다.
+
+ 
+## 2026-12-27T06:18:45.027+09:00 KST — 푸시 토큰 계정 격리 및 알림 진입 경로 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 공지사항(5) 및 고객센터(4); 백엔드 토큰 레지스트리는 N/A — ACTIVE 두 페이지의 공통 알림 인프라
+- 대형 기능 모듈: FCM 기기 토큰 소유권, 공지/고객센터 푸시 발송, 알림 탭 진입
+- 작은 세부 모듈: private.push_device_tokens; private.register_push_device; PushTokenManager; pushNotificationOpenTab; LoveMatchFirebaseMessagingService.onMessageReceived
+- 사용자 요청/이유: “계속해봐” — 알림 경로의 계정 간 정보 노출 가능성과 실제 화면 진입 오류를 점검하고 재현 가능한 결함을 수정.
+- 감사 근거: 기존 레지스트리는 unique(user_id, token)만 보장해 동일 FCM token이 여러 사용자에 등록될 수 있었다. 고객센터 답변 푸시는 티켓 소유자에게 등록된 모든 토큰으로 전송되므로 로그아웃 토큰 해제가 실패한 뒤 다른 계정으로 로그인하면 이전 계정의 알림이 같은 기기로 전달될 수 있었다. 또한 support 알림 PendingIntent는 open_tab=0을 지정했지만 실제 ACTIVE 고객센터 라우트는 4였다.
+- 변경 파일:
+  - supabase/migrations/20261227010000_scope_push_device_token_to_one_account.sql — 중복 토큰은 가장 최근 updated_at(동률이면 UUID 순서) 레코드만 남기고 token 전역 unique index를 추가. 인증된 register RPC는 동일 token을 현재 auth.uid() 소유로 원자적으로 이전하도록 변경. 기존 authenticated 전용 wrapper 권한을 재확인.
+  - app/src/main/java/com/lovematchai/LoveMatchFirebaseMessagingService.kt — 알림 유형별 탭 라우팅 함수를 분리하고 support는 4, announcement는 5로 이동.
+  - app/src/test/java/com/lovematchai/PushNotificationRoutingTest.kt — 공지/고객센터/알 수 없는 알림 유형의 진입 라우트 회귀 테스트 추가.
+- 기준 커밋: 20544cc39e8acd4fdb04fc53427e8899bd2f9f40
+- 제품 변경 커밋: fcd97024fd9477052f6ecf5ec07929762863e74f
+- 검증 상태: 변경 파일과 SQL 정의를 정적으로 확인했고 브랜치 HEAD가 제품 변경 커밋을 가리키는 것을 확인했다. 새 Kotlin 회귀 테스트는 추가했으나 아직 실행하지 않았다. Supabase 운영 DB migration replay/RPC 동시성 검증, CI, APK 및 실기기 알림 수신·탭 이동은 미검증이다.
