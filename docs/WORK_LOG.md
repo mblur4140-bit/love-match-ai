@@ -11097,3 +11097,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 911f2c6da38d32ee8d85e0f847395a3185ec474f.
 - 소스 커밋: 9a990a943d634c8cff3883f13f01a7bd80ca3958.
 - 검증 상태: 소스 저장 확인 단계. 단위 테스트 및 CI는 아직 실행 전. APK 미빌드.
+
+
+### 2026-12-26 13:54:44 KST — 동일 평균·범위의 응답 분포 구별 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술 엔진 단위 테스트
+- 대형 기능 모듈: 응답 분포 분석과 일반·전문 리포트 문장 생성
+- 작은 세부 모듈: AssessmentNarrativePlannerTest.sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 평균과 범위가 동일해도 양끝 집중형과 중간 응답 포함형의 분포 차이가 일반·전문 서술에 유지되는지 검증할 필요가 있음.
+- 변경 내용: 평균 2.0·범위 4.0으로 동일한 두 응답 프로필을 구성하고, 일반·전문 문장이 서로 달라지며 각각의 분포 특성을 정확히 설명하는지 확인하는 회귀 테스트를 추가했다.
+- 기준 커밋: b76a3f313ea87ab2d36f03e2c908803019f839d0.
+- 테스트 커밋: dd427e4135146be3434de608c815fa277d62228a.
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 및 전체 테스트 결과 대기. APK 미빌드.
