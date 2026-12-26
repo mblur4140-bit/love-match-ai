@@ -62,6 +62,32 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertNotEquals(result.generalText, result.professionalText)
     }
 
+    @Test fun multipleStrengthStoriesVaryTheirOpeningsAndShareOneEvidenceCaveat() {
+        val test = DraftAssessmentBank.byRoute(123)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            rule.options.indices.maxByOrNull { index ->
+                val raw = rule.options[index].score ?: Int.MIN_VALUE
+                if (raw == Int.MIN_VALUE) raw
+                else if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            } ?: -1
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val sections = AssessmentNarrativeStoryComposer.compose(
+            profile,
+            AssessmentNarrativeStoryMatcher.match(profile)
+        )
+
+        assertEquals(2, sections.size)
+        assertTrue(sections[0].generalText.startsWith("예를 들어,"))
+        assertTrue(sections[1].generalText.startsWith("또 하나의 활용 장면은"))
+        assertTrue(sections[0].professionalText.startsWith("전환 조건:"))
+        assertTrue(sections[1].professionalText.startsWith("다른 적용 장면:"))
+        val professionalText = sections.joinToString(" ") { it.professionalText }
+        assertEquals(1, Regex("실제 인물의 일화").findAll(professionalText).count())
+    }
+
     @Test fun storyReferencesReadAsPersonCenteredEverydayScenes() {
         val test = DraftAssessmentBank.byRoute(123)!!
         val answers = test.questions.map { question ->
