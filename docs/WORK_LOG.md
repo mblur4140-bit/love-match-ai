@@ -14105,3 +14105,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 위 확인 결과·정정 및 잠재 위험을 `docs/WORK_LOG.md`에 append-only 기록. 제품 소스·테스트 변경 없음.
 - 검증 상태: 현재 공식 브랜치 소스와 기존 테스트 정적 검토 완료. CI #2783 성공 확인. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T23:18:35+09:00 KST — 리포트 본문·강점 이야기 중복 및 QUANTITY 제한 문구 재검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 생성 인프라 정적 검증
+- 대형 기능 모듈: DraftAssessmentEngine 일반·전문 리포트 조립, 근거 기반 패턴/자원 이야기 생성
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `generalNarrative`, `professionalNarrative`, `limitedEvidenceNarrative`, `metricLabel`, `AssessmentNarrativeInsightComposer.compose`, `AssessmentNarrativeStoryComposer.compose`, `AssessmentNarrativeStoryMatcher.match`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 직전 미해결 항목인 영역별 본문과 이야기형 강점 서술의 실제 중복 가능성 및 QUANTITY 제한 근거 문구를 최신 공식 HEAD에서 재검토.
+- 변경 내용: 최신 HEAD `6acdbfccec0424047fcd03d07129d9185150470e`의 실제 조립 순서를 확인. 일반·전문 리포트는 영역별 `domainNarrative` 뒤에 문항 간 패턴, 양극성 관련 보조 서술, 강점 이야기 `storyText`를 순서대로 추가한다. 신규 강점 이야기는 PERSONAL_RESOURCE 의미, 동일 facet·metric, 점수화 근거 3개 이상, 서로 다른 질문 ID 3개 이상을 요구하며 최대 2개·storyId 중복 제거를 적용한다. 일반 이야기는 적용 장면과 구체적 활용 행동을, 전문 이야기는 점수화 근거 수·전환 조건·추가 이점의 비측정 예시·비유 한계를 제공한다. 따라서 정보 역할은 분리되어 있으나, 최종 통합 문자열에서 영역 본문과 storyText가 같은 facet·응답 근거를 사용하면서 의미상 반복하지 않는지를 직접 검증하는 통합 단언은 여전히 없다. 기존 테스트는 일반/전문 결과가 서로 다르다는 점과 storyText 내부 도입·주의문·예시의 중복 방지만 확인한다. 현 단계에서는 동일 영역명/자원명이 반복된다는 이유만으로 결함 판정하지 않으며 소스 변경도 하지 않는다.
+- 추가 확인: `metricLabel(QUANTITY)`는 여전히 의미를 받지 않고 “음주량”을 반환한다. 다만 현재 확인된 명시적 QUANTITY 문항 규칙은 ALC 계열 음주량 문항이며, PERSONAL_RESOURCE + QUANTITY의 ACTIVE 문항 매핑은 이번 조회 범위에서 발견되지 않았다. `interpretationFor`, `meaningNote`, story contrast 분기에는 자원 활용량 전용 문구가 존재한다. 따라서 현행 재현 오류는 확인하지 못했고, 향후 PERSONAL_RESOURCE + QUANTITY 조합이 제한 근거(1~2개 점수 응답) 경로에 추가될 경우에만 `limitedEvidenceNarrative`의 “음주량” 오표시 위험이 남는다.
+- 기준 커밋: `6acdbfccec0424047fcd03d07129d9185150470e`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 항목은 정적 검증 결과와 미검증 경계를 `docs/WORK_LOG.md`에 append-only로 추가하며 제품 소스·테스트 변경 없음.
+- 검증 상태: 공식 브랜치 소스 및 기존 통합 테스트 정적 검토 완료. 이번 턴 Gradle 테스트 재실행 없음. APK 미빌드, 실기기 UI 미검증.
