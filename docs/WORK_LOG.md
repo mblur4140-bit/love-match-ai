@@ -12839,3 +12839,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 7개 `EvidenceMetric` 각각에 대해 낮은 자원 대비의 일반·전문 문장이 해당 측정 의미를 정확히 표현하는지 검사. 빈도 전용 '자주 활용' 표현이나 기존의 포괄적 '긍정적 자기보고' 문구가 다른 척도에 섞이지 않는지 확인. 제품 소스·채점 로직은 변경하지 않음.
 - 기준 커밋: `e19e7f98ab2f7653ed6ca8fc512d9d3599dbeb67`; 테스트 변경 커밋: `f59a106f616e7d08d2bd2d730e7279a94c85e9d7`.
 - 검증 상태: GitHub 저장 확인. 7개 지표 회귀 및 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:41:59 KST — 빈도 대비 테스트의 일반 문장 기대값 정렬
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 강점 이야기 회귀 테스트
+- 대형 기능 모듈: 측정 지표별 자원 대비 문장 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.lessEstablishedResourceChallengeUsesGentleResponseBasedLanguage`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 지표별 문장 교체와 조사 정리 후 기존 빈도 테스트가 이전 표현인 '자주 활용한다는 응답이 두드러지지 않았어요'를 기대하고 있어 새 일반 문장과 불일치함.
+- 변경 내용: 기대값을 실제 생성 문장인 '자원을 활용했다는 응답이 이번 검사에서 상대적으로 적었어요'로 정렬. 전문 빈도 문장 assertion은 최신 문구와 일치함을 확인.
+- 기준 커밋: `168b3fe2aa710c12e0cf72582ff3d0813b64c85a`; 테스트 변경 커밋: `1ac1fbcc876c95fe86178a1fc36efe4aa8acdce3`.
+- 검증 상태: GitHub 저장 확인. 7개 지표 테스트 및 전체 CI 대기. APK 미빌드.
