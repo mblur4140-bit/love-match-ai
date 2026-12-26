@@ -14308,3 +14308,25 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 직전 정정 로그 항목의 결과 커밋 SHA만 별도 append-only 추가.
 - 검증 상태: 직전 로그 갱신 성공. 본 SHA 확정 항목의 결과 커밋은 브랜치 HEAD 재조회로 확인 예정.
+
+
+## 2026-12-26T23:54:47.421+09:00 KST — route 123 영역 측정 서술과 강점 이야기의 의미 역할 비교
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 검사 21개 상세·질문·일반/전문 리포트 (route 123 자존감·자기존중감 체크)
+- 대형 기능 모듈: 공통 근거 프로필·영역별 점수 서술·강점 이야기·핵심 패턴 리포트 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `DraftAssessmentEngine.storyLevel`, `AssessmentNarrativeStoryMatcher.relatedContrast`, `AssessmentNarrativeStoryComposer.compose`, `AssessmentNarrativeInsightComposer.compose`, `AssessmentNarrativeStoryCatalog`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; route 123의 영역별 측정 설명과 강점 이야기의 실제 정보 역할이 중복되는지 최신 공식 코드 및 검사 문항/스토리 카탈로그를 대조.
+- 기준 상태: `theme2-current` HEAD `812a37488d5da822260d86c076e939ba3e1fb23e`. 필수 규칙·메뉴 상태·작업 로그·페이지 모듈 지도 재확인. ACTIVE 21개 범위 유지, HOLD/RETIRED 변경 없음.
+- route 123 실제 영역 구조: `자기 수용과 기본 가치감`, `자기 신뢰와 유능감 인식`, `실수 후 자기 대우`, `비교와 외부 평가의 영향`. 각 영역은 PERSONAL_RESOURCE + AGREEMENT로 채점되며, 문항 SE-04/08/10/12/14/16은 역채점 처리.
+- 영역 본문 역할: `domainNarrative`는 영역별 `storyScene`과 `storyLevel(mean, meaning, metric)`을 사용한다. route 123의 AGREEMENT 자원 설명은 응답 평균에 따라 “이 자원에 관한 설명이 자신의 모습과 … 맞닿아 있다”는 자기보고 측정 수준을 설명한다. 점수화 응답이 3개 미만이면 제한 근거 문장으로 대체하고, 반복 특성으로 확대하지 않는다.
+- 강점 이야기 역할: story catalog의 `self-acceptance` 및 `self-trust`는 각각 특정 적용 조건(실수·평가를 자기 가치와 분리해 보는 상황 / 확신보다 작은 시도와 점검이 가능한 환경), 구체적인 행동 제안, 기대 가능한 추가 변화 예시를 제공한다. composer는 첫 이야기에서만 대비 설명을 붙이고, 다음 이야기에는 다른 적용 장면을 사용한다. 일반·전문 리포트 모두 영역별 측정 수준 뒤에 이야기 섹션을 추가한다.
+- 패턴 경로: `AssessmentNarrativeInsightComposer`는 CORE_PATTERN 후보에서 PERSONAL_RESOURCE를 제외한다. route 123의 자기자원 응답을 같은 점수 분포 패턴 문장으로 다시 설명하는 경로는 이 composer에서 생성되지 않는다. 반면 story matcher는 별도 PERSONAL_RESOURCE insight와 충분한 점수화 근거를 요구한다.
+- 중복 판정: 동일 facet 이름이 영역 본문과 이야기에서 다시 등장하는 것은 근거 연결을 위한 것이며, 영역 본문은 현재 응답에서 측정된 자원 수준, 강점 이야기는 그 자원을 활용할 수 있는 구체적 조건·행동·가능한 이점을 다룬다. 확인한 self-acceptance/self-trust 예시에서는 의미 역할이 구분되어 있어 실제 동일 정보 반복 결함으로 확정할 근거가 없다. 다만 story activation 문장과 영역별 scene 문장이 일부 같은 생활 상황을 가리킬 수 있어 문장 표현 수준의 가벼운 유사성은 남아 있으나, 측정 결과와 제안의 역할을 합치거나 제거할 이유는 확인되지 않았다.
+- 추가 안전성 확인: `relatedContrast`는 같은 대비 facet을 각 story match에서 독립적으로 고를 수 있으나 `AssessmentNarrativeStoryComposer.compose`의 `index == 0` 분기만 대비 문장을 출력한다. 내부 match 데이터의 반복 가능성을 최종 사용자 문장 반복으로 오인하지 않는다.
+- 검증 공백: 기존 `AssessmentNarrativeStoryIntegrationTest`는 두 이야기의 순서·도입·근거 caveat·일반/전문 문구를 검사하지만, 영역 본문과 story application 사이의 의미 역할 분리를 직접 검증하는 전용 assertion은 없다. 의미 중복은 단순 문자열 비교로 신뢰성 있게 자동 판정하기 어려워 이번 차수에 테스트나 제품 코드를 변경하지 않았다.
+- 기준 커밋: `812a37488d5da822260d86c076e939ba3e1fb23e`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 정적 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 최신 공식 브랜치의 route 123 문항, scoring, story matcher/composer/catalog 및 insight composer 정적 검토 완료. 신규 Gradle 테스트 미실행. APK 미빌드, 실기기 UI 미검증.
