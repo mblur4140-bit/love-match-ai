@@ -74,3 +74,11 @@ A source file or APK is not authoritative merely because it was used successfull
 ## 8. Current product menu scope
 
 The user-confirmed `docs/MENU_USAGE_STATUS.md` governs development and design scope. Only ACTIVE pages receive routine UI/feature work; RETIRED and HOLD pages are not re-exposed or redesigned without an explicit user decision. Unlisted pages are HOLD. Preserve legacy source/data and shared functionality. This is independent of the assessment visibility configuration and does not itself change runtime routes or backend settings.
+
+
+## 현재 작업 묶음 재개 상태 문서
+
+- `docs/CURRENT_WORK_STATE.md`는 현재 진행 중인 작업 묶음, 완료/미완료 항목, 발견 사항, 검증 상태와 정확한 다음 행동을 보존하는 필수 문서다.
+- 작업 시작/재개 시 이 문서를 `docs/MASTER_WORK_PLAN.md` 및 `docs/WORK_LOG.md`와 함께 확인하고, 공식 브랜치 HEAD와 대조한다.
+- 작업 묶음 시작·진행 중 중요한 상태 변화·종료/중단 때 CURRENT_WORK_STATE를 갱신하고 매 갱신을 WORK_LOG에 append-only 기록한다.
+- 이 문서는 실제 저장소 상태와 다를 수 있으므로 현재 HEAD·파일·CI를 재검증한다. 불일치 시 저장소 사실을 우선한다.
