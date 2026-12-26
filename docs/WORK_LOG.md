@@ -13271,3 +13271,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 동의 반응의 비교 문장을 응답 내용 중심으로 수정하고, 지속 시간·행동 경향·실행 부담 문장을 보고 회고형 종결 대신 현재 관찰형 표현으로 통일. 문항·점수·분포·데이터·진단 기준은 변경하지 않음.
 - 기준 커밋: `be08f250c1d3cf39bb4dcc8739b27b553a30e232`; 정확한 diff: 위 6개 문자열 교체 및 본 항목 WORK_LOG append.
 - 검증 상태: 수정된 공통 서술 엔진 파일 전체에서 `답했어요`, `보고됐어요`, `보고된` 문자열이 남지 않는 정적 검사 통과. 이전 커밋 `be08f250c1d3cf39bb4dcc8739b27b553a30e232`의 CI는 push 직후 queued 상태였으며, 이 후속 커밋의 CI 재검증 대기. 로컬 Gradle 테스트 미실행, APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26T16:19:16 KST — 서술형 회귀 테스트 기대 문구 동기화
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 검사 리포트 서술 엔진 단위 테스트
+- 대형 모듈: AssessmentNarrativeInsightComposer 회귀 검증
+- 작은 모듈: 분포 소수 응답, 측정 지표별 문항 차이, 맥락 대비 문구 검증
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2688에서 확인된 실패 중 구현 문구가 이미 자연스러운 관찰형으로 바뀐 뒤 테스트가 과거의 “답했어요/보고됐어요” 문구를 계속 기대하는 불일치를 바로잡음.
+- 변경 내용: 소수 응답은 관찰형 표현을 기대하도록 수정하고, 혼합 응답의 지표별 문장과 동의 맥락 대비 기대값을 현재 구현의 의미에 맞춰 갱신. 채점·문항·진단 기준·UI는 변경하지 않음.
+- 기준 커밋: `ef673aee304ec8203fd5f5df0aedf8d273f3842f`
+- 결과 커밋: `e0958ab4c81c4bcb56e750a8f5dd11c2fd174c3c` (이후 작업 로그 커밋에서 포함)
+- 정확한 diff 요약: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`의 회귀 테스트 기대 문자열 9곳을 현재 서술형 구현과 일치시킴.
+- 검증 상태: 파일 수정 커밋 확인. 단위 테스트 재실행은 아직 수행하지 않음.
