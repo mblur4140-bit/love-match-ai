@@ -138,7 +138,7 @@ internal object Theme2Routes {
         REPORT_COMPARE -> "검사 기록 비교"
         BPD_TEST -> "경계선 성격 특성"
         in draftRoutes -> DraftAssessmentBank.byRoute(tab)?.title ?: "검사"
-        1 -> "CORE DNA"
+        1 -> "검사"
         2 -> "관계별 분석"
         3 -> "내 프로필"
         4 -> "고객센터"
