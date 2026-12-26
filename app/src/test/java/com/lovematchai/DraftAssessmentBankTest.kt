@@ -248,6 +248,47 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun bipolarTimingAnswerRemainsAuthoritativeWhenRecurrenceCountIsUnknown() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val recurrence = "반복되었으나 횟수는 기억하기 어렵다"
+        val timingCases = listOf(
+            Triple(
+                "여러 변화가 같은 시기에 함께 나타났다",
+                "여러 변화가 같은 시기에 함께 나타난 양상이 확인돼요.",
+                "시기 확인 응답은 여러 변화가 동일 시기에 겹쳤음을 시사합니다."
+            ),
+            Triple(
+                "각 변화가 서로 다른 시기에 나타났다",
+                "변화가 서로 다른 시기에 나타난 양상이 확인돼요.",
+                "시기 확인 응답은 변화가 서로 다른 시기에 나타났음을 시사합니다."
+            ),
+            Triple(
+                "기억하기 어렵다",
+                "여러 변화가 언제 함께 나타났는지 분명하지 않아요.",
+                "시기 확인 응답만으로 동시 발생 여부를 판단하기 어렵습니다."
+            )
+        )
+        timingCases.forEach { (timingAnswer, generalExpected, professionalExpected) ->
+            val answers = test.questions.map { question ->
+                val selectedText = when (question.id) {
+                    "BIP-01", "BIP-02" -> recurrence
+                    "BIP-17" -> timingAnswer
+                    else -> null
+                }
+                if (selectedText == null) DraftAssessmentEngine.SKIPPED_ANSWER
+                else DraftAssessmentEngine.optionsFor(test, question).indexOfFirst {
+                    it.text.substringBefore(" · ") == selectedText
+                }.also { assertTrue(question.id, it >= 0) }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue("$timingAnswer general: ${result.generalText}", result.generalText.contains(generalExpected))
+            assertTrue("$timingAnswer professional: ${result.professionalText}", result.professionalText.contains(professionalExpected))
+            assertTrue(result.generalText.contains("반복을 보고했다는 정보는 남기되 횟수는 추정하거나 점수에 넣지 않았어요."))
+            assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않습니다."))
+            assertFalse(result.professionalText.contains("같은 시기에 있었는지는 이 응답만으로 확인할 수 없습니다."))
+        }
+    }
+
     @Test fun bipolarDurationNarrativeDistinguishesNoEpisodeFromShortDuration() {
         val test = DraftAssessmentBank.byRoute(131)!!
 
