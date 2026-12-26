@@ -181,12 +181,18 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
             ?.takeIf { it > 0 } ?: section.answered
         Triple(section, descriptor, mean to count)
     }
-    return valid.groupBy { it.second[0] to it.second[1] }.mapNotNull { (key, rows) ->
+    return valid.groupBy { row ->
+        // Attachment anxiety and intimacy avoidance are independent axes.
+        // Keep them separate even though their response metric and meaning match.
+        val independentAxis = if (record.route == 122) row.first.title.substringBefore(" · ") else ""
+        Triple(row.second[0], row.second[1], independentAxis)
+    }.mapNotNull { (key, rows) ->
         val weight = rows.sumOf { it.third.second }
         if (weight <= 0) return@mapNotNull null
         val mean = rows.sumOf { it.third.first * it.third.second } / weight
         val meaning = key.second
         val label = when {
+            record.route == 122 -> "${record.title} · ${key.third}"
             meaning.contains("심리적 자원") -> "${record.title} 자원 지수"
             meaning.contains("패턴") -> "${record.title} 패턴 지수"
             else -> "${record.title} 지수"
@@ -409,6 +415,10 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
     } else if (professional && draftGroups.isNotEmpty()) {
         NeonPanel(accent=accent) {
             Text("전체 문항 측정 지수",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+            if (record.route == 122) {
+                Text("관계 불안과 친밀감 회피는 서로 독립적인 두 축입니다. 각 축을 따로 읽으며 하나의 종합 점수로 합산하지 않습니다.",
+                    color=n.muted,fontSize=12.sp,lineHeight=18.sp)
+            }
             draftGroups.forEachIndexed { index, group ->
                 if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
                 if(group.signals.size>=3) {
@@ -461,7 +471,10 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             }
             !professional && draftGroups.isNotEmpty() -> {
                 Text("영역별 응답 패턴",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-                Text("같은 측정 의미와 척도 안에서 각 영역의 상대적인 높낮이를 보여줍니다. 축은 0–4 평균이며 서로 다른 기준은 합산하지 않았습니다.",
+                Text(if (record.route == 122)
+                    "관계 불안과 친밀감 회피는 서로 독립적인 두 축입니다. 각 영역을 따로 표시하며 하나의 종합 점수로 합산하지 않습니다."
+                else
+                    "같은 측정 의미와 척도 안에서 각 영역의 상대적인 높낮이를 보여줍니다. 축은 0–4 평균이며 서로 다른 기준은 합산하지 않았습니다.",
                     color=n.muted,fontSize=12.sp,lineHeight=18.sp)
                 draftGroups.forEachIndexed { index, group ->
                     if(index>0) HorizontalDivider(color=n.outline.copy(alpha=.6f))
