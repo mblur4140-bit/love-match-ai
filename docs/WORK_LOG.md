@@ -12186,3 +12186,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `680f9e0aa487a049ede4e961bbca97eb2d9f0cf5`.
 - 회귀 테스트 커밋: `aaad554f1a14f8e1749ba5cb1e580579014caf8b`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:26:55 KST — ADHD·사이코패스 회귀 테스트의 검사별 기대 문구 분리
+
+- 앱 페이지: 검사 허브 → ADHD 및 사이코패스 성향 일반 리포트
+- 대형 기능 모듈: 단일검사 영역별 해석 회귀 테스트
+- 작은 세부 모듈: `OneStageNarrativeContextTest`의 ADHD 부담 표현과 사이코패스 선택 경향 표현
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 테스트 문자열을 수정하는 과정에서 ADHD의 기존 실행 부담 assertion과 사이코패스의 선택 경향 assertion이 서로 바뀐 상태를 발견.
+- 변경 내용: ADHD 저·고 신호 테스트는 기존 '부담 응답' 표현을 검증하고, 사이코패스 저·고 신호 테스트는 새 '선택 경향' 표현을 검증하도록 테스트 문맥별 assertion을 분리. 별도 전수 테스트는 사이코패스 4개 영역 모두를 낮음·높음 응답으로 확인.
+- 기준 커밋: `29147b54321dc0834a4fe8e55aeb146705f8cca1`.
+- 회귀 테스트 수정 커밋: `275c67dfe1df2258e45efa8a80fa2c674599ba58`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
