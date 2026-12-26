@@ -13064,3 +13064,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 빈도 대비 fixture에 PERSONAL_RESOURCE 의미를 명시하고, IMPACT 기대 문장을 실제 생성 문구인 '자원이 일상에 보탬이 된 정도에 관한 응답은'으로 정렬. 제품 소스·채점·매칭 조건은 변경하지 않음.
 - 기준 커밋: `a51c4d0f2e329e18b78b6f2c23d4c41a0eae6c56`; 테스트 수정 커밋: `5f0db607a682d30967e12304a980dc4413193780`.
 - 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:48:45 KST — 자원 대비의 평균 응답 수준과 문항 수 혼동 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트의 강점 이야기.
+- 대형 기능 모듈: 측정 지표별 자원 대비 서술 및 단위 회귀 검증.
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.resourceContrastGeneral, resourceContrastProfessional; AssessmentNarrativeStoryIntegrationTest.lessEstablishedResourceChallengeUsesGentleResponseBasedLanguage 및 lessEstablishedResourceChallengeUsesItsActualMeasurementMetric.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증. 같은 수의 문항에 모두 응답했더라도 평균 수준이 낮을 수 있는데 기존 빈도·행동 자원 대비 문장이 '응답이 상대적으로 적었다'로 표현해 응답 수와 응답 강도를 혼동할 가능성이 있었음. 이전 CI 실패 두 건의 fixture/IMPACT 기대값 수정은 병행 커밋 5f0db607a682d30967e12304a980dc4413193780에 이미 반영되어 중복하지 않음.
+- 변경 내용: 빈도는 자원 활용 빈도를 낮게 보고했다고, 행동은 자원을 행동으로 옮긴 정도 및 행동 실행 응답 수준이 낮다고 표현. 7개 지표 회귀 테스트에서 동일한 3개 응답을 가진 두 영역에 대해 응답 수가 적다고 서술하지 않는지 검증 추가. 질문·채점·매칭·안전 고지·권한·디자인 변경 없음.
+- 기준 커밋: `3b97d01f8490e56cbd18af66f3f4c054b5e37199`. 변경 blob SHA: `796358155a7a794e2b0b112aba7435f1f47f3008`, `1793bbde90b19dd01d02ceb4ae0d8a6fe306e0d2`. 정확한 소스 변경: `자원을 활용했다는 응답이 이번 검사에서 상대적으로 적었어요.` → `자원 활용 빈도를 이번 검사에서 상대적으로 낮게 보고했어요.`; `자원을 실제 행동으로 옮겼다는 응답이 이번 검사에서 상대적으로 적었어요.` → `자원을 행동으로 옮긴 정도를 이번 검사에서 상대적으로 낮게 보고했어요.`; 전문 `자원을 실제 행동으로 옮겼다는 응답은 상대적으로 적은 편이었습니다.` → `자원 관련 행동 실행 정도에 관한 응답 수준은 상대적으로 낮은 편이었습니다.` 테스트는 이 기대 문구와 두 응답 수 오해 금지 assertion에 정렬. 위 파일 및 기존 로그에 이 항목만 덧붙인 단일 커밋.
+- 검증 상태: 소스·테스트의 현재 blob 확인 및 7개 지표 fixture 정적 검토; 수정 커밋의 전체 CI 대기. APK 미빌드, 실기기 미검증.
