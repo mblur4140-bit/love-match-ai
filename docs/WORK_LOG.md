@@ -10985,3 +10985,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 파일 blob SHA: `576a36001b72b9572cba2b4aa469a194d6eb4878`.
 - 규칙 문서 커밋: `d2bb7112030492d89f7c8f3371e87df45d20a2c5`.
 - 검증 상태: GitHub 저장 성공 응답 확인. 작업 로그 반영 후 문서 재조회로 최종 내용 확인 예정. 코드·앱 동작·APK는 변경하지 않음.
+
+
+### 2026-12-26 13:35:21 KST — 응답 패턴 서술 수정 커밋의 누락 로그 보완 및 CI 실패 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 문항 간 응답 패턴 관찰 문장 및 전문 리포트 분포 표시
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`, `professionalText` 분포 문자열, `OneStageScoring` 주석, `DraftAssessmentBankTest` 패턴 문장 검증
+- 변경 파일(앞선 커밋): `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 변경 이유: 사용자는 21개 검사 서술형을 읽기 쉽고 흥미롭게 개선하도록 요청함. 직전 수정 커밋이 브랜치에 반영됐으나 당시 작업 로그 append가 누락되어, 필수 변경 이력을 복구하고 검증 상태를 정확히 남김.
+- 변경 내용: 일반 리포트의 metric별 관찰 문구를 구체화하고, 응답 범위가 넓은 경우 state가 OPPOSING이 아니어도 차이를 표현하도록 보완. 전문 리포트 수치 범위를 소수점 둘째 자리로 표시. 단일검사 주석과 회귀 테스트 기대 문구를 구현에 맞춤. 이번 항목은 앞선 커밋의 로그 보완이며 소스 변경은 추가하지 않음.
+- 기준 커밋: `94910e8769500420e85b54d16e1223d50d40f1ae`.
+- 결과 커밋: `a4653c6e876bfdc23ec300eed4bec5dbbefa3029`.
+- 검증 상태: GitHub Actions run `51897241081`에서 352개 테스트 중 4개 실패. 확인된 실패에는 `AssessmentNarrativePlannerTest.variableCorePatternsBecomeReadableGeneralAndProfessionalProse`, `DraftAssessmentBankTest.professionalDomainRangeIsReportedOnlyOnce`, `OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer`가 포함됨. 컴파일은 진행됐으나 단위 테스트 실패. APK 미빌드. 다음 작업은 실패 단언과 실제 출력 대조 후 회귀 수정.
