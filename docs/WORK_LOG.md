@@ -10223,3 +10223,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `b34231145934c3ea7c8db37a54912e9912a1a928`.
 - 순차 변경 커밋: evidence test `20087f03057c650060b9c0f2a4ba8b1fe043e5c9`, uncertain-response test `b03ef3489b04c055e919fad0395e1a3bb2e26ba2`, story catalog test `bad37ea63b45c4b2ed0330f410a2b8ae6627e895`.
 - 검증 상태: 테스트 소스 반영. 새 CI 결과 대기; 로컬 Gradle 미실행. APK 미빌드 및 실기기 UI 미검증.
+
+
+### 2026-12-26 09:08 KST — 일반 이야기형 리포트 목적격 조사 오류 수정
+
+- 앱 페이지: ACTIVE 추가 검사 일반·전문 리포트(라우트 118–135 및 특수 검사); 대형 기능 모듈: 이야기형 서술 조립; 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`, `objectParticle`.
+- CI #2278(커밋 `67d2b6a5aa4ce72cfdf3f2e6e6d724ef962ad08e`)에서 346개 테스트 중 `storyReferencesReadAsPersonCenteredEverydayScenes` 1건 실패를 확인했다. 일반 리포트가 인물 예시 뒤에 목적격 조사 `를`을 고정해 “사람를”을 만들 수 있었고, 전문 리포트에만 종성 기반 조사가 적용되어 있었다.
+- `AssessmentNarrativeStoryComposer.kt`의 일반 리포트도 기존 `objectParticle`을 사용하도록 수정해 “사람을”처럼 올바른 조사를 선택한다. 이야기·비유 표현의 내용과 길이, 매칭 조건은 변경하지 않았다.
+- `AssessmentNarrativeStoryIntegrationTest.kt`에 올바른 “사람을” 출력 및 잘못된 “사람를” 미출력 검증을 추가했다.
+- 소스 커밋: `512a1a12405b92f59dbb05bcbd760410d1cd19ee`; 테스트 커밋: `dd1f59252aea589b8d1c617ac70538da602f3d9b`. 기준 커밋: `67d2b6a5aa4ce72cfdf3f2e6e6d724ef962ad08e`.
+- 검증: 수정 후 CI 재실행 결과 대기. APK 미빌드, 실기기 UI 미검증.
