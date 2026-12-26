@@ -52,6 +52,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         assertTrue(result.generalText.contains("예를 들어,"))
         assertTrue(result.generalText.contains("사람을 떠올릴 수 있어요."))
+        assertFalse(result.generalText.contains("사람를 떠올릴 수 있어요."))
         assertFalse(result.generalText.contains("같은 장면을 떠올릴 수 있어요."))
         assertTrue(result.professionalText.contains("인물 예시로는"))
         assertTrue(result.professionalText.contains("사람을 들 수 있습니다."))
