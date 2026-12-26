@@ -10779,3 +10779,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `e60487cf8bb575297ae5e89c7966dab2ce31f9d8`.
 - 소스 커밋: `6ef6508c04e7378ab79be6a64ed5168db16a09a7`.
 - 검증 상태: 소스 저장 확인. 전체 참조 및 CI 검증 예정. APK 미빌드.
+
+
+### 2026-12-26 11:33:18 KST — 구형 CORE DNA의 신규 진입 차단 및 과거 기록 보존 정책을 페이지 지도에 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 구형 나를 알아가기(100, HOLD), 궁합(2, HOLD), 내 리포트(11, ACTIVE)
+- 대형 기능 모듈: 구형 검사 진입·내비게이션·과거 기록 열람 경계
+- 작은 세부 모듈: CORE DNA 페이지 매핑, `Theme2SelfScreen`, `CompatibilityScreen`, `ReportInventoryScreen` 연결 관계
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 코드 정리 이후 페이지 지도에 남아 있던 CORE DNA 신규 사용/진입 정보가 실제 상태와 어긋나지 않도록 해야 함.
+- 변경 내용: CORE DNA 페이지를 HOLD·신규 진입 차단·과거 기록 읽기 전용으로 표시하고, 이전 시안 추적 기록에는 후속 정리 사실을 덧붙임. 기존 질문·채점·저장 데이터는 삭제하지 않는다는 보존 경계를 명시.
+- 기준 HEAD: `6b35faa6e352abf06825b4fb82c4dca38c8722ca`.
+- 문서 커밋: `46c125ccf1dbe2d04d11b0e65d0390455a7d4cba`.
+- 검증 상태: 페이지 지도 갱신 저장 확인. 전체 참조 점검 및 CI 검증 예정. APK 미빌드.
