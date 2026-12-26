@@ -14881,3 +14881,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 설계 문서 수정 커밋: c3a17140a6874ba738d24c9c025b60bc48c6a4ab
 - 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
 - 검증 상태: DraftAssessmentBank.kt의 18개 DraftTest·381개 DraftQuestion을 실제 파싱해 route/domain별 수량을 재집계했고, OneStageAssessment.kt의 NBTI 80·ADHD 30·PSY 35 ID 수와 테스트의 145 총계를 대조했다. 설계 문서의 387 문자열 잔존 없음 확인. CI #2841/#2842 및 설계 문서 커밋 CI 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:28:48+09:00 KST — 전문 리포트 제한 근거 분기 회귀 assertion 재정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 서술 검증
+- 대형 기능 모듈: 영역별 제한 점수화 근거와 비채점 응답의 전문 리포트 고지
+- 작은 세부 모듈: DraftAssessmentScoring.domainNarrative, limitedEvidenceNarrative, unscoredResponseNote, DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: “계속해봐”; CI #2841/#2842 실패를 통해 앞선 assertion 정정의 분기 판단 오류를 확인하고 다시 바로잡음.
+- 원인 정정: BIP-13 점수화 응답 1개와 BIP-24 비채점 응답 1개 조합은 scoredCount=1이므로 domainNarrative의 scoredCount < 3 제한 근거 분기로 먼저 반환한다. 이 분기는 limitedEvidenceNarrative 뒤에 unscoredResponseNote를 붙이며, 전문 문구는 “점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다.”다. 평균 상세 문구는 scoredCount가 3 이상인 전문 분기에서만 사용하므로 이전 수정은 잘못된 기대값이었다.
+- 변경 내용: 테스트 assertion을 제한 근거 분기의 실제 문구로 복원했다. 제품 소스와 테스트 수/검증 조건은 변경하지 않았다.
+- 기준 커밋: db4ad340fe52feaef961027a2179dac5698cb8b0
+- 테스트 수정 커밋: db4ad340fe52feaef961027a2179dac5698cb8b0
+- 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
+- 검증 상태: CI #2841 run 51975005451 및 #2842 run 51975060401에서 동일 테스트의 assertion 실패 확인. 현재 소스의 scoredCount < 3 조기 반환과 문구 생성 순서를 추적해 원인을 특정하고 테스트 기대값 복원 저장 확인. 수정 커밋 CI 대기. APK 미빌드, 실기기 UI 미검증.
