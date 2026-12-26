@@ -61,7 +61,7 @@ internal object AssessmentNarrativeStoryComposer {
                     challenge?.let { append("$it ") }
                     append("예를 들어, ${activation}에는 ${facet.facetLabel} 자원이 대응의 실마리가 될 수 있어요. 이 자원을 살리면 ${benefit} ${analogy}${objectParticle(analogy)} 떠올려 볼 수 있어요.")
                 } else {
-                    append("또 하나의 활용 장면은 ${activation}입니다. 이때 ${facet.facetLabel}을 적절히 꺼내 쓰면 ${benefit} ${analogy}${objectParticle(analogy)} 통해 생각해 볼 수 있어요.")
+                    append("또 하나의 활용 장면은 ${activation}입니다. 이때 ${facet.facetLabel}${objectParticle(facet.facetLabel)} 적절히 꺼내 쓰면 ${benefit} ${analogy}${objectParticle(analogy)} 통해 생각해 볼 수 있어요.")
                 }
             }
             val professional = buildString {
