@@ -15237,3 +15237,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 원복 커밋: d088eb6ff6559def2130c7de7b203dc8a3d96669
 - 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
 - 검증 상태: 소스 helper와 테스트의 기존 내용이 저장소 blob SHA 기준 원본으로 복원된 것을 확인했다. 임시 수정의 CI는 완료 여부를 별도로 확인하며, 원복 이후 최신 HEAD 단위 테스트 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-27T05:21:05+09:00 KST — 맥락 전용 문체 조사 원복 후 최종 CI 검증 완료
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 기존 리포트 문체·단위 테스트 및 작업 기록의 비 UI 검증
+- 대형 기능 모듈: DraftAssessmentEngine 일반·전문 리포트 공통 서술, Theme 2 단위 테스트 CI
+- 작은 세부 모듈: contextOnlyNarrative 원본 복원, DraftAssessmentBankTest 원본 복원, theme2-validation workflow
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 이전 작업의 후속으로 원복된 소스·테스트의 최신 공식 브랜치 검증을 마무리하고 중간 CI 상태를 확정.
+- 검증 내용: 원복 테스트 커밋 d088eb6ff6559def2130c7de7b203dc8a3d96669의 CI #2886 run 52002675822, job 160786371333이 성공했다. 그 후속 최신 HEAD 6449591d61acf9cb74dabba9e95d4f09455dbe12의 CI #2887 run 52002711340, job 160786479417도 성공했으며, canonical source 확인 및 “Compile and run unit tests (no APK packaging)” 단계를 포함한 모든 단계가 성공했다.
+- 과거 중간 결과 구분: #2881 및 #2885 실패는 임시 변경 또는 소스·테스트 원복이 순차 반영되는 중간 SHA의 실행이며, #2883 성공은 임시 소스·테스트 조합의 결과다. 최종 원복 테스트 커밋 #2886 및 최신 공식 HEAD #2887이 모두 성공했으므로 최종 상태 판정은 두 최신 실행을 기준으로 한다.
+- 기준 커밋: 6449591d61acf9cb74dabba9e95d4f09455dbe12
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 #2886/#2887의 run ID, job ID, source SHA 및 최종 성공 결과를 append-only 기록.
+- 검증 상태: #2887이 기준 HEAD 6449591d61acf9cb74dabba9e95d4f09455dbe12에서 단위 테스트 성공. 이 workflow는 APK 패키징을 수행하지 않는다. APK 미빌드, 실기기 UI·Android 런타임 미검증.
