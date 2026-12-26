@@ -11631,3 +11631,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `a4336383286fe5abf18fcb8d89ed59de8da43e8c`.
 - 회귀 테스트 커밋: `f186177ef0e0394287da8771152628a14331dbd3`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:05:58 KST — 이야기 참조 종류에 맞춘 전문 리포트 주의 문장 분리
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반·전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `referenceKind`별 근거 안내
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 실제 인물을 떠올리는 PERSON 참조와 특정 행동 장면을 보여 주는 SCENE 참조에 동일하게 '실제 인물의 일화가 아니다'라는 문장을 붙여, 장면 비유의 성격과 맞지 않는 안내가 생성될 수 있었음.
+- 변경 내용: PERSON은 실제 인물의 일화나 성과를 입증하는 자료가 아닌 이해용 비유라고 안내하고, SCENE은 특정 개인의 실제 경험 재현이 아닌 선택 조건을 이해하기 위한 장면 비유라고 안내. `boundary-care` 장면 참조를 사용해 문구가 분기되는 회귀 테스트 추가. 이야기 매칭·점수·질문·응답 데이터는 변경하지 않음.
+- 소스 수정 커밋: `b5ed29dea088bf2901124b78ccaeae706ac84d0c`.
+- 회귀 테스트 커밋: `32539b77d15c435e506013d54e40645e01987b65`.
+- 기준 브랜치 커밋: `0230d89bcf238831ed52453a31392d9aec6e7e54`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
