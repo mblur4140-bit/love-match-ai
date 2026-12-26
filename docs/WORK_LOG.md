@@ -11055,3 +11055,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: 49b700f2122577f81f19056fac088d015f341b15.
 - 테스트 변경 커밋: 51ffdd227c40a6f3570cabe6d6ec4d3c31af6967.
 - 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
+
+
+### 2026-12-26 13:45:58 KST — 단일검사 응답 분포 테스트를 지표별 실제 문장과 정합
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검사 리포트 회귀 테스트
+- 대형 기능 모듈: NBTI·ADHD·사이코패스 단일검사 일반·전문 리포트
+- 작은 세부 모듈: OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer
+- 변경 파일: app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt, docs/WORK_LOG.md
+- 변경 이유: 테스트는 이전의 일반적인 행동 신호 문장을 기대했지만 구현은 행동 경험 지표에 맞춘 생활 언어로 구체화됨.
+- 변경 내용: 회귀 테스트의 기대 문장을 현재 행동 경험 분포 서술로 갱신. 리포트 생성 로직은 변경하지 않음.
+- 기준 커밋: a3225f5656a78094e3aa4c16c38107aa3e7220da.
+- 테스트 변경 커밋: b1e5d5d8b6d29a595f28eb130ca4eff1cd6c5be3.
+- 검증 상태: GitHub 테스트 파일 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
