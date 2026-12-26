@@ -198,16 +198,23 @@ class OneStageNarrativeContextTest {
             val lowAnswers = questions.map { question ->
                 question.choices.indexOfFirst { it.signal == 0 }
             }
+            val middleAnswers = questions.map { question ->
+                question.choices.indexOfFirst { it.signal == 2 }
+            }
             val highAnswers = questions.map { question ->
                 question.choices.indexOfFirst { it.signal == 4 }
             }
             val low = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, lowAnswers)
+            val middle = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, middleAnswers)
             val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, highAnswers)
 
             assertTrue(low.generalText.contains("${meaning}은 이번 응답에서 두드러지지 않았습니다."))
+            assertTrue(middle.generalText.contains("${meaning}은 중간 범위로 나타났습니다."))
             assertTrue(high.generalText.contains("${meaning}은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
             assertFalse(low.generalText.contains("부담 신호"))
+            assertFalse(middle.generalText.contains("부담 신호"))
             assertFalse(high.generalText.contains("부담 신호"))
+            assertFalse(middle.generalText.contains("상황에 따라 달라지는 모습"))
         }
     }
 
