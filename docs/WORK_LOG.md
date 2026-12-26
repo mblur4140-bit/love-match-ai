@@ -12496,3 +12496,27 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 높은 신호 회귀 테스트의 세 응답을 모두 4점으로 맞춤. 실제 측정 문구와 중간 밴드의 중립 표현은 유지하고 제품 소스·채점 로직은 변경하지 않음.
 - 기준 커밋: `da16ef0630e038bf29c90614d6783279949a5767`; 테스트 변경 커밋: `b3e51d3a51109e8477d5dbf7e669390d79da73ff`.
 - 검증 상태: GitHub 저장 확인. 다음 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:33:59 KST — 사이코패스 3지선다 고신호 fixture 인덱스 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 체크 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 근거 기반 서술 회귀 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 직전 수정에서 답변값과 선택지 인덱스를 혼동했다. 테스트 helper는 선택지 3개를 만들므로 답변 인덱스는 0~2이며, 마지막 인덱스 2가 원점수 4점인 고신호 선택지다.
+- 변경 내용: 고신호 테스트 입력을 `listOf(2, 2, 2)`로 복원. 이는 인덱스 2를 선택하므로 실제 원점수 4점이 유지된다. 제품 소스·채점 로직은 변경하지 않음.
+- 기준 커밋: `b7c1761f4d569267fdbbf0d787263eaff35d64eb`; 테스트 수정 커밋: `0eea760017a2b4811efc256de6e1d7b2c5872d74`.
+- 검증 상태: GitHub 저장 확인. 이전의 잘못된 인덱스 4를 사용한 커밋은 유효하지 않은 fixture였으며, 다음 CI에서 정정본 전체 검증 대기. APK 미빌드.
+
+### 2026-12-26 15:33:59 KST — 직전 fixture 수정 로그의 기준 커밋 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 테스트 변경 이력의 기준 커밋 정정
+- 대형 기능 모듈: Git 변경 이력 추적
+- 작은 세부 모듈: `OneStageNarrativeContextTest.kt` 고신호 fixture 변경 ancestry
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 이유: 직전 로그에 잘못된 fixture 수정의 기준 커밋을 `da16ef0630e038bf29c90614d6783279949a5767`로 적었으나, GitHub commit API에서 `b3e51d3a51109e8477d5dbf7e669390d79da73ff`의 실제 parent가 `b7c1761f4d569267fdbbf0d787263eaff35d64eb`임을 확인함.
+- 정정 내용: 해당 변경의 정확한 기준 커밋은 `b7c1761f4d569267fdbbf0d787263eaff35d64eb`임. 이전 기록은 유지하고 정정 이력을 추가.
+- 검증 상태: GitHub commit API의 parent SHA 확인. 코드 변경 없음.
