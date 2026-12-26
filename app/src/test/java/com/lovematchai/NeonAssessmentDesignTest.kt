@@ -331,6 +331,34 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+    @Test fun attachmentAnxietyAndIntimacyAvoidanceRemainSeparateGraphAxes() {
+        fun section(title: String, mean: Double, count: Int) =
+            ArchivedReportSection(
+                title, count, count,
+                generalLines = listOf("점수화 가능한 응답 ${count}개 · 평균 ${mean}/4"),
+                commonLines = listOf("동의 · 경험 패턴 동의"),
+                signal = mean
+            )
+        val report = ArchivedAssessmentReport(
+            "attachment", 122, "애착 패턴 체크", "bpd", 1L, 16, 16,
+            false, false, "일반", "general", "전문", "professional",
+            listOf(
+                section("관계 불안 · 동의", 3.5, 8),
+                section("친밀감 회피 · 동의", 1.0, 8)
+            ),
+            "관계 경험은 상대와 관계의 맥락에 따라 달라질 수 있습니다."
+        )
+        val groups = reportDraftIndexGroups(report)
+        assertEquals(2, groups.size)
+        assertEquals(
+            setOf("애착 패턴 체크 · 관계 불안", "애착 패턴 체크 · 친밀감 회피"),
+            groups.map { it.title }.toSet()
+        )
+        assertTrue(groups.all { it.signals.size == 1 })
+        assertEquals(3.5, groups.single { it.signals.single().title == "관계 불안" }.mean, .0001)
+        assertEquals(1.0, groups.single { it.signals.single().title == "친밀감 회피" }.mean, .0001)
+    }
+
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))
