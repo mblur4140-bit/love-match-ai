@@ -422,7 +422,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
         assertTrue(section.generalText.contains("관계 경계에서는 자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요."))
         assertFalse(section.generalText.contains("긍정적인 응답은 상대적으로 적었어요."))
-        assertTrue(section.professionalText.contains("영역별 차이: 관계 경계의 자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."))
+        assertTrue(section.professionalText.contains("영역별 차이: 관계 경계에서 자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."))
     }
 
     @Test fun lessEstablishedResourceChallengeUsesItsActualMeasurementMetric() {
@@ -518,7 +518,7 @@ class AssessmentNarrativeStoryIntegrationTest {
             )
             val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
             assertTrue("$metric general: ${section.generalText}", section.generalText.contains("관계 경계에서는 ${phrases.first}"))
-            assertTrue("$metric professional: ${section.professionalText}", section.professionalText.contains("영역별 차이: 관계 경계의 ${phrases.second}"))
+            assertTrue("$metric professional: ${section.professionalText}", section.professionalText.contains("영역별 차이: 관계 경계에서 ${phrases.second}"))
             assertFalse(section.professionalText.contains("긍정적 자기보고는 낮은 편"))
             // Both facets have three scored responses. A lower signal is not fewer answers.
             assertFalse("$metric general must not imply fewer responses", section.generalText.contains("응답이 이번 검사에서 상대적으로 적었어요"))
