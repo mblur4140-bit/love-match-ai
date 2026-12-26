@@ -197,6 +197,12 @@ class OneStageNarrativeContextTest {
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
             assertFalse(result.generalText == result.professionalText)
+            val profile = AssessmentEvidenceProfileBuilder.fromOneStage(test, actualQuestions, result)
+            val expectedDistributions = profile.facets.count { it.scoredResponses >= 3 }
+            val actualDistributions = Regex("동일한 측정 기준의 \\d+개 응답은")
+                .findAll(result.professionalText).count()
+            assertEquals("${test.name}: professional report should describe each sufficiently answered facet once",
+                expectedDistributions, actualDistributions)
             assertFalse("${test.name}: professional report must not end a domain paragraph with an unfinished scene",
                 result.professionalText.contains(",\n\n"))
             assertFalse(result.generalText.contains("응답 신호"))
