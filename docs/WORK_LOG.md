@@ -10338,3 +10338,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치 HEAD: `9aa9e48b6019eca70f9aef6a84a92c63101b5ff5`.
 - 소스 결과 커밋: `c251383cd5b140b4529f12d1354971d4f1becf11`.
 - 검증 상태: 소스 저장 및 브랜치 반영 확인. 회귀 테스트 추가 및 CI 검증 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:48:41.120+09:00 KST — 미점수 응답 제외 안내 회귀 테스트 추가
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 회귀 테스트
+- 대형 기능 모듈: 일반·전문 리포트의 응답 근거 투명성 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 미점수 응답을 일반·전문 리포트에 표시하는 신규 동작이 실제 검사 문항 조합에서도 유지되는지 회귀 검증이 필요함.
+- 변경 내용: 양극성 기분 변화 검사의 지속 기간 영역에서 점수화 응답 1개와 판단 유보 응답 1개를 조합해, 일반 리포트가 제외 사실과 근거 범위를 알리고 전문 리포트가 제외 항목 수를 명시하는지 테스트 추가.
+- 기준 브랜치 HEAD: `c251383cd5b140b4529f12d1354971d4f1becf11`.
+- 테스트 결과 커밋: `330ff7bf0a905c8d8df104be0e7b3596b7e7daf6`.
+- 검증 상태: 회귀 테스트 코드 저장 및 브랜치 반영 확인. CI 실행 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
