@@ -599,7 +599,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         })
         assertTrue(AssessmentNarrativeStoryMatcher.match(profile).any { it.storyId == "recovery-rhythm" })
 
-        assertTrue(result.generalText.contains("부담을 자주 느낀다는 응답도 함께 나타났어요."))
+        assertTrue(result.generalText.contains("부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요."))
         assertTrue(result.generalText.contains("해야 할 일 사이에 잠시 쉬는 구간"))
         assertTrue(result.generalText.contains("다음 일을 이어가기 쉬워질 수 있어요."))
         assertFalse(result.generalText.contains("반복된 부담 신호"))
