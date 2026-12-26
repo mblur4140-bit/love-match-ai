@@ -823,7 +823,7 @@ class AssessmentEvidenceTagsTest {
         val stable = OneStageScoring.analyze(test, questions, stableAnswers)
         val variable = OneStageScoring.analyze(test, questions, variableAnswers)
         assertFalse(stable.generalText.contains("선택 폭이 넓게"))
-        assertTrue(variable.generalText.contains("행동 경험 응답은 거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요 나타나요"))
+        assertTrue(variable.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요"))
     }
 
 
@@ -876,7 +876,7 @@ class AssessmentEvidenceTagsTest {
         val professional = AssessmentNarrativeEngine.domainStory(evidence, professional = true)
         assertNotNull(general)
         assertNotNull(professional)
-        assertTrue(general!!.contains("문항에 따라 차이가 크게"))
+        assertTrue(general!!.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요"))
         assertFalse(general.contains("사람들과 주고받는 장면"))
         assertFalse(general.contains("해야 할 일을 이어 가는 일상의 장면"))
         assertFalse(professional!!.contains("상대적으로 높고"))
@@ -902,7 +902,7 @@ class AssessmentEvidenceTagsTest {
         assertNotNull(wide)
         assertNotNull(moderate)
         assertNotEquals(wide, moderate)
-        assertTrue(wide!!.contains("행동 경험 응답은 문항에 따라 차이가 크게 나타나요"))
+        assertTrue(wide!!.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요"))
         assertTrue(moderate!!.contains("익숙한 행동 방식은 대체로 유지되지만"))
     }
 
