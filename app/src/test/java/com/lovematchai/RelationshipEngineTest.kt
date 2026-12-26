@@ -109,8 +109,8 @@ class RelationshipEngineTest {
         assertTrue(plan.nextConversation.contains("직접 응답 차이가 확인됐어"))
         assertFalse(plan.sharedUnderstanding.contains("$" + "{"))
         assertFalse(plan.nextConversation.contains("$" + "{"))
-        assertTrue(plan.firstLetter.contains("직접 비교 가능한 세부 선택"))
-        assertTrue(plan.secondLetter.contains("직접 비교 가능한 세부 선택"))
+        assertTrue(plan.firstLetter.contains("차분히 정리하는 편"))
+        assertTrue(plan.secondLetter.contains("감정을 적극 표현하는 편"))
     }
 
     @Test
@@ -134,6 +134,23 @@ class RelationshipEngineTest {
         assertFalse(plan.nextConversation.contains("직접 응답 차이가 확인됐어"))
         assertTrue(plan.firstRequest.contains("내가 편안하게 느끼는 방식"))
         assertTrue(plan.secondRequest.contains("네가 편안하게 느끼는 방식"))
+    }
+
+    @Test
+    fun relationshipCoachDescribesSimilarResponsesWithoutInventingDifferences() {
+        val questions = LoveDnaEngine.questionsForDepth(2)
+        val same = LoveDnaEngine.buildReport(
+            2, questions.map { LoveAnswer(it.id, 3) }, questions
+        )
+
+        val plan = RelationshipCoachEngine.create(same, same)
+
+        assertTrue(plan.sharedUnderstanding.contains("비슷하게 나타났어요"))
+        assertFalse(plan.sharedUnderstanding.contains("차이가 비교적 크게 나타났어요"))
+        assertTrue(plan.nextConversation.contains("비슷하게 나타났어"))
+        assertFalse(plan.nextConversation.contains("직접 응답 차이가 확인됐어"))
+        assertTrue(plan.firstLetter.contains("두 방향을 상황에 따라 조절하는 선택"))
+        assertTrue(plan.secondLetter.contains("두 방향을 상황에 따라 조절하는 선택"))
     }
 
     @Test
