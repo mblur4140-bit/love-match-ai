@@ -29,7 +29,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
         assertTrue(result.professionalText.contains("문항 간 응답 구조"))
-        assertTrue(result.generalText.contains("낮은 응답과 높은 응답이 함께"))
+        assertTrue(result.generalText.contains("거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."))
         assertTrue(result.professionalText.contains("동일한 측정 기준의"))
     }
 

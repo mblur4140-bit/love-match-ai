@@ -29,7 +29,7 @@ class AssessmentNarrativePlannerTest {
         val professional = AssessmentNarrativeInsightComposer.compose(profile, professional = true)
 
         assertEquals(1, general.size)
-        assertTrue(general.single().contains("낮은 응답과 높은 응답이 함께"))
+        assertTrue(general.single().contains("거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."))
         assertEquals(1, professional.size)
         assertTrue(professional.single().contains("3개 응답은 0.0~4.0 범위에 있으며, 평균은 2.00"))
         assertTrue(professional.single().contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))

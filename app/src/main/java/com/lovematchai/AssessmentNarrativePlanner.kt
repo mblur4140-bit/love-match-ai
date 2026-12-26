@@ -140,7 +140,7 @@ internal object AssessmentNarrativeInsightComposer {
             val signals = facet.evidence.filter { it.questionId in allowedIds && it.meaning == facet.meaning && it.metric == facet.metric && it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal }.mapNotNull { it.interpretedSignal }
             if (signals.size < 3) return@mapNotNull null
             Candidate(insight, facet, pattern, signals)
-        }.sortedByDescending { it.pattern.signalRange ?: 0.0 }.take(if (professional) 4 else 3)
+        }.sortedByDescending { it.pattern.signalRange ?: 0.0 }.take(if (professional) profile.facets.size else 3)
 
         return candidates.map { candidate ->
             val metric = candidate.facet.metric
