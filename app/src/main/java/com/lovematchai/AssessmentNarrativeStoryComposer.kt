@@ -63,7 +63,7 @@ internal object AssessmentNarrativeStoryComposer {
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "영역별 차이: ${it.joinToString("·")}에서는 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
+                        "영역별 차이: ${it.joinToString("·")}의 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
                     }
                 null -> null
             }
@@ -112,13 +112,13 @@ internal object AssessmentNarrativeStoryComposer {
     }
 
     private fun resourceContrastGeneral(metric: EvidenceMetric): String = when (metric) {
-        EvidenceMetric.FREQUENCY -> "자원을 활용했다는 응답은 이번 검사에서 상대적으로 적었어요."
-        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 이번 검사에서 상대적으로 낮았어요."
-        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도는 이번 검사에서 상대적으로 낮았어요."
-        EvidenceMetric.DURATION -> "자원 활용 기간은 이번 검사에서 상대적으로 짧았어요."
-        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된 체감 강도는 이번 검사에서 상대적으로 낮았어요."
-        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호는 이번 검사에서 상대적으로 약했어요."
-        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 실제 행동으로 옮겼다는 응답은 이번 검사에서 상대적으로 적었어요."
+        EvidenceMetric.FREQUENCY -> "자원을 활용했다는 응답이 이번 검사에서 상대적으로 적었어요."
+        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도가 이번 검사에서 상대적으로 낮았어요."
+        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도가 이번 검사에서 상대적으로 낮았어요."
+        EvidenceMetric.DURATION -> "자원 활용 기간이 이번 검사에서 상대적으로 짧았어요."
+        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된 체감 강도가 이번 검사에서 상대적으로 낮았어요."
+        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호가 이번 검사에서 상대적으로 약했어요."
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 실제 행동으로 옮겼다는 응답이 이번 검사에서 상대적으로 적었어요."
     }
 
     private fun resourceContrastProfessional(metric: EvidenceMetric): String = when (metric) {
