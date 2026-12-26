@@ -197,6 +197,12 @@ class OneStageNarrativeContextTest {
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
             assertFalse(result.generalText == result.professionalText)
+            assertFalse("${test.name}: general report contains an unresolved template", result.generalText.contains("\${"))
+            assertFalse("${test.name}: professional report contains an unresolved template", result.professionalText.contains("\${"))
+            result.domains.flatMap { it.selectedTexts }.filter { it.length >= 16 }.forEach { selected ->
+                assertFalse("${test.name}: general report must not copy a selected answer", result.generalText.contains(selected))
+                assertFalse("${test.name}: professional report must not copy a selected answer", result.professionalText.contains(selected))
+            }
             val profile = AssessmentEvidenceProfileBuilder.fromOneStage(test, actualQuestions, result)
             val expectedDistributions = profile.facets.count { it.scoredResponses >= 3 }
             val actualDistributions = Regex("동일한 측정 기준의 \\d+개 응답은")
