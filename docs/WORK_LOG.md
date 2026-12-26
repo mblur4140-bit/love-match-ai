@@ -11549,3 +11549,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `7d4ca6e6d5661e8b1057f7e42bbd21c5f4fa5b79`.
 - 회귀 테스트 커밋: `e2ec33e828cf34a50b3264cf83373f5700f1b228`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:59:55 KST — ADHD 중간 집중형 실행 문장의 방향성 명확화
+
+- 앱 페이지: 검사 허브 → ADHD 단일검사 일반 리포트
+- 대형 기능 모듈: 공통 패턴 서술엔진의 행동 경험 해석
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation` CENTERED / ENDORSED_BEHAVIOR 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: ADHD 척도에서 높은 신호는 실행의 어려움을 뜻하는데, 중간 집중형 문장이 실행 수월함의 차이라고만 표현해 방향이 모호했음.
+- 변경 내용: 실행의 수월함은 중간 수준을 중심으로 나타나지만 문항별 실행 어려움은 크게 달라질 수 있다고 명시. ADHD assessmentId와 실제 행동 metric을 사용한 회귀 테스트 추가.
+- 기준 커밋: `1dc51f1c3263bccfd2bda03e0477eba6420f4841`.
+- 소스 수정 커밋: `d456aa834684945ce9c8deef135b78ef1a65eeeb`.
+- 회귀 테스트 커밋: `8153287491eb55333504480b99b0f9b0910c881e`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
