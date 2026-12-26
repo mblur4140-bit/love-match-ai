@@ -90,6 +90,17 @@ class AssessmentNarrativePlannerTest {
         assertTrue(frequencyGeneral.contains("중간 정도의 빈도 응답이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
         assertTrue(preferenceGeneral.contains("중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."))
         assertFalse(preferenceGeneral.contains("경험의 정도"))
+
+        val behaviorBase = facet(
+            "behavior", "실행 수월함", "BEHAVIOR", listOf(0.0, 2.0, 2.0, 4.0), 4
+        )
+        val behaviorFacet = behaviorBase.copy(
+            metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+            evidence = behaviorBase.evidence.map { it.copy(metric = EvidenceMetric.ENDORSED_BEHAVIOR) }
+        )
+        val behaviorProfile = profile(listOf(behaviorFacet)).copy(assessmentId = "assessment-adhd")
+        val behaviorGeneral = AssessmentNarrativeInsightComposer.compose(behaviorProfile, professional = false).single()
+        assertTrue(behaviorGeneral.contains("실행의 수월함은 중간 수준을 중심으로 나타나지만, 일부 문항에서는 실행의 어려움이 크게 달라져요."))
     }
 
     @Test fun oneSidedExtremeResponsesAreNotPolarized() {
