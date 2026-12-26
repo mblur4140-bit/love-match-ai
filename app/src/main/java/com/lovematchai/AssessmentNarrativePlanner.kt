@@ -286,7 +286,7 @@ internal object AssessmentNarrativeInsightComposer {
         return when (shape) {
             ResponseDistributionShape.POLARIZED -> when (metric) {
                 EvidenceMetric.FREQUENCY ->
-                    "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요. 중간 정도의 응답은 드물어요."
+                    "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요. 중간 정도의 빈도 응답은 드물어요."
                 EvidenceMetric.AGREEMENT ->
                     "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요. 중간 입장은 드물어요."
                 EvidenceMetric.IMPACT ->
@@ -306,7 +306,7 @@ internal object AssessmentNarrativeInsightComposer {
                 "중간 수준의 응답이 중심을 이루고 있어요."
             }
             ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
-                EvidenceMetric.FREQUENCY -> "이런 경험은 드물거나 거의 신경 쓰이지 않는다는 응답이 더 많아요."
+                EvidenceMetric.FREQUENCY -> "이런 경험이 드물게 나타난다는 응답이 더 많아요."
                 EvidenceMetric.AGREEMENT -> "이 설명에 쉽게 동의하기 어렵다는 응답이 더 많아요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
@@ -315,7 +315,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호의 강도가 낮거나 균형에 가까운 응답이 더 많아요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
-                EvidenceMetric.FREQUENCY -> "이런 경험을 자주 의식하거나 반복해서 겪는다는 응답이 더 많아요."
+                EvidenceMetric.FREQUENCY -> "이런 경험이 자주 나타난다는 응답이 더 많아요."
                 EvidenceMetric.AGREEMENT -> "이 설명이 마음에 와닿는다는 응답이 더 많아요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
@@ -328,7 +328,7 @@ internal object AssessmentNarrativeInsightComposer {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
+                        "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
                     else -> "경험이 나타나는 빈도는 대체로 비슷하지만, 때에 따라 더 잦아지기도 해요."
                 }
                 EvidenceMetric.AGREEMENT -> when {
