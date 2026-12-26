@@ -47,7 +47,7 @@ class ProfessionalRelationshipReportEngineTest {
         val compatibility = RelationshipCompatibilityEngine.analyze(firstDna, secondDna, context)
         val contextQuestions = RelationshipNbtiQuestionBank.selectFresh(
             context, 0, emptySet(), kotlin.random.Random(73)
-        )
+        ).groupBy { it.axis }.values.map { it.first() }
         val insight = RelationshipContextInsightEngine.analyze(
             context,
             MbtiNuanceEngine.analyze(contextQuestions.associate { it.id to 3 }, contextQuestions)
