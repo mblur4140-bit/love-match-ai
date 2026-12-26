@@ -331,6 +331,41 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+    @Test fun autismDevelopmentalContextAndFunctionalImpactRemainSeparateGraphGroups() {
+        fun section(title: String, metric: String, meaning: String, mean: Double, count: Int) =
+            ArchivedReportSection(
+                title, count, count,
+                generalLines = listOf("점수화 가능한 응답 ${count}개 · 평균 ${mean}/4"),
+                commonLines = listOf("${metric} · ${meaning}"),
+                signal = mean
+            )
+        val report = ArchivedAssessmentReport(
+            "autism", Theme2Routes.AUTISM_TEST, "자폐 스펙트럼 특성", "autism", 1L, 10, 10,
+            false, false, "일반", "general", "전문", "professional",
+            listOf(
+                section("사회적 의사소통", "동의", "특성 패턴", 1.0, 4),
+                section("관심의 집중과 반복", "동의", "특성 패턴", 3.0, 4),
+                section("발달 시기와 생활 영향", "동의", "특성 패턴", 4.0, 2),
+                section("생활 기능 영향", "불편·생활 영향", "경험·생활 영향", 3.0, 3)
+            ),
+            "참고"
+        )
+
+        val groups = reportDraftIndexGroups(report)
+        assertEquals(3, groups.size)
+        val traits = groups.single { it.title.endsWith("패턴 지수") }
+        assertEquals(2.0, traits.mean, .0001)
+        assertEquals(listOf("사회적 의사소통", "관심의 집중과 반복"), traits.signals.map { it.title })
+
+        val developmental = groups.single { it.title.endsWith("발달 맥락") }
+        assertEquals(4.0, developmental.mean, .0001)
+        assertEquals(listOf("발달 시기와 생활 영향"), developmental.signals.map { it.title })
+
+        val functional = groups.single { it.title.endsWith("생활 기능 영향") }
+        assertEquals(3.0, functional.mean, .0001)
+        assertEquals(listOf("생활 기능 영향"), functional.signals.map { it.title })
+    }
+
     @Test fun attachmentAnxietyAndIntimacyAvoidanceRemainSeparateGraphAxes() {
         fun section(title: String, mean: Double, count: Int) =
             ArchivedReportSection(
