@@ -14638,3 +14638,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 변경 커밋: 후속 기록
 - 정확한 diff 요약: CI #2823/#2824 성공 결과, run ID, 검증 명령 및 APK 미패키징 사실을 본 항목으로 append.
 - 검증 상태: 양극성 혼합 지속 기간 회귀 테스트를 포함한 현재 단위 테스트 스위트 CI 통과. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:0X:00+09:00 KST — 로그 커밋 CI 완료 및 공통 서술 조기 반환 경로 재검토
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 서술 및 단위 테스트 정적 검토
+- 대형 기능 모듈: 추가 18개 검사 공통 일반/전문 리포트 엔진
+- 작은 세부 모듈: `generalNarrative`, `professionalNarrative`, `domainNarrative`, `omittedUnscoredResponseNote`, `bipolarDurationNoEpisodeNarrative`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: 오류 검증 작업 지속. 이전 기록에서 진행 중이던 로그 커밋 CI 결과를 확정하고, ACTIVE 검사에 공통 적용되는 특수 서술·비채점 응답 경로를 재검토.
+- 검증 결과: HEAD `7edbcc02cd4431b82765f1049f4c2a9eb8055206`의 Theme 2 validation #2825 (run ID `51971372426`)에서 canonical source 확인과 `gradle :app:testDebugUnitTest --stacktrace` 성공. 로그에 `BUILD SUCCESSFUL in 1m 51s`, 27 actionable tasks 확인. 컴파일 과정에서 기존 deprecated API 및 불필요한 non-null assertion 경고가 있었으나 테스트는 성공.
+- 정적 검토: 일반/전문 리포트 조립의 전역 보조 서술은 도메인 문장 뒤에 배치되고, 부분 점수화 도메인의 특수 duration/근거 부족/일반/전문 경로는 각각 비채점 안내를 유지한다. 완전 비채점 도메인은 별도 전역 안내로 집계하며 맥락 전용·안전 확인·횟수 미상 양극성 응답은 중복 집계에서 제외한다. 기존 회귀 테스트가 완전 비채점, 기억 어려움, 양극성 무삽화+미상 혼합, 일반/전문 보고서 제외 문구를 검증한다. 이번 재검토에서는 재현 가능한 추가 결함을 확인하지 못해 제품 소스나 테스트를 임의 변경하지 않았다.
+- 기준 커밋: `7edbcc02cd4431b82765f1049f4c2a9eb8055206`
+- 로그 변경 커밋: 후속 기록
+- 정확한 diff 요약: #2825 CI 성공 및 공통 서술 경로 재검토 결과를 append-only로 추가.
+- 검증 상태: 현재 HEAD의 단위 테스트 CI 통과. APK 미빌드, 실기기 UI 미검증.
