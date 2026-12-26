@@ -16649,3 +16649,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `21cb87e81d72eaf3ff244a422000c3ddf503274b`.
 - 결과 커밋 SHA: `14673862d295d9002f1f6be97816935ffc245d3d`.
 - 검증 상태: GitHub test update succeeded. 이 SHA의 push CI는 아직 확인 전이다. 앞선 최신 HEAD run #3087은 430 tests 중 route 124 그래프 라벨 assertion 1건이 실패했고, 해당 기대값 정합화는 선행 커밋 `2404104647d105543336de1da27340fa77209ba3`에 반영했다. APK 패키징·실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:49:07.733+09:00 KST — 자폐 발달 맥락 서술을 실제 응답 수준·근거량에 맞게 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.domainNarrative / autismDevelopmentalHistoryNarrative / DraftAssessmentBankTest.autismOverviewSeparatesNeutralTraitsFromFunctionalImpact
+- 사용자 요청/이유: 실제 응답 조합과 근거량에 맞는 개인화된 문장을 제공하고, 답변하지 않았거나 낮게 응답한 정보를 사실처럼 단정하지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 기존 발달 맥락 문장은 AUT-15/AUT-16 중 하나만 답했거나 낮은 동의를 표시해도 어린 시절부터 여러 생활 장면에 걸쳐 특성이 이어졌다고 읽힐 수 있었다. 이제 실제 답변한 문항 ID에 따라 발달 초기 지속성·여러 생활 장면 반복을 구분하고, 해당 영역 평균의 0–4 구간에 맞춰 동의 수준을 서술한다. 한 문항만 응답한 경우 한 문항 근거의 한계를, 두 문항 응답의 경우에도 발달 이력 전체나 모든 환경의 일관성을 확정할 수 없음을 분명히 한다. 중립 특성·생활 기능 영향·진단의 경계는 유지한다. 회귀 테스트에 높은 동의, 낮은 동의, AUT-15 단일 응답 조합을 추가했으며 기존 영역 의미·그래프 분리 검증은 유지했다.
+- 기준 HEAD SHA: `43751440b44704e5c056f404cd76db0c04b16e48`.
+- 결과 커밋 SHA: `4324617043e124cde77255facab9d261b2bbc082`.
+- 검증 상태: source/test를 하나의 원자적 커밋으로 반영했다. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
