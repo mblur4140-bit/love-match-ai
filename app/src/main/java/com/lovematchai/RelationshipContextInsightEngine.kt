@@ -98,9 +98,9 @@ object RelationshipContextInsightEngine {
             usable.isEmpty() -> "아직 관계 행동을 해석할 직접 응답이 충분하지 않습니다. 지금은 유형을 정하지 않고, 추가 응답과 실제 경험을 통해 편안한 소통 방식·판단 기준·일정 조율 방식을 확인하는 단계입니다."
             else -> buildString {
                 append("${context.label} 관계에서 제출한 응답을 네 가지 행동 영역으로 나누어 살펴봤습니다. ")
-                append("현재 해석 가능한 축은 ${usable.size}/4개이며, 비교적 일관된 선호가 관찰된 축은 ${consistentCount}개, 상황에 따라 달라지거나 균형에 가까운 축은 ${mixedCount}개입니다. ")
+                append("현재 해석 가능한 축은 ${usable.size}/4개이며, 비교적 일관된 선택 방향이 확인된 축은 ${consistentCount}개, 상황에 따라 달라지거나 균형에 가까운 축은 ${mixedCount}개입니다. ")
                 if (lowCount > 0) append("${lowCount}개 축은 응답 근거가 부족해 잠정 해석에서 제외하거나 제한적으로 참고해야 합니다. ")
-                strongest?.let { append("상대적으로 눈에 띄는 영역은 '${it.axisLabel}'이며, '${it.tendency}'라는 반응이 관찰됐습니다. ") }
+                strongest?.let { append("상대적으로 눈에 띄는 영역은 '${it.axisLabel}'이며, 선택 패턴은 '${it.tendency}'에 가깝습니다. ") }
                 append("이 결과는 고정된 성격 유형을 판정하지 않습니다. 어떤 사람과 어떤 상황에서 이 방식이 편안하거나 부담스러운지 실제 장면을 함께 확인하는 것이 중요합니다.")
             }
         }

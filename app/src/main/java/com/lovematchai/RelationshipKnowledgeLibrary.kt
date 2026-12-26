@@ -115,7 +115,7 @@ object RelationshipKnowledgeLibrary {
             .map { (entry, _) ->
                 RelationshipKnowledgeCard(
                     entry.domain, entry.title, entry.explanation, entry.practice,
-                    "현재 응답에서 관찰된 선호와 답변 패턴을 바탕으로 골랐어요.",
+                    "현재 응답에서 확인된 선호와 답변 패턴을 바탕으로 골랐어요.",
                     sourceCatalog[entry.domain].orEmpty()
                 )
             }

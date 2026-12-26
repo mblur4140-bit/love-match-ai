@@ -257,6 +257,13 @@ class RelationshipEngineTest {
             assertEquals(3, report.weeklyPractice.size)
             assertTrue(report.axisInsights.all { it.tendency.isNotBlank() && it.watchPoint.isNotBlank() })
             assertTrue(report.conversationExamples.isNotEmpty())
+            assertFalse(report.overview.contains("관찰된 축"))
+            assertFalse(report.overview.contains("반응이 관찰됐습니다."))
+            assertTrue(report.overview.contains("선택 방향이 확인된 축"))
+            assertTrue(report.overview.contains("선택 패턴은"))
+            assertTrue(nuance.knowledgeCards.isNotEmpty())
+            assertTrue(nuance.knowledgeCards.all { it.relevance.contains("응답에서 확인된 선호") })
+            assertFalse(nuance.knowledgeCards.any { it.relevance.contains("관찰된 선호") })
             report
         }
         assertEquals(4, contextReports.map { it.weeklyPractice.first() }.distinct().size)

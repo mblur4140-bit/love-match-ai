@@ -92,6 +92,8 @@ class CoreDnaGeneralNarrativeBuilderTest {
         assertTrue(narrative.contains("일상과 변화에 대응하는 방식"))
         assertTrue(narrative.contains("총 16개 응답"))
         assertTrue(narrative.contains("실제 선택을 보면"))
+        assertFalse(narrative.contains("선택도 관찰됐습니다."))
+        assertFalse(narrative.contains("서로 다른 방향의 선호가 함께 관찰됩니다."))
         assertFalse(narrative.contains("상대에게 이렇게 말해보세요"))
         assertFalse(narrative.contains("내 마음에 숨어 있을 수 있는 필요"))
         assertTrue(narrative.length < 2_400)
