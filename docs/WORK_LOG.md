@@ -13813,3 +13813,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `005937fce6bbd40bc8d1b13b1ab1908677c35ef6`
 - 정확한 diff 요약: 주간 실천 문구 assertion 1곳의 기대 문자열 교체.
 - 검증 상태: 수정 후 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-26T17:42:53 KST — CORE DNA 개인화 코칭 근거 기준 최신 CI 완료
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 전문 리포트
+- 대형 기능 모듈: 반복 응답 기준에 따른 개인화 코칭·실천 계획 및 응답 범위 소개
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 `ranked`, `conversationPlan`, `weeklyPractice`, `overview`; `ProfessionalRelationshipReportEngineTest.coreProfessionalReportUsesMeasuredEvidenceAndSeparateUnlockScope`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 개인화 실천 문구 기대값이 생성 문구와 달라 CI #2750(run ID `51922716711`) 및 병렬 실행 #2754(run ID `51922903055`)에서 동일 assertion 1건이 실패한 뒤 수정 결과를 확인.
+- 변경 내용: 테스트 기대 문구를 실제 주간 실천 생성 문장과 일치시킨 커밋 #2755(run ID `51923057508`)의 `validate` 작업이 성공하고 `BUILD SUCCESSFUL`로 종료된 것을 기록. 제품 코드 추가 변경 없음.
+- 기준 커밋: `7daabc8f7755efdefbc59c189aac6178810833e7`
+- 수정 커밋: `005937fce6bbd40bc8d1b13b1ab1908677c35ef6`
+- 검증 결과: GitHub Actions #2755 성공. APK 패키징 미실행, 실기기 UI 미검증.
