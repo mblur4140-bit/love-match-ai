@@ -1125,7 +1125,16 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 },
                                 coreReport = latestLoveReport
                             )
-                            1 -> AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion, onReportReady = { latestLoveReport = it }, onOpenRelationship = { context, level -> playGameSound(); selectedRelationshipContextName = context.name; selectedRelationshipNbtiLevel = level; if (Theme2Design.active) { theme2PairMode = false; openTheme2(2) } else selectedTab = 2 })
+                            1 -> if (Theme2Design.active) Theme2TestHubScreen(
+                                visibility = assessmentVisibility, archive = reportArchive,
+                                onAssessment = { route -> playGameSound(); openTheme2(route) }
+                            ) else AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion,
+                                onReportReady = { latestLoveReport = it },
+                                onOpenRelationship = { context, level ->
+                                    playGameSound(); selectedRelationshipContextName = context.name
+                                    selectedRelationshipNbtiLevel = level
+                                    selectedTab = 2
+                                })
                             2 -> CompatibilityScreen(Modifier.fillMaxSize(), connection, connection.accessToken, latestLoveReport, seekingRomantic = seekingRomantic, initialContext = runCatching { RelationshipContext.valueOf(selectedRelationshipContextName) }.getOrDefault(RelationshipContext.ROMANTIC), initialNbtiLevel = selectedRelationshipNbtiLevel, theme2PairMode = theme2PairMode, onTheme2Tests = { openTheme2(Theme2Routes.TESTS) }, onTheme2Friends = { openTheme2(14) }, onPartnerReportReady = { latestPartnerReport = it }, onGuessOther = { if (Theme2Design.active) openTheme2(8) else selectedTab = 8 }, onOpenProfile = { if (Theme2Design.active) openTheme2(16) else selectedTab = 16 })
                             3 -> PersonalProfileScreen(Modifier.fillMaxSize(), latestLoveReport, latestPartnerReport, connection, seekingRomantic, onSeekingRomanticChange = { seekingRomantic = it }, onAccountDeleted = onSignOut)
                             4 -> CustomerSupportScreen(connection, Modifier.fillMaxSize())
