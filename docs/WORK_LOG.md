@@ -14509,3 +14509,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: `DraftAssessmentBankTest.kt`에 혼합 응답 조기 반환 경로 회귀 테스트 1개 추가. 제품 소스는 아직 변경하지 않음.
 - 검증 상태: 테스트 우선 RED 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:20:06.483+09:00 KST — 양극성 지속 기간 특수 서술의 조기 반환에서도 점수 제외 안내 유지
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 지속 기간 분석 및 일반·전문 서술
+- 작은 세부 모듈: `domainNarrative`, `bipolarDurationNoEpisodeNarrative`, `unscoredResponseNote`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; BIP-13/BIP-24 혼합 응답에서 특수 지속 기간 서술이 일반 점수 제외 안내보다 먼저 반환되는 경로 보완.
+- 변경 내용: `bipolarDurationNoEpisodeNarrative`가 특수 문장을 반환할 때 해당 영역의 `unscoredResponseNote`도 함께 조립하도록 변경. 점수화된 “해당 시기가 없었다” 응답과 점수 null인 판단 유보 응답이 공존하면 기간 해석은 유지하면서 점수화되지 않은 항목 수를 일반·전문 리포트에 각각 명시한다. 실제로 점수 제외 응답이 없으면 기존과 동일하게 별도 안내는 추가되지 않음.
+- 재현 시나리오: route 131 BIP-13 “해당 시기가 없었다”(index 0), BIP-24 “잘 모르겠다 / 판단하기 어렵다”(index 5). 이 조합은 평균 0.0과 scoredCount 1을 만들고 특수 서술에서 조기 반환한다.
+- 기준 커밋: `41fc53b74cf6c8c42b8aae45d16886b007ded02b`
+- 소스 커밋: `f040274d44bb32a3ba9dc25e939b5e66d30c5197`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: 특수 서술 조기 반환을 단일 문자열 반환에서 특수 문장 + `unscoredResponseNote` 결합으로 변경.
+- 검증 상태: 신규 회귀 테스트 run #2811 (ID `51967041581`)이 테스트 단계 실행 중. 이전 별도 BIP-14 테스트는 RED run #2807에서 402개 중 신규 테스트 1개 실패, 수정 소스 run #2809에서 전체 unit test 성공. 현재 수정은 신규 GREEN 검증 대기. APK 미빌드, 실기기 UI 미검증.
