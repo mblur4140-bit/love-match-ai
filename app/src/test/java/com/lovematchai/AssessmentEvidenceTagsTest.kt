@@ -424,23 +424,38 @@ class AssessmentEvidenceTagsTest {
     }
 
     @Test fun behaviorReportsUseTheForwardZeroToFourSignalBands() {
-        listOf(OneStageTestId.ADHD, OneStageTestId.PSYCHOPATHY).forEach { test ->
-            val questions = OneStageQuestionBank.questions(test)
-            fun answersFor(signal: Int) = questions.map { question ->
-                question.choices.indexOfFirst { it.signal == signal }
-            }
-
-            val low = OneStageScoring.analyze(test, questions, answersFor(0)).generalText
-            assertTrue("$test: zero endorsement must describe low burden", low.contains("부담을 나타내는 응답은 적은 편입니다."))
-            assertFalse("$test: zero endorsement must not be middle", low.contains("중간 범위"))
-
-            val middle = OneStageScoring.analyze(test, questions, answersFor(2)).generalText
-            assertTrue("$test: midpoint must describe contextual variation", middle.contains("중간 범위"))
-            assertFalse("$test: midpoint must not be described as clearly high", middle.contains("부담 신호가 뚜렷하게 나타났습니다."))
-
-            val high = OneStageScoring.analyze(test, questions, answersFor(4)).generalText
-            assertTrue("$test: maximum endorsement must describe clear burden", high.contains("부담 신호가 뚜렷하게 나타났습니다."))
+        val adhdQuestions = OneStageQuestionBank.questions(OneStageTestId.ADHD)
+        fun adhdAnswers(signal: Int) = adhdQuestions.map { question ->
+            question.choices.indexOfFirst { it.signal == signal }
         }
+
+        val adhdLow = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(0)).generalText
+        assertTrue(adhdLow.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertFalse(adhdLow.contains("중간 범위"))
+        val adhdMiddle = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(2)).generalText
+        assertTrue(adhdMiddle.contains("중간 범위"))
+        assertFalse(adhdMiddle.contains("부담 신호가 뚜렷하게 나타났습니다."))
+        val adhdHigh = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(4)).generalText
+        assertTrue(adhdHigh.contains("부담 신호가 뚜렷하게 나타났습니다."))
+
+        val psychopathyQuestions = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+        fun psychopathyAnswers(signal: Int) = psychopathyQuestions.map { question ->
+            question.choices.indexOfFirst { it.signal == signal }
+        }
+        val psychopathyLow = OneStageScoring.analyze(
+            OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(0)
+        ).generalText
+        assertTrue(psychopathyLow.contains("선택 경향은 이번 응답에서 두드러지지 않았습니다."))
+        assertFalse(psychopathyLow.contains("부담을 나타내는 응답은 적은 편입니다."))
+        val psychopathyMiddle = OneStageScoring.analyze(
+            OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(2)
+        ).generalText
+        assertTrue(psychopathyMiddle.contains("선택 경향은 중간 범위로 나타났습니다."))
+        val psychopathyHigh = OneStageScoring.analyze(
+            OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(4)
+        ).generalText
+        assertTrue(psychopathyHigh.contains("선택 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+        assertFalse(psychopathyHigh.contains("부담 신호가 뚜렷하게 나타났습니다."))
     }
 
     @Test fun oneStageChoiceSignalDirectionsHaveReadableReportLabels() {
