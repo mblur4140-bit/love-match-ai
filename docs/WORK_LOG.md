@@ -11386,3 +11386,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `ec4eef1e2a4979f733b019abd022a2366e6bb658`.
 - 테스트 수정 커밋: `a305ade3d2171128b3a46d5c5d73b52b9b123b4f`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:32:21 KST — 사이코패스 전용 일반 분포 언어 분리 및 중간 집중형 범위 차이 반영
+
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 단일검사 일반 리포트
+- 대형 기능 모듈: 단일검사 분포 패턴과 공통 서술엔진 결합
+- 작은 세부 모듈: `OneStageScoring.analyze`의 PSYCHOPATHY 일반 패턴 경로, `AssessmentNarrativeInsightComposer.generalObservation`의 CENTERED 분포 설명
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 패턴 분석기는 ENDORSED_BEHAVIOR를 ADHD의 실행 수월함/곤란 언어로 표현하므로 사이코패스 일반 리포트에 그대로 쓰면 검사 의미와 맞지 않음. 또한 중간 응답이 절반 이상인 CENTERED 분포가 range 차이를 무시해 동일 평균의 넓은/완만한 응답을 같은 문장으로 설명할 수 있었음.
+- 변경 내용: 사이코패스 일반 리포트는 공통 ENDORSED_BEHAVIOR 문장을 사용하지 않고 검사 전용 선택 경향 분포 문장을 사용. ADHD는 공통 또는 fallback 문장 중 실제 선택된 경로를 검증하도록 테스트를 유연화. CENTERED 일반 문장은 range가 넓을 때 일부 문항의 큰 차이도 함께 설명. 동일 평균·다른 분포 프로필 검증을 보강.
+- 기준 커밋: `1359db9211ab7a889161dcc7f16dec650e1196ce`.
+- 소스 수정 커밋: `9c565f81034bc91bf488e13bf94c2b484818e8d1`.
+- 회귀 테스트 커밋: `728e427e51cc349bf7ea50199aeb4b8e80c2e2bb`, `9527b42191d803a2192b59dea6d05a4c761a870e`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
