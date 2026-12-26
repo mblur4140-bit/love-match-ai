@@ -11210,3 +11210,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `b43115cb858fe57eae4b418505b5c18197d31f51`.
 - 소스 수정 커밋: `241298c8822e0a22226b49ebf65cda1105319ad3`.
 - 검증 상태: GitHub 소스 및 작업 로그 저장 확인. 후속 CI 컴파일·전체 단위 테스트 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:12:24 KST — 단일검사 분포 서술 실패 3건 및 전문 리포트 영역명 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 단일검사 일반/전문 리포트 (라우트 114–116)
+- 대형 기능 모듈: 단일검사 응답 분포 해석과 리포트 문장 생성
+- 작은 세부 모듈: `OneStageScoring.oneStageDistributionNarrative`, `AssessmentEvidenceTagsTest`, `OneStageNarrativeContextTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2441·#2442 모두 컴파일은 통과했으나 단위 테스트 356개 중 3개 실패. 기존 회귀 테스트가 교체된 이전 서술 문장을 계속 기대했고, 새 분포 서술 테스트는 실제 선택 신호 [0,4,0]의 양끝 집중형 결과와 낮은 구간 집중형 문장을 혼동하고 있었음. 추가 점검 중 새 전문 리포트 분포 문장에서 Kotlin 문자열 보간을 이스케이프해 영역명·응답 수·범위·평균·분포 수치가 문자 그대로 출력되는 별도 결함도 발견.
+- 변경 내용: 전문·일반 분포 문장의 `domain.domain` 보간을 정상화. 기존 일반 서술 기대값 4곳을 실제 양끝 집중형 표현으로 갱신. 단일검사 테스트도 양끝 집중형 문장 및 전문 리포트의 실제 영역명·응답 범위를 확인하도록 보강하고, 리터럴 `${domain.domain}` 잔존 여부를 검사. 점수 계산·질문·선택지·응답 저장은 변경하지 않음.
+- 기준 커밋: `5c36c7942b54a246a08e266e270485305bb67142`.
+- 소스 수정 커밋: `338e4d69b79241da801d795844400536206915d5`.
+- 회귀 테스트 커밋: `5d73084479809fffe8dd0ffd09c544678769e488`, `49ab333c10b581c03393d95ea266783fc4ef0fa6`.
+- 검증 상태: 수정 파일의 GitHub 저장 확인. 새 CI 전체 단위 테스트 실행·결과 대기. APK 미빌드.
