@@ -13719,3 +13719,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `551e2a33c74a95595f25e78dea82b4cda803f81c`
 - 정확한 diff 요약: 부족 응답 축의 동일/상이 비교 문장을 근거 부족 안내로 교체; LOVE DNA strengths를 전체 커버리지·직접 비교 영역 수 기준으로 제한; 개인별 강점·성장 영역에서 응답 부족 축 제외; 소수 응답 통합 회귀 테스트 추가.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-26T17:33:05 KST — 관계별 NBTI 소수 응답 회귀 fixture 정밀화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 연애·우정·직장·가족 관계별 NBTI 쌍 전문 리포트
+- 대형 기능 모듈: 관계별 NBTI 근거 부족 상태의 쌍 리포트 회귀 검증
+- 작은 세부 모듈: `ProfessionalRelationshipReportEngineTest.contextPairReportDoesNotCompareInsufficientAxesOrSparseCompatibility`의 관계별 NBTI fixture
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 신규 회귀 테스트가 관계별 NBTI 레벨 0 전체 16문항(축별 4개)을 사용해 최소 축 응답 기준을 충족할 수 있어, 근거 부족 분기를 확실히 검증하도록 fixture를 정밀화.
+- 변경 내용: 관계별 NBTI 선택 문항을 축별 한 문항씩만 남겨 각 축이 최소 응답 수 미만인 상태를 구성. 제품 코드·문항·채점·분류는 변경하지 않음.
+- 기준 커밋: `fc392ba32292e93a0e888591fd25125f9e91a8df`
+- 결과 커밋: `7e3b5b9bbfe3c4cc33f7d29bbb485ec2fdeb555d`
+- 정확한 diff 요약: 테스트 fixture에서 16문항을 축별 1문항으로 축소해 `응답 더 필요` 분기를 재현.
+- 검증 상태: fixture 수정 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
