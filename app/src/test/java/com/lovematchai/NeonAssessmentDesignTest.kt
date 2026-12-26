@@ -359,6 +359,40 @@ class NeonAssessmentDesignTest {
         assertEquals(1.0, groups.single { it.signals.single().title == "친밀감 회피" }.mean, .0001)
     }
 
+    @Test fun bipolarGraphKeepsAnnualMonthlyAndObserverCountsAsDistinctLabeledGroups() {
+        fun section(title: String, metric: String, mean: Double, count: Int) =
+            ArchivedReportSection(
+                title, count, count,
+                generalLines = listOf("점수화 가능한 응답 ${count}개 · 평균 ${mean}/4"),
+                commonLines = listOf("${metric} · 변화 양상"),
+                signal = mean
+            )
+        val report = ArchivedAssessmentReport(
+            "bipolar", 131, "양극성 기분 변화 체크", "adhd", 1L, 24, 24,
+            false, false, "일반", "general", "전문", "professional",
+            listOf(
+                section("기분 변화 · 발생 횟수", "발생 횟수", 3.0, 4),
+                section("생각 변화 · 발생 횟수", "발생 횟수", 2.5, 4),
+                section("기분 변화 · 경험 빈도", "경험 빈도", 1.0, 2),
+                section("생각 변화 · 경험 빈도", "경험 빈도", 1.5, 2),
+                section("주변 관찰 · 주변 관찰 횟수", "주변 관찰 횟수", 2.0, 1)
+            ),
+            "기분 변화의 시기와 주변 관찰은 서로 다른 정보입니다."
+        )
+        val groups = reportDraftIndexGroups(report)
+        assertEquals(3, groups.size)
+        assertEquals(
+            setOf(
+                "양극성 기분 변화 체크 · 발생 횟수",
+                "양극성 기분 변화 체크 · 경험 빈도",
+                "양극성 기분 변화 체크 · 주변 관찰 횟수"
+            ),
+            groups.map { it.title }.toSet()
+        )
+        assertEquals(2, groups.single { it.metric == "발생 횟수" }.signals.size)
+        assertEquals(2, groups.single { it.metric == "경험 빈도" }.signals.size)
+        assertEquals(1, groups.single { it.metric == "주변 관찰 횟수" }.signals.size)
+    }
     @Test fun knownRoutesUseTheSameNeonPresentation() {
         assertTrue((0..20).all(Theme2Routes::usesNeon))
         assertTrue(Theme2Routes.presentationOnly.all(Theme2Routes::usesNeon))
