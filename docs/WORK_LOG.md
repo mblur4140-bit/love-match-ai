@@ -16212,3 +16212,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `e7a910f8639075bb0fd05060ed1347faf1bba886`.
 - 결과 커밋 SHA: `b7a4ed2eced62ee69da80accf0b2be554082c322`.
 - 검증 상태: GitHub 파일 업데이트 커밋 성공. CI/단위 테스트는 결과 확인 전이며 성공으로 간주하지 않는다. 다음 단계에서 해당 SHA의 push CI를 확인한다. 실제 Android 화면/기기 검증 및 APK 빌드는 수행하지 않았다.
+
+
+## 2026-12-27 08:02:33+09:00 KST — 검사 맥락 선택지의 본문 재진술 제거
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: Draft 검사 일반·전문 서술 생성
+- 작은 세부 모듈: `DraftAssessmentScoring.kt`의 `generalNarrative` 및 `professionalNarrative`
+- 사용자 요청/이유: 사용자가 선택한 답변·선택지를 결과 본문에 뻔하게 반복하지 말고, 근거를 분석해 통찰을 전달한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 변경 내용: 관계/역할 등 별도 생활 맥락 선택값을 일반·전문 리포트 본문에 그대로 출력하던 두 경로를 수정했다. 선택 문구를 재인용하지 않고, 해당 맥락이 점수·종합지수에 합산되지 않는 참고 정보임을 안내한다. 응답 점수·근거·패턴 분석은 변경하지 않았다.
+- 기준 커밋 SHA: `e5ad43ea3cbb0cb3dd069c5f5b278b219892078f`.
+- 결과 커밋 SHA: `e9e14a273a414a402e309fab85bc894a9237d64e`.
+- 검증 상태: GitHub 파일 업데이트 커밋 성공. 관련 회귀 테스트는 다음 테스트 변경 후 CI에서 확인한다. 실제 Android 화면/기기 검증 및 APK 빌드는 수행하지 않았다.
