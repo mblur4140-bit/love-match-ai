@@ -16115,3 +16115,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: e199ed02860acc2cf5a6822fde7416109a7b0da5
 - 결과 커밋 SHA: 4803e76f28583c5d88ca91a569776e90ec2cd5b3
 - 검증 상태: GitHub Git blob/tree/commit 생성과 expected-SHA fast-forward branch update 성공. 새 단위 테스트 및 최종 HEAD CI는 실행 결과 확인 전이며 성공으로 간주하지 않음. 서버/Storage 장애 주입, Android 실기기 취소 시나리오 및 APK 빌드는 수행하지 않음.
+
+
+## 2026-12-27T07:37:44.520+09:00 KST — 푸시 토큰 등록·해제 동시 실행 직렬화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 로그인·가입·로그아웃(AuthGate), 공통 푸시 인프라
+- 대형 기능 모듈: FCM 기기 토큰 등록·해제 경쟁 조건
+- 작은 세부 모듈: PushTokenManager.sync/unregister/registerFromSavedSession; PushTokenOperationGate; CoroutineCancellationPolicyTest
+- 사용자 요청/이유: 직전 취소 전파 보완의 후속 검토에서 로그아웃 토큰 해제와 FCM 토큰 갱신/재등록 요청이 겹칠 때 순서가 뒤섞일 수 있는지 점검.
+- 변경 내용: PushTokenOperationGate의 Mutex로 토큰 sync/unregister/registerFromSavedSession 작업을 직렬화하고, 첫 작업이 끝나기 전에 두 번째 작업이 진입하지 않는지 검증하는 단위 테스트를 추가했다. 일반 예외의 best-effort 변환과 CancellationException 재전파 테스트도 같은 테스트 파일에 유지했다.
+- 변경 파일: app/src/main/java/com/lovematchai/LoveMatchFirebaseMessagingService.kt; app/src/test/java/com/lovematchai/CoroutineCancellationPolicyTest.kt
+- 기준 커밋 SHA: d4464e09a9bb4babff9df4a575af54b081059bb3
+- 결과 커밋 SHA: 76710c5aa391d592fde1cab4ae75d680a3be6324
+- 검증 상태: GitHub commit diff에서 두 파일과 변경 범위를 재확인. 해당 SHA의 Theme 2 validation run #2984 / 52018972380은 in_progress로 확인되어 테스트/CI 통과를 주장하지 않음. 실제 FCM 서버 등록·해제, 계정 전환 경쟁 조건의 기기 검증은 미실시.
