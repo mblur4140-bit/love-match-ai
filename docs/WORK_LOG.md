@@ -12773,3 +12773,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 6개 저평균 문장을 측정된 동의 정도·선호 강도·행동 응답 수준을 직접 설명하는 중립 문장으로 교체. 실제 분포·맥락 태그에 따른 차이 해석은 공통 패턴 분석 계층에 맡기고 질문·채점·저장·안전 로직은 변경하지 않음.
 - 기준 커밋: `a460fb106276dfe58d9e5e81f17621c5096e875e`; 소스 변경 커밋: `a2567bb42ec666fbcbbe173a1f1147aebf496d09`.
 - 검증 상태: GitHub 저장 확인. 저평균 전 조합 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:39:21 KST — 낮은 평균의 상황 변동 추정 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트 회귀 테스트
+- 대형 기능 모듈: 평균 기반 서술의 근거 범위 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.lowAverageDoesNotInventVariationAcrossDraftMeaningsAndMetrics`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 낮은 평균에서도 일부 장면·상황에서만 나타났다는 식의 분산 추정이 생기지 않도록 3개 점수화 의미 × 7개 측정 지표를 전수 검사할 필요가 있었음.
+- 변경 내용: 점수 1.0의 21개 의미·측정 지표 조합에서 상황별 변동, 장면별 차이, 일부 상황/장면 한정 표현이 생성되지 않는지 검사하는 회귀 테스트 추가. 질문·선택지·채점·제품 서술 로직은 변경하지 않음.
+- 기준 커밋: `75f96a907f77a76d0531e6a696f0cad9ff6e2680`; 테스트 변경 커밋: `ab279c3759d8dad7bbab1c68d3e450d8dff4e663`.
+- 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
