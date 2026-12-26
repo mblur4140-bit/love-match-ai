@@ -11714,3 +11714,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f0d1d5831dcb642d60ffc3a60a47d78480ec4252`.
 - 테스트 수정 커밋: `60b3493752d250e494833e116e3b530376aef0d4`.
 - 검증 상태: GitHub 저장 확인. 후속 CI 컴파일·전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:08:58 KST — 두 번째 이야기 문단의 한국어 목적격 조사 자동화
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반·전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 두 번째 활용 장면에서 자원 영역명 조사 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 두 번째 이야기 문단에서 자원 영역명 뒤에 목적격 조사 '을'을 고정해, '감정에 이름 붙이기'처럼 모음으로 끝나는 이름에서는 '이름 붙이기을'이라는 문법 오류가 생길 수 있었음.
+- 변경 내용: 자원 영역명에도 기존 한글 종성 판별 함수 `objectParticle`을 사용해 '을/를'을 자동 선택. 모음으로 끝나는 '감정에 이름 붙이기'가 두 번째 이야기에서 '감정에 이름 붙이기를'로 출력되는지 회귀 테스트 추가.
+- 기준 커밋: `f0d1d5831dcb642d60ffc3a60a47d78480ec4252`.
+- 소스 수정 커밋: `273d0e7c4f3df5e05bfe94649bc67ca5fdbf4b35`.
+- 회귀 테스트 커밋: `3444aeb6916e290ce645c852f17d369b8acab3cf`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
