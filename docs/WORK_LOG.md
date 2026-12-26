@@ -13638,3 +13638,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `f927eb3ccb9331e41387cf6eb6e87138f0abb23e`
 - 정확한 diff 요약: 생성 문구 5곳 교체, 관계별 NBTI/학습 카드 회귀 assertion 7개 및 CORE DNA 일반 서술 잔여 관찰형 표현 부재 assertion 2개 추가.
 - 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:24:47 KST — 행동심리 해설의 CORE DNA 단일 응답 과잉 대표 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 기반 행동심리 해설
+- 대형 기능 모듈: 행동심리 해설의 CORE DNA 기반 핵심 단서 구성
+- 작은 세부 모듈: `BehavioralPsychologyReportEngine.analyze`의 `coreFoundation`; `IntegratedPersonalityEngineTest.behavioralCoreFoundationDoesNotPromoteSingleAnswerToDimensionTendency`
+- 변경 파일: `app/src/main/java/com/lovematchai/BehavioralPsychologyReportEngine.kt`, `app/src/test/java/com/lovematchai/IntegratedPersonalityEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CORE DNA 기반 행동심리 해설의 기초 영역 문장이 직접 측정 세부 응답 1개만 있어도 해당 영역 전체의 `tendency`를 대표하는 문제를 확인. 통합 분석의 핵심 앵커는 이미 최소 3개 직접 응답을 요구하고 있어 기준이 불일치함.
+- 변경 내용: 행동심리 해설의 CORE DNA 기초 문장에 포함할 영역을 직접 측정 세부 응답 3개 이상으로 제한. 기준 미달 시 영역 방향을 나열하지 않고 기존의 근거 부족 안내를 사용. 단일 응답 fixture에서 특정 영역명이 핵심 성향으로 노출되지 않는 회귀 테스트 추가. 채점·문항·통합 패턴 임계값·저장·UI는 변경하지 않음.
+- 기준 커밋: `7a751c6174b4adcf0f6e9bdd4a358518a3f72260`
+- 소스 커밋: `16e16b1abe1448d5f7662a817d8753fbf532156c`
+- 테스트 커밋: `69cc4114aec9dc7acd9117bc42a1555424246d37`
+- 정확한 diff 요약: `coreFoundation` 후보 필터를 직접 응답 존재 여부에서 직접 응답 세부 항목 3개 이상으로 강화하고, 단일 응답 회귀 테스트 추가.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
