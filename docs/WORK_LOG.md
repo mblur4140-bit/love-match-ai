@@ -16040,3 +16040,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: b5eef6d64949a850cf8d89a642923837df6db789
 - 결과 커밋 SHA: 4c8fc0eed8729c3fe1cd13b0917b965377b7d1f6
 - 검증 상태: 두 파일을 하나의 Git tree/commit으로 반영하고 branch ref 갱신 성공. 새 회귀 테스트 및 Gradle CI는 아직 실행 결과 확인 전이며, 성공으로 간주하지 않음.
+
+
+## 2026-12-27T07:25:38.797+09:00 KST — 전문 대비 문구 변경에 맞춘 기존 회귀 기대값 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·추가 검사 문항 검토·자기이해 리포트 (ACTIVE route 123)
+- 대형 기능 모듈: 일반·전문 리포트 이야기 대비 서술 회귀 테스트
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest의 측정 지표별 대비 문장 기대값
+- 사용자 요청/이유: 첫 CI에서 기존 회귀 테스트 2개가 이전 조사 연결 문구를 기대해 실패한 것을 확인. 새로 교정한 “영역에서” 표현을 그대로 검증하도록 테스트 기대값만 갱신.
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — 빈도 지표 단일 테스트와 8개 측정 지표 반복 테스트의 전문 문구 기대값을 “관계 경계에서 …”로 수정. 검증 조건이나 테스트 범위는 약화하지 않음.
+- 기준 커밋 SHA: a26df0de15274fc3360c61034b3688d811d2ce4f
+- 결과 커밋 SHA: 29c6681c2306b42163588fd14236ee6234c555b8
+- 검증 상태: 기존 CI run 52017599108은 419 tests 중 2개 실패(둘 다 이전 문구 기대값). 수정 커밋 후 새 SHA의 CI 재실행 결과는 아직 확인 전.
