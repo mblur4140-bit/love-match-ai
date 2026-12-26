@@ -13103,3 +13103,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 0점 응답 3개가 일관된 ADHD·사이코패스 프로필을 각각 생성해, 문항 전반의 비슷한 응답 수준을 설명하고 차이·상황 변동을 주장하지 않는지 회귀 테스트 추가.
 - 기준 커밋: `4e6d195e3ca1763e263b107305eed98d6bf17cac`; 테스트 변경 커밋: `b1c757a83e414cd335e60bfb07d8c7ef4a84de90`.
 - 검증 상태: GitHub 저장 확인. 최신 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:51:54 KST — 일관 응답 서술 테스트의 패턴 필터 우회 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ADHD 성향 체크·사이코패스 성향 체크 일반 리포트 서술 생성기 단위 테스트
+- 대형 기능 모듈: 공통 행동 응답 패턴 해석
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.consistentBehaviorResponsesDoNotClaimItemDifferences`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트 composer는 CONSISTENT_RESPONSES insight를 중복 방지를 위해 필터링하므로, 일반 모드에서 단일 insight를 요구하는 테스트는 검증 대상 분기에 도달하지 못함.
+- 변경 내용: 전체 패턴 계획을 생성하는 `professional=true` 경로에서 반환된 `generalText`를 검사하도록 테스트 helper 수정. 제품 생성 경로와 필터링 동작은 변경하지 않음.
+- 기준 커밋: `b74237187d03daf860848e23fb3c37f293c2bc1f`; 테스트 수정 커밋: `86b46d2a9b4484d89243a0f4bedb1ecfdf04a605`.
+- 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
