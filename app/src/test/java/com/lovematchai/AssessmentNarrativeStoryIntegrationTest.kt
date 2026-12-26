@@ -117,6 +117,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         sections.forEach { section ->
             val story = AssessmentNarrativeStoryCatalog.findById(section.storyId)!!
             assertTrue("Missing caution for ${section.storyId}", section.professionalText.contains(story.caution))
+            assertTrue(section.professionalText.contains("추가 이점은 다음과 같습니다."))
         }
     }
 
