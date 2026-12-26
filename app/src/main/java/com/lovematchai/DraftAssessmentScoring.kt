@@ -847,12 +847,24 @@ internal object DraftAssessmentEngine {
     private fun profileStory(domains: List<DraftDomainResult>, professional: Boolean): String? =
         AssessmentNarrativeEngine.profileStory(domains.flatMap(::narrativeEvidence), professional)
 
-    private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String =
-        entries.joinToString("\n\n") { domain ->
-            // Each measure opens with its own lived scene and meaning-specific language.
-            // A repeated generic "experience signal" label obscures that distinction.
-            domainNarrative(domain, professional)
+    private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String {
+        // A single domain can contain separate meanings/metrics (for example,
+        // empathy discomfort and coping resources). Keep each interpretation,
+        // but introduce the shared lived scene only once for the domain.
+        val sharedScene = entries.firstOrNull()?.domain?.let(::storyScene)
+        var sceneIncluded = false
+        return entries.joinToString("\n\n") { domain ->
+            val narrative = domainNarrative(domain, professional)
+            if (sharedScene != null && !sceneIncluded && narrative.startsWith("$sharedScene ")) {
+                sceneIncluded = true
+                narrative
+            } else if (sharedScene != null && sceneIncluded) {
+                narrative.removePrefix("$sharedScene ")
+            } else {
+                narrative
+            }
         }
+    }
 
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
