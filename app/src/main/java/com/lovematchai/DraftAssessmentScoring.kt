@@ -1350,7 +1350,10 @@ internal object DraftAssessmentEngine {
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
         bipolarDurationNoEpisodeNarrative(domain, professional)?.let {
-            return "${storyScene(domain.domain)} $it"
+            return listOfNotNull(
+                "${storyScene(domain.domain)} $it",
+                unscoredResponseNote(domain, professional)
+            ).joinToString(" ")
         }
         if (domain.scoredCount < 3) {
             // Keep the item-level evidence limitation, but anchor it in this
