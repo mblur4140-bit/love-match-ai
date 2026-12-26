@@ -16407,3 +16407,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 14cd0fcb789e49f8f5e5228f3dec24da482b5342.
 - 결과 커밋 SHA: 3da3b68759d695c74c4e2f40555871af88a5319d.
 - 검증 상태: GitHub 파일 업데이트 성공. 관련 회귀 테스트 갱신 및 CI 검증은 아직 수행 전이며, APK/실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:12:53+09:00 KST — 양극성 기분 변화 리포트의 응답 재진술 방지 회귀 테스트
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 회귀 검증
+- 작은 세부 모듈: DraftAssessmentBankTest.kt의 BIP-16/BIP-17/BIP-13/BIP-24 응답 조합
+- 사용자 요청/이유: 선택 답변의 문장 재진술을 막고, 결과가 답변에서 파생된 해석 범위·추가 확인 사항을 전달하는지 검증한다.
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt.
+- 변경 내용: 변화 시기, 반복 횟수 미상, 별도 저하 구간, 지속 기간의 일반·전문 리포트 테스트 기대값을 통찰 중심 문장으로 갱신했다. 세 가지 저하 구간 맥락 선택을 검증하는 회귀 테스트를 추가하고, 선택 문구 및 기존의 직접 재진술 표현이 본문에 나타나지 않는지 확인한다. 점수·미응답·미확정·비진단 경계 검증은 유지했다.
+- 기준 커밋 SHA: 6ef000eb45145a48de9dd42bd49c76835982b074.
+- 결과 커밋 SHA: 86ef6656ac2b99363558fbc95faeee444b990aab.
+- 검증 상태: GitHub 테스트 파일 업데이트 성공. CI/단위 테스트 실행 및 결과 확인 전이며 성공으로 간주하지 않는다.
