@@ -67,9 +67,9 @@ internal object AssessmentNarrativeStoryComposer {
             val professional = buildString {
                 if (index == 0) {
                     challenge?.let { append("함께 확인된 맥락: $it ") }
-                    append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대할 수 있는 추가 이점은 $benefit")
+                    append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
                 } else {
-                    append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 응답 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대되는 효과는 $benefit")
+                    append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 응답 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
                 }
                 val referenceLabel = when (story.referenceKind) {
                     AssessmentStoryReferenceKind.PERSON -> "인물 예시로는"
