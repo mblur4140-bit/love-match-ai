@@ -11495,3 +11495,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f297276709ee34286ef5508d7f4f057cd865a5a7`.
 - 테스트 수정 커밋: `c965ac6e3d259ae1d25217f8276ab53ebdb7ac5d`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:51:23 KST — 사이코패스 공통 서술 테스트를 분포 형태별 언어 검증으로 조정
+
+- 앱 페이지: N/A — 사이코패스 공통 패턴 서술 회귀 테스트
+- 대형 기능 모듈: 검사별 응답 분포 언어
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.psychopathyBehaviorPatternsUseChoiceLanguageInTheSharedComposer`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 해당 테스트는 응답 분포가 실제로 어느 형태로 분류되는지와 무관하게 혼합형 전용 문장을 고정 기대했음. 분포 경계가 바뀌면 양끝·중간·혼합 중 다른 올바른 문장이 선택될 수 있음.
+- 변경 내용: 특정 분포 문장 하나 대신 모든 사이코패스 분포 분기에서 공통으로 사용하는 '선택 경향' 표현을 확인하고, ADHD식 실행 수월함 표현이 나오지 않는다는 검증은 유지.
+- 기준 커밋: `f66b97a2ab1c9ccde6cc1022b3ba4f663913980b`.
+- 테스트 수정 커밋: `da881d788083cc555b697d0cbec8b71e5c02a0e5`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
