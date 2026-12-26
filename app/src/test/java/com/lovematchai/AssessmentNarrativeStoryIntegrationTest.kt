@@ -194,13 +194,23 @@ class AssessmentNarrativeStoryIntegrationTest {
             contrastKind = null
         )
 
-        val section = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
+        val personMatch = match.copy(storyId = "self-acceptance")
+        val sections = AssessmentNarrativeStoryComposer.compose(profile, listOf(match, personMatch))
+        val section = sections.first()
+        val personSection = sections.last()
+        val professionalText = sections.joinToString(" ") { it.professionalText }
 
+        assertEquals(2, sections.size)
         assertTrue(section.professionalText.contains("일상 장면의 예로는"))
         assertTrue(section.professionalText.contains("특정 개인의 실제 경험을 재현한 이야기가 아니라"))
         assertTrue(section.professionalText.contains("거절 어려움을 이타심으로 단정하지 않는다."))
-        assertFalse(section.professionalText.contains("실제 인물의 일화"))
-        assertFalse(section.professionalText.contains("\${story.caution}"))
+        assertTrue(personSection.professionalText.contains("인물 예시로는"))
+        assertTrue(personSection.professionalText.contains("실제 인물의 일화나 개인의 성과를 입증하는 자료가 아니라"))
+        val personStory = AssessmentNarrativeStoryCatalog.findById("self-acceptance")!!
+        assertTrue(personSection.professionalText.contains(personStory.caution))
+        assertEquals(1, Regex("특정 개인의 실제 경험을 재현한 이야기가 아니라").findAll(professionalText).count())
+        assertEquals(1, Regex("실제 인물의 일화나 개인의 성과를 입증하는 자료가 아니라").findAll(professionalText).count())
+        assertFalse(professionalText.contains("\${story.caution}"))
     }
 
     @Test fun secondStoryUsesCorrectObjectParticleForVowelEndingResourceLabel() {
