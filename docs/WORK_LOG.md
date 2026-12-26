@@ -11508,3 +11508,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f66b97a2ab1c9ccde6cc1022b3ba4f663913980b`.
 - 테스트 수정 커밋: `da881d788083cc555b697d0cbec8b71e5c02a0e5`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:54:23 KST — NBTI·ADHD·사이코패스 전문 리포트의 영역별 분포 1회 출력 검증 추가
+
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 전문 리포트
+- 대형 기능 모듈: 단일검사 전문 리포트 조립 및 공통 패턴 서술
+- 작은 세부 모듈: `OneStageNarrativeContextTest.everyOneStageAssessmentBuildsDistinctReportsFromItsActualQuestionBank`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 단일검사 합성 테스트는 한 영역의 중복만 검사하고 있어 NBTI·ADHD·사이코패스 전체 영역에서 전문 분포 설명의 누락·중복을 동시에 확인하지 못했음.
+- 변경 내용: 실제 질문은행으로 만든 세 검사 각각에서 3개 이상 응답이 있는 영역 수와 전문 리포트의 '동일한 측정 기준' 분포 문장 수가 정확히 일치하는지 검증. 기존 미완결 문장·일반/전문 구분 검사는 유지.
+- 기준 커밋: `3ee0d4be3d8f3a8158ef00f4a3b125e0b008dd9f`.
+- 테스트 수정 커밋: `4e5db63eb8d190193b23397e9b56a738f82831c0`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
