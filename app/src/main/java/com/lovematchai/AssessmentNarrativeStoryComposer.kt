@@ -33,7 +33,6 @@ internal object AssessmentNarrativeStoryComposer {
                 return@mapIndexedNotNull null
             }
 
-            val difficulty = story.difficulty
             val activation = story.activationCondition
             val benefit = story.additionalBenefit
             val analogy = story.reference
@@ -45,28 +44,40 @@ internal object AssessmentNarrativeStoryComposer {
                 }
                 .map { it.facetLabel }
                 .distinct()
-            val challenge = when (match.contrastKind) {
+            val generalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. ${difficulty}에서는 그 부담이 커질 수 있어요."
+                        "${it.joinToString("·")}에 관해 부담을 자주 느낀다는 응답도 함께 나타났어요."
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")} 자원은 아직 충분히 확인되지 않았어요. ${difficulty}에서는 활용할 대응을 찾는 데 시간이 더 필요할 수 있어요."
+                        "${it.joinToString("·")}에 관한 긍정적인 응답은 상대적으로 적었어요."
+                    }
+                null -> null
+            }
+            val professionalChallenge = when (match.contrastKind) {
+                AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
+                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
+                        "동시에 확인된 경험: ${it.joinToString("·")}에서 부담 경험을 자주 보고했습니다. 회복 자원이 부담을 일으켰거나 줄였다는 인과관계는 이 응답만으로 확인할 수 없습니다."
+                    }
+                AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
+                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
+                        "영역별 차이: ${it.joinToString("·")}에 대한 긍정적 자기보고는 낮은 편이었습니다. 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
                     }
                 null -> null
             }
             val general = buildString {
                 if (index == 0) {
-                    challenge?.let { append("$it ") }
-                    append("예를 들어, ${activation}에는 ${facet.facetLabel} 자원이 대응의 실마리가 될 수 있어요. 이 자원을 살리면 ${benefit} ${analogy}${objectParticle(analogy)} 떠올려 볼 수 있어요.")
+                    generalChallenge?.let { append("$it ") }
+                    append("예를 들어, ${activation}에는 ${facet.facetLabel} 자원이 대응의 실마리가 될 수 있어요. ")
                 } else {
-                    append("또 하나의 활용 장면은 ${activation}입니다. 이때 ${facet.facetLabel}${objectParticle(facet.facetLabel)} 적절히 꺼내 쓰면 ${benefit} ${analogy}${objectParticle(analogy)} 통해 생각해 볼 수 있어요.")
+                    append("또 하나의 활용 장면은 ${activation}입니다. 이때 ${facet.facetLabel}${objectParticle(facet.facetLabel)} 적절히 활용해 볼 수 있어요. ")
                 }
+                append(generalApplication(story))
             }
             val professional = buildString {
                 if (index == 0) {
-                    challenge?.let { append("함께 확인된 맥락: $it ") }
+                    professionalChallenge?.let { append("$it ") }
                     append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
                 } else {
                     append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 응답 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
@@ -93,6 +104,25 @@ internal object AssessmentNarrativeStoryComposer {
                 professionalText = professional
             )
         }
+    }
+
+    /**
+     * Concrete, optional applications for the nine reviewed resource mappings.
+     * These are suggested actions, not descriptions of measured past events or
+     * guarantees of future outcomes. The professional section handles evidence
+     * quantity, limitations and the separate illustrative benefit.
+     */
+    private fun generalApplication(story: AssessmentNarrativeStory): String = when (story.id) {
+        "self-acceptance" -> "기대와 다른 결과를 마주한다면 바꿀 수 있는 행동과 나라는 사람의 가치를 따로 생각해 보세요."
+        "self-trust" -> "처음부터 정답을 알아야 하는 과제라고 생각하기보다, 시도해 볼 첫 단계 하나를 정하고 그 결과를 보고 다음 단계를 선택해 보세요."
+        "self-kindness" -> "실수한 날에는 자신을 비난하는 대신 수정할 행동 하나와 다시 시도할 기회를 떠올려 보세요."
+        "inner-standard" -> "서로 다른 평가를 받았을 때 확인할 수 있는 피드백 하나를 고르고, 내 기준에서 받아들일 부분을 따로 판단해 보세요."
+        "recovery-rhythm" -> "요구가 몰리는 날에는 해야 할 일 사이에 잠시 쉬는 구간을 두거나, 다른 사람에게 도움을 요청할 수 있는 일부터 살펴보세요."
+        "emotion-noticing" -> "마음이 달라졌다고 느낄 때 잠시 멈추고 몸의 긴장이나 필요한 것이 무엇인지 살펴보는 방법을 시도해 보세요."
+        "emotion-labeling" -> "말로 표현하기 어려운 순간에는 '지금 느끼는 감정'과 '상대에게 전하고 싶은 요청'을 나누어 짧게 메모해 보세요."
+        "perspective-taking" -> "의견이 엇갈린 대화에서는 상대의 이유를 먼저 물어보고 내 생각도 설명한 다음, 서로 동의할 수 있는 부분을 찾아보세요."
+        "attuned-support" -> "힘들어하는 사람이 있다면 바로 해결책을 말하기 전에 지금은 이야기를 들어주는 편이 좋은지, 함께 해결책을 찾고 싶은지 물어볼 수 있어요."
+        else -> "${story.reference}${objectParticle(story.reference)} 떠올려 볼 수 있어요."
     }
 
     private fun objectParticle(phrase: String): String {

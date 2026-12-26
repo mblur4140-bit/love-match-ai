@@ -118,6 +118,9 @@ class AssessmentNarrativeStoryIntegrationTest {
             val story = AssessmentNarrativeStoryCatalog.findById(section.storyId)!!
             assertTrue("Missing caution for ${section.storyId}", section.professionalText.contains(story.caution))
             assertTrue(section.professionalText.contains("추가 이점은 다음과 같습니다."))
+            assertTrue(section.professionalText.contains(story.additionalBenefit))
+            assertFalse("General report repeats the professional benefit", section.generalText.contains(story.additionalBenefit))
+            assertTrue(section.generalText.contains("보세요"))
         }
     }
 
@@ -280,8 +283,11 @@ class AssessmentNarrativeStoryIntegrationTest {
         )
 
         assertEquals(2, sections.size)
-        assertTrue(sections[1].generalText.contains("감정에 이름 붙이기를 적절히 꺼내 쓰면"))
-        assertFalse(sections[1].generalText.contains("감정에 이름 붙이기을 적절히 꺼내 쓰면"))
+        assertTrue(sections[0].generalText.contains("몸의 긴장이나 필요한 것이 무엇인지"))
+        assertTrue(sections[1].generalText.contains("감정에 이름 붙이기를 적절히 활용해 볼 수 있어요."))
+        assertFalse(sections[1].generalText.contains("감정에 이름 붙이기을"))
+        assertTrue(sections[1].generalText.contains("상대에게 전하고 싶은 요청"))
+        assertFalse(sections[1].professionalText.contains("짧게 메모해 보세요"))
     }
 
     @Test fun storyCatalogDistinguishesPersonReferencesFromSceneReferences() {
@@ -323,7 +329,10 @@ class AssessmentNarrativeStoryIntegrationTest {
         })
         assertTrue(AssessmentNarrativeStoryMatcher.match(profile).any { it.storyId == "recovery-rhythm" })
 
-        assertTrue(result.generalText.contains("반복된 부담 신호"))
+        assertTrue(result.generalText.contains("부담을 자주 느낀다는 응답도 함께 나타났어요."))
+        assertTrue(result.generalText.contains("해야 할 일 사이에 잠시 쉬는 구간"))
+        assertFalse(result.generalText.contains("반복된 부담 신호"))
+        assertTrue(result.professionalText.contains("인과관계는 이 응답만으로 확인할 수 없습니다."))
         assertTrue(result.generalText.contains("대처 자원과 회복 여지"))
         assertTrue(result.professionalText.contains("전환 조건"))
     }

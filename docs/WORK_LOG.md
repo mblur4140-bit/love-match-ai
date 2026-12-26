@@ -12032,3 +12032,129 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 근거 코드: `DraftAssessmentScoring.kt` BIP-13/BIP-24 옵션의 `DraftAnswerOption("해당 시기가 없었다", 0)`.
 - 기준 브랜치 커밋: `0e8b582d817ae2ff3ff81da3424846b8d75ba806`.
 - 정정 시각: 2026-12-26 15:23:44 KST.
+
+
+### 2026-12-26 15:24:00 KST — 일반·전문 리포트의 강점 활용 예시와 분석 근거 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 자존감·스트레스 대처·감정 표현·공감 검사 일반/전문 리포트(추가 18개 검사 공통 모듈)
+- 대형 기능 모듈: 개인 자원 근거 기반 이야기형 리포트 서술 조립
+- 작은 세부 모듈: AssessmentNarrativeStoryComposer.compose, generalApplication; AssessmentNarrativeStoryIntegrationTest
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 서술 완성도를 지속 고도화. 일반/전문 강점 문단에 같은 이점과 사례가 복사되고, 일반 문단과 전문 문단의 대비 설명도 동일했음. 측정되지 않은 실제 상황이나 결과를 서술하는 위험을 최소화한다.
+- 변경 내용: 현재 검토된 9개 자원 이야기마다 가상 생활 장면에서 시도 가능한 구체 행동을 일반에 별도 작성. 전문에서는 실제 점수화 응답 수, 이점 예시, 비유의 한계 및 전문적 대비 해석 보존. 부담 경험과 자원 사이 인과 추론 금지. 한국어 조사 및 근거 분리 테스트 강화. 검사 문항·응답·채점·저장·권한·안전 로직은 그대로 유지하며 구형 메뉴 및 UI 디자인 변경 없음.
+- 기준 브랜치/커밋: `theme2-current` / `22496fa3c9eea8a768d9e365da26e32dc6352a85`. 결과 변경은 다음 정확한 diff와 본 로그 append로 구성. 변경 코드 blob: 2eb380fd697123a079d85e68c02fc10e5a1c9416, ed16dfe8b2f684cfea0c84f85b0c0b3fb2ead842.
+- 검증 상태: 기존 소스와 대상 파일 blob 확인, 치환 지점의 단일 일치 및 신규 회귀 assertion의 소스 문구 일치 확인. Android 전체 CI·실기기 확인 대기. APK 미빌드.
+
+```diff
+--- a/app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
++++ b/app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt
+@@ -34,5 +34,4 @@
+             }
+ 
+-            val difficulty = story.difficulty
+             val activation = story.activationCondition
+             val benefit = story.additionalBenefit
+@@ -46,26 +45,38 @@
+                 .map { it.facetLabel }
+                 .distinct()
+-            val challenge = when (match.contrastKind) {
++            val generalChallenge = when (match.contrastKind) {
+                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
+                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
+-                        "${it.joinToString("·")} 영역에서 반복된 부담 신호가 확인됐어요. ${difficulty}에서는 그 부담이 커질 수 있어요."
++                        "${it.joinToString("·")}에 관해 부담을 자주 느낀다는 응답도 함께 나타났어요."
+                     }
+                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
+                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
+-                        "${it.joinToString("·")} 자원은 아직 충분히 확인되지 않았어요. ${difficulty}에서는 활용할 대응을 찾는 데 시간이 더 필요할 수 있어요."
++                        "${it.joinToString("·")}에 관한 긍정적인 응답은 상대적으로 적었어요."
+                     }
+                 null -> null
+             }
++            val professionalChallenge = when (match.contrastKind) {
++                AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
++                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
++                        "동시에 확인된 경험: ${it.joinToString("·")}에서 부담 경험을 자주 보고했습니다. 회복 자원이 부담을 일으켰거나 줄였다는 인과관계는 이 응답만으로 확인할 수 없습니다."
++                    }
++                AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
++                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
++                        "영역별 차이: ${it.joinToString("·")}에 대한 긍정적 자기보고는 낮은 편이었습니다. 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
++                    }
++                null -> null
++            }
+             val general = buildString {
+                 if (index == 0) {
+-                    challenge?.let { append("$it ") }
+-                    append("예를 들어, ${activation}에는 ${facet.facetLabel} 자원이 대응의 실마리가 될 수 있어요. 이 자원을 살리면 ${benefit} ${analogy}${objectParticle(analogy)} 떠올려 볼 수 있어요.")
++                    generalChallenge?.let { append("$it ") }
++                    append("예를 들어, ${activation}에는 ${facet.facetLabel} 자원이 대응의 실마리가 될 수 있어요. ")
+                 } else {
+-                    append("또 하나의 활용 장면은 ${activation}입니다. 이때 ${facet.facetLabel}${objectParticle(facet.facetLabel)} 적절히 꺼내 쓰면 ${benefit} ${analogy}${objectParticle(analogy)} 통해 생각해 볼 수 있어요.")
++                    append("또 하나의 활용 장면은 ${activation}입니다. 이때 ${facet.facetLabel}${objectParticle(facet.facetLabel)} 적절히 활용해 볼 수 있어요. ")
+                 }
++                append(generalApplication(story))
+             }
+             val professional = buildString {
+                 if (index == 0) {
+-                    challenge?.let { append("함께 확인된 맥락: $it ") }
++                    professionalChallenge?.let { append("$it ") }
+                     append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대되는 추가 이점은 다음과 같습니다. $benefit")
+                 } else {
+@@ -96,4 +107,23 @@
+     }
+ 
++    /**
++     * Concrete, optional applications for the nine reviewed resource mappings.
++     * These are suggested actions, not descriptions of measured past events or
++     * guarantees of future outcomes. The professional section handles evidence
++     * quantity, limitations and the separate illustrative benefit.
++     */
++    private fun generalApplication(story: AssessmentNarrativeStory): String = when (story.id) {
++        "self-acceptance" -> "기대와 다른 결과를 마주한다면 바꿀 수 있는 행동과 나라는 사람의 가치를 따로 생각해 보세요."
++        "self-trust" -> "처음부터 정답을 알아야 하는 과제라고 생각하기보다, 시도해 볼 첫 단계 하나를 정하고 그 결과를 보고 다음 단계를 선택해 보세요."
++        "self-kindness" -> "실수한 날에는 자신을 비난하는 대신 수정할 행동 하나와 다시 시도할 기회를 떠올려 보세요."
++        "inner-standard" -> "서로 다른 평가를 받았을 때 확인할 수 있는 피드백 하나를 고르고, 내 기준에서 받아들일 부분을 따로 판단해 보세요."
++        "recovery-rhythm" -> "요구가 몰리는 날에는 해야 할 일 사이에 잠시 쉬는 구간을 두거나, 다른 사람에게 도움을 요청할 수 있는 일부터 살펴보세요."
++        "emotion-noticing" -> "마음이 달라졌다고 느낄 때 잠시 멈추고 몸의 긴장이나 필요한 것이 무엇인지 살펴보는 방법을 시도해 보세요."
++        "emotion-labeling" -> "말로 표현하기 어려운 순간에는 '지금 느끼는 감정'과 '상대에게 전하고 싶은 요청'을 나누어 짧게 메모해 보세요."
++        "perspective-taking" -> "의견이 엇갈린 대화에서는 상대의 이유를 먼저 물어보고 내 생각도 설명한 다음, 서로 동의할 수 있는 부분을 찾아보세요."
++        "attuned-support" -> "힘들어하는 사람이 있다면 바로 해결책을 말하기 전에 지금은 이야기를 들어주는 편이 좋은지, 함께 해결책을 찾고 싶은지 물어볼 수 있어요."
++        else -> "${story.reference}${objectParticle(story.reference)} 떠올려 볼 수 있어요."
++    }
++
+     private fun objectParticle(phrase: String): String {
+         val last = phrase.lastOrNull() ?: return "를"
+--- a/app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
++++ b/app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt
+@@ -119,4 +119,7 @@
+             assertTrue("Missing caution for ${section.storyId}", section.professionalText.contains(story.caution))
+             assertTrue(section.professionalText.contains("추가 이점은 다음과 같습니다."))
++            assertTrue(section.professionalText.contains(story.additionalBenefit))
++            assertFalse("General report repeats the professional benefit", section.generalText.contains(story.additionalBenefit))
++            assertTrue(section.generalText.contains("보세요"))
+         }
+     }
+@@ -281,6 +284,9 @@
+ 
+         assertEquals(2, sections.size)
+-        assertTrue(sections[1].generalText.contains("감정에 이름 붙이기를 적절히 꺼내 쓰면"))
+-        assertFalse(sections[1].generalText.contains("감정에 이름 붙이기을 적절히 꺼내 쓰면"))
++        assertTrue(sections[0].generalText.contains("몸의 긴장이나 필요한 것이 무엇인지"))
++        assertTrue(sections[1].generalText.contains("감정에 이름 붙이기를 적절히 활용해 볼 수 있어요."))
++        assertFalse(sections[1].generalText.contains("감정에 이름 붙이기을"))
++        assertTrue(sections[1].generalText.contains("상대에게 전하고 싶은 요청"))
++        assertFalse(sections[1].professionalText.contains("짧게 메모해 보세요"))
+     }
+ 
+@@ -324,5 +330,8 @@
+         assertTrue(AssessmentNarrativeStoryMatcher.match(profile).any { it.storyId == "recovery-rhythm" })
+ 
+-        assertTrue(result.generalText.contains("반복된 부담 신호"))
++        assertTrue(result.generalText.contains("부담을 자주 느낀다는 응답도 함께 나타났어요."))
++        assertTrue(result.generalText.contains("해야 할 일 사이에 잠시 쉬는 구간"))
++        assertFalse(result.generalText.contains("반복된 부담 신호"))
++        assertTrue(result.professionalText.contains("인과관계는 이 응답만으로 확인할 수 없습니다."))
+         assertTrue(result.generalText.contains("대처 자원과 회복 여지"))
+         assertTrue(result.professionalText.contains("전환 조건"))
+```
