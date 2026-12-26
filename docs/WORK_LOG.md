@@ -10460,3 +10460,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `43dd179984bb5814cf1f4e47aa65fa23a0018b06`.
 - 테스트 커밋: `b35a54ef4d7a44dd05ebb8a9d74c54c018563212`.
 - 검증 상태: 회귀 테스트 추가. 이전 커밋의 CI 실행은 진행 중이며, 최신 변경 커밋 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26T10:41:40.187+09:00 KST — 전문 리포트 분포 검증 문구를 실제 출력과 일치시킴
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 전문 리포트 근거 분포 회귀 테스트
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 테스트 기대 문구가 실제 엔진의 분포 문장 표현과 일치하지 않는 점을 사전 검토에서 발견.
+- 변경 내용: 전문 리포트가 실제 출력하는 `동일한 측정 기준의 점수화 응답` 문구를 검증하도록 수정. 운영 코드와 채점 로직 변경 없음.
+- 테스트 수정 커밋: `0f3de97609adb78ef7e867807ce007bbc1ea329e`.
+- 검증 상태: 새 커밋 CI 대기. APK 미빌드.
