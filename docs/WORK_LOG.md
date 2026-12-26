@@ -10765,3 +10765,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `ac0632112d5a6b5763458d7465939f9b9731c273`.
 - 소스 커밋: `bc44f997aae7d6c8d09ad68e3917825b7613842c`.
 - 검증 상태: 소스 저장 확인. 콜백·라우트 참조 및 CI 검증 예정. APK 미빌드.
+
+
+### 2026-12-26 11:32:52 KST — 궁합 화면의 구형 CORE 콜백 이름 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 궁합 화면(구형 라우트 2, HOLD)
+- 대형 기능 모듈: 궁합 화면의 자기 검사 진입 동작
+- 작은 세부 모듈: `CompatibilityScreen.onTheme2Tests` 선언 및 `Theme2PairExperience.onSelfTest` 연결
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 직전 수정에서 자기 검사 진입은 ACTIVE 검사 허브로 바뀌었으나 콜백 이름이 구형 CORE DNA를 가리키고 있어 실제 목적과 일치하지 않았음.
+- 변경 내용: `onTheme2Core` 콜백을 `onTheme2Tests`로 변경해 선언·호출부를 일치시킴. 동작은 21개 검사 허브 진입으로 유지.
+- 기준 HEAD: `e60487cf8bb575297ae5e89c7966dab2ce31f9d8`.
+- 소스 커밋: `6ef6508c04e7378ab79be6a64ed5168db16a09a7`.
+- 검증 상태: 소스 저장 확인. 전체 참조 및 CI 검증 예정. APK 미빌드.
