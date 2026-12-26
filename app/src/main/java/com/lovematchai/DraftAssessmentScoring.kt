@@ -1618,9 +1618,9 @@ internal object DraftAssessmentEngine {
         }
         if (domain.meanScore == null) {
             return if (professional) {
-                "$focus에 관한 응답은 확인됐지만 점수화 가능한 동의 수준을 산출할 수 없습니다. 미확정 응답은 낮은 동의나 특성의 부재를 뜻하지 않습니다. 구체적인 발달 이력·주변 관찰·기능 영향을 별도로 확인해야 합니다."
+                "${focus}에 관한 응답은 확인됐지만 점수화 가능한 동의 수준을 산출할 수 없습니다. 미확정 응답은 낮은 동의나 특성의 부재를 뜻하지 않습니다. 구체적인 발달 이력·주변 관찰·기능 영향을 별도로 확인해야 합니다."
             } else {
-                "$focus에 관한 응답은 확인됐지만 동의 수준을 판단할 수 있는 점수는 없어요. 미확정 응답을 동의가 낮거나 그런 특성이 없다는 뜻으로 해석하지 않아요. 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+                "${focus}에 관한 응답은 확인됐지만 동의 수준을 판단할 수 있는 점수는 없어요. 미확정 응답을 동의가 낮거나 그런 특성이 없다는 뜻으로 해석하지 않아요. 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
             }
         }
         val mean = domain.meanScore
@@ -1647,9 +1647,9 @@ internal object DraftAssessmentEngine {
             else " 점수화되지 않은 $it개 응답은 평균에 넣지 않았어요."
         }.orEmpty()
         return if (professional) {
-            "$focus에 관한 동의 수준은 $level 나타났습니다.$excludedNote 이는 중립적 특성의 발달 맥락을 살펴보는 자기보고이며, 생활 기능의 어려움이나 진단을 뜻하지 않습니다. $evidenceScope $limitation 없으므로 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
+            "${focus}에 관한 동의 수준은 $level 나타났습니다.$excludedNote 이는 중립적 특성의 발달 맥락을 살펴보는 자기보고이며, 생활 기능의 어려움이나 진단을 뜻하지 않습니다. $evidenceScope $limitation 없으므로 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
         } else {
-            "$focus에 관한 동의는 $level 나타났어요.$excludedNote 이 응답은 중립적 특성을 이해하는 발달 맥락의 단서이지, 생활 기능의 어려움이나 장애를 뜻하지는 않아요. $evidenceScope $limitation 없으므로 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+            "${focus}에 관한 동의는 $level 나타났어요.$excludedNote 이 응답은 중립적 특성을 이해하는 발달 맥락의 단서이지, 생활 기능의 어려움이나 장애를 뜻하지는 않아요. $evidenceScope $limitation 없으므로 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
         }
     }
     private fun contextOnlyNarrative(domain: DraftDomainResult, professional: Boolean): String {
