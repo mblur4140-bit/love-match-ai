@@ -15627,3 +15627,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 10f6bcc2bb48ba4963a321c689baa246e2be7a9e
 - 결과 커밋: 8a14a64b8abb335357c62b0093d8629f51644aba
 - 검증 상태: 공식 브랜치의 두 파일을 다시 조회하고 8개 취소 처리 지점을 정적으로 확인했다. 단위 테스트·CI·Android 화면 전환 중 실제 취소 시나리오는 아직 미검증이다.
+
+ 
+## 2026-12-27T06:27:35.061+09:00 KST — 회원 프로필 설정 취소 및 계정 삭제 후처리 안정화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 설정·계정 정보(16) — ACTIVE 연인 찾기 설정 및 회원 탈퇴
+- 대형 기능 모듈: 회원 관계 선호 저장, 서버 계정 삭제, 로컬 계정 데이터 정리
+- 작은 세부 모듈: MemberProfileEditor 연인 찾기 Switch coroutine; CloudProfileApi.deleteMyAccount 호출 이후 AssessmentArchiveStorage.deleteAccount·profileDataStore 정리·onAccountDeleted
+- 사용자 요청/이유: “계속해봐” — 인증·프로필 취소 전파 감사의 후속으로 계정 설정 저장과 탈퇴 도중 화면 취소/이동이 발생하는 경계를 확인.
+- 감사 결과: 연인 찾기 설정 저장은 일반 Exception catch가 coroutine 취소를 UI 실패 메시지로 흡수했다. 계정 삭제는 서버가 삭제 완료를 반환한 뒤 로컬 암호화 검사 기록 정리·프로필 DataStore 초기화·로그아웃을 수행하지만, 중간 suspend에서 화면 scope가 취소되면 로컬 후처리가 중단될 수 있었다.
+- 변경 파일: app/src/main/java/com/lovematchai/MainActivity.kt — 연인 찾기 설정 저장에서 CancellationException을 재전파. 서버가 계정 삭제를 확인한 이후의 로컬 기록 정리·프로필 데이터 초기화·로그아웃 콜백은 NonCancellable 구간에서 끝까지 수행하고, 그 외 취소는 재전파하도록 분리.
+- 기준 커밋: 05500ce5cfb71fbb7a2d11586dc0a83c31cda971
+- 결과 커밋: 21beafe08932a4ffc62422569cb5b333f13c8148
+- 검증 상태: 변경된 공식 파일을 재조회하고 취소 전파, NonCancellable 후처리, 프로필 데이터 초기화, 로그아웃 콜백 존재를 정적으로 확인했다. 실제 서버 삭제 후 앱 프로세스/화면 취소 시나리오와 기기 암호화 저장소 정리는 미검증이다.
