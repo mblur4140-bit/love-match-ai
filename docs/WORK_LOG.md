@@ -13524,3 +13524,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `d36375b0b7aa0a57fb4be28e677ce3a857be6308`
 - 정확한 diff 요약: 본 검증 결과를 WORK_LOG 끝에 append-only 추가.
 - 검증 상태: CI #2711 전체 run completed/success, 대상 SHA와 당시 브랜치 HEAD 일치. APK 패키징 미실행, 실기기 UI 미검증. 이 로그 전용 커밋 이후 브랜치 HEAD가 갱신되므로 최종 최신 SHA의 CI는 별도 확인 예정.
+
+
+## 2026-12-26 17:08:49.141 KST — 스트레스 서사의 부담·일상 영향 비교 문구 정밀화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 엔진
+- 대형 기능 모듈: 스트레스·회복 자원 강점 서사 및 비교 근거 표현
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `HIGHER_BURDEN_SIGNAL` 일반·전문 문장; `AssessmentNarrativeStoryMatcherTest.higherBurdenStoryDescribesTheObservedResponseWithoutReportStyleWording`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryMatcherTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 스트레스 검사(라우트 124)의 비교 대상에 ‘요구와 부담의 누적’뿐 아니라 집중·휴식·수면·생활 리듬·활동 여유를 다루는 ‘일상 기능과 긴장의 영향’ 영역도 포함되는데, 기존 문구가 이를 모두 “부담을 자주 느낀다”로 축소해 영역 의미를 정확히 대표하지 못하는 문제를 확인.
+- 변경 내용: 일반 문구를 “부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요”로, 전문 문구를 “부담 누적 또는 일상 기능 영향에 해당하는 응답이 높은 빈도로 확인됐습니다”로 정정. 회귀 테스트에 두 비교 영역을 함께 넣고 새 표현 포함 및 과거의 좁은 표현 부재를 검증하도록 보완. 점수·문항·선택지·척도·계산·분류·안전 기준·UI는 변경하지 않음.
+- 기준 커밋: `f954e14b1390a8d26b511da5e5b9ac740ea09196`
+- 소스 커밋: `8485c26f79a6804b9232c753d174ff5dc06bb1f3`
+- 테스트 커밋: `228efcb7943f0ce9944af0bc8d7ab3d462f069d6`
+- 정확한 diff 요약: 서술 조립기 2개 문구 교체, 회귀 테스트에 ‘일상 기능과 긴장의 영향’ facet 추가 및 새/구 문구 assertion 추가, 본 기록 append-only 추가.
+- 검증 상태: 질문은행의 STR-01~04 및 STR-13~16 실제 문항 의미와 비교 서술을 대조해 수정 근거 확인. 테스트 실행은 신규 HEAD의 GitHub Actions 완료 후 확정 예정. APK 미빌드, 실기기 UI 미검증.
