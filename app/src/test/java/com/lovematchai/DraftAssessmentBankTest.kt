@@ -1183,6 +1183,24 @@ class DraftAssessmentBankTest {
             assertEquals(EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(bipolar, question).metric)
         }
 
+        val separatedAnswers = MutableList(bipolar.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        listOf("BIP-01" to 4, "BIP-18" to 0, "BIP-14" to 2).forEach { (id, score) ->
+            val question = bipolar.questions.single { it.id == id }
+            val index = bipolar.questions.indexOf(question)
+            separatedAnswers[index] = DraftAssessmentEngine.optionsFor(bipolar, question)
+                .indexOfFirst { it.score == score }
+        }
+        val separated = DraftAssessmentEngine.analyze(bipolar, separatedAnswers)
+        val energyDomains = separated.domains.filter { it.domain == "기분·에너지·수면 욕구 변화" }
+        assertEquals(2, energyDomains.size)
+        assertEquals(4.0, energyDomains.single { it.metric == EvidenceMetric.OCCURRENCE_COUNT }.meanScore!!, 0.0)
+        assertEquals(0.0, energyDomains.single { it.metric == EvidenceMetric.FREQUENCY }.meanScore!!, 0.0)
+        val externalObservation = separated.domains.single { it.metric == EvidenceMetric.OBSERVATION_COUNT }
+        assertEquals(2.0, externalObservation.meanScore!!, 0.0)
+        assertTrue(separated.generalText.contains("발생 횟수"))
+        assertTrue(separated.generalText.contains("경험 빈도"))
+        assertTrue(separated.professionalText.contains("주변 관찰 횟수"))
+
         val impactQuestion = bipolar.questions.single { it.id == "BIP-15" }
         assertTrue("BIP-15 must ask about degree of impact",
             impactQuestion.prompt.contains("어느 정도로"))
