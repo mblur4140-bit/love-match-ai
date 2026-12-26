@@ -2,6 +2,7 @@
 package com.lovematchai
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -39,14 +40,14 @@ class PushTokenOperationGateTest {
         val releaseFirst = kotlinx.coroutines.CompletableDeferred<Unit>()
         val secondEntered = kotlinx.coroutines.CompletableDeferred<Unit>()
 
-        val first = kotlinx.coroutines.async(kotlin.coroutines.EmptyCoroutineContext) {
+        val first = async {
             PushTokenOperationGate.run {
                 firstEntered.complete(Unit)
                 releaseFirst.await()
             }
         }
         firstEntered.await()
-        val second = kotlinx.coroutines.async(kotlin.coroutines.EmptyCoroutineContext) {
+        val second = async {
             PushTokenOperationGate.run { secondEntered.complete(Unit) }
         }
         kotlinx.coroutines.yield()
