@@ -225,8 +225,12 @@ class DraftAssessmentBankTest {
         }
     }
 
-    @Test fun empathyDomainIntroducesItsSharedSceneOnceAcrossDistinctMeanings() {
+    @Test fun empathyDiscomfortAndCopingDomainsRetainDistinctScenesAndMeanings() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        assertEquals("공감 상황의 불편감", test.questions.single { it.id == "EMP-09" }.domain)
+        assertEquals("공감 상황의 감정 구분·대처 자원",
+            test.questions.single { it.id == "EMP-17" }.domain)
+
         val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
         listOf("EMP-09", "EMP-10", "EMP-17", "EMP-18").forEach { id ->
             val index = test.questions.indexOfFirst { it.id == id }
@@ -234,11 +238,16 @@ class DraftAssessmentBankTest {
         }
 
         val result = DraftAssessmentEngine.analyze(test, answers)
-        val sharedScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
+        val discomfortScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
+        val copingScene = "잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"
 
         listOf(result.generalText, result.professionalText).forEach { report ->
-            assertEquals("The shared domain scene must appear once per report",
-                1, report.split(sharedScene).size - 1)
+            assertEquals("The discomfort domain scene must appear once per report",
+                1, report.split(discomfortScene).size - 1)
+            assertEquals("The coping-resource domain scene must appear once per report",
+                1, report.split(copingScene).size - 1)
+            assertTrue(report.contains("공감 상황의 불편감에서는"))
+            assertTrue(report.contains("공감 상황의 감정 구분·대처 자원에서는"))
             assertTrue("Symptom evidence must retain its meaning-specific explanation",
                 report.contains("해당 경험의 보고 수준을 보여주는 단서"))
             assertTrue("Personal-resource evidence must retain its meaning-specific explanation",
