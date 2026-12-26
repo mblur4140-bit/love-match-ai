@@ -13510,3 +13510,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 소스 `b3d456a81189c7dd0a2b776c3d6cf7adfcd42df7`, 테스트 `e921606027214d2399a846e03c019c784c7816e9` (작업 로그 갱신 커밋 후 최종 HEAD 재확인 예정).
 - 정확한 diff 요약: `DraftAssessmentScoring.kt`의 소수 응답 전문 해석 문장 1곳 교체, `DraftAssessmentBankTest.kt`의 저근거 회귀 테스트에 새 문장 확인과 과거 관찰형 문구 부재 확인 2개 assertion 추가, 본 기록 append-only 추가.
 - 검증 상태: 변경 대상 원문 단일 위치 및 테스트 삽입 지점 확인. CI #2708은 별도 기준 커밋에서 실행 중이며, 본 수정 커밋의 CI 단위 테스트 결과 대기. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 17:07:09 KST — 저근거 자기보고 문구 정정 및 관계 서술 회귀 검증 CI 완료
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 검사 일반·전문 리포트의 공통 문구 검증 및 CI 기록
+- 대형 기능 모듈: 리포트 자기보고 근거 경계, 관계 전문 서술, 저근거 응답 해석
+- 작은 세부 모듈: `DraftAssessmentEngine.limitedEvidenceNarrative`, `BehavioralPsychologyReportEngine.analyze`, `ProfessionalAssessmentReportEngine.createContext/create` 및 관련 회귀 테스트
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 앞선 저근거 자기보고 표현 정정과 관계 전문 리포트 중복·관찰형 문구 수정에 대한 최신 브랜치 통합 검증 결과를 기록.
+- 변경 내용: 현재 `theme2-current` HEAD `d36375b0b7aa0a57fb4be28e677ce3a857be6308`에 대해 GitHub Actions 실행 #2711(run ID `51919241028`)의 정본 소스 확인 및 `Compile and run unit tests (no APK packaging)` 단계가 성공했음을 추가 기록. 주요 6개 리포트 생성 파일의 문구 정적 검색 결과, 잔여 “관찰”은 실제 주변 관찰 필요성·사실 기록 안내·실제 행동을 관찰하지 않았다는 한계 설명에 한정됨을 확인.
+- 기준 커밋: `d36375b0b7aa0a57fb4be28e677ce3a857be6308`
+- 정확한 diff 요약: 본 검증 결과를 WORK_LOG 끝에 append-only 추가.
+- 검증 상태: CI #2711 전체 run completed/success, 대상 SHA와 당시 브랜치 HEAD 일치. APK 패키징 미실행, 실기기 UI 미검증. 이 로그 전용 커밋 이후 브랜치 HEAD가 갱신되므로 최종 최신 SHA의 CI는 별도 확인 예정.
