@@ -403,7 +403,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.EXPERIENCE_INTENSITY ->
                     "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    "해당 선택 경향을 낮게 보고한 응답과 높게 보고한 응답이 함께 나타나며, 중간 응답은 드물어요."
+                    "낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 응답은 드물어요."
                 } else {
                     "익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."
                 }
@@ -444,9 +444,9 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오지는 않는다는 응답이 더 많아요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    "해당 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
+                    "해당 행동이나 선택 경향은 낮은 쪽 응답이 더 많아요."
                 } else {
-                    "실행 부담을 낮게 보고한 응답이 더 많아요."
+                    "실행 부담은 낮은 쪽 응답이 더 많아요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
@@ -457,7 +457,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가온다는 응답이 더 많아요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많아요."
+                    "해당 행동이나 선택 경향은 높은 쪽 응답이 더 많아요."
                 } else {
                     "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
                 }
@@ -505,22 +505,22 @@ internal object AssessmentNarrativeInsightComposer {
                         "해당 행동이나 선택 경향은 문항 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-psychopathy" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
-                        "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 큰 폭으로 달라져요."
+                        "문항에 따라 해당 행동이나 선택 경향의 응답 수준이 큰 폭으로 달라져요."
                     assessmentId == "assessment-psychopathy" ->
-                        "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."
+                        "문항에 따라 해당 행동이나 선택 경향의 응답 수준이 달라져요."
                     assessmentId == "assessment-adhd" &&
                         state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "실행 부담은 문항 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-adhd" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
-                        "실행 부담을 낮게 보고한 문항과 높게 보고한 문항이 함께 나타나요."
+                        "실행 부담이 낮은 쪽 응답과 높은 쪽 응답이 함께 나타나요."
                     assessmentId == "assessment-adhd" ->
                         "실행의 수월함은 대체로 비슷하지만, 문항에 따라 차이가 있어요."
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "해당 행동 경험은 문항 전반에서 비슷하게 나타나요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "해당 행동 경험을 낮게 보고한 문항과 높게 보고한 문항이 함께 나타나요."
-                    else -> "문항에 따라 해당 행동 경험을 보고한 정도가 달라져요."
+                        "해당 행동 경험이 낮은 쪽 응답과 높은 쪽 응답이 함께 나타나요."
+                    else -> "문항에 따라 해당 행동 경험의 응답 수준이 달라져요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->

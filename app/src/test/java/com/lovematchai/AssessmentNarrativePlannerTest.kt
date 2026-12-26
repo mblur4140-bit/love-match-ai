@@ -71,6 +71,31 @@ class AssessmentNarrativePlannerTest {
         assertFalse(general.contains("실행이 쉽지 않은"))
     }
 
+    @Test fun psychopathyDistributionUsesResponseLevelLanguageWithoutReportVerbs() {
+        fun narrative(signals: List<Double>): String {
+            val base = facet("behavior", "행동 선택", "BEHAVIOR", signals, signals.size)
+            val behavior = base.copy(
+                metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+                evidence = base.evidence.map { it.copy(metric = EvidenceMetric.ENDORSED_BEHAVIOR) }
+            )
+            return AssessmentNarrativeInsightComposer.compose(
+                profile(listOf(behavior)).copy(assessmentId = "assessment-psychopathy"),
+                professional = false
+            ).single()
+        }
+
+        val low = narrative(listOf(0.0, 0.0, 0.0, 2.0))
+        val high = narrative(listOf(2.0, 4.0, 4.0, 4.0))
+        val mixed = narrative(listOf(0.0, 2.0, 2.0, 4.0, 4.0, 4.0))
+
+        assertTrue(low.contains("해당 행동이나 선택 경향은 낮은 쪽 응답이 더 많아요."))
+        assertFalse(low.contains("낮게 보고한 응답"))
+        assertTrue(high.contains("해당 행동이나 선택 경향은 높은 쪽 응답이 더 많아요."))
+        assertFalse(high.contains("높게 보고한 응답"))
+        assertTrue(mixed.contains("문항에 따라 해당 행동이나 선택 경향의 응답 수준이 큰 폭으로 달라져요."))
+        assertFalse(mixed.contains("보고한 정도"))
+    }
+
     @Test fun consistentBehaviorResponsesAreNotDescribedAsVariableInProfessionalNarrative() {
         for (assessmentId in listOf("assessment-psychopathy", "assessment-adhd")) {
             val base = facet("behavior", "행동 영역", "BEHAVIOR", listOf(0.0, 0.0, 0.0), 3)

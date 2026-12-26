@@ -13383,3 +13383,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `786bbea891fe091871385f9432ba262a4101db25`
 - 정확한 diff 요약: `OneStageAssessment.kt` 문구 4곳 교체, `OneStageNarrativeContextTest.kt`의 낮은/높은 구간 회귀 기대 2곳 교체 및 잔여 보고형 표현 부재 assertion 추가, 본 기록 append-only 추가.
 - 검증 상태: 변경 대상 문자열 4곳 및 테스트 기대값 2곳의 유일성을 확인. CI 검증은 신규 커밋 push 후 수행 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:42:08 KST — 공통 서술 생성 경로의 사이코패스 응답 분포 문구 정합
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트(라우트 114–116, 118–135)
+- 대형 기능 모듈: 공통 응답 분포·행동 선택 경향 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 `ENDORSED_BEHAVIOR` 분기 및 `psychopathyDistributionUsesResponseLevelLanguageWithoutReportVerbs` 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2700(run 51916666387)에서 385개 중 1개 실패를 확인. 사이코패스 일반 리포트가 `OneStageAssessment` 보조 분포 문구보다 먼저 공통 `AssessmentNarrativeInsightComposer`의 영역 서술을 사용하므로, 앞선 수정이 실제 출력 경로에 반영되지 않은 것이 원인.
+- 변경 내용: 공통 생성 경로의 사이코패스 낮은/높은 구간·양끝 분포·문항 간 차이 문구와 ADHD/기타 행동 경험 분포 문구에서 “보고한 응답/정도” 표현을 응답 수준 중심으로 정리. 낮은·높은·혼합 분포를 새 회귀 테스트로 직접 검증. 점수·문항·분포 임계값·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `c6e00aa1ca34d10b23d6fcfebf1f63ddd7377e3d`
+- 정확한 diff 요약: `AssessmentNarrativePlanner.kt`의 행동 측정 지표 서술 9곳 교체, `AssessmentNarrativePlannerTest.kt`에 낮은·높은·혼합 분포 및 보고형 표현 부재 테스트 1건 추가, 본 기록 append-only 추가.
+- 검증 상태: CI #2700의 실패 테스트명·실패 줄 번호 및 공통 생성 경로를 확인. 신규 커밋 push 후 전체 단위 테스트 재검증 예정. APK 미빌드, 실기기 미검증.
