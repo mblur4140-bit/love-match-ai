@@ -84,6 +84,8 @@ internal fun draftMetricDisplayLabel(domain: DraftDomainResult): String {
     if (domain.evidence.any { it.questionId == "OCD-13" }) return "하루 시간 부담"
     return when (domain.metric) {
         EvidenceMetric.FREQUENCY -> "빈도"
+        EvidenceMetric.OCCURRENCE_COUNT -> "발생 횟수"
+        EvidenceMetric.OBSERVATION_COUNT -> "주변 관찰 횟수"
         EvidenceMetric.AGREEMENT -> "동의"
         EvidenceMetric.IMPACT -> "영향"
         EvidenceMetric.DURATION -> "지속 기간"
@@ -473,6 +475,8 @@ internal object DraftAssessmentEngine {
     ): String {
         val metricDescription = when (metric) {
             EvidenceMetric.FREQUENCY -> "경험 빈도"
+            EvidenceMetric.OCCURRENCE_COUNT -> "서로 구분되는 변화 시기의 발생 횟수"
+            EvidenceMetric.OBSERVATION_COUNT -> "주변 사람이 평소와 다른 변화를 알아차렸다고 언급한 횟수"
             EvidenceMetric.AGREEMENT -> "진술과 자신의 경험이 얼마나 가까운지"
             EvidenceMetric.IMPACT -> "일상에 미친 영향"
             EvidenceMetric.DURATION -> "경험의 지속 기간"
@@ -487,6 +491,8 @@ internal object DraftAssessmentEngine {
         }
         val higherSignal = when (metric) {
             EvidenceMetric.FREQUENCY -> "경험이 더 자주 나타나거나 해당 자원을 더 자주 활용했다"
+            EvidenceMetric.OCCURRENCE_COUNT -> "서로 구분되는 변화 시기가 더 많이 있었다고 보고했다"
+            EvidenceMetric.OBSERVATION_COUNT -> "주변 사람이 평소와 다른 변화를 알아차렸다고 언급한 횟수가 더 많았다"
             EvidenceMetric.AGREEMENT -> "해당 설명에 더 가깝다고 응답했다"
             EvidenceMetric.IMPACT -> "일상에 미친 부담이 더 컸다"
             EvidenceMetric.DURATION -> "경험이 더 오래 이어졌다"
@@ -694,7 +700,7 @@ internal object DraftAssessmentEngine {
                     DraftAnswerOption("두 차례 있었다", 2), DraftAnswerOption("세 차례 있었다", 3),
                     DraftAnswerOption("네 차례 이상 반복되었다", 4),
                     DraftAnswerOption("반복되었으나 횟수는 기억하기 어렵다", null), unsure
-                ), EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+                ), EvidenceMetric.OCCURRENCE_COUNT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-13" -> scored(listOf(
                 DraftAnswerOption("해당 시기가 없었다", 0), DraftAnswerOption("하루 이내", 1),
                 DraftAnswerOption("2~3일", 2), DraftAnswerOption("4~6일", 3),
@@ -705,7 +711,7 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("한 차례 들었다", 1), DraftAnswerOption("두 차례 들었다", 2),
                 DraftAnswerOption("세 차례 들었다", 3), DraftAnswerOption("네 차례 이상 반복해서 들었다", 4),
                 DraftAnswerOption("기억하기 어렵다", null)
-            ), EvidenceMetric.FREQUENCY, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+            ), EvidenceMetric.OBSERVATION_COUNT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
             "BIP-15" -> scored(listOf(
                 DraftAnswerOption("생활에 영향이 없었다", 0), DraftAnswerOption("약간 신경 쓰이는 정도였다", 1),
                 DraftAnswerOption("일부 일정이나 관계에 영향이 있었다", 2),
