@@ -10184,3 +10184,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `2ab3678b3c434b9a94228fe9ed900f59d8da2c2f`.
 - 테스트 커밋: `ffa65eb1d1d5ac9124cdc4a287a964aac29e9997`.
 - 검증 상태: 테스트 소스 반영 확인. GitHub Actions 결과 대기; 로컬 Gradle 미실행. APK 미빌드 및 실기기 UI 미검증.
+
+
+### 2026-12-26T09:02:55+09:00 KST — 이야기 참조의 인물·장면 구분 및 문장 호응 개선
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기형 리포트 엔진
+- 대형 기능 모듈: 검사 응답 근거 기반 이야기·비유 서술 생성
+- 작은 세부 모듈: `AssessmentNarrativeStory.referenceKind`, `AssessmentNarrativeStoryComposer.compose`의 general/professional 문장 조립
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt`, `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 이야기 카탈로그에는 인물을 가리키는 참조와 이미 장면을 가리키는 참조가 함께 있는데, 모든 문구를 일률적으로 '의 모습'으로 연결해 '장면의 모습'처럼 중복·어색한 호응이 생길 수 있었음.
+- 변경 내용: 참조 대상을 PERSON/SCENE으로 명시 구분하고, 일반 리포트는 '사람을/장면을 떠올릴 수 있어요' 구조로, 전문 리포트는 '인물 예시로는/일상 장면의 예로는' 구조로 각각 자연스럽게 연결. 인물·비유·이야기 방식은 유지하며 이야기 선택·근거 기준·채점은 변경하지 않음.
+- 기준 커밋: `b3bfa99aa26f0fe6fcd53d37524005f4579a8c2c`.
+- 순차 변경 커밋: 카탈로그 `6951b3fc8969c42707eb24b841075c02d9cf42d1`, 서술 조립 `33c5ef95b93c746a2e610719dd269e4f4ed08d6c`, 회귀 테스트 `e7259d347f20a17ae9f9d6e9ce63c661d92337df`.
+- 검증 상태: 소스·테스트 변경 반영. CI #2267은 기존 `AssessmentEvidenceTagsTest` 및 `DraftAssessmentBankTest` 실패 2건으로 실패했으며, 신규 이야기 문구 테스트 자체는 실패 목록에 나타나지 않음. 새 변경분 CI 재실행 대기. APK 미빌드 및 실기기 UI 미검증.
