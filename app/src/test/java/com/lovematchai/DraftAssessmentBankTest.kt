@@ -452,6 +452,31 @@ class DraftAssessmentBankTest {
         assertFalse(partial.professionalText.contains("최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다."))
     }
 
+    @Test fun contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices() {
+        val cases = listOf(
+            Triple(Theme2Routes.AUTISM_TEST, "AUT-15", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
+            Triple(Theme2Routes.AUTISM_TEST, "AUT-16", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
+            Triple(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
+            Triple(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
+            Triple(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
+            Triple(127, "ALC-04", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도"),
+            Triple(127, "ALC-07", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도")
+        )
+        cases.forEach { (route, questionId, generalFragment, professionalFragment) ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            val question = test.questions.single { it.id == questionId }
+            val selected = DraftAssessmentEngine.optionsFor(test, question).first().text
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            answers[test.questions.indexOf(question)] = DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue("$questionId general context interpretation", result.generalText.contains(generalFragment))
+            assertTrue("$questionId professional context interpretation", result.professionalText.contains(professionalFragment))
+            if (selected.length >= 16) {
+                assertFalse("$questionId general must not repeat the selected choice", result.generalText.contains(selected))
+                assertFalse("$questionId professional must not repeat the selected choice", result.professionalText.contains(selected))
+            }
+        }
+    }
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
         val answers = test.questions.map { question ->
