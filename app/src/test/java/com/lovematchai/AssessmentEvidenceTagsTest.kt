@@ -1060,7 +1060,7 @@ class AssessmentEvidenceTagsTest {
 
         val report = AssessmentNarrativeEngine.domainStory(evidence, professional = false)!!
 
-        assertTrue(report.contains("경험 빈도"))
+        assertTrue(report.contains("이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."))
         assertFalse(report.contains("선택 기준"))
         assertFalse(report.contains("선택도 여러 답변"))
     }
