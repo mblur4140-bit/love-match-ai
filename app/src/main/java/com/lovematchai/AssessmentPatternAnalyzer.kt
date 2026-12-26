@@ -105,7 +105,7 @@ internal object AssessmentPatternAnalyzer {
         return if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
             minimum < 0.0 && maximum > 0.0
         } else {
-            minimum <= 1.0 && maximum >= 3.0
+            minimum <= 0.5 && maximum >= 3.5
         }
     }
 
