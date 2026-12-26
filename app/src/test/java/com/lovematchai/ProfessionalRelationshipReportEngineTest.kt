@@ -35,6 +35,38 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun contextPairReportDoesNotCompareInsufficientAxesOrSparseCompatibility() {
+        val context = RelationshipContext.ROMANTIC
+        val coreQuestions = LoveDnaEngine.questionsForDepth(0)
+        val firstDna = LoveDnaEngine.buildReport(
+            0, coreQuestions.map { LoveAnswer(it.id, 1) }, coreQuestions
+        )
+        val secondDna = LoveDnaEngine.buildReport(
+            0, coreQuestions.map { LoveAnswer(it.id, 5) }, coreQuestions
+        )
+        val compatibility = RelationshipCompatibilityEngine.analyze(firstDna, secondDna, context)
+        val contextQuestions = RelationshipNbtiQuestionBank.selectFresh(
+            context, 0, emptySet(), kotlin.random.Random(73)
+        )
+        val insight = RelationshipContextInsightEngine.analyze(
+            context,
+            MbtiNuanceEngine.analyze(contextQuestions.associate { it.id to 3 }, contextQuestions)
+        )
+
+        val report = ProfessionalRelationshipReportEngine.create(compatibility, insight, insight)
+
+        assertTrue(report.sharedStrengths.isEmpty())
+        assertTrue(report.adjustmentPoints.isEmpty())
+        assertTrue(report.firstPersonStrengths.isEmpty())
+        assertTrue(report.firstPersonGrowthAreas.isEmpty())
+        assertTrue(report.secondPersonStrengths.isEmpty())
+        assertTrue(report.secondPersonGrowthAreas.isEmpty())
+        assertTrue(report.sections.all { it.finding.contains("응답 근거가 부족") })
+        assertTrue(report.sections.all { it.finding.contains("아직 비교하지 않았습니다") })
+        assertTrue(report.conversationPlan.isEmpty())
+    }
+
+    @Test
     fun reportExplainsEvidenceAndAvoidsClaimsAboutHiddenMotives() {
         val report = fixture(RelationshipContext.ROMANTIC)
         assertTrue(report.sections.all { it.evidence.contains("첫 번째 응답") })
