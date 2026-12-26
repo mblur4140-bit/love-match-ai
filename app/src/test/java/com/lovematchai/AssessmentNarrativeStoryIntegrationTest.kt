@@ -377,6 +377,7 @@ class AssessmentNarrativeStoryIntegrationTest {
             semanticTags = emptySet(),
             contrastFacetIds = listOf("contrast-resource"),
             contrastKind = AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE,
+            contrastMeaning = DraftSignalMeaning.PERSONAL_RESOURCE.name,
             contrastMetric = EvidenceMetric.FREQUENCY
         )
 
@@ -390,7 +391,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         val expected = mapOf(
             EvidenceMetric.FREQUENCY to ("자원을 활용했다는 응답이" to "자원 활용 빈도 응답은"),
             EvidenceMetric.AGREEMENT to ("자원에 관한 설명과 자신의 모습이 맞닿는 정도가" to "자원에 관한 설명과 자신의 모습이 맞닿는 정도는"),
-            EvidenceMetric.IMPACT to ("자원이 일상에 보탬이 된 정도가" to "자원이 일상에 보탬이 된 정도는"),
+            EvidenceMetric.IMPACT to ("자원이 일상에 보탬이 된 정도가" to "자원이 일상에 보탬이 된 정도에 관한 응답은"),
             EvidenceMetric.DURATION to ("자원 활용 기간이" to "자원 활용 기간은"),
             EvidenceMetric.EXPERIENCE_INTENSITY to ("자원이 도움이 된 체감 강도가" to "자원이 도움이 된 체감 강도는"),
             EvidenceMetric.DIRECTIONAL_PREFERENCE to ("해당 방식에 대한 선호가" to "해당 방식에 대한 선호 응답은"),
