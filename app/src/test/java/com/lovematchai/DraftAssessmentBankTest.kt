@@ -382,7 +382,7 @@ class DraftAssessmentBankTest {
         val quantity = result.domains.single()
         assertEquals(0, quantity.scoredCount)
         assertNull(quantity.meanScore)
-        assertTrue(result.professionalText.contains("점수화할 수 있는 응답이 없어"))
+        assertTrue(result.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
     }
 
 
