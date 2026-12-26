@@ -71,6 +71,28 @@ class AssessmentNarrativePlannerTest {
         assertFalse(general.contains("실행이 쉽지 않은"))
     }
 
+    @Test fun consistentBehaviorResponsesDoNotClaimItemDifferences() {
+        fun report(assessmentId: String): String {
+            val base = facet("behavior", "행동 영역", "BEHAVIOR", listOf(0.0, 0.0, 0.0), 3)
+            val behavior = base.copy(
+                metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+                evidence = base.evidence.map { it.copy(metric = EvidenceMetric.ENDORSED_BEHAVIOR) }
+            )
+            return AssessmentNarrativeInsightComposer.compose(
+                profile(listOf(behavior)).copy(assessmentId = assessmentId),
+                professional = false
+            ).single()
+        }
+
+        val psychopathy = report("assessment-psychopathy")
+        assertTrue(psychopathy.contains("해당 행동이나 선택 경향은 문항 전반에서 비슷한 수준으로 보고됐어요."))
+        assertFalse(psychopathy.contains("문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."))
+
+        val adhd = report("assessment-adhd")
+        assertTrue(adhd.contains("실행 부담은 문항 전반에서 비슷한 수준으로 보고됐어요."))
+        assertFalse(adhd.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때"))
+    }
+
     @Test fun centeredGeneralNarrativesNameTheMeasuredMetric() {
         val frequency = profile(listOf(
             facet("frequency", "경험 빈도", "SYMPTOM_EXPERIENCE", listOf(0.0, 2.0, 2.0, 4.0), 4)
