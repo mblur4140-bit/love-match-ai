@@ -454,6 +454,8 @@ fun CloudProfileSyncCard(
                             CloudProfileApi.uploadPhoto(connection, context, photoUri!!)
                             signedPhotoUrl = CloudProfileApi.signedPhotoUrl(connection, CloudProfileApi.currentUserId(connection))
                             message = "프로필 사진을 비공개 서버에 저장하고 안전하게 불러왔습니다."
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
                         } catch (e: Exception) {
                             message = e.message ?: "사진 업로드에 실패했습니다."
                         } finally { busy = false }
@@ -496,6 +498,8 @@ fun CloudProfileSyncCard(
                                     row.optBoolean("show_growth_badge_public", false)
                                 )
                                 message = "서버 프로필을 불러왔습니다."
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
                             } catch (e: Exception) { message = e.message ?: "불러오기에 실패했습니다." }
                             finally { busy = false }
                         }
@@ -515,6 +519,8 @@ fun CloudProfileSyncCard(
                                     onPhotoRemovalCompleted()
                                 }
                                 message = "프로필과 인연찾기 노출 동의를 저장했습니다. 친구 연결은 요청 수락 후, 연인 매칭은 양쪽의 별도 동의 후 확정됩니다."
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }
                             finally { busy = false }
                         }

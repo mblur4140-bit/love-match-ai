@@ -384,6 +384,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                 }
                 accessToken = refreshed.accessToken
                 if (refreshed.email.isNotBlank()) email = refreshed.email
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 context.authDataStore.edit {
                     it.remove(AuthAccessKey)
@@ -521,6 +523,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     AppFeatureFlags.updateCountryRomanticDiscoveryEnabled(
                                         countryServiceAvailable && updated.optBoolean("romantic_eligible", false)
                                     )
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
                                 } catch (error: Exception) {
                                     message = error.message ?: appText("생년월일을 저장하지 못했습니다.")
                                 } finally { busy = false }
@@ -737,6 +741,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                                 message = appText("비밀번호 재설정 안내 메일을 요청했습니다. 받은편지함을 확인해 주세요.")
                                             }
                                         }
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
                                     } catch (error: Exception) {
                                         val detail = error.message ?: "요청 중 오류가 발생했습니다."
                                         message = if (mode == "login" &&
@@ -787,6 +793,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                                     try {
                                         SupabaseAuth.resendSignupConfirmation(baseUrl, anonKey, email)
                                         message = appText("인증 메일을 다시 요청했습니다. 받은편지함과 스팸함을 확인해 주세요.")
+                                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                        throw cancelled
                                     } catch (error: Exception) {
                                         message = appText(error.message ?: "인증 메일을 다시 보내지 못했습니다.")
                                     } finally {
@@ -816,6 +824,8 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                     scope.launch {
                         try {
                             storeSession(SupabaseAuth.signInAnonymously(baseUrl, anonKey))
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
                         } catch (error: Exception) {
                             message = appText(error.message ?: "게스트로 시작하지 못했습니다.")
                         } finally {
