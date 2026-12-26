@@ -14560,3 +14560,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: 점수 제외 안내 문자열 3곳을 중립 표현으로 교체.
 - 검증 상태: 새 소스 SHA의 전체 unit test CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:24:49.760+09:00 KST — 이전 로그-only CI 실패 및 최신 중립 문구 검증 대기 상태
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 질문·일반/전문 리포트
+- 대형 기능 모듈: 양극성 지속 기간 분석 및 공통 점수 제외 서술
+- 작은 세부 모듈: `domainNarrative`, `unscoredResponseNote`
+- 변경 파일: `docs/WORK_LOG.md` (CI 결과 append-only)
+- 사용자 요청/이유: “계속해봐”; 중복·후속 workflow run의 결과를 실제 로그로 확인해 상태를 정확히 기록.
+- 추가 확인: 로그-only run #2815 (ID `51967522826`), SHA `1a0109be2a59779dd43b425f14101a1e6d247679`도 #2813/#2814와 동일하게 신규 테스트 `DraftAssessmentBankTest.kt:683`에서 실패. 이 SHA는 중립 문구 수정 전이므로 예상된 이전 실패이며, 최신 수정 소스의 검증 결과가 아니다.
+- 최신 GREEN 대기: 소스 SHA `d43685ccaab1e080dc0a6d2ae6898f10d312ce9b` run #2816 (ID `51967669801`) 및 로그 포함 SHA `e0449d33791f7af073c4329f92256bc39e3bdc95` run #2817 (ID `51967681696`)은 마지막 조회 시 `Compile and run unit tests (no APK packaging)` 단계 실행 중. 성공/실패 미확정.
+- 기준 커밋: `e0449d33791f7af073c4329f92256bc39e3bdc95`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: #2815의 실패와 최신 두 run의 실행 상태만 추가. 제품 코드·테스트 변경 없음.
+- 검증 상태: 최신 중립 문구 소스의 GREEN 대기. APK 미빌드, 실기기 UI 미검증.
