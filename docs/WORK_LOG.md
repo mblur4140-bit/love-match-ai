@@ -13965,3 +13965,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `5c686f13560b348a296cfd62c8bef05114fe7e5a`
 - 결과 커밋: `accf6b3b283f59ebc04b27ea1c09d9bd32643ca9`
 - 검증 상태: 소스 변경 및 브랜치 HEAD 반영 확인. 직전 CI run `51925107346`에서 이 누락 분기가 유일한 컴파일 오류로 확인됨. 새 커밋 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26T18:03:08.780+09:00 KST — ALC-02 음주량의 측정 기간 표현 정밀화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 음주 습관·생활 영향 체크(라우트 127) 일반·전문 리포트 및 내 리포트 보관 결과
+- 대형 기능 모듈: 음주 검사 측정 기준과 공통 근거·이야기형 서술
+- 작은 세부 모듈: `EvidenceMetric.QUANTITY`의 해석·높은 값 의미·단계별 서술·분포 서술·맥락 대비·보관 표시명; ALC-02 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `DraftAssessmentScoring.kt`, `AssessmentNarrativePlanner.kt`, `DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 원 질문은 “최근 3개월 동안 술을 마신 날에는 보통 어느 정도 마셨나요?”인데 앞선 보완 문구 일부가 “한 번의 음주 상황”으로 좁혀져 측정 단위가 질문과 일치하지 않는 점을 추가 확인.
+- 변경 내용: 음주량 서술을 “술을 마신 날의 음주량”으로 정합화. 일반·전문 리포트, 의미 설명, 분포·소수 응답 대비, 공통 근거 분포 문구를 수정하고 회귀 테스트가 질문의 측정 기간 표현을 직접 확인하도록 강화. 질문·선택지·점수·채점 극성·저장·권한·안전 로직은 변경하지 않음.
+- 기준 커밋: `5fe5af23d4139eea901016dbbe251600b416493b`
+- 결과 커밋: `58b797e93280f53a55be33929753a4bffa3e741c`
+- 검증 상태: 소스·테스트 커밋 및 브랜치 반영 확인. 새 커밋 CI 대기. 이전 CI에서 확인된 보관 리포트 QUANTITY 라벨 누락은 `accf6b3`에서 보완했으며, 해당 보완의 전체 테스트 결과는 아직 미확정. APK 미빌드, 실기기 미검증.
