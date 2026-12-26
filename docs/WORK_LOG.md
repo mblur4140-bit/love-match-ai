@@ -10271,3 +10271,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `70ede74405d80b69777cd09bf28546371596b5c2` 이전 소스·로그 커밋 `f4184e33d1e9d770d342e3ad22441f6dcf71b8ab`.
 - 테스트 결과 커밋: `70ede74405d80b69777cd09bf28546371596b5c2`.
 - 검증 상태: 테스트 코드 저장 확인. CI 실행 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:31:00+09:00 KST — 상반 응답 판별 임계값 및 기존 변동 서술 호환 수정
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 이야기형 서술 엔진
+- 대형 기능 모듈: 응답 분포 기반 일반·전문 리포트 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 `opposingResponses` 및 `pattern` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI 347개 테스트 중 6개 실패. 상반 응답 문구가 기존의 넓은 변동 패턴 문구를 대체했고, 1~3처럼 중간 범위의 응답까지 상반 패턴으로 과분류한 것이 기존 회귀 테스트와 충돌함.
+- 변경 내용: 기존 `range >= 3.0` 변동 문구를 유지하면서 극단값(0.5 이하와 3.5 이상)이 함께 있을 때만 상반 응답 설명을 덧붙임. NBTI의 양·음 선호 방향 판별은 유지. 전문 리포트의 분포 설명은 그대로 보존.
+- 기준 커밋: `f7f1c73988e80193cd1bd2668b9b9f6e5219126e` 이전 소스·로그 커밋 `9883e28123586667108cbec92f1717a0e221f093`.
+- 소스 결과 커밋: `f7f1c73988e80193cd1bd2668b9b9f6e5219126e`.
+- 검증 상태: 소스 반영 후 회귀 테스트 재실행 대기. APK 미빌드, 실기기 UI 미검증.
