@@ -13670,3 +13670,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `e537389f43142426dbe148d0f1c6816eae527116`
 - 정확한 diff 요약: 학습 카드 근거 문장 1곳에서 반복 면책 제거, 공통 한계 문장 1곳에 교육 자료·비진단 범위 추가, 학습 카드/공통 안내 분리 assertion 3개 추가.
 - 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+
+## 2026-12-26T17:28:39 KST — 관계 코칭의 유사 응답 오차 및 개인별 문장 중복 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 두 사람 관계 심층 리포트 및 관계 코칭 결과
+- 대형 기능 모듈: 직접 측정 응답 기반 관계 유사·차이 수준 설명과 개인별 메시지
+- 작은 세부 모듈: `RelationshipCoachEngine.create`의 `sharedUnderstanding`, `nextConversation`, `firstLetter`, `secondLetter`; `RelationshipEngineTest.relationshipCoachDescribesSimilarResponsesWithoutInventingDifferences`
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipCoachEngine.kt`, `app/src/test/java/com/lovematchai/RelationshipEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 직접 응답 근거 기준을 충족한 경우에도 두 사람의 세부 응답이 거의 같으면 코칭이 가장 큰 상대 차이를 실제로 큰 차이처럼 단정하고, 개인별 편지 두 개가 같은 문장을 생성하는 문제를 확인.
+- 변경 내용: 직접 비교 가능한 세부 응답의 평균 차이에 따라 큰 차이(40 초과), 공통점과 차이(20 초과), 비슷한 선택(20 이하)을 구분해 서술. 개인별 편지는 각 사람의 직접 측정 세부 응답 평균에서 계산한 방향을 각각 사용하고, 추정 세부값 기반 성향 문구는 사용하지 않음. 완전 반대 응답에서 개인별 문장 구분과 완전 동일 응답에서 차이 과장 금지를 회귀 테스트로 검증. 점수·문항·채점·분류·저장·권한·UI는 변경하지 않음.
+- 기준 커밋: `8240a531ff3343ad9679527bd583412a8f9d519f`
+- 소스 커밋: `ea10004b0f31bef17cba41a81b96c54b2f50e4cc`
+- 테스트 커밋: `bdfc7cb6b976e4f3ab0fa6fdb6bf1acfec24b536`
+- 정확한 diff 요약: 직접 측정 차이 크기별 세 단계 서술 분기 추가, 첫째·둘째 사람의 직접 측정 평균을 각각 산출해 개인별 편지에 적용, 유사 응답 및 개인별 방향 회귀 테스트 추가.
+- 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
