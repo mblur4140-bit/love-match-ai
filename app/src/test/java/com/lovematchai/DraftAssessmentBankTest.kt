@@ -519,7 +519,9 @@ class DraftAssessmentBankTest {
 
         val partialAnswers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
         val childhoodIndex = test.questions.indexOfFirst { it.id == "AUT-15" }
-        partialAnswers[childhoodIndex] = DraftAssessmentEngine.optionsFor(test, test.questions[childhoodIndex]).lastIndex
+        val childhoodOptions = DraftAssessmentEngine.optionsFor(test, test.questions[childhoodIndex])
+        partialAnswers[childhoodIndex] = childhoodOptions.indexOfFirst { it.score == 4 }
+        assertTrue(partialAnswers[childhoodIndex] >= 0)
         val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
         assertTrue(partialResult.generalText.contains("발달 초기부터 이어짐에 관한 동의는 높게"))
         assertTrue(partialResult.professionalText.contains("한 문항의 응답만으로"))
