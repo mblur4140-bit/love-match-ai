@@ -96,6 +96,45 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun psychopathyDistributionDistinguishesWideAndModerateSpreadAtTheSameMean() {
+        val test = OneStageTestId.PSYCHOPATHY
+        val questions = OneStageQuestionBank.questions(test)
+        val targetDomain = "자기중심성"
+        val targetQuestions = questions.filter { it.domain == targetDomain }
+        assertTrue(targetQuestions.size >= 3)
+        val commonSignals = targetQuestions.map { q -> q.choices.map { it.signal }.toSet() }
+            .reduce { common, choices -> common intersect choices }
+            .sorted()
+        assertTrue(commonSignals.size >= 5)
+
+        fun answers(inner: Boolean): List<Int> {
+            var targetIndex = 0
+            return questions.map { question ->
+                val signal = if (question.domain != targetDomain) {
+                    question.choices.map { it.signal }.sorted()[question.choices.size / 2]
+                } else {
+                    when (targetIndex++) {
+                        0 -> if (inner) commonSignals[1] else commonSignals.first()
+                        1 -> commonSignals[commonSignals.size / 2]
+                        2 -> if (inner) commonSignals[commonSignals.lastIndex - 1] else commonSignals.last()
+                        else -> commonSignals[commonSignals.size / 2]
+                    }
+                }
+                question.choices.indexOfFirst { it.signal == signal }
+            }
+        }
+
+        val wide = OneStageScoring.analyze(test, questions, answers(inner = false))
+        val moderate = OneStageScoring.analyze(test, questions, answers(inner = true))
+        assertEquals(
+            wide.domains.first { it.domain == targetDomain }.meanSignal,
+            moderate.domains.first { it.domain == targetDomain }.meanSignal,
+            0.0001
+        )
+        assertNotEquals(wide.generalText, moderate.generalText)
+    }
+
+    @Test
     fun psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage() {
         val test = OneStageTestId.PSYCHOPATHY
         val questions = OneStageQuestionBank.questions(test)
