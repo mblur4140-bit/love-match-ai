@@ -308,6 +308,51 @@ class DraftAssessmentBankTest {
         ).contains("행동"))
     }
 
+    @Test fun middleAverageDoesNotInventVariationAcrossDraftMeaningsAndMetrics() {
+        val scoredMeanings = listOf(
+            DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftSignalMeaning.PATTERN_ENDORSEMENT,
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE
+        )
+        for (meaning in scoredMeanings) {
+            for (metric in EvidenceMetric.values()) {
+                val text = DraftAssessmentEngine.storyLevel(2.0, meaning, metric)
+                assertTrue("$meaning/$metric: $text", text.contains("중간"))
+                listOf("상황에 따라", "장면마다", "달라", "함께 있어", "균형을 이루").forEach {
+                    assertFalse("$meaning/$metric invented variation: $text", text.contains(it))
+                }
+            }
+        }
+    }
+
+    @Test fun actualUniformMidpointAnswersDoNotInventSituationalDifferences() {
+        var validatedDomains = 0
+        for (test in DraftAssessmentBank.tests) {
+            val answers = test.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                    rule.meaning == DraftSignalMeaning.SAFETY_CHECK ||
+                    rule.polarity == DraftScorePolarity.NONE) {
+                    DraftAssessmentEngine.SKIPPED_ANSWER
+                } else {
+                    val index = rule.options.indexOfFirst { it.score == 2 && !it.safetyConcern }
+                    if (index < 0) DraftAssessmentEngine.SKIPPED_ANSWER
+                    else DraftAssessmentEngine.encodeSelection(test, question, setOf(index))
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            for (domain in result.domains.filter { it.scoredCount >= 3 }) {
+                assertEquals(2.0, domain.meanScore!!, 0.0)
+                assertTrue(domain.evidence.mapNotNull { it.interpretedScore }.all { it == 2.0 })
+                val expected = DraftAssessmentEngine.storyLevel(2.0, domain.meaning, domain.metric)
+                assertTrue(test.title + ": " + expected, result.generalText.contains(expected))
+                assertTrue(test.title + ": " + expected, result.professionalText.contains(expected))
+                validatedDomains++
+            }
+        }
+        assertTrue("Expected real repeated midpoint evidence", validatedDomains > 0)
+    }
+
     @Test fun lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory() {
         val test = DraftAssessmentBank.byRoute(119)!!
         for (count in 1..2) {

@@ -12547,3 +12547,139 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `6c99ddabf5579e95777501638b4364c4880887a3`.
 - 회귀 테스트 커밋: `e79a28178a243cb91a975c516946c4be8b5e601c`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:35:26 KST — 추가 18개 검사 중간 평균 및 소수 근거의 서술 오류 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 검사 허브 → 추가 18개 검사 일반·전문 리포트(118–135).
+- 대형 기능 모듈: 응답 근거 기반 영역별 서술.
+- 작은 세부 모듈: DraftAssessmentEngine.storyLevel, limitedEvidenceNarrative; DraftAssessmentBankTest.middleAverageDoesNotInventVariationAcrossDraftMeaningsAndMetrics, actualUniformMidpointAnswersDoNotInventSituationalDifferences.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술 오류 검증. 중간 평균만으로 상황에 따른 변동이나 상반된 응답을 단정하는 표현과, 소수 근거 문장에 종결된 서술을 삽입해 비문 및 반복 경험 과장을 만드는 오류 확인.
+- 변경 내용: 3개 점수화 의미 × 7개 측정 지표의 중간 밴드를 평균/측정 수준에 맞게 중립적으로 정렬. 실제 분산 분석은 기존 응답 구조 분석기로 유지. 1–2개 점수화 응답은 수준과 근거량만 한정 서술. 실제 문항 선택지의 점수 2를 골라 반복 중간 응답을 검증하는 전수 테스트와 21개 의미·지표 조합 회귀 테스트를 추가. 질문·채점·저장·광고·안전 안내·구형 메뉴 변경 없음.
+- 기준 커밋: `621838bf8831007643ce2ce1d03efb318ee4a873`. 변경 후 소스 blob SHA: `86f26625746f891ee2a87d3fcecaa870c4f4bf91`, 테스트 blob SHA: `def2cc7d6b8bd074d34986b051ec81a2a60dc1cd`. 아래 정확한 치환 diff와 같은 원자적 커밋으로 로그를 append.
+- 검증 상태: 실제 소스·단위 테스트 구조 및 치환 대상 확인, GitHub 저장 후 정확한 커밋 CI 대기. 로컬 Android SDK/Gradle 없음. 공식 이전 APK run 51744743068/3445, artifact 17832591368, source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310(success, 만료 아님); 본 변경은 미포함. APK 미빌드, 실기기 미검증.
+
+정확한 소스 치환( storyLevel 내부, 동의 중간 표현 2회):
+
+```diff
+- "이 설명에 공감하는 부분과 그렇지 않은 부분이 함께 있었어요."
++ "이 자원에 관한 응답은 중간 정도로 자신의 모습과 맞닿아 있었어요."
+- "상황이 맞을 때 힘을 보태는 자원으로 쓰였어요."
++ "이 자원을 활용한 빈도는 중간 수준으로 나타났어요."
+- "상황에 따라 도움이 되는 정도가 달라졌어요."
++ "일상에 보탬이 된 정도는 중간 수준으로 나타났어요."
+- "상황에 따라 이어 가는 시간이 달랐어요."
++ "이 자원을 활용한 지속 기간의 응답은 중간 범위였어요."
+- "상황에 따라 힘이 되는 정도가 달랐어요."
++ "도움으로 체감한 강도는 중간 수준이었어요."
+- "이 방식과 다른 방식 사이에서 균형을 이루었어요."
++ "이 방식에 관한 선호 응답은 중간 범위였어요."
+- "상황에 따라 실천하는 정도가 달라졌어요."
++ "이 방법을 실천했다는 응답은 중간 수준으로 나타났어요."
+- "며칠 이어지는 경우도 답변에 담겼어요."
++ "이 경험의 지속 기간에 관한 응답은 중간 범위였어요."
+- "나타나는 때와 그렇지 않은 때가 함께 있어요."
++ "이 경험의 빈도는 평균적으로 중간 수준으로 나타났어요."
+- "상황에 따라 일상에 미치는 영향이 달라졌어요."
++ "일상에 미친 영향은 중간 정도로 보고됐어요."
+- "강도가 상황에 따라 달라졌어요."
++ "경험의 체감 강도는 중간 수준으로 나타났어요."
+- "동의하는 부분과 그렇지 않은 부분이 함께 있어요."
++ "이 설명에 대한 동의 응답은 평균적으로 중간 정도였어요."
+- "선호하는 방향이 장면마다 조금씩 달랐어요."
++ "선호 방향에 관한 응답은 중간 범위였어요."
+- "반복되는 때와 그렇지 않은 때가 함께 있었어요."
++ "이 행동에 관한 응답은 중간 수준으로 나타났어요."
+- "이런 경험은 때때로 나타났어요."
++ "이런 경험의 빈도는 중간 정도로 나타났어요."
+- "며칠 이어지는 경우가 있었어요."
++ "이 경험의 지속 기간에 관한 응답은 중간 범위였어요."
+- "일상에 미치는 영향은 상황에 따라 달랐어요."
++ "일상에 미치는 영향은 중간 수준으로 나타났어요."
+- "경험의 강도는 상황에 따라 달랐어요."
++ "경험 자체의 강도는 중간 수준으로 보고됐어요."
+- "상황에 따라 선호하는 방향이 달라졌어요."
++ "선호에 관한 응답은 중간 범위로 나타났어요."
+- "이 행동은 상황에 따라 나타나는 정도가 달랐어요."
++ "이 행동을 보고한 정도는 중간 수준이었어요."
+```
+
+limitedEvidenceNarrative 치환:
+
+```diff
+-        val level = storyLevel(mean, domain.meaning, domain.metric)
+-        val metric = metricLabel(domain.metric)
+-        return if (professional) {
+-            "점수화된 ${metric} 응답 ${domain.scoredCount}개에서는 $level 신호가 확인됩니다. 이 결과는 해당 문항에서 관찰된 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
+-        } else {
+-            "답한 ${domain.scoredCount}개 항목에서는 $level 모습이 확인돼요. 아직 문항 수가 적으므로 이 영역 전체의 반복되는 특징이라기보다, 이번 응답에서 드러난 단서로 보는 편이 정확해요."
+-        }
++        // One or two responses are not evidence of a repeated daily habit.
++        // Describe their measured level instead of inserting a complete story sentence.
++        val level = when {
++            mean < 0.8 -> "매우 낮은"
++            mean < 1.6 -> "낮은"
++            mean < 2.4 -> "중간"
++            mean < 3.2 -> "높은"
++            else -> "매우 높은"
++        }
++        val metric = metricLabel(domain.metric)
++        return if (professional) {
++            "점수화된 ${metric} 응답 ${domain.scoredCount}개의 해석값은 $level 범위입니다. 이 결과는 해당 문항에서 관찰된 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
++        } else {
++            "답한 ${domain.scoredCount}개 항목에서는 ${metric}에 관한 해석값이 $level 범위였어요. 아직 문항 수가 적으므로 이 영역 전체의 반복되는 특징이라기보다, 이번 응답에서 드러난 단서로 보는 편이 정확해요."
++        }
+```
+
+DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory 직전 추가:
+
+```diff
++    @Test fun middleAverageDoesNotInventVariationAcrossDraftMeaningsAndMetrics() {
++        val scoredMeanings = listOf(
++            DraftSignalMeaning.PERSONAL_RESOURCE,
++            DraftSignalMeaning.PATTERN_ENDORSEMENT,
++            DraftSignalMeaning.SYMPTOM_EXPERIENCE
++        )
++        for (meaning in scoredMeanings) {
++            for (metric in EvidenceMetric.values()) {
++                val text = DraftAssessmentEngine.storyLevel(2.0, meaning, metric)
++                assertTrue("$meaning/$metric: $text", text.contains("중간"))
++                listOf("상황에 따라", "장면마다", "달라", "함께 있어", "균형을 이루").forEach {
++                    assertFalse("$meaning/$metric invented variation: $text", text.contains(it))
++                }
++            }
++        }
++    }
++
++    @Test fun actualUniformMidpointAnswersDoNotInventSituationalDifferences() {
++        var validatedDomains = 0
++        for (test in DraftAssessmentBank.tests) {
++            val answers = test.questions.map { question ->
++                val rule = DraftAssessmentEngine.ruleFor(test, question)
++                if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
++                    rule.meaning == DraftSignalMeaning.SAFETY_CHECK ||
++                    rule.polarity == DraftScorePolarity.NONE) {
++                    DraftAssessmentEngine.SKIPPED_ANSWER
++                } else {
++                    val index = rule.options.indexOfFirst { it.score == 2 && !it.safetyConcern }
++                    if (index < 0) DraftAssessmentEngine.SKIPPED_ANSWER
++                    else DraftAssessmentEngine.encodeSelection(test, question, setOf(index))
++                }
++            }
++            val result = DraftAssessmentEngine.analyze(test, answers)
++            for (domain in result.domains.filter { it.scoredCount >= 3 }) {
++                assertEquals(2.0, domain.meanScore!!, 0.0)
++                assertTrue(domain.evidence.mapNotNull { it.interpretedScore }.all { it == 2.0 })
++                val expected = DraftAssessmentEngine.storyLevel(2.0, domain.meaning, domain.metric)
++                assertTrue(test.title + ": " + expected, result.generalText.contains(expected))
++                assertTrue(test.title + ": " + expected, result.professionalText.contains(expected))
++                validatedDomains++
++            }
++        }
++        assertTrue("Expected real repeated midpoint evidence", validatedDomains > 0)
++    }
++
++
+```
