@@ -16679,3 +16679,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `8dc6a03005225e82906736db5a8f9a367b222f66`.
 - 결과 커밋 SHA: `5d7d7f2cc5b569acc1136b1fdde46faa7711eff7`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:50:52.222+09:00 KST — 자폐 발달 맥락 서술 Kotlin 문자열 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.autismDevelopmentalHistoryNarrative Kotlin string interpolation
+- 사용자 요청/이유: 앞선 응답 수준·미확정 근거 처리 수정의 컴파일 및 회귀 검증을 통과시킨다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 변경 내용: CI #3092/#3093에서 Kotlin이 `$focus에`를 변수명 `focus에`로 해석해 미해결 참조 오류를 보고했다. 문자열 보간을 `${focus}에` 형태로 명시해 컴파일 오류를 수정했다. 서술 로직·테스트 조건은 변경하지 않았다.
+- 기준 HEAD SHA: `822a19584ad13746835d230a2023c8ef79b56481`.
+- 결과 커밋 SHA: `8b7684b6454f203b03cfe4fc3323f4c61030c49f`.
+- 검증 상태: 코드 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이며, 앞선 #3092/#3093은 동일 Kotlin 컴파일 오류로 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
