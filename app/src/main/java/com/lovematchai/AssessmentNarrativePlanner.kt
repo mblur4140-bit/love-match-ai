@@ -306,13 +306,32 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
-            ResponseDistributionShape.CENTERED -> if (assessmentId == "assessment-psychopathy") {
-                if (range >= 3.0) "중간 수준의 선택 경향 응답이 중심이지만, 일부 문항에서는 차이가 크게 나타나요."
-                else "중간 수준의 선택 경향 응답이 중심이에요."
-            } else if (range >= 3.0) {
-                "중간 수준의 응답이 중심이지만, 일부 문항에서는 경험의 정도가 크게 달라져요."
-            } else {
-                "중간 수준의 응답이 중심을 이루고 있어요."
+            ResponseDistributionShape.CENTERED -> when {
+                assessmentId == "assessment-psychopathy" && range >= 3.0 ->
+                    "중간 수준의 선택 경향 응답이 중심이지만, 일부 문항에서는 차이가 크게 나타나요."
+                assessmentId == "assessment-psychopathy" ->
+                    "중간 수준의 선택 경향 응답이 중심이에요."
+                metric == EvidenceMetric.DIRECTIONAL_PREFERENCE && range >= 3.0 ->
+                    "중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."
+                metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
+                    "중간 선택이 중심을 이루고 양쪽 선호의 차이는 비교적 완만해요."
+                range >= 3.0 -> when (metric) {
+                    EvidenceMetric.FREQUENCY ->
+                        "중간 정도의 빈도 응답이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."
+                    EvidenceMetric.AGREEMENT ->
+                        "중간 정도의 동의 응답이 중심이지만, 일부 문항에서는 동의 정도가 크게 달라져요."
+                    EvidenceMetric.IMPACT ->
+                        "중간 정도의 영향 응답이 중심이지만, 일부 문항에서는 일상에 미치는 영향이 크게 달라져요."
+                    EvidenceMetric.DURATION ->
+                        "중간 정도의 지속 시간 응답이 중심이지만, 일부 문항에서는 경험이 이어지는 시간이 크게 달라져요."
+                    EvidenceMetric.EXPERIENCE_INTENSITY ->
+                        "중간 정도의 강도 응답이 중심이지만, 일부 문항에서는 체감 강도가 크게 달라져요."
+                    EvidenceMetric.ENDORSED_BEHAVIOR ->
+                        "중간 정도의 실행 수월함 응답이 중심이지만, 일부 문항에서는 실행의 수월함이 크게 달라져요."
+                    EvidenceMetric.DIRECTIONAL_PREFERENCE ->
+                        "중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."
+                }
+                else -> "중간 수준의 응답이 중심을 이루고 있어요."
             }
             ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
                 EvidenceMetric.FREQUENCY -> "이런 경험이 드물게 나타난다는 응답이 더 많아요."
