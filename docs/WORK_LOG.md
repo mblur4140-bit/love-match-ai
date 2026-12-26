@@ -10551,3 +10551,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `4f30149eda49c13626dbc9c349543ae03a077b01`.
 - 소스 커밋: `c0a4412a867e65235c493e2a6dfd0f9ef5b50da0`.
 - 검증 상태: 소스 저장 확인. 기존 단위 테스트가 이전 문구를 고정 기대하므로 관련 회귀 테스트 갱신 및 CI 검증 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T10:59:23.222+09:00 KST — 생활 언어 전환 후 미사용 분석 라벨 정리
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 공통 응답 근거 기반 서술 엔진
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 미사용 `signalLabel` 계산 제거
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 앞선 생활 언어 교체 이후 일반 서술에서 사용하지 않는 분석 라벨 계산이 남아 있어 불필요한 코드를 정리.
+- 변경 내용: 더 이상 참조되지 않는 `signalLabel` 지역 변수 계산만 제거. 서술 결과, 점수·유형 산출 및 전문 리포트에는 추가 변경 없음.
+- 기준 HEAD: `eaf8d5e8c41301eb323a92d0da585844bde6dfff`.
+- 소스 정리 커밋: `f2c3aa5b1185f2a9e7a43b3ef157844feacecace`.
+- 검증 상태: 저장 확인. 관련 회귀 테스트 갱신 및 CI 대기. APK 미빌드.
