@@ -12813,3 +12813,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: FREQUENCY·AGREEMENT·IMPACT·DURATION·EXPERIENCE_INTENSITY·DIRECTIONAL_PREFERENCE·ENDORSED_BEHAVIOR 각각에 맞는 일반·전문 대조 문장을 분리. 능력이나 개인 가치의 판정이 아니라 실제 응답 차이라는 전문 안내는 유지. 질문·채점·매칭 조건은 변경하지 않음.
 - 기준 커밋: `aa78c2f3301f3ac6d1e3a26bce9f0cb2b685186d`; 소스 변경 커밋: `9e5377fe3d66f73ca03199606037c35f00e1b66a`.
 - 검증 상태: GitHub 저장 확인. 7개 측정 지표 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:41:02 KST — 지표별 강점 대비 문장의 조사·호응 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트의 강점 이야기
+- 대형 기능 모듈: 측정 지표별 대조 문장 생성
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.resourceContrastGeneral`, `resourceContrastProfessional`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 지표별 문장을 분리한 뒤 영역명 뒤의 조사와 문장 내부 주격 조사가 겹쳐 '영역에서는 응답은'처럼 어색하게 읽힐 수 있었음.
+- 변경 내용: 일반 리포트는 영역명 뒤에 자연스럽게 이어지는 주격 문장으로, 전문 리포트는 영역명의 관형격과 지표별 설명이 이어지도록 조사·호응을 정리. 측정 의미나 해석 기준은 변경하지 않음.
+- 기준 커밋: `cb0b8acee06e4cee7024101c4d45a4de333a9aad`; 소스 변경 커밋: `c53d10cd089c0a05f852f6bf65d7525730d98569`.
+- 검증 상태: GitHub 저장 확인. 지표별 회귀 테스트 및 CI 대기. APK 미빌드.
