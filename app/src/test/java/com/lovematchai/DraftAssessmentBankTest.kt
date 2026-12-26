@@ -697,7 +697,7 @@ class DraftAssessmentBankTest {
         ))
         assertTrue(result.generalText.contains("점수화된 응답을 중심으로"))
         assertTrue(result.professionalText.contains(
-            "점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."
+            "점수화되지 않은 1개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
         ))
     }
 
