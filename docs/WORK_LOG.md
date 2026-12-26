@@ -11966,3 +11966,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `668cea2562663e6c8e603b9997dfa42a4e2b4470`.
 - 회귀 테스트 커밋: `21d6a685c02a4bb93390266f5b6319501f94571a`.
 - 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:20:27 KST — NBTI 맥락 대비 독자 친화 문장 수정 후 전체 단위 테스트 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 일반·전문 리포트
+- 대형 기능 모듈: 공통 서술엔진 및 NBTI 맥락 비교
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest` 맥락 대비 테스트, `DraftAssessmentBankTest`, `OneStageNarrativeContextTest`
+- 변경 파일: `docs/WORK_LOG.md` (검증 결과만 추가)
+- 검증 대상 커밋: `cf12467c2c517d4582aca48760c984bd87d396e2`.
+- GitHub Actions: run #2580, ID `51908259458`, job `160487322554`.
+- 확인 결과: Verify canonical source 단계 성공, `gradle :app:testDebugUnitTest --stacktrace`의 `BUILD SUCCESSFUL` 확인. NBTI의 반대 방향·같은 방향 강도·균형 선호 회귀 테스트 및 7개 metric 통합 맥락 테스트가 포함된 수정 상태.
+- 이전 실패 구분: run #2579에서 369개 테스트 중 1개 실패했던 구형 통합 테스트 기대 문구를 cf124 커밋에서 새 일반 리포트 문장에 맞춰 수정한 뒤 통과.
+- APK 패키징 없음. APK·실기기 UI 검증 미실시.
+- 기준 브랜치 커밋: `cccb77ca4455c103b070c1365efaad65018b608c`.
+- 변경 diff: 본 검증 기록만 append-only 추가.
