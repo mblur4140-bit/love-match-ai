@@ -532,6 +532,73 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric() {
+        val candidates = mutableListOf<Triple<DraftTest, List<DraftQuestion>, DraftQuestionRule>>()
+        DraftAssessmentBank.tests.forEach { test ->
+            val groups = test.questions.groupBy { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                Triple(question.domain, rule.meaning, rule.metric)
+            }
+            groups.values.forEach { questions ->
+                val rule = DraftAssessmentEngine.ruleFor(test, questions.first())
+                val eligible = questions.filter { question ->
+                    val itemRule = DraftAssessmentEngine.ruleFor(test, question)
+                    itemRule.mode == DraftAnswerMode.SINGLE_CHOICE &&
+                        itemRule.polarity != DraftScorePolarity.NONE &&
+                        itemRule.meaning != DraftSignalMeaning.CONTEXT_ONLY &&
+                        itemRule.meaning != DraftSignalMeaning.SAFETY_CHECK &&
+                        itemRule.options.any { it.score != null && !it.safetyConcern }
+                }
+                if (eligible.isNotEmpty()) candidates += Triple(test, eligible, rule)
+            }
+        }
+
+        val representatives = candidates.distinctBy { (_, _, rule) -> rule.meaning to rule.metric }
+        assertTrue("Expected active measurement meaning/metric combinations", representatives.isNotEmpty())
+
+        val metricLabels = mapOf(
+            EvidenceMetric.FREQUENCY to "경험 빈도",
+            EvidenceMetric.AGREEMENT to "동의 정도",
+            EvidenceMetric.IMPACT to "불편·생활 영향",
+            EvidenceMetric.DURATION to "지속 기간",
+            EvidenceMetric.EXPERIENCE_INTENSITY to "경험 강도",
+            EvidenceMetric.QUANTITY to "음주량",
+            EvidenceMetric.DIRECTIONAL_PREFERENCE to "선호 방향",
+            EvidenceMetric.ENDORSED_BEHAVIOR to "행동 경험 정도"
+        )
+
+        representatives.forEach { (test, questions, rule) ->
+            val metricLabel = metricLabels.getValue(rule.metric)
+            for (count in 1..minOf(2, questions.size)) {
+                val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+                questions.take(count).forEach { question ->
+                    val itemRule = DraftAssessmentEngine.ruleFor(test, question)
+                    val selectedIndex = itemRule.options.indexOfLast {
+                        it.score != null && !it.safetyConcern
+                    }
+                    assertTrue("${question.id}: expected a scored option", selectedIndex >= 0)
+                    answers[test.questions.indexOf(question)] =
+                        DraftAssessmentEngine.encodeSelection(test, question, setOf(selectedIndex))
+                }
+
+                val result = DraftAssessmentEngine.analyze(test, answers)
+                val domain = result.domains.single {
+                    it.domain == questions.first().domain &&
+                        it.meaning == rule.meaning && it.metric == rule.metric
+                }
+                assertEquals("${test.route}/${rule.meaning}/${rule.metric}", count, domain.scoredCount)
+                assertTrue(
+                    "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
+                    result.generalText.contains("답한 ${count}개 항목에서는 ${metricLabel}에 관한 해석값")
+                )
+                assertTrue(
+                    "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
+                    result.professionalText.contains("점수화된 ${metricLabel} 응답 ${count}개의 해석값")
+                )
+            }
+        }
+    }
+
     @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->
