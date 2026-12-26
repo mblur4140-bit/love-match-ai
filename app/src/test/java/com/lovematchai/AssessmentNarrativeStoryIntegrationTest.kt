@@ -114,10 +114,11 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(sections[1].professionalText.startsWith("다른 적용 장면:"))
         val professionalText = sections.joinToString(" ") { it.professionalText }
         assertEquals(1, Regex("실제 인물의 일화").findAll(professionalText).count())
+        assertEquals(1, Regex("직접 측정된 결과가 아니라").findAll(professionalText).count())
         sections.forEach { section ->
             val story = AssessmentNarrativeStoryCatalog.findById(section.storyId)!!
             assertTrue("Missing caution for ${section.storyId}", section.professionalText.contains(story.caution))
-            assertTrue(section.professionalText.contains("추가 이점은 다음과 같습니다."))
+            assertTrue(section.professionalText.contains("추가 긍정적 변화의 예시는 다음과 같습니다."))
             assertTrue(section.professionalText.contains(story.additionalBenefit))
             assertFalse("General report repeats the professional benefit", section.generalText.contains(story.additionalBenefit))
             val expectedOutcome = when (section.storyId) {
@@ -372,6 +373,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
             assertTrue("$storyId: practical action/outcome missing", section.generalText.contains(expectedOutcome))
             assertTrue("$storyId: professional benefit missing", section.professionalText.contains(story.additionalBenefit))
+            assertTrue("$storyId: illustrative benefit caveat missing", section.professionalText.contains("직접 측정된 결과가 아니라"))
             assertFalse("$storyId: professional benefit duplicated in general", section.generalText.contains(story.additionalBenefit))
         }
     }
