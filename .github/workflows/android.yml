@@ -32,8 +32,16 @@ jobs:
           gradle-version: '8.13'
       - name: Verify build source
         run: |
+          set -euo pipefail
           test "${GITHUB_REF_NAME}" = "theme2-current"
-          echo "Building canonical Theme 2 from commit ${GITHUB_SHA}"
+          # The branch may advance before checkout. Pin to this run's canonical event SHA.
+          if [ "$(git rev-parse HEAD)" != "${GITHUB_SHA}" ]; then
+            git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+            git checkout --detach FETCH_HEAD
+          fi
+          actual_sha="$(git rev-parse HEAD)"
+          test "$actual_sha" = "${GITHUB_SHA}"
+          echo "Building canonical Theme 2 from verified commit $actual_sha"
       - name: Build debug APK
         run: gradle assembleDebug
       - name: Upload Theme 2 APK

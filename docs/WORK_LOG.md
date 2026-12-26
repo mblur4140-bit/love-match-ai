@@ -11728,3 +11728,48 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `273d0e7c4f3df5e05bfe94649bc67ca5fdbf4b35`.
 - 회귀 테스트 커밋: `3444aeb6916e290ce645c852f17d369b8acab3cf`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:09:35 KST — 공식 CI/APK 소스 커밋 일치 보장
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전체 ACTIVE 앱의 검증·빌드 인프라
+- 대형 기능 모듈: GitHub Actions 정식 브랜치 소스 및 산출물 추적
+- 작은 세부 모듈: Theme 2 validation의 Verify canonical source, Theme 2 Android APK Build의 Verify build source
+- 변경 파일: `.github/workflows/theme2-validation.yml`, `.github/workflows/android.yml`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 기존 작업 이어서 최신 CI 결과와 미검증 부분 확인. CI #2527(51906786747, job 160482603805) 성공 로그에서 실행 HEAD 06587a1c2f585503c2a23752e127421874b72235와 실제 checkout a4336383286fe5abf18fcb8d89ed59de8da43e8c가 달랐음. 브랜치 이동 시 APK에도 같은 출처 오류 가능.
+- 변경 내용: 기존 공식 브랜치 checkout 및 ref 검사, 수동 APK 실행, push 단위 테스트 정책 유지. 실제 git HEAD가 이벤트 SHA와 다르면 해당 SHA를 깊이 1로 가져와 detached checkout하고, 일치하지 않으면 테스트/빌드 이전에 실패. 실제 확인된 SHA를 로그에 출력. 질문·점수·앱 UI·서버 설정 변경 없음.
+- 기준 커밋: `48b78fb630d020a7d7053c329d185e7203d73aaf`. 결과 변경은 아래 정확한 diff 및 본 로그 append-only 추가로 구성.
+- 검증 상태: 로컬 임시 git 저장소에서 두 workflow YAML 파싱, 브랜치가 전진한 경우 이벤트 SHA 고정, HEAD 일치 처리, 비공식 브랜치 거부, 없는 SHA 거부 모두 통과. GitHub CI 및 APK·실기기 검증은 미실시/대기. 이번 작업에서 APK 수동 빌드 실행 안 함.
+
+파일: .github/workflows/android.yml
+```diff
+-          test "${GITHUB_REF_NAME}" = "theme2-current"
+-          echo "Building canonical Theme 2 from commit ${GITHUB_SHA}"
++          set -euo pipefail
++          test "${GITHUB_REF_NAME}" = "theme2-current"
++          # The branch may advance before checkout. Pin to this run's canonical event SHA.
++          if [ "$(git rev-parse HEAD)" != "${GITHUB_SHA}" ]; then
++            git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
++            git checkout --detach FETCH_HEAD
++          fi
++          actual_sha="$(git rev-parse HEAD)"
++          test "$actual_sha" = "${GITHUB_SHA}"
++          echo "Building canonical Theme 2 from verified commit $actual_sha"
+```
+
+파일: .github/workflows/theme2-validation.yml
+```diff
+-          test "${GITHUB_REF_NAME}" = "theme2-current"
+-          echo "Validating canonical Theme 2 from commit ${GITHUB_SHA}"
++          set -euo pipefail
++          test "${GITHUB_REF_NAME}" = "theme2-current"
++          # The branch may advance before checkout. Pin to this run's canonical event SHA.
++          if [ "$(git rev-parse HEAD)" != "${GITHUB_SHA}" ]; then
++            git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
++            git checkout --detach FETCH_HEAD
++          fi
++          actual_sha="$(git rev-parse HEAD)"
++          test "$actual_sha" = "${GITHUB_SHA}"
++          echo "Validating canonical Theme 2 from verified commit $actual_sha"
+```
