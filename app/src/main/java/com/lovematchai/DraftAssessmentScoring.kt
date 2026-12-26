@@ -1212,7 +1212,7 @@ internal object DraftAssessmentEngine {
                 )[band]
                 EvidenceMetric.ENDORSED_BEHAVIOR -> listOf(
                     "이 행동은 실제 생활에서 거의 나타나지 않았어요.",
-                    "이 행동이 나타났다는 응답은 적은 편이었어요.",
+                    "이 행동을 보였다고 보고한 정도는 낮은 편이었어요.",
                     "이 행동을 보고한 정도는 중간 수준이었어요.",
                     "이 행동은 일상에서 비교적 자주 나타났어요.",
                     "이 행동은 여러 생활 장면에서 뚜렷하게 나타났어요."

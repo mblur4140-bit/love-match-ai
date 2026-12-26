@@ -13129,3 +13129,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 검증 결과: 이전 fixture/IMPACT 기대값 수정 후 커밋 `3b97d01f8490e56cbd18af66f3f4c054b5e37199` run 51911318862/job 160497032788 정확한 checkout SHA 및 BUILD SUCCESSFUL(2m 4s) 확인. 자원 대비 응답 수준 문장 변경 커밋 `0b00005c48a5324e5ce7d67363087173abd8361a` run 51911427028/job 160497379632에서 실제 checkout SHA 일치, :app:testDebugUnitTest, BUILD SUCCESSFUL(2m 1s) 및 결과 success 확인.
 - 후속 조사: DraftAssessmentEngine.storyLevel의 SYMPTOM_EXPERIENCE × ENDORSED_BEHAVIOR 낮은 밴드에도 응답 수와 응답 수준 혼동 가능성 발견. 병행 branch 갱신으로 expected SHA 조건 두 차례 거부되어 해당 추가 변경은 공식 브랜치에 반영하지 않고 보류. 기존 커밋과 로그를 덮어쓰지 않았음. 다음 회차 최신 파일/CI부터 확인할 것.
 - 기준 커밋: `8b61e5dc514856614a4866d03567f7748c03b4a2`. 정확한 diff: 기존 WORK_LOG 내용 유지, 이 항목만 끝에 append. APK 미빌드 및 실제 기기 미검증; 마지막 성공 APK run 51744743068/artifact 17832591368/source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 새 소스와 구분.
+
+
+### 2026-12-26 15:53:42 KST — 추가 검사 낮은 행동 평균의 응답 수 오해 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트.
+- 대형 기능 모듈: 영역별 점수 기반 서술·회귀 검증.
+- 작은 세부 모듈: DraftAssessmentEngine.storyLevel(SYMPTOM_EXPERIENCE × ENDORSED_BEHAVIOR, 낮은 밴드); DraftAssessmentBankTest.lowerBehaviorAverageDescribesResponseLevelRatherThanAnswerCount.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술형 오류검증. 이전 회차 병행 작업으로 보류된 문제를 최신 파일에서 재확인. 충분한 응답을 모두 완료했고 낮은 값이 반복됐어도 평균 기반 영역 문장이 응답 개수가 적다고 읽힐 수 있었음.
+- 변경 내용: 낮은 행동 신호의 문구를 '이 행동이 나타났다는 응답은 적은 편이었어요.'에서 '이 행동을 보였다고 보고한 정도는 낮은 편이었어요.'로 변경. 3개 점수화 의미 × 7개 지표 조합의 낮은 평균에서 응답 수 오해 금지 및 해당 행동 응답 수준 문장 회귀 테스트 추가. 문항·채점·안전 안내·메뉴·광고·권한은 그대로 유지.
+- 기준 커밋: `48b698c5bd8559e9230c2e08720131f04f2820d2`; 변경 blob SHA: `260865abf569945c9fe75a4ca8b31d83c798b735`, `38e70507909f8f4b5e0db1aed5aabaebc596458c`. 위 문장 변경 및 신규 테스트와 기존 로그에 이 항목만 append 하는 원자적 커밋.
+- 검증 상태: 현재 파일 SHA, storyLevel의 scoredCount>=3 일반·전문 호출 경로 및 단위 테스트 정적 확인. 새 커밋 전체 CI 대기. APK 미빌드, 실제 기기 미검증.

@@ -345,6 +345,25 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun lowerBehaviorAverageDescribesResponseLevelRatherThanAnswerCount() {
+        val text = DraftAssessmentEngine.storyLevel(
+            1.0, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.ENDORSED_BEHAVIOR
+        )
+        assertTrue(text.contains("보고한 정도는 낮은 편"))
+        assertFalse(text.contains("응답은 적은 편"))
+        for (meaning in listOf(
+            DraftSignalMeaning.PERSONAL_RESOURCE,
+            DraftSignalMeaning.PATTERN_ENDORSEMENT,
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE
+        )) {
+            for (metric in EvidenceMetric.values()) {
+                val lower = DraftAssessmentEngine.storyLevel(1.0, meaning, metric)
+                assertFalse("$meaning/$metric: $lower", lower.contains("응답은 적은 편"))
+                assertFalse("$meaning/$metric: $lower", lower.contains("응답이 적은 편"))
+            }
+        }
+    }
+
     @Test fun actualUniformMidpointAnswersDoNotInventSituationalDifferences() {
         var validatedDomains = 0
         for (test in DraftAssessmentBank.tests) {
