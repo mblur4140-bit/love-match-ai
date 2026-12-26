@@ -11167,3 +11167,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `f619bf8992f50fcdd5a92c662416de7d91dc4400`.
 - 소스 커밋: `568325bffbecba938179119ac014d3a29f9d7109`.
 - 검증: 소스 변경은 GitHub에 기록됨. 단위 테스트/CI는 후속 실행 및 확인 필요. APK 빌드는 수행하지 않음.
+
+
+### 2026-12-26 14:01:09 KST — 맥락 대비 전문 서술 Kotlin 문자열 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 분석·서술 엔진의 컴파일 오류 수정
+- 대형 기능 모듈: 응답 근거 기반 일반·전문 리포트 서술 생성
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.ContextContrast.professionalText`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 변경 이유: GitHub Actions run #2435의 `:app:compileDebugKotlin` 단계에서 한국어 조사와 인접한 Kotlin 문자열 템플릿 식별자(`$higherMean이며`, `$difference점입니다`)를 컴파일러가 잘못된 변수명으로 해석해 실패함.
+- 변경 내용: 두 변수 참조를 명시적 중괄호 보간(`${higherMean}`, `${difference}`)으로 수정. 리포트 문구, 계산식, 점수·질문·응답 저장 로직은 변경하지 않음.
+- 기준 브랜치/커밋: `theme2-current` / `f8ba71f13ba8a4e23903f6e93ced839a10db0658`.
+- 소스 수정 커밋: `8f2e804354d6c2e9778c9abe84cee1a522624de6`.
+- 검증 상태: 소스 커밋 저장 확인. 후속 CI 컴파일·단위 테스트 결과 대기. APK 미빌드.
