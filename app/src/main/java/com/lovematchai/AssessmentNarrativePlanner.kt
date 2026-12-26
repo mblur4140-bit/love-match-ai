@@ -499,18 +499,28 @@ internal object AssessmentNarrativeInsightComposer {
                         "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
                     else -> "경험이 다가오는 강도는 대체로 비슷하지만, 문항에 따라 체감 강도가 달랐어요."
                 }
-                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    if (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) {
+                EvidenceMetric.ENDORSED_BEHAVIOR -> when {
+                    assessmentId == "assessment-psychopathy" &&
+                        state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "해당 행동이나 선택 경향은 문항 전반에서 비슷한 수준으로 보고됐어요."
+                    assessmentId == "assessment-psychopathy" &&
+                        (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
                         "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 큰 폭으로 달라져요."
-                    } else {
+                    assessmentId == "assessment-psychopathy" ->
                         "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."
-                    }
-                } else when {
+                    assessmentId == "assessment-adhd" &&
+                        state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "실행 부담은 문항 전반에서 비슷한 수준으로 보고됐어요."
+                    assessmentId == "assessment-adhd" &&
+                        (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
+                        "실행 부담을 낮게 보고한 문항과 높게 보고한 문항이 함께 나타나요."
+                    assessmentId == "assessment-adhd" ->
+                        "실행의 수월함은 대체로 비슷하지만, 문항에 따라 다르게 보고됐어요."
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "이 영역에서의 행동 방식은 일상에서 비교적 한결같이 이어져요."
+                        "해당 행동 경험은 문항 전반에서 비슷한 수준으로 보고됐어요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
-                    else -> "실행의 수월함은 대체로 비슷하지만, 문항에 따라 다르게 보고됐어요."
+                        "해당 행동 경험을 낮게 보고한 문항과 높게 보고한 문항이 함께 나타나요."
+                    else -> "문항에 따라 해당 행동 경험을 보고한 정도가 달라져요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
