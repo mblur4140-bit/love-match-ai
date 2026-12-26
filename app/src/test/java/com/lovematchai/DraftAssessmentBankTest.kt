@@ -481,6 +481,34 @@ class DraftAssessmentBankTest {
             }
         }
     }
+    @Test fun panicPeakContextDoesNotAssumeAnEpisodeOrInventPeakTiming() {
+        val test = DraftAssessmentBank.byRoute(129)!!
+        val question = test.questions.single { it.id == "PAN-17" }
+        val questionIndex = test.questions.indexOf(question)
+        val options = DraftAssessmentEngine.optionsFor(test, question)
+        fun resultFor(optionText: String): DraftAssessmentResult {
+            val optionIndex = options.indexOfFirst { it.text == optionText }
+            assertTrue("PAN-17 option must exist: $optionText", optionIndex >= 0)
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            answers[questionIndex] = optionIndex
+            return DraftAssessmentEngine.analyze(test, answers)
+        }
+
+        val noEpisode = resultFor("갑작스러운 불안 경험이 없었다")
+        assertTrue(noEpisode.generalText.contains("반응이 없었다는 맥락 응답"))
+        assertTrue(noEpisode.professionalText.contains("최고조까지 걸리는 시간을 산출하거나 해석하지 않으며"))
+        assertFalse(noEpisode.generalText.contains("반응이 가장 강해지기까지 걸린 시간은"))
+
+        val uncertain = resultFor("기억하기 어렵다")
+        assertTrue(uncertain.generalText.contains("미확정으로 남겨 두었어요"))
+        assertTrue(uncertain.professionalText.contains("미확정 정보로 남겨 두었습니다"))
+        assertFalse(uncertain.generalText.contains("빠르게 높아지는 양상"))
+
+        val timed = resultFor("시작한 뒤 몇 분 안에 가장 강해졌다")
+        assertTrue(timed.generalText.contains("반응이 가장 강해지기까지 걸린 시간"))
+        assertTrue(timed.professionalText.contains("빈도·생활 영향 점수와 분리한 시간 맥락"))
+    }
+
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
         listOf("AUT-01", "AUT-06", "AUT-10", "AUT-11", "AUT-15", "AUT-16").forEach { id ->
