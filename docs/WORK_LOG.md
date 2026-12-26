@@ -11455,3 +11455,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `d65843b172dca85936074d27a35c7f22eab755bc`.
 - 회귀 테스트 커밋: `7e11874c22a54dccdce649ef140653f065f36196`, `b1a3d2425e3e70033d3aab78a15ef3cfa303b688`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:45:01 KST — 남은 구형 빈도 문구 회귀 assertion 수정
+
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 서술 회귀 테스트
+- 대형 기능 모듈: 구형 보조 도메인 스토리와 공통 빈도 서술 정합성
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest`의 FREQUENCY 도메인 스토리 assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 이전 검색에서 테스트 파일 한 곳에만 구형 '신경 쓰임/의식' 빈도 표현 기대값이 남아 있는 것을 추가 발견.
+- 변경 내용: 해당 assertion을 발생 빈도 중심 문구로 갱신. 관련 구형 소스 문장도 앞선 수정에서 이미 동기화됨.
+- 기준 커밋: `7841ae383d429fff3a947defbac26107146f7e62`.
+- 테스트 수정 커밋: `880556560e47735b41badb17c0c21385a9e03894`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
