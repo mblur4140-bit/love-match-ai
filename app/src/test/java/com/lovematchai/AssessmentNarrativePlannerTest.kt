@@ -55,6 +55,22 @@ class AssessmentNarrativePlannerTest {
         assertTrue(centeredProfessional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
     }
 
+    @Test fun psychopathyBehaviorPatternsUseChoiceLanguageInTheSharedComposer() {
+        val baseFacet = facet(
+            "self-centeredness", "자기중심성", "BEHAVIOR", listOf(0.0, 2.0, 4.0), 3
+        )
+        val behaviorFacet = baseFacet.copy(
+            metric = EvidenceMetric.ENDORSED_BEHAVIOR,
+            evidence = baseFacet.evidence.map { it.copy(metric = EvidenceMetric.ENDORSED_BEHAVIOR) }
+        )
+        val psychopathy = profile(listOf(behaviorFacet)).copy(assessmentId = "assessment-psychopathy")
+        val general = AssessmentNarrativeInsightComposer.compose(psychopathy, professional = false).single()
+
+        assertTrue(general.contains("해당 선택 경향을 낮게 보고한 응답과 높게 보고한 응답이 함께 나타나며"))
+        assertFalse(general.contains("실행이 수월한"))
+        assertFalse(general.contains("실행이 쉽지 않은"))
+    }
+
     @Test fun oneSidedExtremeResponsesAreNotPolarized() {
         val low = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 0.0, 0.0, 0.0), 4)))
         val high = profile(listOf(facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 4.0), 4)))
