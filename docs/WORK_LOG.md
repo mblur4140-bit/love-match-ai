@@ -10389,3 +10389,22 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: GitHub Actions `Theme 2 validation` run `51874093904`의 `validate` job이 성공한 결과를 기록. 해당 run은 소스 수정 커밋 `a0d74706431bf71fd2ed563c7e009b8ba0e93731`을 대상으로 수행됨.
 - 기준 커밋: `e5cf7a6c1e34bf3d4d0bc8790f0f13aa9844ffcb`.
 - 검증 상태: CI 성공 확인(컴파일 및 단위 테스트 단계 포함); APK 미빌드, 실기기 UI 미검증.
+
+### 2026-12-26T10:06:04.867+09:00 KST — 미연결 교차 영역 분석 및 중복 전문 계획 계층 정리
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 분석 인프라(UI 비노출)
+- 대형 기능 모듈: 응답 근거 기반 일반·전문 리포트 서술 주제 선별
+- 작은 세부 모듈: `AssessmentNarrativePlanner.plan`, `AssessmentFacetProfile`, 교차 영역 분석기, 관련 단위 테스트
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt`
+  - `app/src/main/java/com/lovematchai/AssessmentFacetInteractionAnalyzer.kt` (삭제)
+  - `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`
+  - `app/src/test/java/com/lovematchai/AssessmentPatternAnalyzerTest.kt`
+  - `docs/APP_PAGE_MODULE_MAP.md`
+  - `docs/WORK_LOG.md`
+- 변경 이유: 교차 영역 분석기는 21개 검사 프로필에 검토 완료된 비교 그룹 메타데이터가 없어 실제 분석 결과를 만들지 못했고, 전문 insight는 리포트 출력 경로에서 소비되지 않으며 기존 전문 응답 분포 서술과 중복됨을 확인.
+- 변경 내용: 미사용 교차 영역 분석기와 전용 비교 메타데이터를 제거. Planner는 실제 StoryMatcher가 소비하는 반복 근거 기반 일반 insight만 생성하도록 축소. 강점·패턴의 기존 실제 매칭 경로는 유지. 페이지 모듈 지도에서 미연결 분석기 및 이미 삭제된 중복 Composer 항목을 제거하고 Planner의 실제 연결 상태를 반영.
+- 기준 커밋: `5fe0d2f2f71f6863b6f3066f927fb09b2815790a`.
+- 소스 결과 커밋: `753d07fe9cb57b1316fff66be63d83c6b1df55e3`.
+- 검증 상태: Git tree/branch 반영 확인. 이전 기준 커밋의 CI는 성공(`51874386043`); 이번 변경 커밋의 CI 재검증 대기. APK 미빌드, 실기기 UI 미검증.
