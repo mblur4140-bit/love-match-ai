@@ -11535,3 +11535,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `ea230f940cf71668089f2ee629e3b4fa74b2ccae`.
 - 회귀 테스트 커밋: `9f9c88a8b255a574163fe1104cd697fb5774496e`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:58:09 KST — 중간 집중형 일반 문장 표현 자연스럽게 다듬기
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 일반 리포트
+- 대형 기능 모듈: 측정 지표별 응답 분포 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 CENTERED metric별 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 중간 집중형 설명이 '빈도 응답/지속 시간 응답/실행 수월함 응답'처럼 검사자가 아닌 독자에게는 딱딱하고 번역투로 들릴 수 있었음.
+- 변경 내용: 빈도·동의·영향·지속 시간·강도·실행 수월함을 문장 주어로 직접 사용해 일반 리포트에서 읽기 쉬운 표현으로 다듬음. 측정 의미와 분포 판단은 변경하지 않음.
+- 기준 커밋: `066552705f2c4668288c8446ad38a6e6f505ee42`.
+- 소스 수정 커밋: `7d4ca6e6d5661e8b1057f7e42bbd21c5f4fa5b79`.
+- 회귀 테스트 커밋: `e2ec33e828cf34a50b3264cf83373f5700f1b228`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
