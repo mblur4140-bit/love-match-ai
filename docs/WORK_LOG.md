@@ -10233,3 +10233,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - `AssessmentNarrativeStoryIntegrationTest.kt`에 올바른 “사람을” 출력 및 잘못된 “사람를” 미출력 검증을 추가했다.
 - 소스 커밋: `512a1a12405b92f59dbb05bcbd760410d1cd19ee`; 테스트 커밋: `dd1f59252aea589b8d1c617ac70538da602f3d9b`. 기준 커밋: `67d2b6a5aa4ce72cfdf3f2e6e6d724ef962ad08e`.
 - 검증: 수정 후 CI 재실행 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:12:00+09:00 KST — 이야기형 일반 리포트 테스트의 고정 인물 예시 가정 제거
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 회귀 테스트
+- 대형 기능 모듈: 응답 근거 기반 이야기형 리포트 생성 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.storyReferencesReadAsPersonCenteredEverydayScenes`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI #2278 실패는 소스의 조사 오류가 아니라 테스트가 동적으로 선택되는 이야기 참조가 항상 '사람'일 것이라고 고정 가정한 데서 발생했다. 실제 선택은 장면 참조일 수 있어 '사람을 떠올릴 수 있어요'의 고정 문자열 검사는 잘못된 테스트 조건이다.
+- 변경 내용: 고정된 인물 문자열의 긍정 단언을 제거하고, 일반 리포트가 이야기 예시를 포함하며 잘못된 '사람를' 표현을 만들지 않는다는 검증은 유지했다. 전문 리포트의 인물 예시 조사 검증은 유지했다.
+- 기준 커밋: `fe5ebe240df558cd9cd7958be9fbf8c53400bb20`; 테스트 수정 커밋: `c47b0b3e2e0df158092d8200cf579a44e11e0c07`.
+- 검증 상태: CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
