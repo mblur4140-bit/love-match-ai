@@ -13540,3 +13540,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `228efcb7943f0ce9944af0bc8d7ab3d462f069d6`
 - 정확한 diff 요약: 서술 조립기 2개 문구 교체, 회귀 테스트에 ‘일상 기능과 긴장의 영향’ facet 추가 및 새/구 문구 assertion 추가, 본 기록 append-only 추가.
 - 검증 상태: 질문은행의 STR-01~04 및 STR-13~16 실제 문항 의미와 비교 서술을 대조해 수정 근거 확인. 테스트 실행은 신규 HEAD의 GitHub Actions 완료 후 확정 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-26T17:14:46 KST — 스트레스 회복 서사 통합 테스트 기대 문구 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 상세·질문·일반/전문 리포트 — 스트레스 검사(라우트 124)
+- 대형 기능 모듈: 응답 근거 기반 회복 자원 이야기 서술 및 일반 리포트 통합 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.stressReportConnectsRepeatedBurdenWithSeparateRecoveryResources`의 부담 대비 문구 assertion
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; GitHub Actions #2715(run ID `51919768158`)에서 390개 중 1개 실패를 확인. 구현 문구는 앞선 검증에서 ‘요구와 부담의 누적’뿐 아니라 ‘일상 기능과 긴장의 영향’도 포함하도록 정밀화됐지만 통합 테스트가 이전의 좁은 문구를 기대해 실패함.
+- 변경 내용: 스트레스 회복 자원 통합 테스트의 기대 문구를 실제 일반 리포트 생성 문구 “부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요.”와 일치시킴. 제품 코드·문항·점수·분류·근거 기준·UI는 변경하지 않음.
+- 기준 커밋: `ca0cbc1fcc7ba162b9992c85aa8882eae0b173f7`
+- 결과 커밋: `528fea99420549a834d635d46053d88725c7b58d`
+- 정확한 diff 요약: `AssessmentNarrativeStoryIntegrationTest.kt`의 assertion 문자열 1곳 교체.
+- 검증 상태: 수정 전 구 문구 1곳, 수정 후 새 문구 1곳 및 구 문구 0곳을 확인. 새 커밋 CI 단위 테스트 재실행 대기. APK 미빌드, 실기기 UI 미검증.
