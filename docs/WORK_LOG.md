@@ -12172,3 +12172,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `4266909963af41dd32419b6cee5ed772caf978dc`.
 - 회귀 테스트 커밋: `518346e1bb9f031d7fa63683f149916c1fb959f5`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:26:28 KST — 일반 이야기형 리포트의 행동 제안에 추가 긍정 결과 연결
+
+- 앱 페이지: 검사 허브 → 자존감·스트레스 대처·감정 표현·공감 등 추가 18개 검사 일반/전문 리포트
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술 조립
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.generalApplication`의 9개 자원별 행동 제안·결과 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트에 구체적으로 시도할 행동은 제시했지만, 그 행동으로 어떤 긍정적 변화가 생길 수 있는지 문장에 충분히 드러나지 않았음. 사용자가 요구한 약점/부담의 활용 전환 후 추가 장점까지 일반 서술에서도 읽히도록 보완.
+- 변경 내용: 9개 자원별 행동 제안 뒤에 자기 가치와 행동 분리, 작은 성공 경험, 회복 준비, 필요한 배움 선별, 감정 조기 인식, 구체적 의사표현, 협력 선택지, 상대에게 맞는 지원 등 각각 다른 긍정 결과를 덧붙임. 전문 리포트의 점수화 근거와 카탈로그 추가 이점은 유지하되 일반 리포트가 전문 이점 문장을 그대로 반복하지 않도록 테스트.
+- 기준 커밋: `aaad554f1a14f8e1749ba5cb1e580579014caf8b`.
+- 소스 수정 커밋: `680f9e0aa487a049ede4e961bbca97eb2d9f0cf5`.
+- 회귀 테스트 커밋: `aaad554f1a14f8e1749ba5cb1e580579014caf8b`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
