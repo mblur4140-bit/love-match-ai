@@ -13979,3 +13979,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `5fe5af23d4139eea901016dbbe251600b416493b`
 - 결과 커밋: `58b797e93280f53a55be33929753a4bffa3e741c`
 - 검증 상태: 소스·테스트 커밋 및 브랜치 반영 확인. 새 커밋 CI 대기. 이전 CI에서 확인된 보관 리포트 QUANTITY 라벨 누락은 `accf6b3`에서 보완했으며, 해당 보완의 전체 테스트 결과는 아직 미확정. APK 미빌드, 실기기 미검증.
+
+ 
+## 2026-12-26T18:19:07+09:00 KST — QUANTITY 지표의 자원 서술 의미 혼선 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 검사 공통 일반·전문 리포트 서술 엔진
+- 대형 기능 모듈: 측정 지표와 응답 의미를 결합하는 점수 단계별 이야기형 서술
+- 작은 세부 모듈: DraftAssessmentEngine.interpretationFor의 QUANTITY 설명, storyLevel의 PERSONAL_RESOURCE/QUANTITY 분기; DraftAssessmentBankTest.resourceNarrativeUsesAgreementOrFrequencyLanguageAccordingToItsMetric
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 모든 측정 지표 조합을 순회하는 중간 점수 테스트는 문장에 “중간”이 있는지만 확인해 의미 혼선을 놓쳤음. PERSONAL_RESOURCE와 QUANTITY 조합의 설명·단계별 문장이 음주량으로 잘못 서술되는 분기를 확인.
+- 변경 내용: QUANTITY가 PERSONAL_RESOURCE 의미와 결합할 때 측정 지표를 “자원 활용량”, 높은 값 의미를 “해당 자원의 활용량이 더 많았다”로 설명하고, 5단계 서술도 자원 활용량으로 통일. 그 외 의미의 QUANTITY는 ALC-02의 “술을 마신 날의 음주량” 표현을 유지. 회귀 테스트에 자원 활용량 문구 존재 및 음주량 문구 부재 검증을 추가. 문항·선택지·점수·채점·저장·UI는 변경하지 않음.
+- 기준 커밋: 16994c144d158a6a276dc6243108275e45c579d2
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: QUANTITY의 의미별 측정 설명·높은 값 설명을 분기하고 PERSONAL_RESOURCE 단계별 문구 5개 교체; 회귀 assertion 2개 추가.
+- 검증 상태: 소스 및 회귀 테스트 diff 정적 확인. 새 커밋 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.

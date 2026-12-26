@@ -380,10 +380,15 @@ class DraftAssessmentBankTest {
         val frequency = DraftAssessmentEngine.storyLevel(
             score, DraftSignalMeaning.PERSONAL_RESOURCE, EvidenceMetric.FREQUENCY
         )
+        val quantity = DraftAssessmentEngine.storyLevel(
+            score, DraftSignalMeaning.PERSONAL_RESOURCE, EvidenceMetric.QUANTITY
+        )
 
         assertTrue(agreement.contains("설명"))
         assertFalse(agreement.contains("꺼내 쓰는"))
         assertTrue(frequency.contains("꺼내 쓰는"))
+        assertTrue(quantity.contains("자원 활용량"))
+        assertFalse(quantity.contains("술을 마신 날"))
     }
 
     @Test fun fallbackNarrativesStaySpecificToTheirMeasurementMetric() {

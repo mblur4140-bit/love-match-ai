@@ -463,7 +463,11 @@ internal object DraftAssessmentEngine {
             EvidenceMetric.IMPACT -> "일상에 미친 영향"
             EvidenceMetric.DURATION -> "경험의 지속 기간"
             EvidenceMetric.EXPERIENCE_INTENSITY -> "경험의 강도"
-            EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량"
+            EvidenceMetric.QUANTITY -> if (meaning == DraftSignalMeaning.PERSONAL_RESOURCE) {
+                "자원 활용량"
+            } else {
+                "술을 마신 날의 음주량"
+            }
             EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향"
             EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 경험"
         }
@@ -473,7 +477,11 @@ internal object DraftAssessmentEngine {
             EvidenceMetric.IMPACT -> "일상에 미친 부담이 더 컸다"
             EvidenceMetric.DURATION -> "경험이 더 오래 이어졌다"
             EvidenceMetric.EXPERIENCE_INTENSITY -> "경험을 더 강하게 느꼈다"
-            EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 더 많았다"
+            EvidenceMetric.QUANTITY -> if (meaning == DraftSignalMeaning.PERSONAL_RESOURCE) {
+                "해당 자원의 활용량이 더 많았다"
+            } else {
+                "술을 마신 날의 음주량이 더 많았다"
+            }
             EvidenceMetric.DIRECTIONAL_PREFERENCE -> "특정 선호 방향이 더 뚜렷했다"
             EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동 경험을 더 강하게 보고했다"
         }
@@ -1266,11 +1274,11 @@ internal object DraftAssessmentEngine {
                     "경험의 강도가 매우 높게 느껴졌어요."
                 )[band]
                 EvidenceMetric.QUANTITY -> listOf(
-                    "술을 마신 날의 음주량은 적은 편이었어요.",
-                    "술을 마신 날의 음주량은 비교적 적었어요.",
-                    "술을 마신 날의 음주량은 중간 범위였어요.",
-                    "술을 마신 날의 음주량은 비교적 많았어요.",
-                    "술을 마신 날의 음주량은 많은 편이었어요."
+                    "이 자원의 활용량은 적은 편이었어요.",
+                    "이 자원의 활용량은 비교적 적었어요.",
+                    "이 자원의 활용량은 중간 범위였어요.",
+                    "이 자원의 활용량은 비교적 많았어요.",
+                    "이 자원의 활용량은 많은 편이었어요."
                 )[band]
                 EvidenceMetric.AGREEMENT -> listOf(
                     "이 설명에 동의하는 정도는 낮았어요.", "이 설명에 대한 동의 정도는 낮은 편이었어요.",
