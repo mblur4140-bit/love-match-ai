@@ -88,4 +88,24 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("상대의 감정을 알아차리는 일과 그 감정에 반응하는 일은 별개의 과정입니다."))
         assertFalse(result.generalText.contains("냉담한 사람입니다"))
     }
+    @Test
+    fun everyOneStageAssessmentBuildsDistinctReportsFromItsActualQuestionBank() {
+        OneStageTestId.values().forEach { test ->
+            val actualQuestions = OneStageQuestionBank.questions(test)
+            assertTrue(actualQuestions.isNotEmpty())
+
+            val answers = actualQuestions.mapIndexed { index, question ->
+                index % question.choices.size
+            }
+            val result = OneStageScoring.analyze(test, actualQuestions, answers)
+
+            assertTrue(result.domains.isNotEmpty())
+            assertTrue(result.generalText.isNotBlank())
+            assertTrue(result.professionalText.isNotBlank())
+            assertFalse(result.generalText == result.professionalText)
+            assertFalse(result.generalText.contains("응답 신호"))
+            assertFalse(result.professionalText.contains("응답 신호"))
+        }
+    }
+
 }
