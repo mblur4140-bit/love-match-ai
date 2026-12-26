@@ -212,7 +212,11 @@ internal object AssessmentNarrativeInsightComposer {
         val generalText: String
             get() {
                 val (higherDescription, lowerDescription) = when (metric) {
-                    EvidenceMetric.FREQUENCY ->
+                                        EvidenceMetric.OCCURRENCE_COUNT ->
+                        "서로 구분되는 변화 시기가 더 많이 보고됐고" to "보고된 변화 시기는 상대적으로 적었어요"
+                    EvidenceMetric.OBSERVATION_COUNT ->
+                        "주변에서 변화를 알아차렸다고 언급한 횟수가 더 많았고" to "그런 언급은 상대적으로 적었어요"
+EvidenceMetric.FREQUENCY ->
                         "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"
                     EvidenceMetric.AGREEMENT ->
                         "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 동의가 적은 반응이 많았어요"
@@ -361,7 +365,11 @@ internal object AssessmentNarrativeInsightComposer {
         val count = signals.count { if (lowerClustered) it >= upper else it <= lower }
         if (count == 0) return null
         val detail = when (metric) {
-            EvidenceMetric.FREQUENCY ->
+                        EvidenceMetric.OCCURRENCE_COUNT ->
+                if (lowerClustered) "변화 시기가 여러 차례 보고된 모습이" else "변화 시기가 적게 보고된 모습이"
+            EvidenceMetric.OBSERVATION_COUNT ->
+                if (lowerClustered) "주변에서 변화를 알아차렸다는 언급이 많은 경우가" else "그런 언급이 적은 경우가"
+EvidenceMetric.FREQUENCY ->
                 if (lowerClustered) "자주 경험하는 모습이" else "드물게 경험하는 모습이"
             EvidenceMetric.AGREEMENT ->
                 if (lowerClustered) "해당 내용에 더 가까운 반응이" else "해당 내용과 거리가 있는 반응이"
@@ -396,7 +404,11 @@ internal object AssessmentNarrativeInsightComposer {
         // refine it. A generic "low/high answers" sentence hides what the test measures.
         return when (shape) {
             ResponseDistributionShape.POLARIZED -> when (metric) {
-                EvidenceMetric.FREQUENCY ->
+                                EvidenceMetric.OCCURRENCE_COUNT ->
+                    "변화 시기가 거의 없었다는 응답과 여러 차례 있었다는 응답이 함께 있어요."
+                EvidenceMetric.OBSERVATION_COUNT ->
+                    "주변에서 변화를 알아차렸다는 언급이 적은 응답과 여러 차례 있었다는 응답이 함께 있어요."
+EvidenceMetric.FREQUENCY ->
                     "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요. 중간 정도의 빈도 응답은 드물어요."
                 EvidenceMetric.AGREEMENT ->
                     "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요. 중간 입장은 드물어요."
@@ -426,7 +438,11 @@ internal object AssessmentNarrativeInsightComposer {
                 metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "중간 선택이 중심을 이루고 양쪽 선호의 차이는 비교적 완만해요."
                 range >= 3.0 -> when (metric) {
-                    EvidenceMetric.FREQUENCY ->
+                                        EvidenceMetric.OCCURRENCE_COUNT ->
+                        "변화 시기의 발생 횟수는 중간 범위가 중심이지만, 문항에 따라 차이가 있어요."
+                    EvidenceMetric.OBSERVATION_COUNT ->
+                        "주변에서 변화를 알아차렸다고 언급한 횟수는 중간 범위가 중심이지만, 문항에 따라 차이가 있어요."
+EvidenceMetric.FREQUENCY ->
                         "경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."
                     EvidenceMetric.AGREEMENT ->
                         "동의 수준은 중간에 모여 있지만, 일부 문항에서는 받아들이는 정도가 크게 달라져요."
@@ -446,7 +462,9 @@ internal object AssessmentNarrativeInsightComposer {
                 else -> "중간 수준의 응답이 중심을 이루고 있어요."
             }
             ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
-                EvidenceMetric.FREQUENCY -> "이런 경험이 드물게 나타난다는 응답이 더 많아요."
+                                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기가 적게 보고됐다는 응답이 더 많아요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 언급이 적은 응답이 더 많아요."
+EvidenceMetric.FREQUENCY -> "이런 경험이 드물게 나타난다는 응답이 더 많아요."
                 EvidenceMetric.AGREEMENT -> "이 설명에 쉽게 동의하기 어렵다는 응답이 더 많아요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
@@ -460,7 +478,9 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
-                EvidenceMetric.FREQUENCY -> "이런 경험이 자주 나타난다는 응답이 더 많아요."
+                                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기가 여러 차례 보고됐다는 응답이 더 많아요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 언급이 많다는 응답이 더 많아요."
+EvidenceMetric.FREQUENCY -> "이런 경험이 자주 나타난다는 응답이 더 많아요."
                 EvidenceMetric.AGREEMENT -> "이 설명이 마음에 와닿는다는 응답이 더 많아요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
@@ -474,7 +494,21 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
             ResponseDistributionShape.MIXED -> when (metric) {
-                EvidenceMetric.FREQUENCY -> when {
+                                EvidenceMetric.OCCURRENCE_COUNT -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "변화 시기의 발생 횟수는 문항 전반에서 비슷하게 보고돼요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "변화 시기가 거의 없었다는 응답과 여러 차례 있었다는 응답이 함께 있어요."
+                    else -> "변화 시기의 발생 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요."
+                }
+                EvidenceMetric.OBSERVATION_COUNT -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "주변에서 변화를 알아차렸다고 언급한 횟수는 문항 전반에서 비슷해요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "주변에서 변화를 알아차렸다는 언급이 적은 응답과 많은 응답이 함께 있어요."
+                    else -> "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요."
+                }
+EvidenceMetric.FREQUENCY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
@@ -554,7 +588,9 @@ internal object AssessmentNarrativeInsightComposer {
     }
 
     private fun metricLabel(metric: EvidenceMetric): String = when (metric) {
-        EvidenceMetric.FREQUENCY -> "경험 빈도"
+                EvidenceMetric.OCCURRENCE_COUNT -> "발생 횟수"
+        EvidenceMetric.OBSERVATION_COUNT -> "주변 관찰 횟수"
+EvidenceMetric.FREQUENCY -> "경험 빈도"
         EvidenceMetric.AGREEMENT -> "동의 정도"
         EvidenceMetric.IMPACT -> "생활 영향"
         EvidenceMetric.DURATION -> "지속 기간"
