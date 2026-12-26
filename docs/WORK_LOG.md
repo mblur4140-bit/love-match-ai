@@ -13687,3 +13687,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `bdfc7cb6b976e4f3ab0fa6fdb6bf1acfec24b536`
 - 정확한 diff 요약: 직접 측정 차이 크기별 세 단계 서술 분기 추가, 첫째·둘째 사람의 직접 측정 평균을 각각 산출해 개인별 편지에 적용, 유사 응답 및 개인별 방향 회귀 테스트 추가.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:30:19 KST — CORE DNA 전문 리포트의 2응답 영역 단정 차단
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11) · CORE DNA 심층 성향 분석
+- 대형 기능 모듈: CORE DNA 전문 리포트의 통합 서술·영역 간 비교·강점 및 탐색 후보 구성
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createCore`의 `contextComparisonSection`, `measuredDimensions`, `priorityCandidates`, `evidenceRich`, `similarResponsePatterns`; `ProfessionalRelationshipReportEngineTest.coreProfessionalReportDoesNotPromoteTwoAnswersToDomainLevelClaims`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 일반·전문 종합 방향 서술은 직접 응답 3개 이상으로 제한했지만 전문 CORE DNA의 영역 간 대비·균형·강점·탐색 후보 및 반복 선택 안내 일부가 2개 응답으로 생성되는 기준 불일치를 확인.
+- 변경 내용: 영역 간 대비/정렬, 강점 후보, 탐색 후보 및 핵심 지원 영역을 영역별 직접 응답 3개 이상으로 통일. 동일 방향의 반복 선택 안내도 3개 이상일 때만 생성하며, 두 응답 간 뚜렷한 차이는 실제 선택 차이로만 남기고 반복 선호로 승격하지 않음. 맥락별 비교는 각 맥락·영역에 직접 응답 3개 이상일 때만 계산하고, 비교 가능한 영역이 없으면 차이가 없다고 표현하지 않고 근거 부족을 명시. 2개 응답으로 상반된 영역을 만든 회귀 테스트에서 영역 간 대비·강점·탐색 단정이 생성되지 않는지 확인. 점수·문항·채점·저장·UI는 변경하지 않음.
+- 기준 커밋: `64a70b1902d0bad93d40003e84a3b84fad101751`
+- 결과 커밋: `b8739c966a3f369336ca701684c6955cfc928515`
+- 정확한 diff 요약: 전문 CORE DNA의 2응답 기준 6곳을 3응답 기준으로 강화(맥락별 차원 응답 수, 영역 간 대비, 혼합/균형 탐색 후보, 강점 후보, 핵심 지원 영역, 유사 선택 반복 문장); 2응답 회귀 테스트 1개 추가.
+- 검증 상태: 변경 대상 조건 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
