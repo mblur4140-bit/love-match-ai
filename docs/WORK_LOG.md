@@ -15544,3 +15544,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 20544cc39e8acd4fdb04fc53427e8899bd2f9f40
 - 제품 변경 커밋: fcd97024fd9477052f6ecf5ec07929762863e74f
 - 검증 상태: 변경 파일과 SQL 정의를 정적으로 확인했고 브랜치 HEAD가 제품 변경 커밋을 가리키는 것을 확인했다. 새 Kotlin 회귀 테스트는 추가했으나 아직 실행하지 않았다. Supabase 운영 DB migration replay/RPC 동시성 검증, CI, APK 및 실기기 알림 수신·탭 이동은 미검증이다.
+
+ 
+## 2026-12-27T06:19:25.459+09:00 KST — 푸시 알림 PendingIntent 식별자 충돌 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 공지사항(5) 및 고객센터(4)
+- 대형 기능 모듈: 푸시 알림 표시 및 탭 이동
+- 작은 세부 모듈: LoveMatchFirebaseMessagingService.onMessageReceived; pushNotificationRequestCode; PushNotificationRoutingTest
+- 사용자 요청/이유: “계속해봐” — 직전 알림 라우팅 수정 후 공지와 고객센터 알림이 서로의 진입 정보를 덮어쓸 수 있는 PendingIntent 식별 충돌을 추가 점검.
+- 감사 결과: 두 알림 유형이 동일한 PendingIntent requestCode(4102)와 FLAG_UPDATE_CURRENT를 사용하고 있었다. Android PendingIntent 식별은 requestCode 등을 포함하므로 서로 다른 유형의 알림이 같은 PendingIntent를 공유하면 나중 생성된 intent extras가 앞선 알림의 진입 정보를 덮어쓸 수 있었다.
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/LoveMatchFirebaseMessagingService.kt — 공지 알림 requestCode 4105, 고객센터 알림 requestCode 4104를 반환하는 별도 식별 함수를 추가하고 PendingIntent 생성에 적용.
+  - app/src/test/java/com/lovematchai/PushNotificationRoutingTest.kt — 공지/고객센터 PendingIntent requestCode가 서로 다른지 회귀 테스트 추가.
+- 기준 커밋: d1ce867b1ec9cc77463b9b06908fa09bb5d22059
+- 결과 커밋: e0ca46780e898ca4f2de78ad91efed0273c9328e
+- 검증 상태: 소스 변경 및 테스트 assertion을 정적으로 확인하고 공식 브랜치 HEAD 반영을 확인했다. 단위 테스트와 Android 런타임 PendingIntent 동작 테스트는 아직 실행하지 않았다. CI/실기기 알림 동시 수신 테스트는 미검증이다.
