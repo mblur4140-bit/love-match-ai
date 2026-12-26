@@ -239,10 +239,10 @@ class DraftAssessmentBankTest {
         listOf(result.generalText, result.professionalText).forEach { report ->
             assertEquals("The shared domain scene must appear once per report",
                 1, report.split(sharedScene).size - 1)
-            assertTrue("Symptom/discomfort interpretation must remain present",
-                report.contains("이 설명에 매우 동의했어요."))
-            assertTrue("Personal-resource interpretation must remain present",
-                report.contains("이 자원에 관한 설명이 자신의 모습과 매우 가깝게 나타났어요."))
+            assertTrue("Symptom evidence must retain its meaning-specific explanation",
+                report.contains("해당 경험의 보고 수준을 보여주는 단서"))
+            assertTrue("Personal-resource evidence must retain its meaning-specific explanation",
+                report.contains("활용 가능한 자원이나 기술에 관한 단서"))
         }
     }
 
