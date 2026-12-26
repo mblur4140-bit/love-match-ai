@@ -626,7 +626,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
-| N/A — ACTIVE 추가 18개 검사 공통 리포트 분석 인프라 | 강점 서사 매칭을 위한 반복 근거 주제 선별 | `AssessmentNarrativePlanner`, `AssessmentNarrativeInsight`, `AssessmentNarrativePlan` | `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`; `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt` | `DraftAssessmentScoring`의 `AssessmentNarrativeStoryMatcher.match`가 `generalInsights`를 실제 소비. 미사용 전문 insight 계층은 기존 `AssessmentNarrativeEngine`의 분포 서술과 중복되어 정리. |
+| N/A — ACTIVE 추가 18개 검사 공통 리포트 분석 인프라 | 강점 서사 매칭을 위한 반복 근거 주제 선별 | `AssessmentNarrativePlanner`, `AssessmentNarrativeInsight`, `AssessmentNarrativePlan` | `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`; `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt` | `DraftAssessmentScoring`의 `AssessmentNarrativeStoryMatcher.match`가 `generalInsights`를 실제 소비. 미사용 전문 insight 계층은 기존 `AssessmentNarrativeEngine`의 분포 서술과 중복되어 정리. | ACTIVE — 추가 18개 검사 강점 서사 매칭에 사용 |
 
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
