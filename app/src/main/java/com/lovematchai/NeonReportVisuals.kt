@@ -256,7 +256,7 @@ private fun NeonReportIndexHero(
         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
         NeonIndexOrb(fraction,accent,"${(fraction.coerceIn(0f,1f)*100).roundToInt()}%")
         Text(title,color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-        Text(detail,color=n.muted,fontSize=11.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
+        Text("$detail · $REPORT_INDEX_SCALE_NOTE",color=n.muted,fontSize=11.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
     }
 }
 
@@ -369,6 +369,8 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     }
 }
 
+private const val REPORT_INDEX_SCALE_NOTE = "0–100은 0–4 자기보고 평균의 단순 환산이며 백분위나 진단 점수가 아닙니다."
+
 @Composable
 private fun NeonReportIndexLabel(title: String, mean: Double, detail: String) {
     val n=NeonAssessmentDesign
@@ -377,7 +379,7 @@ private fun NeonReportIndexLabel(title: String, mean: Double, detail: String) {
         Text("${(mean.coerceIn(0.0,4.0)/4.0*100).roundToInt()}%",
             color=n.ink,fontSize=27.sp,fontWeight=FontWeight.ExtraBold)
         Text(title,color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-        Text(detail,color=n.muted,fontSize=11.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
+        Text("$detail · $REPORT_INDEX_SCALE_NOTE",color=n.muted,fontSize=11.sp,lineHeight=16.sp,textAlign=TextAlign.Center)
     }
 }
 
