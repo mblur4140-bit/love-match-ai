@@ -336,6 +336,8 @@ class DraftAssessmentBankTest {
             assertTrue(result.professionalText.isNotBlank())
             assertTrue(result.professionalText.contains(test.title))
             assertTrue(result.professionalText.contains("에서는"))
+            assertFalse("${test.title}: professional report must not leave a scene opener unfinished",
+                result.professionalText.contains(",\n\n"))
             assertFalse("${test.title}: general report must not expose internal signal jargon",
                 result.generalText.contains("응답 신호"))
             assertFalse("${test.title}: professional report must not expose internal signal jargon",
