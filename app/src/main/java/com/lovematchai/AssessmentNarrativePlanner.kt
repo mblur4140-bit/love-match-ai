@@ -149,7 +149,9 @@ internal object AssessmentNarrativeInsightComposer {
             val maximum = candidate.signals.maxOrNull() ?: 0.0
             val mean = candidate.signals.average()
             val shape = responseDistributionShape(metric, candidate.signals)
-            val observation = generalObservation(metric, state, candidate.pattern.signalRange ?: 0.0, shape)
+            val observation = generalObservation(
+                profile.assessmentId, metric, state, candidate.pattern.signalRange ?: 0.0, shape
+            )
             val contextContrast = contextContrast(candidate)
             if (!professional) {
                 "${candidate.insight.title}: $observation" +
@@ -276,6 +278,7 @@ internal object AssessmentNarrativeInsightComposer {
     }
 
     private fun generalObservation(
+        assessmentId: String,
         metric: EvidenceMetric,
         state: AssessmentFacetPatternState,
         range: Double,
@@ -295,12 +298,18 @@ internal object AssessmentNarrativeInsightComposer {
                     "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
                 EvidenceMetric.EXPERIENCE_INTENSITY ->
                     "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-                EvidenceMetric.ENDORSED_BEHAVIOR ->
+                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+                    "해당 선택 경향을 낮게 보고한 응답과 높게 보고한 응답이 함께 나타나며, 중간 응답은 드물어요."
+                } else {
                     "익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."
+                }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
-            ResponseDistributionShape.CENTERED -> if (range >= 3.0) {
+            ResponseDistributionShape.CENTERED -> if (assessmentId == "assessment-psychopathy") {
+                if (range >= 3.0) "중간 수준의 선택 경향 응답이 중심이지만, 일부 문항에서는 차이가 크게 나타나요."
+                else "중간 수준의 선택 경향 응답이 중심이에요."
+            } else if (range >= 3.0) {
                 "중간 수준의 응답이 중심이지만, 일부 문항에서는 경험의 정도가 크게 달라져요."
             } else {
                 "중간 수준의 응답이 중심을 이루고 있어요."
@@ -311,7 +320,11 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오지는 않는다는 응답이 더 많아요."
-                EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+                    "해당 행동이나 선택 경향을 낮게 보고한 응답이 더 많아요."
+                } else {
+                    "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+                }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호의 강도가 낮거나 균형에 가까운 응답이 더 많아요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
@@ -320,7 +333,11 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크다는 응답이 더 많아요."
                 EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가온다는 응답이 더 많아요."
-                EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+                    "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많아요."
+                } else {
+                    "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
+                }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호가 비교적 뚜렷한 응답이 더 많아요."
             }
             ResponseDistributionShape.MIXED -> when (metric) {
@@ -359,7 +376,13 @@ internal object AssessmentNarrativeInsightComposer {
                         "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
                     else -> "경험이 다가오는 강도는 대체로 비슷하지만, 체감이 달라질 때도 있어요."
                 }
-                EvidenceMetric.ENDORSED_BEHAVIOR -> when {
+                EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+                    if (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) {
+                        "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 큰 폭으로 달라져요."
+                    } else {
+                        "문항에 따라 해당 행동이나 선택 경향을 보고한 정도가 달라져요."
+                    }
+                } else when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "이 영역에서의 행동 방식은 일상에서 비교적 한결같이 이어져요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
