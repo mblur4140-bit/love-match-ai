@@ -13206,3 +13206,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 사용자 요청/이유: 무한 리포트 서술형 오류검증의 실제 결과 누락 없이 기록.
 - 실제 CI: `e503569baa02a69b87e81c2d82fa248e9f3e5cf7` run 51911935797/job 160498999450 checkout SHA 일치, 기존 테스트의 Unresolved reference 'generalText' 오류로 compileDebugUnitTestKotlin 실패. 이를 고친 `5f39ae00079372292c17c68b96712812137d9dbf` run 51912125616/job 160499601666 checkout SHA 일치 및 :app:testDebugUnitTest, BUILD SUCCESSFUL(1m 22s) 확인. 반복 정보 보존 수정 `0c1ee032f8a3f3c8028c7f90903b909233dba66c` run 51912272756/job 160500073207 checkout SHA 일치 및 :app:testDebugUnitTest, BUILD SUCCESSFUL(1m 37s) 확인. 3개 수정의 후속 통합 소스 검증 성공. 단위 테스트는 임상 타당도/실기기 검증과 다름.
 - 기준 커밋: `aa470033e3be4b418f44d1966f48af0dcdf54f83`. 정확한 diff: 기존 WORK_LOG 유지, 이 항목만 끝에 append. 병행 후속 커밋이 있으면 각각의 CI와 구분. APK 미빌드·실기기 미검증. 마지막 성공 APK run 51744743068/artifact 17832591368/source a6a3142d6982a7adb324bcc3b0b12d2d0a4b9310으로 이번 작업 반영본 아님.
+
+
+### 2026-12-26 16:00:26 KST — BIP-17 시기 응답과 횟수 미확정 반복 응답의 결합 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 양극성 관련 자기보고 검사(131) 일반·전문 리포트
+- 대형 기능 모듈: 비수치 반복 경험과 별도 시기 맥락의 조합 해석
+- 작은 세부 모듈: `DraftAssessmentBankTest.bipolarTimingAnswerRemainsAuthoritativeWhenRecurrenceCountIsUnknown`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 횟수 미확정 반복 응답과 별도 BIP-17 시기 확인 응답이 같은 리포트에 들어갈 때 서로 모순되지 않는지 검증해야 함.
+- 변경 내용: BIP-01·02의 반복/횟수 미상 응답과 BIP-17의 동일 시기·서로 다른 시기·기억 어려움 세 조합을 실제 기존 선택지로 구성. 일반·전문 리포트가 각 시기 응답을 정확히 반영하면서 반복 횟수를 추정하지 않고, 더 이상 시기 확인 불가 문장을 중복 생성하지 않는지 검사.
+- 기준 커밋: `e2538a06627c5f6fd7e46a3127f175401beed0ed`; 테스트 변경 커밋: `c5228370d1f687ca3e7c0ee94b7193566e05cc06`.
+- 검증 상태: GitHub 저장 확인. BIP-17 조합 테스트와 전체 CI 대기. APK 미빌드.
