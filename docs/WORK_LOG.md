@@ -10325,3 +10325,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `70f1884879a47614a1e920554fb8bf135d037f06`.
 - 회귀 테스트 커밋: `f1bcaae11dca0d486ec5334d11d2f1270c00610e`.
 - 검증 상태: 소스 및 테스트 저장 확인. CI 결과 대기; 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:48:25.573+09:00 KST — 일반·전문 리포트의 미점수 응답 제외 사실 명시
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술형 리포트 엔진
+- 대형 기능 모듈: 검사 응답 근거의 일반·전문 리포트 해석
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `limitedEvidenceNarrative`, `unscoredResponseNote`
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: '잘 모르겠다/판단하기 어렵다' 응답은 답변 완료로 집계되지만 점수에서 제외된다. 기존에는 근거가 적은 전문 리포트 일부에서만 제한을 설명하고, 일반 리포트와 근거가 적은 영역에서는 제외 사실이 드러나지 않아 독자가 응답 근거의 범위를 오해할 수 있었다.
+- 변경 내용: 점수화되지 않은 응답이 있는 영역은 일반·전문 리포트 모두에서 제외 항목 수와 점수 반영 여부를 명시한다. 근거가 3개 미만인 영역에도 동일한 투명성 문구를 추가하고, 충분한 근거가 있는 영역의 기존 전문 설명은 제외 개수를 표시하도록 구체화했다. 점수, 채점, 응답 완료율, 진단·유형 판정은 변경하지 않았다.
+- 기준 브랜치 HEAD: `9aa9e48b6019eca70f9aef6a84a92c63101b5ff5`.
+- 소스 결과 커밋: `c251383cd5b140b4529f12d1354971d4f1becf11`.
+- 검증 상태: 소스 저장 및 브랜치 반영 확인. 회귀 테스트 추가 및 CI 검증 대기. APK 미빌드, 실기기 UI 미검증.
