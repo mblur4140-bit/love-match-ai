@@ -933,7 +933,7 @@ internal object DraftAssessmentEngine {
             .filter(::isUnquantifiedBipolarRecurrence).distinctBy { it.questionId }.size
         if (count == 0) return null
         return if (professional) {
-            "변화가 반복됐다고 보고했지만 정확한 횟수를 알기 어려운 ${count}개 문항은 정량 평균에서 제외했습니다. 문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않으며, 이러한 변화가 같은 시기에 있었는지는 이 응답만으로 확인할 수 없습니다."
+            "변화가 반복됐다고 보고했지만 정확한 횟수를 알기 어려운 ${count}개 문항은 정량 평균에서 제외했습니다. 문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않습니다."
         } else {
             "변화가 반복됐다고 답한 ${count}개 문항에서는 구체적인 횟수를 기억하기 어려웠어요. 반복을 보고했다는 정보는 남기되 횟수는 추정하거나 점수에 넣지 않았어요."
         }
