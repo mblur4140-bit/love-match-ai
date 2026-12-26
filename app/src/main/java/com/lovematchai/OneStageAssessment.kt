@@ -1726,7 +1726,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                                 professionalLines = emptyList(),
                                 commonLines = when(test) {
                                     OneStageTestId.NBTI -> listOf("자기보고 선택 방향 · $signal")
-                                    OneStageTestId.ADHD -> listOf("자기보고 응답 신호 평균 · $signal / 4")
+                                    OneStageTestId.ADHD -> listOf("자기보고 응답 평균 · $signal / 4")
                                     else -> emptyList()
                                 },
                                 signal = d.meanSignal.takeIf { test == OneStageTestId.ADHD || test == OneStageTestId.PSYCHOPATHY }
