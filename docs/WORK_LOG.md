@@ -14996,3 +14996,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `74455ef9f2c07507fb0d1280ff669233617cb1b4`
 - 소스 변경 커밋: `3c1a9df3c8ef9f39d246539d6d0266d5c7c42d17`
 - 검증 상태: 질문은행의 세 안전 문항과 공공기관 안내를 대조해 문구를 구성했다. 세 문항 각각의 양성 응답 회귀 테스트 및 CI는 후속 작업으로 진행 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:40:48+09:00 KST — 안전 문항별 리포트 행동 안내 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 우울감·기분 변화, 음주 경험, 식사·신체 경험 검사 리포트 (ACTIVE)
+- 대형 기능 모듈: 안전 확인 응답 분리 및 일반·전문 리포트 행동 안내 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.safetyConcernReportsGiveQuestionSpecificActionableGuidance`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 2단계 안전성 보완이 실제 긍정 응답에서 작동하고, 안전 응답이 점수에 섞이지 않는지 회귀 검증.
+- 변경 내용: MOOD-13, ALC-12, ATE-16 각각에 대해 나머지 문항을 건너뛰고 안전 문항의 '있었다'를 선택하는 테스트를 추가했다. 각 경우 정확한 safety flag ID, 점수 null/score count 0, 일반·전문 리포트의 해당 상황 안내 핵심 문구를 확인하며, 음주·섭식 안전 안내에 자살예방상담전화 문구가 잘못 섞이지 않는지도 확인한다.
+- 기준 커밋: `eb2dfc78a3459d7886f82bcf5adf653884aa1ebd`
+- 테스트 변경 커밋: `292c7a238fb6af5cafecb7745b3096d75e15c6ce`
+- 검증 상태: 회귀 테스트를 공식 브랜치에 기록했다. CI 실행 및 테스트 통과 여부는 후속 확인 예정. APK 미빌드, 실기기 UI 미검증.
