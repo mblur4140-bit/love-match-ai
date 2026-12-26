@@ -12158,3 +12158,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
          assertTrue(result.generalText.contains("대처 자원과 회복 여지"))
          assertTrue(result.professionalText.contains("전환 조건"))
 ```
+
+
+### 2026-12-26 15:26:01 KST — 사이코패스 성향 4개 영역을 ADHD 실행 부담 서술과 분리
+
+- 앱 페이지: 검사 허브 → 사이코패스 성향 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 영역별 해석
+- 작은 세부 모듈: `OneStageScoring.domainMeaning` 및 `oneStageDomainNarrative`의 PSYCHOPATHY 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사이코패스 성향 검사의 자기중심성·물질/보상 지향·냉담성·충동성 점수를 ADHD와 같은 '실행 부담 신호'로 설명해 측정 대상과 서술이 어긋날 수 있었음. 특히 영역 의미가 타인을 배려하는 방식으로 적혀 있어 높은 선택 경향과 문장이 충돌했음.
+- 변경 내용: 네 영역을 실제로 측정하는 선택 경향의 중립적 표현으로 명명하고, 낮음·중간·높음 결과를 이번 응답에서 해당 선택 경향이 두드러지지 않음·상황에 따라 달라짐·비교적 뚜렷함으로 서술. ADHD의 실행 부담 문장은 그대로 유지. 실제 질문은행의 네 영역 각각에서 낮은 신호와 높은 신호를 넣어 서술이 일치하는지 회귀 테스트 추가.
+- 기준 브랜치 커밋: `518346e1bb9f031d7fa63683f149916c1fb959f5`.
+- 소스 수정 커밋: `4266909963af41dd32419b6cee5ed772caf978dc`.
+- 회귀 테스트 커밋: `518346e1bb9f031d7fa63683f149916c1fb959f5`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
