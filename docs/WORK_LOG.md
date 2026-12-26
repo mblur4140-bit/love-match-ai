@@ -12430,3 +12430,56 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 이유: 직전 로그 항목에 최초 테스트 수정의 기준 커밋을 `1142adf0044ed61a60c7ec263d34d17cb4e7add9`로 기재했으나, GitHub commit API에서 `02eb732e0f3355f3edbe3e9ddf1c4809aefe93c0`의 실제 parent가 `39713ee4cefde5d4ac1b5a6692940246deb36094`임을 확인함.
 - 정정 내용: 최초 테스트 수정의 정확한 기준 커밋은 `39713ee4cefde5d4ac1b5a6692940246deb36094`임. 이전 로그를 삭제·덮어쓰지 않고 본 항목으로 정정 이력을 추가.
 - 검증 상태: GitHub commit API의 parent SHA 직접 확인. 코드 변경 없음.
+
+
+### 2026-12-26 15:29:32 KST — 사이코패스 중간 밴드의 미측정 상황 변동 추정 문구 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 일반 리포트
+- 대형 기능 모듈: 단일검사 중간 밴드의 맥락·행동 제안 서술
+- 작은 세부 모듈: `OneStageScoring.oneStageBehaviorContext`의 PSYCHOPATHY 중간 밴드 4개 영역
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 변경 이유: 중간 평균은 응답의 평균 수준만 보여 주며 실제 상황에 따라 응답이 달라졌다는 근거가 아닌데, 중간 밴드 맥락 문장이 상황에 따라 선택이 달라질 수 있다고 서술해 측정되지 않은 변동을 암시할 수 있었음.
+- 변경 내용: 자기중심성·물질/보상 지향·냉담성·충동성 중간 밴드의 맥락 문장을 상황별 차이 추정에서 판단 기준을 살펴보는 중립적 성찰 제안으로 변경.
+- 기준 커밋: `f6265f43e266a194bad2d27a8d9199d4e9a2b0cc`.
+- 소스 수정 커밋: `955c2eb94aa5c4b6db55dcb66e4f62595e6ea193`.
+- 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
+
+### 2026-12-26 15:29:52 KST — 사이코패스 중간 밴드의 미측정 상황 변동 표현 방지 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 단일검사 영역별 저·중·고 밴드 회귀 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.psychopathyDomainsDescribeMeasuredChoiceTendenciesWithoutAdhdBurdenLanguage`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`
+- 변경 이유: 중간 평균 관찰 문장을 중립화한 뒤에도 영역별 맥락 제안에 '달라질 수 있다'는 미측정 변동 표현이 남지 않는지 확인해야 했음.
+- 변경 내용: 네 영역 각각의 중간 응답에서 '달라질 수 있습니다' 및 '상황에 따라 다르게 나타날 수 있습니다'가 없는지 assertion 추가.
+- 기준 커밋: `955c2eb94aa5c4b6db55dcb66e4f62595e6ea193`.
+- 회귀 테스트 커밋: `39713ee4cefde5d4ac1b5a6692940246deb36094`.
+- 검증 상태: GitHub 저장 확인. 후속 CI 전체 단위 테스트 대기. APK 미빌드.
+
+### 2026-12-26 15:31:12 KST — 3지선다 고신호 회귀 fixture의 유효한 선택 인덱스 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 단일검사 저·고 신호 응답 fixture
+- 작은 세부 모듈: `OneStageNarrativeContextTest.highAdhdSignalsRetainRelevantPracticalSupport`, `psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`
+- 변경 이유: 테스트용 `questions()` helper는 선택지 3개(인덱스 0~2)를 만들지만 고신호 테스트가 인덱스 4를 사용해 실제 답변이 선택되지 않는 잘못된 fixture였음.
+- 변경 내용: 두 고신호 테스트의 답변 인덱스를 마지막 선택지인 2로 변경. 실제 선택지의 원점수는 4점으로 유지되므로 고신호 조건은 그대로 검증.
+- 기준 커밋: `793db50c75ced9c4e9fff2209295b3fc1d8fa38e`.
+- 테스트 수정 커밋: `e0754f9734b71928314130b30a1d025e63bc5f2a`.
+- 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
+
+### 2026-12-26 15:31:49 KST — 사이코패스 중간 밴드 assertion을 중립 관찰 문장으로 재정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 단일검사 중간 밴드 표현 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.behaviorReportsUseTheForwardZeroToFourSignalBands`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`
+- 변경 이유: 직전 테스트 커밋에서 중간 평균의 표현을 '상황에 따라 달라지는 모습'으로 되돌렸으나, 실제 생성기는 근거가 부족한 상황 변동 추정을 제거하고 '중간 범위'로 표현하도록 수정되어 있었음.
+- 변경 내용: assertion을 실제 생성 문장인 `선택 경향은 중간 범위로 나타났습니다.`로 재정정. 상황 변동 문구를 다시 요구하지 않도록 유지.
+- 기준 커밋: `01e93c2bae0c62be05ef19a7be49223833fd37cf`.
+- 테스트 수정 커밋: `5199b6e563961f30379e03c3e9552d46bca9eb5a`.
+- 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
