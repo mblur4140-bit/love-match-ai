@@ -15911,3 +15911,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: ddaa56a79258960d43f6304d1ad2ffcbe03ee473
 - 결과 커밋: ddaa56a79258960d43f6304d1ad2ffcbe03ee473
 - 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 상태 문서만 변경, WORK_LOG 별도 append-only 기록.
+
+
+## 2026-12-27 KST — 빠른 재개 인덱스에 DB migration 감사 상태 반영
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: 회원가입·프로필 DB 스키마 정합성 감사
+- 작은 세부 모듈: docs/RESUME.md
+- 사용자 요청/이유: 새 세션에서 최신 README 수정 및 migration trigger 관련 핵심 발견을 즉시 파악하도록 재개 인덱스를 갱신.
+- 변경 파일: docs/RESUME.md — 초기 DB SQL 목록과 최신 앱 필드의 차이, trigger 생성 migration과 함수 교체 migration의 구분, 운영 DB 적용 미확인 상태 및 CURRENT_WORK_STATE 상세 섹션 참조를 추가.
+- 기준 커밋: 4916910fb45ceb43058f61ea878f160104fdb92c
+- 결과 커밋: 4916910fb45ceb43058f61ea878f160104fdb92c
+- 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. WORK_LOG 별도 append-only 기록.
