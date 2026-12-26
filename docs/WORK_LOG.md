@@ -14136,3 +14136,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 직전 검증 결과 기록의 실제 반영 커밋 SHA를 별도 이력으로 추가.
 - 검증 상태: 직전 로그 커밋이 `theme2-current` HEAD로 반영된 사실 확인. 본 SHA 확정 항목의 결과 커밋은 다음 조회에서 확정.
+
+
+
+## 2026-12-26T23:23:19+09:00 KST — 여러 강점 이야기의 동일 대비 영역 반복 선택 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 서술 생성 인프라의 정적 검증
+- 대형 기능 모듈: 자기이해 리포트의 자원 이야기 매칭 및 영역 간 대비 문장 생성
+- 작은 세부 모듈: `AssessmentNarrativeStoryMatcher.match`, `relatedContrast`, `AssessmentNarrativeStoryComposer.compose`, `AssessmentNarrativeStoryMatcherTest`, `DraftAssessmentBank.byRoute(123)`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 이전 검증 순서에 따라 여러 영역에서 동일 행동 근거나 대비 설명이 반복되는지 확인.
+- 변경 내용/확인 결과: 자기이해 검사(route 123)는 자기 수용, 자기 신뢰, 실수 후 자기 대우, 외부 평가 영향의 네 자원 영역과 이에 대응하는 네 개의 고정 이야기 매핑을 갖는다. `AssessmentNarrativeStoryMatcher.match`는 서로 다른 storyId의 적격 매칭을 최대 2개 반환한다. 각 자기이해 매칭은 `relatedContrast`를 독립 호출하고, 이 함수는 현재 이야기의 facet만 제외한 뒤 점수화 근거가 3개 이상이며 LOWER_SIGNAL인 다른 자원 facet 중 첫 번째 하나를 선택한다. 이미 앞선 이야기에서 사용된 대비 facet을 제외하는 공유 상태나 전역 중복 제거는 없다. 따라서 두 개 이상의 자원 이야기가 적격이고, 두 이야기 모두에서 동일한 단일 낮은 자원 facet이 첫 번째 대비 후보가 되는 응답 조합에서는 같은 대비 영역이 두 이야기의 일반·전문 문장에 반복 삽입되는 구조가 확인된다. 이야기 자체는 서로 다르지만 대비 설명의 근거가 중복되는 경우다.
+- 테스트 공백: `AssessmentNarrativeStoryMatcherTest`는 단일 매칭의 대비 라벨 및 복수 부담 facet 처리 등을 확인하지만, 둘 이상의 self-view story match가 동일 contrastFacetId를 공유하지 않는지 검증하는 테스트는 확인되지 않았다. `AssessmentNarrativeStoryIntegrationTest`의 복수 이야기 테스트도 이야기 도입과 공통 주의문을 검사할 뿐 대비 facet의 전역 중복은 단언하지 않는다.
+- 판정/조치: 단순한 문구 유사성이 아니라 실제 조립 경로에서 발생 가능한 중복 선택 결함으로 분류한다. 이번 요청은 연속 오류검증이므로 제품 소스·테스트는 수정하지 않고 로그에 재현 조건과 테스트 공백을 기록한다. 후속 수정 시에는 대비 facet을 이야기 간 한 번만 사용하도록 선택 단계에서 관리하거나, 조립 단계에서 동일 대비 설명을 한 번만 노출하도록 해야 하며, 서로 다른 story의 고유 전환 조건과 근거 설명은 보존해야 한다.
+- 기준 커밋: `e65b56a76bbb6c67e3d95e1770aadd440708f499`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 최신 공식 HEAD의 매처·서술 조립 코드와 기존 테스트 정적 검토 완료. 해당 조합을 위한 신규 단위 테스트 및 Gradle 테스트는 실행하지 않음. APK 미빌드, 실기기 UI 미검증.
