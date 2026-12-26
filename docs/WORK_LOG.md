@@ -16724,3 +16724,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `c081017d08c83f63641e221799bf1b0c7492f04e`.
 - 결과 커밋 SHA: `aecc686a7d70563f7b61aff03862e6ad32a268cf`.
 - 검증 상태: 설명 문구 및 접근성 텍스트 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:53:15.124+09:00 KST — 자폐 발달 맥락 문장의 응답 수 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.autismDevelopmentalHistoryNarrative / Kotlin string interpolation
+- 사용자 요청/이유: 응답 근거량을 정확히 표시하고 수정된 리포트가 CI에서 컴파일·회귀 검증되도록 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 변경 내용: CI #3096/#3098에서 Kotlin이 문자열 내 `$it개`를 변수명 `it개`로 해석해 미해결 참조 오류를 보고했다. `${it}개`로 명시해 응답 제외 수의 문자열 보간을 수정했다. 문장 의미·점수·테스트 조건은 변경하지 않았다.
+- 기준 HEAD SHA: `40387e6fd5898c0efbfed49eef3e4f9d39339b01`.
+- 결과 커밋 SHA: `a18409e84f1c510f6035d6dcf02a045200ad9de0`.
+- 검증 상태: 코드 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 이전 #3096/#3098은 동일 `$it개` Kotlin 컴파일 오류로 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
