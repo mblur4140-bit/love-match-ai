@@ -297,6 +297,8 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             assertTrue(result.generalText.contains(expectedGeneral))
             assertTrue(result.professionalText.contains(expectedProfessional))
+            assertTrue(result.generalText.contains("점수에 더하지 않은 맥락 정보"))
+            assertTrue(result.professionalText.contains("점수에 합산하지 않은 맥락 정보"))
             val selectedText = DraftAssessmentEngine.optionsFor(test, timingQuestion)[choice].text
             assertFalse(result.generalText.contains(selectedText))
             assertFalse(result.professionalText.contains(selectedText))
