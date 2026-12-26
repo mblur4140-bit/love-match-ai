@@ -15102,3 +15102,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `cff8da466e24cdd057dfd457e425890bbbfc037e`
 - 테스트 변경 커밋: `9b715d8a76ca62d9e0c2a04ca6d3de72f18056ae`
 - 검증 상태: 회귀 테스트를 공식 브랜치에 기록했다. CI 실행 및 결과 확인 대기. APK 미빌드, 실기기 UI 미검증.
+
+ 
+## 2026-12-27T02:07:18+09:00 KST — EMP 영역 분리 사실 정정 및 ACTIVE 서술 장면 범위 감사
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공감 능력 검사 일반/전문 리포트 및 추가 18개 검사 공통 리포트 (ACTIVE)
+- 대형 기능 모듈: DraftAssessmentEngine 영역별 장면 도입, 의미별 저근거 서술, 검사별 장면 매핑
+- 작은 세부 모듈: DraftAssessmentBankTest.empathyDiscomfortAndCopingDomainsRetainDistinctScenesAndMeanings, storyScene, domainNarratives
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: ACTIVE 추가 18개 검사 전체의 서술 중복·상충·개인화 누락 감사 확대. 이전 EMP 회귀 테스트와 01:38·01:40·01:47 로그의 “동일 도메인에서 서로 다른 의미 그룹” 설명이 실제 질문은행의 도메인 라벨과 일치하는지 재검증.
+- 사실 정정: 공식 질문은행에서 EMP-09/10은 '공감 상황의 불편감', EMP-17/18은 '공감 상황의 감정 구분·대처 자원'으로 서로 다른 두 도메인이다. 후자는 storyScene 조건 순서상 '대처 자원' 장면을 사용한다. 따라서 이전 기록의 “EMP-09/10과 EMP-17/18이 같은 도메인 아래 별도 의미 그룹” 및 이를 근거로 한 현재 활성 경로의 장면 중복 재현 주장은 부정확했다. 기존 domainNarratives의 동일 도메인 중복 방지 코드는 향후 동일 도메인에 다중 의미 그룹이 생기는 경우를 위한 방어적 처리이며, 현재 EMP 데이터는 그 경로를 직접 재현하지 않는다.
+- 테스트 변경: 기존 테스트 이름·기대를 실제 구조에 맞게 정정했다. 불편감/대처 자원이 별도 도메인임을 명시하고, 각 도메인에 해당하는 서로 다른 장면 도입 문장이 일반·전문 리포트에 각각 정확히 한 번 표시되며 두 의미별 저근거 설명이 모두 남는지 확인한다.
+- 추가 정적 감사: 실제 18개 Draft 검사에서 381개 질문, 75개 고유 영역명을 대조했다. 점수화 영역의 장면 매핑 누락은 발견되지 않았으며, '안전 확인'과 '외상 경험 맥락'은 각각 안전/맥락 비점수 영역으로 의도된 예외다. 각 검사 내부에서 서로 다른 점수화 영역이 동일한 장면 도입 문구를 중복 사용하는 조합은 확인되지 않았다.
+- 기준 커밋: bc1d5096654557961023fbcf5d22df094f942b77
+- 테스트 변경 커밋: bba619119d1ff64654307c6378e784630d920306
+- 검증 상태: 질문은행·장면 매핑·리포트 grouping을 대조해 이전 설명의 부정확성을 확인하고 테스트를 수정했다. CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
