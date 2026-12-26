@@ -191,6 +191,27 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun empathyDomainIntroducesItsSharedSceneOnceAcrossDistinctMeanings() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        listOf("EMP-09", "EMP-10", "EMP-17", "EMP-18").forEach { id ->
+            val index = test.questions.indexOfFirst { it.id == id }
+            answers[index] = 4
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val sharedScene = "이 영역은 공감 상황의 감정 구분·대처 자원에 관한 응답 경향을 살펴봅니다."
+
+        listOf(result.generalText, result.professionalText).forEach { report ->
+            assertEquals("The shared domain scene must appear once per report",
+                1, report.split(sharedScene).size - 1)
+            assertTrue("Symptom/discomfort interpretation must remain present",
+                report.contains("이 설명에 매우 동의했어요."))
+            assertTrue("Personal-resource interpretation must remain present",
+                report.contains("이 자원에 관한 설명이 자신의 모습과 매우 가깝게 나타났어요."))
+        }
+    }
+
     @Test fun bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods() {
         val test = DraftAssessmentBank.byRoute(131)!!
         val timingQuestion = test.questions.first { it.id == "BIP-17" }
