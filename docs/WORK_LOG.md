@@ -14352,3 +14352,24 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
 - 검증 상태: route 124 실문항·매처·컴포저·최종 리포트 조립 및 관련 테스트 정적 검토 완료. 전체 ACTIVE 21개 전수 실행 미수행. Gradle 미실행, APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T23:59:50.495+09:00 KST — 안전 확인 응답과 강점 이야기 동시 출력 가능성 검증
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·진행률·일반/전문 리포트 (공통 리포트 경로)
+- 대형 기능 모듈: ACTIVE 검사 응답 의미 분류·안전 플래그 수집·강점 이야기 매칭·리포트 서술 조립
+- 작은 세부 모듈: `DraftAssessmentEngine.customRule`, `DraftAssessmentEngine.analyze`, `AssessmentNarrativeStoryMatcher.rules`, `AssessmentNarrativeStoryComposer.compose`, `generalNarrative`, `professionalNarrative`, `DraftAssessmentBankTest.reverseScoringContextAndSafetyItemsAreExplicit`, `professionalReportOmitsUnscoredSafetyAndUncertainDomainHeadings`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 이전 차수의 후속 과제로, 안전 확인 응답이 강점 이야기 뒤에 밀리거나 긍정 서사와 동시에 출력되어 안전 의미를 약화하는지 확인.
+- 기준 상태: `theme2-current` HEAD `4cdd1b5bfde7ff5bd2dee27837aa134bdffdae2e`. 필수 AI/프로젝트 규칙, 메뉴 상태, 페이지 모듈 지도 및 최신 작업 로그를 다시 확인. ACTIVE 검사 범위는 라우트 114–116 및 118–135의 21개 검사이며 HOLD/RETIRED는 건드리지 않음.
+- 안전 문항 규칙: 현재 공통 `customRule`에서 안전 확인 문항은 `MOOD-13`(route 118), `ALC-12`(route 127), `ATE-16`(route 128)이다. 세 문항은 `SAFETY_CHECK`, 점수 null, `NONE` polarity로 정의되고, “있었다” 선택지만 `safetyConcern=true`로 표시된다. 해당 customRule은 fallback 규칙보다 먼저 반환되므로 fallback의 `finalOptions` 변환과 혼동하지 않으며, 실제 선택 응답은 `evidence.filter { it.safetyConcern }`로 `safetyFlags`에 수집된다.
+- 강점 이야기 매칭 규칙: 현재 matcher의 허용 prefix는 `SE-`, `STR-`, `EMO-`, `EMP-`뿐이며 각 규칙은 PERSONAL_RESOURCE 의미·최소 3개 적격 응답·일치 insight·지원되는 resource finding을 요구한다. 안전 문항 prefix인 `MOOD-`, `ALC-`, `ATE-`는 어떤 story rule에도 포함되지 않는다. 따라서 현재 명시된 안전 문항이 존재하는 검사에서 강점 이야기 matcher가 동시에 활성화되는 경로는 확인되지 않았다. route 118은 증상 전용이라 story가 없고, route 127은 ALC 안전 항목이지만 ALC story rule이 없으며, route 128은 ATE 자원 문항들이 각 1개 응답 facet으로 분리되어 최소 3개 반복 자원 근거를 충족하지 못한다.
+- 출력 순서: 공통 조립 함수는 storyText 뒤에 안전 안내를 붙인다. 일반 리포트는 “건강이나 안전과 관련해 별도로 살펴볼 응답이 있습니다…”를, 전문 리포트는 “건강과 안전에 관한 응답” 섹션을 safetyFlags가 비어 있지 않을 때 출력한다. 현재 안전 문항 검사와 story matcher 규칙은 서로 분리되어 있어 이 순서가 실제로 안전 문항 리포트의 강점 서사에 의해 밀리는 결함으로 이어지는 상황은 재현되지 않는다.
+- 기존 테스트: `reverseScoringContextAndSafetyItemsAreExplicit`는 route 118/127/128의 안전 의미, 안전 플래그 수집 및 점수 제외를 검사한다. `professionalReportOmitsUnscoredSafetyAndUncertainDomainHeadings`는 안전 응답만 있는 경우 전문 리포트의 안전 섹션을 확인한다. 다만 story와 안전 플래그가 함께 존재하는 인위적 프로필의 최종 순서·우선순위를 고정하는 테스트는 없다. 현재 ACTIVE 데이터에는 그 조합을 만드는 story rule이 없어 제품 결함으로 판정하지 않는다.
+- 판정: 안전 응답 보존·점수 제외·안내 출력은 코드와 기존 테스트에서 확인했다. 강점 이야기와 안전 문항의 실제 동시 출력 경로는 현재 ACTIVE story rule 구성에서 발견되지 않았다. 따라서 제품 코드/테스트 변경은 보류하고, 향후 안전 문항이 있는 검사에 PERSONAL_RESOURCE story rule을 추가할 때 동시 출력 우선순위 회귀 테스트를 추가해야 한다는 검증 공백만 기록한다.
+- 테스트/CI: 관련 테스트 코드를 정적으로 확인했으며 이번 차수 Gradle 테스트는 실행하지 않았다. 작업 로그 커밋에 의해 시작된 Theme 2 validation run #2798 (ID `51964502107`)은 확인 시점에 `in_progress`, 대상 SHA `4cdd1b5bfde7ff5bd2dee27837aa134bdffdae2e`였다. 완료 결과는 아직 확인되지 않았다. workflow는 `gradle :app:testDebugUnitTest --stacktrace`만 수행하고 APK 패키징은 하지 않는다.
+- 기준 커밋: `4cdd1b5bfde7ff5bd2dee27837aa134bdffdae2e`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 검증 결과만 `docs/WORK_LOG.md` 끝에 append-only 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 안전 문항 3개와 현재 강점 이야기 rule prefix 간 정적 대조 및 기존 테스트 assertion 확인 완료. 모든 ACTIVE 검사 응답 조합 실행 미수행. Gradle 결과 대기 중, APK 미빌드, 실기기 UI 미검증.
