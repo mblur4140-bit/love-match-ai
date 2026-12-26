@@ -842,17 +842,6 @@ internal object DraftAssessmentEngine {
             domainNarrative(domain, professional)
         }
 
-    private fun domainMeasureLabel(domain: DraftDomainResult): String {
-        val metric = metricLabel(domain.metric)
-        return when (domain.meaning) {
-            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "경험 신호 · $metric"
-            DraftSignalMeaning.PERSONAL_RESOURCE -> "활용 자원 · $metric"
-            DraftSignalMeaning.PATTERN_ENDORSEMENT -> "반복 패턴 · $metric"
-            DraftSignalMeaning.CONTEXT_ONLY -> "상황 맥락"
-            DraftSignalMeaning.SAFETY_CHECK -> "안전 확인"
-        }
-    }
-
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null
@@ -1200,16 +1189,13 @@ internal object DraftAssessmentEngine {
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
-        val scores = domain.evidence.mapNotNull { it.interpretedScore }
-        val range = if (scores.size >= 2) scores.maxOrNull()!! - scores.minOrNull()!! else 0.0
         val scene = storyScene(domain.domain)
         val story = storyLevel(mean, domain.meaning, domain.metric)
         val opening = "$scene $story"
-        val contextualOpening = opening
         val personalizedStory = AssessmentNarrativeEngine.domainStory(narrativeEvidence(domain), professional)
         if (!professional) {
             return listOfNotNull(
-                contextualOpening,
+                opening,
                 personalizedStory,
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
