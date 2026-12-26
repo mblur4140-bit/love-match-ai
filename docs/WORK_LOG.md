@@ -14623,3 +14623,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `40c609fedf4570a1a148f3f3ffd2f38d9fe71a92`
 - 테스트 변경 커밋: `26f3a86c90d921fb201c0be97b4c9319f1d23fb6`
 - 검증 상태: 실패 로그와 실제 `domainNarrative` 분기 대조로 기대값 정합 확인. 새 커밋의 CI 단위 테스트는 아직 미실행/대기. APK 빌드 및 실기기 UI 검증 안 함.
+
+
+## 2026-12-27T00:55:03+09:00 KST — 양극성 지속 기간 제외 안내 회귀 테스트 CI 통과
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 서술 로직 및 단위 테스트 검증
+- 대형 기능 모듈: 양극성 지속 기간 응답의 비채점 처리 및 일반·전문 리포트 문구
+- 작은 세부 모듈: `domainNarrative`, `unscoredResponseNote`, `DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 최신 테스트 수정의 CI 결과를 확인하고 이전 실패 기록에 성공 여부를 후속으로 남김.
+- 검증 결과: 테스트 변경 커밋 `26f3a86c90d921fb201c0be97b4c9319f1d23fb6`의 Theme 2 validation #2823 (run ID `51971063007`)에서 canonical source 확인 및 `gradle :app:testDebugUnitTest --stacktrace`가 성공했고 로그에 `BUILD SUCCESSFUL in 1m 35s`가 확인됨. 최신 로그 포함 HEAD `2ac1e2b44852dbcb73bac7031029e24f84fbe8d5`의 #2824 (run ID `51971074076`)도 같은 단위 테스트 명령이 `BUILD SUCCESSFUL in 1m 31s`로 완료됨.
+- 기준 커밋: `2ac1e2b44852dbcb73bac7031029e24f84fbe8d5`
+- 로그 변경 커밋: 후속 기록
+- 정확한 diff 요약: CI #2823/#2824 성공 결과, run ID, 검증 명령 및 APK 미패키징 사실을 본 항목으로 append.
+- 검증 상태: 양극성 혼합 지속 기간 회귀 테스트를 포함한 현재 단위 테스트 스위트 CI 통과. APK 미빌드, 실기기 UI 미검증.
