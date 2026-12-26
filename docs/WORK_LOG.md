@@ -16362,3 +16362,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 0c9292658c735f07283af42db7ff32ece6b33d1d.
 - 결과 커밋 SHA: 4449d0e4071f774b4ce6d39ef204549d84ab92da.
 - 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. CI/단위 테스트 결과는 확인 전이며 성공으로 간주하지 않는다.
+
+
+## 2026-12-27 08:09:21+09:00 KST — 선택 맥락 회귀 테스트 진단 문구 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·21개 검사 결과
+- 대형 기능 모듈: Draft 일반·전문 리포트 회귀 테스트
+- 작은 세부 모듈: DraftAssessmentBankTest.kt의 contextOptions 진단 메시지
+- 사용자 요청/이유: 선택지 재진술 방지 검증 실패 시 어떤 검사의 어느 리포트가 실패했는지 정확히 드러나야 한다.
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt.
+- 변경 내용: 두 contextOptions 미재인용 assertion의 진단 문자열에서 Kotlin 보간 기호 앞에 불필요하게 들어간 escape를 제거했다. 검증 조건과 강도는 변경하지 않았다.
+- 기준 커밋 SHA: 324a3ef81aa19b142f460daf8c613b5de6346941.
+- 결과 커밋 SHA: 8aab3aa309a379306f88aa476adc5498f1be3948.
+- 검증 상태: GitHub 테스트 파일 업데이트 커밋 성공. CI 결과는 확인 전이며 성공으로 간주하지 않는다.
