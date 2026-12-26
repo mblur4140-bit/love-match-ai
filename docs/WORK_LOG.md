@@ -13051,3 +13051,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: FREQUENCY·IMPACT·DURATION·EXPERIENCE_INTENSITY·ENDORSED_BEHAVIOR 다섯 측정 지표에서 명시적 맥락 태그가 없을 때 문항별 표현이 생성되고 '상황에 따라'·'때에 따라' 표현이 생성되지 않는지 검사.
 - 기준 커밋: `588cb3df4fb7e966e6a77f61c0460f8ad7c8e7c2`; 테스트 변경 커밋: `20b3bdee022dea567395b4d27ef5a56ff338877d`.
 - 검증 상태: GitHub 저장 확인. 최신 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:47:39 KST — 지표별 자원 대비 테스트 fixture·기대 문장 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 강점 이야기 회귀 테스트
+- 대형 기능 모듈: 측정 지표별 자원 대비 문장 검증
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.lessEstablishedResourceChallengeUsesGentleResponseBasedLanguage`, `lessEstablishedResourceChallengeUsesItsActualMeasurementMetric`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: CI run 2658에서 두 테스트 실패 확인. 기존 빈도 대비 fixture에 `contrastMeaning`이 빠져 실제 라벨을 찾지 못했고, IMPACT 전문 기대 문장은 구현의 '정도에 관한 응답' 표현과 불일치했음.
+- 변경 내용: 빈도 대비 fixture에 PERSONAL_RESOURCE 의미를 명시하고, IMPACT 기대 문장을 실제 생성 문구인 '자원이 일상에 보탬이 된 정도에 관한 응답은'으로 정렬. 제품 소스·채점·매칭 조건은 변경하지 않음.
+- 기준 커밋: `a51c4d0f2e329e18b78b6f2c23d4c41a0eae6c56`; 테스트 수정 커밋: `5f0db607a682d30967e12304a980dc4413193780`.
+- 검증 상태: GitHub 저장 확인. 최신 CI 전체 테스트 대기. APK 미빌드.
