@@ -4535,25 +4535,25 @@ private fun ReportInventoryScreen(
             for (stage in 0..lastCompletedCoreStage) {
                 if ("CORE_DNA_${stage + 1}" !in archivedKeys) {
                     val openHistoricalCore: () -> Unit = {
-                    val historical = CoreDnaNbtiCumulativeReportBuilder.buildHistorical(
-                        context, connection.accessToken, Long.MAX_VALUE
-                    )
-                    openedSnapshotText = buildString {
-                        append("이전 CORE DNA 기록 · LEVEL ").append(stage + 1).append('\n')
-                        append("이 기록은 이전 검사 체계에서 저장된 과거 결과입니다.\n\n")
-                        val stages = historical?.nbtiStageResults.orEmpty().filter { it.stage <= stage + 1 }
-                        stages.forEach { item ->
-                            append(item.stage).append("단계 · ").append(item.label).append(": ")
-                                .append(item.type).append(" · ").append(item.answeredCount).append("개 응답\n")
+                        val historical = CoreDnaNbtiCumulativeReportBuilder.buildHistorical(
+                            context, connection.accessToken, Long.MAX_VALUE
+                        )
+                        openedSnapshotText = buildString {
+                            append("이전 CORE DNA 기록 · LEVEL ").append(stage + 1).append('\n')
+                            append("이 기록은 이전 검사 체계에서 저장된 과거 결과입니다.\n\n")
+                            val stages = historical?.nbtiStageResults.orEmpty().filter { it.stage <= stage + 1 }
+                            stages.forEach { item ->
+                                append(item.stage).append("단계 · ").append(item.label).append(": ")
+                                    .append(item.type).append(" · ").append(item.answeredCount).append("개 응답\n")
+                            }
+                            if (stages.isEmpty()) append("현재 확인할 수 있는 세부 단계 기록이 없습니다.")
                         }
-                        if (stages.isEmpty()) append("현재 확인할 수 있는 세부 단계 기록이 없습니다.")
                     }
-                }
-                found += Triple(
-                    "이전 CORE DNA · LEVEL ${stage + 1}",
-                    "이전 검사 체계에 저장된 과거 결과 열람",
-                    openHistoricalCore
-                )
+                    found += Triple(
+                        "이전 CORE DNA · LEVEL ${stage + 1}",
+                        "이전 검사 체계에 저장된 과거 결과 열람",
+                        openHistoricalCore
+                    )
                 }
             }
         }
