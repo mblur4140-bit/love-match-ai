@@ -15340,3 +15340,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 21e7206c8065aa52ac3a380c2bea5b6d09243a92
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 세 감사의 소스·테스트 대조 결과와 #2892의 미완료 상태를 append-only 추가.
 - 검증 상태: 이번 감사는 공식 HEAD의 소스·기존 회귀 테스트·메뉴/페이지 규칙 문서 정적 대조이며 별도 로컬 Gradle 실행은 하지 않았다. CI #2892 미완료. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+## 2026-12-27T05:42:38+09:00 KST — 3개 독립 분석 계층 감사 및 CI #2893 일괄 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답 근거·강점 분석·리포트 서술 인프라의 비 UI 정적 감사
+- 대형 기능 모듈: (1) 단일 단계/추가 검사 근거 프로필 정규화, (2) 자원·선호 신호 분류 경계, (3) 일반·전문 리포트 핵심 패턴 및 강점 이야기 후보 구성
+- 작은 세부 모듈: AssessmentEvidenceProfileBuilder.fromOneStage/fromDraft; AssessmentPatternAnalyzer.analyze; AssessmentStrengthContextAnalyzer.analyze; AssessmentNarrativePlanner.plan; AssessmentNarrativeInsightComposer.compose; AssessmentNarrativeStoryComposer.compose; OneStageScoring 및 DraftAssessmentEngine 응답 변환 경로와 관련 단위 테스트
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가. 제품 소스·테스트는 변경하지 않음.
+- 사용자 요청/이유: 기존 3개 독립 작업 후 일괄 확인 cadence에 따라 다음 감사 묶음을 수행하고, 앞선 CI #2893의 미확정 상태를 최신 결과로 확정.
+- 작업 1 — 근거 프로필 정규화와 역채점 보존: OneStage 경로는 검사별 단일 meaning/metric 정의와 문항별 선택 신호를 보존하고, Draft 경로는 (facetId, meaning, metric) 삼중 키로 facet을 분리한다. 선택 원신호와 해석 신호를 별도 필드로 보존하며 Draft 역채점은 기존 ruleFor/analyze 결과를 전달한다. 맥락 전용·안전 확인은 점수 신호에서 분리된다. allTwentyOneAssessmentProfilesRetainQuestionAndFacetCoverage, reversedAnswersKeepRawAndInterpretedSignalsSeparate, contextAndSafetyEvidenceStayOutsideScoredSignals 및 21개 검사 질문은행 정합 테스트와 대조했다. 현재 데이터·코드 경로에서 서로 다른 의미/측정 단위가 같은 facet 평균으로 합쳐지는 재현 사례는 확인되지 않았다.
+- 작업 2 — 자원/선호 분류의 과잉 해석 방지: StrengthContextAnalyzer는 PERSONAL_RESOURCE 의미만 자원 finding으로 만들고, DIRECTIONAL_PREFERENCE는 별도 preference finding으로 다룬다. 자원은 3개 미만이면 제한 상태로 남으며, 3개 이상이어도 혼합/반대 응답이면 확정 자원 상태로 승격하지 않는다. 증상·안전 신호를 자원으로 바꾸지 않는 테스트와 2개 자원 근거의 제한 상태 테스트를 확인했다. 현 ACTIVE 매핑에서 증상·안전 응답을 강점으로 승격하는 재현 결함은 확인되지 않았다.
+- 작업 3 — 리포트 핵심 패턴·강점 이야기 후보의 근거 및 중복 제한: Planner는 CORE_PATTERN과 PERSONAL_RESOURCE를 분리하고 고유 점수화 문항 3개 이상을 요구한다. StoryComposer는 PERSONAL_RESOURCE 근거 3개 이상과 고유 문항 3개 이상을 다시 확인하고 storyId 중복 제거 및 최대 2개 제한을 적용한다. 일반형은 일관된 패턴 반복을 피하고, 전문형은 분포·범위와 근거 한계를 추가한다. 관련 Planner/StoryIntegration 테스트와 소스 조건을 대조했다. 후보 필터링이나 중복 제거에서 현재 ACTIVE 응답이 잘못 승격되는 구체 사례는 찾지 못했다.
+- 통합 판정: 세 감사 모두 재현 가능한 결함 없음. 추측에 따른 소스·테스트 변경은 하지 않았다.
+- 선행 CI 결과: 기준 커밋 95a37432365dcc00102bd757ff8f0bda20f8711d의 Theme 2 validation #2893, run 52005756306, job 160796225063이 완료(success)했다. canonical source 확인과 “Compile and run unit tests (no APK packaging)”를 포함한 모든 단계가 성공했다.
+- 기준 커밋: 95a37432365dcc00102bd757ff8f0bda20f8711d
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 세 분석 계층 감사 결과와 #2893 성공 결과를 append-only 추가.
+- 검증 상태: 현재 공식 HEAD의 소스·기존 회귀 테스트·프로젝트 규칙/메뉴 범위/페이지 지도 정적 대조 및 선행 CI #2893 단위 테스트 성공. 이번 감사에서 별도 로컬 Gradle 실행은 하지 않았다. 로그 추가 커밋의 후속 CI는 별도 확인 대상. APK 미빌드, 실기기 UI·Android 런타임 미검증.
