@@ -162,12 +162,23 @@ internal object AssessmentNarrativeInsightComposer {
                 val meanText = String.format(java.util.Locale.US, "%.2f", mean)
                 val metricText = metricLabel(metric)
                 val distribution = "동일한 측정 기준의 ${candidate.signals.size}개 응답은 ${minimumText}~${maximumText} 범위에 있으며, 평균은 ${meanText}입니다."
-                val shapeText = when (shape) {
-                    ResponseDistributionShape.POLARIZED -> "응답은 낮은 쪽과 높은 쪽에 몰리고 중간 응답은 드문 양끝 집중형입니다."
-                    ResponseDistributionShape.CENTERED -> "중간 수준의 응답이 절반 이상을 차지하는 분포입니다."
-                    ResponseDistributionShape.LOWER_CLUSTERED -> "응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."
-                    ResponseDistributionShape.UPPER_CLUSTERED -> "응답이 높은 구간에 상대적으로 많이 모인 분포입니다."
-                    ResponseDistributionShape.MIXED -> "응답은 여러 구간에 나뉘어 분포합니다."
+                val shapeText = when {
+                    metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
+                        shape == ResponseDistributionShape.POLARIZED ->
+                        "음의 방향과 양의 방향 선호가 함께 나타나고 중간 선택은 드문 양끝 집중형입니다."
+                    metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
+                        shape == ResponseDistributionShape.LOWER_CLUSTERED ->
+                        "음의 방향 선호 응답이 더 많이 나타난 분포입니다."
+                    metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
+                        shape == ResponseDistributionShape.UPPER_CLUSTERED ->
+                        "양의 방향 선호 응답이 더 많이 나타난 분포입니다."
+                    else -> when (shape) {
+                        ResponseDistributionShape.POLARIZED -> "응답은 낮은 쪽과 높은 쪽에 몰리고 중간 응답은 드문 양끝 집중형입니다."
+                        ResponseDistributionShape.CENTERED -> "중간 수준의 응답이 절반 이상을 차지하는 분포입니다."
+                        ResponseDistributionShape.LOWER_CLUSTERED -> "응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."
+                        ResponseDistributionShape.UPPER_CLUSTERED -> "응답이 높은 구간에 상대적으로 많이 모인 분포입니다."
+                        ResponseDistributionShape.MIXED -> "응답은 여러 구간에 나뉘어 분포합니다."
+                    }
                 }
                 val interpretation = when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
