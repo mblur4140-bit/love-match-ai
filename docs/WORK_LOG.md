@@ -11645,3 +11645,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 회귀 테스트 커밋: `32539b77d15c435e506013d54e40645e01987b65`.
 - 기준 브랜치 커밋: `0230d89bcf238831ed52453a31392d9aec6e7e54`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:06:30 KST — 이야기 비유 주의 문구 보간 오류 수정 및 실제 출력 검증
+
+- 앱 페이지: 검사 허브 → 추가 18개 검사 일반·전문 리포트의 이야기/비유 영역
+- 대형 기능 모듈: 개인 강점 자원 기반 이야기 서술
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.compose`의 `story.caution` 출력
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 장면·인물 참조별 주의 문장을 분리한 직후 확인 중, 문자열 보간이 이스케이프되어 실제 주의 문구 대신 `${story.caution}`라는 변수 표기가 그대로 출력될 수 있음을 발견.
+- 변경 내용: 이스케이프를 제거해 각 이야기 항목에 저장된 실제 주의 문구가 출력되도록 수정. `boundary-care` 장면 참조에서 장면 전용 안내와 실제 주의 문구가 모두 출력되고 변수 표기는 남지 않는지 회귀 테스트 추가.
+- 기준 커밋: `f2ae46191e3183167e60950a7e4f4db8d210e067`.
+- 소스 수정 커밋: `7d60a1eed906e2bbdcb1bbd0d2d44a5a883b33cb`.
+- 회귀 테스트 커밋: `eb13326d0142d2b8819154a8b0424a6207279e5a`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
