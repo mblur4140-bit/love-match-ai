@@ -123,9 +123,11 @@ class AssessmentNarrativePlannerTest {
         val negative = preference(negativeSignals)
         val positive = preference(positiveSignals)
 
-        assertTrue(negative.contains("음의 방향 선호가 상대적으로 많이 나타나요."))
+        assertTrue(negative.contains("한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."))
+        assertFalse(negative.contains("음의 방향 선호"))
         assertFalse(negative.contains("선호의 강도가 낮거나 균형에 가까운"))
-        assertTrue(positive.contains("양의 방향 선호가 상대적으로 많이 나타나요."))
+        assertTrue(positive.contains("한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."))
+        assertFalse(positive.contains("양의 방향 선호"))
         assertFalse(positive.contains("선호의 강도가 낮거나 균형에 가까운"))
 
         fun professional(signals: List<Double>): String {
