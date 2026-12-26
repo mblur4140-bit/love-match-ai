@@ -10297,3 +10297,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `9e7c8ff0c6c700a0c1241c62aed4106d950c4d93`.
 - 소스 결과 커밋: `35ee156489e6e52aea9e4ae77517d88e4a92fd3d`.
 - 검증 상태: 소스 반영 확인. 작업 로그의 첫 갱신 시도는 필수 SHA 인자 누락으로 실패했으나, 이어서 현재 로그를 다시 읽고 본 항목을 append함. CI #2289 및 후속 push 검증 결과 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T09:44:38+09:00 KST — 단일검사 리포트의 무근거 상황 단정 표현 완화
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE NBTI·ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 단일검사 일반·전문 서술형 리포트
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`의 ADHD·사이코패스 영역별 `context` 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일부 영역의 맥락 문장이 응답 점수와 관계없이 사용자가 실제로 특정 어려움을 겪거나 특정 행동 특성을 보이는 것처럼 단정할 수 있었음. 특히 낮은 자기보고 신호에서도 어려움이 확정된 사실처럼 읽힐 위험이 있었음.
+- 변경 내용: ADHD 영역의 환경·전략 설명을 조건부 가능성과 활용 가능한 지원 방법으로 바꾸고, 사이코패스 관련 영역은 고정된 성격 특성처럼 단정하지 않고 선택 과정·관계에서 활용할 수 있는 관찰 관점으로 수정. 문항 점수, 채점, 유형 판정, 이야기형 서술 엔진과 분석기 연결은 변경하지 않음.
+- 기준 커밋: `d9827a390a16f6e69c8a955db3f30f8c3085f400`.
+- 소스 커밋: `06f239466bf6bb58218d2932eaf5c77adb258e17`.
+- 회귀 테스트 커밋: `b0208e1b4a171730f929efcf2b31923040e5cbb8`.
+- 검증 상태: 소스 및 회귀 테스트 저장 확인. 신규 CI 실행 및 테스트 결과 대기. 로컬 Gradle 미실행. APK 미빌드, 실기기 UI 미검증.
