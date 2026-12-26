@@ -14205,3 +14205,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 직전 검증 기록의 결과 커밋 SHA를 별도 이력으로 추가.
 - 검증 상태: 직전 기록 커밋이 `theme2-current` HEAD로 반영된 사실 확인. 본 SHA 확정 항목의 결과 커밋은 다음 조회에서 확정.
+
+
+
+## 2026-12-26T23:36:52.838+09:00 KST — 문항별 상반 응답과 영역 평균 서술의 모순 여부 검토
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 검사 21개 상세·질문·일반/전문 리포트
+- 대형 기능 모듈: Draft 검사 영역별 평균 서술과 문항 패턴 통합
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `storyLevel`, `analyzePatterns`, `AssessmentNarrativeInsightComposer.compose`, `AssessmentNarrativeStoryIntegrationTest.draftAssessmentReportsUsePlannerPatternsFromActualItemResponses`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 다음 검증 순서인 문항별 응답 대비와 영역 평균의 모순 여부를 조사.
+- 확인 결과: 영역 본문은 점수화된 응답의 평균을 `storyLevel`로 요약하고, 문항 패턴 섹션은 같은 facet의 개별 응답 분포·범위·일관성 및 양끝 응답의 공존 여부를 별도로 설명한다. 예를 들어 평균이 중간이어도 낮은 응답과 높은 응답이 함께 존재할 수 있으며, 이때 평균 문장은 중심 경향을, 패턴 문장은 분포 형태를 설명하므로 두 결과는 반드시 모순되지 않는다. 기존 route 118 통합 테스트는 실제 문항 응답을 번갈아 낮음/높음으로 구성해 일반 리포트의 “거의 나타나지 않는 응답과 자주 나타나는 응답이 함께”라는 문구 및 전문 리포트의 동일 측정 기준 분포 설명이 생성되는지 확인한다. `AssessmentPatternAnalyzer`도 3개 이상 점수 응답에서 범위와 양끝 응답을 구분하고, `AssessmentNarrativeInsightComposer`는 CORE_PATTERN만 대상으로 분포 설명을 추가한다.
+- 결함 판정: 이번에 확인한 평균·분포 결합 경로에서 평균을 개별 문항의 대표값처럼 단정하거나 상반 응답을 숨기는 확정 오류는 발견하지 못했다. 다만 통합 테스트가 평균 기반 영역 문장과 분포 기반 패턴 문장이 동일 facet에서 함께 나타날 때 서로 모순되지 않는지 직접 검증하지는 않는다. 기존 테스트는 분포 문구의 존재를 확인할 뿐 평균 문구의 동시 출력 및 수치 정합성까지 단언하지 않는다.
+- 후속 테스트 권고: 실제 route 118 응답을 사용한 통합 테스트에서 해당 facet의 점수 평균과 최솟값·최댓값을 계산하고, 일반/전문 리포트가 평균 중심 문장과 분포 설명을 함께 포함하는지 확인한다. 평균이 중간인 양끝 분포와 한쪽으로 모인 분포를 각각 구성해, 평균 문구만으로 응답의 이질성이 가려지지 않는지 검증한다.
+- 판정/변경: 현재 확정 결함 없음, 통합 단언 공백은 후속 검증 대상으로 기록. 소스·테스트 변경 없이 본 조사 결과만 append-only 기록.
+- 기준 커밋: `5c33483d8442f05f0a88f3998368c302e09b0ade`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: `docs/WORK_LOG.md`에 검증 결과와 테스트 공백 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 공식 HEAD의 평균·분포 계산 코드 및 기존 통합 테스트 정적 검토. Gradle 테스트 재실행 없음. APK 미빌드, 실기기 UI 미검증.
