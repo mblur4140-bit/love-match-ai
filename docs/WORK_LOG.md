@@ -11911,3 +11911,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `101292b0a0a985b5ac611d7977880eeb7786c645`.
 - 테스트 수정 커밋: `81f186bc7da0f4e86e489f75f313cb8681fa3cbe`.
 - 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:17:15 KST — NBTI 맥락 대비 전수 테스트의 부호 척도·기대 문구 동기화
+
+- 앱 페이지: 검사 허브 → NBTI 일반 리포트 회귀 테스트
+- 대형 기능 모듈: 7개 측정 기준 공통 문항 맥락 대비 검증
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes`의 DIRECTIONAL_PREFERENCE fixture
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: NBTI 맥락 대비 문장을 실제 부호 방향을 따르도록 바꾼 뒤, 전체 측정 기준 순회 테스트가 이전의 '한쪽/반대 방향' 문구와 일반 행동 척도 0~4 데이터를 기대하고 있었음. 실제 NBTI는 -2~+2 선호 척도이므로 테스트 데이터와 기대 문구가 맞지 않았음.
+- 변경 내용: NBTI 케이스에 +2와 -2의 실제 선호 응답을 각각 넣고, 양의 방향·음의 방향 표현을 기대하도록 수정. 다른 여섯 측정 기준은 기존 0~4 척도 fixture 유지.
+- 실패 원인 판정: CI #2570의 369개 테스트 중 1개 실패는 소스 로직이 아니라 이전 문구·잘못된 척도 fixture를 사용한 회귀 테스트 불일치.
+- 기준 커밋: `101292b0a0a985b5ac611d7977880eeb7786c645`.
+- 회귀 테스트 수정 커밋: `81f186bc7da0f4e86e489f75f313cb8681fa3cbe`.
+- 검증 상태: 수정 저장 확인. 후속 CI 전체 테스트 대기. APK 미빌드.
