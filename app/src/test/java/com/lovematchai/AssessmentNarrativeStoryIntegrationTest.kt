@@ -300,8 +300,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(sections[1].generalText.contains("감정에 이름 붙이기를 적절히 활용해 볼 수 있어요."))
         assertFalse(sections[1].generalText.contains("감정에 이름 붙이기을"))
         assertTrue(sections[1].generalText.contains("상대에게 전하고 싶은 요청"))
-        assertTrue(sections[0].generalText.contains("대응할 여지가 생겨요."))
-        assertTrue(sections[1].generalText.contains("구체적인 말로 바꾸는 데 도움이 돼요."))
+        assertTrue(sections[0].generalText.contains("대응할 여지가 생길 수 있어요."))
+        assertTrue(sections[1].generalText.contains("구체적인 말로 바꾸는 데 도움이 될 수 있어요."))
         assertFalse(sections[1].professionalText.contains("짧게 메모해 보세요"))
     }
 
@@ -527,11 +527,11 @@ class AssessmentNarrativeStoryIntegrationTest {
         val expectedOutcomes = mapOf(
             "self-acceptance" to "자기 가치 전체로 번지는 일을 줄이는 데 도움이 될 수 있어요.",
             "self-trust" to "작은 성공 경험을 쌓을 수 있어요.",
-            "self-kindness" to "다음 시도를 준비하기 쉬워져요.",
+            "self-kindness" to "다음 시도를 준비하기 쉬워질 수 있어요.",
             "inner-standard" to "필요한 배움은 가져올 수 있어요.",
             "recovery-rhythm" to "다음 일을 이어가기 쉬워질 수 있어요.",
-            "emotion-noticing" to "대응할 여지가 생겨요.",
-            "emotion-labeling" to "구체적인 말로 바꾸는 데 도움이 돼요.",
+            "emotion-noticing" to "대응할 여지가 생길 수 있어요.",
+            "emotion-labeling" to "구체적인 말로 바꾸는 데 도움이 될 수 있어요.",
             "perspective-taking" to "함께 선택할 수 있는 방법을 넓힐 수 있어요.",
             "attuned-support" to "필요한 도움을 건넬 수 있어요."
         )
