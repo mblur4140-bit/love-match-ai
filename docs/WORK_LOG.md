@@ -15088,3 +15088,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `e559d12ac554b13f19e244cd19876c709dbabdb0`
 - 소스 변경 커밋: `e1190535d7d8f82e006e16904b7febd074cc811d`
 - 검증 상태: 코드 조건과 페이지 지도 정책을 대조해 결함을 특정하고 수정했다. 회귀 테스트 추가 및 CI 실행은 후속 작업 예정. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T02:06:49+09:00 KST — NBTI 부분 축 비교 차단 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: OneStageScoring 축별 응답 근거 및 영역 간 비교 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.nbtiAxisContrastRequiresThreeResponsesOnAllFourAxes`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: NBTI 비교 로직이 네 축 전체의 충분한 응답을 요구하도록 보완한 변경의 재현·회귀 검증.
+- 변경 내용: EI/SN/TF 세 축만 각 3개 응답을 채운 경우 일반·전문 리포트 모두 영역 간 비교를 표시하지 않는지 확인하고, JP까지 네 축 모두 3개씩 채운 경우에는 비교 문구가 생성되는지 확인하는 테스트를 추가했다. EI에는 +2, 나머지 축에는 0 신호를 사용해 비교 차이 기준도 충족시킨다.
+- 기준 커밋: `cff8da466e24cdd057dfd457e425890bbbfc037e`
+- 테스트 변경 커밋: `9b715d8a76ca62d9e0c2a04ca6d3de72f18056ae`
+- 검증 상태: 회귀 테스트를 공식 브랜치에 기록했다. CI 실행 및 결과 확인 대기. APK 미빌드, 실기기 UI 미검증.
