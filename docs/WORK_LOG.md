@@ -11319,3 +11319,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `6e2532d280c04df2579e95e645cad944d0d9051d`.
 - 회귀 테스트 커밋: `db94f79bd2ef70bc2ab5032e7d412decd25e8c6a`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:22:49 KST — 단일검사 일반·전문 리포트의 동일 분포 해석 중복 제거
+
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 공통 응답 패턴 분석과 단일검사 리포트 조립
+- 작은 세부 모듈: `OneStageScoring.analyze`의 `generalPatternInsights`·`professionalPatternInsights`와 `oneStageDistributionNarrative` 결합 규칙
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 같은 영역의 응답 분포가 공통 `AssessmentNarrativeInsightComposer`와 단일검사 전용 분포 설명에 동시에 들어가 일반 리포트에서는 같은 패턴을 두 번 말하고, 전문 리포트에서는 평균·범위·분포를 두 형식으로 반복 출력하고 있었음.
+- 변경 내용: 일반 리포트는 공통 패턴 문장이 이미 있는 영역을 전용 분포 fallback에서 제외하고, 공통 분석이 설명하지 않은 영역에만 fallback을 사용. 전문 리포트는 이미 모든 반복 응답 영역의 평균·범위·분포를 제공하는 공통 전문 패턴 결과만 사용하고, 전용 중복 수치 요약을 제거. 회귀 테스트에서 동일 영역 설명이 일반·전문 각각 한 번만 출력되는지 확인.
+- 기준 커밋: `0111575d5e0b23227b86048ce6a3ad3b4d508ff1`.
+- 소스 수정 커밋: `ef28a988b791f0e97c8361004570688f8f3ff7de`.
+- 회귀 테스트 커밋: `28d8f7565e2691a7e030c0bc4b6d466116dc6ffe`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
