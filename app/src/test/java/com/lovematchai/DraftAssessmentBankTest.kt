@@ -261,9 +261,9 @@ class DraftAssessmentBankTest {
         val test = DraftAssessmentBank.byRoute(131)!!
         val timingQuestion = test.questions.first { it.id == "BIP-17" }
         val cases = listOf(
-            Triple(0, "같은 시기에 함께 나타난 양상이 확인돼요", "동일 시기에 겹쳤음을 시사하는 맥락 정보"),
-            Triple(1, "서로 다른 시기에 나타난 양상이 확인돼요", "서로 다른 시기에 나타났음을 시사합니다"),
-            Triple(2, "언제 함께 나타났는지 분명하지 않아요", "동시 발생 여부를 판단하기 어렵습니다")
+            Triple(0, "변화가 겹친 구간을 이해하려면", "시간적 관계는 하나의 점수로 묶지 않습니다"),
+            Triple(1, "변화마다 시작과 끝", "변화별 시점을 하나의 흐름으로 합치면"),
+            Triple(2, "어떤 순서와 간격으로 이어졌는지 구성하기 어려워요", "시간적 연결을 구성하기 어렵습니다")
         )
         cases.forEach { (choice, expectedGeneral, expectedProfessional) ->
             val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
@@ -274,6 +274,29 @@ class DraftAssessmentBankTest {
             val selectedText = DraftAssessmentEngine.optionsFor(test, timingQuestion)[choice].text
             assertFalse(result.generalText.contains(selectedText))
             assertFalse(result.professionalText.contains(selectedText))
+            assertFalse(result.generalText.contains("양상이 확인돼요"))
+            assertFalse(result.professionalText.contains("시기 확인 응답은"))
+        }
+    }
+
+
+    @Test fun bipolarLowPeriodContextAddsInterpretiveBoundaryWithoutRepeatingTheChoice() {
+        val test = DraftAssessmentBank.byRoute(131)!!
+        val question = test.questions.single { it.id == "BIP-16" }
+        val expected = listOf(
+            "현재 확인된 변화만으로 별도의 저하 구간까지 가정하지는 않아요." to "별도의 저하 구간을 전제로 해석할 근거가 없습니다.",
+            "기분과 활동의 변화 폭을 이해할 때는 활력이 높아진 구간만이 아니라" to "변화의 전체 폭을 이해하려면 활동이 높아진 구간뿐 아니라",
+            "저하 구간의 존재 여부는 현재 자료만으로 정하기 어려워요." to "저하 구간의 존재 여부는 현재 자료에서 확정할 수 없습니다."
+        )
+        expected.forEachIndexed { choice, (general, professional) ->
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            answers[test.questions.indexOf(question)] = choice
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val selected = DraftAssessmentEngine.optionsFor(test, question)[choice].text
+            assertTrue(result.generalText.contains(general))
+            assertTrue(result.professionalText.contains(professional))
+            assertFalse(result.generalText.contains(selected))
+            assertFalse(result.professionalText.contains(selected))
         }
     }
 
@@ -301,11 +324,13 @@ class DraftAssessmentBankTest {
             assertEquals(if (mixed) 4 else 2, result.answered)
             assertEquals(if (mixed) 1 else 0, domain.scoredCount)
             if (mixed) assertEquals(0.0, domain.meanScore!!, 0.0) else assertNull(domain.meanScore)
-            assertTrue(result.generalText.contains("변화가 반복됐다고 답한 2개 문항"))
-            assertTrue(result.professionalText.contains("정확한 횟수를 알기 어려운 2개 문항은 정량 평균에서 제외했습니다"))
+            assertTrue(result.generalText.contains("빈도를 수치로 환산하기 어려운 2개 항목은 평균에서 제외했어요."))
+            assertTrue(result.professionalText.contains("빈도를 수치로 환산할 만큼의 정보가 없는 2개 항목은 평균에서 제외했습니다."))
             assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않습니다."))
             assertFalse(result.generalText.contains(recurrence))
             assertFalse(result.professionalText.contains(recurrence))
+            assertFalse(result.generalText.contains("반복됐다고 답한"))
+            assertFalse(result.professionalText.contains("반복됐다고 보고했지만"))
             if (mixed) {
                 assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
                 assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."))
@@ -349,7 +374,7 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             assertTrue("$timingAnswer general: ${result.generalText}", result.generalText.contains(generalExpected))
             assertTrue("$timingAnswer professional: ${result.professionalText}", result.professionalText.contains(professionalExpected))
-            assertTrue(result.generalText.contains("반복을 보고했다는 정보는 남기되 횟수는 추정하거나 점수에 넣지 않았어요."))
+            assertFalse(result.generalText.contains("반복을 보고했다는 정보는 남기되"))
             assertTrue(result.professionalText.contains("문항 수는 발생 횟수나 서로 다른 시기의 수를 뜻하지 않습니다."))
             assertFalse(result.professionalText.contains("같은 시기에 있었는지는 이 응답만으로 확인할 수 없습니다."))
         }
@@ -377,21 +402,25 @@ class DraftAssessmentBankTest {
         val noEpisodeDuration = noEpisode.domains.single { it.metric == EvidenceMetric.DURATION }
         assertEquals(2, noEpisodeDuration.scoredCount)
         assertEquals(0.0, noEpisodeDuration.meanScore!!, 0.0)
-        assertTrue(noEpisode.generalText.contains("최근 12개월 동안 두 지속 기간 문항 모두 해당 시기는 없었어요. 짧게 이어진 경험과는 구분해 이해하는 게 정확해요."))
-        assertTrue(noEpisode.professionalText.contains("최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다는 응답이 확인됩니다."))
+        assertTrue(noEpisode.generalText.contains("지속 기간 점수가 낮다고 해서 경험이 짧게 이어졌다는 뜻은 아니에요."))
+        assertTrue(noEpisode.professionalText.contains("지속 기간의 낮은 값이 곧 짧은 기간을 뜻하지는 않습니다."))
         assertFalse(noEpisode.professionalText.contains("점수화된 지속 기간 응답"))
+        assertFalse(noEpisode.generalText.contains("해당 시기가 없었어요"))
+        assertFalse(noEpisode.professionalText.contains("해당 시기가 없었다는 응답이 확인됩니다"))
         assertFalse(noEpisode.generalText.contains("그 장면이 오래 이어지는 일은 드물었어요."))
         assertFalse(noEpisode.professionalText.contains("그 장면이 오래 이어지는 일은 드물었어요."))
 
         val mixed = resultFor("해당 시기가 없었다", "4~6일")
-        assertTrue(mixed.generalText.contains("해당 시기가 없었다는 답과 실제 기간을 선택한 답이 함께 있어"))
-        assertTrue(mixed.professionalText.contains("두 지속 기간 문항 중에는 해당 시기가 없었다는 응답과 실제 기간을 선택한 응답이 함께 있어"))
+        assertTrue(mixed.generalText.contains("경험 유무와 지속 길이를 혼동할 수 있어요."))
+        assertTrue(mixed.professionalText.contains("단일 평균은 경험 여부와 지속 길이를 혼동시킬 수 있습니다."))
         assertFalse(mixed.professionalText.contains("점수화된 지속 기간 응답"))
+        assertFalse(mixed.generalText.contains("해당 시기가 없었다는 답"))
+        assertFalse(mixed.professionalText.contains("해당 시기가 없었다는 응답"))
         assertFalse(mixed.generalText.contains("대체로 짧게 지나가는 장면이었어요."))
 
         val partial = resultFor("해당 시기가 없었다", "잘 모르겠다 / 판단하기 어렵다")
-        assertTrue(partial.generalText.contains("다른 지속 기간 문항은 판단하기 어려워"))
-        assertTrue(partial.professionalText.contains("다른 지속 기간 문항은 판단하기 어려워"))
+        assertTrue(partial.generalText.contains("판단이 어려운 항목을 경험이 없었던 것으로 간주하지 말고"))
+        assertTrue(partial.professionalText.contains("미확정 응답을 부재로 간주하지 않고"))
         assertFalse(partial.generalText.contains("최근 12개월 동안 해당 시기가 없었다고 답했어요."))
         assertFalse(partial.professionalText.contains("최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다."))
     }
