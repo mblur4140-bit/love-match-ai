@@ -11013,3 +11013,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: d78da143d1aa16665166319e29d0297039e71678.
 - 소스 커밋: e3637a3b378b2d4997827772f85a778749978ef0.
 - 검증 상태: GitHub 소스 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
+
+
+### 2026-12-26 13:45:23 KST — 응답 분포 문장 함수의 불필요한 인자 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 응답 분포 기반 리포트 문장 생성
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.generalObservation
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt, docs/WORK_LOG.md
+- 변경 이유: 앞선 분포 구분 로직에서 실제 사용하지 않는 최솟값·최댓값 인자를 제거해 함수 계약을 간결하게 유지.
+- 변경 내용: generalObservation 호출부와 함수 시그니처에서 사용하지 않는 두 인자를 제거. 분포 판정은 실제 사용되는 응답 범위 값으로 수행.
+- 기준 커밋: 1e98e8575e26ba454ce4a75392136da4efb9fd6e.
+- 소스 커밋: 5ed074d5be0db30a6f596cc44b5dd7dc03a2a552.
+- 검증 상태: GitHub 소스 저장 성공 확인. CI 회귀 테스트 전. APK 미빌드.
