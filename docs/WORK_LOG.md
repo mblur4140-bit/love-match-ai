@@ -12418,3 +12418,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 기대 문장을 실제 생성기 문구인 `선택 경향은 상황에 따라 달라지는 모습으로 나타났습니다.`로 정렬. ADHD의 부담 척도와 사이코패스 선택 경향 구분, 제품 소스·채점 로직은 유지.
 - 기준 커밋: `793db50c75ced9c4e9fff2209295b3fc1d8fa38e`; 테스트 변경 커밋: `f47d12adcde71412b4da9a1c0ace5bfccfa27047`.
 - 검증 상태: GitHub 저장 확인. 다음 CI 전체 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:32:06 KST — 최초 사이코패스 테스트 수정의 기준 커밋 SHA 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 테스트 문서 이력의 기준 커밋 정정
+- 대형 기능 모듈: Git 변경 이력 추적
+- 작은 세부 모듈: `OneStageNarrativeContextTest.kt`의 최초 수정 커밋 ancestry 확인
+- 변경 파일: `docs/WORK_LOG.md`
+- 변경 이유: 직전 로그 항목에 최초 테스트 수정의 기준 커밋을 `1142adf0044ed61a60c7ec263d34d17cb4e7add9`로 기재했으나, GitHub commit API에서 `02eb732e0f3355f3edbe3e9ddf1c4809aefe93c0`의 실제 parent가 `39713ee4cefde5d4ac1b5a6692940246deb36094`임을 확인함.
+- 정정 내용: 최초 테스트 수정의 정확한 기준 커밋은 `39713ee4cefde5d4ac1b5a6692940246deb36094`임. 이전 로그를 삭제·덮어쓰지 않고 본 항목으로 정정 이력을 추가.
+- 검증 상태: GitHub commit API의 parent SHA 직접 확인. 코드 변경 없음.
