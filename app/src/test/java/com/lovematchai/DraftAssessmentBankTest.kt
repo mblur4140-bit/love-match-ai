@@ -230,6 +230,9 @@ class DraftAssessmentBankTest {
         }
 
         val noEpisode = resultFor("해당 시기가 없었다", "해당 시기가 없었다")
+        val noEpisodeDuration = noEpisode.domains.single { it.metric == EvidenceMetric.DURATION }
+        assertEquals(2, noEpisodeDuration.scoredCount)
+        assertEquals(0.0, noEpisodeDuration.meanScore!!, 0.0)
         assertTrue(noEpisode.generalText.contains("최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다고 답했어요."))
         assertTrue(noEpisode.professionalText.contains("최근 12개월 동안 두 지속 기간 문항 모두 해당 시기가 없었다는 응답이 확인됩니다."))
         assertFalse(noEpisode.professionalText.contains("점수화된 지속 기간 응답"))
