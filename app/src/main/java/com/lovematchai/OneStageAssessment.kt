@@ -1397,7 +1397,8 @@ internal object OneStageScoring {
                 else -> if (broad) "질문에 따라 경험의 정도가 큰 폭으로 달라져요." else "전반적인 응답은 비슷하지만 일부 질문에서 차이가 나타나요."
             }
         }
-        return "${domain.domain}: $observation"
+        val label = if (test == OneStageTestId.NBTI) axisName(domain.domain) else domain.domain
+        return "$label: $observation"
     }
 
     private fun profileContrast(
@@ -1675,7 +1676,10 @@ internal object OneStageScoring {
                 append("\n\n")
             }
             val distributionInsights = domains
-                .filter { domain -> generalPatternInsights.none { it.startsWith("${domain.domain}: ") } }
+                .filter { domain ->
+                    val label = if (test == OneStageTestId.NBTI) axisName(domain.domain) else domain.domain
+                    generalPatternInsights.none { it.startsWith("$label: ") }
+                }
                 .mapNotNull { oneStageDistributionNarrative(test, it) }
             val generalInsights = generalPatternInsights + distributionInsights
             if (generalInsights.isNotEmpty()) {
