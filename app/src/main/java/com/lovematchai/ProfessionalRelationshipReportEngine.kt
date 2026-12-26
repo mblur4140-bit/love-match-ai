@@ -741,7 +741,7 @@ object ProfessionalAssessmentReportEngine {
         return ProfessionalRelationshipReport(
             context = null,
             headline = "나의 CORE DNA 심층 성향 분석",
-            overview = "이번 CORE DNA 응답에서 확인된 ${report.dimensions.size}개 핵심 영역을 분석합니다. 가장 두드러진 경향뿐 아니라 영역별 선호와 세부 응답의 범위를 함께 살펴봅니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
+            overview = "CORE DNA의 ${report.dimensions.size}개 핵심 영역을 기준으로 이번에 직접 응답한 범위와 근거 수준을 살펴봅니다. 응답이 충분한 영역만 선호 방향을 설명하며, 나머지 영역은 방향을 단정하지 않습니다. 이 결과는 고정된 성격 판정이 아니라 현재 자기보고 응답의 요약입니다.",
             confidence = confidence,
             sections = listOf(
                 ProfessionalReportSection(
