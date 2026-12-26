@@ -249,6 +249,10 @@ class ProfessionalRelationshipReportEngineTest {
             })
             assertTrue(professional.limitations.contains("자기보고 응답에 기반"))
             assertTrue(professional.limitations.contains("실제 행동을 직접 관찰한 결과도 아닙니다."))
+            val learningSections = professional.sections.filter { it.evidence.contains("참고 이론:") }
+            assertTrue(learningSections.isNotEmpty())
+            assertTrue(learningSections.all { !it.evidence.contains("진단하는 근거") })
+            assertTrue(professional.limitations.contains("교육 자료이며 개인의 심리 상태를 진단하는 근거가 아닙니다."))
         }
     }
 

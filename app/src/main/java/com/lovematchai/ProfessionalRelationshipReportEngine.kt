@@ -766,7 +766,7 @@ object ProfessionalAssessmentReportEngine {
             ProfessionalReportSection(
                 title = "${knowledge.domain} · ${knowledge.title}",
                 finding = knowledge.explanation,
-                evidence = "관계 행동을 이해하기 위한 참고 자료이며 개인의 심리 상태를 진단하는 근거는 아닙니다. 관련성: ${knowledge.relevance}. 참고 이론: ${knowledge.sourceNotes.joinToString("; ")}",
+                evidence = "관련성: ${knowledge.relevance}. 참고 이론: ${knowledge.sourceNotes.joinToString("; ")}",
                 practicalGuidance = knowledge.practice
             )
         }
@@ -826,7 +826,7 @@ object ProfessionalAssessmentReportEngine {
             adjustmentPoints = report.carePoints.take(4),
             conversationPlan = report.conversationExamples.take(4),
             weeklyPractice = report.weeklyPractice.take(5),
-            limitations = "이 분석은 해당 관계 유형을 떠올리며 답한 자기보고 응답에 기반합니다. 성격 유형이나 NBTI 코드를 산출하거나 판정하지 않으며, 실제 행동을 직접 관찰한 결과도 아닙니다. 낮은 응답 수와 역할·상황의 차이는 해석의 불확실성을 높일 수 있습니다. 상대의 의도나 관계의 안전성을 점수만으로 판단하지 마세요.",
+            limitations = "이 분석은 해당 관계 유형을 떠올리며 답한 자기보고 응답에 기반합니다. 성격 유형이나 NBTI 코드를 산출하거나 판정하지 않으며, 실제 행동을 직접 관찰한 결과도 아닙니다. 참고 이론 카드는 관계 행동을 이해하기 위한 교육 자료이며 개인의 심리 상태를 진단하는 근거가 아닙니다. 낮은 응답 수와 역할·상황의 차이는 해석의 불확실성을 높일 수 있습니다. 상대의 의도나 관계의 안전성을 점수만으로 판단하지 마세요.",
             unlockScope = context.name.lowercase()
         )
     }
