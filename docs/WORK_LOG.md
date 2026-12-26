@@ -11618,3 +11618,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `23c5817f76a9fb515008da4ba37e5119c80599c9`.
 - 회귀 테스트 커밋: `06587a1c2f585503c2a23752e127421874b72235`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:05:51 KST — NBTI 양끝 집중형 음·양 선호 전문·일반 문장 회귀 검증 보강
+
+- 앱 페이지: 검사 허브 → NBTI 일반·전문 리포트
+- 대형 기능 모듈: 공통 선호 방향 분포 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation` 및 전문 리포트 `shapeText`의 POLARIZED / DIRECTIONAL_PREFERENCE 분기
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 음·양 한쪽 집중형 검증에 더해 양끝 집중형에서도 전문 리포트가 음·양 방향을 명시하는지 별도 확인할 필요가 있었음.
+- 변경 내용: 응답 [-2, -2, +2, +2] 분포를 사용해 일반 리포트의 반대 방향 선호 표현과 전문 리포트의 음·양 방향 동시 출현 표현을 검증.
+- 기준 커밋: `a4336383286fe5abf18fcb8d89ed59de8da43e8c`.
+- 회귀 테스트 커밋: `f186177ef0e0394287da8771152628a14331dbd3`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
