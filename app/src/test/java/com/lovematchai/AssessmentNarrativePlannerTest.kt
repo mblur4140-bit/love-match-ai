@@ -328,6 +328,42 @@ class AssessmentNarrativePlannerTest {
         assertTrue(psychopathy.contains("일상 기능 장면에서는 낮게 보고한 응답이 더 많았어요"))
         assertFalse(psychopathy.contains("실행이 어렵다는 응답"))
     }
+    @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
+        val cases = listOf(
+            Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "드물게 나타났어요"),
+            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 공감하는 응답이 많았고" to "덜 와닿는 응답이 많았어요"),
+            Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"),
+            Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
+            Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"),
+            Triple(EvidenceMetric.DIRECTIONAL_PREFERENCE, "PREFERENCE", "한쪽 방향의 선호가 더 자주 나타났고" to "반대 방향의 선호가 더 자주 나타났어요"),
+            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행이 어렵다는 응답이 더 많았고" to "실행이 비교적 수월하다는 응답이 더 많았어요")
+        )
+
+        cases.forEach { (metric, meaning, expected) ->
+            val assessmentId = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) "assessment-nbti" else "assessment-adhd"
+            val base = profile(listOf(
+                facet("facet", "측정 영역", meaning, listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0), 6)
+            )).copy(assessmentId = assessmentId)
+            val taggedFacets = base.facets.map { facet ->
+                facet.copy(
+                    metric = metric,
+                    evidence = facet.evidence.mapIndexed { index, item ->
+                        item.copy(
+                            metric = metric,
+                            contextTags = if (index < 3) setOf("self_report", "interpersonal")
+                                else setOf("self_report", "daily_function")
+                        )
+                    }
+                )
+            }
+            val tagged = base.copy(facets = taggedFacets, evidence = taggedFacets.flatMap { it.evidence })
+            val general = AssessmentNarrativeInsightComposer.compose(tagged, professional = false).single()
+
+            assertTrue("$metric higher context", general.contains(expected.first))
+            assertTrue("$metric lower context", general.contains(expected.second))
+            assertFalse("$metric must not expose internal signal jargon", general.contains("응답 신호"))
+        }
+    }
     @Test fun overlappingContextTagsAreExcludedFromSceneContrast() {
         val base = profile(listOf(
             facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0), 6)
