@@ -14930,3 +14930,25 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 수정 커밋: `f56112da093876a598580aeca4b36ef9e5c8c084`
 - 결과 커밋: 본 WORK_LOG append 커밋
 - 검증 상태: 실제 저장소 질문 규칙 및 현재 ACTIVE 범위 정적 대조 완료. 새 테스트의 컴파일·실행 결과는 새 push CI 대기. 기존 CI #2848/#2849 결과도 추적 중. APK 미빌드, 실기기 UI 미검증.
+
+
+
+## 2026-12-27T01:32:31+09:00 KST — 제한 근거 지표 회귀 검증 CI 확정 및 결과 커밋 SHA 보충
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 추가 18개 검사 공통 리포트 분석 및 저장소 작업 이력
+- 대형 기능 모듈: 제한 근거 리포트 회귀 검증, 검사 스냅샷 보존 및 설계 인벤토리 기록
+- 작은 세부 모듈: `DraftAssessmentEngine.domainNarrative`, `limitedEvidenceNarrative`, `unscoredResponseNote`, `AssessmentSnapshotStore.recordsBeforeAppend`, `AssessmentSnapshotStore.decode`
+- 변경 파일: `docs/WORK_LOG.md`만 append-only 추가
+- 사용자 요청/이유: “진행해줘”; 새 제한 근거 지표 테스트와 기존 assertion 정정의 CI 결과를 최신 공식 HEAD까지 확정하고, 앞선 로그 항목의 “작업 로그 append 커밋 예정” 표기를 실제 커밋 SHA로 보충.
+- CI 결과:
+  - #2848 run `51975419891`, source SHA `db4ad340fe52feaef961027a2179dac5698cb8b0`, job `160699579001`: canonical source 확인 및 `:app:testDebugUnitTest` 성공, `BUILD SUCCESSFUL`.
+  - #2849 run `51975452410`, source SHA `308ba9030ad56d9cde94ec15a58298056333f7d9`: canonical source 확인 및 단위 테스트 성공.
+  - #2850 run `51975500759`, source SHA `497f41bddc49f0c01948bd8db82c47977e0e08c8`: canonical source 확인 및 단위 테스트 성공.
+  - #2851 run `51975572366`, source SHA `f56112da093876a598580aeca4b36ef9e5c8c084`, job `160700071930`: 새 `limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric` 테스트 포함 단위 테스트 성공, `BUILD SUCCESSFUL in 1m 34s`.
+  - #2852 run `51975607177`, source SHA `af030afa783ac78c88caff4858ce9ae529a7a1f0`, job `160700170137`: 현재 로그 포함 HEAD의 canonical source 확인, `:app:testDebugUnitTest` 및 Actions 후처리 전체 성공.
+  - #2841–#2847 실패는 이전의 잘못된 `generalAndProfessionalReportsDiscloseExcludedUncertainResponses` 전문 assertion을 포함한 커밋들에서 발생했다. 수정된 assertion은 #2848부터 통과했다.
+- 결과 SHA 보충: 2026-12-27 01:24:30 회귀 테스트 수정 로그의 후속 append 커밋은 `76c45553ad6ad58e7b7ab9a5e08102c6096e3168`; 01:27:37 설계 인벤토리 수정 로그 append 커밋은 `4177d00c63b024ed42be4b9f739f7120f6b961ce`; 01:28:48 제한 근거 assertion 수정 로그 append 커밋은 `308ba9030ad56d9cde94ec15a58298056333f7d9`; 01:29:08 스냅샷 변경 누락 로그 append 커밋은 `497f41bddc49f0c01948bd8db82c47977e0e08c8`; 01:29:59 지표 커버리지 테스트 로그 append 커밋은 `af030afa783ac78c88caff4858ce9ae529a7a1f0`.
+- 기준 HEAD: `af030afa783ac78c88caff4858ce9ae529a7a1f0`
+- 정확한 diff 요약: `docs/WORK_LOG.md` 끝에 CI #2848–#2852의 source SHA/run ID/단위 테스트 결과와 이전 작업 로그의 결과 커밋 SHA 교차 참조를 append.
+- 검증 상태: 최신 HEAD `af030afa783ac78c88caff4858ce9ae529a7a1f0`의 CI #2852 전체 성공 확인. 모든 실행은 APK 패키징 없음. APK 미빌드, 실기기 UI·실제 Android 파일 저장소 런타임 검증 미실시.
