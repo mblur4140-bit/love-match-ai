@@ -13623,3 +13623,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `b992631496cbbf44555d11edbcf3e0b2fd7251bf`
 - 정확한 diff 요약: 일반 서술은 직접 응답 3개 이상인 영역만 선호 방향·균형·영역 간 대비에 사용. 전문 서술도 동일 기준으로 방향 문장을 생성하고, 근거가 적으면 선택 문항만 제시. 1개 응답에서 방향 문장 부재와 문항·선택·태그 보존, 충분한 응답에서 기존 방향 문장 유지를 검증.
 - 검증 상태: 소스·테스트 커밋 저장 및 브랜치 반영 확인. 최신 HEAD 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:23:43 KST — 관계별 NBTI·CORE DNA 서술의 자기보고 표현 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 관계별 분석 및 CORE DNA 결과 리포트
+- 대형 기능 모듈: 관계별 NBTI 일반 결과·학습 카드, CORE DNA 일반 리포트의 응답 근거 서술
+- 작은 세부 모듈: `RelationshipContextInsightEngine.analyze`의 overview; `RelationshipKnowledgeLibrary.select`의 relevance; `CoreDnaGeneralNarrativeBuilder.build`의 균형·영역 간 대비 문장; 관련 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipContextInsightEngine.kt`, `app/src/main/java/com/lovematchai/RelationshipKnowledgeLibrary.kt`, `app/src/main/java/com/lovematchai/LoveDnaEngine.kt`, `app/src/test/java/com/lovematchai/RelationshipEngineTest.kt`, `app/src/test/java/com/lovematchai/CoreDnaNbtiCumulativeReportBuilderTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 직접 선택한 자기보고 응답으로 만든 일반 결과·학습 카드·CORE DNA 서술에서 “관찰된 축”, “반응이 관찰됐습니다”, “관찰된 선호”, “선택도 관찰됐습니다”, “선호가 함께 관찰됩니다”가 실제 행동을 직접 관찰한 결과처럼 읽힐 수 있음을 확인.
+- 변경 내용: 관계별 NBTI는 “선택 방향이 확인된 축”, “선택 패턴은 …에 가깝습니다”, “응답에서 확인된 선호”로 정정. CORE DNA는 “균형에 가까운 선택도 확인됐습니다”, “서로 다른 방향의 선호가 응답에서 함께 확인됩니다”로 정정. 네 관계 맥락의 일반 결과와 학습 카드, CORE DNA 종합 서술에 기존 오해 표현이 남지 않는지 회귀 assertion 추가. 점수·문항·계산·분류·데이터·UI는 변경하지 않음.
+- 기준 커밋: `9efefbcae1a13a512ea88f592843592a0b3ab6b8`
+- 결과 커밋: `f927eb3ccb9331e41387cf6eb6e87138f0abb23e`
+- 정확한 diff 요약: 생성 문구 5곳 교체, 관계별 NBTI/학습 카드 회귀 assertion 7개 및 CORE DNA 일반 서술 잔여 관찰형 표현 부재 assertion 2개 추가.
+- 검증 상태: 변경 대상 문자열 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
