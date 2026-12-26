@@ -281,85 +281,95 @@ internal object AssessmentNarrativeInsightComposer {
         range: Double,
         shape: ResponseDistributionShape
     ): String {
-        when (shape) {
-            ResponseDistributionShape.POLARIZED ->
-                return "낮은 쪽과 높은 쪽 응답이 양끝에 모이고, 중간 응답은 거의 나타나지 않아요."
-            ResponseDistributionShape.CENTERED ->
-                return "중간 수준의 응답이 중심을 이루며, 양끝의 선택도 함께 나타나요."
-            ResponseDistributionShape.LOWER_CLUSTERED ->
-                return "응답이 낮은 구간에 더 많이 모여 있어요."
-            ResponseDistributionShape.UPPER_CLUSTERED ->
-                return "응답이 높은 구간에 더 많이 모여 있어요."
-            ResponseDistributionShape.MIXED -> Unit
-        }
-        // A wide spread and a moderate split can share the same mean and even the
-        // same "opposing" state. Keep that difference visible in everyday prose.
-        if (range >= 3.5) return when (metric) {
-            EvidenceMetric.FREQUENCY -> "거의 경험하지 않는 응답부터 자주 경험한다는 응답까지 척도 전반에 걸쳐 나타나요."
-            EvidenceMetric.AGREEMENT -> "동의하기 어려운 내용과 강하게 와닿는 내용이 척도의 양 끝에 함께 놓여 있어요."
-            EvidenceMetric.IMPACT -> "생활에 미치는 영향이 거의 없다는 응답부터 큰 영향을 준다는 응답까지 폭넓게 나타나요."
-            EvidenceMetric.DURATION -> "짧게 지나간다는 응답과 오래 이어진다는 응답이 척도의 양 끝에 함께 나타나요."
-            EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험부터 강하게 다가오는 경험까지 폭이 크게 벌어져 있어요."
-            EvidenceMetric.ENDORSED_BEHAVIOR -> "수월하게 해낸다는 응답부터 실행이 어렵다는 응답까지 척도 전반에 펼쳐져 있어요."
-            EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호가 강한 응답과 반대쪽 선호가 강한 응답이 함께 나타나요."
-        }
-        val wideDifference = range >= 3.0
-        return when (metric) {
-            EvidenceMetric.FREQUENCY -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
-                    "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
-                else ->
-                    "경험이 나타나는 빈도는 대체로 비슷하지만, 때에 따라 더 잦아지기도 해요."
-            }
-            EvidenceMetric.AGREEMENT -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
-                    "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "이 영역에 대한 생각은 대체로 한 방향으로 모여 있어요."
-                else ->
-                    "전반적인 생각은 유지되지만, 일부 주제에서는 판단이 달라져요."
-            }
-            EvidenceMetric.IMPACT -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
+        // Describe the measured experience first, then let the distribution shape
+        // refine it. A generic "low/high answers" sentence hides what the test measures.
+        return when (shape) {
+            ResponseDistributionShape.POLARIZED -> when (metric) {
+                EvidenceMetric.FREQUENCY ->
+                    "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요. 중간 정도의 응답은 드물어요."
+                EvidenceMetric.AGREEMENT ->
+                    "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요. 중간 입장은 드물어요."
+                EvidenceMetric.IMPACT ->
                     "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "일상에 미치는 영향은 전반적으로 비슷한 무게로 느껴져요."
-                else ->
-                    "일상에 미치는 영향은 대체로 비슷하지만, 때에 따라 무게가 달라져요."
-            }
-            EvidenceMetric.DURATION -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
+                EvidenceMetric.DURATION ->
                     "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "경험이 이어지는 시간은 대체로 비슷한 편이에요."
-                else ->
-                    "경험이 이어지는 시간은 대체로 비슷하지만, 때로 길어지거나 짧아져요."
-            }
-            EvidenceMetric.EXPERIENCE_INTENSITY -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
+                EvidenceMetric.EXPERIENCE_INTENSITY ->
                     "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "경험이 다가오는 강도는 비교적 일정해요."
-                else ->
-                    "경험이 다가오는 강도는 대체로 비슷하지만, 체감이 달라질 때도 있어요."
-            }
-            EvidenceMetric.ENDORSED_BEHAVIOR -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
+                EvidenceMetric.ENDORSED_BEHAVIOR ->
                     "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "이 영역에서의 행동 방식은 일상에서 비교적 한결같이 이어져요."
-                else ->
-                    "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE ->
+                    "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
-            EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
-                state == AssessmentFacetPatternState.OPPOSING_RESPONSES || wideDifference ->
-                    "선호가 한 방향으로 고정되기보다 장면에 따라 크게 달라져요."
-                state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                    "선호 방향과 그 강도가 비교적 한결같아요."
-                else ->
-                    "큰 선호 방향은 유지되지만, 상황에 따라 선택의 무게가 달라져요."
+            ResponseDistributionShape.CENTERED ->
+                "중간 수준의 응답이 중심을 이루며, 양끝의 선택도 함께 나타나요."
+            ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
+                EvidenceMetric.FREQUENCY -> "이런 경험은 드물거나 거의 신경 쓰이지 않는다는 응답이 더 많아요."
+                EvidenceMetric.AGREEMENT -> "이 설명에 쉽게 동의하기 어렵다는 응답이 더 많아요."
+                EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
+                EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오지는 않는다는 응답이 더 많아요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동을 수월하게 해낸다는 응답이 더 많아요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호의 강도가 낮거나 균형에 가까운 응답이 더 많아요."
+            }
+            ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
+                EvidenceMetric.FREQUENCY -> "이런 경험을 자주 의식하거나 반복해서 겪는다는 응답이 더 많아요."
+                EvidenceMetric.AGREEMENT -> "이 설명이 마음에 와닿는다는 응답이 더 많아요."
+                EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크다는 응답이 더 많아요."
+                EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가온다는 응답이 더 많아요."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 선호가 비교적 뚜렷한 응답이 더 많아요."
+            }
+            ResponseDistributionShape.MIXED -> when (metric) {
+                EvidenceMetric.FREQUENCY -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
+                    else -> "경험이 나타나는 빈도는 대체로 비슷하지만, 때에 따라 더 잦아지기도 해요."
+                }
+                EvidenceMetric.AGREEMENT -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "이 영역에 대한 생각은 대체로 한 방향으로 모여 있어요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요."
+                    else -> "전반적인 생각은 유지되지만, 일부 주제에서는 판단이 달라져요."
+                }
+                EvidenceMetric.IMPACT -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "일상에 미치는 영향은 전반적으로 비슷한 무게로 느껴져요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
+                    else -> "일상에 미치는 영향은 대체로 비슷하지만, 때에 따라 무게가 달라져요."
+                }
+                EvidenceMetric.DURATION -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "경험이 이어지는 시간은 대체로 비슷한 편이에요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
+                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 때로 길어지거나 짧아져요."
+                }
+                EvidenceMetric.EXPERIENCE_INTENSITY -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "경험이 다가오는 강도는 비교적 일정해요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
+                    else -> "경험이 다가오는 강도는 대체로 비슷하지만, 체감이 달라질 때도 있어요."
+                }
+                EvidenceMetric.ENDORSED_BEHAVIOR -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "이 영역에서의 행동 방식은 일상에서 비교적 한결같이 이어져요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
+                    else -> "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+                }
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                        "선호 방향과 그 강도가 비교적 한결같아요."
+                    state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
+                        "선호가 한 방향으로 고정되기보다 장면에 따라 크게 달라져요."
+                    else -> "큰 선호 방향은 유지되지만, 상황에 따라 선택의 무게가 달라져요."
+                }
             }
         }
     }
