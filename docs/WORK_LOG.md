@@ -12760,3 +12760,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 수정 커밋: `2ac380999eb3bfe5cec7a183f6e1bed76f7bd8b9`.
 - 회귀 테스트 커밋: `5afbed805d30f933e499bc1114e738ac806f7185`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:38:51 KST — 낮은 평균에서 근거 없는 상황별 차이 서술 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: 점수 평균 기반 영역 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 PERSONAL_RESOURCE / PATTERN_ENDORSEMENT / SYMPTOM_EXPERIENCE 저평균 AGREEMENT·DIRECTIONAL_PREFERENCE·ENDORSED_BEHAVIOR 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 리포트 서술형 오류 지속 검증. 중간 평균뿐 아니라 낮은 평균에서도 일부 장면·상황에서만 나타났거나 선택 방향이 달라졌다고 표현하는 문장이 있었음. 평균만으로 응답 간 변동이나 상황 차이를 추정할 수 없음.
+- 변경 내용: 6개 저평균 문장을 측정된 동의 정도·선호 강도·행동 응답 수준을 직접 설명하는 중립 문장으로 교체. 실제 분포·맥락 태그에 따른 차이 해석은 공통 패턴 분석 계층에 맡기고 질문·채점·저장·안전 로직은 변경하지 않음.
+- 기준 커밋: `a460fb106276dfe58d9e5e81f17621c5096e875e`; 소스 변경 커밋: `a2567bb42ec666fbcbbe173a1f1147aebf496d09`.
+- 검증 상태: GitHub 저장 확인. 저평균 전 조합 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
