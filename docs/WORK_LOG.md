@@ -16317,3 +16317,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 63b11bde18964065e508183e3da060d01ead1c23.
 - 결과 커밋 SHA: 8577de03e60593c81e205cf813fd16381ac88932.
 - 검증 상태: GitHub 문서 업데이트 커밋 성공. 새 RESUME 내용과 그 결과 커밋 CI는 별도 재조회 대상이다.
+
+
+## 2026-12-27 08:07:12+09:00 KST — ACTIVE 21개 검사별 리포트 중간 감사 매트릭스 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 21개 리포트 전수 감사 추적표
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14절의 검사별 라우트 매트릭스
+- 사용자 요청/이유: ACTIVE 21개 검사 각각의 일반·전문 리포트 전수 상태를 빠짐없이 확인하고, 미완료 항목을 숨기지 않는다.
+- 변경 파일: docs/CURRENT_WORK_STATE.md.
+- 변경 내용: OneStage 3개(114–116)와 Draft 18개(118–135)의 실제 검사 라우트 및 각 검사명을 명시하고, 기존 감사 재사용/초기 인벤토리 완료/추가 심층 검토 대상을 구분하는 중간 매트릭스를 추가했다. 이는 최종 완료 판정이 아님을 표 아래에 명시했다.
+- 기준 커밋 SHA: 63b11bde18964065e508183e3da060d01ead1c23.
+- 결과 커밋 SHA: 40e4154a364c3831a2160f4ac8894cb9871a10e8.
+- 검증 상태: GitHub 문서 업데이트 커밋 성공. 21개 전체의 최종 품질 검토는 진행 중이며, 완료로 표시하지 않는다.
