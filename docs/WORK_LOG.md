@@ -16799,3 +16799,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `55facdea72875c95f4ca029c2a7e156ffa4f1744`.
 - 결과 커밋 SHA: `389124e534defcc04e3650ca0f4ed51ef24c0b94`.
 - 검증 상태: 문서 갱신 완료. 코드 SHA `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`의 #3106 및 코드 SHA `746f06c3e8fb8f11623599219ae077d3c56da80b`의 #3108은 마지막 확인 시 in_progress. 문서 갱신 직전 HEAD SHA `55facdea72875c95f4ca029c2a7e156ffa4f1744`의 #3109도 in_progress였다. 문서 커밋 이후 live HEAD CI를 재확인해야 한다.
+
+
+## 2026-12-27 08:58:31.448+09:00 KST — 자폐 부분 응답 전문 문구 assertion을 실제 근거 범위 표현과 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.autismOverviewSeparatesNeutralTraitsFromFunctionalImpact partial evidence scope assertion
+- 사용자 요청/이유: 테스트는 리포트의 실제 근거 범위 표현과 정확히 일치해야 하며, 단일 점수화 응답을 두 문항의 근거로 과장하지 않아야 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: CI #3106은 431 tests 중 자폐 부분 응답 테스트의 전문 문구 assertion 1건이 실패했다. 실제 수정 문장은 `한 문항의 점수화 가능한 응답만으로`이므로 테스트 기대값을 정확히 일치시켰다. 테스트 조건을 약화하지 않고, 오히려 점수화 근거가 한 문항임을 구체적으로 확인한다.
+- 기준 HEAD SHA: `55facdea72875c95f4ca029c2a7e156ffa4f1744`.
+- 결과 커밋 SHA: `9b538a9a76432d7c04b688dec233357e02d61a97`.
+- 검증 상태: 테스트 기대값 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 기준 SHA `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`의 run #3106은 431 tests 중 이 assertion 1건 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
