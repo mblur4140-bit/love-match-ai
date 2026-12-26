@@ -3182,7 +3182,7 @@ private fun CompatibilityScreen(
     initialContext: RelationshipContext = RelationshipContext.ROMANTIC,
     initialNbtiLevel: Int = 0,
     theme2PairMode: Boolean = false,
-    onTheme2Core: () -> Unit = {},
+    onTheme2Tests: () -> Unit = {},
     onTheme2Friends: () -> Unit = {}
 ) {
     val answers = remember { mutableStateMapOf<String, Int>() }
@@ -3431,7 +3431,7 @@ private fun CompatibilityScreen(
             result = selectedPairCompatibility?.let { Theme2PairResult.from(it) },
             professionalReady = selectedPairProfessional != null, loading = theme2PairLoading, error = pairReportMessage,
             onFriendSelected = { selectedFriendConnectionId = it; selectedPairReportKind = "" },
-            onReload = { theme2PairRetry += 1 }, onSelfTest = onTheme2Core, onFriends = onTheme2Friends,
+            onReload = { theme2PairRetry += 1 }, onSelfTest = onTheme2Tests, onFriends = onTheme2Friends,
             professionalContent = {
                 selectedPairProfessional?.let {
                     ProfessionalReportOverviewCard(report = it, connection = connection, autoStartUnlock = true)
