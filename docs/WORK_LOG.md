@@ -16332,3 +16332,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 63b11bde18964065e508183e3da060d01ead1c23.
 - 결과 커밋 SHA: 40e4154a364c3831a2160f4ac8894cb9871a10e8.
 - 검증 상태: GitHub 문서 업데이트 커밋 성공. 21개 전체의 최종 품질 검토는 진행 중이며, 완료로 표시하지 않는다.
+
+
+## 2026-12-27 08:08:50+09:00 KST — Draft 벡터 그래프의 점수화 근거량 표시 및 문자열 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 결과·내 리포트
+- 대형 기능 모듈: Draft 일반·전문 리포트 영역 벡터
+- 작은 세부 모듈: NeonReportVisuals.kt의 ReportDraftIndexGroup → ResponseRadar 데이터 매핑 및 범례
+- 사용자 요청/이유: 그래프의 각 영역 평균이 몇 개의 점수화 응답에서 나온 값인지 투명하게 보여주고, 축/범례가 실제 데이터와 대응해야 한다.
+- 변경 파일: app/src/main/java/com/lovematchai/NeonReportVisuals.kt.
+- 변경 내용: Draft 영역별 그래프 신호에 실제 점수화 응답 수를 전달하도록 수정했다. 일반 레이더 범례와 1–2개 영역 미터, 전문 레이더 범례에 영역별 점수화 응답 수를 표시하고, 전문 종합 지수에도 전체 점수화 응답 수를 표시한다. 앞선 그래프 추가 때 이스케이프된 Kotlin 문자열 보간이 화면에 문자 그대로 출력될 수 있던 부분도 정상 보간으로 바로잡았다.
+- 기준 커밋 SHA: 40e4154a364c3831a2160f4ac8894cb9871a10e8.
+- 결과 커밋 SHA: 1343df7c2de34cb6b588b43d060b591d70c2fcd3.
+- 검증 상태: GitHub 파일 업데이트 커밋 성공. 새 문자열 보정·근거량 UI의 CI/테스트 결과는 확인 전이며 성공으로 간주하지 않는다.
