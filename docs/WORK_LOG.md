@@ -10577,3 +10577,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `0219999fd078e5f55151f182b10bb7f8fd915d7a`.
 - 테스트 커밋: `48c5e4dbdf74c2dd785a785002388587b2e492b1`.
 - 검증 상태: 테스트 파일 저장 확인. 최신 통합 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T11:00:09.196+09:00 KST — 공통 생활형 서술 규칙을 앱 페이지 모듈 맵에 반영
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 21개 검사 일반·전문 결과 리포트
+- 대형 기능 모듈: 질문 응답 근거 태깅·영역별 해석·일반/전문 서술
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory` 및 검사 리포트 연결 관계 설명
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 엔진의 일반형 서술이 측정 지표별 생활 언어로 바뀐 점을 다음 작업자가 페이지·모듈 단위에서 확인할 수 있도록 지도에 반영.
+- 변경 내용: 21개 검사 공통 모듈 설명에 빈도·동의·영향·지속·강도·선호·행동 지표별 생활 언어 서술과 문항 처리 과정 메타 문구 제거를 추가 기록.
+- 기준 HEAD: `1d1a40a1fa29792e22ee8e1cedd76c614588e1cc`.
+- 모듈 맵 커밋: `521928ada15c65fabe7b8bc22a27e723d1a67aa6`.
+- 검증 상태: 문서 반영 및 저장 확인. 단위 테스트 CI 진행 중. APK 미빌드.
