@@ -14170,3 +14170,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: 직전 검증 결과 기록의 GitHub 반영 SHA를 별도 이력으로 추가.
 - 검증 상태: 직전 로그 커밋이 `theme2-current` HEAD로 반영된 사실 확인. 본 SHA 확정 항목의 결과 커밋은 다음 조회에서 확정.
+
+
+
+## 2026-12-26T23:35:10+09:00 KST — 자기이해 검사 대비 영역 중복의 실응답 재현 조건 확정 및 교차 영역 반복 서술 조사
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 검사 21개 상세·질문·일반/전문 리포트 (라우트 123 자기이해 검사); 공통 서술 인프라 검토
+- 대형 기능 모듈: 근거 기반 강점 이야기 매칭, 영역별 본문 및 문항 간 패턴 종합 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.ruleFor`, `AssessmentNarrativeStoryMatcher.match`, `relatedContrast`, `AssessmentNarrativeStoryComposer.compose`, `DraftAssessmentEngine.domainNarrative`, `generalNarrative`, `professionalNarrative`, `AssessmentNarrativeInsightComposer.compose`, `AssessmentNarrativeStoryMatcherTest`, `AssessmentNarrativeStoryIntegrationTest`
+- 변경 파일: `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 이전 차수에서 발견한 동일 대비 영역 중복의 실제 응답 재현 조건을 좁히고, 후속 점검 항목인 서로 다른 검사 영역 사이의 동일 행동 설명 반복 여부를 조사.
+- 재현 조건 확정: ACTIVE 자기이해 검사 route 123의 문항과 채점 규칙을 확인했다. SE-01/02/03/17 및 SE-05/06/07/18을 높은 응답(옵션 인덱스 4), 역채점 SE-04/08을 옵션 인덱스 0으로 선택하면 자기 수용과 자기 신뢰 영역이 모두 높은 자원 신호로 적격해진다. SE-09/11/19는 옵션 인덱스 0, 역채점 SE-10/12는 옵션 인덱스 4로 선택하면 실수 후 자기 대우 영역만 낮은 자원 신호가 된다. 비교와 외부 평가 영역 SE-13/14/15/16/20은 옵션 인덱스 2로 선택해 중간 신호로 둔다. 이 조합은 서로 다른 두 이야기(self-acceptance, self-trust)를 생성할 수 있게 하면서 두 이야기 모두가 선택할 수 있는 LOWER_SIGNAL 자원 대비 영역을 하나(실수 후 자기 대우)만 남긴다. 현재 `relatedContrast`는 각 이야기마다 독립적으로 첫 번째 LOWER_SIGNAL facet을 선택하고 이미 사용된 facet을 제외하지 않으므로, 두 이야기 모두 같은 대비 영역을 참조한다. 이 재현 레시피는 문항별 채점 방향과 최소 3개 근거 조건을 충족하는 구조적 재현 조건이며, 이번 차수에서 실제 앱 실행이나 Gradle 테스트로 실행한 것은 아니다.
+- 교차 영역 반복 서술 조사: `domainNarrative`는 각 도메인의 `storyScene`과 해당 의미·측정지표의 `storyLevel`을 결합한다. 일반·전문 리포트의 문항 패턴 섹션은 PERSONAL_RESOURCE를 제외한 CORE_PATTERN 인사이트를 대상으로 동일 facet 응답의 범위·분포·일관성 정보를 추가한다. 이는 현재 확인한 구현상 영역별 행동 장면을 그대로 다시 서술하기보다 평균 중심 설명에 응답 분포와 문항 간 차이를 보태는 역할이다. `analyzeCrossDomain`은 비교 그룹 메타데이터가 승인되지 않았다는 이유로 빈 결과를 반환하며, 같은 metric/meaning이라는 이유만으로 다른 facet을 비교하지 않는다. 따라서 조사한 공통 생성 경로에서는 서로 다른 영역의 동일 행동을 반복 해석하는 확정 결함을 찾지 못했다. 다만 최종 통합 문자열의 의미 중복을 자동 검증하는 테스트는 없어, 문항은행 전체의 표현상 유사성까지 완전히 배제한 것은 아니다.
+- 테스트 공백 및 조치: 매처 단위 테스트에는 위 route 123의 두 적격 강점과 단일 낮은 대비 facet을 함께 구성해 반환된 매칭들의 `contrastFacetIds`가 중복되지 않는지 확인하는 회귀 테스트가 없다. 통합 테스트에도 같은 대비 라벨이 일반·전문 문자열에 중복 삽입되지 않는지 검사하는 단언이 없다. 안전한 후속 수정 범위는 자기이해 매칭 간 대비 facet 사용 상태만 공유해 앞선 이야기에서 사용한 대비 facet을 후속 이야기의 후보에서 제외하고, 후보가 없으면 후속 이야기의 대비 문구만 생략하는 것이다. 이야기별 핵심 자원·전환 조건·추가 이점은 유지해야 하며, 증상/안전 근거·채점·응답 데이터·다른 검사 매핑은 변경하지 않아야 한다.
+- 판정/변경: 중복 선택은 재현 가능한 구조적 결함으로 유지 판정. 교차 영역 동일 행동 반복은 현행 코드 경로에서 확정하지 못함. 이번 차수는 오류검증 요청에 따라 소스 및 테스트를 수정하지 않고 조사 결과만 작업 로그에 append-only 기록.
+- 기준 커밋: `30c151fe7fa72454efcee070b9218cf9997ba46b`
+- 결과 커밋: 후속 기록
+- 정확한 diff 요약: 본 검증 결과와 재현 조건만 `docs/WORK_LOG.md` 끝에 추가. 제품 소스·테스트 변경 없음.
+- 검증 상태: 공식 HEAD의 채점 규칙·매처·서술 조립 코드·기존 테스트 정적 검토 완료. 위 응답 조합을 실제 Gradle 테스트로 실행하지 않음. APK 미빌드, 실기기 UI 미검증.
