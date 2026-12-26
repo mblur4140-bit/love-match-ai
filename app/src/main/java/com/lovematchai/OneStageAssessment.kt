@@ -1340,6 +1340,65 @@ internal object OneStageScoring {
             (signals.maxOrNull() ?: 0).toDouble() - (signals.minOrNull() ?: 0).toDouble()
     }
 
+    private fun oneStageDistributionNarrative(
+        test: OneStageTestId, domain: OneStageDomainResult, professional: Boolean
+    ): String? {
+        val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal?.toDouble() }
+        if (signals.size < MIN_DOMAIN_EVIDENCE) return null
+        val metric = domain.evidence.map { it.choiceTags.metric }.distinct().singleOrNull() ?: return null
+        val minimum = signals.minOrNull() ?: return null
+        val maximum = signals.maxOrNull() ?: return null
+        val range = maximum - minimum
+        if (range < 2.0) return null
+
+        val preference = test == OneStageTestId.NBTI
+        val lowerBoundary = if (preference) -1.0 else 1.0
+        val upperBoundary = if (preference) 1.0 else 3.0
+        val lower = signals.count { it <= lowerBoundary }
+        val upper = signals.count { it >= upperBoundary }
+        val middle = signals.size - lower - upper
+        val total = signals.size.toDouble()
+        val shape = when {
+            (lower + upper) / total >= 0.75 && middle / total <= 0.25 -> "양끝 집중형"
+            middle / total >= 0.5 -> "중간 중심형"
+            lower / total >= 0.6 -> "낮은 구간 집중형"
+            upper / total >= 0.6 -> "높은 구간 집중형"
+            else -> "혼합형"
+        }
+        if (professional) {
+            val minText = String.format(java.util.Locale.US, "%.2f", minimum)
+            val maxText = String.format(java.util.Locale.US, "%.2f", maximum)
+            val meanText = String.format(java.util.Locale.US, "%.2f", signals.average())
+            return "\${domain.domain}: \${signals.size}개 응답은 \${minText}~\${maxText} 범위, 평균 \${meanText}이며 낮은 구간 \${lower}개·중간 구간 \${middle}개·높은 구간 \${upper}개의 \${shape}입니다."
+        }
+
+        val broad = range >= 3.0
+        val observation = when (metric) {
+            EvidenceMetric.ENDORSED_BEHAVIOR -> when (shape) {
+                "양끝 집중형" -> "실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요."
+                "중간 중심형" -> if (broad) "대체로 중간 수준이지만, 일부 문항에서는 실행의 수월함이 크게 달라져요." else "실행의 수월함이 중간 정도인 응답이 중심을 이루어요."
+                "낮은 구간 집중형" -> "익숙한 행동 방식은 대체로 유지되지만, 일부 상황에서는 실행의 수월함이 달라져요."
+                "높은 구간 집중형" -> "실행이 쉽지 않다는 응답이 상대적으로 많이 나타나요."
+                else -> if (broad) "문항에 따라 실행의 수월함이 큰 폭으로 달라져요." else "대체로 비슷한 수준이지만 일부 문항에서 실행의 수월함이 달라져요."
+            }
+            EvidenceMetric.DIRECTIONAL_PREFERENCE -> when (shape) {
+                "양끝 집중형" -> "서로 반대되는 선호가 함께 나타나며, 중간 선택은 드문 편이에요."
+                "중간 중심형" -> if (broad) "중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요." else "중간 선택이 중심을 이루고 양쪽 선호의 차이는 비교적 완만해요."
+                "낮은 구간 집중형" -> "음의 방향 선호가 상대적으로 많이 나타나요."
+                "높은 구간 집중형" -> "양의 방향 선호가 상대적으로 많이 나타나요."
+                else -> if (broad) "양쪽 선호가 함께 나타나며 선택 강도도 넓게 펼쳐져요." else "선호 방향이 한쪽으로 모이지 않고 질문에 따라 달라져요."
+            }
+            else -> when (shape) {
+                "양끝 집중형" -> "경험이 적은 경우와 크게 느껴지는 경우가 함께 나타나며, 중간 응답은 드물어요."
+                "중간 중심형" -> if (broad) "중간 수준의 응답이 중심이지만, 일부 질문에서는 경험의 정도가 크게 달라져요." else "중간 수준의 응답이 중심을 이루고 선택 폭도 비교적 좁아요."
+                "낮은 구간 집중형" -> "해당 경험이 적거나 영향이 크지 않다는 응답이 상대적으로 많아요."
+                "높은 구간 집중형" -> "해당 경험이 자주 나타나거나 영향이 크다는 응답이 상대적으로 많아요."
+                else -> if (broad) "질문에 따라 경험의 정도가 큰 폭으로 달라져요." else "전반적인 응답은 비슷하지만 일부 질문에서 차이가 나타나요."
+            }
+        }
+        return "\${domain.domain}: $observation"
+    }
+
     private fun profileContrast(
         test: OneStageTestId, domains: List<OneStageDomainResult>
     ): OneStageProfileContrast? {
@@ -1520,23 +1579,7 @@ internal object OneStageScoring {
         val context = oneStageBehaviorContext(test, domain.domain, domain.meanSignal)
         val scene = oneStageStoryScene(test, domain.domain)
         val narrative = listOf(scene, observation).joinToString(" ")
-        val responseVariation = if (variable) when (domain.evidence.firstOrNull()?.choiceTags?.metric) {
-            EvidenceMetric.FREQUENCY ->
-                "거의 신경 쓰이지 않는 때와 자주 의식되는 때가 함께 나타나요."
-            EvidenceMetric.AGREEMENT ->
-                "마음에 와닿는 내용과 그렇지 않은 내용이 문항에 따라 뚜렷하게 갈려요."
-            EvidenceMetric.IMPACT ->
-                "일상에서 거의 걸림돌이 되지 않는 응답과 꽤 큰 영향을 주는 응답이 함께 나타나요."
-            EvidenceMetric.DURATION ->
-                "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
-            EvidenceMetric.EXPERIENCE_INTENSITY ->
-                "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-            EvidenceMetric.ENDORSED_BEHAVIOR ->
-                "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
-            EvidenceMetric.DIRECTIONAL_PREFERENCE, null ->
-                "문항에 따라 선호의 방향이나 강도가 달라져요."
-        } else null
-        if (!professional) return listOfNotNull(narrative, context, responseVariation)
+        if (!professional) return listOf(narrative, context)
             .joinToString(" ")
         val livedDetail = if (variable) when (test to domain.domain) {
             OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
@@ -1628,9 +1671,13 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, professional = false))
                 append("\n\n")
             }
-            if (generalPatternInsights.isNotEmpty()) {
+            val distributionInsights = domains.mapNotNull {
+                oneStageDistributionNarrative(test, it, professional = false)
+            }
+            val generalInsights = generalPatternInsights + distributionInsights
+            if (generalInsights.isNotEmpty()) {
                 append("문항 사이에서 드러난 차이\n")
-                append(generalPatternInsights.joinToString("\n\n"))
+                append(generalInsights.joinToString("\n\n"))
                 append("\n\n")
             }
             contrast?.let {
@@ -1667,9 +1714,13 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, professional = true))
                 append("\n\n")
             }
-            if (professionalPatternInsights.isNotEmpty()) {
+            val distributionDetails = domains.mapNotNull {
+                oneStageDistributionNarrative(test, it, professional = true)
+            }
+            val professionalInsights = professionalPatternInsights + distributionDetails
+            if (professionalInsights.isNotEmpty()) {
                 append("문항 간 응답 구조\n")
-                append(professionalPatternInsights.joinToString("\n\n"))
+                append(professionalInsights.joinToString("\n\n"))
                 append("\n\n")
             }
             contrast?.let {
