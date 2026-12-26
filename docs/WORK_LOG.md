@@ -11125,3 +11125,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `911f2c6da38d32ee8d85e0f847395a3185ec474f`.
 - 결과 커밋: `bbc4d99bda31f76a8dfad498e1fa2d006b31eed9`.
 - 검증 상태: GitHub 소스 파일 저장 및 결과 커밋 확인. 단위 테스트/CI는 후속 검증 전. APK 미빌드.
+
+
+### 2026-12-26 13:56:06 KST — 검사별 응답 분포를 반영한 일반 리포트 문장 개선
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 문항 응답 근거 기반 개인화 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`, 응답 분포 형태별 생활 언어 매핑
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 요청/이유: 사용자가 21개 검사 리포트 서술 개선을 요청함. 기존 문장은 양끝·중간·낮은 구간·높은 구간 분포를 구별하면서도 측정 지표가 무엇인지 가리는 일반적인 '낮은/높은 응답' 표현이 섞여 있었음.
+- 변경 내용: 응답 분포 형태별 일반 리포트 문장을 측정 지표(빈도·동의·영향·지속·강도·행동·선호)에 맞는 생활 언어로 재구성했다. 양끝 집중형은 해당 경험의 양쪽 모습을 설명하고, 중간 집중형·낮은 구간 집중형·높은 구간 집중형도 측정 의미가 드러나도록 분리했다. 점수·채점·문항·안전 신호 처리 로직은 변경하지 않았다.
+- 기준 브랜치/커밋: `theme2-current` / `911f2c6da38d32ee8d85e0f847395a3185ec474f`.
+- 소스 커밋: `0f1216de8afd7a3ab2f60d21eb4988173f67e7b7`.
+- 검증: 소스 변경은 GitHub에 기록됨. 단위 테스트/CI는 후속 실행 및 확인 필요. APK 빌드는 수행하지 않음.
