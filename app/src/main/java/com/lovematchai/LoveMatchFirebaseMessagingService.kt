@@ -75,6 +75,9 @@ private suspend fun com.google.android.gms.tasks.Task<String>.awaitToken(): Stri
         addOnCanceledListener { continuation.cancel() }
     }
 
+internal fun pushNotificationOpenTab(type: String?): Int =
+    if (type == "announcement") 5 else 4
+
 class LoveMatchFirebaseMessagingService : FirebaseMessagingService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -101,7 +104,7 @@ class LoveMatchFirebaseMessagingService : FirebaseMessagingService() {
         }
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("open_tab", if (isAnnouncement) 5 else 0)
+            putExtra("open_tab", pushNotificationOpenTab(message.data["type"]))
         }
         val pending = PendingIntent.getActivity(this, 4102, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, channelId)
