@@ -10694,3 +10694,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `6dbbf3455756e5f021d3d734ff9ded0dbc6cecda`.
 - 소스 커밋: `eaaa615058f535046f889faee4bc14f4fd663fc0`.
 - 검증 상태: 저장 확인. CI 대기. APK 미빌드.
+
+
+### 2026-12-26T11:18:02+09:00 KST — 지표별 기본 서술 테스트의 실제 최상위 문장 기대값 수정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 검사 리포트(118–135)
+- 대형 기능 모듈: Draft 영역별 기본 서술의 측정 지표별 회귀 검증
+- 작은 세부 모듈: `DraftAssessmentBankTest.fallbackNarrativesStaySpecificToTheirMeasurementMetric`의 자원 영향 최상위 점수 단언
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI에서 신규 회귀 테스트 한 건이 실패. 운영 문장은 최상위 점수에서 '일상의 여러 장면에서 확실한 버팀목'을 반환하는데 테스트는 중간 점수대의 '일상에 보탬' 문구를 기대하고 있었음.
+- 변경 내용: 최상위 점수 실제 출력인 `버팀목`을 기대하도록 테스트 단언만 수정. 운영 코드·측정 의미·점수 산출은 변경하지 않음.
+- 기준 HEAD: `47b4be1fb4333023bd9b22f49f87f0120649db37`.
+- 테스트 수정 커밋: `08e4f3150c4e5077947d47b4d47c6b7129317e4b`.
+- 검증 상태: 수정 저장 확인. 최신 CI 재실행 대기. APK 미빌드.
