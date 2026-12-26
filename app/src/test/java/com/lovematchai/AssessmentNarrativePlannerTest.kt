@@ -371,14 +371,19 @@ class AssessmentNarrativePlannerTest {
             Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"),
             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
             Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"),
-            Triple(EvidenceMetric.DIRECTIONAL_PREFERENCE, "PREFERENCE", "한쪽 방향의 선호가 더 자주 나타났고" to "반대 방향의 선호가 더 자주 나타났어요"),
+            Triple(EvidenceMetric.DIRECTIONAL_PREFERENCE, "PREFERENCE", "양의 방향 선호가 나타났고" to "음의 방향 선호가 나타났어요"),
             Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행이 어렵다는 응답이 더 많았고" to "실행이 비교적 수월하다는 응답이 더 많았어요")
         )
 
         cases.forEach { (metric, meaning, expected) ->
             val assessmentId = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) "assessment-nbti" else "assessment-adhd"
+            val signals = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
+                listOf(2.0, 2.0, 2.0, -2.0, -2.0, -2.0)
+            } else {
+                listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0)
+            }
             val base = profile(listOf(
-                facet("facet", "측정 영역", meaning, listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0), 6)
+                facet("facet", "측정 영역", meaning, signals, 6)
             )).copy(assessmentId = assessmentId)
             val taggedFacets = base.facets.map { facet ->
                 facet.copy(
