@@ -42,3 +42,12 @@ App page: N/A — 빠른 세션 재개 인덱스
 - WORK_LOG 전체를 반복해서 읽지 말고 최신 관련 기록만 확인한다.
 - CI 대기 중에도 독립 작업은 계속한다. 실패·위험·권한 부족·사용자 결정이 필요한 경우만 중단 보고한다.
 - 확인하지 않은 운영 DB 적용, 테스트, CI, 실기기 결과는 완료로 표시하지 않는다.
+
+
+## 최근 감사 진행 상황
+- 이메일/게스트 Auth signup 요청과 metadata 전달을 확인했다.
+- 자동 profiles 생성 trigger는 `backend/supabase/migrations/20261220_auth_profile_hardening.sql`에 있다. README의 수동 적용 순서도 이 backend migration을 실행하도록 안내한다.
+- `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`는 trigger 함수를 교체하지만 trigger 자체를 만들지는 않는다.
+- `CloudProfileApi.load()`는 본인 profiles row가 없으면 오류를 반환하고, `save()`는 본인 ID 기준 upsert를 사용한다. MainActivity는 로그인 토큰 변경 시 프로필의 seeking_romantic 값을 조회하되 실패하면 false로 기본 처리한다.
+- 운영 DB 적용 여부와 top-level migration 경로의 배포 방식은 미확인. 현재 근거만으로 실제 계정의 프로필 생성 여부를 단정하지 않는다.
+- 상세 조사 결과와 다음 행동: `docs/CURRENT_WORK_STATE.md`의 8절.
