@@ -10793,3 +10793,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `6b35faa6e352abf06825b4fb82c4dca38c8722ca`.
 - 문서 커밋: `46c125ccf1dbe2d04d11b0e65d0390455a7d4cba`.
 - 검증 상태: 페이지 지도 갱신 저장 확인. 전체 참조 점검 및 CI 검증 예정. APK 미빌드.
+
+
+### 2026-12-26 11:34:12 KST — 과거 CORE DNA 읽기 전용 기록 처리 코드 정리
+
+- 작업자: ChatGPT
+- 앱 페이지: 내 리포트 보관함(11, ACTIVE) → 이전 검사 기록
+- 대형 기능 모듈: 과거 CORE DNA 단계 이력 표시
+- 작은 세부 모듈: `ReportInventoryScreen`의 `openHistoricalCore` 콜백
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 직전 커밋에서 과거 단계 요약을 읽기 전용으로 전환한 코드의 들여쓰기를 정리해 분기 범위를 명확히 함.
+- 변경 내용: 과거 CORE DNA 단계 요약 콜백의 블록 구조를 정돈. 기능·데이터·표시 내용은 변경하지 않음.
+- 기준 HEAD: `6b35faa6e352abf06825b4fb82c4dca38c8722ca`.
+- 소스 커밋: `8fe8e9fe84d49f8e8b74790e61085318f19c4d9b`.
+- 검증 상태: 저장 확인. CI 검증 예정. APK 미빌드.
