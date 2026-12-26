@@ -10642,3 +10642,29 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `44b00a9c068b8f586bf477dc0fe85010cd61274f`.
 - 소스 커밋: `05356b6593b54943872ce9ba72625c8c580097eb`.
 - 검증 상태: 변경 저장 확인. 새 커밋 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+### 2026-12-26T11:14:00+09:00 KST — Draft 리포트 잔여 내부 분석 표현 3개 구간 교체
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: Draft 검사 결과 영역별 생활 언어 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 자원·패턴·증상 기본 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 이야기 엔진의 생활 언어 전환 후에도 Draft 검사 점수대별 기본 설명 일부에 '응답 신호'라는 내부 분석 용어가 남아 있었음.
+- 변경 내용: 자원·패턴·증상 서술의 잔여 기본 문구를 일상에서 관찰할 수 있는 행동·활용 표현으로 교체. 후속 점검에서 일부 기본 분기가 여러 측정 지표를 함께 처리해 측정 의미와 맞지 않을 수 있음을 확인.
+- 기준 HEAD: `f4423699e5fb87bf21f2880e29b5425d125c3748`.
+- 소스 커밋: `10167a83a86b9230a46909f4cfbf4f41dfe04e5a`.
+- 검증 상태: 저장 확인. 바로 이어진 측정 지표별 분기 정밀화 후 통합 CI 대기. APK 미빌드.
+
+
+### 2026-12-26T11:14:30+09:00 KST — Draft 리포트 기본 서술을 측정 지표별로 세분화
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 추가 검사 일반·전문 리포트(118–135)
+- 대형 기능 모듈: Draft 검사 결과 영역별 생활 언어 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 `PERSONAL_RESOURCE`, `PATTERN_ENDORSEMENT`, `SYMPTOM_EXPERIENCE` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 직전 수정에서 기본 문구를 생활 언어로 바꿨으나 하나의 기본 분기가 선호·행동 등 서로 다른 측정 지표를 함께 다루는 점을 확인.
+- 변경 내용: 남은 분기를 `IMPACT`, `DURATION`, `EXPERIENCE_INTENSITY`, `DIRECTIONAL_PREFERENCE`, `ENDORSED_BEHAVIOR`별로 분리해 각각 영향·지속·강도·선호·실제 행동을 설명하도록 정리. 모든 잔여 분기에서 '응답 신호' 문구 제거. 점수 구간·채점·유형 산출은 변경하지 않음.
+- 기준 HEAD: `10167a83a86b9230a46909f4cfbf4f41dfe04e5a`.
+- 소스 커밋: `aa4190564ce8cda79cef45f299b3513ac2138957`.
+- 검증 상태: 저장 확인. CI 대기. APK 미빌드.
