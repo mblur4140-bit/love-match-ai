@@ -45,7 +45,7 @@ class OneStageNarrativeContextTest {
     @Test
     fun middleAdhdSignalsDoNotAssumeEitherSmoothOrDifficultExperience() {
         val result = OneStageScoring.analyze(
-            OneStageTestId.ADHD, questions("주의 유지", "ADHD-MID"), listOf(0, 1, 0)
+            OneStageTestId.ADHD, questions("주의 유지", "ADHD-MID"), listOf(1, 1, 1)
         )
 
         assertTrue(result.generalText.contains("중간 범위"))
@@ -68,7 +68,7 @@ class OneStageNarrativeContextTest {
     @Test
     fun psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity() {
         val result = OneStageScoring.analyze(
-            OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(1, 1, 1)
+            OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(2, 2, 2)
         )
 
         assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
