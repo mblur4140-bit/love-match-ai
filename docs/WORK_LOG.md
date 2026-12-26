@@ -16664,3 +16664,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `43751440b44704e5c056f404cd76db0c04b16e48`.
 - 결과 커밋 SHA: `4324617043e124cde77255facab9d261b2bbc082`.
 - 검증 상태: source/test를 하나의 원자적 커밋으로 반영했다. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:50:29.067+09:00 KST — 자폐 발달 맥락의 미확정 응답을 낮은 동의로 오해하지 않도록 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 자폐 스펙트럼 특성 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: autismDevelopmentalHistoryNarrative / DraftAssessmentBankTest.autismOverviewSeparatesNeutralTraitsFromFunctionalImpact
+- 사용자 요청/이유: 미응답·미확정·낮은 점수는 서로 다른 상태이며, 점수화할 수 없는 답변을 낮은 동의나 특성의 부재로 해석하지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 직전 응답 민감 서술의 후속 점검에서 미확정 응답만 있는 경우 `meanScore == null`인데 이를 0점으로 취급할 수 있는 경로를 발견했다. 이제 점수화 가능한 평균이 없으면 낮은 동의 구간을 생성하지 않고, 미확정 응답은 특성의 부재를 뜻하지 않는다고 안내한다. 한 문항만 점수화된 경우 근거 범위를 한 문항으로 표시하고, 함께 응답했지만 점수화되지 않은 항목은 평균에서 제외했음을 밝힌다. 회귀 테스트의 높은 동의 fixture도 실제 score=4 선택지를 명시해 미확정 옵션을 고르지 않도록 했다.
+- 기준 HEAD SHA: `8dc6a03005225e82906736db5a8f9a367b222f66`.
+- 결과 커밋 SHA: `5d7d7f2cc5b569acc1136b1fdde46faa7711eff7`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
