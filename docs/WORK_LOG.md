@@ -11181,3 +11181,18 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 브랜치/커밋: `theme2-current` / `f8ba71f13ba8a4e23903f6e93ced839a10db0658`.
 - 소스 수정 커밋: `8f2e804354d6c2e9778c9abe84cee1a522624de6`.
 - 검증 상태: 소스 커밋 저장 확인. 후속 CI 컴파일·단위 테스트 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:04:40 KST — 동일 평균 응답의 분포·NBTI 선호 강도 및 단일검사 서술 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 근거 기반 일반·전문 리포트 분석 계층
+- 대형 기능 모듈: 응답 분포 해석 및 생활 언어 서술 생성
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 POLARIZED/LOWER_CLUSTERED/ DIRECTIONAL_PREFERENCE 분기; `AssessmentNarrativePlannerTest.sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives`; 신규 `sameOpposingPreferenceDirectionWithDifferentStrengthGetsDifferentGeneralNarratives`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2436에서 355개 단위 테스트 중 3개 실패. 동일 평균의 NBTI 반대 방향 응답이 강도 범위가 달라도 일반 문장에서 구분되지 않았고, 양끝 집중형 행동 문장이 분포 형태를 충분히 설명하지 않았으며, 낮은 구간 집중형 행동 문장이 일부 문항의 실행 차이를 드러내지 못했음.
+- 변경 내용: 양끝 집중형 행동 문장에 중간 응답이 드물다는 정보를 추가. 낮은 구간 집중형 행동 문장을 '대체로 수월하지만 일부 상황에서 실행 수월함이 달라짐'으로 구체화. NBTI는 반대 방향 선호가 함께 있을 때 범위 3.0 이상과 그 미만을 서로 다른 자연어로 구별. 해당 표현 기준을 테스트에 반영하고, 같은 평균·같은 분포 범주라도 선호 강도 폭이 다르면 일반 문장이 달라지는 회귀 테스트를 추가.
+- 기준 브랜치/커밋: `theme2-current` / `df3a0a7d16ee835940f72f57480743090cab10b8`.
+- 소스 수정 커밋: `88e846cbd3f10d05e852f24da2b5a0547cb9ddb4`.
+- 테스트 수정 커밋: `2f29d81c7b96582f0b587185a1f73eff47481497`.
+- 검증 상태: 소스·테스트 저장 확인. 후속 CI 컴파일 및 전체 단위 테스트 결과 대기. APK 미빌드.
