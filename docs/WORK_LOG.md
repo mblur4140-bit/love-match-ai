@@ -16561,3 +16561,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: BIP-01~12는 지난 12개월 동안 서로 구분되는 변화 시기의 발생 횟수로 `OCCURRENCE_COUNT`; BIP-14는 주변 사람이 변화를 알아차렸다고 언급한 횟수로 `OBSERVATION_COUNT`; BIP-18~23은 한 달 평균 빈도로 기존 `FREQUENCY`를 사용하도록 분리했다. 같은 영역 안에서도 metric이 다르면 `DraftDomainResult`가 별도 그룹을 만들기 때문에 연간 사건 수와 월평균 빈도가 평균·그래프에서 혼합되지 않는다. 의미별 해석, 그래프 라벨, 서술형 분포 문장, context contrast 처리 및 회귀 테스트를 추가했다. 기존 ‘횟수 미상’ 응답은 점수 제외 규칙을 유지한다.
 - 결과 커밋 SHA: `AssessmentEvidenceTags.kt` `47f29b7561c2cf168972f0a9ef63792223b5f951`; `DraftAssessmentScoring.kt` `fa6b2c6e2e98f2e994772f7e3fe553ab5288b195`, `d3e25e195c724b43d1234ab50b6d3286bdd75d9b`; `AssessmentNarrativePlanner.kt` `fb266baf87b08fa403ec60576c81d088018cf8c5`, formatting `792218f7d33e59662f9389917c517fda669de186`, `63459263457f714a5021bdc396bb279aae6f4ed4`; `AssessmentNarrativeStoryComposer.kt` `0dfb9f7116d63608eae5e67a4614ba082b181ba3`; `DraftAssessmentBankTest.kt` `b8b56b53094e43d8ad1d8fdafef5547248fc8f08`, `05cc823e3a81827d2d9df1cc50747e687271509a`, `9440506c7099a4a14ffa1ef5af18c6075cdf0e41`; `AssessmentNarrativePlannerTest.kt` `62dfd0ba7cb493cef0c2df9417fef3293cbf71ea`.
 - 검증 상태: GitHub source/test updates succeeded. CI for these commits is not yet confirmed; all new metric enum branches and tests must pass the matching push validation before this item is complete. APK/device verification not performed.
+
+
+## 2026-12-27 08:54:00+09:00 KST — 양극성 발생 횟수 metric 후속 회귀 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 양극성 기분 변화 체크 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: BIP-01~12 미정량 반복 응답 처리, OCD-13 단일 문항 특수 서술 테스트, BIP-13/BIP-24 미확정 기간 테스트
+- 사용자 요청/이유: 다른 단위의 점수를 섞지 않으며, 일반·전문 리포트는 답변 문구를 되풀이하지 않고 해석 범위를 정확히 전달한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 발생 횟수 metric 도입 후에도 미정량 반복 응답 탐지기가 구 metric FREQUENCY를 확인해 해당 항목의 반복 여부를 놓치는 문제를 수정했다. 이제 OCCURRENCE_COUNT를 확인하고, 일반·전문 서술도 발생 횟수 수치화 불가 및 임의 추정 금지를 명시한다. 미확정 기간 테스트는 선택 답변을 본문에 재진술하던 이전 기대값을 제거하고, 불확실성을 부재로 간주하지 않는 해석을 검증한다. limited-evidence 테스트는 OCD-13의 하루 시간 부담 전용 서술을 일반적인 지속 기간 metric 서술과 구분한다.
+- 결과 커밋 SHA: recurrence source `11490b16265bbc798968bb773e26f740901091f8`; recurrence/duration test `96921393ec1986da4d7453f95f61af8387e4b498`; limited-evidence test correction `6d3416a2bfc303418bfcd7f46611ae92f3e5f249` (후속 전체 테스트 메서드 복구·정합화 `6a967e3a66b634c8534dbbe5c936064a24b69cd9`).
+- 검증 상태: GitHub updates succeeded. 앞선 CI #3052–#3057에서 새 enum 도입 순서에 따른 중간 컴파일 실패와 기존 기대값 실패를 확인했다. 후속 코드/테스트 수정 SHA의 CI 결과는 아직 확인 중이며 성공으로 간주하지 않는다. APK/device verification not performed.
