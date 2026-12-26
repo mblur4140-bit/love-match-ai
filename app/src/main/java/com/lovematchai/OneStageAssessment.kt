@@ -1515,10 +1515,8 @@ internal object OneStageScoring {
         // ADHD and psychopathy use a forward 0–4 endorsement scale.
         // NBTI's separate -2–+2 preference scale returns above this branch.
         val observation = when {
-            domain.meanSignal < 0.8 -> "${meaning}에서 부담을 나타내는 응답은 적은 편입니다."
-            domain.meanSignal < 1.6 -> "${meaning}에서 부담 신호는 비교적 낮지만, 일부 상황에서는 신경을 써야 할 수 있습니다."
+            domain.meanSignal < 1.6 -> "${meaning}에서 부담을 나타내는 응답은 적은 편입니다."
             domain.meanSignal < 2.4 -> "${meaning}에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."
-            domain.meanSignal < 3.2 -> "${meaning}에서 부담을 느끼는 경험이 비교적 자주 보고되었습니다."
             else -> "${meaning}에서 부담 신호가 뚜렷하게 나타났습니다."
         }
         val context = oneStageBehaviorContext(test, domain.domain, domain.meanSignal)
