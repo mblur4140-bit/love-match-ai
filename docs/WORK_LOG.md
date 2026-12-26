@@ -15140,3 +15140,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 92e0b1978a6fb22908f9a9fa10acd85815d4d88a
 - 정확한 diff 요약: docs/WORK_LOG.md 끝에 #2868 및 #2869–#2874의 source SHA, run ID, 단위 테스트 결과를 append.
 - 검증 상태: CI #2874가 최신 검증 대상 SHA 92e0b1978a6fb22908f9a9fa10acd85815d4d88a에서 전체 성공. 이 실행은 APK 패키징 없음. APK 미빌드, 실기기 UI·실제 Android 런타임 미검증.
+
+
+## 2026-12-27T02:11:02+09:00 KST — 섭식 제한 영역의 장면 문구가 음주 조절로 오인되는 조건 순서 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 식사·신체 경험 검사 및 음주 경험 검사 일반/전문 리포트 (ACTIVE)
+- 대형 기능 모듈: DraftAssessmentEngine 검사 주제별 생활 장면 서술
+- 작은 세부 모듈: DraftAssessmentEngine.storyScene
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: ACTIVE 21개 검사 서술의 중복·상충·개인화 누락 감사를 계속하던 중, 겹치는 도메인명 조건의 우선순위가 잘못되어 식사 영역에 음주 장면이 표시되는 주제 불일치를 발견.
+- 재현 근거: ATE-13~ATE-16의 실제 도메인명은 '제한·조절 경험과 생활 영향'이다. storyScene의 기존 when 조건은 '조절 경험'을 '제한·조절'보다 먼저 검사하므로 해당 섭식 도메인이 '마시는 양이나 횟수를 조절해 보려는 순간에는,'이라는 음주 전용 장면으로 분기됐다. ALC의 '조절 경험과 반복 패턴'은 같은 일반 단어를 포함하므로 음주 조건이 필요하지만, 섭식 조건을 먼저 검사해야 구분된다.
+- 변경 내용: storyScene에서 '제한·조절' 조건을 '조절 경험'보다 먼저 평가하도록 순서를 조정했다. 점수·응답·의미·측정 지표 및 다른 장면 문구는 변경하지 않았다.
+- 기준 커밋: 6c54fa7b155ab0cbf9a18908969d2aa877ded581
+- 소스 변경 커밋: 1553feb07869223bceb1ebef6a43b0e8d73ac5c4
+- 검증 상태: ACTIVE 질문은행의 ATE/ALC 실제 도메인명과 storyScene 조건 순서를 대조해 분기 오류를 특정하고 수정했다. 섭식·음주 상호 회귀 테스트 및 CI는 후속 작업 예정. APK 미빌드, 실기기 UI 미검증.
