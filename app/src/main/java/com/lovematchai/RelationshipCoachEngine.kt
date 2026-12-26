@@ -1,5 +1,7 @@
 package com.lovematchai
 
+import kotlin.math.roundToInt
+
 data class RelationshipCoachPlan(
     val focusTitle: String,
     val sharedUnderstanding: String,
@@ -13,26 +15,57 @@ data class RelationshipCoachPlan(
 
 /** Practical, non-clinical guidance based on both people's self-reported patterns. */
 object RelationshipCoachEngine {
+    private data class RankedDimensionEvidence(
+        val dimension: LoveDimension,
+        val first: DimensionResult,
+        val second: DimensionResult,
+        val observedFacetCount: Int,
+        val averageDifference: Double
+    )
+
     fun create(first: LoveDnaReport, second: LoveDnaReport): RelationshipCoachPlan {
         val firstById = first.dimensions.associateBy { it.dimension.id }
         val secondById = second.dimensions.associateBy { it.dimension.id }
-        val ranked = LoveDnaEngine.dimensions.mapNotNull { dimension ->
+        val evidenceByDimension = LoveDnaEngine.dimensions.mapNotNull { dimension ->
             val a = firstById[dimension.id] ?: return@mapNotNull null
             val b = secondById[dimension.id] ?: return@mapNotNull null
-            Triple(dimension, a, b)
-        }.sortedByDescending { (_, a, b) -> kotlin.math.abs(a.rightPercent - b.rightPercent) }
+            val firstFacets = a.facets.associateBy { it.name }
+            val secondFacets = b.facets.associateBy { it.name }
+            val observedNames = dimension.facets.filter { name ->
+                firstFacets[name]?.isEstimated == false &&
+                    secondFacets[name]?.isEstimated == false
+            }
+            val averageDifference = observedNames.map { name ->
+                kotlin.math.abs(
+                    firstFacets.getValue(name).rightPercent -
+                        secondFacets.getValue(name).rightPercent
+                )
+            }.average().takeIf { observedNames.isNotEmpty() } ?: 0.0
+            RankedDimensionEvidence(dimension, a, b, observedNames.size, averageDifference)
+        }
+        val observedCount = evidenceByDimension.sumOf { it.observedFacetCount }
+        val expectedCount = LoveDnaEngine.dimensions.sumOf { it.facets.size }
+        val coverage = if (expectedCount == 0) 0 else
+            ((observedCount * 100.0 / expectedCount).roundToInt()).coerceIn(0, 100)
+        val reportable = evidenceByDimension.filter { it.observedFacetCount >= 2 }
+        val ranked = if (coverage >= 35 && reportable.size >= 2) {
+            reportable.sortedByDescending { it.averageDifference }
+        } else emptyList()
         val largest = ranked.firstOrNull()
-        val strongest = ranked.minByOrNull { (_, a, b) -> kotlin.math.abs(a.rightPercent - b.rightPercent) }
-        val title = largest?.first?.title ?: "서로의 표현 방식"
-        val shared = if ( largest == null) {
+        val strongest = ranked.minByOrNull { it.averageDifference }
+        val title = largest?.dimension?.title ?: "서로의 표현 방식"
+        val shared = if (largest == null) {
             "서로의 답변을 더 모으면 두 사람에게 중요한 관계의 리듬을 더 구체적으로 살펴볼 수 있어요."
         } else {
-            val (dimension, a, b) = largest
-            "‘${dimension.title}’에서 두 사람의 선호가 다르게 나타났어요. 한 사람은 ${a.tendency} 쪽을, 다른 사람은 ${b.tendency} 쪽을 더 편안하게 느낄 수 있습니다. 어느 쪽이 더 사랑하는 방식인지는 아니며, 상황에 따라 달라질 수 있어요."
+            "‘\${largest.dimension.title}’ 영역의 직접 비교 가능한 세부 응답에서 차이가 상대적으로 크게 나타났어요. 각자 어떤 장면에서 해당 방식이 편안한지 서로 물어보세요. 이 차이만으로 관계의 적합성을 판단할 수는 없습니다."
         }
-        val firstRequest = largest?.second?.conversationTip ?: "“내가 편안하게 느끼는 방식은 이런 쪽이야. 네 생각도 듣고 싶어.”"
-        val secondRequest = largest?.third?.conversationTip ?: "“네가 편안하게 느끼는 방식을 알고 싶어. 어떤 도움이 될까?”"
-        val nextConversation = "“${title}에서 우리는 방식이 조금 다를 수 있어. 네가 원하는 걸 먼저 듣고, 나에게 필요한 것도 비난 없이 설명해 볼게.”"
+        val firstRequest = largest?.first?.conversationTip ?: "“내가 편안하게 느끼는 방식은 이런 쪽이야. 네 생각도 듣고 싶어.”"
+        val secondRequest = largest?.second?.conversationTip ?: "“네가 편안하게 느끼는 방식을 알고 싶어. 어떤 도움이 될까?”"
+        val nextConversation = if (largest == null) {
+            "“우리에게 편안한 관계 방식이 무엇인지 함께 알아가고 싶어. 먼저 네가 중요하게 생각하는 점을 듣고, 나에게 필요한 점도 차분히 나눠볼게.”"
+        } else {
+            "“\${title} 영역에서 직접 응답 차이가 확인됐어. 각자 어떤 상황에서 그 방식이 편안한지 먼저 듣고, 나에게 필요한 점도 차분히 나눠볼게.”"
+        }
         val practice = listOf(
             "서로에게 ‘오늘 내가 가장 고마웠던 순간 한 가지’를 말하고, 중간에 반박하거나 해명하지 않고 끝까지 들어주세요.",
             "연락·혼자만의 시간·애정 표현처럼 작은 주제 하나를 골라 각자 원하는 점과 가능한 범위를 말해 보세요.",
