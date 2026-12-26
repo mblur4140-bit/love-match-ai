@@ -80,6 +80,20 @@ internal data class DraftCrossDomainFinding(
     val questionIds: List<String>
 )
 
+internal fun draftMetricDisplayLabel(domain: DraftDomainResult): String {
+    if (domain.evidence.any { it.questionId == "OCD-13" }) return "하루 시간 부담"
+    return when (domain.metric) {
+        EvidenceMetric.FREQUENCY -> "빈도"
+        EvidenceMetric.AGREEMENT -> "동의"
+        EvidenceMetric.IMPACT -> "영향"
+        EvidenceMetric.DURATION -> "지속 기간"
+        EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 강도"
+        EvidenceMetric.QUANTITY -> "음주량"
+        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호"
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "행동·경험"
+    }
+}
+
 internal data class DraftAssessmentResult(
     val route: Int,
     val title: String,
@@ -555,11 +569,12 @@ internal object DraftAssessmentEngine {
         fun scored(
             options: List<DraftAnswerOption>,
             metric: EvidenceMetric,
-            meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            meaning: DraftSignalMeaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE,
+            interpretation: String? = null
         ): DraftQuestionRule {
             return DraftQuestionRule(
                 options = options, meaning = meaning, metric = metric,
-                interpretation = interpretationFor(meaning, metric)
+                interpretation = interpretation ?: interpretationFor(meaning, metric)
             )
         }
         fun context(
@@ -612,7 +627,8 @@ internal object DraftAssessmentEngine {
                 DraftAnswerOption("하루 1~3시간", 3),
                 DraftAnswerOption("하루 3시간 이상", 4),
                 unsure
-            ), EvidenceMetric.DURATION)
+            ), EvidenceMetric.DURATION,
+                interpretation = "하루 중 반복 사고·행동이 차지한 시간 부담을 나타냅니다. 경험이 며칠간 이어진 기간과는 구분하며, 진단적 중증도를 뜻하지 않습니다.")
             "PAN-17" -> context(listOf(
                 "시작한 뒤 몇 분 안에 가장 강해졌다",
                 "10~30분 정도에 걸쳐 가장 강해졌다",
@@ -1380,6 +1396,7 @@ internal object DraftAssessmentEngine {
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 수 있는 응답이 없어 이 영역은 설명에서 제외했습니다."
         }
+        ocdDailyTimeNarrative(domain, mean, professional)?.let { return it }
         bipolarDurationNoEpisodeNarrative(domain, professional)?.let {
             return listOfNotNull(
                 "${storyScene(domain.domain)} $it",
@@ -1425,6 +1442,24 @@ internal object DraftAssessmentEngine {
             "점수화되지 않은 ${unscoredCount}개 항목은 점수 산출에서 제외했습니다."
         } else {
             "점수화되지 않은 ${unscoredCount}개 항목은 점수에서 제외했어요. 이번 해석은 점수화된 응답을 중심으로 살펴봐 주세요."
+        }
+    }
+
+    private fun ocdDailyTimeNarrative(
+        domain: DraftDomainResult, mean: Double, professional: Boolean
+    ): String? {
+        if (domain.evidence.none { it.questionId == "OCD-13" }) return null
+        val level = when {
+            mean < 0.8 -> "매우 적은"
+            mean < 1.6 -> "적은"
+            mean < 2.4 -> "중간"
+            mean < 3.2 -> "많은"
+            else -> "매우 많은"
+        }
+        return if (professional) {
+            "하루 중 반복 사고·행동이 차지한 시간 부담은 점수화된 한 문항에서 $level 범위로 나타났습니다. 이 값은 하루의 시간 사용량을 보여주는 단서이며, 경험이 며칠간 이어진 기간이나 임상적 중증도를 뜻하지 않습니다. 단일 문항이므로 영역 전체의 반복 양상으로 일반화하지 않습니다."
+        } else {
+            "하루 중 반복 사고·행동이 차지한 시간은 이번 한 문항에서 $level 범위로 나타났어요. 하루의 시간 부담을 보여주는 단서이지, 이런 경험이 며칠 동안 이어졌는지나 진단적 심각도를 뜻하지는 않아요."
         }
     }
 
