@@ -82,7 +82,7 @@ internal object AssessmentNarrativeStoryComposer {
                         AssessmentStoryReferenceKind.SCENE ->
                             "이는 특정 개인의 실제 경험을 재현한 이야기가 아니라, 선택의 조건을 이해하기 위한 장면 비유입니다."
                     }
-                    append(" $analogyCaveat \${story.caution}")
+                    append(" $analogyCaveat ${story.caution}")
                 }
             }
             AssessmentNarrativeStorySections(
