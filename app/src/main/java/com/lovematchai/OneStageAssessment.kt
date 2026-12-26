@@ -1648,11 +1648,9 @@ internal object OneStageScoring {
         val evidenceProfile = AssessmentEvidenceProfileBuilder.fromOneStage(
             test, questions, OneStageResult(domains, "", "")
         )
-        val generalPatternInsights = if (test == OneStageTestId.PSYCHOPATHY) {
-            emptyList()
-        } else {
-            AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = false)
-        }
+        val generalPatternInsights = AssessmentNarrativeInsightComposer.compose(
+            evidenceProfile, professional = false
+        )
         val professionalPatternInsights = AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = true)
         val general = buildString {
             val type = if (test == OneStageTestId.NBTI) nbtiType(domains) else null
