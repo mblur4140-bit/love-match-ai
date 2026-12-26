@@ -181,6 +181,8 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
             ?.takeIf { it > 0 } ?: section.answered
         Triple(section, descriptor, mean to count)
     }
+    val metricCountsByMeaning = valid.groupBy { it.second[1] }
+        .mapValues { (_, rows) -> rows.map { it.second[0] }.distinct().size }
     return valid.groupBy { row ->
         // Attachment anxiety and intimacy avoidance are independent axes.
         // Keep them separate even though their response metric and meaning match.
@@ -193,6 +195,7 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
         val meaning = key.second
         val label = when {
             record.route == 122 -> "${record.title} · ${key.third}"
+            (metricCountsByMeaning[meaning] ?: 0) > 1 -> "${record.title} · ${key.first}"
             meaning.contains("심리적 자원") -> "${record.title} 자원 지수"
             meaning.contains("패턴") -> "${record.title} 패턴 지수"
             else -> "${record.title} 지수"
