@@ -15054,3 +15054,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `bd4502172e5dfb6880179ca73b35798667a915c0`
 - 테스트 변경 커밋: `460cd38f340d524ba7b8b5667a7543a469c6ca86`
 - 검증 상태: 저근거 분기의 실제 출력 계약을 기준으로 회귀 기대값을 맞췄다. CI 재실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T01:47:18+09:00 KST — 3단계 서술·안전성 회귀 통합 검증 완료
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 추가 18개 검사 질문·일반/전문 리포트
+- 대형 기능 모듈: DraftAssessmentEngine 영역 서술, 근거 수준, 의미별 해석, 안전 플래그 및 18개 검사 공통 회귀 검증
+- 작은 세부 모듈: `domainNarratives`, `domainNarrative`, `limitedEvidenceNarrative`, `safetyGuidance`, `DraftAssessmentBankTest`의 EMP 다중 의미 및 세 안전 문항 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 작업 범위를 줄이지 않고 3단계로 나눠 서술 엔진 정합성, 해석·안전성, 통합 회귀 검증을 진행.
+- 1단계 결과: EMP-09/10(증상 경험)과 EMP-17/18(개인 자원)이 동일 도메인·동일 AGREEMENT 지표 아래 별도 그룹으로 분리되는 실제 경로에서 공통 생활 장면 도입이 중복되던 문제를 수정했다. 이어 각 의미 그룹이 2개 응답으로 저근거 분기에 들어가면 지표·수준만 같게 출력되어 의미가 구분되지 않던 문제를 확인하고, 증상 경험·개인 자원·패턴 동의별 의미 문장을 제한 근거 서술에 추가했다. 회귀 테스트는 장면 문장 1회 표시와 증상/자원 의미 문구의 동시 보존을 검증한다.
+- 2단계 결과: MOOD-13, ALC-12, ATE-16의 긍정 안전 응답에 일반·전문 리포트 공통 상황별 안내를 추가했다. MOOD-13은 현재 위험 시 주변 사람에게 알리기, 즉각 위험 시 112·119/응급실, 대한민국 24시간 109를 안내한다. ALC-12는 음주 후 운전·기계 조작·위험 이동 회피와 의료/중독 전문기관 상담을 안내한다. ATE-16은 비난하지 않는 전문가 상담과 응급 진료를 안내한다. 세 항목 모두 점수와 분리된 안전 플래그로 유지된다.
+- 3단계 결과: 기존 테스트에서 모든 18개 검사의 실제 일반·전문 리포트 생성, 리포트 차이, 응답 복사 방지, 미완성 장면·내부 태그 노출 방지, 영역 범위 중복 방지, 근거 수준별 표현, 비교 가능성이 검토되지 않은 도메인 비교 차단, 문항 내 변동성, 비점수·안전 응답 분리 등을 확인했다. 새 EMP 다중 의미 테스트와 세 안전 문항 테스트를 추가했다.
+- 중간 CI 실패 및 복구: #2856–#2861은 EMP 테스트가 실제 `storyScene` 매핑과 다른 장면 문구를 기대해 실패했다. #2862–#2865는 장면 기대값을 정정한 뒤에도 2개 응답의 저근거 분기에서 생성되지 않는 고근거 storyLevel 문구를 기대해 실패했다. 실제 분기 조건을 재확인하고 저근거 전용 의미 문장을 제품 코드에 추가한 뒤 테스트를 실제 출력 계약에 맞게 수정했다. 이 실패들은 CI 로그에서 확인했으며 성공으로 처리하지 않았다.
+- 성공 CI: #2866 run `51977315195`, source SHA `460cd38f340d524ba7b8b5667a7543a469c6ca86`, job `160705550750`: `:app:testDebugUnitTest` 성공, `BUILD SUCCESSFUL in 1m 55s`. #2867 run `51977341527`, source SHA `0108700cd66abcb58987cede87fcb9045d00a45a`, job `160705632829`: canonical source 확인, `:app:testDebugUnitTest` 및 Actions 후처리 성공, `BUILD SUCCESSFUL in 1m 34s`.
+- 기준 커밋: `f0bb685642f1b2dd1408252c3fd9304c1a43c758`
+- 소스·테스트 최종 검증 커밋: `460cd38f340d524ba7b8b5667a7543a469c6ca86`
+- 검증 로그 포함 최신 커밋: `0108700cd66abcb58987cede87fcb9045d00a45a`
+- 검증 상태: 최신 공식 브랜치 HEAD `0108700cd66abcb58987cede87fcb9045d00a45a`에서 CI #2867 전체 성공. CI는 단위 테스트 검증이며 APK 패키징을 하지 않았다. APK 미빌드, 실제 Android 기기 UI/음성·네트워크·저장소 런타임 미검증.
