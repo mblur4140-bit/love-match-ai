@@ -1477,10 +1477,32 @@ internal object DraftAssessmentEngine {
             else -> "매우 높은"
         }
         val metric = metricLabel(domain.metric)
+        val meaningNote = when (domain.meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> if (professional) {
+                "해당 경험의 보고 수준을 보여주는 단서입니다."
+            } else {
+                "이번 응답은 해당 경험의 보고 수준을 보여주는 단서예요."
+            }
+            DraftSignalMeaning.PERSONAL_RESOURCE -> if (professional) {
+                "활용 가능한 자원이나 기술에 관한 단서입니다."
+            } else {
+                "이번 응답은 활용 가능한 자원이나 기술에 관한 단서예요."
+            }
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (professional) {
+                "특정 경험이나 선호 패턴에 관한 단서입니다."
+            } else {
+                "이번 응답은 특정 경험이나 선호 패턴에 관한 단서예요."
+            }
+            else -> if (professional) {
+                "점수화 가능한 응답 범위에 관한 단서입니다."
+            } else {
+                "이번 응답에서 확인된 단서예요."
+            }
+        }
         return if (professional) {
-            "점수화된 ${metric} 응답 ${domain.scoredCount}개의 해석값은 $level 범위입니다. 이 결과는 해당 문항 응답으로 해석할 수 있는 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
+            "점수화된 ${metric} 응답 ${domain.scoredCount}개의 해석값은 $level 범위입니다. $meaningNote 이 결과는 해당 문항 응답으로 해석할 수 있는 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
         } else {
-            "답한 ${domain.scoredCount}개 항목에서는 ${metric}에 관한 해석값이 $level 범위였어요. 아직 문항 수가 적으므로 이 영역 전체의 반복되는 특징이라기보다, 이번 응답에서 드러난 단서로 보는 편이 정확해요."
+            "답한 ${domain.scoredCount}개 항목에서는 ${metric}에 관한 해석값이 $level 범위였어요. $meaningNote 아직 문항 수가 적으므로 이 영역 전체의 반복되는 특징이라기보다, 이번 응답에서 드러난 단서로 보는 편이 정확해요."
         }
     }
 
