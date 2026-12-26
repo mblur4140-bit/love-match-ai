@@ -15561,3 +15561,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: d1ce867b1ec9cc77463b9b06908fa09bb5d22059
 - 결과 커밋: e0ca46780e898ca4f2de78ad91efed0273c9328e
 - 검증 상태: 소스 변경 및 테스트 assertion을 정적으로 확인하고 공식 브랜치 HEAD 반영을 확인했다. 단위 테스트와 Android 런타임 PendingIntent 동작 테스트는 아직 실행하지 않았다. CI/실기기 알림 동시 수신 테스트는 미검증이다.
+
+ 
+## 2026-12-27T06:21:10.747+09:00 KST — 프로필 저장 시 기존 서버 사진 보존
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 설정·계정 정보(16) — ACTIVE 회원 프로필 편집
+- 대형 기능 모듈: 회원 프로필 클라우드 동기화 및 비공개 프로필 사진 보관
+- 작은 세부 모듈: CloudProfileSyncCard 저장 콜백; shouldClearRemoteProfilePhoto; CloudProfileApi.clearOwnPhoto
+- 사용자 요청/이유: “계속해봐” — ACTIVE 회원 프로필 편집의 저장·사진 보존 흐름에서 기존 데이터 손실 여부를 점검.
+- 감사 결과: 서버에서 프로필을 불러오면 사진은 signedPhotoUrl 상태에만 설정되고 로컬 photoUri는 별도로 유지된다. 다른 기기/앱 데이터 초기화 등으로 photoUri가 null인 상태에서 일반 프로필 저장을 누르면 기존 구현은 null을 사진 삭제 요청으로 오인해 서버 Storage 객체와 profiles.avatar_url을 삭제했다. 사진 삭제를 명시적으로 요청하는 UI는 확인되지 않았다.
+- 변경 파일:
+  - app/src/main/java/com/lovematchai/CloudProfileSync.kt — 로컬 사진 선택 없음은 기존 서버 사진 유지로 처리. shouldClearRemoteProfilePhoto는 명시적 제거 요청이 전달된 경우에만 삭제를 허용하며 일반 저장 경로는 기본 false를 사용.
+  - app/src/test/java/com/lovematchai/CloudProfilePhotoSaveTest.kt — 로컬 선택 없음/선택 있음/명시적 제거 요청의 사진 보존 정책 회귀 테스트 추가.
+- 기준 커밋: 71038a7de5f614f14a872c36513f82d7d80d2874
+- 결과 커밋: a78b3ce1d5daecf0062659c071a2a62ab2b87d4a
+- 검증 상태: 저장 경로와 사진 삭제 함수 호출 조건을 정적으로 대조했고 회귀 테스트 소스를 추가했다. 테스트 실행 및 실제 Storage 삭제/보존 시나리오 검증은 아직 수행하지 않았다. CI/실기기 UI 미검증.
