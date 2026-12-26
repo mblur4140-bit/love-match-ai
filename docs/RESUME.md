@@ -26,9 +26,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD(운영 규칙 반영 전): `b1721bc2726fd0b43761e34fba94ee93698f1960`
-- 해당 HEAD push CI: run #52014803577 — completed / success (운영 규칙 문서 커밋 이후 SHA는 별도 확인 필요)
-- 현재 작업 묶음: `2026-12-27-profile-lifecycle-01`
+- 마지막 확인 live HEAD(프로필 감사 종료 기록): `148b8cc1f31481774683048efd468194a3a6c9a7`
+- 해당 HEAD push CI: 감사 문서 갱신 커밋이므로 별도 SHA별 조회 필요
+- 현재 작업 묶음: `2026-12-27-profile-lifecycle-01` — 감사 완료
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
@@ -44,13 +44,12 @@ App page: N/A — 빠른 세션 재개 인덱스
 5. 앱의 `CloudProfileApi.load()`는 인증 사용자 ID로 본인 `profiles` row를 조회하고, `save()`는 upsert 경로를 사용한다. 가입 직후 호출·오류 복구·복원 연결은 추가 추적 대상이다.
 
 ## 다음 실행 순서
-1. live branch HEAD와 그 SHA의 CI를 다시 확인한다.
-2. `supabase/config.toml`, backend migration 적용 안내, CI/workflow 및 migration 전체 목록으로 실제 배포 기준 경로를 확정한다.
-3. Auth 가입/게스트 전환 → DB trigger → profiles 생성의 연결과 중복/누락 가능성을 검증한다.
-4. 앱 로그인 직후 load, profile save/upsert, MainActivity 상태 복원 및 실패 복구를 대조한다.
-5. RLS/grant/trigger 권한과 테스트를 확인한다.
-6. 재현 가능한 결함에 한해 최소 수정·회귀 테스트를 적용한다.
-7. 묶음 종료 시 RESUME 및 CURRENT_WORK_STATE 갱신, WORK_LOG append-only 기록, 최종 HEAD와 해당 SHA CI 확인.
+
+1. live branch HEAD와 그 SHA의 push CI를 확인한다.
+2. 프로필 생명주기 감사는 완료 상태다. 상세 근거와 한계는 `docs/CURRENT_WORK_STATE.md` 11절을 확인한다.
+3. 사용자가 요청한 다음 단계는 리포트 다듬기다. 앱의 검사 결과 리포트인지 감사/작업 리포트인지 범위를 확인한 뒤, 해당 영역만 진행한다.
+4. 운영 Supabase DB 적용 여부, 실제 계정별 profiles row, 게스트 계정 삭제·승격 가능 여부는 운영 프로젝트 접근 또는 실기기 검증 없이는 확정하지 않는다.
+5. Supabase CLI migration tracking 도입 전에는 top-level migrations의 중복 version 접두사(20261221050000, 20261221051000, 20261221052000)를 먼저 해소한다.
 
 ## 최신 감사 추가 사항
 
@@ -80,3 +79,15 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 기록은 RESUME(진입), CURRENT_WORK_STATE(현재 묶음), WORK_LOG(실제 변경), MASTER_WORK_PLAN(장기 로드맵)으로 분리한다. 조사만으로 WORK_LOG를 늘리지 않으며 같은 사실을 반복하지 않는다.
 - 독립 작업은 보통 5~8개를 묶고, CI 대기 중에도 독립 작업을 진행한다. 중간 보고는 차단·위험·권한·사용자 결정 상황으로 제한한다.
 - 현재 포인터는 마지막 확인 스냅샷이다. 실제 작업 전 live 브랜치/CI를 반드시 다시 조회한다.
+
+## 프로필 생명주기 감사 종료 요약
+
+- 이메일 가입은 Auth signup metadata 전달 후 access token이 있으면 세션을 저장하고, 이메일 인증이 필요하면 로그인 단계로 전환한다. 게스트는 anonymous Auth user를 별도로 생성한다.
+- 기존 게스트 계정을 영구 이메일 계정으로 승격하거나 데이터를 이전하는 흐름은 AuthGate에서 확인되지 않았다. 게스트 안내문은 기록이 현재 기기에 연결되며 앱 삭제·데이터 초기화·기기 변경 시 접근을 잃을 수 있다고 알린다.
+- profiles 자동 생성 trigger는 `backend/supabase/migrations/20261220_auth_profile_hardening.sql`가 설치한다. top-level guest migration은 trigger function만 교체한다. trigger 설치 전에 후속 함수 migration만 적용하면 신규 profile 생성이 보장되지 않는다.
+- CloudProfileApi는 현재 user ID 기준으로 profiles를 load하고 id conflict upsert로 저장한다. MainActivity의 자동 profile restore는 seeking_romantic 한 필드뿐이며, 전체 profile load는 CloudProfileSyncCard의 명시적 동작이다.
+- 계정 삭제는 이메일/비밀번호 재인증을 요구하는 Edge Function을 사용한다. Auth user 삭제 후 FK cascade로 profiles가 삭제되고 사진 정리 실패는 별도 cleanup_required로 반환한다. anonymous guest는 현재 재인증 방식으로 삭제할 수 없다.
+- README가 안내하는 DB 적용 방식은 수동 SQL Editor 절차다. Supabase config와 DB deploy workflow는 확인되지 않았고 운영 DB 적용 여부는 미확인이다.
+- top-level SQL migration 97개 중 3개 version prefix가 각각 중복된다(20261221050000, 20261221051000, 20261221052000). 현재 수동 적용 경로와 구분하되 CLI 도입 전 해결 필요.
+- 최신 감사 기준 HEAD `22e9bce4440785e0e1449b3f8ba1844252542880`의 push CI run `52016779102`는 completed/success. 이 감사에서 앱/SQL 소스는 수정하지 않았고, 운영 DB·실기기 테스트도 수행하지 않았다.
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 11절. 감사 종료 문서 기록 커밋: `0b319dd639ae8fa67a45fa804ba50efbfe91b1d4`; WORK_LOG 기록 커밋: `148b8cc1f31481774683048efd468194a3a6c9a7`.
