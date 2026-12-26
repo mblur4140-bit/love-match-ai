@@ -453,6 +453,9 @@ internal object CoreDnaGeneralNarrativeBuilder {
         if (measured.isEmpty()) {
             return "아직 직접 응답과 연결된 성향 영역이 없어 개인의 관계 패턴을 설명할 근거가 충분하지 않습니다. 응답이 쌓이면 실제 선택을 중심으로 해석할 수 있습니다."
         }
+        val supported = measured.filter {
+            responsesByDimension[it.dimension.id].orEmpty().distinctBy { response -> response.questionId }.size >= 3
+        }
 
         val groups = listOf(
             "감정과 문제를 다루는 방식" to listOf("emotion", "conflict", "decision"),
@@ -461,11 +464,13 @@ internal object CoreDnaGeneralNarrativeBuilder {
             "일상과 변화에 대응하는 방식" to listOf("romance", "future", "stress", "repair", "play")
         )
         val paragraphs = mutableListOf<String>()
-        val prominent = measured
+        val prominent = supported
             .filter { kotlin.math.abs(it.rightPercent - 50) >= 15 }
             .sortedByDescending { kotlin.math.abs(it.rightPercent - 50) }
             .take(3)
-        paragraphs += if (prominent.isEmpty()) {
+        paragraphs += if (prominent.isEmpty() && supported.isEmpty()) {
+            "영역별 직접 응답이 3개 미만인 곳이 많아 아직 선호 방향을 정리하지 않습니다. 지금은 실제로 선택한 문항과 상황을 중심으로 살펴볼 수 있습니다."
+        } else if (prominent.isEmpty()) {
             "현재까지의 응답에서는 한쪽으로 강하게 기운 영역보다 상황에 따라 선택을 조절할 여지가 있는 영역이 중심을 이룹니다. 이는 성향이 뚜렷하지 않다는 평가가 아니라, 지금까지의 답변만으로 한 가지 방식이 언제나 우세하다고 단정하기 어렵다는 뜻입니다."
         } else {
             "현재 응답에서 상대적으로 뚜렷한 선호가 나타난 부분은 " +
@@ -482,8 +487,9 @@ internal object CoreDnaGeneralNarrativeBuilder {
         groups.forEach { (label, ids) ->
             val items = measured.filter { it.dimension.id in ids }
             if (items.isEmpty()) return@forEach
-            val directional = items.filter { it.rightPercent <= 40 || it.rightPercent >= 60 }
-            val balancedCount = items.size - directional.size
+            val supportedItems = supported.filter { it.dimension.id in ids }
+            val directional = supportedItems.filter { it.rightPercent <= 40 || it.rightPercent >= 60 }
+            val balancedCount = supportedItems.size - directional.size
             val selectedEvidence = items.flatMap { item ->
                 responsesByDimension[item.dimension.id].orEmpty()
             }.distinctBy { it.questionId }
@@ -500,8 +506,10 @@ internal object CoreDnaGeneralNarrativeBuilder {
 
             paragraphs += buildString {
                 append("${label}을 살펴보면 ")
-                if (directional.isEmpty()) {
-                    append("이번 응답에서 한쪽으로 뚜렷하게 기운 선호는 확인되지 않았습니다.")
+                if (directional.isEmpty() && supportedItems.isEmpty()) {
+                    append("직접 응답이 3개 미만인 영역은 선호 방향을 단정하지 않고, 실제 선택한 문항만 근거로 살펴봅니다.")
+                } else if (directional.isEmpty()) {
+                    append("충분한 응답이 확보된 영역에서는 한쪽으로 뚜렷하게 기운 선호가 확인되지 않았습니다.")
                 } else {
                     append(directional.take(3).joinToString(" ") { item ->
                         val pole = if (item.rightPercent < 50) item.dimension.leftPole else item.dimension.rightPole
@@ -526,7 +534,7 @@ internal object CoreDnaGeneralNarrativeBuilder {
             }
         }
 
-        val repeated = measured.filter { responsesByDimension[it.dimension.id].orEmpty().size >= 2 }
+        val repeated = supported
         val contrast = repeated.flatMapIndexed { index, first ->
             repeated.drop(index + 1).map { second -> first to second }
         }.firstOrNull { (first, second) ->
