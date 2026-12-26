@@ -1260,7 +1260,7 @@ internal object DraftAssessmentEngine {
         val detail = if (domain.scoredCount < domain.answered) {
             "판단하기 어렵다고 답한 ${domain.answered - domain.scoredCount}개 항목은 평균에 넣지 않았습니다. 그래서 이 대목은 점수로 확인된 응답을 중심으로 읽는 것이 정확합니다."
         } else null
-        return listOfNotNull(scene, detail).joinToString(" ")
+        return listOfNotNull(opening, detail).joinToString(" ")
     }
 
     private fun unscoredResponseNote(
