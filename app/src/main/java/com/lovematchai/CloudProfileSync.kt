@@ -422,8 +422,10 @@ fun CloudProfileSyncCard(
     growthBadgeName: String = "",
     equippedCharacterTitle: String = "",
     showGrowthBadgePublic: Boolean = false,
+    explicitPhotoRemovalRequested: Boolean = false,
     context: Context,
     onDiscoveryConsentLoaded: (Boolean) -> Unit,
+    onPhotoRemovalCompleted: () -> Unit,
     onLoaded: (String, String, Set<String>, String, Int, Boolean, Boolean, Boolean, String, Int, Boolean) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -507,9 +509,10 @@ fun CloudProfileSyncCard(
                         scope.launch {
                             try {
                                 CloudProfileApi.save(connection, nickname, introduction, interests, visibility, allowDiscovery, minimumMatch, allowMessages, seekingRomantic, avatarGender, avatarStyle, growthBadgeIcon, growthBadgeName, equippedCharacterTitle, showGrowthBadgePublic)
-                                if (shouldClearRemoteProfilePhoto(photoUri)) {
+                                if (shouldClearRemoteProfilePhoto(photoUri, explicitPhotoRemovalRequested)) {
                                     CloudProfileApi.clearOwnPhoto(connection)
                                     signedPhotoUrl = null
+                                    onPhotoRemovalCompleted()
                                 }
                                 message = "프로필과 인연찾기 노출 동의를 저장했습니다. 친구 연결은 요청 수락 후, 연인 매칭은 양쪽의 별도 동의 후 확정됩니다."
                             } catch (e: Exception) { message = e.message ?: "저장에 실패했습니다." }

@@ -5789,6 +5789,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
     var avatarGender by rememberSaveable { mutableStateOf("female") }
     var avatarStyle by rememberSaveable { mutableIntStateOf(0) }
     var photoUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var remotePhotoRemovalRequested by rememberSaveable { mutableStateOf(false) }
     var equippedAppearance by rememberSaveable { mutableStateOf("") }
     var equippedSlots by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var profileMemoryBadgeIcon by remember { mutableStateOf("") }
@@ -5871,6 +5872,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 .onSuccess { compressedUri ->
                     val previousPhoto = photoUri
                     photoUri = compressedUri.toString()
+                    remotePhotoRemovalRequested = false
                     if (previousPhoto != photoUri) deleteGeneratedProfilePhoto(context, previousPhoto)
                     val sizeKb = File(compressedUri.path!!).length() / 1024
                     photoValidationMessage = "사진 최적화 완료 · ${sizeKb}KB · 긴 변 최대 720px"
@@ -5903,6 +5905,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 allowMessages = receiveMessages,
                 seekingRomantic = seekingRomantic,
                 photoUri = photoUri,
+                explicitPhotoRemovalRequested = remotePhotoRemovalRequested,
                 avatarGender = avatarGender,
                 avatarStyle = avatarStyle,
                 growthBadgeIcon = profileMemoryBadgeIcon,
@@ -5911,7 +5914,9 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                 showGrowthBadgePublic = showGrowthBadgePublic,
                 context = context,
                 onDiscoveryConsentLoaded = { allowed -> if (!profileDiscoveryConsentTouched) profileDiscoveryAllowed = allowed },
+                onPhotoRemovalCompleted = { remotePhotoRemovalRequested = false },
                 onLoaded = { name, intro, interests, visibility, threshold, allowMessages, savedSeekingRomantic, savedAllowDiscovery, savedGender, savedStyle, savedShowGrowthBadgePublic ->
+                    remotePhotoRemovalRequested = false
                     displayName = name
                     introduction = intro
                     selectedInterests = interests
@@ -6034,8 +6039,8 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
             )
             Text(appText("프로필 이미지 선택"), fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = photoUri == null && avatarGender == "female", onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "female"; avatarStyle = 0 }, label = { Text(appText("여성 캐릭터")) })
-                FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text(appText("남성 캐릭터")) })
+                FilterChip(selected = photoUri == null && avatarGender == "female", onClick = { if (!photoUri.isNullOrBlank()) remotePhotoRemovalRequested = true; deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "female"; avatarStyle = 0 }, label = { Text(appText("여성 캐릭터")) })
+                FilterChip(selected = photoUri == null && avatarGender == "male", onClick = { if (!photoUri.isNullOrBlank()) remotePhotoRemovalRequested = true; deleteGeneratedProfilePhoto(context, photoUri); photoUri = null; avatarGender = "male"; avatarStyle = 0 }, label = { Text(appText("남성 캐릭터")) })
                 FilterChip(selected = photoUri != null, onClick = { photoPicker.launch(arrayOf("image/*")) }, label = { Text(appText("실제 사진")) })
             }
             Text(appText("얼굴 식별을 고려한 최적화 · 최대 720px · 최대 300KB · JPG / PNG / WEBP"), color = if (Theme2Design.active) Theme2Design.palette.muted else LoveUi.MutedSoft, fontSize = 11.sp)
@@ -6057,7 +6062,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                     modifier = Modifier.size(116.dp).align(Alignment.CenterHorizontally),
                     fontSize = 54.sp
                 )
-                TextButton(onClick = { deleteGeneratedProfilePhoto(context, photoUri); photoUri = null }) { Text(appText("사진 제거하고 캐릭터 사용"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose) }
+                TextButton(onClick = { remotePhotoRemovalRequested = true; deleteGeneratedProfilePhoto(context, photoUri); photoUri = null }) { Text(appText("사진 제거하고 캐릭터 사용"), color = if (Theme2Design.active) Theme2Design.palette.primary else Rose) }
             } else {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -6269,6 +6274,7 @@ private fun MemberProfileEditor(minimumMatch: Int, receiveMessages: Boolean, see
                             introduction = ""
                             deleteGeneratedProfilePhoto(context, photoUri)
                             photoUri = null
+                            remotePhotoRemovalRequested = false
                             avatarGender = "female"
                             avatarStyle = 0
                             selectedInterests = emptySet()
