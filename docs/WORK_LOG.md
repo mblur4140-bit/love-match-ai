@@ -10751,3 +10751,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `fc86e0fb50c0f579f423170aa1fe6ac4783577b9`.
 - 소스 커밋: `ac0632112d5a6b5763458d7465939f9b9731c273`.
 - 검증 상태: 소스 저장 확인. 후속 진입 경로 정리 및 CI 검증 예정. APK 미빌드.
+
+
+### 2026-12-26 11:32:29 KST — 구형 CORE DNA의 신규 진입 차단 및 과거 기록 읽기 전용 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: 궁합/관계 검사 진입부(구형 라우트 2, HOLD), 내 리포트 보관함(11, ACTIVE), 나의 칭호·꾸미기(112/113, HOLD)
+- 대형 기능 모듈: 구형 CORE DNA 진입 경로와 과거 검사 이력 열람
+- 작은 세부 모듈: `CompatibilityScreen.onTheme2Tests`, `ReportInventoryScreen`의 구형 CORE DNA 누락 스냅샷 항목 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CORE DNA 신규 검사 진입을 막되, 과거에 저장된 결과는 보존해야 함. 기존 리포트 목록의 스냅샷이 없는 CORE DNA 단계 항목이 과거 검사 화면을 다시 열어 신규 검사/재개 동작으로 이어질 수 있었음.
+- 변경 내용: 궁합 화면의 "나의 검사부터 시작하기" 동작을 구형 CORE DNA가 아닌 ACTIVE 21개 검사 허브로 연결. 리포트 보관함에서 스냅샷이 없는 과거 CORE DNA 단계는 기존 검사 화면으로 보내지 않고 저장된 단계 요약을 읽기 전용 텍스트로 표시하도록 변경. 구형 답변·진행 데이터·기존 스냅샷은 삭제하지 않음.
+- 기준 HEAD: `ac0632112d5a6b5763458d7465939f9b9731c273`.
+- 소스 커밋: `bc44f997aae7d6c8d09ad68e3917825b7613842c`.
+- 검증 상태: 소스 저장 확인. 콜백·라우트 참조 및 CI 검증 예정. APK 미빌드.
