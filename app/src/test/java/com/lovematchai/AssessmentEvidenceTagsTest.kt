@@ -450,7 +450,7 @@ class AssessmentEvidenceTagsTest {
         val psychopathyMiddle = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(2)
         ).generalText
-        assertTrue(psychopathyMiddle.contains("선택 경향은 상황에 따라 달라지는 모습으로 나타났습니다."))
+        assertTrue(psychopathyMiddle.contains("선택 경향은 중간 범위로 나타났습니다."))
         val psychopathyHigh = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(4)
         ).generalText
