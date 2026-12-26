@@ -420,6 +420,39 @@ class RelationshipEngineTest {
     }
 
     @Test
+    fun contextCompatibilityExcludesDimensionsWithOnlyTwoDirectAnswersWhenCoverageIsBroad() {
+        val selectedQuestions = LoveDnaEngine.questionsForDepth(2)
+            .groupBy { it.dimensionId }
+            .flatMap { (dimensionId, questions) ->
+                questions.take(if (dimensionId == "emotion" || dimensionId == "conflict") 2 else 3)
+            }
+        val first = LoveDnaEngine.buildReport(
+            2,
+            selectedQuestions.map { question ->
+                LoveAnswer(question.id, if (question.dimensionId == "emotion" || question.dimensionId == "conflict") 1 else 3)
+            },
+            selectedQuestions
+        )
+        val second = LoveDnaEngine.buildReport(
+            2,
+            selectedQuestions.map { question ->
+                LoveAnswer(question.id, if (question.dimensionId == "emotion" || question.dimensionId == "conflict") 5 else 3)
+            },
+            selectedQuestions
+        )
+        val report = RelationshipCompatibilityEngine.analyze(first, second, RelationshipContext.ROMANTIC)
+        val sparseTitles = setOf(
+            first.dimensions.first { it.dimension.id == "emotion" }.dimension.title,
+            first.dimensions.first { it.dimension.id == "conflict" }.dimension.title
+        )
+
+        assertTrue(report.observedCoveragePercent >= 35)
+        assertFalse(sparseTitles.any { title -> report.strongestAlignment.any { it.title == title } })
+        assertFalse(sparseTitles.any { title -> report.areasToDiscuss.any { it.title == title } })
+        assertEquals(100, report.alignmentIndex)
+    }
+
+    @Test
     fun contextCompatibilityMarksPartialResultsAsProvisional() {
         val first = LoveDnaEngine.buildReport(0, LoveDnaEngine.questionsForDepth(0).map { LoveAnswer(it.id, 2) })
         val second = LoveDnaEngine.buildReport(0, LoveDnaEngine.questionsForDepth(0).map { LoveAnswer(it.id, 4) })

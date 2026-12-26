@@ -122,16 +122,16 @@ object RelationshipCompatibilityEngine {
         // Only dimensions with at least one facet directly answered by BOTH people
         // contribute to the headline score. Estimated or inherited values remain visible
         // as context, but must not silently inflate the measured comparison.
-        // A single matched facet is too fragile to represent an entire relationship
-        // dimension. Require at least two shared, directly answered facets before
+        // One or two matched facets are too fragile to represent an entire relationship
+        // dimension. Require at least three shared, directly answered facets before
         // including a dimension in the headline index or the highlighted findings.
-        val reportableFits = fits.filter { it.observedFacetCount >= 2 }
+        val reportableFits = fits.filter { it.observedFacetCount >= 3 }
         val observedCount = fits.sumOf { it.observedFacetCount }
         val expectedCount = LoveDnaEngine.dimensions.sumOf { it.facets.size }
         val coverage = if (expectedCount == 0) 0 else
             (observedCount * 100.0 / expectedCount).roundToInt().coerceIn(0, 100)
         // Require both breadth across the questionnaire and at least two dimensions
-        // with multiple shared direct answers before publishing an overall index.
+        // with three or more shared direct answers before publishing an overall index.
         val qualifiedFits = reportableFits.takeIf { it.size >= 2 && coverage >= 35 }.orEmpty()
         // Weight each measured facet, not just each dimension, so sparse dimensions
         // cannot count as much as dimensions supported by many direct answers.
