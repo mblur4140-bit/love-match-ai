@@ -14654,3 +14654,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 변경 커밋: 후속 기록
 - 정확한 diff 요약: #2825 CI 성공 및 공통 서술 경로 재검토 결과를 append-only로 추가.
 - 검증 상태: 현재 HEAD의 단위 테스트 CI 통과. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:57:54+09:00 KST — 직전 작업 로그 시각 표기 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 작업 로그 메타데이터 정정
+- 변경 파일: `docs/WORK_LOG.md`
+- 요청/이유: 직전 append 항목 제목에 시각 자리표시자 `01:0X:00`가 그대로 들어간 표기 오류를 발견하여 append-only 원칙에 따라 정정 기록을 추가함. 이전 로그 내용은 수정·삭제하지 않음.
+- 정정 대상: 직전 항목의 실제 기록 시각은 `2026-12-27T00:57:54+09:00` KST임.
+- 기준 커밋: `0ec9e5a6fbcd50c5ec1a6627f6f3cc6920d5866b`
+- 로그 변경 커밋: 후속 기록
+- 검증 상태: 정정 내용을 별도 append로 추가.
