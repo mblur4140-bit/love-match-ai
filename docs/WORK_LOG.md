@@ -13285,3 +13285,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `e0958ab4c81c4bcb56e750a8f5dd11c2fd174c3c` (이후 작업 로그 커밋에서 포함)
 - 정확한 diff 요약: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`의 회귀 테스트 기대 문자열 9곳을 현재 서술형 구현과 일치시킴.
 - 검증 상태: 파일 수정 커밋 확인. 단위 테스트 재실행은 아직 수행하지 않음.
+
+
+## 2026-12-26T16:19:34 KST — 양극성 지속 기간 회귀 기대값 정합
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 검사 리포트 도메인 로직 단위 테스트
+- 대형 모듈: 추가 검사 일반·전문 리포트 서술
+- 작은 모듈: `bipolarDurationNoEpisodeNarrative` 회귀 기대값
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CI #2688에서 구현은 “해당 시기는 없었어요”로 명확히 구분하고 있으나 테스트가 제거된 과거형 답변 종결을 기대해 실패함.
+- 변경 내용: 무발생 시기와 짧은 지속 기간을 구분하는 현재 일반 리포트 문장 전체를 테스트 기대값으로 반영. 점수·기간 응답 선택지·안전 안내는 변경하지 않음.
+- 기준 커밋: `014cffd1e19ff2683790da82c391430d8c626cb3`의 직전 브랜치 HEAD
+- 결과 커밋: `014cffd1e19ff2683790da82c391430d8c626cb3` (작업 로그 커밋에서 포함)
+- 정확한 diff 요약: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`의 무발생 기간 문장 검증 1건을 현재 문장으로 교체.
+- 검증 상태: 파일 수정 커밋 확인. 단위 테스트 재실행은 아직 수행하지 않음.
