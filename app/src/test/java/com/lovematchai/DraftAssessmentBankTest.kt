@@ -498,6 +498,8 @@ class DraftAssessmentBankTest {
             val domain = result.domains.first { it.scoredCount == count }
             assertTrue(result.generalText.contains("답한 ${count}개 항목에서는"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 응답 ${count}개"))
+            assertTrue(result.professionalText.contains("해당 문항 응답으로 해석할 수 있는 범위만 설명"))
+            assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
             assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
             assertFalse(result.professionalText.contains("하루의 흐름에 자주 끼어들 만큼"))
             assertFalse(result.generalText.contains("반복적으로 경험하는 일이 많았어요"))
