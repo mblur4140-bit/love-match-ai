@@ -231,12 +231,24 @@ internal object AssessmentNarrativeEngine {
             "PATTERN_ENDORSEMENT" -> "반복 양상"
             else -> metricLabel
         }
+        val minimum = scores.minOrNull() ?: 0.0
+        val maximum = scores.maxOrNull() ?: 0.0
+        val opposingResponses = if (scored.first().metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {
+            minimum < 0.0 && maximum > 0.0
+        } else {
+            minimum <= 1.0 && maximum >= 3.0
+        }
         val pattern = when {
+            opposingResponses ->
+                "이 영역에는 낮은 응답과 높은 응답이 함께 나타나요. 평균 하나로 묶으면 문항에 따라 달라진 모습이 가려질 수 있어요."
             range >= 3.0 -> "이 영역의 $signalLabel 응답은 문항에 따라 차이가 크게 나타나요. 한 가지 모습으로 묶기보다 어떤 경험에서 차이가 커지는지 나누어 살펴보는 편이 정확해요."
             range >= 1.5 -> "이 영역의 $signalLabel 응답은 대체로 비슷한 방향을 보이지만, 세부 내용에 따라 차이도 함께 나타나요."
             else -> "이 영역의 $signalLabel 응답은 여러 문항에서 비슷한 수준으로 모여 있어요."
         }
-        val distribution = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(scores.minOrNull() ?: 0.0)}~${"%.2f".format(scores.maxOrNull() ?: 0.0)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
+        val distributionBase = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(minimum)}~${"%.2f".format(maximum)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
+        val distribution = if (opposingResponses) {
+            "$distributionBase 낮은 값과 높은 값이 함께 있어 평균만으로 단일한 응답 양상을 대표하기 어렵습니다."
+        } else distributionBase
         return if (professional) distribution else pattern
     }
 
