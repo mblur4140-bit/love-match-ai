@@ -1276,8 +1276,10 @@ internal object DraftAssessmentEngine {
                     range >= 2.0 -> DraftPatternState.VARIABLE
                     else -> DraftPatternState.CONSISTENT
                 }
-                val lowEvidence = items.filter { (it.interpretedScore ?: 4.0) <= 1.0 }
-                val highEvidence = items.filter { (it.interpretedScore ?: -1.0) >= 3.0 }
+                // Match the narrative engine's opposing-response definition:
+                // only clearly separated ends of the 0–4 scale count as opposing.
+                val lowEvidence = items.filter { (it.interpretedScore ?: 4.0) <= 0.5 }
+                val highEvidence = items.filter { (it.interpretedScore ?: -1.0) >= 3.5 }
                 val opposingIds = if (lowEvidence.isNotEmpty() && highEvidence.isNotEmpty()) {
                     (lowEvidence + highEvidence).map { it.questionId }.distinct()
                 } else emptyList()
