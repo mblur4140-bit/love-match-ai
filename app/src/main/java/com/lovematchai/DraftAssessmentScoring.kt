@@ -1386,7 +1386,7 @@ internal object DraftAssessmentEngine {
         }
         val metric = metricLabel(domain.metric)
         return if (professional) {
-            "점수화된 ${metric} 응답 ${domain.scoredCount}개의 해석값은 $level 범위입니다. 이 결과는 해당 문항에서 관찰된 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
+            "점수화된 ${metric} 응답 ${domain.scoredCount}개의 해석값은 $level 범위입니다. 이 결과는 해당 문항 응답으로 해석할 수 있는 범위만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
         } else {
             "답한 ${domain.scoredCount}개 항목에서는 ${metric}에 관한 해석값이 $level 범위였어요. 아직 문항 수가 적으므로 이 영역 전체의 반복되는 특징이라기보다, 이번 응답에서 드러난 단서로 보는 편이 정확해요."
         }
