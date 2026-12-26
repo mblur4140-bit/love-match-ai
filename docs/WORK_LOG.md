@@ -10932,3 +10932,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `2470c302f94b88b7cb2650b58c90c6b8de202ad3`.
 - 소스·테스트 커밋: `21eff8f553783e39552aa42078eb2133e899ca8f`.
 - 검증 상태: GitHub 소스 반영 및 커밋 생성 확인. 신규 단위·통합 테스트는 추가했으나 CI 결과 대기. APK 미빌드; 실기기 리포트 화면 미검증.
+
+### 2026-12-26 12:00:07 KST — 동일 영역의 복수 측정 기준을 구분해 패턴 서사 연결 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 생성 계층
+- 대형 기능 모듈: 반복 응답 패턴의 근거 영역 식별
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.compose`의 `facet` 선택
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 동일한 facet ID 아래 측정 의미나 지표가 둘 이상 존재할 경우, facet ID만으로 찾으면 서술 대상이 모호해질 수 있음.
+- 변경 내용: planner가 선별한 실제 문항 ID 집합을 기준으로 facet을 하나로 식별하도록 수정. 같은 이름의 영역이라도 측정 기준이 다른 근거가 서로 섞이지 않게 함.
+- 기준 HEAD: `e0d1bf4429ad24badc127ef5fb701105b2602675`.
+- 소스 커밋: `a51bbaa30c3fec020bcb037c71fc9b2e6622ff1d`.
+- 검증 상태: GitHub 소스 반영 확인. CI 검증 대기. APK 미빌드.
