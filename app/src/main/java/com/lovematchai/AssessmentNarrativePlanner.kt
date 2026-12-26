@@ -212,15 +212,15 @@ internal object AssessmentNarrativeInsightComposer {
             get() {
                 val (higherDescription, lowerDescription) = when (metric) {
                     EvidenceMetric.FREQUENCY ->
-                        "이런 경험이 더 자주 나타났고" to "드물게 나타났어요"
+                        "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"
                     EvidenceMetric.AGREEMENT ->
-                        "이 설명에 더 공감하는 응답이 많았고" to "덜 와닿는 응답이 많았어요"
+                        "이 설명에 더 동의하는 쪽으로 답했고" to "상대적으로 덜 동의하는 쪽으로 답했어요"
                     EvidenceMetric.IMPACT ->
-                        "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"
+                        "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"
                     EvidenceMetric.DURATION ->
                         "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"
                     EvidenceMetric.EXPERIENCE_INTENSITY ->
-                        "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"
+                        "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"
                     EvidenceMetric.DIRECTIONAL_PREFERENCE -> {
                         val higherSide = preferenceSide(higher.mean)
                         val lowerSide = preferenceSide(lower.mean)
@@ -237,11 +237,11 @@ internal object AssessmentNarrativeInsightComposer {
                         }
                     }
                     EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                        "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많았고" to
-                            "낮게 보고한 응답이 더 많았어요"
+                        "해당 행동이나 선택 경향을 더 강하게 보고했고" to
+                            "그 경향을 상대적으로 약하게 보고했어요"
                     } else {
-                        "실행이 어렵다는 응답이 더 많았고" to
-                            "실행이 비교적 수월하다는 응답이 더 많았어요"
+                        "실행의 어려움을 더 크게 보고했고" to
+                            "그 어려움을 상대적으로 덜 보고했어요"
                     }
                 }
                 val intro = if (metric == EvidenceMetric.DIRECTIONAL_PREFERENCE) {

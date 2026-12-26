@@ -289,7 +289,7 @@ class AssessmentNarrativePlannerTest {
 
         assertTrue(general.contains("문항이 다룬 장면에 따라 차이도 보여요"))
         assertTrue(general.contains("대인관계 장면에서는 이런 경험이 더 자주 나타났고"))
-        assertTrue(general.contains("일상 기능 장면에서는 드물게 나타났어요"))
+        assertTrue(general.contains("일상 기능 장면에서는 상대적으로 덜 자주 나타났어요"))
         assertFalse(general.contains("응답 신호"))
         assertTrue(professional.contains("대인관계 장면으로 분류된 3개 문항"))
         assertTrue(professional.contains("일상 기능 장면으로 분류된 3개 문항"))
@@ -361,23 +361,23 @@ class AssessmentNarrativePlannerTest {
         }
 
         val adhd = report("assessment-adhd")
-        assertTrue(adhd.contains("대인관계 장면에서는 실행이 어렵다는 응답이 더 많았고"))
-        assertTrue(adhd.contains("일상 기능 장면에서는 실행이 비교적 수월하다는 응답이 더 많았어요"))
+        assertTrue(adhd.contains("대인관계 장면에서는 실행의 어려움을 더 크게 보고했고"))
+        assertTrue(adhd.contains("일상 기능 장면에서는 그 어려움을 상대적으로 덜 보고했어요"))
 
         val psychopathy = report("assessment-psychopathy")
-        assertTrue(psychopathy.contains("대인관계 장면에서는 해당 행동이나 선택 경향을 높게 보고한 응답이 더 많았고"))
-        assertTrue(psychopathy.contains("일상 기능 장면에서는 낮게 보고한 응답이 더 많았어요"))
-        assertFalse(psychopathy.contains("실행이 어렵다는 응답"))
+        assertTrue(psychopathy.contains("대인관계 장면에서는 해당 행동이나 선택 경향을 더 강하게 보고했고"))
+        assertTrue(psychopathy.contains("일상 기능 장면에서는 그 경향을 상대적으로 약하게 보고했어요"))
+        assertFalse(psychopathy.contains("실행의 어려움을 더 크게 보고했고"))
     }
     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
         val cases = listOf(
-            Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "드물게 나타났어요"),
-            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 공감하는 응답이 많았고" to "덜 와닿는 응답이 많았어요"),
-            Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"),
+            Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"),
+            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 쪽으로 답했고" to "상대적으로 덜 동의하는 쪽으로 답했어요"),
+            Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"),
             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
-            Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"),
+            Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"),
             Triple(EvidenceMetric.DIRECTIONAL_PREFERENCE, "PREFERENCE", "한쪽 방향의 선호가 나타났고" to "반대 방향의 선호가 나타났어요"),
-            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행이 어렵다는 응답이 더 많았고" to "실행이 비교적 수월하다는 응답이 더 많았어요")
+            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행의 어려움을 더 크게 보고했고" to "그 어려움을 상대적으로 덜 보고했어요")
         )
 
         cases.forEach { (metric, meaning, expected) ->
@@ -410,6 +410,37 @@ class AssessmentNarrativePlannerTest {
             assertFalse("$metric must not expose internal signal jargon", general.contains("응답 신호"))
         }
     }
+    @Test fun contextContrastDoesNotCallRelativelyLowerHighResponsesRareOrEasy() {
+        fun report(metric: EvidenceMetric, assessmentId: String): String {
+            // Both context means are on the high half of the scale: 4.0 vs 2.67.
+            // Their relative difference does not establish rare experiences or easy execution.
+            val base = profile(listOf(
+                facet("facet", "측정 영역", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 2.0, 3.0, 3.0), 6)
+            )).copy(assessmentId = assessmentId)
+            val taggedFacets = base.facets.map { facet ->
+                facet.copy(
+                    metric = metric,
+                    evidence = facet.evidence.mapIndexed { index, item ->
+                        item.copy(
+                            metric = metric,
+                            contextTags = if (index < 3) setOf("interpersonal") else setOf("daily_function")
+                        )
+                    }
+                )
+            }
+            val tagged = base.copy(facets = taggedFacets, evidence = taggedFacets.flatMap { it.evidence })
+            return AssessmentNarrativeInsightComposer.compose(tagged, professional = false).single()
+        }
+
+        val frequency = report(EvidenceMetric.FREQUENCY, "assessment-route-124")
+        assertTrue(frequency.contains("일상 기능 장면에서는 상대적으로 덜 자주 나타났어요"))
+        assertFalse(frequency.contains("드물게 나타났어요"))
+
+        val behavior = report(EvidenceMetric.ENDORSED_BEHAVIOR, "assessment-adhd")
+        assertTrue(behavior.contains("일상 기능 장면에서는 그 어려움을 상대적으로 덜 보고했어요"))
+        assertFalse(behavior.contains("실행이 비교적 수월하다는 응답"))
+    }
+
     @Test fun overlappingContextTagsAreExcludedFromSceneContrast() {
         val base = profile(listOf(
             facet("focus", "집중과 실행", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 0.0, 0.0, 0.0), 6)

@@ -12199,3 +12199,130 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `29147b54321dc0834a4fe8e55aeb146705f8cca1`.
 - 회귀 테스트 수정 커밋: `275c67dfe1df2258e45efa8a80fa2c674599ba58`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:27:11 KST — 공통 문항 맥락 대비의 상대 차이와 절대 수준 혼동 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 21개 검사 일반 리포트, 전문 리포트의 기존 수치 비교 보존
+- 대형 기능 모듈: 응답 근거 기반 공통 맥락 해석
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.ContextContrast.generalText; AssessmentNarrativePlannerTest.contextContrastDoesNotCallRelativelyLowerHighResponsesRareOrEasy 및 관련 metric별 테스트
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt, app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 실제 응답 조합 기반의 서술 정확성 향상. 같은 척도에서 두 맥락 평균이 예를 들어 4.0과 2.67로 모두 높은데도 낮은 쪽을 드문 경험 또는 실행 수월함으로 설명하는 오류가 있었음. 평균 비교를 응답 개수 비교처럼 서술하는 문구도 피해야 함.
+- 변경 내용: 빈도·동의·영향·체감 강도·ADHD 실행 어려움·사이코패스 선택 경향 등 평균 비교는 상대적 차이로 서술. 선호 방향의 부호 판단 및 지속 기간의 상대 비교, 전문 리포트 수치 근거, 안전 안내와 질문·점수 등 기존 정책은 유지. 낮은 맥락도 높은 응답(4.0 vs 2.67)인 사례를 실제 척도 값으로 회귀 검사하도록 추가. 구형 메뉴·UI·APK 변경 없음.
+- 기준 브랜치/커밋: theme2-current / 1142adf0044ed61a60c7ec263d34d17cb4e7add9. 다음 정확한 diff와 본 로그 append로 변경. 코드 blob SHA: 0721a06737f47b035d2597d11bfc77606d0b29ec, 8e6d069e36f68b9326e3f7dd5064f874a9da3573.
+- 검증 상태: 앞선 이야기형 서술 개선 커밋 76bbc0f36fd86dae329acea56bf438362be148c2 CI #2592(51908829102, job 160489125693)의 실제 checkout SHA 일치 및 :app:testDebugUnitTest BUILD SUCCESSFUL 확인. 이번 맥락 수정은 최신 소스와 변경 파일 대조, 기존 문장 테스트 및 신규 assertion의 소스 정합성 확인. 이번 변경 CI 전체 테스트 대기. APK·실기기 미검증.
+
+```diff
+--- a/app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt
++++ b/app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt
+@@ -213,13 +213,13 @@
+                 val (higherDescription, lowerDescription) = when (metric) {
+                     EvidenceMetric.FREQUENCY ->
+-                        "이런 경험이 더 자주 나타났고" to "드물게 나타났어요"
++                        "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"
+                     EvidenceMetric.AGREEMENT ->
+-                        "이 설명에 더 공감하는 응답이 많았고" to "덜 와닿는 응답이 많았어요"
++                        "이 설명에 더 동의하는 쪽으로 답했고" to "상대적으로 덜 동의하는 쪽으로 답했어요"
+                     EvidenceMetric.IMPACT ->
+-                        "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"
++                        "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"
+                     EvidenceMetric.DURATION ->
+                         "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"
+                     EvidenceMetric.EXPERIENCE_INTENSITY ->
+-                        "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"
++                        "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"
+                     EvidenceMetric.DIRECTIONAL_PREFERENCE -> {
+                         val higherSide = preferenceSide(higher.mean)
+@@ -238,9 +238,9 @@
+                     }
+                     EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
+-                        "해당 행동이나 선택 경향을 높게 보고한 응답이 더 많았고" to
+-                            "낮게 보고한 응답이 더 많았어요"
++                        "해당 행동이나 선택 경향을 더 강하게 보고했고" to
++                            "그 경향을 상대적으로 약하게 보고했어요"
+                     } else {
+-                        "실행이 어렵다는 응답이 더 많았고" to
+-                            "실행이 비교적 수월하다는 응답이 더 많았어요"
++                        "실행의 어려움을 더 크게 보고했고" to
++                            "그 어려움을 상대적으로 덜 보고했어요"
+                     }
+                 }
+--- a/app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt
++++ b/app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt
+@@ -290,5 +290,5 @@
+         assertTrue(general.contains("문항이 다룬 장면에 따라 차이도 보여요"))
+         assertTrue(general.contains("대인관계 장면에서는 이런 경험이 더 자주 나타났고"))
+-        assertTrue(general.contains("일상 기능 장면에서는 드물게 나타났어요"))
++        assertTrue(general.contains("일상 기능 장면에서는 상대적으로 덜 자주 나타났어요"))
+         assertFalse(general.contains("응답 신호"))
+         assertTrue(professional.contains("대인관계 장면으로 분류된 3개 문항"))
+@@ -362,21 +362,21 @@
+ 
+         val adhd = report("assessment-adhd")
+-        assertTrue(adhd.contains("대인관계 장면에서는 실행이 어렵다는 응답이 더 많았고"))
+-        assertTrue(adhd.contains("일상 기능 장면에서는 실행이 비교적 수월하다는 응답이 더 많았어요"))
++        assertTrue(adhd.contains("대인관계 장면에서는 실행의 어려움을 더 크게 보고했고"))
++        assertTrue(adhd.contains("일상 기능 장면에서는 그 어려움을 상대적으로 덜 보고했어요"))
+ 
+         val psychopathy = report("assessment-psychopathy")
+-        assertTrue(psychopathy.contains("대인관계 장면에서는 해당 행동이나 선택 경향을 높게 보고한 응답이 더 많았고"))
+-        assertTrue(psychopathy.contains("일상 기능 장면에서는 낮게 보고한 응답이 더 많았어요"))
+-        assertFalse(psychopathy.contains("실행이 어렵다는 응답"))
++        assertTrue(psychopathy.contains("대인관계 장면에서는 해당 행동이나 선택 경향을 더 강하게 보고했고"))
++        assertTrue(psychopathy.contains("일상 기능 장면에서는 그 경향을 상대적으로 약하게 보고했어요"))
++        assertFalse(psychopathy.contains("실행의 어려움을 더 크게 보고했고"))
+     }
+     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
+         val cases = listOf(
+-            Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "드물게 나타났어요"),
+-            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 공감하는 응답이 많았고" to "덜 와닿는 응답이 많았어요"),
+-            Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "비교적 작게 느껴졌어요"),
++            Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"),
++            Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 쪽으로 답했고" to "상대적으로 덜 동의하는 쪽으로 답했어요"),
++            Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"),
+             Triple(EvidenceMetric.DURATION, "DURATION", "경험이 더 오래 이어졌고" to "더 짧게 이어졌어요"),
+-            Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "비교적 가볍게 느껴졌어요"),
++            Triple(EvidenceMetric.EXPERIENCE_INTENSITY, "INTENSITY", "경험이 더 강하게 다가왔고" to "상대적으로 덜 강하게 느껴졌어요"),
+             Triple(EvidenceMetric.DIRECTIONAL_PREFERENCE, "PREFERENCE", "한쪽 방향의 선호가 나타났고" to "반대 방향의 선호가 나타났어요"),
+-            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행이 어렵다는 응답이 더 많았고" to "실행이 비교적 수월하다는 응답이 더 많았어요")
++            Triple(EvidenceMetric.ENDORSED_BEHAVIOR, "BEHAVIOR", "실행의 어려움을 더 크게 보고했고" to "그 어려움을 상대적으로 덜 보고했어요")
+         )
+ 
+@@ -411,4 +411,35 @@
+         }
+     }
++    @Test fun contextContrastDoesNotCallRelativelyLowerHighResponsesRareOrEasy() {
++        fun report(metric: EvidenceMetric, assessmentId: String): String {
++            // Both context means are on the high half of the scale: 4.0 vs 2.67.
++            // Their relative difference does not establish rare experiences or easy execution.
++            val base = profile(listOf(
++                facet("facet", "측정 영역", "BEHAVIOR", listOf(4.0, 4.0, 4.0, 2.0, 3.0, 3.0), 6)
++            )).copy(assessmentId = assessmentId)
++            val taggedFacets = base.facets.map { facet ->
++                facet.copy(
++                    metric = metric,
++                    evidence = facet.evidence.mapIndexed { index, item ->
++                        item.copy(
++                            metric = metric,
++                            contextTags = if (index < 3) setOf("interpersonal") else setOf("daily_function")
++                        )
++                    }
++                )
++            }
++            val tagged = base.copy(facets = taggedFacets, evidence = taggedFacets.flatMap { it.evidence })
++            return AssessmentNarrativeInsightComposer.compose(tagged, professional = false).single()
++        }
++
++        val frequency = report(EvidenceMetric.FREQUENCY, "assessment-route-124")
++        assertTrue(frequency.contains("일상 기능 장면에서는 상대적으로 덜 자주 나타났어요"))
++        assertFalse(frequency.contains("드물게 나타났어요"))
++
++        val behavior = report(EvidenceMetric.ENDORSED_BEHAVIOR, "assessment-adhd")
++        assertTrue(behavior.contains("일상 기능 장면에서는 그 어려움을 상대적으로 덜 보고했어요"))
++        assertFalse(behavior.contains("실행이 비교적 수월하다는 응답"))
++    }
++
+     @Test fun overlappingContextTagsAreExcludedFromSceneContrast() {
+         val base = profile(listOf(
+```
