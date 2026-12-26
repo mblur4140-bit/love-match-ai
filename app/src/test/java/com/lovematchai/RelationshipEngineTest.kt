@@ -105,6 +105,31 @@ class RelationshipEngineTest {
         assertEquals(3, plan.weeklyPractice.size)
         assertTrue(plan.firstLetter.contains("당신"))
         assertTrue(plan.secondLetter.contains("당신"))
+        assertTrue(plan.sharedUnderstanding.contains("직접 비교 가능한"))
+        assertTrue(plan.nextConversation.contains("직접 응답 차이가 확인됐어"))
+    }
+
+    @Test
+    fun relationshipCoachDoesNotInferDifferencesFromSparseEstimatedFacets() {
+        val sparseQuestions = LoveDnaEngine.questionsForDepth(2)
+            .groupBy { it.dimensionId }
+            .values.mapNotNull { it.firstOrNull() }
+        val first = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 2) }, sparseQuestions
+        )
+        val second = LoveDnaEngine.buildReport(
+            2, sparseQuestions.map { LoveAnswer(it.id, 4) }, sparseQuestions
+        )
+
+        val plan = RelationshipCoachEngine.create(first, second)
+
+        assertEquals("서로의 표현 방식", plan.focusTitle)
+        assertTrue(plan.sharedUnderstanding.contains("답변을 더 모으면"))
+        assertFalse(plan.sharedUnderstanding.contains("차이가 상대적으로 크게"))
+        assertTrue(plan.nextConversation.contains("관계 방식이 무엇인지"))
+        assertFalse(plan.nextConversation.contains("직접 응답 차이가 확인됐어"))
+        assertTrue(plan.firstRequest.contains("내가 편안하게 느끼는 방식"))
+        assertTrue(plan.secondRequest.contains("네가 편안하게 느끼는 방식"))
     }
 
     @Test
