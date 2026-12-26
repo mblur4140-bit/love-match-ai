@@ -15578,3 +15578,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 71038a7de5f614f14a872c36513f82d7d80d2874
 - 결과 커밋: a78b3ce1d5daecf0062659c071a2a62ab2b87d4a
 - 검증 상태: 저장 경로와 사진 삭제 함수 호출 조건을 정적으로 대조했고 회귀 테스트 소스를 추가했다. 테스트 실행 및 실제 Storage 삭제/보존 시나리오 검증은 아직 수행하지 않았다. CI/실기기 UI 미검증.
+
+ 
+## 2026-12-27T06:22:03.694+09:00 KST — 회원 본인 프로필 사진 열람 권한 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 설정·계정 정보(16) — ACTIVE 회원 프로필 사진 미리보기; 타 회원 프로필 열람은 별도 인연 탐색 권한 경로
+- 대형 기능 모듈: 비공개 프로필 사진 URL 발급 및 프로필 공개 권한 검사
+- 작은 세부 모듈: profile-photo-url Edge Function; can_view_profile_for_discovery RPC 호출 조건
+- 사용자 요청/이유: “계속해봐” — 프로필 사진 보존 수정 후 소유자 본인 열람 및 타 회원 열람의 권한 경계를 추가 감사.
+- 감사 결과: 앱의 내 프로필 사진 미리보기는 profile-photo-url에 본인 profile_id를 전달하지만, 호출하던 can_view_profile_for_discovery는 target_profile_id <> auth.uid()를 필수로 하므로 본인 사진 요청을 항상 거부했다. 이 RPC는 타 회원의 로맨틱 탐색 노출 동의·성인·국가·궁합·차단 조건을 검사하는 함수이므로 본인 접근 검증에 재사용할 수 없다.
+- 변경 파일: backend/supabase/functions/profile-photo-url/index.ts — JWT로 확인된 userData.user.id와 요청 profileId가 동일하면 본인 사진 열람을 허용하고, 다른 회원 사진에 대해서만 기존 discovery 권한 RPC를 호출하도록 분리. Storage 객체 경로의 profileId 폴더 소유 확인과 60초 signed URL 발급은 그대로 유지.
+- 기준 커밋: d31f6e7740b0ae0554cc5801b7e5c0d9ddb6c7c3
+- 결과 커밋: 8649292b0dc976889a790fb7176ec31941883914
+- 검증 상태: JWT 검증 결과와 본인/타인 분기, Storage 경로 소유 확인 순서를 정적으로 확인했다. Edge Function 배포·실행 및 Supabase 권한/서명 URL 통합 테스트는 수행하지 않았다. Android CI는 이 Edge Function을 실행 검증하지 않는다.
