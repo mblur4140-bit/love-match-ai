@@ -15270,3 +15270,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 66c6ba47c83590a6438590a54eb8fab155d73e2c
 - 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 #2888 CI 결과와 이야기 매핑 감사 범위·판정을 추가.
 - 검증 상태: #2888 단위 테스트 성공. APK 미빌드, 실기기 UI·Android 런타임 미검증.
+
+
+
+## 2026-12-27T05:27:48.700+09:00 KST — CI #2889 완료 및 route 123 이야기 선택 감사의 기존 기록 대조 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 리포트 서술 인프라 정적 감사 및 CI 추적
+- 대형 기능 모듈: 추가 검사 자원 이야기 매칭·서술 조립, Theme 2 단위 테스트 CI
+- 작은 세부 모듈: AssessmentNarrativeStoryMatcher.rules/match/relatedContrast, AssessmentNarrativeStoryComposer.compose, route 123 관련 과거 WORK_LOG 검증 항목
+- 변경 파일: docs/WORK_LOG.md만 append-only 추가
+- 사용자 요청/이유: 이전 감사의 후속으로 CI #2889를 확정하고, route 123의 이야기 후보 순서가 새 결함인지 과거 검증 이력과 설계 기준까지 대조해 정정.
+- CI 결과: CI #2889 run 52003849162, job 160790141801이 기준 HEAD e4224ee5488e8857176d1cb9e1e6063cf98465bd에서 성공 완료했다. canonical source 확인 및 “Compile and run unit tests (no APK packaging)” 단계가 성공했다.
+- 추가 대조: docs/WORK_LOG.md의 2026-12-26T23:35:10, 23:49:57, 23:52:41, 23:54:47 항목은 route 123의 네 고정 이야기 매핑, 규칙 평가 순서, 최대 두 개 반환, 첫 번째 이야기에서만 대비 문장을 출력하는 composer 분기를 이미 기록했다. 현재 코드도 같은 구조다. AI_WORK_RULES.md와 docs/ASSESSMENT_NARRATIVE_ENGINE_DESIGN.md에서는 네 이야기의 상대 우선순위나 응답 강도에 따른 동적 랭킹 요구를 찾지 못했다.
+- 정정: 직전 대화에서 이 고정 순서·최대 두 개 선택을 “새 검증 공백”으로 표현한 것은 과거 기록을 충분히 대조하지 않은 중복 발견이다. 신규 결함으로 분류하지 않는다. 또한 여러 match가 같은 contrast facet ID를 내부적으로 가질 수 있다는 과거 관찰은 맞지만, composer가 대비 설명을 첫 번째 이야기(index 0)에만 붙이므로 동일 대비 문장이 두 이야기 모두에 출력된다는 주장은 2026-12-26T23:52:41 기록에서 이미 철회된 상태다. 이번 감사에서도 제품 코드·테스트 변경은 하지 않는다.
+- 기준 커밋: e4224ee5488e8857176d1cb9e1e6063cf98465bd
+- 정확한 diff 요약: 기존 docs/WORK_LOG.md 끝에 CI #2889 성공과 route 123 후보 순서 감사의 과거 기록 대조·정정만 추가.
+- 검증 상태: #2889 단위 테스트 성공. APK 미빌드, 실기기 UI·Android 런타임 미검증.
