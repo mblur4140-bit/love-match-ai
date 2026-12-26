@@ -16287,3 +16287,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `8f784a5c536d5a77808c5776c28e569fc0682d2d`.
 - 결과 커밋 SHA: `310cd406d6c9503982cb002b1a3b2042690067e9`.
 - 검증 상태: GitHub 파일 업데이트 커밋 성공. Compose 렌더링 및 단위 테스트는 해당 SHA의 CI 결과 확인 전이며 성공으로 간주하지 않는다. 실제 작은 화면·기기 UI 검증과 APK 빌드는 수행하지 않았다.
+
+
+## 2026-12-27 08:05:59+09:00 KST — ACTIVE 21개 리포트 전수 완결 1차 진행 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 검사 리포트 전수 감사의 현재 상태
+- 대형 기능 모듈: `2026-12-27-active-report-completion-01`
+- 작은 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14절
+- 사용자 요청/이유: ACTIVE 21개 검사의 일반·전문 리포트를 완전히 끝낸 뒤에만 나머지 검사·기능을 진행한다.
+- 변경 파일: `docs/CURRENT_WORK_STATE.md` — 실제 검사 라우트, Draft 18개 문항/생성·보관 경로, 기존 테스트 근거, 이번 묶음의 실제 수정, SHA별 CI 상태 및 다음 작업을 새 14절에 추가했다.
+- 변경 내용: 이번 결과를 1차 감사·구현 상태로 기록하고, 전체 전수 완결이 아직 아니며 비리포트 작업은 계속 보류임을 명시했다. route 114–116의 기존 완료 근거와 118–135 Draft 18개 검토 범위를 구분했다.
+- 기준 커밋 SHA: `23af50c2dc2a24862d5cced28e3b30496a5e72be`.
+- 결과 커밋 SHA: `3f39c3444a26f05c65acbeb650b311b0bcc0e2fa`.
+- 검증 상태: GitHub 문서 업데이트 커밋 성공. 상태 문서 내용은 다음 재조회에서 확인한다. 이 문서 커밋 자체의 CI는 별도 확인 대상이다.
