@@ -11333,3 +11333,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `ef28a988b791f0e97c8361004570688f8f3ff7de`.
 - 회귀 테스트 커밋: `28d8f7565e2691a7e030c0bc4b6d466116dc6ffe`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:24:05 KST — 사이코패스 동일 평균 응답의 분포 폭 차이 서술 보존
+
+- 앱 페이지: 검사 허브 → 사이코패스 성향 단일검사 일반 리포트
+- 대형 기능 모듈: 단일검사 영역별 응답 분포 서술
+- 작은 세부 모듈: `OneStageScoring.oneStageDistributionNarrative`의 PSYCHOPATHY 분포 형태·범위 조합, `OneStageNarrativeContextTest.psychopathyDistributionDistinguishesWideAndModerateSpreadAtTheSameMean`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI run #2464에서 358개 중 1개 실패. 동일 평균을 유지한 넓은 응답([최저, 중간, 최고])과 완만한 응답([중간 아래, 중간, 중간 위])이 사이코패스 분포 설명에서 같은 문장으로 합쳐질 수 있었음. 사이코패스 전용 분기에서 분포 모양만 보고 범위(range)를 반영하지 않았기 때문.
+- 변경 내용: 사이코패스 일반 서술도 응답 폭이 넓은 경우와 비교적 완만한 경우를 분리해 표현. 양끝·중간·낮은·높은·혼합 분포 각각에서 넓은 범위의 차이를 반영. 같은 평균의 넓은/완만한 자기중심성 응답을 비교하는 회귀 테스트 추가.
+- 기준 커밋: `ba872e58cfe3ce1311a61222bc9f1ad0f31922d8`.
+- 소스 수정 커밋: `3bbf5f7d783a3725545c1a50c8117933e1158bcb`.
+- 회귀 테스트 커밋: `31c6fe41a7a1f1e26b18509b3cad3b495e5795c6`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
