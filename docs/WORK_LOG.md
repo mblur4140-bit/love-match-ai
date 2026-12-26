@@ -13922,3 +13922,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `c30f8e807b489e9ebab5756e5057bdc98ae16c56`
 - 검증 커밋: `26ebba2dc8eecbaaf400a2225cd5a192e526c85a`
 - 검증 상태: 관계 코칭·궁합 엔진·전문 관계 리포트 어댑터의 3개 직접 응답 기준과 2응답/3응답 혼합 커버리지 회귀 테스트 CI 성공. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:58:16.437+09:00 KST — ALC-02 음주량 측정 지표와 서술 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 음주 습관·생활 영향 체크(라우트 127) 질문·일반/전문 리포트
+- 대형 기능 모듈: 추가 검사 공통 채점 지표 및 근거 기반 서술 생성
+- 작은 세부 모듈: `EvidenceMetric.QUANTITY`, `DraftAssessmentEngine.ruleFor`, `interpretationFor`, `storyLevel`, `friendlyScoreDescription`, `meaningNote`, `metricLabel`, `AssessmentEvidenceTagger`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; ALC-02는 한 번의 음주 상황에서 마신 잔 수를 측정하지만 기존 EXPERIENCE_INTENSITY 지표가 경험 강도·체감 강도로 서술하는 의미 불일치를 확인.
+- 변경 내용: 전용 `QUANTITY` 측정 지표를 추가하고 ALC-02에 적용. 해석 설명, 높은 값의 의미, 일반·전문 리포트의 제한 근거/단계별 서술, 측정 지표 라벨 및 공통 근거 분포 서술을 음주량 표현으로 정합화. 기존 질문·선택지·점수값·극성·응답 저장·권한·안전 로직은 변경하지 않음. ALC-02가 음주량 표현을 사용하고 경험 강도 표현을 사용하지 않는 회귀 테스트 추가.
+- 기준 커밋: `52877d0d220a157c8642a9bff7314f1c4ab80bad`
+- 소스·테스트 결과 커밋: `14b29e406f1273662192235e51a72dacc9d463b5`
+- 정확한 diff 요약: `EvidenceMetric`에 `QUANTITY` 추가; ALC-02의 metric을 `EXPERIENCE_INTENSITY`에서 `QUANTITY`로 변경; 영향받는 exhaustive metric 서술 분기 및 근거 분포 문구에 수량 전용 분기 추가; 회귀 테스트 1개 추가.
+- 검증 상태: 소스·테스트 커밋 및 `theme2-current` 반영 확인. 해당 커밋 대상 GitHub Actions 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
