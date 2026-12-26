@@ -16197,3 +16197,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 6968b334847b35292f3f0f2f38e6454033ba1b55
 - 결과 커밋 SHA: 050e6e3d1202ced4425fbd6068b7c1e289fb6fa8
 - 검증 상태: theme2-current의 AI_WORK_RULES.md를 갱신하고 새 파일 내용을 GitHub에서 재조회 가능한 상태로 저장. 문서 전용 변경이며 앱 소스·테스트는 변경하지 않음. 기준 HEAD 6968b334의 push CI run #2993 / 52019717381은 completed/success 확인. 이번 문서 커밋 자체의 CI는 별도 확인 대상.
+
+
+## 2026-12-27 08:01:43+09:00 KST — 스트레스 리포트의 미측정 요인 연결 그래프 제거
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 전문 리포트 시각화
+- 작은 세부 모듈: `NeonReportVisuals.kt`의 route 124 스트레스 영역 벡터 그래프
+- 사용자 요청/이유: 기존 벡터 그래프를 실제 측정값과 의미가 일치하는 분석 도구로 활용하고, 측정되지 않은 관계를 시각적으로 만들어내지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`.
+- 변경 내용: 스트레스 리포트에서 영역 평균값 사이에 인위적인 연결선을 그리던 `StressFactorNetwork`를 제거했다. 각 영역의 실제 평균값을 독립 축으로 보여주는 기존 `ResponseRadar`와 영역별 수치 목록을 사용하도록 통일했다. 점수 계산, 측정 영역, 일반·전문 서술, 응답 데이터는 변경하지 않았다.
+- 기준 커밋 SHA: `e7a910f8639075bb0fd05060ed1347faf1bba886`.
+- 결과 커밋 SHA: `b7a4ed2eced62ee69da80accf0b2be554082c322`.
+- 검증 상태: GitHub 파일 업데이트 커밋 성공. CI/단위 테스트는 결과 확인 전이며 성공으로 간주하지 않는다. 다음 단계에서 해당 SHA의 push CI를 확인한다. 실제 Android 화면/기기 검증 및 APK 빌드는 수행하지 않았다.
