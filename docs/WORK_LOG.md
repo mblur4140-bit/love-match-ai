@@ -12986,3 +12986,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 +        assertTrue(result.generalText.contains("다만 1개 문항에서는 실행 부담이 크다고 답했어요."))
 +        assertFalse(result.professionalText.contains("양끝 집중형"))
 ```
+
+
+### 2026-12-26 15:41:03 KST — 낮은 동의 평균을 상황별 변동으로 오해하지 않도록 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반 리포트
+- 대형 기능 모듈: 증상 경험의 측정 지표별 서술
+- 작은 세부 모듈: `DraftAssessmentEngine.storyLevel`의 SYMPTOM_EXPERIENCE × AGREEMENT 낮은 밴드
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 변경 이유: 낮은 동의 평균만으로는 해당 설명이 일부 상황에서만 맞았다는 상황 변동을 입증할 수 없는데, 낮은 밴드 문장이 '일부 상황에서만 이 설명에 가까웠어요'라고 서술하고 있었음.
+- 변경 내용: '이 설명에 대한 동의 정도는 낮은 편이었어요'로 변경해 낮은 평균만 설명. 3개 점수화 의미 × 7개 측정 지표 전수 회귀 테스트 `lowAverageDoesNotInventVariationAcrossDraftMeaningsAndMetrics`가 이 조합을 검증.
+- 기준 커밋: `c53d10cd089c0a05f852f6bf65d7525730d98569`.
+- 소스 수정 커밋: `b79312ac4e975b3e0ddd4832853e5b18516ef477`.
+- 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
