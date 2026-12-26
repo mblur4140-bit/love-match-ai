@@ -1260,6 +1260,16 @@ internal object DraftAssessmentEngine {
                     "이 자원에 관한 설명이 여러 면에서 자신의 모습과 잘 맞았어요.",
                     "이 자원에 관한 설명이 자신의 모습과 매우 가깝게 나타났어요."
                 )[band]
+                EvidenceMetric.OCCURRENCE_COUNT -> listOf(
+                    "이 자원을 활용한 시기는 거의 보고되지 않았어요.", "이 자원을 활용한 시기는 드물게 보고됐어요.",
+                    "이 자원을 활용한 시기는 중간 정도로 보고됐어요.", "이 자원을 활용한 시기는 여러 차례 보고됐어요.",
+                    "이 자원을 활용한 시기가 반복해서 보고됐어요."
+                )[band]
+                EvidenceMetric.OBSERVATION_COUNT -> listOf(
+                    "주변에서 이 자원을 알아차렸다는 보고는 거의 없었어요.", "주변에서 이 자원을 알아차렸다는 보고는 드물었어요.",
+                    "주변에서 이 자원을 알아차렸다는 보고는 중간 수준이었어요.", "주변에서 이 자원을 알아차렸다는 보고가 여러 차례 있었어요.",
+                    "주변에서 이 자원을 알아차렸다는 보고가 반복됐어요."
+                )[band]
                 EvidenceMetric.FREQUENCY -> listOf(
                     "필요할 때 이 방법을 꺼내 쓰기는 아직 쉽지 않았어요.",
                     "가끔 힘을 보태지만 매번 손에 잡히는 방법은 아니었어요.",
@@ -1316,6 +1326,18 @@ internal object DraftAssessmentEngine {
                     "이 경험의 지속 기간에 관한 응답은 중간 범위였어요.", "여러 날 이어지는 장면으로 나타났어요.",
                     "일주일 이상 이어지는 시기도 있었어요."
                 )[band]
+                EvidenceMetric.OCCURRENCE_COUNT -> listOf(
+                    "변화가 나타난 시기는 거의 없었어요.", "변화가 나타난 시기는 드물었어요.",
+                    "변화 시기의 발생 횟수는 중간 범위였어요.", "여러 차례 변화 시기가 나타났어요.",
+                    "변화 시기가 반복해서 나타났어요."
+                )[band]
+                EvidenceMetric.OBSERVATION_COUNT -> listOf(
+                    "주변에서 평소와 다른 변화를 알아차렸다는 보고는 없거나 드물었어요.",
+                    "주변에서 변화를 알아차렸다는 보고는 많지 않았어요.",
+                    "주변에서 변화를 알아차렸다고 언급한 횟수는 중간 범위였어요.",
+                    "주변에서 변화를 알아차렸다는 보고가 여러 차례 있었어요.",
+                    "주변에서 평소와 다른 변화를 반복해서 알아차렸다는 보고가 있었어요."
+                )[band]
                 EvidenceMetric.FREQUENCY -> listOf(
                     "이 경험은 드물게 나타났어요.", "가끔 경험하는 편이에요.",
                     "이 경험의 빈도는 평균적으로 중간 수준으로 나타났어요.", "생활 속에서 비교적 자주 경험했어요.",
@@ -1357,6 +1379,18 @@ internal object DraftAssessmentEngine {
                 )[band]
             }
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (metric) {
+                EvidenceMetric.OCCURRENCE_COUNT -> listOf(
+                    "변화가 나타난 시기는 거의 없었어요.", "변화가 나타난 시기는 드물었어요.",
+                    "변화 시기의 발생 횟수는 중간 범위였어요.", "여러 차례 변화 시기가 나타났어요.",
+                    "변화 시기가 반복해서 나타났어요."
+                )[band]
+                EvidenceMetric.OBSERVATION_COUNT -> listOf(
+                    "주변에서 평소와 다른 변화를 알아차렸다는 보고는 없거나 드물었어요.",
+                    "주변에서 변화를 알아차렸다는 보고는 많지 않았어요.",
+                    "주변에서 변화를 알아차렸다고 언급한 횟수는 중간 범위였어요.",
+                    "주변에서 변화를 알아차렸다는 보고가 여러 차례 있었어요.",
+                    "주변에서 평소와 다른 변화를 반복해서 알아차렸다는 보고가 있었어요."
+                )[band]
                 EvidenceMetric.FREQUENCY -> listOf(
                     "이런 경험은 거의 나타나지 않았어요.", "이런 경험은 드물게 나타났어요.",
                     "이런 경험의 빈도는 중간 정도로 나타났어요.", "이런 경험은 자주 나타났어요.",
@@ -1718,6 +1752,8 @@ internal object DraftAssessmentEngine {
 
     private fun metricLabel(metric: EvidenceMetric): String = when (metric) {
         EvidenceMetric.FREQUENCY -> "경험 빈도"
+        EvidenceMetric.OCCURRENCE_COUNT -> "발생 횟수"
+        EvidenceMetric.OBSERVATION_COUNT -> "주변 관찰 횟수"
         EvidenceMetric.AGREEMENT -> "동의 정도"
         EvidenceMetric.IMPACT -> "불편·생활 영향"
         EvidenceMetric.DURATION -> "지속 기간"
