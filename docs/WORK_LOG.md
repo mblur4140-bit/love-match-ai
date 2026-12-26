@@ -12339,3 +12339,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `f2541b07de6ef3cf017106484112ea68cd631eef`.
 - 회귀 테스트 커밋: `1142adf0044ed61a60c7ec263d34d17cb4e7add9`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:27:40 KST — 사이코패스 저·고 신호 테스트를 실제 선택 경향 문장으로 재동기화
+
+- 앱 페이지: 검사 허브 → 사이코패스 성향 일반 리포트
+- 대형 기능 모듈: 단일검사 영역별 해석 회귀 테스트
+- 작은 세부 모듈: `OneStageNarrativeContextTest.lowPsychopathySignalsDescribeConsiderationWithoutAssigningAStableTrait` 및 `psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사이코패스 저·고 신호 테스트 두 개가 이전 ADHD식 부담 표현을 기대하고 있어, 새 선택 경향 서술과 불일치했음.
+- 변경 내용: 저 신호는 '타인의 감정 신호에 거리를 두는 반응 경향이 이번 응답에서 두드러지지 않음', 고 신호는 '이번 응답에서 비교적 뚜렷함'을 검증. ADHD 저·고 신호 테스트는 부담 표현을 그대로 유지.
+- 기준 브랜치 커밋: `accf8ce036243e14f194a8f2ca780cdd568caf45`.
+- 회귀 테스트 수정 커밋: `accf8ce036243e14f194a8f2ca780cdd568caf45`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
