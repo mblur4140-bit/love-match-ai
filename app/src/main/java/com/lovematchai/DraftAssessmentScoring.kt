@@ -870,6 +870,7 @@ internal object DraftAssessmentEngine {
         }
         bipolarUnquantifiedRecurrenceNarrative(domains, professional = false)?.let { append("\n\n$it") }
         bipolarTimingNarrative(domains, professional = false)?.let { append("\n\n$it") }
+        bipolarLowPeriodNarrative(domains, professional = false)?.let { append("\n\n$it") }
         profileStory(domains, professional = false)?.let { append("\n\n$it") }
         storyText?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
@@ -905,6 +906,7 @@ internal object DraftAssessmentEngine {
         }
         bipolarUnquantifiedRecurrenceNarrative(domains, professional = true)?.let { append("$it\n\n") }
         bipolarTimingNarrative(domains, professional = true)?.let { append("$it\n\n") }
+        bipolarLowPeriodNarrative(domains, professional = true)?.let { append("$it\n\n") }
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
@@ -964,6 +966,35 @@ internal object DraftAssessmentEngine {
                 "시기 확인 응답만으로 동시 발생 여부를 판단하기 어렵습니다. 개별 변화의 시점과 지속 기간, 수면 욕구 변화, 주변 관찰 및 기능 영향을 추가로 확인해야 하며, 단일 맥락 응답으로 삽화 또는 진단을 추정하지 않습니다."
             } else {
                 "여러 변화가 언제 함께 나타났는지 분명하지 않아요. 시점과 지속 기간을 다시 확인해야 하므로, 현재 정보만으로 같은 시기의 변화로 묶지 않아요."
+            }
+        }
+    }
+
+    private fun bipolarLowPeriodNarrative(
+        domains: List<DraftDomainResult>,
+        professional: Boolean
+    ): String? {
+        val answer = domains.asSequence()
+            .flatMap { it.evidence.asSequence() }
+            .firstOrNull { it.questionId == "BIP-16" }
+            ?.selectedTexts?.firstOrNull()
+            ?: return null
+
+        return when {
+            answer.contains("별도의 기분·에너지 저하 시기는 없었다") -> if (professional) {
+                "별도 기분·에너지 저하 시기가 없었다는 맥락 응답이 확인되었습니다. BIP-16은 점수화하지 않는 시기 확인 항목입니다."
+            } else {
+                "별도의 기분·에너지 저하 시기는 없었다고 답했어요. 이 응답은 시기 맥락으로만 기록하고 점수에는 합산하지 않았어요."
+            }
+            answer.contains("그런 시기가 있었다") -> if (professional) {
+                "평소보다 기분·에너지가 크게 낮아져 일상에 영향을 준 별도 시기가 있었다는 응답이 확인되었습니다. 이는 시기 맥락 정보이며 점수나 진단 판단에 합산하지 않습니다."
+            } else {
+                "기분과 에너지가 평소보다 크게 낮아져 일상에 영향을 준 별도 시기도 있었다고 답했어요. 이 응답은 별도 시기 맥락으로만 기록하고 점수에는 합산하지 않았어요."
+            }
+            else -> if (professional) {
+                "별도 기분·에너지 저하 시기 여부는 판단하기 어렵다는 응답입니다. 해당 맥락 항목은 점수화하지 않습니다."
+            } else {
+                "별도의 기분·에너지 저하 시기가 있었는지는 판단하기 어렵다고 답했어요. 이 응답은 점수에 합산하지 않았어요."
             }
         }
     }
