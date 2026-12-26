@@ -10905,3 +10905,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `a04eb5538a980e05bc0eb228a93854340a3482d5`.
 - 문서 커밋: `8340a5428e29a41c74e9a1516fc9631b94e2e862`.
 - 검증 상태: 페이지 지도 저장 확인. CI 컴파일·단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 11:39:47 KST — 구형 CORE DNA 라우트의 비노출 제목 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 구형 CORE DNA 라우트(1, HOLD)
+- 대형 기능 모듈: Theme 2 라우트 표시명
+- 작은 세부 모듈: `Theme2Routes.title(1)` 회귀 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 구형 라우트 1이 현재 검사 허브로 전환되었으므로 상단 제목도 CORE DNA로 되돌아가지 않는지 자동 검증할 필요가 있음.
+- 변경 내용: 라우트 1의 표시명이 "검사"인지 확인하는 테스트 추가. 운영 코드·라우팅은 변경하지 않음.
+- 기준 HEAD: `473124edc1875151d7ec64ad8f4077c60c84ca83`.
+- 테스트 커밋: `a322f2b5117efe8375c2cbff8ceb4c6039f987e0`.
+- 검증 상태: 테스트 저장 확인. 최신 CI 대기. APK 미빌드.
