@@ -15855,3 +15855,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 015e0bf711b0a26de457881f934319832793c4e2
 - 결과 커밋: 015e0bf711b0a26de457881f934319832793c4e2
 - 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 문서 운영 규칙만 변경했으며 Android 소스·테스트·APK는 변경하지 않음. 이 규칙 변경 후 WORK_LOG에 별도 append-only 기록 추가.
+
+
+## 2026-12-27 KST — 프로필 생명주기 감사 진행 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 인증/프로필 데이터 생명주기 공통 감사
+- 대형 기능 모듈: 회원가입부터 profiles row 생성·조회·저장 흐름
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md
+- 사용자 요청/이유: 중단되었던 프로필 연결 감사를 재개하고 확인된 코드·DB 근거와 미해결 배포 경로를 다음 세션에도 이어갈 수 있도록 기록.
+- 변경 파일: docs/CURRENT_WORK_STATE.md — AuthScreen 가입/게스트 흐름, backend auth trigger와 RLS, CloudProfileApi load/upsert, MainActivity load 동작 및 top-level migration 경로의 미해결 사항을 반영하고 작업 상태를 갱신.
+- 기준 커밋: 13513fdf7e077076371a58eca3f642ce9fa3b19a
+- 결과 커밋: 13513fdf7e077076371a58eca3f642ce9fa3b19a
+- 검증 상태: GitHub update_file 응답에서 결과 커밋 SHA 확인. 코드 수정은 수행하지 않았고 운영 DB 적용 여부는 미확인. WORK_LOG는 별도 append-only 갱신 중.
