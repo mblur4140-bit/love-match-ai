@@ -13937,3 +13937,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스·테스트 결과 커밋: `14b29e406f1273662192235e51a72dacc9d463b5`
 - 정확한 diff 요약: `EvidenceMetric`에 `QUANTITY` 추가; ALC-02의 metric을 `EXPERIENCE_INTENSITY`에서 `QUANTITY`로 변경; 영향받는 exhaustive metric 서술 분기 및 근거 분포 문구에 수량 전용 분기 추가; 회귀 테스트 1개 추가.
 - 검증 상태: 소스·테스트 커밋 및 `theme2-current` 반영 확인. 해당 커밋 대상 GitHub Actions 단위 테스트 CI 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-26T18:00:43.089+09:00 KST — QUANTITY 공통 이야기형 서술 분기 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 상세·일반/전문 리포트(라우트 118–135); 공통 리포트 인프라
+- 대형 기능 모듈: 근거 분포 기반 이야기형 리포트 및 강점 서사 조립
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.ContextContrast.generalText`, `minorityObservation`, `generalObservation`, `metricLabel`; `AssessmentNarrativeStoryComposer.resourceContrastGeneral/resourceContrastProfessional`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; ALC-02에 도입한 `EvidenceMetric.QUANTITY`가 공통 이야기형 리포트 분기에서 누락되어 exhaustive metric 처리 오류가 남지 않도록 보완.
+- 변경 내용: 문항 주제 대비, 소수 응답 관찰, 양극·중앙·낮음·높음·혼합 분포, 지표 라벨, 일반·전문 강점 대비 문구에 음주량 전용 표현 추가. 공통 리소스 서사 매핑 회귀 테스트에 QUANTITY 케이스 추가. 질문·선택지·점수·채점·저장·권한·안전 로직은 변경하지 않음.
+- 기준 커밋: `14b29e406f1273662192235e51a72dacc9d463b5`
+- 결과 커밋: `d91f25f1c229553c5308f2d06398cd9d8ee9caac`
+- 검증 상태: 변경된 분기 diff 및 브랜치 반영 확인. 이전 커밋 `14b29e4` CI는 공통 planner/composer의 QUANTITY exhaustive 분기 누락으로 컴파일 실패; 이 커밋의 CI run `51925107346` 진행 중. APK 미빌드, 실기기 미검증.
