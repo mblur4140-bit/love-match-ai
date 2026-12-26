@@ -876,7 +876,7 @@ class AssessmentEvidenceTagsTest {
         val professional = AssessmentNarrativeEngine.domainStory(evidence, professional = true)
         assertNotNull(general)
         assertNotNull(professional)
-        assertTrue(general!!.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."))
+        assertTrue(general!!.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요"))
         assertFalse(general.contains("사람들과 주고받는 장면"))
         assertFalse(general.contains("해야 할 일을 이어 가는 일상의 장면"))
         assertFalse(professional!!.contains("상대적으로 높고"))
@@ -902,7 +902,7 @@ class AssessmentEvidenceTagsTest {
         assertNotNull(wide)
         assertNotNull(moderate)
         assertNotEquals(wide, moderate)
-        assertTrue(wide!!.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."))
+        assertTrue(wide!!.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요"))
         assertTrue(moderate!!.contains("익숙한 행동 방식은 대체로 유지되지만"))
     }
 
