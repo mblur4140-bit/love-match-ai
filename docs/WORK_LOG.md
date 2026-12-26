@@ -10497,3 +10497,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 커밋: `4ad59b7558fb1ac57df92d603a765fc5a2cb27b6`.
 - 테스트 커밋: `3584515076c4ce7b986373fd3ae0855d77c2c2ec`.
 - 검증 상태: 최신 CI 실행 대기. APK 미빌드.
+
+
+### 2026-12-26T10:49:30+09:00 KST — 단일검사 서술 테스트의 근거 부족 조건 단언 보정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 단일검사 일반·전문 서술형 회귀 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI 실패를 확인한 결과, 응답 근거가 최소 기준에 미달해 영역별 해석이 보류되는 정상 사례에도 일반 리포트에 `부담`이라는 단어가 반드시 있어야 한다고 단언한 테스트가 실패 원인이었음.
+- 변경 내용: 모든 영역 제목 및 내부 분석 용어 비노출 검증은 유지하고, 근거가 부족한 합성 응답에도 부담 표현이 반드시 존재해야 한다는 과도한 단언만 제거. 운영 코드·문항·채점·리포트 생성 로직은 변경하지 않음.
+- 기준 HEAD: `b5ad8dad0b2f57230237da67028dc1cdd42115ad`.
+- 테스트 수정 커밋: `0113d3a864086458588025f6f9e124086c660bb5`.
+- 검증 상태: 실패 원인 확인 및 테스트 수정 저장 확인. 수정 커밋의 CI 재실행 결과 대기. APK 미빌드, 실기기 UI 미검증.
