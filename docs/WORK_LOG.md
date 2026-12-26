@@ -10472,3 +10472,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 변경 내용: 전문 리포트가 실제 출력하는 `동일한 측정 기준의 점수화 응답` 문구를 검증하도록 수정. 운영 코드와 채점 로직 변경 없음.
 - 테스트 수정 커밋: `0f3de97609adb78ef7e867807ce007bbc1ea329e`.
 - 검증 상태: 새 커밋 CI 대기. APK 미빌드.
+
+
+### 2026-12-26T10:42:04.270+09:00 KST — 근거 수가 적은 영역에 대한 전문 분포 테스트 조건 보정
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: 단일검사 영역별 근거 수준 및 전문 리포트 검증
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.oneStageADHDAndPsychopathyReportsPersonalizeEveryDomain`
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 모든 영역에 최소 근거 수가 확보된다고 가정한 테스트가 근거 미달 영역의 정상적인 제한 안내와 충돌.
+- 변경 내용: 영역별 전문 분포 문장 존재를 무조건 요구하던 과도한 단언 제거. 실제 수치 분포 출력은 근거 3개 이상이 확보된 전용 테스트에서 검증.
+- 테스트 수정 커밋: `670fbafcf1502ae0f13e7831fc3f3b51ea12ac94`.
+- 검증 상태: 최신 커밋 CI 실행 대기. 이전 실패 원인은 문항 수/근거 임계치에 대한 테스트 가정 오류이며 운영 코드 컴파일은 통과. APK 미빌드.
