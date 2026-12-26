@@ -12683,3 +12683,66 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 +
 +
 ```
+
+
+### 2026-12-26 15:37:28 KST — 양끝 집중형과 단일·소수 반대 응답 구별
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트의 응답 분포 서술.
+- 대형 기능 모듈: 공통 응답 분산과 방향 해석.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.responseDistributionShape; AssessmentNarrativePlannerTest.rareOppositeEndAnswersDoNotBecomeASecondConcentration.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`.
+- 사용자 요청/이유: 무한 리포트 서술 오류 검증. 0,0,0,0,4 같은 한쪽 집중+단일 반대 응답도 기존 양끝 집중형 조건을 만족하여 두 방향에 모두 답이 집중된 것처럼 표현됨.
+- 변경 내용: 양끝 집중형이라는 서술 분류에 양쪽 각각 최소 2개 및 25% 이상 조건을 추가하고 기존 양끝 합계 75% 이상 조건을 유지. 실제 반대 응답 존재 및 점수 범위는 기존 전문 수치/상반 응답 설명에서 보존. 낮은/높은 다수+단일 반대 응답, 20% 소수 반대 응답, NBTI 방향 다수, 실제 양쪽 반복 집중 사례 5개 회귀 검증 추가. 이 기준은 서술용 휴리스틱이며 임상 기준이나 채점 산식 변경이 아님. 질문·채점·데이터·권한·광고·안전 안내·구형 메뉴 불변.
+- 기준 커밋: `0e1981f8c2c21de09b0e545358822a4176389def`. 결과 소스 blob: `ccf962f107b1987c382446a57da1ee6e5249f89f`, 테스트 blob: `f5aa94245d73b0409abecf561cab8529043a0034`. 아래 diff와 본 로그를 동일 원자적 커밋으로 반영.
+- 검증 상태: 현재 파일 SHA 및 치환 구간 확인; 이전 중간 평균 수정 CI run 51910029713 진행 중, 이번 정확한 커밋 CI 대기. APK 미빌드 및 실기기 미검증.
+
+```diff
+-            lower > 0 && upper > 0 && (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
+-                ResponseDistributionShape.POLARIZED
++            // A single opposite-end answer is not a second concentration of responses.
++            // Require repeated evidence on both sides and a meaningful share of each.
++            lower >= 2 && upper >= 2 && lower / total >= 0.25 && upper / total >= 0.25 &&
++                (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
++                ResponseDistributionShape.POLARIZED
+```
+
+테스트 middleDominantResponsesDoNotInventBothEnds 직전 추가:
+
+```diff
++    @Test fun rareOppositeEndAnswersDoNotBecomeASecondConcentration() {
++        fun texts(values: List<Double>, metric: EvidenceMetric): Pair<String, String> {
++            val base = facet("facet", "측정 영역", "BEHAVIOR", values, values.size)
++            val measured = base.copy(
++                metric = metric,
++                evidence = base.evidence.map { it.copy(metric = metric) }
++            )
++            val input = profile(listOf(measured))
++            return AssessmentNarrativeInsightComposer.compose(input, professional = false).single() to
++                AssessmentNarrativeInsightComposer.compose(input, professional = true).single()
++        }
++
++        val low = texts(listOf(0.0, 0.0, 0.0, 0.0, 4.0), EvidenceMetric.FREQUENCY)
++        assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
++        assertTrue(low.second.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포"))
++        assertTrue(low.second.contains("낮은 신호와 높은 신호가 함께 확인"))
++        assertFalse(low.second.contains("양끝 집중형"))
++
++        val high = texts(listOf(0.0, 4.0, 4.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
++        assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
++        assertTrue(high.second.contains("응답이 높은 구간에 상대적으로 많이 모인 분포"))
++        assertFalse(high.second.contains("양끝 집중형"))
++
++        val minority = texts(List(8) { 0.0 } + listOf(4.0, 4.0), EvidenceMetric.FREQUENCY)
++        assertFalse(minority.second.contains("양끝 집중형"))
++
++        val preference = texts(listOf(-2.0, -2.0, -2.0, -2.0, 2.0), EvidenceMetric.DIRECTIONAL_PREFERENCE)
++        assertTrue(preference.second.contains("음의 방향 선호 응답이 더 많이 나타난 분포"))
++        assertFalse(preference.second.contains("양끝 집중형"))
++
++        val genuine = texts(listOf(0.0, 0.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
++        assertTrue(genuine.second.contains("양끝 집중형"))
++    }
++
++
+```

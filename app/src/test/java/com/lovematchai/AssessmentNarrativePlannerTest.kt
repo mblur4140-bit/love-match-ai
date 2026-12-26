@@ -165,6 +165,40 @@ class AssessmentNarrativePlannerTest {
         assertFalse(highProfessional.contains("양끝 집중형"))
     }
 
+    @Test fun rareOppositeEndAnswersDoNotBecomeASecondConcentration() {
+        fun texts(values: List<Double>, metric: EvidenceMetric): Pair<String, String> {
+            val base = facet("facet", "측정 영역", "BEHAVIOR", values, values.size)
+            val measured = base.copy(
+                metric = metric,
+                evidence = base.evidence.map { it.copy(metric = metric) }
+            )
+            val input = profile(listOf(measured))
+            return AssessmentNarrativeInsightComposer.compose(input, professional = false).single() to
+                AssessmentNarrativeInsightComposer.compose(input, professional = true).single()
+        }
+
+        val low = texts(listOf(0.0, 0.0, 0.0, 0.0, 4.0), EvidenceMetric.FREQUENCY)
+        assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
+        assertTrue(low.second.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포"))
+        assertTrue(low.second.contains("낮은 신호와 높은 신호가 함께 확인"))
+        assertFalse(low.second.contains("양끝 집중형"))
+
+        val high = texts(listOf(0.0, 4.0, 4.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
+        assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
+        assertTrue(high.second.contains("응답이 높은 구간에 상대적으로 많이 모인 분포"))
+        assertFalse(high.second.contains("양끝 집중형"))
+
+        val minority = texts(List(8) { 0.0 } + listOf(4.0, 4.0), EvidenceMetric.FREQUENCY)
+        assertFalse(minority.second.contains("양끝 집중형"))
+
+        val preference = texts(listOf(-2.0, -2.0, -2.0, -2.0, 2.0), EvidenceMetric.DIRECTIONAL_PREFERENCE)
+        assertTrue(preference.second.contains("음의 방향 선호 응답이 더 많이 나타난 분포"))
+        assertFalse(preference.second.contains("양끝 집중형"))
+
+        val genuine = texts(listOf(0.0, 0.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
+        assertTrue(genuine.second.contains("양끝 집중형"))
+    }
+
     @Test fun middleDominantResponsesDoNotInventBothEnds() {
         val profile = profile(listOf(
             facet("focus", "집중과 실행", "BEHAVIOR", listOf(0.0, 2.0, 2.0, 2.0), 4)

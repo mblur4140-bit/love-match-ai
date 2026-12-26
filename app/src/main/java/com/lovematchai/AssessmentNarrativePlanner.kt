@@ -333,7 +333,10 @@ internal object AssessmentNarrativeInsightComposer {
         val middle = signals.size - lower - upper
         val total = signals.size.toDouble()
         return when {
-            lower > 0 && upper > 0 && (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
+            // A single opposite-end answer is not a second concentration of responses.
+            // Require repeated evidence on both sides and a meaningful share of each.
+            lower >= 2 && upper >= 2 && lower / total >= 0.25 && upper / total >= 0.25 &&
+                (lower + upper) / total >= 0.75 && middle / total <= 0.25 ->
                 ResponseDistributionShape.POLARIZED
             middle / total >= 0.5 -> ResponseDistributionShape.CENTERED
             lower / total >= 0.6 -> ResponseDistributionShape.LOWER_CLUSTERED
