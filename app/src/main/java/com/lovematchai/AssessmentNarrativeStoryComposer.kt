@@ -15,8 +15,9 @@ internal object AssessmentNarrativeStoryComposer {
     fun compose(
         profile: AssessmentEvidenceProfile,
         matches: List<AssessmentNarrativeStoryMatch>
-    ): List<AssessmentNarrativeStorySections> =
-        matches.distinctBy { it.storyId }.take(2).mapIndexedNotNull { index, match ->
+    ): List<AssessmentNarrativeStorySections> {
+        val seenReferenceKinds = mutableSetOf<AssessmentStoryReferenceKind>()
+        return matches.distinctBy { it.storyId }.take(2).mapIndexedNotNull { index, match ->
             val story = AssessmentNarrativeStoryCatalog.findById(match.storyId) ?: return@mapIndexedNotNull null
             val facet = profile.facets.firstOrNull {
                 it.facetId == match.facetId &&
@@ -75,15 +76,16 @@ internal object AssessmentNarrativeStoryComposer {
                     AssessmentStoryReferenceKind.SCENE -> "일상 장면의 예로는"
                 }
                 append(" $referenceLabel ${analogy}${objectParticle(analogy)} 들 수 있습니다.")
-                if (index == 0) {
-                    val analogyCaveat = when (story.referenceKind) {
+                val analogyCaveat = if (seenReferenceKinds.add(story.referenceKind)) {
+                    when (story.referenceKind) {
                         AssessmentStoryReferenceKind.PERSON ->
                             "이는 실제 인물의 일화나 개인의 성과를 입증하는 자료가 아니라, 이해를 돕기 위한 비유입니다."
                         AssessmentStoryReferenceKind.SCENE ->
                             "이는 특정 개인의 실제 경험을 재현한 이야기가 아니라, 선택의 조건을 이해하기 위한 장면 비유입니다."
                     }
-                    append(" $analogyCaveat ${story.caution}")
-                }
+                } else null
+                analogyCaveat?.let { append(" $it") }
+                append(" ${story.caution}")
             }
             AssessmentNarrativeStorySections(
                 storyId = story.id,
@@ -91,6 +93,7 @@ internal object AssessmentNarrativeStoryComposer {
                 professionalText = professional
             )
         }
+    }
 
     private fun objectParticle(phrase: String): String {
         val last = phrase.lastOrNull() ?: return "를"
