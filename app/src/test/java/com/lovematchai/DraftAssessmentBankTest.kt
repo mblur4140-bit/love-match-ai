@@ -146,6 +146,40 @@ class DraftAssessmentBankTest {
         assertTrue(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
     }
 
+    @Test fun safetyConcernReportsGiveQuestionSpecificActionableGuidance() {
+        val cases = listOf(
+            Triple(118, "MOOD-13", listOf("109", "24시간", "112·119", "혼자 있지")),
+            Triple(127, "ALC-12", listOf("운전", "기계 조작", "중독 관련 전문기관")),
+            Triple(128, "ATE-16", listOf("하제 사용", "비난", "응급 진료"))
+        )
+
+        cases.forEach { (route, questionId, expectedGuidance) ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            val question = test.questions.single { it.id == questionId }
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            val index = test.questions.indexOf(question)
+            answers[index] = DraftAssessmentEngine.encodeSelection(test, question, setOf(1))
+
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertEquals(listOf(questionId), result.safetyFlags.map { it.questionId })
+            val safetyDomain = result.domains.single { domain ->
+                domain.evidence.any { it.questionId == questionId }
+            }
+            assertNull(safetyDomain.meanScore)
+            assertEquals(0, safetyDomain.scoredCount)
+
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                expectedGuidance.forEach { fragment ->
+                    assertTrue("$questionId guidance must include '$fragment'", report.contains(fragment))
+                }
+                if (questionId != "MOOD-13") {
+                    assertFalse("Only the self-harm check should show the 109 crisis line",
+                        report.contains("자살예방상담전화 109"))
+                }
+            }
+        }
+    }
+
     @Test fun contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices() {
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
