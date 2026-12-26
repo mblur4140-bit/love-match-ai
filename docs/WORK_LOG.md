@@ -11787,3 +11787,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `0c393b43d48a824435d4a73e1df9e14cc77258c4`.
 - 회귀 테스트 커밋: `caf64fa0d782c77023e2abca6ada1710f6f1ac35`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 대기. APK 미빌드.
+
+
+### 2026-12-26 15:12:15 KST — NBTI 일반 리포트의 부호식 방향 표현을 생활 언어로 정리
+
+- 앱 페이지: 검사 허브 → NBTI 일반·전문 리포트
+- 대형 기능 모듈: 공통 응답 분포 해석과 NBTI 선호 축 서술
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 DIRECTIONAL_PREFERENCE / LOWER_CLUSTERED·UPPER_CLUSTERED 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트에 '음의 방향/양의 방향 선호'라는 부호식 표현이 노출되어 독자에게 기술 용어처럼 느껴지고, 각 축 영역 서술에서 이미 설명한 실제 선호 방향을 다른 말로 반복할 수 있었음.
+- 변경 내용: 일반 리포트는 '한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요'로 바꾸어 문항 간 분포 특성만 전달. 실제 어느 방향인지는 각 축의 생활 장면 서술에서 설명하고, 전문 리포트의 음·양 방향 분포 수치 표현은 유지. 부호식 문구가 일반 리포트에 노출되지 않는 회귀 테스트 추가.
+- 기준 커밋: `1ed4c724d5c6d53f69801d3303f2358eba8198bc`.
+- 소스 수정 커밋: `403502186a1adcc3d2323fec6cb94e6abcf0a46a`.
+- 회귀 테스트 커밋: `1ed4c724d5c6d53f69801d3303f2358eba8198bc`.
+- 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
