@@ -15509,3 +15509,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 257f9f8b34e564707395733f12b24af7235b3545
 - 정확한 변경 파일: 없음 — 이번 항목은 코드/마이그레이션 읽기 감사이며 제품 동작 변경 없음. 본 기록만 docs/WORK_LOG.md에 append-only 추가.
 - 검증 상태: 현재 공식 브랜치 소스와 관련 SQL/Edge Function을 정적으로 대조했다. Auth/프로필/계정 삭제의 통합 서버 실행 테스트는 수행하지 않았다. CI #2901(run 52009200826, SHA a459e1e) 및 #2902(run 52009214768, SHA 8226304)은 completed/success 확인. 제품 수정 커밋 #2903(run 52009484502, SHA c779741) 및 이전 감사 로그 커밋 #2904(run 52009519544, SHA 257f9f8)는 이 기록 작성 시 in_progress. 본 로그 커밋 대상 CI는 별도 확인한다. APK/실기기 테스트는 수행하지 않았다.
+
+
+## 2026-12-27T06:15:28+09:00 KST — 로맨틱 인연 탐색 동의·성인·차단·릴리스 게이트 감사
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 프로필/인연 탐색(15, HOLD 여부 포함) 및 관계 연결·자동 매칭 백엔드
+- 대형 기능 모듈: 로맨틱 탐색 노출 동의, 국가/성인/릴리스 안전 게이트, 상호 매칭 큐, 친구 요청, 차단 및 기존 관계 소개 응답
+- 작은 세부 모듈: private.can_view_profile_for_discovery; private.get_discoverable_profiles; private.create_friend_request_from_discovery; private.get_my_match_queue; public.generate_match_introductions; private.respond_to_match_introduction; private.get_my_match_preferences/set_my_match_preferences; profiles_disable_romantic_queue_on_discovery_opt_out trigger; private.is_romantic_discovery_release_ready/is_romantic_discovery_enabled; romantic-discovery table read policies.
+- 확인 파일: supabase/migrations/20261222054000_explicit_romantic_discovery_consent.sql, 20261222055000_enforce_discovery_consent_across_match_engine.sql, 20261222056000_sync_match_preferences_with_discovery_consent.sql, 20261222057000_default_discovery_consent_for_new_profiles.sql, 20261221040000_enforce_adult_only_romantic_discovery.sql, 20261221042000_romantic_discovery_release_safety_gate.sql, 20261221043000_romantic_discovery_reads_follow_release_gate.sql, 20261221045000_romantic_discovery_admin_status_and_country_guard.sql.
+- 사용자 요청/이유: “계속해봐” — ACTIVE/HOLD 경계와 별도로 유지되는 인연 탐색의 서버측 동의·안전 조건을 확인해 데이터 노출 및 관계 생성 경로의 우회 가능성을 감사.
+- 감사 결과: 탐색 프로필 조회는 로그인, 양측 만 18세 이상, 글로벌 릴리스 게이트, 국가별 기능 허용/점검 모드, 같은 국가, 양측 seeking_romantic, 대상 allow_discovery 동의, 차단 없음, 자기이해 최소 수준, viewer별 compatibility score 조건을 함께 요구한다. 친구 요청 생성도 동일한 서버 helper를 재확인하고 기존 연결/최근 거절 쿨다운을 검사한다. 자동 매칭 큐와 서비스 역할 배치 생성은 양측 allow_discovery 동의·양측 성인·국가/기능 게이트·상호 점수·메시지 허용·차단 여부를 확인한다. 소개 수락은 양측 동의·성인·기능 게이트·차단 여부를 다시 검사한다. 동의 철회 시 match_preferences.enabled를 끄는 trigger가 있으며, 매칭 설정 조회도 동의 및 기능 상태와 함께 계산한다. 직접 테이블 읽기 정책 역시 전역 릴리스 게이트를 통과해야 한다.
+- 정책 경계: 2026-12-22 기본값 migration은 기존 회원의 동의는 false로 유지하고 신규 회원은 당시 사용자 확정 요청에 따라 true를 기본값으로 설정한다. 해당 정책을 이번 감사에서 임의 변경하지 않았다. 이는 기존 회원의 opt-in 기록을 덮어쓰는 변경이 아니다.
+- 통합 판정: 현재 확인한 주요 조회·친구 요청·자동 매칭·수락 경로에서 명시적 동의/성인/차단/릴리스 게이트를 우회하는 재현 가능한 경로는 정적 검사에서 발견되지 않았다. Supabase 실제 운영 DB에 migration 적용 여부, 실제 정책 상태, 사용자 데이터 조합을 이용한 런타임 검증은 수행하지 않았다.
+- 기준 커밋: 3d64a3b28d1a6d7fa220d1cea224f1ad853a0e64
+- 정확한 변경 파일: 없음 — SQL 및 정책 경로 감사만 수행. 본 기록만 docs/WORK_LOG.md에 append-only 추가.
+- 검증 상태: migration 본문 및 함수 정의를 정적으로 교차 확인했다. CI #2901/#2902는 success였고, 제품 수정 SHA #2903 및 이전 감사 SHA #2904의 상태는 직전 확인 시 in_progress였다. 본 로그 커밋의 CI도 별도 확인한다. 실제 DB migration replay, RPC 권한 테스트, 앱 실기기 UI 검증은 하지 않았다.
