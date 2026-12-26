@@ -16694,3 +16694,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `822a19584ad13746835d230a2023c8ef79b56481`.
 - 결과 커밋 SHA: `8b7684b6454f203b03cfe4fc3323f4c61030c49f`.
 - 검증 상태: 코드 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이며, 앞선 #3092/#3093은 동일 Kotlin 컴파일 오류로 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:51:35.526+09:00 KST — 스트레스 그래프 metric 범례 테스트 제목의 실제 report title 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 결과·내 리포트 (스트레스·부담감)
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonReportVisuals.reportDraftIndexGroups / NeonAssessmentDesignTest.draftReportIndicesNeverMixDifferentMetricOrMeaningGroups
+- 사용자 요청/이유: 서로 다른 metric 그룹을 범례에서 구분하면서도 실제 보관 리포트의 제목을 정확히 사용한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용: 앞선 기대값 `스트레스 지수 · 빈도`가 실패했다. 구현은 metric이 여러 개인 meaning 그룹의 라벨을 `record.title · metric`으로 구성하고, fixture의 실제 `record.title`은 `스트레스`이므로 정확한 결과는 `스트레스 · 빈도`다. 테스트 기대값만 실제 라벨에 맞췄으며 그래프 집계/표시 코드는 변경하지 않았다.
+- 기준 HEAD SHA: `3ef77bd91c0392261890e4e7de672014e1b3d204`.
+- 결과 커밋 SHA: `87eba17d2ea0150324f5aefd3d8da37a21768980`.
+- 검증 상태: 기대값 정합화 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 앞선 run #3088/#3090/#3091은 동일한 제목 기대값 불일치로 실패했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
