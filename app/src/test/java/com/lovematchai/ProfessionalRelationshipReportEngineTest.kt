@@ -206,6 +206,45 @@ class ProfessionalRelationshipReportEngineTest {
     }
 
     @Test
+    fun contextProfessionalReportSeparatesOverviewEvidenceAndAxisGuidanceWithoutRepeatingChoices() {
+        RelationshipContext.values().forEach { context ->
+            val questions = RelationshipNbtiQuestionBank.selectFresh(
+                context, 0, emptySet(), kotlin.random.Random(41)
+            )
+            val answers = questions.associate { it.id to 4 }
+            val nuance = MbtiNuanceEngine.analyze(answers, questions)
+            val insight = RelationshipContextInsightEngine.analyze(context, nuance)
+            val professional = ProfessionalAssessmentReportEngine.createContext(insight, nuance)
+
+            val summary = professional.sections.first()
+            assertEquals("전체 프로필 · 관계 행동의 일관성과 상황별 변화", summary.title)
+            assertFalse(summary.finding.contains(insight.overview))
+            insight.axisInsights.forEachIndexed { index, axis ->
+                assertFalse(summary.finding.contains(axis.tendency))
+                val section = professional.sections.first { it.title == axis.axisLabel }
+                assertTrue(section.finding.contains(axis.tendency))
+                assertTrue(section.finding.contains(axis.helpfulSide))
+                assertFalse(section.finding.contains(axis.watchPoint))
+                assertFalse(section.practicalGuidance.contains(axis.helpfulSide))
+                assertTrue(section.practicalGuidance.contains(axis.watchPoint))
+                assertTrue(section.practicalGuidance.contains(axis.conversationPrompt))
+                val axisCode = listOf("EI", "SN", "TF", "JP")[index]
+                nuance.responses.filter { it.axis == axisCode }.forEach { response ->
+                    assertFalse(section.finding.contains(response.prompt))
+                    assertFalse(section.evidence.contains(response.prompt))
+                }
+            }
+            val responseStory = professional.sections.first {
+                it.title == "실제 선택으로 읽는 나의 관계 행동 이야기"
+            }
+            assertTrue(nuance.responses.any { response ->
+                responseStory.finding.contains(response.prompt) &&
+                    responseStory.finding.contains(response.selectedChoice)
+            })
+        }
+    }
+
+    @Test
     fun reportUnlockFingerprintIsStableAndTracksConfidence() {
         val report = fixture(RelationshipContext.ROMANTIC)
         val first = reportUnlockFingerprint(report)

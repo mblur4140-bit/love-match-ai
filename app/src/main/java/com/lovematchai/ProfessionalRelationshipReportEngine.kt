@@ -742,28 +742,17 @@ object ProfessionalAssessmentReportEngine {
             ?: error("지원하지 않는 관계 유형입니다.")
         val behaviorSections = report.axisInsights.mapIndexed { index, insight ->
             val measured = nuance.axes.getOrNull(index)
-            val axisCode = listOf("EI", "SN", "TF", "JP").getOrNull(index)
-            val directResponses = nuance.responses
-                .filter { it.axis == axisCode }
-                .sortedByDescending { kotlin.math.abs(it.scoredValue - 3) }
-                .take(2)
-            val responseNarrative = directResponses.joinToString(" ") { response ->
-                "질문 '${response.prompt}'에서 '${response.selectedChoice}'를 선택했습니다."
-            }
-            val responseTags = directResponses.flatMap { it.evidenceTags }.distinct().take(4)
-                .joinToString("·") { it.replace('_', ' ') }
             val evidence = if (measured == null) {
                 "세부 응답 근거가 충분하지 않아 현재 해석은 잠정적입니다."
             } else {
-                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}. ${responseNarrative} 응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다."
+                "직접 응답 ${measured.answeredCount}개 · 응답 일관성 ${measured.pattern}. 응답은 해당 관계 상황에서의 자기보고이며 고정된 성격을 뜻하지 않습니다."
             }
             ProfessionalReportSection(
                 title = insight.axisLabel,
-                finding = listOf(insight.tendency, insight.helpfulSide, responseNarrative,
-                    responseTags.takeIf { it.isNotBlank() }?.let { "선택에서 드러난 단서: $it." }.orEmpty())
+                finding = listOf(insight.tendency, insight.helpfulSide)
                     .filter { it.isNotBlank() }.distinct().joinToString(" "),
                 evidence = evidence,
-                practicalGuidance = "관계에서 활용할 자원: ${insight.helpfulSide} 살펴볼 점: ${insight.watchPoint} 대화 실천: ${insight.conversationPrompt} 확인 질문: '${insight.axisLabel}에서 내가 편안함을 느끼는 조건과 부담을 느끼는 조건은 각각 무엇인가?'"
+                practicalGuidance = "살펴볼 점: ${insight.watchPoint} 대화 실천: ${insight.conversationPrompt} 확인 질문: '${insight.axisLabel}에서 내가 편안함을 느끼는 조건과 부담을 느끼는 조건은 각각 무엇인가?'"
             )
         }
         val learningSections = nuance.knowledgeCards.take(4).map { knowledge ->
@@ -777,17 +766,11 @@ object ProfessionalAssessmentReportEngine {
         val lowCoverage = nuance.axes.count { it.pattern == "응답 더 필요" }
         val consistentAreas = nuance.axes.count { it.pattern == "비교적 일관된 경향" || it.pattern == "뚜렷한 기울기" }
         val flexibleAreas = nuance.axes.count { it.pattern == "상황에 따라 달라짐" || it.pattern == "균형에 가까움" || it.pattern == "완만한 기울기" }
-        val narrativeAxes = report.axisInsights.mapIndexed { index, insight ->
-            val pattern = nuance.axes.getOrNull(index)?.pattern ?: "응답 근거 확인 필요"
-            "${insight.axisLabel}에서는 ${insight.tendency}라는 응답 경향이 나타났습니다. 이 방식은 ${insight.helpfulSide}라는 자원이 될 수 있지만, ${insight.watchPoint}와 같은 장면에서는 조정이 필요할 수 있습니다. 현재 응답 패턴은 '${pattern}'로 분류됩니다."
-        }
         val summarySection = ProfessionalReportSection(
             title = "전체 프로필 · 관계 행동의 일관성과 상황별 변화",
             finding = buildString {
-                append(report.overview)
-                append(" 네 가지 행동 영역을 함께 보면, 비교적 일관된 반응이 관찰된 영역은 ${consistentAreas}개이고 상황에 따라 달라지거나 균형을 보인 영역은 ${flexibleAreas}개입니다. 추가 응답이 필요한 영역은 ${lowCoverage}개입니다. ")
-                append("이 결과는 하나의 성격 유형으로 당신을 규정하기보다, 관계의 맥락에 따라 어떤 방식이 편안하고 어떤 상황에서 조정이 필요한지를 이해하기 위한 지도에 가깝습니다. ")
-                append(narrativeAxes.joinToString(" "))
+                append("네 가지 행동 영역 가운데 비교적 일관된 반응이 나타난 영역은 ${consistentAreas}개, 상황에 따라 달라지거나 균형에 가까운 영역은 ${flexibleAreas}개입니다. 추가 응답이 필요한 영역은 ${lowCoverage}개입니다. ")
+                append("일관성은 반복해서 선택한 방향을, 응답의 변화는 관계 장면에 따라 조율할 여지를 살펴보는 단서입니다. 어느 쪽도 우열이나 관계의 성공 가능성을 뜻하지 않습니다.")
             },
             evidence = nuance.axes.mapIndexed { index, axis ->
                 "${report.axisInsights.getOrNull(index)?.axisLabel ?: "관계 행동"}: 직접 응답 ${axis.answeredCount}개 · ${axis.pattern}"
@@ -829,7 +812,7 @@ object ProfessionalAssessmentReportEngine {
         return ProfessionalRelationshipReport(
             context = context,
             headline = "${context.label} 관계 행동 심층 리포트",
-            overview = "${report.overview} 유형 코드나 성격 유형을 산출하지 않고, 관계에서 나타난 소통·판단·조율 행동과 실제 적용 방법을 정리합니다.",
+            overview = "${context.label} 관계에서 제출한 응답을 대화와 에너지 사용, 정보 이해, 갈등과 판단, 약속과 일정 조율의 네 영역으로 살펴봤습니다. 아래에서는 전체 응답 흐름, 실제 선택 예시, 영역별 해석을 나누어 확인할 수 있습니다.",
             confidence = confidence,
             sections = (listOf(summarySection, responseStorySection) + behaviorSections + learningSections).take(9),
             sharedStrengths = report.sharedStrengths.take(4),

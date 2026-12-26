@@ -13425,3 +13425,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `f0d3affe2ee51597c9c2cd13a5724d93b16b613a`
 - 정확한 diff 요약: `OneStageNarrativeContextTest.kt`의 기존 assertion 기대 문자열 2곳 교체, 본 기록 append-only 추가.
 - 검증 상태: CI #2701 실패 테스트 2개의 이름·줄 번호 및 실제 공통 생성 문자열을 소스와 대조. 신규 커밋 push 후 전체 단위 테스트 재검증 예정. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26 16:54:01 KST — 전문 관계 리포트의 요약·영역 해석·실제 선택 중복 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 관계별 NBTI 전문 리포트(연애·우정·직장·가족)
+- 대형 기능 모듈: 관계 맥락별 전문 리포트 생성 및 근거 제시
+- 작은 세부 모듈: `ProfessionalAssessmentReportEngine.createContext`의 전체 프로필 요약, 축별 `behaviorSections`, 실제 선택 `responseStorySection`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalRelationshipReportEngine.kt`, `app/src/test/java/com/lovematchai/ProfessionalRelationshipReportEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; 전문 관계 리포트에서 전체 개요·요약 섹션·축별 해석·실제 선택 스토리가 동일한 축별 경향과 문항 선택을 중복 반복하고, 일부 축별 섹션 안에서도 선택 문항이 본문과 근거란에 함께 출력되는 구조를 확인.
+- 변경 내용: 상단 개요는 네 영역의 범위만 소개하고, 전체 프로필 섹션은 응답 일관성·변화의 집계와 읽는 방법만 설명하도록 분리. 축별 섹션은 경향·도움이 될 수 있는 자원, 근거란은 응답 수·일관성·자기보고 한계, 실천란은 주의점·대화 문장으로 역할을 분리. 실제 질문과 선택지는 전용 스토리 섹션에서만 제시. 의미·점수·문항·분류·진단 기준·데이터·UI는 변경하지 않음.
+- 기준 커밋: `8beba7baa0155361d5e3504b857bcc6a04672133`
+- 정확한 diff 요약: `ProfessionalRelationshipReportEngine.kt`에서 축별 선택 문항·기계적 evidence tag 중복 출력 제거, 축별 해석을 summary에서 반복하던 `narrativeAxes` 제거, 요약 섹션의 개요 반복 제거 및 상단 overview를 범위 소개로 재구성. `ProfessionalRelationshipReportEngineTest.kt`에 4개 관계 맥락의 섹션별 역할 분리·문항 중복 부재 회귀 테스트 추가. 본 기록 append-only 추가.
+- 검증 상태: 수정 블록·테스트 삽입 지점의 단일 일치 여부 확인. 신규 커밋 CI 단위 테스트 대기 예정. APK 미빌드, 실기기 미검증.
