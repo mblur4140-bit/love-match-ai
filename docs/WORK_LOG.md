@@ -15492,3 +15492,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 제품 수정 커밋: c779741f29c2d8658c4e9d17e4b4b68ff50017fe
 - 정확한 변경 파일: app/src/main/java/com/lovematchai/AnnouncementCenter.kt, app/src/main/java/com/lovematchai/CustomerSupport.kt. 각 파일의 catch 처리만 변경했으며 DB schema, RPC, 권한, 메뉴 상태, 검사 데이터는 변경하지 않았다.
 - 검증 상태: 두 파일을 새 HEAD에서 다시 읽어 공지사항 2곳·고객센터 4곳 모두 CancellationException 재throw가 존재하고 일반 Exception 처리도 유지됨을 확인했다. 정적 코드/SQL 경로 감사 및 기존 AssessmentVisibilityTest/Theme2RoutesTest assertion 확인 완료. 로컬 Gradle 실행은 하지 않았다. CI #2901/#2902는 이전 문서 커밋 SHA를 대상으로 실행 중이며, 제품 수정 커밋 SHA의 CI 결과는 다음 로그 커밋과 함께 별도 확인한다. APK 빌드 및 실기기 UI 테스트는 수행하지 않았다.
+
+
+## 2026-12-27T06:14:48+09:00 KST — 인증·연령·계정 삭제·프로필 공개 정책 감사
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 인증/가입(AuthGate), 설정·계정 정보(16), 프로필, 계정 삭제 확인 흐름
+- 대형 기능 모듈: 이메일/게스트 인증, 국가별 가입 가능 여부, 생년월일 연령 확인, 프로필 공개·인연 탐색 동의, 계정 삭제·보존·관리자 안전장치
+- 작은 세부 모듈: SupabaseAuth.signUp/signInAnonymously/ageStatus/setBirthDate; AuthGate.needsBirthDate; CloudProfileApi.load/updateSeekingRomantic/save/deleteMyAccount; ProfileVisibilityPolicy.canViewProfile; delete-account edge function; member age private RPCs; auth metadata stripping trigger; account deletion retention and last-super-admin guard migrations.
+- 확인 파일: app/src/main/java/com/lovematchai/AuthScreen.kt, CloudProfileSync.kt, ProfileVisibilityPolicy.kt, supabase/functions/delete-account/index.ts, supabase/migrations/20261221041000_private_age_rpc_wrappers.sql, 20261221041200_strip_birth_date_from_auth_metadata.sql, 20261221090000_allow_guest_signup_without_birth_date.sql, 20261221053000_require_permanent_account_for_relationship_network.sql, 20261220001900_account_deletion_retention_policy.sql, 20261220002000_support_retention_from_last_activity.sql, 20261220002200_safe_admin_account_deletion.sql, 20261222057000_default_discovery_consent_for_new_profiles.sql.
+- 사용자 요청/이유: “계속해봐” — ACTIVE 인증·프로필·계정 보호 경로의 보안/오류 감사를 이어서 수행.
+- 작업 4 — 인증 및 연령 보호: 영구 이메일 가입은 생년월일 선택을 요구하고 서버 trigger가 생년월일 형식/범위와 국가 가입 가능 여부를 검증한다. 생년월일은 private.member_age_verification에 저장하며 auth user_metadata의 birth_date는 별도 trigger로 제거한다. 게스트 가입은 생년월일 없이 허용하되 관계망 RPC는 anonymous JWT를 거부한다. 연령 상태 RPC는 본인 birth_date 등록 여부와 만 18세 이상 여부만 반환한다.
+- 작업 5 — 프로필 공개·계정 삭제: 프로필 공개 정책은 양방향 차단을 모든 공개 설정보다 우선하고, 높은 궁합 전용은 점수 null/범위 밖이면 거부한다. 로맨틱 탐색 동의는 별도 allow_discovery 필드로 분리되어 있으며, 2026-12-22 migration은 기존 계정은 opt-out 유지, 신규 계정은 사용자가 확정한 요청에 따라 기본 동의값 true로 설정한다. 계정 삭제 edge function은 bearer token으로 본인 식별, 비밀번호 재인증, 프로필 사진 전체 페이지 사전 조회 후 Auth 삭제, 사진 정리 결과 분리 보고를 수행한다. 삭제 전 trigger는 지원 문의를 식별자 최소화 상태로 보존하고, 마지막 super_admin 삭제를 차단한다.
+- 미해결 설계 확인 사항: 게스트 가입 주석은 게스트가 나중에 자발적으로 연령을 확인할 수 있다고 설명하지만, 현재 AuthGate는 `needsBirthDate` 계산에서 email == "게스트"를 제외하고, `setBirthDate` UI 호출은 해당 연령 등록 다이얼로그에만 존재한다. 게스트가 나중에 자발적으로 생년월일을 등록할 별도 진입 경로는 현재 확인하지 못했다. 임의로 비자발적 강제 수집 UI를 추가하지 않았으며, 선택적 게스트 연령 확인 진입 경로는 UX/동의 결정이 필요한 후속 항목으로 남긴다.
+- 기준 커밋: 257f9f8b34e564707395733f12b24af7235b3545
+- 정확한 변경 파일: 없음 — 이번 항목은 코드/마이그레이션 읽기 감사이며 제품 동작 변경 없음. 본 기록만 docs/WORK_LOG.md에 append-only 추가.
+- 검증 상태: 현재 공식 브랜치 소스와 관련 SQL/Edge Function을 정적으로 대조했다. Auth/프로필/계정 삭제의 통합 서버 실행 테스트는 수행하지 않았다. CI #2901(run 52009200826, SHA a459e1e) 및 #2902(run 52009214768, SHA 8226304)은 completed/success 확인. 제품 수정 커밋 #2903(run 52009484502, SHA c779741) 및 이전 감사 로그 커밋 #2904(run 52009519544, SHA 257f9f8)는 이 기록 작성 시 in_progress. 본 로그 커밋 대상 CI는 별도 확인한다. APK/실기기 테스트는 수행하지 않았다.
