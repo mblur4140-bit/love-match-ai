@@ -148,6 +148,32 @@ class DraftAssessmentBankTest {
         assertTrue(relationshipResult.professionalText.contains("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
     }
 
+    @Test fun uncertainSafetyResponsesAreNotSilentlyTreatedAsNoConcern() {
+        val cases = listOf(
+            Triple(118, "MOOD-13", listOf("위험이 없다는 뜻이 아닙니다", "109", "혼자 있지")),
+            Triple(127, "ALC-12", listOf("위험이 없다는 뜻이 아닙니다", "운전", "중독 관련 전문기관")),
+            Triple(128, "ATE-16", listOf("위험이 없다는 뜻이 아닙니다", "하제 사용", "의료·정신건강 전문가"))
+        )
+        cases.forEach { (route, questionId, expected) ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            val question = test.questions.single { it.id == questionId }
+            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            answers[test.questions.indexOf(question)] =
+                DraftAssessmentEngine.optionsFor(test, question).indexOfFirst { it.text == "답하기 어렵다" }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            assertTrue("An uncertain safety response is not a confirmed concern", result.safetyFlags.isEmpty())
+            val safetyDomain = result.domains.single { domain ->
+                domain.evidence.any { it.questionId == questionId }
+            }
+            assertNull(safetyDomain.meanScore)
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                expected.forEach { fragment ->
+                    assertTrue("$questionId uncertainty guidance must include '$fragment'", report.contains(fragment))
+                }
+            }
+        }
+    }
+
     @Test fun safetyConcernReportsGiveQuestionSpecificActionableGuidance() {
         val cases = listOf(
             Triple(118, "MOOD-13", listOf("109", "24시간", "112·119", "혼자 있지")),
