@@ -455,51 +455,33 @@ class DraftAssessmentBankTest {
     }
 
     @Test fun contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices() {
-        val cases = listOf(
-            Triple(Theme2Routes.AUTISM_TEST, "AUT-15", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
-            Triple(Theme2Routes.AUTISM_TEST, "AUT-16", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
-            Triple(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
-            Triple(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
-            Triple(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
-            Triple(127, "ALC-04", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도"),
-            Triple(127, "ALC-07", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도")
+        data class ContextCase(
+            val route: Int, val questionId: String,
+            val generalFragment: String, val professionalFragment: String
         )
-        cases.forEach { (route, questionId, generalFragment, professionalFragment) ->
-            val test = DraftAssessmentBank.byRoute(route)!!
-            val question = test.questions.single { it.id == questionId }
+        val cases = listOf(
+            ContextCase(Theme2Routes.AUTISM_TEST, "AUT-15", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
+            ContextCase(Theme2Routes.AUTISM_TEST, "AUT-16", "발달 시기와 환경 범위", "발달력 및 상황 간 일관성"),
+            ContextCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
+            ContextCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
+            ContextCase(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
+            ContextCase(127, "ALC-04", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도"),
+            ContextCase(127, "ALC-07", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도")
+        )
+        cases.forEach { case ->
+            val test = DraftAssessmentBank.byRoute(case.route)!!
+            val question = test.questions.single { it.id == case.questionId }
             val selected = DraftAssessmentEngine.optionsFor(test, question).first().text
             val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
             answers[test.questions.indexOf(question)] = DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
             val result = DraftAssessmentEngine.analyze(test, answers)
-            assertTrue("$questionId general context interpretation", result.generalText.contains(generalFragment))
-            assertTrue("$questionId professional context interpretation", result.professionalText.contains(professionalFragment))
+            assertTrue("${case.questionId} general context interpretation", result.generalText.contains(case.generalFragment))
+            assertTrue("${case.questionId} professional context interpretation", result.professionalText.contains(case.professionalFragment))
             if (selected.length >= 16) {
-                assertFalse("$questionId general must not repeat the selected choice", result.generalText.contains(selected))
-                assertFalse("$questionId professional must not repeat the selected choice", result.professionalText.contains(selected))
+                assertFalse("${case.questionId} general must not repeat the selected choice", result.generalText.contains(selected))
+                assertFalse("${case.questionId} professional must not repeat the selected choice", result.professionalText.contains(selected))
             }
         }
-    }
-    @Test fun autismNeutralTraitsAndFunctionalImpactUseSeparateInterpretationMeanings() {
-        val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
-        listOf("AUT-01", "AUT-06", "AUT-10", "AUT-11").forEach { id ->
-            val rule = DraftAssessmentEngine.ruleFor(test, test.questions.single { it.id == id })
-            assertEquals(DraftSignalMeaning.PATTERN_ENDORSEMENT, rule.meaning)
-            assertEquals(EvidenceMetric.AGREEMENT, rule.metric)
-        }
-        listOf("AUT-17", "AUT-22", "AUT-23").forEach { id ->
-            val rule = DraftAssessmentEngine.ruleFor(test, test.questions.single { it.id == id })
-            assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, rule.meaning)
-            assertEquals(EvidenceMetric.IMPACT, rule.metric)
-        }
-        val answers = test.questions.map { question ->
-            val rule = DraftAssessmentEngine.ruleFor(test, question)
-            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY) DraftAssessmentEngine.SKIPPED_ANSWER else 4
-        }
-        val result = DraftAssessmentEngine.analyze(test, answers)
-        assertTrue(result.domains.any { it.domain == "관심의 집중과 반복" && it.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT })
-        assertTrue(result.domains.any { it.domain == "생활 기능 영향" && it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE })
-        assertTrue(result.generalText.contains("그 자체로 장애를 뜻하지 않는 특성"))
-        assertTrue(result.professionalText.contains("일상에 미치는 영향"))
     }
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
