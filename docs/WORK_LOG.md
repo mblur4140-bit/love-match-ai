@@ -11264,3 +11264,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `db4b7297db23e95b429198df16a7910d4f769431`.
 - 테스트 수정 커밋: `bfbccee0998ba686963c56e2429efb8dcbb603b5`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:16:34 KST — 중간 집중형 분포에서 양끝 응답을 허위로 덧붙이는 문장 수정
+
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 응답 분포 서술 엔진
+- 대형 기능 모듈: 문항별 응답 분포 분석 및 일반·전문 리포트 문장 생성
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.responseDistributionShape`의 CENTERED 설명, `AssessmentNarrativePlannerTest.middleDominantResponsesDoNotInventBothEnds`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 중간 응답 비율이 50% 이상이면 CENTERED로 분류하지만 양끝 응답이 실제 존재하는지는 확인하지 않았다. 그 상태에서 일반·전문 문장이 양끝 응답도 함께 있다고 단정해 [1,2,2,2]처럼 중간 응답만 중심인 분포를 잘못 묘사할 수 있었음.
+- 변경 내용: 일반 문장은 '중간 수준의 응답이 중심을 이루고 있어요'로, 전문 문장은 '중간 수준의 응답이 절반 이상을 차지하는 분포'로 수정해 관찰된 사실만 표현. 양끝 응답이 없는 중간 집중형 사례의 일반·전문 문장을 확인하는 회귀 테스트 추가. 점수·문항·분류 기준은 변경하지 않음.
+- 기준 커밋: `1f390d92dde1bc7feb365758f3def23b5428c74c`.
+- 소스 수정 커밋: `a70f79339013b58c00bf6998dcac2f265b4578df`.
+- 회귀 테스트 커밋: `15da3cb45b0f68937086be46e63473639df23536`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
