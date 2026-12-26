@@ -13843,3 +13843,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: `7983344750f3b53d156e8e4c3b24669a02bb11a1`
 - 정확한 diff 요약: `observedFacetCount >= 2`를 `>= 3`으로 변경; 2응답/3응답 혼합 커버리지 회귀 테스트 1개 추가.
 - 검증 상태: 변경 대상 조건 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
+
+
+## 2026-12-26T17:45:08 KST — CORE DNA 궁합 지수의 영역별 직접 응답 기준 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11)에서 생성·열람하는 두 사람의 CORE DNA 비교 전문 리포트; 별도 관계별 분석 진입 화면은 HOLD로 유지
+- 대형 기능 모듈: 관계 맥락별 CORE DNA 궁합 지수·강점/조율 영역 산출
+- 작은 세부 모듈: `RelationshipCompatibilityEngine.analyze`의 `reportableFits`, `qualifiedFits`, `strongestAlignment`, `areasToDiscuss`; `RelationshipEngineTest.contextCompatibilityExcludesDimensionsWithOnlyTwoDirectAnswersWhenCoverageIsBroad`
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipCompatibilityEngine.kt`, `app/src/test/java/com/lovematchai/RelationshipEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CORE DNA 전문 리포트와 두 사람 코칭의 영역별 근거 기준을 3개 직접 응답으로 통일한 뒤, 관계 맥락별 궁합 지수와 강조 영역은 2개 응답 영역을 전체 커버리지가 충분한 경우 포함할 수 있는 잔여 기준 불일치를 확인.
+- 변경 내용: 두 사람 모두 동일 영역에서 직접 측정한 세부 항목이 3개 이상일 때만 종합 지수 및 강조 영역의 대상이 되도록 기준을 통일. 전체 직접 응답 커버리지 35% 및 2개 이상 비교 가능 영역 조건은 유지. 회귀 테스트는 두 영역만 2개 응답, 나머지는 3개 응답으로 전체 커버리지 35% 이상을 구성해 부족 영역이 강점/조율 강조 목록에서 제외되는지 확인.
+- 기준 커밋: `c30f8e807b489e9ebab5756e5057bdc98ae16c56`
+- 결과 커밋: `fb3bdd7934d844fc13b3d15c9f454581d2de8e9e`
+- 정확한 diff 요약: `observedFacetCount >= 2`를 `>= 3`으로 변경하고 주석의 기준 설명 정합; 2응답/3응답 혼합 커버리지 궁합 회귀 테스트 1개 추가.
+- 검증 상태: 변경 대상 조건·주석·테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
