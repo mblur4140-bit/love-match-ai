@@ -16454,3 +16454,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - RESUME 커밋 SHA: `f03ef2cf35bedc3d09b13b09ef637aa48732a95d`.
 - WORK_LOG 기준 blob: 54250bdf842c441d4bc65b9db0d6ba7f9ee18829.
 - 검증 상태: 두 문서 업데이트 성공. 최종 문서 커밋 CI는 다음 live HEAD 확인 대상이며, 기존 소스/테스트 CI #3025–#3027은 마지막 확인 시 pending 상태다. APK 및 실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 08:26:00+09:00 KST — 강박 검사 일일 시간 부담 지표의 의미·그래프 라벨 정합성 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 검사 허브·강박적 사고·행동 검사 결과·내 리포트
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 완결
+- 작은 세부 모듈: route 120 OCD-13 하루 시간량 측정 의미, DraftDomainResult 서술 및 보관 리포트 metric label
+- 사용자 요청/이유: 응답을 그대로 재진술하지 않고 실제 측정된 의미를 통찰력 있게 설명하며, 그래프·지표 라벨과 본문 해석을 일치시킨다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: OCD-13은 경험이 며칠 지속됐는지가 아니라 하루 중 반복 사고·행동이 차지한 시간량을 측정한다. 기존 `DURATION` 내부 metric은 보존하되, 문항 해석 metadata를 하루 시간 부담으로 명시하고 단일 문항 전용 일반·전문 서술을 추가했다. 전문 문장은 하루 시간 사용량과 지속 기간·임상적 중증도를 분리하며 단일 문항의 일반화 한계를 설명한다. 보관 리포트와 그래프 범례에는 `하루 시간 부담`을 표시하고, `SYMPTOM_EXPERIENCE`의 범용 의미 라벨도 빈도로 오인되지 않도록 `증상 경험·생활 영향`으로 바로잡았다. 회귀 테스트는 점수 3.0 매핑, 라벨, 두 리포트의 해석 및 답변 선택지 비노출을 검증한다.
+- 기준 파일 blob: scoring `ea2e345d8248dbeabd336139930fd4b1a7e65998`, screen `2dd68683725030389f9e4331a598d18feaf5414a`, test `59e13346269a7fe13a75f22651a6c428e4df855c`.
+- 결과 커밋 SHA: scoring `3abd15bc0d6f189965e29860c6c1569732102c8b`, screen `d2257c1727101236fd5cd143c37c7e26e3f63157`, test `a358373d0524e8f2d8316d30081a2c960c24d7b7`, assertion correction `46faafe889dbf532da050c9cb9d0e3bec3249d16`.
+- 검증 상태: GitHub source/test updates succeeded. CI and unit-test results for these commits are not yet verified. APK and device UI verification were not performed.
