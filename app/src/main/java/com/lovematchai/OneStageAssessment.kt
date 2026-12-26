@@ -1407,8 +1407,10 @@ internal object OneStageScoring {
         // Only NBTI's four axes share a common directional-preference construct.
         // ADHD and psychopathy domains are distinct constructs and must not be ranked.
         if (test != OneStageTestId.NBTI) return null
+        val requiredAxes = setOf("EI", "SN", "TF", "JP")
         val eligible = domains.filter { it.evidence.size >= 3 }
-        if (eligible.size < 2) return null
+        // The report says "all four axes"; never compare only a partial subset.
+        if (eligible.map { it.domain }.toSet() != requiredAxes) return null
         val value: (OneStageDomainResult) -> Double = { domain -> kotlin.math.abs(domain.meanSignal) }
         val ordered = eligible.sortedBy(value)
         val weaker = ordered.first()
