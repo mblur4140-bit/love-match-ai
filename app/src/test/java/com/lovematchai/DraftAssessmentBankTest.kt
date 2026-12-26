@@ -498,8 +498,8 @@ class DraftAssessmentBankTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
         assertTrue(result.domains.any { it.domain == "관심의 집중과 반복" && it.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT })
         assertTrue(result.domains.any { it.domain == "생활 기능 영향" && it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE })
-        assertTrue(result.generalText.contains("중립적 특성"))
-        assertTrue(result.professionalText.contains("해당 경험의 보고 수준을 보여주는 단서"))
+        assertTrue(result.generalText.contains("그 자체로 장애를 뜻하지 않는 특성"))
+        assertTrue(result.professionalText.contains("일상에 미치는 영향"))
     }
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
         val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
