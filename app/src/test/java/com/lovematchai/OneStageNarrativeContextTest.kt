@@ -44,7 +44,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 두드러지지 않았습니다."))
         assertTrue(result.generalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertTrue(result.generalText.contains("안정된 흐름은 여러 일을 이어 갈 때 여유를 만드는 바탕"))
         assertFalse(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
@@ -59,7 +59,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-HIGH"), listOf(2, 2, 2)
         )
 
-        assertTrue(result.generalText.contains("부담 신호가 뚜렷하게 나타났습니다."))
+        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
         assertTrue(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
     }
 
@@ -182,6 +182,35 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("상대의 감정을 알아차리는 일과 그 감정에 반응하는 일은 별개의 과정입니다."))
         assertFalse(result.generalText.contains("냉담한 사람입니다"))
     }
+    @Test
+    fun psychopathyDomainsDescribeMeasuredChoiceTendenciesWithoutAdhdBurdenLanguage() {
+        val meanings = listOf(
+            "자기중심성" to "자신의 목적을 상대의 필요보다 앞세우는 선택 경향",
+            "물질·보상 지향" to "즉각적인 보상이나 물질적 이익을 우선하는 선택 경향",
+            "냉담성" to "타인의 감정 신호에 거리를 두는 반응 경향",
+            "충동성" to "결과를 충분히 살피기 전에 행동으로 옮기는 충동적 선택 경향"
+        )
+        val bank = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+
+        meanings.forEach { (domain, meaning) ->
+            val questions = bank.filter { it.domain == domain }.take(3)
+            assertEquals(3, questions.size)
+            val lowAnswers = questions.map { question ->
+                question.choices.indexOfFirst { it.signal == 0 }
+            }
+            val highAnswers = questions.map { question ->
+                question.choices.indexOfFirst { it.signal == 4 }
+            }
+            val low = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, lowAnswers)
+            val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, highAnswers)
+
+            assertTrue(low.generalText.contains("${meaning}은 이번 응답에서 두드러지지 않았습니다."))
+            assertTrue(high.generalText.contains("${meaning}은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+            assertFalse(low.generalText.contains("부담 신호"))
+            assertFalse(high.generalText.contains("부담 신호"))
+        }
+    }
+
     @Test
     fun everyOneStageAssessmentBuildsDistinctReportsFromItsActualQuestionBank() {
         OneStageTestId.values().forEach { test ->
