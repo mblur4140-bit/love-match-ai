@@ -186,7 +186,12 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
     return valid.groupBy { row ->
         // Attachment anxiety and intimacy avoidance are independent axes.
         // Keep them separate even though their response metric and meaning match.
-        val independentAxis = if (record.route == 122) row.first.title.substringBefore(" · ") else ""
+        val independentAxis = when {
+            record.route == 122 -> row.first.title.substringBefore(" · ")
+            record.route == Theme2Routes.AUTISM_TEST &&
+                row.first.title.startsWith("발달 시기와 생활 영향") -> "발달 시기와 생활 영향"
+            else -> ""
+        }
         Triple(row.second[0], row.second[1], independentAxis)
     }.mapNotNull { (key, rows) ->
         val weight = rows.sumOf { it.third.second }
@@ -195,6 +200,10 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
         val meaning = key.second
         val label = when {
             record.route == 122 -> "${record.title} · ${key.third}"
+            record.route == Theme2Routes.AUTISM_TEST && key.third.isNotBlank() ->
+                "${record.title} · 발달 맥락"
+            record.route == Theme2Routes.AUTISM_TEST && key.first == "불편·생활 영향" ->
+                "${record.title} · 생활 기능 영향"
             (metricCountsByMeaning[meaning] ?: 0) > 1 -> "${record.title} · ${key.first}"
             meaning.contains("심리적 자원") -> "${record.title} 자원 지수"
             meaning.contains("패턴") -> "${record.title} 패턴 지수"
