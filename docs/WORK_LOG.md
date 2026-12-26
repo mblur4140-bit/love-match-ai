@@ -14593,3 +14593,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 로그 커밋: 후속 기록
 - 정확한 diff 요약: `DraftAssessmentBankTest.kt`에서 일반/전문 리포트의 구형 제외 안내 기대값 4개를 중립 문구로 교체.
 - 검증 상태: CI #2816–#2818 실패 로그 분석 완료. 새 테스트 기대값 정합 후 GREEN 검증 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:45:10.409+09:00 KST — 양극성 제외 안내 회귀 테스트의 실제 리포트 문구 기대값 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 상세·질문·일반/전문 리포트 (route 131)
+- 대형 기능 모듈: 양극성 검사 점수 제외 안내 및 영역별 일반·전문 서술
+- 작은 세부 모듈: `DraftAssessmentBankTest.generalAndProfessionalReportsDiscloseExcludedUncertainResponses`, `domainNarrative`, `unscoredResponseNote`
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “응” — 이전 회차의 CI 결과를 확인하고 실패 원인을 고쳐 검증을 이어감.
+- CI 실패 분석: 테스트 커밋 `c76dd3a42fda9ed52398fb3e1284c31fc4eab904`의 run #2820 (ID `51969703751`) 및 로그 포함 커밋 `f045faf1ec6a1a9dc75e1632c6fcc693ff5fb40f`의 run #2821 (ID `51969743003`)은 모두 실패. 403개 중 `generalAndProfessionalReportsDiscloseExcludedUncertainResponses` 1개가 `DraftAssessmentBankTest.kt:695`에서 실패했다. 앞선 문자열 교체 과정에서 테스트 기대값이 실제 출력 문장을 중복 접합한 잘못된 문구로 바뀐 것이 원인이었다.
+- 수정 내용: 일반 리포트 기대값을 실제 `unscoredResponseNote`의 전체 문장으로 교체하고, 전문 리포트 기대값을 `domainNarrative`의 실제 상세 문구(평균 제외 및 점수 근거 중심 해석)로 교체. 테스트를 제거하거나 약화하지 않고 실제 문구를 정확히 검증하도록 정정했다. 제품 소스·점수 계산·문항은 변경하지 않았다.
+- 기준 커밋: `f045faf1ec6a1a9dc75e1632c6fcc693ff5fb40f`
+- 테스트 커밋: `066b97c3ffbacefaad6cff67df1d3a3ab0f981b7`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: `DraftAssessmentBankTest.kt`의 잘못된 일반/전문 리포트 기대 문자열 2개를 소스의 실제 출력 문장과 일치시켰다.
+- 검증 상태: 실패 원인 로그 확인 및 테스트 수정 완료. 새 커밋의 전체 unit test CI 대기. APK 미빌드, 실기기 UI 미검증.
