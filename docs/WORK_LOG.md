@@ -12483,3 +12483,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `01e93c2bae0c62be05ef19a7be49223833fd37cf`.
 - 테스트 수정 커밋: `5199b6e563961f30379e03c3e9552d46bca9eb5a`.
 - 검증 상태: GitHub 저장 확인. 후속 정확한 커밋 CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:33:22 KST — 사이코패스 높은 신호 테스트 입력 재확인
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 체크 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 근거 기반 서술 회귀 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 최신 브랜치 소스는 사이코패스 0–4 척도에서 2점을 중간, 4점을 높은 신호로 분류한다. 높은 신호 문장을 검증하는 테스트 입력이 2점으로 남아 있어 기대 문장과 입력 조건이 일치하지 않았다.
+- 변경 내용: 높은 신호 회귀 테스트의 세 응답을 모두 4점으로 맞춤. 실제 측정 문구와 중간 밴드의 중립 표현은 유지하고 제품 소스·채점 로직은 변경하지 않음.
+- 기준 커밋: `da16ef0630e038bf29c90614d6783279949a5767`; 테스트 변경 커밋: `b3e51d3a51109e8477d5dbf7e669390d79da73ff`.
+- 검증 상태: GitHub 저장 확인. 다음 CI 전체 테스트 대기. APK 미빌드.
