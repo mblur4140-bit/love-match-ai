@@ -12800,3 +12800,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 수정 커밋: `e783c5b4112073a4da202d2d74ba581d6e96a444`.
 - 회귀 테스트 커밋: `b691b34c9013265d867d825a87c58a27fea7cbbc`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:40:29 KST — 강점 대비 문장을 실제 측정 지표별로 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 추가 18개 검사 일반·전문 리포트의 강점 이야기
+- 대형 기능 모듈: 개인 자원 기반 이야기 서술의 대조 영역 해석
+- 작은 세부 모듈: `AssessmentNarrativeStoryComposer.generalChallenge`, `professionalChallenge`, `resourceContrastGeneral`, `resourceContrastProfessional`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 서술 오류 검증 중 LESS_ESTABLISHED_RESOURCE 대조 문장이 모든 지표에서 '자원을 자주 활용한다'고 표현할 수 있음을 확인. 해당 비교는 자기 수용 등 자원 지표의 동일 척도끼리 수행되므로 빈도 이외의 측정 의미를 잘못 설명할 수 있었음.
+- 변경 내용: FREQUENCY·AGREEMENT·IMPACT·DURATION·EXPERIENCE_INTENSITY·DIRECTIONAL_PREFERENCE·ENDORSED_BEHAVIOR 각각에 맞는 일반·전문 대조 문장을 분리. 능력이나 개인 가치의 판정이 아니라 실제 응답 차이라는 전문 안내는 유지. 질문·채점·매칭 조건은 변경하지 않음.
+- 기준 커밋: `aa78c2f3301f3ac6d1e3a26bce9f0cb2b685186d`; 소스 변경 커밋: `9e5377fe3d66f73ca03199606037c35f00e1b66a`.
+- 검증 상태: GitHub 저장 확인. 7개 측정 지표 회귀 테스트 추가 예정, 전체 CI 대기. APK 미빌드.
