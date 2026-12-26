@@ -15205,3 +15205,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 변경 커밋: 7e7b758c286ba5a3cdf669ce202bf414a0fe37df
 - 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
 - 검증 상태: 현재 소스의 ALC-04 CONTEXT_ONLY 분류와 두 리포트 생성 경로를 대조해 문체 결함을 확인하고 수정 저장. 회귀 테스트 추가 및 CI 실행 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T05:13:00+09:00 KST — 전문 맥락 전용 서술의 구어체 재유입 방지 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 추가 18개 검사 일반/전문 리포트 (라우트 118–135)
+- 대형 기능 모듈: DraftAssessmentEngine 전문 리포트 문체 회귀 검증
+- 작은 세부 모듈: DraftAssessmentBankTest.contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 사용자 요청/이유: 맥락 전용 응답의 전문 리포트 문체를 격식체로 분리한 수정이 실제 ALC-04 리포트 출력에 적용되는지 고정.
+- 변경 내용: 기존 점수 제외·선택 답변 비노출 검증을 유지하면서 일반 리포트의 “함께 살펴봤어요”와 전문 리포트의 “함께 검토했습니다”를 각각 확인하고, 전문 리포트에 구어체 “살펴봤어요/사용했어요”가 재등장하지 않는지 추가 검증한다. 질문은행·점수·응답 인코딩은 변경하지 않음.
+- 기준 커밋: 7e7b758c286ba5a3cdf669ce202bf414a0fe37df
+- 테스트 변경 커밋: 914557b92af14616064ed810f75256b8d9fa2d4e
+- 결과 커밋: 작업 로그 append 커밋으로 별도 기록 예정
+- 검증 상태: 회귀 assertion 저장 확인. 수정 커밋과 후속 로그 커밋의 CI 결과 대기. APK 미빌드, 실기기 UI 미검증.
