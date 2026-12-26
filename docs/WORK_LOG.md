@@ -11225,3 +11225,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 소스 수정 커밋: `338e4d69b79241da801d795844400536206915d5`.
 - 회귀 테스트 커밋: `5d73084479809fffe8dd0ffd09c544678769e488`, `49ab333c10b581c03393d95ea266783fc4ef0fa6`.
 - 검증 상태: 수정 파일의 GitHub 저장 확인. 새 CI 전체 단위 테스트 실행·결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:12:46 KST — 전문 리포트 보간 회귀 assertion 문자열 이스케이프 정리
+
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 단일검사 전문 리포트
+- 대형 기능 모듈: 단일검사 전문 리포트 생성 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 내용: 출력 문자열에 리터럴 `${domain.domain}`이 남는지 확인하는 회귀 assertion의 Kotlin 달러 기호 이스케이프를 바로잡아 테스트 코드 자체의 잘못된 변수 참조 가능성을 제거.
+- 테스트 수정 커밋: `8e77439aab78e3df3066e40afeeb30cc69065a13`.
+- 검증 상태: GitHub 저장 확인. 전체 CI 재실행 결과 대기. APK 미빌드.
