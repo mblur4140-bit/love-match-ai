@@ -11468,3 +11468,17 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `7841ae383d429fff3a947defbac26107146f7e62`.
 - 테스트 수정 커밋: `880556560e47735b41badb17c0c21385a9e03894`.
 - 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
+
+
+### 2026-12-26 14:48:05 KST — 사이코패스 공통 패턴 서술을 검사별 언어로 분리하면서 맥락 태그 분석 복원
+
+- 앱 페이지: 검사 허브 → 사이코패스 성향 단일검사 일반·전문 리포트
+- 대형 기능 모듈: 공통 패턴 서술엔진과 단일검사별 해석 언어 연결
+- 작은 세부 모듈: `AssessmentNarrativeInsightComposer.generalObservation`의 ENDORSED_BEHAVIOR 분기, `OneStageScoring.analyze`의 일반 패턴 인사이트 연결
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사이코패스에 ADHD식 실행 수월함 문구가 섞이는 것을 막기 위해 공통 일반 패턴 결과를 통째로 제외했으나, 이로 인해 질문 맥락 태그를 이용한 장면 대비 해석까지 빠질 수 있었음.
+- 변경 내용: 공통 서술엔진이 assessmentId를 받아 사이코패스의 ENDORSED_BEHAVIOR를 선택 경향 언어로, ADHD는 실행 수월함 언어로 구분. 사이코패스도 공통 패턴·맥락 대비 분석을 계속 사용하도록 복원. 전용 분포 fallback은 공통 엔진에서 설명되지 않은 영역에만 적용. 공유 엔진과 실제 단일검사 경로의 회귀 테스트 추가.
+- 기준 커밋: `a3cbe545bbbd3cd36b1c890b5d5a0773a1f6213d`.
+- 소스 수정 커밋: `bc7d000129f7ab9a307ae4785e262b9f3a32cdb8`, `ccccbb184b953c8200114c6dc87829bab22a54ae`.
+- 회귀 테스트 커밋: `240f288af5da6482751b27917f6f2c7e0cd529ec`, `51b0e83b51811f557e776cad643cc2c43cb462f5`.
+- 검증 상태: GitHub 저장 확인. 후속 전체 CI 결과 대기. APK 미빌드.
