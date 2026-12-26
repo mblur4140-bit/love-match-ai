@@ -149,6 +149,8 @@ class ProfessionalRelationshipReportEngineTest {
         assertEquals(questions.size, report.responses.size)
         val professional = ProfessionalAssessmentReportEngine.createCore(report)
         assertTrue(professional.sections.any { it.finding.contains(report.responses.first().prompt) })
+        assertTrue(professional.conversationPlan.isNotEmpty())
+        assertTrue(professional.weeklyPractice.any { it.contains("필요했던 순간인지") })
         assertEquals("core", professional.unlockScope)
         assertEquals(null, professional.context)
         assertEquals(ProfessionalReportKind.CORE_DNA, professional.kind)
@@ -388,6 +390,8 @@ class ProfessionalRelationshipReportEngineTest {
         assertFalse(narrative.contains("비슷한 방향을 선택한 영역도 있습니다."))
         assertTrue(professional.sharedStrengths.isEmpty())
         assertTrue(professional.adjustmentPoints.isEmpty())
+        assertTrue(professional.conversationPlan.isEmpty())
+        assertFalse(professional.weeklyPractice.any { it.contains("필요했던 순간인지") })
     }
 
     @Test
@@ -447,6 +451,8 @@ class ProfessionalRelationshipReportEngineTest {
         assertTrue(professional.sections.single().finding.contains("직접 응답이 3개 미만"))
         assertTrue(professional.sections.single().finding.contains("감정 명료화"))
         assertFalse(professional.sections.single().finding.contains(professionalDirectionalClaim))
+        assertTrue(professional.conversationPlan.isEmpty())
+        assertFalse(professional.weeklyPractice.any { it.contains("필요했던 순간인지") })
     }
 
 
