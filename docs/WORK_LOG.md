@@ -12379,3 +12379,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 커밋: `7c9c1e19432ea84902df4309023a180054ab5f4a`.
 - 회귀 테스트 커밋: `7c9c1e19432ea84902df4309023a180054ab5f4a`.
 - 검증 상태: GitHub 저장 확인. CI 전체 단위 테스트 대기. APK 미빌드.
+
+
+### 2026-12-26 15:30:19 KST — 사이코패스 서술 회귀 테스트의 측정 의미 정렬
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 검사 일반·전문 리포트
+- 대형 기능 모듈: 단일검사 응답 근거 기반 서술 회귀 검증
+- 작은 세부 모듈: `OneStageNarrativeContextTest.lowPsychopathySignalsDescribeConsiderationWithoutAssigningAStableTrait`, `psychopathyHighSignalsDescribeAChangeableDecisionProcessNotAnIdentity`
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 무한 리포트 서술형 오류 검증 중 최신 CI에서 실패한 사이코패스 테스트가 ADHD의 부담 척도 문구를 기대하거나, 중간 신호(2)를 높은 신호로 입력하는 테스트 설계 오류를 확인함.
+- 변경 내용: 사이코패스 낮음/높음 회귀 기대 문장을 실제 측정 대상인 감정 신호에 대한 반응 경향으로 정렬하고, 높은 신호 테스트 입력을 4점으로 맞춤. 제품 소스·질문·선택지·채점 로직은 변경하지 않음.
+- 기준 커밋: `1142adf0044ed61a60c7ec263d34d17cb4e7add9`; 테스트 변경 커밋: `02eb732e0f3355f3edbe3e9ddf1c4809aefe93c0`.
+- 검증 상태: GitHub 저장 확인. 변경 테스트의 전체 diff 재확인 및 다음 CI 검증 대기. APK 미빌드.
