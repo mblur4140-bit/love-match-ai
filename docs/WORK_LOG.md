@@ -13828,3 +13828,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `7daabc8f7755efdefbc59c189aac6178810833e7`
 - 수정 커밋: `005937fce6bbd40bc8d1b13b1ab1908677c35ef6`
 - 검증 결과: GitHub Actions #2755 성공. APK 패키징 미실행, 실기기 UI 미검증.
+
+
+## 2026-12-26T17:43:37 KST — CORE DNA 두 사람 코칭 비교의 영역별 최소 응답 기준 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 내 리포트(11)에서 생성·열람하는 두 사람의 CORE DNA 비교 전문 리포트; 별도 관계별 분석 진입 화면은 HOLD로 유지
+- 대형 기능 모듈: CORE DNA 응답 비교 기반 관계 코칭·대화 제안
+- 작은 세부 모듈: `RelationshipCoachEngine.create`의 `reportable` 영역 필터; `RelationshipEngineTest.relationshipCoachDoesNotPromoteTwoAnswersPerDimensionToPersonalizedComparison`
+- 변경 파일: `app/src/main/java/com/lovematchai/RelationshipCoachEngine.kt`, `app/src/test/java/com/lovematchai/RelationshipEngineTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속 무한 리포트 서술형 오류검증”; CORE DNA 전문 리포트의 개인화 비교는 영역별 직접 응답 3개 이상을 요구하지만, 두 사람 코칭은 직접 측정 세부 항목 2개만 있어도 영역 선호·차이를 개인화할 수 있는 기준 불일치를 확인.
+- 변경 내용: 두 사람 모두 동일 영역에서 직접 측정된 세부 항목이 3개 이상일 때만 해당 영역을 비교·순위화하도록 기준을 강화. 전체 비교 가능 응답 범위 35% 및 두 개 이상 비교 영역 조건은 유지. 회귀 테스트는 두 영역에 각 2개 응답만 제공하고 다른 영역에는 3개씩 제공해 전체 커버리지가 35%를 넘는 상황을 구성, 기존 기준에서 2응답 영역이 비교를 독점하던 문제를 재현하고 새 기준에서 해당 영역이 코칭 초점·개인화 서신에서 제외되는지 확인.
+- 기준 커밋: `7f46cf569e5dc23c2f6deb712e103d92bf8e9fe8`
+- 결과 커밋: `7983344750f3b53d156e8e4c3b24669a02bb11a1`
+- 정확한 diff 요약: `observedFacetCount >= 2`를 `>= 3`으로 변경; 2응답/3응답 혼합 커버리지 회귀 테스트 1개 추가.
+- 검증 상태: 변경 대상 조건 및 테스트 삽입 지점 단일 일치 확인, 소스·테스트 커밋 저장 및 `theme2-current` 반영 완료. 새 커밋의 전체 단위 테스트 CI 대기. APK 미빌드, 실기기 미검증.
