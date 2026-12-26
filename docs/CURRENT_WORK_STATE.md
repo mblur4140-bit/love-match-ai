@@ -12,9 +12,9 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 - 작업 묶음 ID: `2026-12-27-profile-lifecycle-01`
 - 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`
-- 마지막 확인 기준 HEAD(이번 상태 문서 갱신 직전): `8d6843d438340bc940188ffc075a962d2fddc4e5`
-- 마지막 확인 시각: 2026-12-27 06:44 KST (이 상태 문서의 운영 규칙 연결 작업 종료 시점)
-- 작업 상태: **진행 중 — 조사 범위와 재개 지점 확정, 핵심 가입 생성 흐름 감사는 미착수**
+- 마지막 확인 기준 HEAD(감사 종료 직전): `22e9bce4440785e0e1449b3f8ba1844252542880`
+- 마지막 확인 시각: 2026-12-27 07:17 KST
+- 작업 상태: **감사 완료 — 소스/DB 마이그레이션 경로 대조 완료, 운영 DB 적용 및 실기기 검증은 미확인**
 - 작업 목적: 회원가입부터 본인 프로필 생성·조회·수정·복원까지 실제 흐름을 확인하고, 프로필 데이터와 친구/관계 연결 기능의 경계를 검증한다. 코드에 API가 존재하는 사실과 실제 화면 노출·운영 DB 상태를 혼동하지 않는다.
 
 ## 2. 이번 묶음의 범위
@@ -47,27 +47,27 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 | 항목 | 상태 | 근거/남은 일 |
 |---|---|---|
-| 현재 공식 브랜치 HEAD 확인 | 완료 | `17ed50c287e740409de5810c4568fd08195b330e` |
-| 기준 HEAD의 push CI 확인 | 완료 | run `52012275284`, status `completed`, conclusion `success` |
-| 프로필 row와 관계 연결의 개념/API 분리 | 1차 확인 완료 | 이전 코드 조사; 이번 묶음에서 실제 생성 경로까지 추적 필요 |
-| AuthGate 회원가입/게스트 전환 추적 | 1차 완료 | 이메일 가입과 게스트 signup 요청/metadata, 세션 저장 호출 확인. 계정 영구 전환 경로는 추가 조사 필요 |
-| profiles 테이블 최초 생성·trigger·RLS 전체 조사 | 부분 완료 | backend schema의 profiles FK/RLS/본인 insert·update 정책 및 backend trigger migration 확인. top-level migration 경로와 운영 적용 여부는 미확인 |
-| 신규 가입 직후 profile row 생성 보장 여부 | 조건부 보장 구조 확인 | backend auth hardening migration 적용 시 auth.users AFTER INSERT trigger가 row 생성. 실제 프로젝트 적용 여부와 top-level migration만 적용한 환경은 미검증 |
-| 프로필 저장·복원·부분 실패 흐름 통합 감사 | 부분 완료 | load 본인 row 조회/누락 오류, save upsert, MainActivity 로그인 토큰 변경 시 설정 일부 load 확인. 전체 저장 복원/부분 실패 경로 추가 조사 필요 |
-| 회귀 테스트/최소 수정 | 미착수 | 재현 가능한 결함 확인 시에만 수행 |
-| 운영 DB 및 실기기 검증 | 미검증 | 접근/실행 권한과 실제 테스트 필요 |
+| AuthGate 이메일/게스트 가입 흐름 | 완료 | AuthScreen의 signup metadata, access/refresh token 저장, 이메일 인증 대기 분기 확인 |
+| 게스트 영구 계정 전환 | 미지원 확인 | 현재 AuthGate에는 게스트 identity linking/계정 승격 UI·요청이 없음. 별도 영구 가입은 신규 Auth user 생성 흐름이며 기존 게스트 데이터 이전은 확인되지 않음 |
+| profiles 최초 생성 trigger | 조건부 구조 확인 | backend auth hardening migration이 AFTER INSERT trigger 생성. 후속 top-level migration은 handler 함수만 교체 |
+| 생년월일 메타데이터 처리 | 코드 순서 확인 | profile handler가 private.member_age_verification에 저장한 뒤, 이름순으로 뒤에 실행되는 zz_strip_signup_birth_date_metadata trigger가 auth metadata에서 birth_date 제거 |
+| 프로필 조회·저장 | 완료 | CloudProfileApi.load는 auth user ID로 row 조회, 누락 시 오류. save는 id conflict upsert, 본인 RLS insert/update 정책과 일치 |
+| 앱 로그인 직후 복원 | 부분 완료 | MainActivity 자동 load는 seeking_romantic 설정 하나이며 실패 시 false 기본값. 전체 프로필 자동 복원은 CloudProfileSyncCard의 명시적 불러오기 동작으로 제공 |
+| 프로필 사진 lifecycle | 완료(코드 경로) | 비공개 Storage 업로드 → profiles.avatar_url 경로 저장, 실패 시 신규 객체 정리 시도, 사진 제거 시 참조 해제 후 객체 삭제. 이전 객체 정리는 best-effort |
+| 계정 삭제 | 조건부 확인 | delete-account Edge Function은 이메일·비밀번호 재인증 후 Auth user 삭제, FK cascade로 profiles 삭제, 사진 정리 실패 시 cleanup_required 반환. 이메일 없는 게스트는 이 비밀번호 재인증 경로 사용 불가 |
+| migration 적용 경로 | 문서상 수동 경로 확인 | README는 backend schema → backend auth trigger migration → 후속 top-level migrations의 파일명 순서 수동 적용을 안내. config.toml/DB 배포 workflow는 없음 |
+| migration 버전 정합성 | 잠재 위험 발견 | top-level 97개 SQL 중 20261221050000, 20261221051000, 20261221052000 버전 접두사가 각각 중복. 현재 문서화된 수동 SQL 적용에는 파일 실행 순서 문제가 아닐 수 있으나 Supabase CLI migration tracking 도입 전 중복 version 해소 필요 |
+| 회귀 테스트 | 범위 제한 확인 | CloudProfilePhotoSaveTest는 사진 삭제 의도만 검증. Auth signup/trigger/profile load-save-restore를 직접 검증하는 전용 테스트는 확인되지 않음 |
+| 최신 HEAD CI | 완료 | `22e9bce4440785e0e1449b3f8ba1844252542880`의 push run `52016779102`: completed / success. Theme 2 validation은 `:app:testDebugUnitTest` 실행, APK 패키징 아님 |
+| 운영 DB/실기기 검증 | 미검증 | 운영 Supabase migration history 및 실제 계정 데이터에 접근하지 않음 |
 
 ## 5. 다음 재개 시 바로 실행할 순서
 
-1. 이 문서, `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/MENU_USAGE_STATUS.md`, `docs/MASTER_WORK_PLAN.md`, `docs/WORK_LOG.md` 최신 항목을 다시 읽는다.
-2. `theme2-current`의 현재 HEAD가 위 SHA와 같은지 확인한다. 다르면 현재 HEAD의 변경 및 로그를 기준으로 상태를 갱신한다.
-3. 최신 HEAD의 Actions run을 해당 HEAD SHA로 조회한다. 과거 CI 성공을 새 HEAD 성공으로 간주하지 않는다.
-4. 저장소 트리 전체에서 다음 키워드를 검색한다: `create table profiles`, `auth.users`, `handle_new_user`, `on_auth_user_created`, `trigger`, `profiles insert`, `grant`, `row level security`, `create policy`.
-5. `AuthScreen.kt`의 가입/게스트/계정 전환 요청에서 Supabase Auth 생성 호출, metadata, 후속 profile insert 여부를 추적한다.
-6. `CloudProfileSync.kt`의 load/save 및 `MainActivity.kt`의 호출·상태 복원과 대조한다.
-7. migration/schema/RLS와 앱 동작이 일치하는지 확인하고, 신규 계정 profile row 생성이 보장되는지 근거 기반으로 결론 낸다.
-8. 독립적인 감사 항목을 가능한 큰 묶음으로 진행한다(기본 5~8개, 의존성·위험에 따라 조정). CI 대기만을 이유로 독립 작업을 멈추지 않는다.
-9. 실제 결함에만 최소 수정과 테스트를 적용한다. 각 저장 직후 WORK_LOG에 append-only 기록하고, 묶음 종료 시 이 문서의 완료/진행/보류/미착수 및 다음 재개 지점을 갱신한다.
+1. 프로필 생명주기 감사는 종료된 것으로 취급하고, 이 문서의 11절을 기준으로 한다.
+2. 사용자가 요청한 다음 단계는 리포트 다듬기다. 앱의 검사 결과 리포트인지 감사/작업 리포트인지 대상이 명확해지면 해당 범위만 진행한다.
+3. 운영 Supabase migration 적용 여부, 실제 계정별 profile row, 게스트 계정 삭제 가능 여부는 프로젝트 관리자 확인 또는 실기기 검증이 있어야 확정할 수 있다.
+4. Supabase CLI 배포를 새로 도입하기 전에는 중복 migration version 접두사 세 쌍을 먼저 정리하고, 적용 이력과 데이터베이스 상태를 대조한다.
+5. 승인되지 않은 메뉴 재노출·확장, 중간 APK 빌드, 운영 DB 변경은 수행하지 않는다.
 
 ## 6. 재개 보고 기준
 
@@ -116,3 +116,32 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 작업은 보통 5~8개의 독립 항목을 묶되 고정 할당량으로 강제하지 않는다. CI 대기 중 독립 작업을 계속하고, 위험·실패·권한·사용자 결정이 필요한 경우만 즉시 중단한다.
 - 이 운영 규칙 반영은 프로필 생명주기 감사와 별개의 문서 운영 작업이다. 프로필 감사의 다음 실행은 기존 미해결 항목인 top-level migration 적용 경로·계정 전환·프로필 복원 흐름 추적이다.
 - 다음 행동: 규칙 문서 반영 커밋 및 로그를 확인한 후, RESUME의 live 포인터를 갱신하고 프로필 생명주기 감사의 기존 NEXT ACTION으로 복귀한다.
+
+## 11. 2026-12-27 프로필 생명주기 감사 종료 결과
+
+### Auth 및 프로필 생성
+- 이메일 가입은 Auth `signup`에 nickname/referral/country/locale/birth_date metadata를 전달한다. 응답에 access token이 있으면 AuthGate가 access/refresh token을 DataStore에 저장하고, 토큰이 없으면 이메일 인증 완료 후 로그인하도록 안내한다.
+- 게스트 시작은 anonymous `signup`으로 별도 Auth user를 만들고 nickname/display_name/country/locale metadata를 전달한다. UI는 게스트 기록이 현재 기기에 연결되고 앱 삭제·데이터 초기화·기기 변경 시 접근을 잃을 수 있다고 안내한다.
+- AuthGate에는 기존 anonymous user를 영구 이메일 계정으로 승격하거나 identity를 연결하는 흐름이 확인되지 않았다. 영구 이메일 가입은 별도 Auth signup 경로이므로 기존 게스트 계정/프로필이 자동 이전된다고 가정할 근거가 없다.
+- `backend/supabase/migrations/20261220_auth_profile_hardening.sql`가 `on_auth_user_created_profile` AFTER INSERT trigger를 생성한다. `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`는 같은 trigger function을 교체할 뿐 trigger를 만들지 않는다. 그러므로 backend migration 선행은 필수다.
+- `20261221090000`의 handler는 영구 계정의 birth_date를 private.member_age_verification에 저장하고 profiles row를 생성한다. `20261221041200_strip_birth_date_from_auth_metadata.sql`의 `zz_strip_signup_birth_date_metadata` trigger는 auth.users AFTER INSERT에서 metadata의 birth_date를 제거한다. PostgreSQL의 동일 이벤트·타이밍 trigger 이름순 실행에 따라 `on_auth_user_created_profile`이 먼저 실행되어 저장 handler가 birth_date를 읽은 뒤 제거 trigger가 정리하는 구조다.
+
+### 앱 load/save/restore
+- `CloudProfileApi.load()`는 `/auth/v1/user`에서 현재 user ID를 확인하고 해당 profiles row를 조회한다. row가 없으면 동기화 오류를 반환한다.
+- `CloudProfileApi.save()`는 현재 user ID를 본문에 넣어 `POST /rest/v1/profiles?on_conflict=id` upsert를 수행한다. backend schema의 본인 row insert/update RLS 정책과 의도상 일치한다.
+- 전체 프로필은 앱 로그인 시 자동으로 전부 복원되지 않는다. MainActivity가 자동 조회하는 profile 값은 seeking_romantic이며, 실패하면 false로 기본 처리한다. CloudProfileSyncCard의 명시적 불러오기 버튼은 서버 row를 읽어 UI 상태를 채우고, 저장 버튼은 현재 프로필 필드를 upsert한다.
+- 프로필 사진은 일반 profiles upsert와 별도로 비공개 Storage에 업로드한다. avatar_url은 공개 URL이 아닌 객체 경로이며, 메타데이터 PATCH 실패 시 신규 객체 삭제를 시도한다. 이전 사진 객체 정리 실패는 best-effort로 처리된다.
+
+### 삭제·권한·배포 경로
+- profiles.id는 auth.users(id) FK이며 ON DELETE CASCADE다. delete-account Edge Function은 caller JWT로 계정을 확인하고 이메일/비밀번호 재인증 후 service-role로 Auth user를 삭제한다. profiles 등 FK 자식 row는 cascade 대상이며 사진 삭제 실패는 account_deleted=true와 cleanup_required=true로 분리해 반환한다. 이메일/비밀번호가 없는 anonymous guest는 현재 이 삭제 함수의 재인증 요건을 충족하지 못한다.
+- backend schema는 profiles RLS와 본인 insert/update 정책을 설정한다. auth trigger는 SECURITY DEFINER 함수로 실행된다. 운영 DB에서 실제 적용됐는지는 확인할 수 없다.
+- 저장소에는 supabase/config.toml과 Supabase DB migration 자동 배포 workflow가 없다. README의 수동 경로는 backend schema 및 auth trigger migration을 먼저 실행하고, 후속 top-level migrations를 파일명 순서로 SQL Editor에서 적용하는 방식이다. GitHub 파일 존재는 원격 DB 적용 증거가 아니다.
+- top-level migration 97개 중 세 버전 접두사(20261221050000, 20261221051000, 20261221052000)가 각각 2개 파일에 중복된다. 현재 README의 수동 SQL 적용 경로와는 별개지만, Supabase CLI migration history로 전환하기 전 중복 version을 해소해야 한다.
+- profile lifecycle 전용 테스트는 부족하다. 확인된 CloudProfilePhotoSaveTest는 사진 제거 의도만 검증하며, Auth signup, trigger 생성, 최초 profile row, cloud load/save/restore, 계정 삭제를 직접 검증하는 테스트는 확인되지 않았다.
+- 최신 감사 기준 HEAD `22e9bce4440785e0e1449b3f8ba1844252542880`의 push CI run `52016779102`는 completed/success이며, workflow는 `:app:testDebugUnitTest`를 실행했다. APK 빌드나 운영 DB 검증은 수행하지 않았다.
+
+### 결론
+- 신규 Auth user의 profiles row 생성은 backend auth trigger migration을 포함한 문서상 수동 적용 절차를 완료한 경우 조건부로 보장되는 구조다. top-level guest migration만으로 trigger 설치가 보장되지는 않는다.
+- 앱은 프로필 클라우드 load/save 기능을 제공하지만 전체 프로필의 자동 복원은 아니다. 현재 로그인 시 자동 복원은 seeking_romantic 설정에 한정된다.
+- 게스트 계정 승격/기존 데이터 이전은 현재 앱 흐름에서 확인되지 않았다. 계정 삭제도 이메일/비밀번호 재인증 기반이어서 anonymous guest에는 맞지 않는다.
+- 코드 결함을 재현해 확정하지 못했고 운영 DB 접근도 없으므로 이번 감사에서는 앱/SQL 소스 변경을 하지 않았다. 위 항목은 기능 부재·운영 검증 한계·향후 migration 관리 위험으로 분리해 기록한다.
