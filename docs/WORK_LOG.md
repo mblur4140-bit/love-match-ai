@@ -14543,3 +14543,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 후속 기록
 - 정확한 diff 요약: RED 실패 근거와 두 CI run의 실행 상태만 append. 제품 코드·테스트 변경 없음.
 - 검증 상태: 결함 재현 성공, 수정 후 GREEN 대기. APK 미빌드, 실기기 UI 미검증.
+
+
+## 2026-12-27T00:23:32.012+09:00 KST — 점수 제외 안내의 응답 의미 추정 표현을 중립 문구로 통일
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ACTIVE 검사 질문·일반/전문 리포트
+- 대형 기능 모듈: 공통 검사 점수 제외 처리 및 일반·전문 리포트 서술
+- 작은 세부 모듈: `unscoredResponseNote`, `domainNarrative`의 전문 근거 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: “계속해봐”; 혼합 지속 기간 응답 회귀 테스트의 실패 원인을 확인한 결과, 제외 안내 연결은 적용됐으나 문구가 “판단하기 어렵다고 답한”으로 고정되어 테스트의 중립적 점수 제외 문구와 불일치함. null 점수의 이유를 일괄적으로 판단 유보라고 단정하지 않도록 표현을 정리.
+- 변경 내용: 일반 리포트의 `unscoredResponseNote`, 전문 리포트의 `unscoredResponseNote`, 점수화 응답이 충분한 영역의 전문 상세 문구에서 “판단하기 어렵다고 답한/응답한 N개”를 “점수화되지 않은 N개”로 교체. 실제 선택 문구가 “기억하기 어렵다” 또는 다른 비채점 사유여도 응답 의미를 왜곡하지 않도록 함. 점수·응답 수·제외 조건은 변경하지 않음.
+- CI 정정: run #2813 (ID `51967255455`) 및 로그-only run #2814 (ID `51967268519`)는 모두 403개 중 신규 테스트 1개가 `DraftAssessmentBankTest.kt:683`에서 실패. 소스의 제외 안내는 연결됐으나 실제 문자열이 테스트 기대값과 달라 실패했음을 확인. 이는 구현 연결 누락이 아니라 표현 불일치이며, 이번 수정으로 기대한 중립 문구와 실제 문구를 일치시킴.
+- 기준 커밋: `1a0109be2a59779dd43b425f14101a1e6d247679`
+- 소스 커밋: `d43685ccaab1e080dc0a6d2ae6898f10d312ce9b`
+- 로그 커밋: 후속 기록
+- 정확한 diff 요약: 점수 제외 안내 문자열 3곳을 중립 표현으로 교체.
+- 검증 상태: 새 소스 SHA의 전체 unit test CI 대기. APK 미빌드, 실기기 UI 미검증.
