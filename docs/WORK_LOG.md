@@ -10707,3 +10707,19 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 HEAD: `47b4be1fb4333023bd9b22f49f87f0120649db37`.
 - 테스트 수정 커밋: `08e4f3150c4e5077947d47b4d47c6b7129317e4b`.
 - 검증 상태: 수정 저장 확인. 최신 CI 재실행 대기. APK 미빌드.
+
+
+### 2026-12-26T11:19:52+09:00 KST — 일반 리포트의 안정 응답 중복 서술 생략
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → ACTIVE 검사 일반·전문 리포트(118–135 및 NBTI·ADHD·사이코패스)
+- 대형 기능 모듈: 공통 응답 근거 해석 및 영역별 서술 엔진
+- 작은 세부 모듈: `AssessmentNarrativeEngine.domainStory`의 안정 응답 분산 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 일반 리포트가 영역의 전반적인 응답 수준을 먼저 설명한 뒤, 응답 범위가 좁아 새로운 정보가 없는 경우에도 '여러 장면에서 비슷하게 나타난다'는 문장을 추가해 같은 해석을 반복할 수 있었음.
+- 변경 내용: 일반 리포트에서는 점수 범위가 1.5 미만으로 안정적인 경우 추가 분포 문장을 생략. 응답 간 차이가 실제로 드러나는 경우에는 기존 지표별 해석을 유지. 전문 리포트는 안정적인 경우에도 수치 분포를 유지해 정량 정보를 보존. 점수·유형 판정·문항·응답 데이터는 변경하지 않음.
+- 회귀 테스트: 안정 응답의 일반 서술 생략, 전문 리포트의 수치 분포 유지, 넓은·중간 응답 분산의 지표별 해석 유지 확인.
+- 기준 HEAD: `4b97058a5b5beae5ca0df625cf2d1d9d4096e447`.
+- 소스 커밋: `9b8ecce882f26c451c5dd2fe6b058aeee2a879cf`.
+- 테스트 커밋: `dd3b7e6a56a892d73b490b63cc6ccadee32d826a`.
+- 검증 상태: 저장 확인. 최신 CI 대기. APK 미빌드, 실기기 UI 미검증.
