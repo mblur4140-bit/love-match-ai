@@ -1448,3 +1448,17 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 WORK_LOG 커밋 CI: `52089680138` completed/success.
 - 제한: 실제 회원 응답이 아닌 명시적 합성 fixture만 사용했다. APK 패키징·실제 Android 화면 렌더링은 미실시.
 - 다음: 동일 facet·meaning·metric에 점수화 근거 2개만 있을 때 LIMITED/INSUFFICIENT 상태가 서술상 반복 발견으로 승격되지 않는지 검사한다. 이어 안전 문항의 우려·미응답 분리, 42개 출력의 문장 의미·그래프 정합성 검수를 진행한다.
+
+
+### 14-92. 2026-12-27 18:54:25 KST — 21개 검사에서 두 개 응답의 발견 승격 억제 회귀 검증
+
+- 작업 묶음: `2026-12-27-active-report-completion-01`.
+- 앱 페이지: N/A — OneStage/Draft 일반·전문 리포트 근거량·반복 패턴 통합 단위 테스트.
+- 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.twoResponsesRemainInsufficientForRepeatedOrCrossDomainDiscoveries`.
+- 검증: OneStage 3개에서 동일 domain의 두 응답만 남겼을 때 영역 간 비교 및 반복 발견 섹션이 생성되지 않는지 확인했다. Draft 18개는 동일 facet/meaning/metric의 비자원 점수화 응답 2개만 남겨 finding이 INSUFFICIENT/evidenceCount=2로 유지되고, 일반 자원 story 및 전문 분포 프로필이 생성되지 않는지 검사했다. 반복 비자원 facet이 없는 검사도 명시적 제외로 포함해 18개 전체가 검토 또는 제외로 분류되는지 확인했다.
+- 테스트 수정 이력: 첫 CI run `52090280543`은 537 tests 중 고정된 15개 대상 수 assertion 하나가 실패했다. 3개 이상의 근거를 요구하는 기존 CORE_PATTERN 검사 수를 2개 근거의 적격 검사 수로 오인한 기대값 문제였다. 15/3 고정 집계를 제거하고 18개 전체의 실제 적격/제외 분류를 확인하도록 수정했다.
+- 최종 테스트 커밋: `9b8ced3a2ab12dec967f70acb2f11b7e414eb32b`; CI run `52090721211` completed/success, canonical source 확인·Kotlin compile·전체 unit test task 성공, `BUILD SUCCESSFUL in 2m 5s`.
+- 최신 WORK_LOG HEAD CI: `52090757289` completed/success.
+- 기존 안전 분기: `DraftAssessmentBankTest.kt`에서 우울감·음주·섭식 안전 문항의 우려 없음/우려 불확실/우려 안내 분리, 미응답·미확정 점수 제외, 맥락 전용 비합산 테스트가 이미 존재함을 재확인했다. 중복 테스트나 안전 로직 변경은 하지 않았다.
+- 제한: 합성 fixture와 전체 단위 테스트만 사용했다. 실제 회원 데이터, APK 패키징, Android 화면 QA는 수행하지 않았다.
+- 다음: 42개 실제 생성 문장의 검사별 의미·특별 발견·일반/전문 차별성·근거량을 검수하고, 그래프의 metric/축/범례와 본문 설명을 연결한다. 안전 3상태는 기존 테스트를 재사용한다.
