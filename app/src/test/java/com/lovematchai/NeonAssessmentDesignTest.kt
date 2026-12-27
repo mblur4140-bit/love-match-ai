@@ -408,16 +408,27 @@ class NeonAssessmentDesignTest {
         assertTrue(alcoholGroups.any { it.metric == "음주량" })
         assertTrue(alcoholGroups.any { it.metric == "빈도" })
 
-        val mixedContextDomain = alcohol.result.domains.single { domain ->
-            domain.evidence.any { it.questionId == "ALC-04" } && domain.scoredCount > 0
+        val contextDomain = alcohol.result.domains.single { domain ->
+            domain.evidence.any { it.questionId == "ALC-04" }
         }
-        assertTrue(mixedContextDomain.answered > mixedContextDomain.scoredCount)
-        val mixedGroup = alcoholGroups.single {
-            it.metric == draftMetricDisplayLabel(mixedContextDomain) &&
-                it.meaning == meaningLabel(mixedContextDomain)
+        assertNull(contextDomain.meanScore)
+        assertEquals(0, contextDomain.scoredCount)
+        val scoredDomains = alcohol.result.domains.filter { it.meanScore != null }
+        val expectedSignals = scoredDomains.map {
+            Triple(it.domain, draftMetricDisplayLabel(it), meaningLabel(it))
+        }.toSet()
+        val actualSignals = alcoholGroups.flatMap { group ->
+            group.signals.map { Triple(it.title, group.metric, group.meaning) }
+        }.toSet()
+        assertEquals(expectedSignals, actualSignals)
+        assertEquals(scoredDomains.size, actualSignals.size)
+        scoredDomains.forEach { domain ->
+            val group = alcoholGroups.single {
+                it.metric == draftMetricDisplayLabel(domain) && it.meaning == meaningLabel(domain)
+            }
+            val signal = group.signals.single { it.title == domain.domain }
+            assertEquals(domain.scoredCount, signal.answered)
         }
-        val mixedSignal = mixedGroup.signals.single { it.title == mixedContextDomain.domain }
-        assertEquals(mixedContextDomain.scoredCount, mixedSignal.answered)
     }
 
     @Test fun autismDevelopmentalContextAndFunctionalImpactRemainSeparateGraphGroups() {
