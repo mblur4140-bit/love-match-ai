@@ -404,7 +404,10 @@ class NeonAssessmentDesignTest {
             )
             val groups = reportDraftIndexGroups(record)
             val scoredDomains = result.domains.filter { it.meanScore != null }
-            val expectedSignals = scoredDomains.map {
+            val expectedSignals = if (route == Theme2Routes.BPD_TEST) {
+                // This route's context-dependent midpoint is ordinal, so mean-based graph signals are suppressed.
+                emptyList()
+            } else scoredDomains.map {
                 Triple(it.domain, draftMetricDisplayLabel(it), meaningLabel(it))
             }
             val actualSignals = groups.flatMap { group ->
