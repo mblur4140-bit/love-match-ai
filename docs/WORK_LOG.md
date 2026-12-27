@@ -20319,3 +20319,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `dcd0df045f37f117a483485a46e225604f889ece`.
 - 결과 테스트 커밋: `d76336a0cd43b0d2d214826df824c63d5e92a4b5`.
 - 검증 상태: 브랜치 반영 완료. CI 대기.
+
+
+## 2026-12-27 17:39:33 KST — 새 순서형 대비 추가 후 interval-scale 분포 개수 테스트 기대값 실패 확인
+
+- CI run `52082368126`은 532 tests 중 1개 실패했다. 실패 테스트는 `DraftAssessmentBankTest.professionalDomainRangeIsReportedOnlyOnce`이며, 새로 순서형 category 서술로 전환한 route 120/127/128을 interval-scale mean distribution 개수에서 제외하지 않은 테스트 기대값 문제다.
+- 컴파일은 성공했고 실패는 해당 테스트의 expected/actual distribution count assertion에서 발생했다. 새 reviewed contrast 생성기와 실제 점수 계산 오류로 판단하지 않는다. 테스트의 ordinal route 목록을 현재 설계에 맞게 보정한 뒤 전체 CI를 다시 확인한다.
