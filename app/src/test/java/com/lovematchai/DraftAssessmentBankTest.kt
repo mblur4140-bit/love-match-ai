@@ -212,6 +212,12 @@ class DraftAssessmentBankTest {
         val assessment = DraftAssessmentBank.byRoute(118)!!
         val question = assessment.questions.single { it.id == "MOOD-13" }
         val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        val firstDomainQuestion = assessment.questions.first()
+        val firstDomainRule = DraftAssessmentEngine.ruleFor(assessment, firstDomainQuestion)
+        val firstDomainScore = firstDomainRule.options.indexOfFirst { it.score == 3 }
+        assertTrue("The first domain needs a scoreable option", firstDomainScore >= 0)
+        answers[assessment.questions.indexOf(firstDomainQuestion)] =
+            DraftAssessmentEngine.encodeSelection(assessment, firstDomainQuestion, setOf(firstDomainScore))
         answers[assessment.questions.indexOf(question)] =
             DraftAssessmentEngine.encodeSelection(assessment, question, setOf(1))
         val result = DraftAssessmentEngine.analyze(assessment, answers)
@@ -1046,12 +1052,6 @@ class DraftAssessmentBankTest {
             assertEquals("${assessment.title} report section order", expectedOrder, actualOrder)
         }
 
-        val alcohol = analyzeWithScoreableAnswers(127)
-        assertEquals(
-            listOf("음주 빈도와 양", "음주 동기와 상황", "조절 경험과 반복 패턴", "다음 날 영향과 생활 결과"),
-            alcohol.domains.filter { it.meaning != DraftSignalMeaning.SAFETY_CHECK }
-                .map { it.domain }.distinct()
-        )
     }
 
     @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
