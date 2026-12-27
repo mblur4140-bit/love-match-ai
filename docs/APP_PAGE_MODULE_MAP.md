@@ -676,3 +676,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구형 궁합 화면의 "나의 검사부터 시작하기" 동작은 CORE DNA 라우트가 아닌 ACTIVE `Theme2Routes.TESTS`(117) 검사 허브로 연결한다.
 - ACTIVE 내 리포트(11)의 이전 기록에서 스냅샷이 있는 CORE DNA 결과는 기존 저장 payload로 열람한다. 스냅샷이 없는 완료 단계도 기존 누적 단계 자료를 읽기 전용 텍스트로 표시한다.
 - 기존 CORE DNA 질문은행, 채점·리포트 코드, 저장 응답, 스냅샷은 삭제하지 않는다. 새 검사 진입 경로와 과거 기록 열람을 분리한다.
+
+
+### 2026-12-27 — 광고 OFF 상태 전문 리포트 정책 조회 RPC 권한 보완
+
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)의 전문 리포트 상세; 서버 권한 계층은 N/A.
+- 대형 기능 모듈: 전문 리포트 광고 접근 정책 및 서버 런타임 광고 설정 조회.
+- 작은 세부 모듈: `AssessmentReportTabs`, `assessmentReportCanOpen`, `AdRuntimeConfigApi.refresh`, `public.get_ad_runtime_config()`, `private.get_ad_runtime_config()`.
+- 서버 변경: `supabase/migrations/20261227020000_fix_public_ad_runtime_config_permissions.sql`. 공개 RPC wrapper를 SECURITY DEFINER로 실행하고 anon/authenticated 실행 권한을 명시해 제한된 private helper 호출이 일반 사용자 정책 조회를 차단하지 않도록 한다.
+- 영향: 광고 OFF일 때 정책 조회가 성공하면 검사 결과 및 보관함의 전문 리포트를 보상 없이 열 수 있다. 광고 ON일 때 기존 매 열람 보상 정책은 유지한다.
+- 검증: Android 접근 게이트 회귀 테스트 추가. CI 및 운영 Supabase migration 적용/실 RPC/실기기 확인은 대기.
