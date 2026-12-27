@@ -203,5 +203,6 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 
 - 현재 상세 원인·수정·검증 상태: `docs/CURRENT_WORK_STATE.md` 14-18절.
 - 공개 광고 런타임 RPC가 제한된 private helper를 SECURITY INVOKER로 호출해 일반 회원의 정책 조회가 실패할 수 있는 권한 결함을 확인했다. 수정 migration `supabase/migrations/20261227020000_fix_public_ad_runtime_config_permissions.sql` 및 게이트 회귀 테스트를 `theme2-current`에 추가했다.
-- 다음 행동: 테스트 SHA `9a6cdbf6613e52bd43e291625246f06518e58f1a`의 CI #3196과 migration SHA `71b96ec7e6953c723dc32e9d38910e82bca9ef79`의 CI #3194를 확인한다. 이후 운영 Supabase에 migration이 적용되어야 실제 회원의 광고 OFF 전문 리포트 접근이 복구된다. 운영 DB 적용과 실기기 검증은 아직 수행하지 않았다.
+- CI #3194는 441 tests 중 기존 리포트 서술 테스트 21건 실패, #3196은 445 tests 중 동일한 21건 실패로 종료됐다. 새 `AssessmentReportAdGateTest` 4건은 실패 목록에 없어 통과했다. 최신 리포트 서술 코드 HEAD `e529a98951aa6b6827dce88bbe63862a3836f56a`의 #3204 / `52035573043`는 마지막 확인 시 in_progress다.
+- 다음 행동: #3204 결과를 확인한다. 이후 운영 Supabase에 migration이 적용되어야 실제 회원의 광고 OFF 전문 리포트 접근이 복구된다. 운영 DB 적용과 실기기 검증은 아직 수행하지 않았다.
 - 기존 ACTIVE 21개 리포트 품질 고도화 작업은 이 오류 검증을 마친 뒤 `docs/CURRENT_WORK_STATE.md`의 최신 NEXT ACTION부터 이어간다.
