@@ -17317,3 +17317,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `0240cd54c8bd84daca81e9af5e1beb98b265853e`.
 - 결과 커밋 SHA: `f6d7a8eedeb8719230f5181f4f9033dc42d077cc`.
 - 검증 상태: 문서 변경은 공식 브랜치에 반영했다. 코드/테스트 통합 CI #3178–#3182는 별도 SHA 기준으로 진행 중이며, 문서 변경 자체는 실행 검증 대상이 아니다. 최종 코드 HEAD의 CI 성공 여부는 아직 확인하지 않았다.
+
+
+## 2026-12-27 09:57:20.829 KST — 회귀 가드 문법 오류 수정 및 NBTI 근거 문장 직접화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE OneStage 3종 및 Draft 18종 리포트 생성·회귀 테스트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: DraftAssessmentBankTest, OneStageNarrativeContextTest, OneStageScoring NBTI type threshold
+- 변경 내용: Draft 18종 메타 서술 금지 회귀 목록에 남아 있던 쉼표 누락으로 생긴 테스트 소스 문법 오류를 수정했다. OneStage 회귀 목록에서는 올바른 측정 지표 문구인 “같은 기준으로 산출한”을 금지 목록에서 제거해 전문 분포 검증과 메타 서술 검증을 분리했다. NBTI 대표 유형의 최소 근거 안내는 “점수화 응답 3개”를 다시 언급하지 않고, 네 축 각각에서 충분한 근거가 있을 때만 유형을 제시한다는 직접 문장으로 바꿨다.
+- 기준 HEAD SHA: `7e3427ecad37592c730875d20bb7640d8eb2f9d0`.
+- 결과 커밋 SHA: `b43d90473225ea5f28069d5519c36095301ee2f4` (Draft test syntax), `372fc40e1a93b52328ee310ac85cbaeb0129a33b` (OneStage meta-list correction), `8c8a05a58880aa92e171a7567758225152d9db29` (NBTI wording).
+- 검증 상태: 이전 CI #3181 / `52034434852`는 Draft 테스트 파일의 쉼표 누락으로 Kotlin 테스트 컴파일 단계에서 실패했다. 문법 오류와 OneStage 회귀 목록을 수정했다. 최신 소스 커밋에 대한 재검증 CI를 확인하기 전까지 성공으로 표시하지 않는다.
