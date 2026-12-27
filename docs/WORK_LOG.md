@@ -21876,3 +21876,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: NBTI의 독립 선호 척도(-2~+2)는 축별로 다른 측정 문장 구조를 사용하고, ADHD/사이코패시는 각 영역의 주제에 맞게 점수·근거 수를 문장 앞/중간/뒤에 다르게 배치했다. 수치, 응답 근거 수, 척도, 점수 계산, 일반판 장면 문장, 전문판 분포 섹션은 유지했다.
 - 결과 커밋: `98a8a361fcc02373d3449a76ba3d0619e75fb60c`.
 - 검증 상태: 소스 저장 완료. 단위 테스트·CI 대기. APK 패키징 없음.
+
+
+### 2026-12-27 23:21:04 KST — NBTI 전문 선호 방향 문장 자연스러움 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·진행률·일반/전문 리포트(114) 및 내 리포트(11).
+- 대형 기능 모듈: NBTI 전문 리포트의 축별 측정 문장.
+- 작은 세부 모듈: `OneStageScoring.oneStageProfessionalEvidenceLine`의 EI/SN/TF/JP 문장.
+- 이유: 새로 도입한 축별 문장 구조에서 '방식 쪽을 선택' 등 조사 연결이 부자연스러울 수 있어 문장 단위로 교정한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`.
+- 기준 SHA: `27e75f280121ae3c34d39c89de48bfdb40a8c84c`.
+- 변경: 에너지·정보·판단·일정 축마다 방향 문구를 문법에 맞는 주어/서술어 구조로 조정했다. 선호 방향·점수·척도·근거 수는 바꾸지 않았다.
+- 결과 커밋: `596a437ca53107ac94fee9aefbef6ce3a6f06421`.
+- 검증 상태: 문장 교정 저장 완료. 단위 테스트·CI 대기.
