@@ -171,7 +171,7 @@ class OneStageNarrativeContextTest {
         }
         val result = OneStageScoring.analyze(test, questions, answers)
 
-        assertTrue(result.generalText.contains("선호가 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며, 중간 수준은 드물어요."))
+        assertTrue(result.generalText.contains("낮은 선택 경향과 높은 선택 경향이 뚜렷하게 나뉘며, 중간 수준은 드물어요."))
         assertFalse(result.generalText.contains("실행이 수월한 응답"))
         assertFalse(result.generalText.contains("실행이 쉽지 않은 응답"))
     }
@@ -279,6 +279,78 @@ class OneStageNarrativeContextTest {
                 assertTrue(result.professionalText.contains("일정과 선택을 다루는 방식:"))
             }
         }
+    }
+
+    @Test
+    fun nbtiReportsExplainTheFourAxisCombinationWithoutAddingACompositeScore() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val answers = questions.map { question ->
+            val signal = when (question.domain) {
+                "EI" -> 2
+                "SN" -> -2
+                "TF" -> 2
+                else -> -2
+            }
+            question.choices.indexOfFirst { it.signal == signal }.also {
+                assertTrue("NBTI choice must exist for ${question.id}", it >= 0)
+            }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+
+        assertTrue(result.generalText.contains("네 축이 만드는 나만의 조합"))
+        assertTrue(result.generalText.contains("사람들과 생각을 주고받으며 발전시키는 방식"))
+        assertTrue(result.generalText.contains("정보 사이의 관계와 가능성을 먼저 연결하는 시선"))
+        assertTrue(result.professionalText.contains("네 축 조합과 해석 범위"))
+        assertTrue(result.professionalText.contains("독립적인 선호 차원"))
+        assertFalse(result.professionalText.contains("하나의 합산 점수"))
+    }
+
+    @Test
+    fun adhdReportsConnectExecutionStagesWithoutRankingDifferentDomains() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.ADHD)
+        val answers = questions.map { question ->
+            val signal = when (question.domain) {
+                "주의 유지" -> 0
+                "정리·작업기억" -> 4
+                "시작·마무리" -> 2
+                "활동 조절" -> 1
+                "즉각 반응·충동 조절" -> 3
+                else -> 4
+            }
+            question.choices.indexOfFirst { it.signal == signal }.also {
+                assertTrue("ADHD choice must exist for ${question.id}", it >= 0)
+            }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.ADHD, questions, answers)
+
+        assertTrue(result.generalText.contains("집중에서 전환까지 이어지는 실행 흐름"))
+        assertTrue(result.generalText.contains("주의 유지와 정보 정리는 서로 다른 단계"))
+        assertTrue(result.professionalText.contains("실행 단계별 연결과 측정 경계"))
+        assertTrue(result.professionalText.contains("하나의 총점이나 우열 순위로 합산하지 않습니다."))
+        assertFalse(result.generalText.contains("영역 간 비교"))
+    }
+
+    @Test
+    fun psychopathyReportsSeparateRelationshipRewardEmotionAndImpulseLenses() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+        val answers = questions.map { question ->
+            val signal = when (question.domain) {
+                "자기중심성" -> 0
+                "물질·보상 지향" -> 4
+                "냉담성" -> 0
+                else -> 4
+            }
+            question.choices.indexOfFirst { it.signal == signal }.also {
+                assertTrue("Psychopathy choice must exist for ${question.id}", it >= 0)
+            }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, answers)
+
+        assertTrue(result.generalText.contains("관계와 선택을 보는 네 가지 렌즈"))
+        assertTrue(result.generalText.contains("목표의 우선순위와 정서 신호를 다루는 방식은 별개의 과정"))
+        assertTrue(result.professionalText.contains("보상에 대한 판단과 행동 전 멈춤도 서로 다른 측정 주제"))
+        assertTrue(OneStageScoring.disclaimerFor(OneStageTestId.PSYCHOPATHY).contains("범죄성·위험도"))
+        assertFalse(result.generalText.contains("선호가 낮은 쪽과 높은 쪽"))
     }
 
 }
