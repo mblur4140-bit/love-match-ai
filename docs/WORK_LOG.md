@@ -22950,3 +22950,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `3309565647f8977768860ccc9b88ebeb8c8b88dd`.
 - 결과 커밋: `82f1966373d77058854ba2b583f782a883268e9e`.
 - 검증 상태: 화면 연결 저장 성공. 컴파일·단위 테스트·CI는 아직 수행하지 않았다. APK 패키징 및 실기기 QA 미수행.
+
+
+### 2026-12-28 04:15:07 KST — 63개 전문 질문 카탈로그·비교 규칙 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트.
+- 대형 기능 모듈: 전문 리포트 질문 카탈로그·개인 비교 엔진 검증.
+- 작은 세부 모듈: `ProfessionalReportInsightsTest`의 63개 질문 수·고유성, 사이코패시 독립 영역, 동일 metric/meaning 순서형 비교, NBTI 비교 한계, 예시/미리보기 비노출 테스트.
+- 사용자 요청/변경 이유: 63개 질문을 완성하면서 본인 비교와 전문가 해설, 수치·규준 경계를 실제 테스트로 보호한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`.
+- 변경 내용: 21개 검사 각각 3개 고유 질문이 존재하는지, 사이코패시 4영역의 척도 범위 백분율과 인구 백분위 구분, 순서형 비교의 metric·meaning 일치, NBTI 축 간 순위 및 문항별 안정성 추정 금지, 샘플·미리보기 전문 Q&A 비노출을 검증하는 테스트를 추가했다.
+- 기준 커밋: `7d73be83765661cbbb9a9153a88bba565e0571b5`.
+- 결과 커밋: `ff2d68ba021ebcaa716c8acf83733772bccf1984`.
+- 검증 상태: 테스트 파일 저장 성공. 테스트 실행·CI는 아직 확인 전. APK 패키징 및 실기기 QA 미수행.
