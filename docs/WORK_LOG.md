@@ -21002,3 +21002,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `fbe3b678b8942221b4e906f4277862ece3abc2b4`.
 - 결과 커밋: `a7ffadd6c75be7bb92f82bb2361058b8270241e5`.
 - 검증 상태: Kotlin 컴파일 수정 저장 완료. 이 커밋의 Theme 2 validation CI는 아직 확인 전이며, run 3859는 컴파일 오류로 실패한 상태다.
+
+
+### 2026-12-27 21:12:34 KST — 순서형 분포 CI 재개 상태 문서 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 작업 재개 상태 및 빠른 인덱스 문서.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-96, `docs/RESUME.md` 최신 재개 포인터.
+- 사용자 요청/이유: GitHub 작업을 이어가며 실패 원인, 최신 테스트 소스, 정확한 CI 상태와 다음 행동을 새 세션에서도 재현 가능하도록 기록한다.
+- 변경: CURRENT_WORK_STATE에 실제 실패 원인(서술 polisher의 `개 응답은` → `개 지표는` 치환), 후속 최종 문구 assertion 및 nullable compile fix, run 3856–3859 실패 이력과 run 3862/3863 진행 상태를 기록했다. RESUME에 같은 최신 재개 포인터를 append했다. 이전 이력은 삭제·덮어쓰지 않았다.
+- 기준 SHA: `0161df32c74e6568677a7a4d0f5f7e983dacd241`.
+- 결과 커밋: CURRENT_WORK_STATE `0fcee5aad9853aae75e289c18918df110b019200`, RESUME `a0d78f1be0c7702cbd7aecb3dac8ee4f0954bf6a`, WORK_LOG `(본 커밋)`.
+- 검증 상태: 두 상태 문서 저장 완료. run 3863은 마지막 확인 시 `in_progress`; 전체 테스트 성공 및 APK/실기기 QA는 미확인/미실시.
