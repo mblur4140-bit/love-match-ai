@@ -20412,3 +20412,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `6c3910b3a2e7a52dfcd10456d2a28395dcad5f36`.
 - 결과 커밋: `82156bb325de316d9dff5817b5e1ce5714c5d2cc`.
 - 검증 상태: `theme2-current`의 `docs/RESUME.md` 업데이트 성공. 문서 변경 직후 본 로그 항목을 append-only로 추가한다. 문서 전용 변경이며 코드 테스트·APK 빌드·화면 QA는 수행하지 않음.
+
+
+### 2026-12-27 18:17:46 KST — ACTIVE 21개 검사별 대중 핵심 질문 3개 및 근거 연결 1차 설계
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 21개 검사별 리포트 질문 설계 문서.
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트의 특별 발견 설계.
+- 세부 모듈: `docs/REPORT_21_PUBLIC_QUESTIONS.md`.
+- 사용자 요청/이유: 대중이 검사 결과에서 궁금해하는 세 가지 핵심 질문을 검사별로 구체화하고, 기존 문항·영역·측정 경계에 연결한다.
+- 변경: OneStage 3개와 Draft 18개, 총 21개 검사 각각에 고유한 리포트 독자 질문 3개를 설계했다. 현재 질문은행의 문항 ID/영역을 근거로 연결하고, context-only·safety·resource·occurrence count·duration·quantity를 점수 근거와 혼합하지 않도록 검사별 해석 경계를 함께 기록했다. 질문은 신규 응답 문항이 아니라 리포트가 답해야 할 독자의 궁금증임을 명시했다.
+- 기준 커밋: `b4f0a4b24f21d0cd72c6642878c0d493a34a5078`.
+- 결과 문서 커밋: `439d52d53ea1bcfbd4e668a4aaeac085db88a057`.
+- 검증 상태: 현재 브랜치의 OneStage/Draft 질문은행·측정 태그·기존 발견 매트릭스와 대조한 1차 설계 문서 저장 확인. 실제 일반·전문 생성 문장이 각 질문에 답하는지, metric/응답 부족·반대 신호 억제는 다음 단계에서 코드·fixture로 검증한다. 코드·질문은행·점수 로직 변경, APK 패키징, 실기기 화면 QA는 수행하지 않았다.
