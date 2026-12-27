@@ -19012,3 +19012,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: bf5bd842b1b2c0edd4144e72d02fe533b45ec937; 원칙 반영 커밋: d8b3ffcf89bad6ec4f73cde60d6167797caaa54d.
 - 검증 상태: 정적 소스 감사만 수행. 코드/문항/점수 변경 없음. 규칙 HEAD CI #3460 / 52051934762 및 문서 HEAD CI #3461 / 52051974276은 마지막 확인 시 in_progress. 이전 HEAD #3459 / 52051278497 completed/success.
 - 다음: CI 확인 → 과거 응답 저장·복원 호환 경로 추적 → 태그/질문 설계 비교 → 근거가 확보될 때에만 질문 보완 및 일반/전문 회귀 테스트.
+
+
+## 2026-12-27T12:53:55+09:00 KST — 공감 행동·경계의 세부 태그와 근거 기반 발견 연결
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 결과(공감 능력) 및 내 리포트(11).
+- 대형 기능 모듈: 공감 검사 근거 태깅·발견 선별·일반/전문 서사.
+- 작은 세부 모듈: AssessmentEvidenceTagger, AssessmentEvidenceProfileBuilder, AssessmentNarrativeStoryMatcher, AssessmentNarrativeStoryCatalog, AssessmentNarrativeStoryComposer.
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt, app/src/main/java/com/lovematchai/AssessmentEvidenceProfile.kt, app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt, app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt, app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt, app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt, app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt.
+- 사용자 요청/이유: 출시 전 단계이며 과거 데이터는 사용자 본인만 보유한다는 점을 반영해, 출시 후 다수 회원의 구버전 호환을 과도하게 우선하지 않되 현재 기록을 보호하면서 리포트 발견 품질을 개선한다.
+- 변경 내용: EMP-01~20에 관점 수용, 정서 공명, 공감 동기, 감정 단서 파악, 해결 우선 반응, 정서적 부담, 지원 선호 확인, 자기 경계, 감정 구분, 도움 범위 판단 등 구성개념별 semantic tag를 연결했다. 선택지에는 역채점까지 반영한 낮음/중간/높음 응답 방향 태그를 추가하고, 정규화된 보고서 근거 프로필까지 전달한다. 공감 행동·경계(EMP-11/12/19/20)는 네 항목 모두 점수화된 근거가 있고 각 항목이 높은 자원 신호일 때만 전용 이야기 'empathy-boundary'가 생성되도록 했다. 일반 리포트에는 상대가 원하는 도움을 확인하고 자신의 시간·에너지 범위를 함께 전달하는 적용 장면을, 전문 리포트에는 근거 4개와 실제 행동 빈도·상대 만족도를 직접 측정하지 않는다는 한계를 제시한다. 질문 수, 원점수, 역채점, 점수 집계 및 기존 기록 구조는 변경하지 않았다.
+- 회귀 테스트: EMP-01~20의 질문별 의미 태그와 선택지별 응답 방향, EMP-04 역채점 방향, 네 항목 전체의 경계 이야기 노출, 한 항목 미응답·낮은 응답 시 이야기 차단을 검증하는 테스트를 추가했다.
+- 기준 HEAD SHA: 726353fd50ec9217502ef041ed730c1ea66457c0.
+- 소스·테스트 커밋 SHA: ad88c7f9059036e9f3a0f4f0e14637a3eddf9521.
+- 검증 상태: push CI #3463 / 52053205619는 마지막 확인 시 Kotlin compile 및 :app:testDebugUnitTest 단계 실행 중이며 최종 결과 미확정. 성공으로 간주하지 않는다. APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
+- 출시 전 데이터 운영 원칙: 다수 회원의 구버전 응답 호환성은 출시 후보다 낮은 우선순위로 둔다. 단, 현재 사용자 보유 기록은 별도 백업·마이그레이션·회귀 테스트 없이 파괴하거나 조용히 재해석하지 않는다.
