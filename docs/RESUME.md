@@ -26,11 +26,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `a09294c54e94f22d7ba7961255223ebb1fc08f68` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`).
-- context-only 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
+- 마지막 확인 live HEAD: `f1b4ac5c8fcab698dae923e73182e72786ebf549`.
+- context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
-- 안전 확인 3종에서 미우려·우려·미확정 응답을 분리한 source/test SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146 / `52030735037` in_progress. 최신 live HEAD #3147 / `52030766949`도 in_progress. 완료/성공으로 간주하지 않는다.
-- 최신 리포트 변경: context-only 7문항 응답별 서술, ACTIVE Draft 18종 그래프 데이터 정합성 전수 테스트, 세 안전 확인 문항의 3상태 분리. 세부는 CURRENT_WORK_STATE 14-13 및 WORK_LOG 최신 항목을 따른다.
+- 안전 확인 3종의 미우려·우려·미확정 분리, 미우려 응답 전달, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
+- 최신 리포트 변경: context-only 7문항 응답별 서술, ACTIVE Draft 18종 그래프 데이터 정합성 전수 테스트, 안전 확인 3문항의 3상태 분리, 검사 문항 설계 순서에 따른 본문 섹션 정렬. 세부는 CURRENT_WORK_STATE 14-14 및 WORK_LOG 최신 항목을 따른다.
 - 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
@@ -188,3 +188,11 @@ ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 rout
 - Draft 18종 전체 그래프 invariant 테스트 SHA #3144 / `52030422943` completed/success. metric·meaning 그룹, scoreable signal 목록, scoredCount 가중치 및 weighted mean 검증 통과.
 - context-only 전체 회귀 #3130 completed/success. 안전 확인 3종의 미우려·우려·미확정 응답 분리 SHA #3146과 최신 HEAD #3147은 확인 대기.
 - 다음 작업: 안전 응답 CI 확인 후 ACTIVE 21개 일반·전문 리포트의 문장·구조·전문 정보 가치 감사 계속. 우선 Draft route118–128의 실제 생성 문구와 독자 흐름을 검토한다.
+
+
+## 2026-12-27 안전 안내 및 문항 순서 회귀 통과
+
+- 최신 live HEAD: `f1b4ac5c8fcab698dae923e73182e72786ebf549`; run #3162 / `52031785007` completed/success.
+- 세 안전 확인 문항(MOOD-13, ALC-12, ATE-16)의 미우려·우려·미확정 응답, 질문별 관찰 기간, 안전 안내 우선 배치가 일반·전문 리포트에서 검증됐다.
+- ACTIVE Draft 18종 전체 그래프 데이터 검증 #3144 및 context-only 전체 회귀 #3130도 completed/success.
+- 다음 작업: ACTIVE 21개 리포트의 일반·전문 문장 흐름과 전문 리포트 추가 가치, 그래프 설명·모바일 가독성 감사를 계속한다. 현재까지 완료한 route123, route129–131, OneStage 3종, context-only 7문항, Draft 그래프 18종 결과를 재사용한다.
