@@ -162,8 +162,23 @@ internal object AssessmentNarrativeInsightComposer {
                 val maximumText = String.format(java.util.Locale.US, "%.2f", maximum)
                 val meanText = String.format(java.util.Locale.US, "%.2f", mean)
                 val metricText = metricLabel(metric)
-                val distribution = "같은 기준으로 산출한 ${candidate.signals.size}개 지표는 ${minimumText}~${maximumText} 범위에 분포하며, 평균은 ${meanText}입니다."
-                val shapeText = when {
+                val ordinalAgreement = profile.assessmentId == "assessment-route-${Theme2Routes.BPD_TEST}" &&
+                    metric == EvidenceMetric.AGREEMENT &&
+                    candidate.facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name
+                val sortedSignals = candidate.signals.sorted()
+                val medianCategory = sortedSignals[(sortedSignals.size - 1) / 2].toInt()
+                val distribution = if (ordinalAgreement) {
+                    "동일한 5단계 동의 범주에서 ${candidate.signals.size}개 응답은 ${minimum.toInt()}~${maximum.toInt()} 범위에 분포하며, 중앙 응답 범주는 ${medianCategory}입니다."
+                } else {
+                    "같은 기준으로 산출한 ${candidate.signals.size}개 지표는 ${minimumText}~${maximumText} 범위에 분포하며, 평균은 ${meanText}입니다."
+                }
+                val shapeText = if (ordinalAgreement) when (shape) {
+                    ResponseDistributionShape.POLARIZED -> "낮은 동의 범주와 높은 동의 범주가 함께 나타나 중간 범주는 드문 분포입니다."
+                    ResponseDistributionShape.CENTERED -> "중간 동의 범주가 절반 이상을 차지하는 분포입니다."
+                    ResponseDistributionShape.LOWER_CLUSTERED -> "낮은 동의 범주에 상대적으로 많이 모인 분포입니다."
+                    ResponseDistributionShape.UPPER_CLUSTERED -> "높은 동의 범주에 상대적으로 많이 모인 분포입니다."
+                    ResponseDistributionShape.MIXED -> "응답이 여러 동의 범주에 나뉘어 분포합니다."
+                } else when {
                     metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
                         shape == ResponseDistributionShape.POLARIZED ->
                         "음의 방향과 양의 방향 선호가 함께 나타나고 중간 선택은 드문 양끝 집중형입니다."
@@ -181,7 +196,16 @@ internal object AssessmentNarrativeInsightComposer {
                         ResponseDistributionShape.MIXED -> "측정값은 여러 구간에 나뉘어 분포합니다."
                     }
                 }
-                val interpretation = when (state) {
+                val interpretation = if (ordinalAgreement) {
+                    when (state) {
+                        AssessmentFacetPatternState.OPPOSING_RESPONSES ->
+                            "낮은 동의 범주와 높은 동의 범주가 함께 있어 하나의 중앙 범주만으로 세부 양상을 대표하기 어렵습니다."
+                        AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
+                            "응답 범주의 폭이 좁아 해당 영역 안에서 자기서술 동의가 비교적 일정합니다. 이를 다른 생활 장면까지 일반화하지 않습니다."
+                        else ->
+                            "세부 주제 사이에 동의 범주 차이가 있습니다. 범주 사이 간격이 같다고 가정하지 않으며 상황별 차이도 함께 고려해야 합니다."
+                    }
+                } else when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
                         "낮은 측정값과 높은 측정값이 함께 나타나 평균만으로 세부 양상의 차이를 대표하기 어렵습니다."
                     AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
