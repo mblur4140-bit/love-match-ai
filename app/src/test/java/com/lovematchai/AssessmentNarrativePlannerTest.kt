@@ -277,7 +277,6 @@ class AssessmentNarrativePlannerTest {
                 professional = true
             ).single()
             assertTrue("${case.metric}: $report", report.contains(case.expectedLimit))
-            report.substringAfterLast(" ")
             case.expectedLimit
         }
 
