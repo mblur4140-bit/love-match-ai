@@ -725,6 +725,70 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun stressQuestionMappingsCoverBurdenResourcesAndAdjustableConditions() {
+        assertEquals(
+            (1..20).map { "STR-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(124, 0)
+        )
+        assertEquals(
+            ((1..12) + (17..19)).map { "STR-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(124, 1)
+        )
+        assertEquals(
+            ((5..12) + (18..19)).map { "STR-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(124, 2)
+        )
+    }
+
+    @Test
+    fun stressQuestionTwoShowsBurdenAndResourcesWithoutCrossMeaningComparison() {
+        val test = DraftAssessmentBank.tests.first { it.route == 124 }
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(124, 1)
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            val rule = DraftAssessmentScoring.ruleFor(test, question)
+            itemEvidence(
+                question.id, question.domain, 3.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "평소"
+            )
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(124, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+
+        assertTrue(insight.measures.any { it.title == "요구와 부담의 누적" })
+        assertTrue(insight.measures.any { it.title == "통제감과 예측 가능성" })
+        assertTrue(insight.measures.any { it.title == "대처 자원과 회복 여지" })
+        assertTrue(insight.personalAnswer.contains("대처 자원과 회복 여지"))
+        assertTrue(insight.comparison.contains("요구와 부담의 누적"))
+        assertTrue(insight.comparison.contains("통제감과 예측 가능성"))
+        assertFalse(insight.comparison.contains("대처 자원과 회복 여지"))
+    }
+
+    @Test
+    fun stressQuestionThreeIncludesControlAndRecoveryResourceEvidence() {
+        val test = DraftAssessmentBank.tests.first { it.route == 124 }
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(124, 2)
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            val rule = DraftAssessmentScoring.ruleFor(test, question)
+            itemEvidence(
+                question.id, question.domain, 3.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "평소"
+            )
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(124, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+
+        assertTrue(insight.measures.any { it.title == "통제감과 예측 가능성" })
+        assertTrue(insight.measures.any { it.title == "대처 자원과 회복 여지" })
+        assertFalse(insight.measures.any { it.title == "요구와 부담의 누적" })
+    }
+
+    @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())
