@@ -1964,6 +1964,17 @@ class DraftAssessmentBankTest {
             assertTrue("${assessment.title} professional measurement frame",
                 result.professionalText.contains("측정 구조와 해석 범위") &&
                     result.professionalText.contains(professionalFocus))
+            if (route == 118) {
+                assertFalse(result.generalText.contains(
+                    "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
+                ))
+                assertTrue(result.generalText.contains(
+                    "기분과 흥미의 변화는 몸의 리듬, 생각, 관계와 일상에서도 서로 다른 모습으로 드러날 수 있어요."
+                ))
+                assertTrue(result.professionalText.contains(
+                    "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
+                ))
+            }
             assertNotEquals(result.generalText, result.professionalText)
         }
     }
