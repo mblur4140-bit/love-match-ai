@@ -642,7 +642,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.generalText.contains("해야 할 일 사이에 잠시 쉬는 구간"))
         assertTrue(result.generalText.contains("다음 일을 이어가기 쉬워질 수 있어요."))
         assertFalse(result.generalText.contains("반복된 부담 신호"))
-        assertTrue(result.professionalText.contains("인과관계는 이 응답만으로 확인할 수 없습니다."))
+        assertTrue(result.professionalText.contains("인과관계를 단정할 근거는 없으므로"))
         assertTrue(result.generalText.contains("대처 자원과 회복 여지"))
         assertTrue(result.professionalText.contains("전환 조건"))
     }
