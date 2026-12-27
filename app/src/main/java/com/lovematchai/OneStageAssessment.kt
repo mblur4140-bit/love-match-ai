@@ -2100,7 +2100,8 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                                     OneStageTestId.ADHD -> listOf("자기보고 응답 평균 · $signal / 4")
                                     else -> emptyList()
                                 },
-                                signal = d.meanSignal.takeIf { test == OneStageTestId.ADHD || test == OneStageTestId.PSYCHOPATHY }
+                                signal = d.meanSignal.takeIf { test == OneStageTestId.ADHD || test == OneStageTestId.PSYCHOPATHY },
+                                evidenceIds = d.evidence.map { it.questionId }.distinct()
                             )
                         },
                         disclaimer = OneStageScoring.disclaimerFor(test)
