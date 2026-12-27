@@ -20687,3 +20687,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: e1b85c8d6288559d0012506a9c1193bfe53ca3e0.
 - 결과 테스트 커밋: 9b8ced3a2ab12dec967f70acb2f11b7e414eb32b.
 - 검증 상태: 테스트 소스 저장 성공. 이전 run 52090280543의 실패는 15개로 고정한 대상 수 기대값에서 발생했다. 새 기대값으로 재검증 대기.
+
+
+### 2026-12-27 18:54:39 KST — CURRENT_WORK_STATE 14-92에 두 응답 근거량 회귀 결과 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 리포트 작업 재개 상태 문서.
+- 세부 모듈: docs/CURRENT_WORK_STATE.md 14-92.
+- 사용자 요청/이유: 동일 영역 응답 2개에서 반복 발견이 억제되는지 확인한 결과와 테스트 기대값 수정 이력을 재개 상태에 반영한다.
+- 변경: OneStage 3개 및 Draft 18개의 두 응답 fixture 검증, Draft INSUFFICIENT/evidenceCount=2 보존, 적격/제외 검사 전체 커버리지, 최초 고정 대상 수 assertion 실패 및 수정 후 성공 CI를 기록했다. 기존 안전 3상태 테스트 재사용도 명시했다.
+- 기준 커밋: 40df2d44b7b91d2c1cbd4a1c14f66bbf7e2318e3.
+- 결과 커밋: e0df013fe520bb3a28afc53d7bfbddcef2047229.
+- 검증 상태: 상태 문서 저장 성공. 테스트 CI run 52090721211 및 최신 WORK_LOG HEAD CI run 52090757289 성공 확인.
