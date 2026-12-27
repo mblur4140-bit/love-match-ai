@@ -376,10 +376,15 @@ class NeonAssessmentDesignTest {
                 title = "ordinal facet",
                 answered = 5,
                 total = 5,
-                signal = 3.5
+                signal = 3.5,
+                ordinalSignal = 3
             )
             assertNull("route=$route must not expose a stored arithmetic mean",
                 reportSectionSignal(record, legacySection))
+            assertEquals("route=$route must expose the stored ordinal median",
+                3, reportOrdinalSectionSignal(record, legacySection))
+            val ordinalRecord = record.copy(sections = listOf(legacySection))
+            assertEquals(3, reportOrdinalSignals(ordinalRecord).single().median)
         }
     }
 
