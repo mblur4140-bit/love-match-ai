@@ -18853,3 +18853,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `5aad31eff6b3bd56e3d891603645cf5f0529ec0a`.
 - 결과 문서 커밋 SHA: `a7cfb8bf08f5491c9b16b054b52fc035231f81c4`.
 - 검증 상태: 모듈 맵 저장 성공. 앱 코드·테스트는 변경하지 않았다.
+
+
+## 2026-12-27T12:12:36+09:00 KST — 검사 영역 근거 카드와 CI 결과 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 리포트 카드 시각 체계 및 검증 추적
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-37
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 후속 디자인 변경과 SHA별 실제 CI 성공/진행 상태를 구분해 보존한다.
+- 변경 내용: #3425 측정 카드, #3427 서술 카드, #3428 문서 포함 HEAD의 completed/success 결과와 새 영역 근거 카드 소스 SHA #3435 in_progress를 기록했다. 다음 단계 및 실기기 미검증 경계를 명시했다.
+- 기준 HEAD SHA: `c30623d2b6fe9308fcefb841ce8a7a69a70eefaa`.
+- 결과 상태 문서 커밋 SHA: `09714636ef1208418db7a553dc7c8fe9da5220cf`.
+- 검증 상태: 상태 문서 저장 성공. #3435 최종 결과는 확인 대기.
