@@ -327,7 +327,7 @@ internal object ProfessionalReportQuestionCatalog {
         118 to listOf(
             ids("MOOD-", 1..12, 14..19),
             ids("MOOD-", 1..3, 10..12, 14..15, 19..19),
-            ids("MOOD-", 10..13, 19..19)
+            ids("MOOD-", 10..12, 19..19)
         ),
         119 to listOf(
             ids("ANX-", 1..19),
@@ -372,12 +372,12 @@ internal object ProfessionalReportQuestionCatalog {
         127 to listOf(
             ids("ALC-", 1..3, 13..14),
             ids("ALC-", 6..9, 11..11, 17..18, 20..20),
-            ids("ALC-", 10..12, 19..20)
+            ids("ALC-", 10..11, 19..20)
         ),
         128 to listOf(
             ids("ATE-", 1..4, 17..17),
             ids("ATE-", 5..12, 18..19),
-            ids("ATE-", 13..16, 20..20)
+            ids("ATE-", 17..19)
         ),
         129 to listOf(
             ids("PAN-", 1..4, 17..19),
@@ -479,6 +479,10 @@ internal object ProfessionalReportInsightBuilder {
             val insufficientEvidence = hasStoredIds && expectedIds.isNotEmpty() &&
                 (if (hasItemEvidence) scoredItems.size < 3 || relevantMeasures.isEmpty() else evidenceIds.size < 3)
             val answer = when {
+                index == 2 && record.route == 128 && answeredItems.any { it.questionId in expectedIds && it.interpretedScore != null } ->
+                    eatingResourceAnswer(answeredItems, spec.applicationFocus)
+                index == 2 && record.route == 132 && answeredItems.any { it.questionId == "BPD-25" && it.meaning == DraftSignalMeaning.CONTEXT_ONLY.name } ->
+                    recoveryMethodAnswer(answeredItems, spec.applicationFocus)
                 insufficientEvidence && hasItemEvidence ->
                     limitedEvidenceAnswer(scoredItems, contextCount, safetyCount, relevantMeasures.isEmpty())
                 insufficientEvidence ->
@@ -747,6 +751,47 @@ internal object ProfessionalReportInsightBuilder {
         val labels = grouped.values.filter { it.size >= 2 }.flatten().map { it.second }.toSet()
         if (labels.isNotEmpty()) return measures.filter { it.title in labels }
         return if (record.route in setOf(114, 115, 116, 122)) measures else emptyList()
+    }
+
+    private fun eatingResourceAnswer(
+        answeredItems: List<ArchivedAnswerEvidence>,
+        focus: String
+    ): String {
+        val labels = mapOf(
+            "ATE-17" to "배고픔·포만감 신호 알아차림",
+            "ATE-18" to "음식 외 방법으로 감정 다루기",
+            "ATE-19" to "주변 권유와 무관하게 몸의 신호에 맞춰 먹기"
+        )
+        val rows = labels.mapNotNull { (id, label) ->
+            val item = answeredItems.firstOrNull { it.questionId == id } ?: return@mapNotNull null
+            val choice = item.selectedTexts.filter(String::isNotBlank).distinct().joinToString("·")
+            if (choice.isBlank()) null else "$label: $choice"
+        }
+        val detail = if (rows.isEmpty()) {
+            "자원 관련 응답은 기록되어 있지만 선택 범주를 확인할 수 없어 구체적인 응답 내용은 해석하지 않습니다."
+        } else {
+            "이번 기록에서 확인되는 자원 단서는 ${rows.joinToString(" / ")}입니다."
+        }
+        return "$detail 세 항목은 서로 다른 자원 측면을 각각 한 문항으로 확인하므로 평균·순위·하나의 자원 점수로 합치지 않습니다. $focus 실제 생활에서 도움이 되는 정도는 개인의 경험과 환경에 따라 달라질 수 있습니다."
+    }
+
+    private fun recoveryMethodAnswer(
+        answeredItems: List<ArchivedAnswerEvidence>,
+        focus: String
+    ): String {
+        val item = answeredItems.firstOrNull { it.questionId == "BPD-25" } ?: return focus
+        val choices = item.selectedTexts.map(String::trim).filter(String::isNotBlank).distinct()
+        val detail = when {
+            "판단하기 어렵다" in choices ->
+                "현재 어떤 방법이 도움이 되는지 판단하기 어렵다고 선택했습니다."
+            "현재 도움이 된다고 느끼는 방법은 없다" in choices ->
+                "현재 도움이 된다고 느끼는 방법은 없다고 선택했습니다."
+            choices.isNotEmpty() ->
+                "도움이 된다고 느끼는 방법으로 ${choices.joinToString("·")}을 선택했습니다."
+            else ->
+                "회복 방법에 관한 선택 내용은 이전 기록에 보존되지 않아 구체적으로 확인할 수 없습니다."
+        }
+        return "$detail 이는 현재 도움이 된다고 느끼는 방식에 관한 자기보고이며, 실제 효과나 모든 상황에서의 유용성을 입증하지는 않습니다. $focus"
     }
 
     private fun personalApplication(
