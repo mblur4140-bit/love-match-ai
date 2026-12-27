@@ -2594,9 +2594,9 @@ class DraftAssessmentBankTest {
 
     @Test fun firstDraftReportGroupUsesAssessmentSpecificReadingFrames() {
         val cases = listOf(
-            Triple(118, "아침에 눈을 뜬 뒤 하루를 마칠 때까지", "최근 2주 동안 각 경험이 나타난 날의 빈도"),
-            Triple(119, "걱정은 머릿속에서 맴돌기도 하고", "걱정·긴장·초조·회피는 최근 2주 동안 경험이 나타난 날의 빈도"),
-            Triple(130, "기억의 재등장, 회피", "불편감과 일상 영향의 정도")
+            Triple(118, "눈을 뜨자마자 하루가 길게 느껴지는 날", "최근 2주 동안 각 경험이 나타난 날의 빈도"),
+            Triple(119, "문득 떠오른 걱정 하나.", "걱정·긴장·초조·회피는 최근 2주 동안 경험이 나타난 날의 빈도"),
+            Triple(130, "기억이 불쑥 떠오르는 경험", "불편감과 일상 영향의 정도")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -2620,7 +2620,7 @@ class DraftAssessmentBankTest {
                     "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
                 ))
                 assertTrue(result.generalText.contains(
-                    "아침에 눈을 뜬 뒤 하루를 마칠 때까지, 기분과 흥미는 잠·몸의 리듬·생각·관계에 각기 다른 흔적을 남길 수 있어요."
+                    "눈을 뜨자마자 하루가 길게 느껴지는 날이 있는가 하면, 평소 좋아하던 일에 다시 마음이 움직이는 날도 있어요."
                 ))
                 assertFalse(result.professionalText.contains(
                     "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
@@ -2634,10 +2634,10 @@ class DraftAssessmentBankTest {
 
     @Test fun firstDraftReportGroupUsesDistinctEverydayOpeningVoices() {
         val cases = listOf(
-            118 to "아침에 눈을 뜬 뒤 하루를 마칠 때까지",
-            119 to "걱정은 머릿속에서 맴돌기도 하고",
-            120 to "문을 잠갔는지 돌아가 확인하거나",
-            121 to "회의에서 의견을 말할 때와"
+            118 to "눈을 뜨자마자 하루가 길게 느껴지는 날",
+            119 to "문득 떠오른 걱정 하나.",
+            120 to "문을 잠갔는지 한 번 더 확인하는 행동",
+            121 to "발표대에 서는 일과 친한 사람과 대화를 나누는 일"
         )
         val openings = mutableListOf<String>()
         cases.forEach { (route, opening) ->
@@ -2701,9 +2701,9 @@ class DraftAssessmentBankTest {
 
     @Test fun secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct() {
         val cases = listOf(
-            Triple(120, "오염·청결", "반복 사고·행동이 하루를 차지하는 시간"),
-            Triple(121, "평가 걱정, 대화의 긴장", "긴장·불편과 행동·참여에 미친 영향"),
-            Triple(122, "가까운 관계를 잃을까 걱정하는 마음", "각각 별도로 산출하는 두 차원")
+            Triple(120, "청결, 책임과 확인", "반복 사고·행동이 하루를 차지하는 시간"),
+            Triple(121, "다른 사람의 평가를 걱정하는 마음", "긴장·불편과 행동·참여에 미친 영향"),
+            Triple(122, "가까움을 잃을까 하는 걱정", "각각 별도로 산출하는 두 차원")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -2728,9 +2728,9 @@ class DraftAssessmentBankTest {
 
     @Test fun thirdDraftReportGroupUsesDistinctSelfStressAndBurnoutPerspectives() {
         val cases = listOf(
-            Triple(123, "실수한 뒤 자신에게 건네는 말", "자기 수용, 판단에 대한 신뢰"),
-            Triple(124, "같은 부담 앞에서도 상황을 조정할 여지", "부담의 누적, 통제감과 예측 가능성"),
-            Triple(125, "쉬어도 에너지가 돌아오지 않는 날에는", "에너지 고갈, 심리적 거리")
+            Triple(123, "실수를 했을 때 스스로에게 어떤 말을 건네나요?", "자기 수용, 판단에 대한 신뢰"),
+            Triple(124, "하루에 해야 할 일의 양만큼 중요한 것은 그 일을 조정할 여지", "부담의 누적, 통제감과 예측 가능성"),
+            Triple(125, "휴식을 마쳤는데도 에너지가 돌아오지 않는 순간", "에너지 고갈, 심리적 거리")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -2755,9 +2755,9 @@ class DraftAssessmentBankTest {
 
     @Test fun fourthDraftReportGroupDistinguishesSleepAlcoholAndEatingPatterns() {
         val cases = listOf(
-            Triple(126, "밤중에 잠이 끊기는 횟수", "지난 한 달의 수면 관련 경험은 발생 빈도 범주"),
-            Triple(127, "술을 마시는 빈도와 한 번에 마시는 양", "음주 빈도와 음주량은 서로 다른 지표"),
-            Triple(128, "식사 시간은 몸의 신호와 마음의 상태", "최근 4주의 식사 관련 경험")
+            Triple(126, "잠들기 전, 한밤중, 눈을 뜬 아침", "지난 한 달의 수면 관련 경험은 발생 빈도 범주"),
+            Triple(127, "한 번에 마시는 양만으로 음주 경험 전체", "음주 빈도와 음주량은 서로 다른 지표"),
+            Triple(128, "식사라는 일상에는 몸의 신호, 감정, 주변 환경", "최근 4주의 식사 관련 경험")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -2782,9 +2782,9 @@ class DraftAssessmentBankTest {
 
     @Test fun fifthDraftReportGroupSeparatesPanicBipolarAndRelationshipTraits() {
         val cases = listOf(
-            Triple(129, "갑작스러운 신체·감정 반응", "공황 관련 경험의 발생 빈도와 생활 영향"),
-            Triple(131, "기분과 에너지의 변화", "기분·에너지·수면 욕구"),
-            Triple(Theme2Routes.BPD_TEST, "감정이 크게 흔들린 뒤 회복하는 방식", "감정 회복, 관계 안정감")
+            Triple(129, "갑작스러운 몸의 변화가 느껴지는 순간", "공황 관련 경험의 발생 빈도와 생활 영향"),
+            Triple(131, "여기서 중요한 것은 변화의 속도와 시간", "기분·에너지·수면 욕구"),
+            Triple(Theme2Routes.BPD_TEST, "감정이 높아지는 순간과 다시 평소의 리듬을 찾는 과정", "감정 회복, 관계 안정감")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -2809,9 +2809,9 @@ class DraftAssessmentBankTest {
 
     @Test fun sixthDraftReportGroupDistinguishesEmotionEmpathyAndAutismConstructs() {
         val cases = listOf(
-            Triple(Theme2Routes.EMOTION_TEST, "마음을 이해하는 과정은 감정을 알아차리는 데서 끝나지 않아요", "감정 알아차림, 감정에 이름 붙이기"),
-            Triple(Theme2Routes.EMPATHY_TEST, "상대의 입장을 이해하는 일", "관점 수용, 정서적 공감"),
-            Triple(Theme2Routes.AUTISM_TEST, "사람과 소통하는 방식", "사회적 의사소통, 변화와 예측 가능성")
+            Triple(Theme2Routes.EMOTION_TEST, "마음에 이름을 붙인다고 해서 그 마음을 상대에게 전하기까지 쉬운 것은 아니에요", "감정 알아차림, 감정에 이름 붙이기"),
+            Triple(Theme2Routes.EMPATHY_TEST, "상대의 입장을 이해하는 것", "관점 수용, 정서적 공감"),
+            Triple(Theme2Routes.AUTISM_TEST, "정보 처리와 소통의 방식은 모두 같지 않습니다", "사회적 의사소통, 변화와 예측 가능성")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
