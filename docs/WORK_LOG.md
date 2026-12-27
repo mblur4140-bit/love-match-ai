@@ -19171,3 +19171,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: a4e2ea48f760b7c396a8272c5dfdd3b59e8933df.
 - 소스 커밋 SHA: 2f5fb117897c5caf63735ec833e397d1830c8ab5.
 - 검증: 변경 반영 확인. 해당 SHA의 push CI 및 회귀 테스트는 아직 실행/완료 확인 전이다. APK·실기기 검증 미수행.
+
+
+## 2026-12-27T13:27:10+09:00 KST — 공감 검사 읽기 프레임의 일반·전문 출력 회귀 가드 추가
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 문항 및 결과(11)·내 리포트 보관함(11).
+- 대형 기능 모듈: ACTIVE Draft 검사 전체 리포트 생성 회귀 검증.
+- 작은 세부 모듈: AssessmentEvidenceTagsTest.allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples.
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt.
+- 사용자 요청/이유: 공감 회복 영역이 실제 생성된 일반·전문 리포트의 첫 읽기 안내에 모두 포함되는지 검증한다.
+- 변경 내용: ACTIVE Draft 검사 전수 생성 테스트에 공감 검사 전용 assertion을 추가했다. 일반 리포트는 공감 후 회복 시간을 확보하는 과정, 전문 리포트는 공감 후 정서 회복 측정 영역을 안내하는지 각각 확인한다.
+- 기준 HEAD SHA: 2f5fb117897c5caf63735ec833e397d1830c8ab5.
+- 테스트 커밋 SHA: ea585a71bc1353d2c835f0cb9fe0f5e7e8a2f752.
+- 검증: 테스트 소스 반영 확인. 해당 SHA의 push CI 및 테스트 실행 결과는 아직 미확정이다. APK·실기기 검증 미수행.
