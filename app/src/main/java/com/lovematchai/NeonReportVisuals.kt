@@ -148,6 +148,11 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
 }
 
 internal data class ReportResponseSignal(val title: String, val mean: Double, val answered: Int = 1)
+internal fun reportSectionSignal(record: ArchivedAssessmentReport, section: ArchivedReportSection): Double? {
+    if (record.route in setOf(121, 130, Theme2Routes.BPD_TEST)) return null
+    return section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }
+}
+
 internal fun reportOneStageDomainsAreIndependent(route: Int): Boolean =
     route == Theme2Routes.ADHD_TEST || route == Theme2Routes.PSYCHOPATHY_TEST
 
