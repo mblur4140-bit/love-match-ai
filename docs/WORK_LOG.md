@@ -18433,3 +18433,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `381662f4f16cb1109217bc206f7b9370c47ed7a5`.
 - 결과 소스 커밋 SHA: `21a5e4d6e8219cb3981d406e59a4af169f27195f`.
 - 검증 상태: GitHub 소스 저장 성공. CI 및 실제 Android 화면/모바일 가독성 검증은 대기. APK 빌드·기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27T11:56:00+09:00 KST — 시그니처 카드의 세로 레이아웃 안정화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 리포트 및 내 리포트(11)
+- 대형 기능 모듈: 공통 리포트 시그니처 히어로 카드
+- 작은 세부 모듈: `NeonReportOverview`의 타이틀-진척 영역 간 간격
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+- 사용자 요청/이유: 첫 화면의 큰 배경 아트와 정보 계층을 작은 화면에서도 안정적으로 배치한다.
+- 변경 내용: 무한 높이 스크롤 제약에서 가중치 Spacer가 0 높이로 측정될 수 있는 점을 피하고 명시적 간격으로 교체했다. 카드의 최소 높이와 응답 링 영역은 유지했다.
+- 기준 HEAD SHA: `21a5e4d6e8219cb3981d406e59a4af169f27195f`.
+- 결과 커밋 SHA: `f4da6584bb5d5cdfd0dac16920e84594ee85cd1c`.
+- 검증 상태: GitHub 저장 성공. CI 및 실제 기기 화면 검증 대기.
