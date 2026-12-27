@@ -19978,3 +19978,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `8bdbc0c73ca22033f243cc8e307d545cc1c549c7`.
 - 결과 소스·테스트 커밋: `6f8895f5b93ff6093bec5e9652cbac84a6d4c0b4`.
 - 검증 상태: 브랜치 반영 확인. 해당 변경의 CI 결과 대기. APK 패키징·실기기 렌더링 없음.
+
+
+
+## 2026-12-27 16:20:00 KST — 순서형 분포 테스트 계약을 새 문장 형식에 맞춰 분리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 전문 리포트의 세부 분포 서술 회귀 검증.
+- 대형 기능 모듈: Draft 일반·전문 서술 통계 의미 검증.
+- 세부 모듈: `DraftAssessmentBankTest.kt`의 `professionalDomainRangeIsReportedOnlyOnce`.
+- 사용자 요청/이유: 통계 기준을 바로잡은 뒤 기존 회귀 테스트가 새 의미 구분을 정확히 검증하는지 확인한다.
+- CI 결과: run `52074347692`에서 524개 중 1개 실패. 새 순서형 빈도 문구를 기존 등간격 분포 문구로 세는 테스트 기대값이 갱신되지 않아 발생했다. 제품 코드 컴파일은 통과했고, 실패는 테스트의 분포 유형 집계 계약에 한정됐다.
+- 수정: 등간격 분포 기대 개수에서는 route 125/126/129의 순서형 빈도 facet을 제외하고, 이 세 route는 별도 정규식으로 순서형 분포 문구 개수를 독립 검증하도록 테스트를 강화했다. 테스트를 삭제하거나 느슨하게 하지 않았다.
+- 기준 HEAD: `ecba8c03b9f15dea7bff108ad7e11822eb822272`.
+- 결과 테스트 커밋: `c10f0815f4f5e44ef522999ff88623ab40d3efd8`.
+- 검증 상태: 브랜치 반영 확인. 최신 통합 CI 결과 대기.
