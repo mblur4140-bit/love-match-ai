@@ -222,6 +222,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     sections = result.domains.map { domain ->
                         archivedDraftReportSection(test.route, domain)
                     },
+                    selectedContext = result.selectedContext,
                     answerEvidence = result.domains.flatMap { it.evidence }.map { evidence ->
                         ArchivedAnswerEvidence(
                             questionId = evidence.questionId,
