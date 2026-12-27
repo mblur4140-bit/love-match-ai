@@ -18267,3 +18267,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `ef5f79a60594989a5a7500a526bf1414fe9ae889`.
 - 결과 커밋 SHA: `df117694f0c73d8aa09581905929cd6af8f485ef`.
 - 검증 상태: 테스트 소스 저장 확인. CI 실행 전.
+
+
+## 2026-12-27T11:27:18+09:00 KST — OneStage 벡터 그래프의 독립 측정 경계 테스트
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패스 결과 및 내 리포트 보관함
+- 대형 기능 모듈: 전문 리포트 데이터 시각화의 측정 의미 보존
+- 작은 세부 모듈: NeonAssessmentDesignTest.oneStageBehaviorDomainsRemainIndependentInProfessionalVisuals
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+- 사용자 요청/이유: ADHD·사이코패시의 각 영역이 별도 측정값으로 표시되고 NBTI의 동일 선호 축과 혼동되지 않도록 회귀 가드를 둔다.
+- 변경 내용: ADHD·사이코패시 route만 독립 행동 영역 시각화 경로로 분류되고 NBTI 및 Draft 검사 route는 해당 경로에 포함되지 않는지 검증하는 테스트를 추가했다.
+- 기준 HEAD SHA: `aa7e9f7f2a11714398326c1916d3f49189e7ecec`.
+- 결과 커밋 SHA: `0924edc324e2a6ca8505526a9aef75a5bbdc1ee6`.
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 전.
