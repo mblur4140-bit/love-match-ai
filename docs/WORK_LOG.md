@@ -19834,3 +19834,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `b0dcde73ced3851fc41f5440813ddc5dd4a5e87d`.
 - 결과 커밋: `b2a7615482eec2a0697eb64891639ff50081c13f`.
 - 검증 상태: 문서 저장 확인. CI 대기 상태 유지.
+
+
+
+## 2026-12-27 16:05:22 KST — Draft 일반 리포트 도입부의 개요·읽을 핵심 중복 축소
+
+- 작업자: ChatGPT.
+- 앱 페이지: 18개 Draft 검사 결과 → 일반·전문 리포트 상세.
+- 대형 기능 모듈: Draft 일반·전문 서술형 리포트 생성.
+- 세부 모듈: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`의 `generalNarrative`; `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`의 `firstDraftReportGroupUsesAssessmentSpecificReadingFrames`.
+- 사용자 요청/이유: 검사 제목과 실제 본문이 맞는지, 서술형이 제목에 맞는 고유한 설명으로 이어지는지 확인하고 중복 문장을 줄인다.
+- 발견: Draft 일반 리포트는 `testOverview`에서 영역 목록을 소개한 직후 `assessmentSpecificReadingFrame`이 거의 같은 영역 목록과 해석 관점을 다시 설명했다. 예를 들어 route 118의 두 도입부가 기분·신체 리듬·생각·관계·일상 기능을 연속해서 반복했다.
+- 변경: 일반 리포트에서는 반복되는 `testOverview` 한 문단을 제거하고 검사별 `읽을 핵심` 프레임을 바로 도입부로 사용한다. 전문 리포트는 짧은 전체 개요 다음에 측정 구조·해석 범위를 제시하는 구성을 유지한다. 제목·안내문 원문 및 저장 데이터 구조는 변경하지 않는다.
+- 테스트: route 118에서 일반 리포트는 `읽을 핵심`을 유지하고 중복 개요를 생략하며, 전문 리포트는 전체 개요와 측정 구조 설명을 유지하는지 회귀 가드를 추가했다.
+- 기준 HEAD: `17812935dbd5eea56d48f746f83ed0cc930497bb`.
+- 소스 커밋: `ad1707fbadceebf3affc43c9967948c662e80538`.
+- 테스트 커밋: `b1277e0211a2c7844bafade6550a71ca3ece0150`.
+- 검증 상태: 변경 소스·테스트 원문 재조회로 수정 위치 확인. CI run `52072401308`은 이전 OneStage 변경에 대해 진행 중이며, 이번 후속 테스트 커밋의 CI는 별도 확인 필요. APK packaging 및 실기기 렌더링 없음.
