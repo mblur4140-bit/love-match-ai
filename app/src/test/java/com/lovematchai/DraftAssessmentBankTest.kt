@@ -1231,8 +1231,16 @@ class DraftAssessmentBankTest {
                 .map { it.removePrefix("측정 요약: ").substringBefore(".") }
                 .toList()
         }
-        assertTrue("Professional metric summaries should vary their sentence openings: $firstSentences",
-            firstSentences.distinct().size >= 4)
+        val sentenceShapes = firstSentences.map { sentence ->
+            when {
+                sentence.startsWith("점수화된 ") -> "evidence-first"
+                sentence.startsWith("확인 가능한 ") -> "coverage-first"
+                Regex("^\\d+/\\d+개 항목의").containsMatchIn(sentence) -> "item-first"
+                else -> "metric-first"
+            }
+        }.toSet()
+        assertEquals("All four professional metric-summary structures should be represented: $firstSentences",
+            setOf("evidence-first", "coverage-first", "item-first", "metric-first"), sentenceShapes)
     }
 
     @Test fun lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory() {
