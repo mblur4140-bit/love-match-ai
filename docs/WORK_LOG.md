@@ -20078,3 +20078,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `9623dc1d3145e181ebce4903592f5e6067260479`.
 - 결과 소스·테스트·상태/재개 문서 커밋: `de857404f2811d0490c18356a7417e0207f6437a`.
 - 검증 상태: 브랜치 반영 확인. 새 CI 결과는 아직 확인 전이며 통과로 간주하지 않는다. APK 패키징 및 실제 Android 기기/에뮬레이터 렌더링 미실시.
+
+
+## 2026-12-27 16:49:23 KST — 그래프 대비 문장 중복 방지 및 중간 tree 복구
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)의 일반·전문 리포트 상세.
+- 대형 기능 모듈: 공통 Draft 리포트 벡터 시각화와 본문 대비 문장 중복 제어.
+- 세부 모듈: `NeonReportVisuals.kt`의 `reportNarrativeAlreadyExplainsSignalContrast`, `ReportSignalContrastNote`; `NeonAssessmentDesignTest.kt`; `docs/CURRENT_WORK_STATE.md` 14-78; `docs/RESUME.md`.
+- 사용자 요청/이유: 그래프의 특별 발견 전달력을 높이되 본문과 동일한 영역 대비를 반복하지 않도록 한다.
+- 추가 발견: route별 narrative planner와 story composer가 일부 검사에서 동일 두 영역의 비교를 이미 생성한다. 그래프 보조 문장이 이를 반복할 수 있어 본문 한 문단에 두 영역명과 대비 표현이 함께 있는지 확인하는 억제 가드를 추가했다.
+- 복구 기록: 직전 로그 전용 커밋 `99cf5ccea363fe0a548a710f53a448b585111451` 생성 시 이전 root tree를 base로 사용해 직전 코드·상태 파일을 결과 tree에서 누락시켰다. 이 사실을 commit diff로 확인한 즉시, 현재 tip을 base로 다시 적용해 소스·테스트·상태/재개 문서를 복구하고 중복 방지 가드를 포함했다. 과거 WORK_LOG 기록은 보존했다. 해당 중간 커밋은 대비 기능 검증 대상으로 인정하지 않는다.
+- 기준 HEAD: `99cf5ccea363fe0a548a710f53a448b585111451`.
+- 결과 소스·테스트·상태/재개 복구 커밋: `79f881464db7e7d5622f0682a8cfb3fe0dc1cc83`.
+- 검증 상태: 복구 커밋 브랜치 반영 확인. CI 결과 대기. 이전 run `52076883679`는 중간 tree를 대상으로 실행됐으므로 대비 기능 검증으로 인정하지 않는다. APK 패키징 및 실제 Android 렌더링 미실시.
