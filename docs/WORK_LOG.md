@@ -21400,3 +21400,31 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 두 assertion에 실패 시 GENERAL/PROFESSIONAL 전체 실제 리포트 텍스트를 출력하는 메시지를 추가했다. 조건을 약화하거나 테스트를 삭제하지 않았다.
 - 결과 커밋: `d5750febcfc2a2b2d43be20f8484cf8aa097a383`.
 - 검증 상태: CI run 3935/3936에서 동일 2개 실패가 재현됨. 원인 텍스트를 확인하기 위한 진단 변경이며, 최신 HEAD CI 대기. APK 패키징 미실시.
+
+
+### 2026-12-27 22:14:54 KST — 전문 리포트 영역별 고유 근거 요약과 metric 경계 재설계
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), ACTIVE Draft 18개 검사 전문 리포트.
+- 대형 모듈: DraftAssessmentScoring의 domainNarrative / professionalDomainEvidenceSummary.
+- 작은 세부 모듈: 전문판의 metric별 점수화 근거량·중앙 범주/평균·해석 경계 문장.
+- 사용자 요청/이유: 42개 실제 생성 본문 1차 감사에서 전문판이 일반판의 `storyScene + storyLevel` 문장을 그대로 반복하는 경우가 다수 확인됐다. 전문판은 문장 길이를 늘리는 대신 다른 정보를 제공해야 한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`; 회귀 파일 `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `87576df6ac8d91e4099b0ae5e45fe2c92d5558f0`.
+- 변경: 일반판은 기존 생활 장면+해석 서술을 유지하고, 충분한 근거가 있는 전문판은 같은 storyLevel을 반복하지 않고 해당 영역의 점수화 근거 수/전체 수와 중앙 응답 범주 또는 평균을 제시한다. metric/meaning에 따라 빈도·발생 횟수·주변 관찰·동의·영향·기간·양·행동 경험의 경계를 구분한다. 자원 빈도/자원 동의/특성 패턴 빈도/특성 패턴 동의의 metric label도 구체화했다. 전문판에도 장면 맥락은 남긴다. 저근거 경로는 개별 미점수화 항목 수를 계속 알리되 의미별 일반화 경계와 중복되는 범용 caveat는 제거했다. ordinal facet은 평균이 아닌 중앙 범주를 사용한다.
+- 관련 커밋: `51f57b3c349fabb57f0f2a211d06023cfdffb98c`(전문 서술 refactor), `d4020fbd6b7f0edcfb03675b18e649cfe448b5c8`(중복 방지 테스트), `c6b075a139c6d3578d2371c6b118fb9df7b53262`(기분/불안 중앙 범주 전문 테스트), `d3bc512b3a07eb67192ebcf53a6d0c53a529d6c4`(metric 경계), `fa28f42e32b0a62d9a8648b8ce27f8c668186fb0`(장면/미점수 수 유지), `bb41fb1717bd248848baedf559a164cab2728e05`(중복 caveat 테스트), `b66f2ac380d9392d76c2b1108309c7f49f3ce89c`(수면 중앙 범주 테스트), `f3697090ef1d7757803a624eddd035a74e207dae` 및 `2a427738f6e34ecedd87e42925e3f94fdafd9a04`(전문 패턴 경계/검증), `6564f78bfbb1787a19f6482a090583c9445fb889`(자원·패턴 metric label 정밀화).
+- 검증 상태: 중간 CI run 3946 (`52113281736`)은 후속 수정 전 547개 테스트 중 2개 실패(반복 보고 표현, BIP ordinal 경계 기대값). 후속 수정 후 최신 HEAD CI run 3951 (`52113888130`) 진행 중. APK 패키징 미실시.
+
+
+### 2026-12-27 22:14:54 KST — 보고 과정처럼 들리는 수동 표현과 BIP 순서형 경계 assertion 정리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), 음주·행동 경험 및 양극성 기분 변화 전문 문장.
+- 대형 모듈: DraftAssessmentScoring의 storyLevel 및 professionalDomainEvidenceSummary.
+- 작은 세부 모듈: 음주 관련 생활 차질 서술과 행동/동의 metric boundary, BIP 기간 facet 테스트.
+- 이유: CI run 3946의 잔여 실패를 좁히는 과정에서 '보고됐어요/자기보고된' 표현이 보고서 작성 과정처럼 읽힐 수 있고, BIP 지속기간은 순서형 중앙 범주 경로이므로 일반화 경계 assertion도 그 경로에 맞춰야 함을 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `d3bc512b3a07eb67192ebcf53a6d0c53a529d6c4`.
+- 변경: 음주 관련 생활 차질의 '보고' 표현을 '나타나다'로 바꾸고, 전문 행동 경험 metric의 '자기보고된'을 '행동 경험의 정도'로 바꿨다. BIP 지속기간 저근거 테스트는 해당 metric의 중앙 범주 경계 문구를 확인하도록 수정했다. 점수/질문/선택지는 변경하지 않았다.
+- 결과 커밋: source `97e46c9eda6bf3d80222e4f7900b0f86d303244b`; test `f145c05bab990ac8a65559082f8d3e02e88d3a4f`.
+- 검증 상태: 최신 HEAD `6564f78bfbb1787a19f6482a090583c9445fb889`; run 3951 (`52113888130`) 진행 중. APK 패키징 및 실기기 QA 미실시.
