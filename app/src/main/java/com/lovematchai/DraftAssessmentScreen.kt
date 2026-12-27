@@ -33,7 +33,7 @@ internal fun ordinalDraftDomainMedian(domain: DraftDomainResult): Int? {
         .filter { it in 0.0..4.0 && it % 1.0 == 0.0 }
         .sorted()
         .toList()
-    if (sorted.isEmpty()) return null
+    if (sorted.size < 3) return null
     return sorted[(sorted.size - 1) / 2].toInt()
 }
 
