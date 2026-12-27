@@ -19851,3 +19851,25 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋: `ad1707fbadceebf3affc43c9967948c662e80538`.
 - 테스트 커밋: `b1277e0211a2c7844bafade6550a71ca3ece0150`.
 - 검증 상태: 변경 소스·테스트 원문 재조회로 수정 위치 확인. CI run `52072401308`은 이전 OneStage 변경에 대해 진행 중이며, 이번 후속 테스트 커밋의 CI는 별도 확인 필요. APK packaging 및 실기기 렌더링 없음.
+
+
+
+## 2026-12-27 16:08:18 KST — OneStage 전문 문단별 근거 도입과 Draft 자폐 일반 설명 회귀 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI·ADHD·사이코패스 결과 및 Draft 자폐 스펙트럼 특성 결과 → 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 일반·전문 서술 생성 및 회귀 테스트.
+- 세부 모듈: `OneStageAssessment.kt`의 `oneStageDomainNarrative`; `DraftAssessmentScoring.kt`의 route 135 `assessmentSpecificReadingFrame`; `OneStageNarrativeContextTest.kt`; `AssessmentEvidenceTagsTest.kt`; `DraftAssessmentBankTest.kt`.
+- 사용자 요청/이유: 전문 리포트가 일반 리포트와 중복되지 않고 검사별 실제 측정 근거를 제공하는지 검증한다.
+- CI 실패 근거:
+  - run `52072401308`: 523 tests 중 3개 실패. 전문 OneStage 문단 도입부가 모든 영역에서 동일해 고유 도입부 검사가 실패했고, NBTI 테스트가 일반 리포트에 존재하지 않는 문장을 기대했으며, 기존 테스트가 전문 리포트에도 일반 장면 문장이 반복되어야 한다고 가정했다.
+  - run `52072735381`: 523 tests 중 4개 실패. 위 3개 외 route 135 일반 프레임에서 빠진 중립 특성/실제 생활 영향 구분 표현을 기존 품질 테스트가 검출했다.
+- 수정:
+  - 전문 NBTI 영역 문장은 축 이름을 포함한 선호 방향·평균 신호·근거 수로 시작한다.
+  - 전문 ADHD·사이코패시 영역 문장은 영역명을 포함한 평균·점수화 항목 수로 시작한다. 각 영역별 도입부가 달라지고 일반 장면/관찰 문장을 복제하지 않는다.
+  - 회귀 테스트는 일반 장면은 일반에 남고 전문에는 측정 근거와 영역별 고유 도입부가 나타나는지 확인하도록 실제 계약에 맞게 수정했다.
+  - route 135 일반 읽기 핵심에 구조화된 안내 선호·깊은 관심·반복 활동은 그 자체로 장애를 뜻하지 않으며 실제 생활 영향과 구분한다는 설명을 복구·명료화했다. 전체 개요 문단을 제거한 뒤에도 중요한 해석 경계가 유지되도록 했다.
+- 기준 HEAD: `49ecb8b630791942a96527236592aca915f260db`.
+- 소스 커밋: OneStage `cb1d0715833ffe2344d383f2b653094f54873501`; Draft `b6e3860a55a2e1b56d51bbacc65202430092f3f1`.
+- 테스트 커밋: `e1140b555993fce52b7b2eaf7ac00c85adc8d11a`, `6102b5585194a51963b196dba71bb4f9ee1bfb7e`, `b238c3d4aa117fc2f9042f4116c8d641f659e80f`.
+- 검증 상태: 실패 로그의 테스트명·행 번호를 확인하고 원인을 수정했다. 후속 CI run `52072973128`은 위 마지막 자폐 일반 프레임 보완 이전 커밋을 대상으로 실행 중이며, 최신 변경 포함 CI 결과를 별도 확인한다. APK packaging·실기기 렌더링 없음.
