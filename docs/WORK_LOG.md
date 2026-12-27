@@ -22246,3 +22246,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 자기존중감·스트레스·소진·수면·섭식의 기존 일반판 도입 focus를 새 장면 중심 첫 문장으로 갱신했다. 전문 측정 해석 기대값과 점수/측정 경계 테스트는 유지했다.
 - 결과 커밋: `2493f4f02d688cdda72c6c3cb42b24fe7af8c4d5`.
 - 검증 상태: 테스트 저장 확인. CI 실행 결과 대기.
+
+
+### 2026-12-28 00:32:40 KST — NBTI 일반판 장면 회귀 기대값 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·NBTI 상세/일반 리포트(114).
+- 대형 기능 모듈: OneStage NBTI 선택 맥락 서술 회귀.
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.nbtiReportUsesSelectedAnswerContextWhenAxisMeanIsUnchanged`.
+- 사용자 요청/이유: CI에서 기존 NBTI 일반판 장면 assertion이 실제 현재 생성 문장과 불일치하는 것을 확인해 기대값을 생성기와 맞춘다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`.
+- 기준 SHA: `8933424e687371a546f4607a1aff6552713bcb84`.
+- 변경: 오래된 “사람들과 에너지를 주고받는 장면” 기대 문구 2건을 실제 `oneStageStoryScene`의 “혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름”으로 갱신했다. 생산 코드와 점수·태그는 변경하지 않았다.
+- 결과 커밋: `34fd0fc9684913c17134f3585dbe108e977f6d5b`.
+- 검증 상태: 테스트 저장 확인. CI 대기.
