@@ -20662,3 +20662,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 59eb5371240de64c1380a093f6820004739fc39e.
 - 결과 테스트 커밋: 3ec3512e9331dd5fc7fdb71a77aefbb310a8832b.
 - 검증 상태: 테스트 소스 저장 성공. Kotlin compile 및 전체 unit test CI는 실행/완료 전이다.
+
+
+### 2026-12-27 18:50:29 KST — 두 응답 테스트의 Draft 대상 수 기대값을 구조 기반으로 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 근거량 회귀 단위 테스트.
+- 세부 모듈: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — twoResponsesRemainInsufficientForRepeatedOrCrossDomainDiscoveries.
+- 사용자 요청/이유: 첫 CI에서 검사 본문 검증은 통과했으나 Draft 반복 facet 대상 수를 15개로 고정한 집계 기대값이 실제 2개 근거 기준과 맞지 않았다.
+- 발견: 기존 15개 CORE_PATTERN 대상은 3개 이상 근거 기준이다. 2개 근거 기준에서는 일부 자원 중심 검사도 비자원 facet 2개를 가질 수 있어 대상 수가 달라질 수 있다.
+- 변경: 고정된 15/3 집계를 제거하고, Draft 18개 전체가 테스트된 검사 또는 반복 비자원 facet이 없는 명시적 제외 검사로 정확히 한 번 분류되는지 검증한다. 제외 경로는 기존 자원 중심 3개 검사 범위 안에 있어야 한다는 조건을 유지한다.
+- 기준 커밋: 38c61e704c6dc5f01583f5b2e61cf25d7da3833c.
+- 결과 테스트 커밋: 2a9725ab39a92a6e22c52739bb2ec41c733d5796.
+- 검증 상태: 테스트 기대값 수정 및 저장 성공. 앞선 CI run 52090280543은 537 tests 중 이 집계 assertion 하나가 실패했으며, 테스트 본문 로직 오류로 단정하지 않는다. 수정 커밋의 CI는 확인 전이다.
