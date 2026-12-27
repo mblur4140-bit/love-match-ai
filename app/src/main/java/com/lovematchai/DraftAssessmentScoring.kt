@@ -1547,7 +1547,7 @@ internal object DraftAssessmentEngine {
         return if (professional) {
             "하루 중 반복 사고·행동이 차지하는 시간 부담은 $level 범위입니다. 이 값은 하루의 시간 사용량을 보여주며, 경험이 며칠간 이어진 기간이나 임상적 중증도를 뜻하지 않습니다. 근거가 제한적이므로 영역 전체의 반복 양상으로 일반화하지 않습니다."
         } else {
-            "하루 중 반복 사고·행동이 차지한 시간은 이번 한 문항에서 $level 범위로 나타났어요. 하루의 시간 부담을 보여주는 단서이지, 이런 경험이 며칠 동안 이어졌는지나 진단적 심각도를 뜻하지는 않아요."
+            "하루 중 반복 사고·행동이 차지하는 시간 부담은 $level 범위예요. 이는 하루의 시간 사용량을 보여주며, 이런 경험이 며칠 동안 이어졌는지나 진단적 심각도를 뜻하지는 않아요."
         }
     }
 
@@ -1626,7 +1626,7 @@ internal object DraftAssessmentEngine {
         return if (professional) {
             "점수화된 ${metric} 지표 ${domain.scoredCount}개의 측정값은 $level 범위입니다. $meaningNote 이 범위는 해당 세부 주제에서 해석할 수 있는 근거만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
         } else {
-            "현재 확보된 ${domain.scoredCount}개 항목에서 ${metric}은 $level 범위입니다. $meaningNote 근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."
+            "현재 확보된 ${domain.scoredCount}개 항목의 ${metric} 측정값은 $level 범위입니다. $meaningNote 근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."
         }
     }
 
