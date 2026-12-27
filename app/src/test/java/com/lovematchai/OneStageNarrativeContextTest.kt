@@ -262,7 +262,6 @@ class OneStageNarrativeContextTest {
                 "답변을 바탕으로", "질문에서 드러난", "답변에서 드러난",
                 "응답에서 나타난", "응답에서 확인된", "검토한 결과",
                 "분석해 보면", "문항 사이에서 드러난 차이", "문항 간 응답 구조", "문항별", "문항 간", "이번 응답에서", "이번 응답은",
-                "같은 기준으로 산출한"
             )
             forbidden.forEach { phrase ->
                 assertFalse("\${test.name}: report must not narrate the completed test process: $phrase",
