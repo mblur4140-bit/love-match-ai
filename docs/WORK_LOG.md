@@ -17612,3 +17612,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `fa33f9854a6cdbe97483f5d5bef28d9a41cd0166`.
 - 결과 커밋 SHA: `fa33f9854a6cdbe97483f5d5bef28d9a41cd0166`.
 - 검증 상태: RESUME에 실제 CI 스냅샷을 반영했다. #3264는 아직 실행 중이며 성공 미확정.
+
+
+## 2026-12-27 10:26:56.459 KST — 광고 RPC 세션 갱신 수정 CI 결과 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: 광고 정책 RPC 인증 세션 갱신 및 ACTIVE 리포트 CI
+- 작은 세부 모듈: AdRuntimeConfigApi, AssessmentReportAdGateTest, CI #3264
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 광고 OFF 전문 리포트 접근 수정의 최신 검증 결과와 재개 위치를 보존한다.
+- 변경 내용: #3264가 Kotlin 컴파일과 447개 테스트 실행까지 통과했으나 기존 리포트 서술 테스트 10건 실패로 전체 CI failure임을 구분 기록했다. 광고 게이트/세션 갱신 테스트는 실패 목록에 없음을 기록했다.
+- 기준 HEAD SHA: `6a26f07e5d15bd2137ab6209faef316ba467b30f`.
+- 결과 커밋 SHA: `b6c4de6f64a9f9d66d21305ea0c6bd6c3bab894a`.
+- 검증 상태: GitHub Actions 로그에서 컴파일 단계 성공, 447 tests/10 failures 및 실패 클래스 목록을 확인했다. 최신 HEAD #3265는 queued이며 APK/실기기 검증은 미수행.
