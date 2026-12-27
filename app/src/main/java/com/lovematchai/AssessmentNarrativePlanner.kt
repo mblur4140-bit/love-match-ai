@@ -169,25 +169,25 @@ internal object AssessmentNarrativeInsightComposer {
                         "음의 방향과 양의 방향 선호가 함께 나타나고 중간 선택은 드문 양끝 집중형입니다."
                     metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
                         shape == ResponseDistributionShape.LOWER_CLUSTERED ->
-                        "음의 방향 선호 응답이 더 많이 나타난 분포입니다."
+                        "음의 방향 선호가 중심을 이루는 분포입니다."
                     metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
                         shape == ResponseDistributionShape.UPPER_CLUSTERED ->
-                        "양의 방향 선호 응답이 더 많이 나타난 분포입니다."
+                        "양의 방향 선호가 중심을 이루는 분포입니다."
                     else -> when (shape) {
-                        ResponseDistributionShape.POLARIZED -> "응답은 낮은 쪽과 높은 쪽에 몰리고 중간 응답은 드문 양끝 집중형입니다."
-                        ResponseDistributionShape.CENTERED -> "중간 수준의 응답이 절반 이상을 차지하는 분포입니다."
-                        ResponseDistributionShape.LOWER_CLUSTERED -> "응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."
-                        ResponseDistributionShape.UPPER_CLUSTERED -> "응답이 높은 구간에 상대적으로 많이 모인 분포입니다."
-                        ResponseDistributionShape.MIXED -> "응답은 여러 구간에 나뉘어 분포합니다."
+                        ResponseDistributionShape.POLARIZED -> "측정값은 낮은 구간과 높은 구간에 몰리고 중간 구간은 드문 양끝 집중형입니다."
+                        ResponseDistributionShape.CENTERED -> "중간 수준의 값이 절반 이상을 차지하는 분포입니다."
+                        ResponseDistributionShape.LOWER_CLUSTERED -> "측정값이 낮은 구간에 상대적으로 많이 모인 분포입니다."
+                        ResponseDistributionShape.UPPER_CLUSTERED -> "측정값이 높은 구간에 상대적으로 많이 모인 분포입니다."
+                        ResponseDistributionShape.MIXED -> "측정값은 여러 구간에 나뉘어 분포합니다."
                     }
                 }
                 val interpretation = when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
-                        "낮은 신호와 높은 신호가 함께 확인되어 평균만으로 문항별 차이를 대표하기 어렵습니다."
+                        "낮은 측정값과 높은 측정값이 함께 나타나 평균만으로 세부 양상의 차이를 대표하기 어렵습니다."
                     AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "응답 범위가 좁아 문항별 신호가 비교적 일정하게 모였습니다. 이 일관성은 해당 영역의 측정 문항 안에서 확인된 것이며 다른 생활 장면까지 일반화하지 않습니다."
+                        "측정값의 범위가 좁아 해당 영역 안에서 양상이 비교적 일정합니다. 이 일관성을 다른 생활 장면까지 일반화하지 않습니다."
                     else ->
-                        "문항 간 ${metricText} 차이가 확인됩니다. 평균은 중심 경향을 보여 주지만 각 문항의 응답 차이도 함께 살펴야 합니다."
+                        "세부 주제 사이에 ${metricText} 차이가 있습니다. 평균은 중심 경향을 보여 주지만 세부 양상의 차이도 함께 고려해야 합니다."
                 }
                 "${candidate.insight.title}: $distribution $shapeText $interpretation" +
                     (contextContrast?.professionalText?.let { " $it" } ?: "") +
@@ -405,11 +405,11 @@ internal object AssessmentNarrativeInsightComposer {
         return when (shape) {
             ResponseDistributionShape.POLARIZED -> when (metric) {
                 EvidenceMetric.OCCURRENCE_COUNT ->
-                    "변화 시기가 거의 없었다는 응답과 여러 차례 있었다는 응답이 함께 있어요."
+                    "변화가 거의 없었던 때와 여러 차례 나타난 때가 함께 있어요."
                 EvidenceMetric.OBSERVATION_COUNT ->
-                    "주변에서 변화를 알아차렸다는 언급이 적은 응답과 여러 차례 있었다는 응답이 함께 있어요."
+                    "주변에서 변화를 알아차리는 일이 드문 경우와 여러 차례 포착되는 경우가 함께 있어요."
                 EvidenceMetric.FREQUENCY ->
-                    "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요. 중간 정도의 빈도 응답은 드물어요."
+                    "경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요. 중간 정도의 빈도는 드문 편이에요."
                 EvidenceMetric.AGREEMENT ->
                     "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요. 중간 입장은 드물어요."
                 EvidenceMetric.IMPACT ->
@@ -419,75 +419,75 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.EXPERIENCE_INTENSITY ->
                     "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
                 EvidenceMetric.QUANTITY ->
-                    "적은 양을 마신 응답과 많은 양을 마신 응답이 함께 있어요."
+                    "술을 마신 날의 음주량이 적은 경우와 많은 경우가 함께 나타나요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    "낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 응답은 드물어요."
+                    "낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 수준은 드물어요."
                 } else {
-                    "익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요."
+                    "익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 양상은 드물어요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."
             }
             ResponseDistributionShape.CENTERED -> when {
                 assessmentId == "assessment-psychopathy" && range >= 3.0 ->
-                    "중간 수준의 선택 경향 응답이 중심이지만, 일부 문항에서는 차이가 크게 나타나요."
+                    "중간 수준의 선택 경향이 중심이지만, 일부 세부 주제에서는 차이가 크게 나타나요."
                 assessmentId == "assessment-psychopathy" ->
-                    "중간 수준의 선택 경향 응답이 중심이에요."
+                    "중간 수준의 선택 경향이 중심이에요."
                 metric == EvidenceMetric.DIRECTIONAL_PREFERENCE && range >= 3.0 ->
-                    "중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."
+                    "중간 선택이 중심이지만, 일부 세부 주제에서는 선호 방향이 크게 달라져요."
                 metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                     "중간 선택이 중심을 이루고 양쪽 선호의 차이는 비교적 완만해요."
                 range >= 3.0 -> when (metric) {
                     EvidenceMetric.OCCURRENCE_COUNT ->
-                        "변화 시기의 발생 횟수는 중간 범위가 중심이지만, 문항에 따라 차이가 있어요."
+                        "변화 시기의 발생 횟수는 중간 범위가 중심이지만, 세부 주제에 따라 차이가 있어요."
                     EvidenceMetric.OBSERVATION_COUNT ->
-                        "주변에서 변화를 알아차렸다고 언급한 횟수는 중간 범위가 중심이지만, 문항에 따라 차이가 있어요."
+                        "주변에서 변화를 알아차리는 일은 중간 범위가 중심이지만, 세부 주제에 따라 차이가 있어요."
                     EvidenceMetric.FREQUENCY ->
-                        "경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."
+                        "경험 빈도는 중간 수준이 중심이지만, 일부 세부 주제에서는 발생 빈도가 크게 달라져요."
                     EvidenceMetric.AGREEMENT ->
-                        "동의 수준은 중간에 모여 있지만, 일부 문항에서는 받아들이는 정도가 크게 달라져요."
+                        "동의 수준은 중간에 모여 있지만, 일부 세부 주제에서는 받아들이는 정도가 크게 달라져요."
                     EvidenceMetric.IMPACT ->
-                        "일상에 미치는 영향은 중간 수준이 중심이지만, 일부 문항에서는 영향의 크기가 크게 달라져요."
+                        "일상에 미치는 영향은 중간 수준이 중심이지만, 일부 세부 주제에서는 영향의 크기가 크게 달라져요."
                     EvidenceMetric.DURATION ->
-                        "경험이 이어지는 시간은 중간 수준이 중심이지만, 일부 문항에서는 지속 시간이 크게 달라져요."
+                        "경험이 이어지는 시간은 중간 수준이 중심이지만, 일부 세부 주제에서는 지속 시간이 크게 달라져요."
                     EvidenceMetric.EXPERIENCE_INTENSITY ->
                         "체감 강도는 중간 수준이 중심이지만, 일부 문항에서는 강도가 크게 달라져요."
                     EvidenceMetric.QUANTITY ->
-                        "술을 마신 날의 음주량은 중간 수준이 중심이지만, 일부 응답에서는 차이가 있어요."
+                        "술을 마신 날의 음주량은 중간 수준이 중심이지만, 세부 주제에 따라 차이가 있어요."
                     EvidenceMetric.ENDORSED_BEHAVIOR ->
-                        "실행의 수월함은 중간 수준을 중심으로 나타나지만, 일부 문항에서는 실행의 어려움이 크게 달라져요."
+                        "실행의 수월함은 중간 수준이 중심이지만, 일부 세부 주제에서는 어려움의 크기가 달라져요."
                     EvidenceMetric.DIRECTIONAL_PREFERENCE ->
-                        "중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."
+                        "중간 선택이 중심이지만, 일부 세부 주제에서는 선호 방향이 크게 달라져요."
                 }
-                else -> "중간 수준의 응답이 중심을 이루고 있어요."
+                else -> "중간 수준이 중심을 이루고 있어요."
             }
             ResponseDistributionShape.LOWER_CLUSTERED -> when (metric) {
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기가 적게 보고됐다는 응답이 더 많아요."
-                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 언급이 적은 응답이 더 많아요."
-                EvidenceMetric.FREQUENCY -> "이런 경험이 드물게 나타난다는 응답이 더 많아요."
-                EvidenceMetric.AGREEMENT -> "이 설명에 쉽게 동의하기 어렵다는 응답이 더 많아요."
-                EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크지 않다는 응답이 더 많아요."
-                EvidenceMetric.DURATION -> "경험이 비교적 짧게 이어진다는 응답이 더 많아요."
-                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오지는 않는다는 응답이 더 많아요."
-                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 적다는 응답이 더 많아요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 시기는 드문 편이에요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 드문 편이에요."
+                EvidenceMetric.FREQUENCY -> "이런 경험은 드물게 나타나는 편이에요."
+                EvidenceMetric.AGREEMENT -> "이 설명은 자신의 모습과 맞닿는 정도가 낮아요."
+                EvidenceMetric.IMPACT -> "일상에 미치는 영향은 크지 않은 편이에요."
+                EvidenceMetric.DURATION -> "경험은 비교적 짧게 이어지는 편이에요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오는 순간은 많지 않아요."
+                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량은 적은 편이에요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    "해당 행동이나 선택 경향은 낮은 쪽 응답이 더 많아요."
+                    "해당 행동이나 선택 경향은 낮은 편이에요."
                 } else {
-                    "실행 부담은 낮은 쪽 응답이 더 많아요."
+                    "실행 부담은 낮은 편이에요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
                 EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기가 여러 차례 보고됐다는 응답이 더 많아요."
                 EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 언급이 많다는 응답이 더 많아요."
-                EvidenceMetric.FREQUENCY -> "이런 경험이 자주 나타난다는 응답이 더 많아요."
+                EvidenceMetric.FREQUENCY -> "이런 경험은 자주 나타나는 편이에요."
                 EvidenceMetric.AGREEMENT -> "이 설명이 마음에 와닿는다는 응답이 더 많아요."
-                EvidenceMetric.IMPACT -> "일상에 미치는 영향이 크다는 응답이 더 많아요."
-                EvidenceMetric.DURATION -> "경험이 오래 이어진다는 응답이 더 많아요."
-                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가온다는 응답이 더 많아요."
-                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 많다는 응답이 더 많아요."
+                EvidenceMetric.IMPACT -> "일상에 미치는 영향이 큰 편이에요."
+                EvidenceMetric.DURATION -> "경험이 오래 이어지는 편이에요."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오는 순간이 많은 편이에요."
+                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량은 많은 편이에요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
-                    "해당 행동이나 선택 경향은 높은 쪽 응답이 더 많아요."
+                    "해당 행동이나 선택 경향은 높은 편이에요."
                 } else {
                     "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
                 }
@@ -498,7 +498,7 @@ internal object AssessmentNarrativeInsightComposer {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "변화 시기의 발생 횟수는 문항 전반에서 비슷하게 보고돼요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "변화 시기가 거의 없었다는 응답과 여러 차례 있었다는 응답이 함께 있어요."
+                        "변화가 거의 없었던 때와 여러 차례 나타난 때가 함께 있어요."
                     else -> "변화 시기의 발생 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요."
                 }
                 EvidenceMetric.OBSERVATION_COUNT -> when {
@@ -547,7 +547,7 @@ internal object AssessmentNarrativeInsightComposer {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "술을 마신 날의 음주량은 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "적은 양을 마신 응답과 많은 양을 마신 응답이 함께 있어요."
+                        "술을 마신 날의 음주량이 적은 경우와 많은 경우가 함께 나타나요."
                     else -> "술을 마신 날의 음주량은 대체로 비슷하지만, 응답에 따라 차이가 있어요."
                 }
                 EvidenceMetric.ENDORSED_BEHAVIOR -> when {
