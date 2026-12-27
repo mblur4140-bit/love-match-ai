@@ -20760,3 +20760,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 8122882f89f6a16259b9bc8bbcaff4b87dddd239.
 - 결과 커밋: 0bc62301db253cbf5031642a8927a18e908bbe30.
 - 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 19:03:59 KST — CURRENT_WORK_STATE 14-94에 OneStage 검사별 서술 테스트 인벤토리 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — OneStage 3개 리포트 테스트 인벤토리.
+- 세부 모듈: docs/CURRENT_WORK_STATE.md 14-94.
+- 사용자 요청/이유: OneStage 3개 검사의 실제 특별 발견·일반/전문 서술 검증이 어느 테스트 파일에 있는지 확인해 중복 구현을 방지한다.
+- 변경: OneStageNarrativeContextTest.kt 17개 테스트에서 NBTI 4축 조합, ADHD 6단계 연결·신호 밴드, 사이코패시 4개 독립 렌즈·분포 폭, 일반/전문 장면·제목 정합성 및 메타 표현 금지를 확인한 내용을 기록했다. 자동 테스트와 사람의 최종 문장 검수를 구분했다.
+- 기준 커밋: 8122882f89f6a16259b9bc8bbcaff4b87dddd239.
+- 결과 커밋: 36ced8870cc53d15fc7f11bdf533a0f90c388e47.
+- 검증 상태: 상태 문서 저장 성공. 기준 HEAD CI 52091272264 completed/success에서 해당 테스트 파일이 포함된 전체 unit test task 성공을 확인했다.
