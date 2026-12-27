@@ -211,23 +211,35 @@ internal object AssessmentNarrativeInsightComposer {
                 val interpretation = if (ordinalCategories) {
                     when (state) {
                         AssessmentFacetPatternState.OPPOSING_RESPONSES ->
-                            "낮은 범주와 높은 범주가 함께 있어 하나의 중앙 범주만으로 세부 양상을 대표하기 어렵습니다."
+                            "${candidate.insight.title}에서는 낮은 범주와 높은 범주가 함께 나타나, 중앙 범주 하나로 세부 양상을 대표하기 어렵습니다."
                         AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                            "응답 범주의 폭이 좁아 해당 영역 안에서 양상이 비교적 일정합니다. 이를 다른 생활 장면까지 일반화하지 않습니다."
+                            "${candidate.insight.title}의 응답 범주는 좁은 폭에 모여 있습니다. 이 결과는 해당 영역 안의 양상이 비교적 일정하다는 뜻이며, 다른 생활 장면까지 같다고 단정할 수는 없습니다."
                         else ->
-                            "세부 주제 사이에 ${categoryLabel} 범주 차이가 있습니다. 범주 사이 간격이 같다고 가정하지 않으며 상황별 차이도 함께 고려해야 합니다."
+                            "${candidate.insight.title}의 세부 주제 사이에는 ${categoryLabel} 범주 차이가 있습니다. 범주 사이 간격을 동일하게 보지 말고 상황별 차이도 함께 살펴야 합니다."
                     }
                 } else when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
-                        "낮은 측정값과 높은 측정값이 함께 나타나 평균만으로 세부 양상의 차이를 대표하기 어렵습니다."
+                        "${candidate.insight.title}에서는 낮은 값과 높은 값이 함께 나타나, 평균 하나로 세부 차이를 대표하기 어렵습니다."
                     AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "측정값의 범위가 좁아 해당 영역 안에서 양상이 비교적 일정합니다. 이 일관성을 다른 생활 장면까지 일반화하지 않습니다."
+                        "${candidate.insight.title}의 측정값은 좁은 범위에 모여 있습니다. 이번 영역 안에서는 비교적 일정한 양상이지만, 다른 상황에서도 같다고 볼 수는 없습니다."
                     else ->
-                        "세부 주제 사이에 ${metricText} 차이가 있습니다. 평균은 중심 경향을 보여 주지만 세부 양상의 차이도 함께 고려해야 합니다."
+                        "${candidate.insight.title}의 세부 주제 사이에는 ${metricText} 차이가 있습니다. 평균은 중심 경향을 보여 주므로, 세부 차이도 함께 살펴야 합니다."
+                }
+                val interpretationLimit = when {
+                    ordinalAgreement ->
+                        "${candidate.insight.title}의 동의 차이는 진술에 대한 반응을 보여 줄 뿐, 실제 행동이나 성격을 확정하지 않습니다."
+                    ordinalCompositeImpact ->
+                        "${candidate.insight.title}의 영향 차이는 보고된 생활 부담을 나타내며, 원인이나 임상적 심각도를 판정하지 않습니다."
+                    ordinalFrequency ->
+                        "${candidate.insight.title}의 빈도 차이는 경험이 나타난 정도를 보여 줄 뿐, 그 원인이나 진단을 설명하지 않습니다."
+                    metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
+                        "${candidate.insight.title}의 선호 방향은 선택 경향을 보여 주며, 실제 행동이나 관계의 결과를 예측하지 않습니다."
+                    else ->
+                        "${candidate.insight.title}에서 나타난 측정 차이만으로 특정 상황의 원인이나 고정된 특성을 단정할 수 없습니다."
                 }
                 "${candidate.insight.title}: $distribution $shapeText $interpretation" +
                     (contextContrast?.professionalText?.let { " $it" } ?: "") +
-                    " 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
+                    " $interpretationLimit"
             }
         }
         return narratives + listOfNotNull(
