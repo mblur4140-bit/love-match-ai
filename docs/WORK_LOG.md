@@ -20624,3 +20624,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 6e595f1d1da3cb1692c542a912550437ddb952c5.
 - 결과 커밋: 8f2e4e9db87201ae9935e75abdcba7518e201442.
 - 검증 상태: 체크리스트 저장 성공. 테스트 CI run 52089649439 성공을 재확인했다. 최신 문서 커밋 CI는 별도 확인한다.
+
+
+### 2026-12-27 18:46:09 KST — 특별 발견 매트릭스에 21개 무응답·단일 응답·메타 서술 검증 근거 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 검사별 결과 → 내 리포트(11).
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 특별 발견·근거 검증.
+- 세부 모듈: docs/REPORT_DISCOVERY_MATRIX.md 공통 검증 상태.
+- 사용자 요청/이유: 코드·회귀 테스트에서 확인한 근거 부족 처리 결과를 21개 특별 발견 매트릭스와 연결한다.
+- 변경: 문서 최상단에 mandatory change-log/App page 헤더를 추가하고, 전량 미응답 21개, 단일 응답 21개, 검사 과정 메타 표현 42개 출력 회귀 검증 결과를 공통 검증 상태에 추가했다. 단일 Draft finding의 INSUFFICIENT/evidenceCount=1 보존을 명시했다.
+- 기준 커밋: 22ad25dc2d997f4bbcfe8f98558f964d0ed6391b.
+- 결과 커밋: efb0218500c6688df31a451093eef41091320b9b.
+- 검증 상태: 매트릭스 저장 성공. 관련 테스트 CI run 52088522454, 52089649439, 52088924825 성공을 확인했다. 최신 문서 커밋 CI는 별도 확인한다.
