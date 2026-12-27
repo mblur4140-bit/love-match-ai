@@ -76,7 +76,7 @@ class AssessmentNarrativeStoryIntegrationTest {
             assertTrue("route=$route", result.generalText.contains("영역별 빈도 대비"))
             assertTrue("route=$route", result.generalText.contains(higherDomain))
             assertTrue("route=$route", result.generalText.contains(lowerDomain))
-            assertTrue("route=$route", result.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
+            assertTrue("route=$route", result.professionalText.contains("영역 간 상대 대비"))
             assertTrue("route=$route", result.professionalText.contains("표준화된 하위척도 점수"))
         }
     }
@@ -93,7 +93,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
         val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
         assertFalse(partialResult.generalText.contains("영역별 빈도 대비"))
-        assertFalse(partialResult.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
+        assertFalse(partialResult.professionalText.contains("영역 간 상대 대비"))
 
         val tiedAnswers = frequencyContrastAnswers(test, "기분과 흥미", "관계와 일상 기능").toMutableList()
         val bodyHighAnswers = frequencyContrastAnswers(test, "몸과 생활 리듬", null)
@@ -103,7 +103,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
         val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
         assertFalse(tiedResult.generalText.contains("영역별 빈도 대비"))
-        assertFalse(tiedResult.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
+        assertFalse(tiedResult.professionalText.contains("영역 간 상대 대비"))
     }
 
     @Test fun reviewedFrequencyProfileContrastRejectsPolarizedFacetAverages() {
