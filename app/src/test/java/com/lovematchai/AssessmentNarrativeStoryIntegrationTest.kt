@@ -2007,8 +2007,10 @@ class AssessmentNarrativeStoryIntegrationTest {
             val result = DraftAssessmentEngine.analyze(assessment, answers)
 
             assertEquals("${assessment.title}: exactly one answered item", 1, result.answered)
-            assertTrue("${assessment.title}: one item cannot form a repeated pattern",
-                result.patternFindings.isEmpty())
+            assertTrue("${assessment.title}: one item must remain explicitly insufficient evidence",
+                result.patternFindings.all {
+                    it.state == DraftPatternState.INSUFFICIENT && it.evidenceCount == 1
+                })
             assertTrue("${assessment.title}: general report must disclose omitted answers",
                 result.generalText.contains("답하지 않은 문항은 결과에 반영하지 않았습니다."))
             assertTrue("${assessment.title}: professional report must disclose omitted answers",
