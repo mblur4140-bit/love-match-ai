@@ -488,7 +488,7 @@ internal object ProfessionalReportInsightBuilder {
                 insufficientEvidence ->
                     "이 질문에 직접 연결된 점수화 근거가 ${evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
                 else -> when (index) {
-                    0 -> personalProfile(record, relevantMeasures, scoredItems)
+                    0 -> personalProfile(record, relevantMeasures, scoredItems, answeredItems)
                     1 -> personalContrast(record, relevantMeasures, expectedIds)
                     else -> personalApplication(record, spec.applicationFocus, relevantMeasures, scoredItems)
                 }
@@ -573,7 +573,8 @@ internal object ProfessionalReportInsightBuilder {
     private fun personalProfile(
         record: ArchivedAssessmentReport,
         measures: List<ProfessionalReportMeasure>,
-        scoredItems: List<ArchivedAnswerEvidence>
+        scoredItems: List<ArchivedAnswerEvidence>,
+        answeredItems: List<ArchivedAnswerEvidence>
     ): String {
         if (measures.isEmpty()) return "현재 저장된 결과에서 이 질문에 답할 수 있는 측정값을 확인하지 못했습니다. 근거가 없는 개인 특성은 추정하지 않습니다."
         val base = when (record.route) {
@@ -582,7 +583,12 @@ internal object ProfessionalReportInsightBuilder {
             else -> "아래 결과는 같은 측정 의미와 척도 안에서 해석할 수 있는 영역별 응답 요약입니다. 서로 다른 기준은 분리해 읽고, 확인되지 않은 생활 경험까지 추정하지 않습니다."
         }
         val distribution = responseDistributionSummary(scoredItems)
-        return if (distribution == null) base else "$base 이번 기록의 응답 분포에서는 $distribution"
+        val contextDetail = selectedContextDetail(record.route, 0, answeredItems)
+        return listOfNotNull(
+            base,
+            distribution?.let { "이번 기록의 응답 분포에서는 $it" },
+            contextDetail
+        ).joinToString(" ")
     }
 
     private fun personalContrast(
@@ -624,21 +630,25 @@ internal object ProfessionalReportInsightBuilder {
             return "${result}각 영역은 같은 0–4 자체 응답 척도로 나란히 볼 수 있지만 서로 다른 행동 주제와 실행 과정을 측정합니다. 상대적인 응답 위치만 확인하고, 가장 큰 문제·능력 순위·하나의 종합 점수로 환산하지 않습니다."
         }
         if (record.answerEvidence.isNotEmpty()) {
+            val temporalContext = if (record.route == 131)
+                selectedContextDetail(record.route, 1, record.answerEvidence) else null
             val comparable = measures.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }
-            if (comparable.isEmpty()) {
-                return "질문에 직접 연결된 응답 중 동일한 metric·meaning·기간을 공유하는 영역이 두 곳 이상 확인되지 않았습니다. 다른 척도를 섞어 비교하지 않습니다."
+            val comparison = if (comparable.isEmpty()) {
+                "질문에 직접 연결된 응답 중 동일한 metric·meaning·기간을 공유하는 영역이 두 곳 이상 확인되지 않았습니다. 다른 척도를 섞어 비교하지 않습니다."
+            } else {
+                comparable.entries.joinToString(" · ") { (key, group) ->
+                    val high = group.maxByOrNull { it.numericValue!! }!!
+                    val low = group.minByOrNull { it.numericValue!! }!!
+                    val gap = high.numericValue!! - low.numericValue!!
+                    if (gap < 0.000001) {
+                        "같은 '$key' 기준에서 ${high.title}과 ${low.title}은 같은 값입니다"
+                    } else {
+                        "같은 '$key' 기준에서 ${high.title} ${formatMeasure(high.numericValue!!)}, ${low.title} ${formatMeasure(low.numericValue!!)} (차이 ${formatMeasure(gap)})"
+                    }
+                } + ". 각 비교는 질문에 지정된 문항의 직접 응답만 사용합니다."
             }
-            return comparable.entries.joinToString(" · ") { (key, group) ->
-                val high = group.maxByOrNull { it.numericValue!! }!!
-                val low = group.minByOrNull { it.numericValue!! }!!
-                val gap = high.numericValue!! - low.numericValue!!
-                if (gap < 0.000001) {
-                    "같은 '$key' 기준에서 ${high.title}과 ${low.title}은 같은 값입니다"
-                } else {
-                    "같은 '$key' 기준에서 ${high.title} ${formatMeasure(high.numericValue!!)}, ${low.title} ${formatMeasure(low.numericValue!!)} (차이 ${formatMeasure(gap)})"
-                }
-            } + ". 각 비교는 질문에 지정된 문항의 직접 응답만 사용합니다."
+            return listOfNotNull(temporalContext, comparison).joinToString(" ")
         }
         val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
@@ -792,6 +802,46 @@ internal object ProfessionalReportInsightBuilder {
                 "회복 방법에 관한 선택 내용은 이전 기록에 보존되지 않아 구체적으로 확인할 수 없습니다."
         }
         return "$detail 이는 현재 도움이 된다고 느끼는 방식에 관한 자기보고이며, 실제 효과나 모든 상황에서의 유용성을 입증하지는 않습니다. $focus"
+    }
+
+    private fun selectedContextDetail(
+        route: Int,
+        questionIndex: Int,
+        items: List<ArchivedAnswerEvidence>
+    ): String? {
+        val id = when (route to questionIndex) {
+            127 to 0 -> "ALC-04"
+            131 to 1 -> "BIP-17"
+            else -> return null
+        }
+        val item = items.firstOrNull {
+            it.questionId == id && it.meaning == DraftSignalMeaning.CONTEXT_ONLY.name
+        } ?: return null
+        val choices = item.selectedTexts.map(String::trim).filter(String::isNotBlank).distinct()
+        if (choices.isEmpty()) return null
+        return when (id) {
+            "ALC-04" -> when {
+                "판단하기 어려움" in choices ->
+                    "음주가 주로 나타나는 상황은 판단하기 어렵다고 선택했습니다."
+                choices == listOf("해당 없음") ->
+                    "특정한 음주 상황을 고르지 않았습니다."
+                else -> {
+                    val selected = choices.filterNot { it == "해당 없음" || it == "판단하기 어려움" }
+                    if (selected.isEmpty()) null
+                    else "함께 선택한 음주 상황은 ${selected.joinToString("·")}입니다. 이는 상황에 관한 자기보고이며 음주의 원인을 확정하지 않습니다."
+                }
+            }
+            "BIP-17" -> when {
+                choices.any { it.contains("같은 시기에 함께") } ->
+                    "기분·에너지 변화가 같은 시기에 함께 나타났다고 선택했습니다. 이는 시기 관계에 관한 회상이며 각 변화의 시작·종료 시점을 확정하지 않습니다."
+                choices.any { it.contains("서로 다른 시기") } ->
+                    "각 변화가 서로 다른 시기에 나타났다고 선택했습니다. 이는 시기 관계에 관한 회상이며 각 변화의 시작·종료 시점을 확정하지 않습니다."
+                choices.any { it.contains("기억하기 어렵다") } ->
+                    "변화가 나타난 시기의 관계는 기억하기 어렵다고 선택했습니다. 확인되지 않은 동시 발생이나 기간을 추정하지 않습니다."
+                else -> null
+            }
+            else -> null
+        }
     }
 
     private fun personalApplication(
