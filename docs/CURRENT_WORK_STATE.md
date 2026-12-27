@@ -908,3 +908,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - CI #3488 / 52056811092 (HEAD 7ed824c05beb28e5f37fe1d62daf028c9bfe7826) completed/success 확인. 공감 읽기 프레임 보정 및 그 시점까지의 문서 상태를 포함한 검증이 통과했다.
 - 최신 문서 커밋 이후 #3490 / 52057021674 (HEAD 4613132144bf8f4e65847ec78b9281d72958b709), #3491 / 52057047622 (HEAD 02dc698dd9fd0d96cb469b1408919545eea36224)는 마지막 확인 시 in_progress, 최신 HEAD cf02a04cffb30694c02dd319fb88801f155dce2c의 #3492 / 52057066659는 queued였다. 진행 중/대기 상태는 성공으로 간주하지 않는다.
 - CI 성공은 해당 커밋의 자동화 검증 결과이며, 실기기 검사 흐름·리포트 카드 렌더링·공유 이미지 품질을 검증한 것은 아니다.
+
+
+### 14-50. 2026-12-27 감정 이해-표현 간격 테스트 실패 원인과 보정 확인
+
+- CI #3489 / 52056935303 (source 5ad3b393...) 및 #3490 / 52057021674 (source 4613132144...)에서 490개 중 1개 실패: AssessmentNarrativePlannerTest.emotionUnderstandingAndInterpersonalExpressionGapIsGroundedAndThresholded, line 30.
+- 실패 지점은 내면 이해의 전문 근거 다음에 대인 전달 영역 4/4 근거가 표시되는지 확인하는 assertion이다. 이전 테스트 헬퍼는 문항 ID 끝의 숫자를 각 facet의 순번으로 사용했으나 EMO-13~20은 두 번째 묶음의 문항 ID이므로 6/4개 영역 순번과 일치하지 않았다. 그 결과 외부 표현 facet 답변이 모두 미응답 처리되어 테스트 입력이 잘못 구성됐다.
+- 현재 브랜치의 AssessmentNarrativePlannerTest.kt를 재확인했으며, 질문 ID 숫자 대신 domain별 ordinal map으로 답변 개수를 계산하는 보정이 이미 반영되어 있다. 추가로 검증 대상은 InsightComposer 직접 호출에서 실제 DraftAssessmentEngine.analyze의 generalText/professionalText로 변경되어 실제 보고서 통합 경로를 확인한다. 최신 소스 커밋 5831eddcaa958b5e7f73ff5a0b2bd675f02fd2df 메시지: "Exercise emotion gap through complete report generation".
+- 이 보정은 테스트 데이터 생성 오류를 바로잡는 것이며 제품의 감정 측정/점수/해석 코드는 변경하지 않는다.
+- 최신 HEAD 5831eddcaa958b5e7f73ff5a0b2bd675f02fd2df의 CI #3498 / 52057233229는 마지막 확인 시 in_progress. 통과 전까지 실패 해결 완료로 단정하지 않는다.
+- 다음: #3498 및 최신 후속 CI 결과/로그 확인. 실패가 지속되면 실패 assertion과 생성된 실제 보고서 텍스트를 대조해 최소 수정한다.
