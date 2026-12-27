@@ -17807,3 +17807,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7643a1df49f4749140f0a2a10b17172e97517a67`.
 - 결과 커밋 SHA: `232c94e9fcd30f35b46b3bc6010d403d2877d1c1`.
 - 검증 상태: RESUME 갱신 확인. 최신 코드/테스트 CI #3298은 여전히 결과 미확정.
+
+
+## 2026-12-27T10:56:00+09:00 KST — 첫 검사군 일반 리포트 읽기 프레임 분화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 기존 서술방식은 유지하면서 검사별로 리포트의 구성·해석 초점을 설계하고 실제 출력에 반영한다.
+- 변경 내용: 우울감·기분 변화(118)는 기분·흥미/몸의 리듬/생각/관계·일상의 다층적 읽기, 불안·걱정(119)은 걱정/긴장/초조/회피의 서로 다른 장면, 외상 후 스트레스 반응(130)은 재경험/회피/감정·관계/경계·각성의 층위로 읽는 검사별 프레임을 추가했다. 일반 리포트에는 쉬운 해석 안내, 전문 리포트에는 실제 기간·척도·비점수 맥락·진단 한계를 추가했다. 기존 영역별 문단, 말투, 그래프 및 서술 생성 흐름은 유지했다.
+- 기준 HEAD SHA: `232c94e9fcd30f35b46b3bc6010d403d2877d1c1`.
+- 결과 커밋 SHA: `a8279ebf4c822dda2b48e6504c3bca1aea3db121`.
+- 검증 상태: 변경 반영 커밋을 생성했다. 단위 테스트/CI는 아직 실행·확인하지 않았다. 기존 #3298의 2개 테스트 실패는 별도 해결이 필요하다.
