@@ -522,10 +522,10 @@ class DraftAssessmentBankTest {
             assertTrue(report.contains("공감 상황의 감정 구분·대처 자원에서는"))
             assertTrue("Symptom evidence must retain its meaning-specific explanation",
                 report.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
-            assertTrue("Personal-resource evidence must be bounded to the measured scene",
-                report.contains("자원 신호는 해당 세부 주제의 근거에 한정해 해석해야 하며"))
             assertFalse(report.contains("활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."))
         }
+        assertTrue(result.generalText.contains("자원 신호는 이 장면에 한정해 읽는 편이 정확해요."))
+        assertTrue(result.professionalText.contains("자원 신호는 해당 세부 주제의 근거에 한정해 해석해야 하며"))
     }
 
     @Test fun bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods() {
