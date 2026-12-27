@@ -19932,3 +19932,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `b8c9b1775a54a474323f4302eb7780ea0b83f40a`.
 - 결과 커밋: `249a2dbf66880f2663c532cebd9a0dd783104ed5`.
 - 검증 상태: 문서 저장 확인. 최신 CI 진행 중.
+
+
+
+## 2026-12-27 16:11:11 KST — RESUME 최신 OneStage·Draft CI 재검증 포인터 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 빠른 재개 인덱스.
+- 대형 기능 모듈: ACTIVE 리포트 전수 감사.
+- 세부 모듈: `docs/RESUME.md`의 최신 CI 재검증 포인터.
+- 사용자 요청/이유: 대화가 중단되어도 최신 수정·검증 결과·다음 단계를 즉시 재개한다.
+- 변경: CURRENT_WORK_STATE 14-72 참조, route 135 문구 수정, NBTI 근거 수 검증 수정, CI run `52073350300` 대기 상태를 기록했다.
+- 기준 HEAD: `249a2dbf66880f2663c532cebd9a0dd783104ed5`.
+- 결과 커밋: `865ae1764444715fe264a3e1e3c286aae587f5ec`.
+- 검증 상태: 문서 저장 확인. CI 진행 중.
