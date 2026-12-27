@@ -24104,3 +24104,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 문서 blob SHA: efc9379dfc66ba1d984ad3788a24871431a7d62b.
 - 결과 문서 커밋 SHA: 8ba7225394c88edc82437a7020ff78845e115e90.
 - 검증 상태: 공개 근거 명세 저장 및 WORK_LOG append-only 기록 완료. 최신 제품 코드 CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:52:18 KST — 자폐 Q2 발달 맥락과 현재 기능 영향 개별 표시
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 자폐 스펙트럼 특성 체크 → 전문 리포트
+- 대형 기능 모듈: 발달 맥락·현재 기능 영향의 질문별 분리
+- 작은 세부 모듈: `questionScopedMeasures` route 135의 AUT-15/16 item-level measures
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Q2는 어린 시절부터 이어졌는지·여러 환경에서 반복되었는지와 현재 기능 영향을 묻지만, AUT-15/16은 2개 문항이라 기존 3개 반복 근거 집계에서 발달 맥락 응답이 측정 카드와 비교 답변에서 빠졌다.
+- 변경 내용: AUT-15(어린 시절부터 이어짐)와 AUT-16(여러 생활 환경에서 반복)을 실제 선택 범주가 표시되는 개별 순서형 카드로 제시한다. AUT-17/22/23 현재 기능 영향 facet과 별도로 유지하며 발달 맥락 단일 응답만으로 진단·발달 이력을 확정하지 않는다.
+- 기준 커밋 SHA: `917340eecbf527612996fba1021e2c3806a1e1af`.
+- 결과 소스 커밋 SHA: `bba9b8bc850e426a40a882087fa7cd15ff925740`.
+- 결과 테스트 커밋 SHA: `e4e42a50325ac04c712aa516fb3f5d6b5c00305e`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
