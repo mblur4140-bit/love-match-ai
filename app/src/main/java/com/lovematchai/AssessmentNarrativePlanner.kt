@@ -168,7 +168,7 @@ internal object AssessmentNarrativeInsightComposer {
                 val ordinalCompositeImpact = profile.assessmentId in setOf("assessment-route-120", "assessment-route-121", "assessment-route-130") &&
                     metric == EvidenceMetric.IMPACT &&
                     candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
-                val ordinalFrequency = profile.assessmentId in setOf("assessment-route-125", "assessment-route-126", "assessment-route-127", "assessment-route-128", "assessment-route-129") &&
+                val ordinalFrequency = profile.assessmentId in setOf("assessment-route-118", "assessment-route-119", "assessment-route-125", "assessment-route-126", "assessment-route-127", "assessment-route-128", "assessment-route-129") &&
                     metric == EvidenceMetric.FREQUENCY &&
                     candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
                 val ordinalCategories = ordinalAgreement || ordinalCompositeImpact || ordinalFrequency
@@ -479,88 +479,45 @@ internal object AssessmentNarrativeInsightComposer {
         return "감정 기술 단계의 분리 해석: 내면 이해(감정 알아차림 ${awareness.answered}/6, 감정에 이름 붙이기 ${labeling.answered}/6)의 두 영역 평균은 ${inner}, 대인 전달(타인에게 표현하기 ${expression.answered}/4, 표현 조절 ${regulation.answered}/4)의 두 영역 평균은 ${outer}입니다. 각 영역에 3개 이상의 점수화 응답이 있을 때만 비교하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. 두 합성값은 동일한 자기보고 척도의 영역 평균을 동일 가중으로 묶은 탐색적 해석이며, 정서 지능이나 고정된 능력을 측정하지 않습니다."
     }
 
-    private data class ReviewedFrequencyFacetSpec(val facetId: String, val totalQuestions: Int)
-
-    private data class ReviewedFrequencyFacet(
-        val facet: AssessmentFacetProfile,
-        val signals: List<Double>
-    ) {
-        val mean: Double get() = signals.average()
-    }
-
     /**
-     * A deliberately narrow, reviewed comparison for the two recent-two-week
-     * symptom-frequency assessments. It compares only their four named facets,
-     * on the same five-category response scale, and never infers clinical severity.
+     * Routes 118 and 119 use unequal-width day-count bins (0, 1–2, 3–6,
+     * 7–11, 12–14 days). Treat them as ordered categories: compare lower
+     * medians, never arithmetic means or equal-interval category steps.
      */
     private fun reviewedSymptomFrequencyFacetContrast(
         profile: AssessmentEvidenceProfile,
         professional: Boolean
     ): String? {
-        if (profile.timeframe != "최근 2주 동안의 경험") return null
         val specs = when (profile.assessmentId) {
             "assessment-route-118" -> listOf(
-                ReviewedFrequencyFacetSpec("기분과-흥미", 5),
-                ReviewedFrequencyFacetSpec("몸과-생활-리듬", 5),
-                ReviewedFrequencyFacetSpec("생각과-자기평가", 4),
-                ReviewedFrequencyFacetSpec("관계와-일상-기능", 4)
+                "기분과 흥미" to 5,
+                "몸과 생활 리듬" to 5,
+                "생각과 자기평가" to 4,
+                "관계와 일상 기능" to 4
             )
             "assessment-route-119" -> listOf(
-                ReviewedFrequencyFacetSpec("걱정의-확장과-지속", 5),
-                ReviewedFrequencyFacetSpec("긴장과-경계", 5),
-                ReviewedFrequencyFacetSpec("초조와-감정-반응", 5),
-                ReviewedFrequencyFacetSpec("회피와-일상-영향", 4)
+                "걱정의 확장과 지속" to 5,
+                "긴장과 경계" to 5,
+                "초조와 감정 반응" to 5,
+                "회피와 일상 영향" to 4
             )
             else -> return null
         }
-
-        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets
-        val summaries = specs.map { spec ->
-            val facet = profile.facets.singleOrNull {
-                it.facetId == spec.facetId &&
-                    it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
-                    it.metric == EvidenceMetric.FREQUENCY &&
-                    it.totalQuestions == spec.totalQuestions
-            } ?: return null
-            val signals = facet.evidence.asSequence()
-                .filter {
-                    it.meaning == facet.meaning &&
-                        it.metric == facet.metric &&
-                        it.interpretedSignal != null &&
-                        !it.isContextOnly &&
-                        !it.isSafetySignal
-                }
-                .distinctBy { it.questionId }
-                .mapNotNull { it.interpretedSignal }
-                .toList()
-            if (signals.size < 3 || signals.any { it !in 0.0..4.0 }) return null
-            val pattern = patterns.singleOrNull {
-                it.facetId == facet.facetId &&
-                    it.meaning == facet.meaning &&
-                    it.metric == facet.metric
-            } ?: return null
-            // A polarized facet can hide materially different item-level patterns
-            // behind one average; do not use it as a profile-comparison endpoint.
-            if (pattern.hasOpposingResponses) return null
-            ReviewedFrequencyFacet(facet, signals)
-        }
-
-        val higher = summaries.maxByOrNull { it.mean } ?: return null
-        val lower = summaries.minByOrNull { it.mean } ?: return null
-        // Do not select an arbitrary facet when the highest or lowest values are tied.
-        if (summaries.count { it.mean == higher.mean } != 1 ||
-            summaries.count { it.mean == lower.mean } != 1
-        ) return null
-        val difference = higher.mean - lower.mean
-        // One full response-category step is a reporting threshold, not a clinical cut-off.
-        if (difference < 1.0) return null
+        val endpoints = reviewedOrdinalFacetEndpoints(
+            profile,
+            profile.assessmentId,
+            "최근 2주 동안의 경험",
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE,
+            EvidenceMetric.FREQUENCY,
+            specs
+        ) ?: return null
+        val (higher, lower) = endpoints
 
         if (!professional) {
-            return "영역별 빈도 대비: 최근 2주 동안 ${higher.facet.facetLabel}의 평균 응답 단계가 ${lower.facet.facetLabel}보다 한 단계 이상 높게 나타났어요. 이는 같은 검사 안에서의 상대적 응답 차이이며, 임상적 심각도나 원인을 뜻하지 않아요."
+            return "영역별 빈도 범주 대비: 최근 2주 동안 ${higher.facet.facetLabel}의 중앙 응답 범주가 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 같은 검사 안의 순서형 빈도 범주 차이이며, 임상적 심각도나 원인을 뜻하지 않아요."
         }
 
-        fun format(value: Double) = String.format(java.util.Locale.US, "%.2f", value)
-        return "영역 간 상대 대비: ${higher.facet.facetLabel}의 평균 응답 단계는 ${lower.facet.facetLabel}보다 ${format(difference)}단계 높습니다. 비교 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개의 점수화 응답입니다. 네 영역 모두 최근 2주 동일한 5단계 빈도 범주를 사용했고, 각 영역에서 3개 이상의 점수화 응답이 있을 때만 비교했습니다. 1.0단계 기준은 상대적 대비를 표시하기 위한 내부 보고 기준이며 임상적 절단점이 아닙니다. 이 비교는 검사 내부의 상대적 응답 차이이지 표준화된 하위척도 점수나 임상적 심각도·진단·원인·인과를 뜻하지 않습니다."
+        return "영역 간 빈도 범주 대비: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개입니다. 네 영역은 최근 2주의 동일한 5단계 빈도 범주를 사용하며, 각 영역에 3개 이상의 유효 응답이 있고 상충 신호가 없을 때만 비교합니다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용하고, 범주 간 간격이 같다고 가정하지 않습니다. 한 범주 차이는 검사 내부의 상대적 차이를 표시하는 기준이며 임상적 절단점이 아닙니다. 이 비교는 표준화된 하위척도 점수나 임상적 심각도·진단·원인·인과를 뜻하지 않습니다."
     }
 
     /**
