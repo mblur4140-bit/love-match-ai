@@ -1680,7 +1680,10 @@ internal object OneStageScoring {
             if (type != null) {
                 append(if (type.displayName != null) "나의 NBTI 유형\n" else "나의 NBTI 성향 조합\n")
                 if (type.displayName != null) append("${type.displayName} · ${type.code}\n")
-                else append("뚜렷한 선호 축 · ${type.code}\n")
+                else {
+                    append("뚜렷한 선호 축 · ${type.code}\n")
+                    append("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다. 현재는 유형을 확정하지 않고, 근거가 충분한 축만 개별적으로 설명합니다.\n")
+                }
                 if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 평균 선호가 중앙에 가까워 한쪽 글자로 정하지 않았습니다. ?는 평균이 중앙에 가까운 축입니다.\n")
                 append("\n")
             } else if (test == OneStageTestId.NBTI) {
@@ -1726,7 +1729,10 @@ internal object OneStageScoring {
                 val type = nbtiType(domains)
                 if (type != null) {
                     if (type.displayName != null) append("대표 유형 · ${type.displayName} (${type.code})\n")
-                    else append("뚜렷한 선호 축 조합 · ${type.code}\n")
+                    else {
+                        append("뚜렷한 선호 축 조합 · ${type.code}\n")
+                        append("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다. 현재는 유형을 확정하지 않고, 근거가 충분한 축만 개별적으로 설명합니다.\n")
+                    }
                     if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 평균 선호가 중앙에 가까워 한쪽 글자로 확정하지 않았습니다. ?는 평균이 중앙에 가까운 축입니다.\n")
                     append("\n")
                 } else {
