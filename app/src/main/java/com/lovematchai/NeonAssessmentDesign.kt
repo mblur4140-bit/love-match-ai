@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -425,45 +426,70 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
     sample: Boolean, previewOnly: Boolean = false, reportKind: String? = null) {
     val n = NeonAssessmentDesign
     val accent = n.accent(art)
-    Text(listOfNotNull(reportKind ?: "분석 리포트", if(sample || previewOnly) "테스트" else null).joinToString(" · "),
-        color = n.ink, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
-    NeonPanel(accent = accent) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            NeonVectorMedallion(art, Modifier.size(76.dp),accent)
-            Text(title, color = n.ink, fontSize = 17.sp, lineHeight = 23.sp,
-                fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = 326.dp).clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xFF101C3A), Color(0xFF09152D), Color(0xFF17183D))))
+            .border(1.2.dp, Brush.linearGradient(listOf(accent.copy(alpha=.95f), n.blue.copy(alpha=.48f),
+                n.violet.copy(alpha=.76f), n.outline)), shape)
+            .padding(18.dp)
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            val w = size.width
+            val h = size.height
+            val glowCenter = Offset(w * .79f, h * .31f)
+            drawCircle(Brush.radialGradient(listOf(accent.copy(alpha=.26f), n.blue.copy(alpha=.10f),
+                Color.Transparent), glowCenter, w * .62f), w * .62f, glowCenter)
+            drawCircle(Brush.radialGradient(listOf(n.violet.copy(alpha=.17f), Color.Transparent),
+                Offset(w * .12f, h * .91f), w * .54f), w * .54f, Offset(w * .12f, h * .91f))
+            repeat(5) { index ->
+                val path = Path().apply {
+                    moveTo(w * -.08f, h * (.56f + index * .055f))
+                    cubicTo(w * .23f, h * (.32f + index * .035f),
+                        w * .61f, h * (.79f + index * .025f),
+                        w * 1.08f, h * (.43f + index * .05f))
+                }
+                drawPath(path, Brush.horizontalGradient(listOf(accent.copy(alpha=.02f),
+                    n.blue.copy(alpha=.24f), n.violet.copy(alpha=.12f))),
+                    style = Stroke((if(index==0) 1.7f else 1f).dp.toPx()))
+            }
+            repeat(22) { index ->
+                val x = w * ((index * 37 % 97) / 100f)
+                val y = h * ((index * 61 % 91) / 100f)
+                val radius = if(index % 5 == 0) 2.2.dp.toPx() else 1.1.dp.toPx()
+                drawCircle(if(index % 3 == 0) n.cyan.copy(alpha=.58f) else Color.White.copy(alpha=.30f),
+                    radius, Offset(x,y))
+            }
         }
-        HorizontalDivider(color = n.outline)
-        val fontScale = LocalDensity.current.fontScale
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val counts: @Composable () -> Unit = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("$completed / $total 문항 응답", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    if (previewOnly) Text("미응답·판단 어려움 ${(total - completed).coerceAtLeast(0)}개",
-                        color = n.muted, fontSize = 13.sp, lineHeight = 19.sp)
-                    Text(if (previewOnly) "응답 기록의 완료율" else "검사 응답 완료율", color = accent,
-                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        NeonSignatureArtwork(art, Modifier.align(Alignment.TopEnd).size(246.dp).alpha(.78f),
+            accent = accent, compact = false)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Box(Modifier.size(7.dp).background(accent, CircleShape))
+                Text("PERSONAL PATTERN SIGNATURE", color = accent, fontSize = 10.sp,
+                    letterSpacing = 1.35.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Text(listOfNotNull(reportKind ?: "분석 리포트", if(sample || previewOnly) "테스트" else null).joinToString(" · "),
+                color = n.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(title, color = n.ink, fontSize = 23.sp, lineHeight = 30.sp,
+                fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(.72f))
+            Spacer(Modifier.weight(1f, fill = true))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                NeonCompletionRing(completed, total, Modifier.size(100.dp), accent, "응답 기록")
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("$completed / $total 문항 응답", color = n.ink, fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold)
+                    Text(if(previewOnly) "미응답·판단 어려움 ${(total-completed).coerceAtLeast(0)}개"
+                        else "검사 응답 완료율", color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if(previewOnly) "완료율과 선택 내역만 표시합니다. 점수·위험 등급·진단은 산출하지 않습니다."
+                        else "완료율은 검사 진행도이며 성향 점수나 진단 결과가 아닙니다.",
+                        color = n.muted, fontSize = 11.sp, lineHeight = 16.sp)
                 }
             }
-            if (maxWidth < 265.dp || fontScale > 1.25f) {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NeonCompletionRing(completed, total, Modifier.size(142.dp), accent, "응답 기록")
-                    counts()
-                }
-            } else {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    NeonCompletionRing(completed, total, Modifier.size(108.dp), accent, "응답 기록")
-                    Box(Modifier.weight(1f)) { counts() }
-                }
-            }
+            if (sample) Text("가상의 샘플 응답으로 만든 화면 테스트입니다. 실제 검사 결과가 아닙니다.",
+                color = accent, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
         }
-        if (sample) Text("가상의 샘플 응답으로 만든 화면 테스트입니다. 실제 검사 결과가 아닙니다.",
-            color = accent, fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
-        Text(if (previewOnly) "응답 완료율과 선택 내역만 표시합니다. 점수, 증상 수준, 위험 등급 및 진단은 산출하지 않습니다."
-            else "완료율은 검사 진행도이며 증상 점수가 아닙니다.", color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
 }
 
