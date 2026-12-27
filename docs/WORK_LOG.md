@@ -20283,3 +20283,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `9491cfd64baf7fbd7b5576a57e41e96a85703024`.
 - 결과 코드 커밋: `fe79e252f5aa80b54d86d566a43628f940acd709`.
 - 검증 상태: 브랜치 반영 완료. 테스트 추가 및 CI 대기. 점수 엔진의 ALC-11/20 발생 횟수 metric 분리와 화면 그래프 median 반영은 후속 변경으로 남아 있다.
+
+
+## 2026-12-27 17:36:59 KST — 음주 결과 문항의 발생 횟수와 빈도 척도 분리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 음주 습관·생활 영향 체크(127) 결과 및 내 리포트(11).
+- 대형 기능 모듈: Draft 점수·측정 의미·서술 엔진.
+- 세부 모듈: `DraftAssessmentEngine.customRule`, `storyLevel`, `domainNarrative`.
+- 사용자 요청/이유: 동일한 도메인 평균이나 그래프에 서로 다른 응답 범주를 섞지 않고 질문이 실제로 측정하는 단위를 보존한다.
+- 변경: ALC-11(음주로 인한 약속·일·관계 차질)과 ALC-20(맡은 일·약속 수행 실패)은 '없음/1회/2~3회/4~5회/6회 이상'의 사건 수 범주이므로 FREQUENCY에서 OCCURRENCE_COUNT로 분리했다. 질문별 전문 해석을 발생 사건 수로 명시하고, 일반 서술도 BIPOLAR의 변화 시기 문구를 재사용하지 않고 음주 관련 생활 차질 발생 횟수로 표현한다. ALC-13 등 월간 빈도 척도는 기존 FREQUENCY를 유지한다.
+- 기준 커밋: `d2e72272a4b7ebee0405f467ee275554e8b0131c`.
+- 결과 코드 커밋: `09f5f19f1f60042a45a46026a624a2ce7d3f40d6`.
+- 검증 상태: 브랜치 반영 완료. metric 기대값·그래프 그룹 회귀 테스트 수정 및 CI 대기.
