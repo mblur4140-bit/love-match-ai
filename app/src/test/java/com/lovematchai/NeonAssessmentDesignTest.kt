@@ -263,10 +263,10 @@ class NeonAssessmentDesignTest {
 
     @Test fun weightedMeanHelperWeightsAnswersForComparableSignals() {
         val signals = listOf(
-            ReportResponseSignal("자기중심성", 4.0, 7),
-            ReportResponseSignal("물질·보상 지향", 0.0, 7),
-            ReportResponseSignal("냉담성", 0.0, 7),
-            ReportResponseSignal("충동성", 0.0, 6)
+            ReportResponseSignal("Metric A", 4.0, 7),
+            ReportResponseSignal("Metric B", 0.0, 7),
+            ReportResponseSignal("Metric C", 0.0, 7),
+            ReportResponseSignal("Metric D", 0.0, 6)
         )
         assertEquals(28.0 / 27.0, requireNotNull(reportResponseWeightedMean(signals)), .0001)
         assertNotEquals(signals.map { it.mean }.average(),
