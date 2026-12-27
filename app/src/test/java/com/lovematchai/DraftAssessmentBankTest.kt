@@ -2193,7 +2193,7 @@ class DraftAssessmentBankTest {
                     "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
                 ))
                 assertTrue(result.generalText.contains(
-                    "기분과 흥미의 변화는 몸의 리듬, 생각, 관계와 일상에서도 서로 다른 모습으로 드러날 수 있어요."
+                    "아침에 눈을 뜬 뒤 하루를 마칠 때까지, 기분과 흥미는 잠·몸의 리듬·생각·관계에 각기 다른 흔적을 남길 수 있어요."
                 ))
                 assertTrue(result.professionalText.contains(
                     "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
@@ -2201,6 +2201,35 @@ class DraftAssessmentBankTest {
             }
             assertNotEquals(result.generalText, result.professionalText)
         }
+    }
+
+    @Test fun firstDraftReportGroupUsesDistinctEverydayOpeningVoices() {
+        val cases = listOf(
+            118 to "아침에 눈을 뜬 뒤 하루를 마칠 때까지",
+            119 to "걱정은 머릿속에서 맴돌기도 하고",
+            120 to "문을 잠갔는지 돌아가 확인하거나",
+            121 to "회의에서 의견을 말할 때와"
+        )
+        val openings = mutableListOf<String>()
+        cases.forEach { (route, opening) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title}: topic-specific opening missing",
+                result.generalText.contains(opening))
+            openings += opening
+        }
+        assertEquals("Each opening must enter through a different everyday perspective",
+            cases.size, openings.distinct().size)
     }
 
     @Test fun secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct() {
