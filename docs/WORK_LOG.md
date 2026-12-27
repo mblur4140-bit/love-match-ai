@@ -19762,3 +19762,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `a2acc56a70c0ee35003510a4267c328a3f764cfe`.
 - 소스 커밋: `cdcb9397b605aceb65443959596defda0aa199d9`.
 - 검증 상태: 소스 변경 저장 확인. CI 및 실제 모바일 렌더링 대기. APK packaging 없음.
+
+
+## 2026-12-27 15:54:45 KST — 레이더 번호 마커의 색상 대비 보완
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 ACTIVE 검사 일반·전문 리포트 → 레이더 그래프.
+- 대형 기능 모듈: 리포트 데이터 시각화.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `ResponseRadar` 번호 마커.
+- 사용자 요청/이유: 그래프의 영역 번호를 색상 마커 안에서 빠르게 식별할 수 있도록 시각적 대비를 높인다.
+- 변경: 밝은 영역별 강조색 마커 위 번호 글자를 흰색에서 짙은 남색으로 변경했다. 마커별 강조색과 번호 순서는 유지했다.
+- 기준 HEAD: `29d8d5cf700277622f57b1eb182466fdcde71b10` 이전 레이더 번호 레이아웃 수정.
+- 소스 커밋: `29d8d5cf700277622f57b1eb182466fdcde71b10`.
+- 검증 상태: 소스 저장 확인. CI 재검증 대기. 실제 기기 렌더링 미검증. APK packaging 없음.
