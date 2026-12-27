@@ -2168,7 +2168,7 @@ class DraftAssessmentBankTest {
     @Test fun firstDraftReportGroupUsesAssessmentSpecificReadingFrames() {
         val cases = listOf(
             Triple(118, "아침에 눈을 뜬 뒤 하루를 마칠 때까지", "최근 2주 동안 각 경험이 나타난 날의 빈도"),
-            Triple(119, "걱정은 머릿속에서 맴돌기도 하고", "걱정·긴장·초조·회피 경험이 나타난 빈도"),
+            Triple(119, "걱정은 머릿속에서 맴돌기도 하고", "걱정·긴장·초조·회피는 최근 2주 동안 경험이 나타난 날의 빈도"),
             Triple(130, "기억의 재등장, 회피", "불편감과 일상 영향의 정도")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
@@ -2195,9 +2195,11 @@ class DraftAssessmentBankTest {
                 assertTrue(result.generalText.contains(
                     "아침에 눈을 뜬 뒤 하루를 마칠 때까지, 기분과 흥미는 잠·몸의 리듬·생각·관계에 각기 다른 흔적을 남길 수 있어요."
                 ))
-                assertTrue(result.professionalText.contains(
+                assertFalse(result.professionalText.contains(
                     "기분과 흥미, 신체 리듬, 자기평가, 관계와 일상 기능에 나타난 변화를 함께 살펴봅니다."
                 ))
+                assertTrue(result.professionalText.substringAfter("\n\n")
+                    .startsWith("2주 빈도 지표의 해석 범위\n"))
             }
             assertNotEquals(result.generalText, result.professionalText)
         }
@@ -2230,6 +2232,44 @@ class DraftAssessmentBankTest {
         }
         assertEquals("Each opening must enter through a different everyday perspective",
             cases.size, openings.distinct().size)
+    }
+
+    @Test fun allDraftGeneralAndProfessionalReadingFramesUseDistinctFirstSentences() {
+        val generalFirstSentences = mutableListOf<String>()
+        val professionalFirstSentences = mutableListOf<String>()
+
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+
+            fun firstSentence(narrative: String, professional: Boolean): String {
+                val heading = DraftAssessmentEngine.reportVoiceHeading(
+                    assessment.route, professional
+                ) ?: error("${assessment.title}: missing assessment-specific opening heading")
+                val marker = "$heading\n"
+                assertTrue("${assessment.title}: missing opening marker", narrative.contains(marker))
+                val frame = narrative.substringAfter(marker).substringBefore("\n\n")
+                val sentenceEnd = frame.indexOf(". ")
+                return if (sentenceEnd >= 0) frame.substring(0, sentenceEnd + 1) else frame
+            }
+
+            generalFirstSentences += firstSentence(result.generalText, professional = false)
+            professionalFirstSentences += firstSentence(result.professionalText, professional = true)
+        }
+
+        assertEquals("All 18 general openings must begin differently",
+            DraftAssessmentBank.tests.size, generalFirstSentences.distinct().size)
+        assertEquals("All 18 professional openings must begin differently",
+            DraftAssessmentBank.tests.size, professionalFirstSentences.distinct().size)
     }
 
     @Test fun secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct() {
