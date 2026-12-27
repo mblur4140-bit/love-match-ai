@@ -21052,3 +21052,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `0161df32c74e6568677a7a4d0f5f7e983dacd241`.
 - 결과 커밋: `(본 WORK_LOG append 커밋)`.
 - 검증 상태: 코드 변경 및 직후 문서/로그 커밋의 validation 모두 성공. 현재 branch HEAD는 후속 문서 전용 커밋으로 재조회하며, APK 패키징·실기기 QA는 미실시.
+
+
+### 2026-12-27 21:15:22 KST — 성공한 118/119 회귀 CI와 다음 42개 출력 검수 단계 문서화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 작업 상태/재개 인덱스.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-98, `docs/RESUME.md` 최신 재개 상태.
+- 사용자 요청/이유: 회귀 테스트 및 CI 묶음 종료 결과를 재개 문서에 반영하고 ACTIVE 21개 리포트 전수 검수의 정확한 다음 행동을 고정한다.
+- 변경: run 3862/3863 completed/success, `:app:testDebugUnitTest` 성공을 기록했다. 다음 우선순위를 42개 실제 문장의 특별 발견·근거·전문판 추가 가치·안전 경계·그래프 본문 연결 검수로 명시했다. 자동 테스트와 사람의 문장/화면 검수는 별도 상태로 유지한다.
+- 기준 SHA: `3ca39c0e14ff41c22056f28d7ffa5779ba72f172`.
+- 결과 커밋: CURRENT_WORK_STATE `d98f409f34750837b514030361615c3dc5383232`, RESUME `d72f189e937fadefe3d9144d8163fc0d6e2d39a9`, WORK_LOG `(본 커밋)`.
+- 검증 상태: 상태/재개 문서 저장 완료. APK 패키징 및 Android 화면 QA 미실시.
