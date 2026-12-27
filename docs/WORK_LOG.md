@@ -20198,3 +20198,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `8a39f3c99fdd3cd165b731bd127866f4788dc966`.
 - 결과 재개 문서 커밋: `a137d39ed6ecd5b42cd2799d35ee63b6b9e32183`.
 - 검증 상태: 브랜치 반영 확인. 최신 HEAD CI는 확인 전이며 성공으로 간주하지 않는다.
+
+
+## 2026-12-27 17:19:34 KST — Draft 18개 검사 내 동일 영역 혼합 응답의 특별 발견 회귀 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)의 일반·전문 리포트.
+- 대형 기능 모듈: Draft 18개 검사 공통 응답 패턴 분석·특별 발견 서술.
+- 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.kt`의 `allDraftAssessmentsDescribeRepeatedWithinFacetResponseContrasts`.
+- 사용자 요청/이유: 평균 수준이 달라지는지만 확인하지 않고, 동일한 세부 영역 안에서 낮은 응답과 높은 응답이 함께 나타날 때 그 차이를 근거 있는 특별 발견으로 전달하는지 전 검사에서 검증한다.
+- 변경: 각 Draft 검사에서 동일 facet·meaning·metric에 속하는 점수화 문항 3개를 찾아 최소/최대/최소 응답으로 구성하고 나머지는 중간값에 가깝게 둔다. 해당 영역의 패턴 분석이 반복 근거에 따른 VARIABLE/OPPOSING 상태를 인식하는지, 일반·전문 본문이 해당 영역명을 함께 제시하는지, 전문 본문이 분포의 양끝을 설명하는지 검증한다. 개인 자원·맥락 전용·안전 문항은 핵심 패턴 대상에서 제외한다.
+- 기준 커밋: `da902d85733958eb7078c72f46febb857ca3a0a7`.
+- 테스트 변경 커밋: `c610a9fbdd4c8a2a1651d280e9f6d173a2b870cf`.
+- 검증 상태: 브랜치 반영 완료. 새 CI 결과 대기이며 성공으로 간주하지 않는다. APK 패키징 및 실제 Android 화면 렌더링 미실시.
