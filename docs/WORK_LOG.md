@@ -20927,3 +20927,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `f30d8580bdaa482ccda9f84f7575866b5f79ac99`.
 - 결과 커밋: `6ab79ac3d328d7aee0791b9da9ce5db730ca4bfc`.
 - 검증 상태: 수정 커밋의 Theme 2 validation run `3851`은 queued이며 성공 여부 미확인. 실제 회원 데이터·APK 패키징·Android 기기 QA는 미실시.
+
+
+### 2026-12-27 19:33:49 KST — BPD-25 도입에 따른 테스트 인벤토리·다중 선택 예외 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 검사 질문·태그 회귀 테스트, UI 미변경.
+- 세부 모듈: `AssessmentEvidenceTagsTest.allDraftAssessmentQuestionsAndChoicesReceiveCautiousEvidenceTags`, `DraftAssessmentBankTest.attachmentBurnoutSleepTraumaBpdAndAutismAnswersCollectContextWithoutScoreOrTagRemapping`, 전체 질문 수 assertion.
+- 발견: Theme 2 validation run `3851`은 542개 테스트 중 13개 실패했다. 이 중 10개는 기존 WORK_LOG에 이미 기록된 118/119 순서형 빈도 변경의 미해결 회귀와 동일했고, 새 BPD-25로 인해 발생한 3개는 Draft 질문 수(384→385), 전체 문항 수(529→530), BPD-25의 MULTI_SELECT 모드를 기존 SINGLE_CHOICE 전용 테스트가 반영하지 않은 테스트 기대값 오류였다. 새 BPD-25의 비점수화 서술 및 보관 카드 분리 테스트는 실패 목록에 없었다.
+- 변경: 질문/태그 총수 assertion을 385 및 530으로 갱신하고, 기존 맥락·안전 테스트가 BPD-25만 MULTI_SELECT / CONTEXT_ONLY 예외로 검증하도록 수정했다. 나머지 기존 단일 선택 질문의 검증은 유지했다.
+- 기준 SHA: `245cfb8a536400e2a1ad3aef2675bcd1096e75a7`.
+- 결과 커밋: `2e6e3c00e6cebe6417e5dbf8f0c5bd3d3bdd93b6`.
+- 검증 상태: 수정 저장 및 브랜치 HEAD 반영 확인. 이 커밋의 Theme 2 validation run `3853` 상태는 `in_progress`이며 결론 `미확인`. 118/119의 기존 10개 실패는 별도 해결 전까지 미완료로 유지한다.
