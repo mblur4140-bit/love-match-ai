@@ -1582,3 +1582,20 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 현재 남은 일: run 3953 및 최신 HEAD CI 완료/로그 확인. 전문판 refactor 이후 42개 전문 출력은 재수집하지 않았으므로, 기존 42개 감사 출력은 최초 구조 진단 근거로만 취급하고, 신규 전문판은 18개 Draft 전수 테스트 및 이후 실제 텍스트 검수로 확인한다. 21개 검사별 특별 발견의 구체성/질문·태그 충분성 판정도 계속한다.
 - 그래프: 기존 `NeonReportVisuals`의 ordinal routes는 `ordinalSignal` 중앙 범주를 사용하고 ADHD/사이코패시만 동일 0~4 축의 `reportResponseSignals`를 사용한다. metric/meaning group 분리 및 본문 대비 중복 캡션 억제 테스트가 있다. 신규 전문 요약의 중앙 범주/평균과 그래프 signal 정합성은 소스 계약·자동 테스트를 추가 확인하되, 실제 Android 렌더링은 미검증이다.
 - 금지/제약: APK 패키징 금지. 질문·선택지·점수·metric·meaning은 결함 근거 없이 변경하지 않는다. 대표 fixture는 합성 데이터이며 실제 회원 결과의 품질 승인으로 간주하지 않는다.
+
+
+## 14-101. 2026-12-27 23:13:44 KST — 검사별 도입 목소리 1차 반영 및 다섯 문장력 기준 작업 착수
+
+- 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`.
+- 시작 기준 HEAD: `0fd5de18ff42c3b53fabffcd363337de8e927a30`; 현재 상태 문서 갱신 직전 HEAD: `a0477538b9125e0d2601053145107f2a42b73159`.
+- 작업 묶음: `2026-12-27-active-report-completion-01`; ACTIVE 21개(OneStage 3 + Draft 18) 일반·전문 리포트 완결이 최우선이다.
+- 사용자 추가 요구: 첫 문장 반복, 점수→의미→주의사항 고정 전개, 문장 길이·호흡 단조로움, 추상 용어 위주/구체적 장면 부족, 검사별 목소리 부족을 21개 리포트의 독립 품질 기준으로 적용한다.
+- 규칙 확인: `AI_WORK_RULES.md`, `PROJECT_RULES.md`, `docs/PROJECT_RULES.md`, `docs/MENU_USAGE_STATUS.md`, `docs/MASTER_WORK_PLAN.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`를 확인했다. ACTIVE 범위는 검사 허브 및 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135), 내 리포트(11)다. APK 패키징은 사용자 최종 요청 전 금지다.
+- 수정 내용: `DraftAssessmentScoring.kt`에 Draft 18개 각 검사별 일반판 생활 장면 도입 제목과 전문판 측정 해석 도입 제목을 각각 고유하게 연결했다. 기존 읽기 프레임의 본문·측정 경계·점수·질문·응답·metric·meaning·안전 분기는 유지했다.
+- 회귀 테스트: `DraftAssessmentBankTest`에 일반/전문 각 18개 고유 도입 제목 테스트를 추가하고, 기존 검사군 테스트의 전문 제목 기대값을 route별 제목으로 바꿨다. 자폐 발달 저근거 문구 및 `AssessmentEvidenceTagsTest`의 독자용 부제 기대값도 실제 생성 규칙에 맞게 정합화했다.
+- 품질 계획: `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D에 다섯 기준(도입 다양성, 해석 전개 다양성, 문장 호흡, 비유·구체성, 검사별 목소리)과 42개 출력 사람 검수 완료 조건을 추가했다.
+- 검증 이력: 최초 구현 run `52119696396`은 Kotlin escape 컴파일 실패. 후속 run `52119764853`, `52119814680`, `52120075683`, `52120124373`, `52120364602`는 기존 테스트의 고정 제목/부제 기대값 오류였다. 수정 후 코드·테스트 SHA `29d39238c9b7b2b873c6567a35c6afbcb743b9f4` run `52120446484` completed/success. 직전 로그 HEAD `cdd8cdc0d0fee28077cce9dff316012d36f323d5` run `52120476598` (#4014) completed/success; canonical source 확인 및 `:app:testDebugUnitTest` 성공. APK 패키징 없음.
+- 현재 확인 HEAD: `a0477538b9125e0d2601053145107f2a42b73159`; 이 HEAD의 CI는 상태 문서 갱신과 후속 로그 반영 후 다시 확인한다.
+- 완료로 간주하지 않는 항목: 도입 제목 자동 고유성만 검증됐다. 실제 42개 본문의 첫 문장/문단 구조, 문장 길이 분포, 문장 호흡, 구체적 일상 장면, 검사별 어조 및 전문판 정보 가치에 대한 사람 검수는 미완료다. OneStage 3개도 이번 Draft 도입 제목 변경 범위에 포함되지 않았다.
+- NEXT ACTION: (1) 현재 HEAD CI 확인, (2) 21개 일반·전문 42개 본문을 실제 생성 경로로 다시 수집, (3) 검사별 첫 문장·문단 시작·문장 길이·비유/일상 장면·해석 전개 반복을 비교, (4) 근거가 확인된 문장만 최소 수정하고 회귀 테스트 추가, (5) 3개 독립 작업 단위마다 통합 테스트/CI/log 확인. 일반/전문 차별성과 기존 안전·측정 경계는 유지한다.
+- 미검증: Android 화면 렌더링, 카드/그래프 시각적 호흡·줄바꿈·가독성, 실기기 QA, APK 패키징.
