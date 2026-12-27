@@ -1187,7 +1187,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                 Text("0${insight.questionNumber}", color = accent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                 Text(insight.question, color = n.ink, fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
             }
-            Text("내 결과에서 읽히는 점", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("나의 검사 데이터로 읽는 심리적 특징", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(insight.personalAnswer, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp)
             Text(insight.evidenceNote, color = n.muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (insight.measures.isNotEmpty()) {
@@ -1220,7 +1220,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                 Text("본인 내부 비교", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(insight.comparison, color = n.ink, fontSize = 12.sp, lineHeight = 18.sp)
             }
-            Text("전문 해설", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("연구·전문 자료에 기반한 해설", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(insight.expertNote, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
         }
     }
