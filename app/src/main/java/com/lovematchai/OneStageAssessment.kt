@@ -1477,8 +1477,8 @@ internal object OneStageScoring {
                     "계획과 유연한 조정을 오가는 방식"
                 )
                 val body = buildString {
-                    append("생각을 발전시키는 조합에서는 $interaction과 $information가 함께 나타납니다. ")
-                    append("판단과 실행의 조합에서는 $judgment과 $planning가 함께 나타납니다. ")
+                    append("생각을 발전시키는 조합에서는 ${interaction}과 ${information}가 함께 나타납니다. ")
+                    append("판단과 실행의 조합에서는 ${judgment}과 ${planning}가 함께 나타납니다. ")
                     append(if (professional) {
                         "네 축은 각각 독립적인 선호 차원입니다. 이 조합은 네 방향을 함께 이해하기 위한 설명이며, 별도의 합산 점수나 행동 예측은 아닙니다."
                     } else {
@@ -1507,7 +1507,7 @@ internal object OneStageScoring {
                     focus >= 2.4 && memory >= 2.4 ->
                         "주의를 유지하는 일과 여러 정보를 순서대로 정리하는 일이 함께 요구될 때 부담이 커질 수 있습니다."
                     else ->
-                        "주의 유지와 정보 정리는 서로 다른 단계이며, 현재는 각각 $focusBand와 $memoryBand로 나타납니다."
+                        "주의 유지와 정보 정리는 서로 다른 단계이며, 현재는 각각 ${focusBand}와 ${memoryBand}로 나타납니다."
                 }
                 val startStage = band(
                     start, "일을 시작하고 마무리하는 흐름이 비교적 안정적인 범위",
@@ -1549,9 +1549,9 @@ internal object OneStageScoring {
                 val emotion = band(byDomain.getValue("냉담성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
                 val impulse = band(byDomain.getValue("충동성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
                 val body = buildString {
-                    append("관계에서 자신의 목적을 상대의 필요보다 앞세우는 선택 경향은 $goal이고, 타인의 감정 신호에 거리를 두는 반응 경향은 $emotion입니다. ")
+                    append("관계에서 자신의 목적을 상대의 필요보다 앞세우는 선택 경향은 ${goal}이고, 타인의 감정 신호에 거리를 두는 반응 경향은 ${emotion}입니다. ")
                     append("목표의 우선순위와 정서 신호를 다루는 방식은 별개의 과정이므로 한쪽의 특징만으로 다른 쪽을 추정하지 않습니다. ")
-                    append("보상과 행동 속도에서는 즉각적인 보상을 우선하는 선택 경향이 $reward이고, 결과를 살피기 전에 행동으로 옮기는 경향은 $impulse입니다. ")
+                    append("보상과 행동 속도에서는 즉각적인 보상을 우선하는 선택 경향이 ${reward}이고, 결과를 살피기 전에 행동으로 옮기는 경향은 ${impulse}입니다. ")
                     append(if (professional) {
                         "보상에 대한 판단과 행동 전 멈춤도 서로 다른 측정 주제입니다. 네 영역을 하나의 성향 지수로 합산하거나 진단·범죄성·위험도를 예측하지 않습니다."
                     } else {
