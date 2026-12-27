@@ -20976,3 +20976,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `f4f70c644b2604af19da1f4157fc680b78e41793`.
 - 결과 커밋: `be93f14eb11481040c71a658875c6dd9509dc845`.
 - 검증 상태: 테스트 변경 저장 완료. 이 커밋의 CI는 아직 실행/확인 전이다. 직전 run 3857은 실패, 후속 run 3858은 당시 진행 중이었으며 결과를 별도 확인한다.
+
+
+### 2026-12-27 21:08:20 KST — ordinal report assertion CI 결과 확인 및 후속 검증
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 리포트 단위 테스트 및 CI 검증, UI 미변경.
+- 세부 모듈: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`.
+- 사용자 요청/이유: 순서형 분포 assertion 수정 후 공식 브랜치 CI를 확인한다.
+- 검증 결과: run `3857` (source SHA `88c942b39d1286977d98b897eedde5cd2263f11a`) 및 run `3858` (HEAD 당시 SHA `f4f70c644b2604af19da1f4157fc680b78e41793`) 모두 542개 테스트 중 동일 테스트 1개 실패. 두 run 모두 `DraftAssessmentBankTest.kt:1476` assertion에서 실패했다. run 3857에서는 불필요한 non-null assertion 경고도 관찰되어 후속 수정에서 제거했다.
+- 후속 수정: 최종 문구 가공기가 `개 응답은`을 `개 지표는`으로 치환하는 사실을 확인해 기대 문구를 최종 출력과 일치시켰다. 해당 소스 커밋 `be93f14eb11481040c71a658875c6dd9509dc845`의 Theme 2 validation run `3859`가 시작되어 현재 `in_progress`; 결과 미확인.
+- 기준 SHA: `f4f70c644b2604af19da1f4157fc680b78e41793`.
+- 결과 커밋: `fbe3b678b8942221b4e906f4277862ece3abc2b4` (CI 상태 로그 append).
+- 검증 상태: CI 성공을 주장하지 않는다. run 3859 완료 후 전체 테스트 결과와 해당 테스트 assertion을 다시 확인한다.
