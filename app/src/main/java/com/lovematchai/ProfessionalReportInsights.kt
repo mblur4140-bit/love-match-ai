@@ -452,7 +452,7 @@ internal object ProfessionalReportInsightBuilder {
             " 증상·발달 특성 관련 자기보고이므로 진단이나 치료 처방으로 해석하지 않습니다."
         else
             " 이는 결과를 생활에 적용하기 위한 일반적 점검 방향이며 효과를 보장하지 않습니다."
-        return "$evidence를 출발점으로, $focus$caveat"
+        return "${evidence}를 출발점으로, $focus$caveat"
     }
 
     private fun formatMeasure(value: Double): String =
