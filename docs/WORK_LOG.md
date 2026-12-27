@@ -24541,3 +24541,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 기존 Theme 2 네이비·청록·보라와 검사별 accent·21개 시그니처 벡터, 실제 데이터 시드 보존. 고정 높이 표지와 본문 겹침 위험을 콘텐츠 기반 가변 높이·좁은 폭/큰 글자 스택으로 완화, 완료율을 별도 글라스 카드로 분리. 본문 번호/강한 테두리 반복 제거와 문단 계층, 15sp/26sp 읽기 호흡, 짧은 제목만 제목 스타일 적용. 실제 레이더 축에 연결된 번호만 유지; 측정값·단위·근거·범례 보존. 전문 ADHD/사이코패시의 동일 측정 카드 중복 렌더 억제. 스펙트럼 중앙 평균 의미 교정. 전문 Q&A의 질문·개인 해석·측정·전문 자료를 시각적으로 분리하고 가독성 확대. 질문·점수·리포트 생성 알고리즘·저장 스키마·권한/광고·안전 내용 불변, HOLD/RETIRED 재노출 없음. UI 변경만 수행; 실제 Android 화면 검증은 별도.
 - 기준 HEAD: c4d636cfa3802582c04055d2a180eb832d505972; 결과 source/test 커밋: f44d893b9b1fbabf261d17e4aa37af4bfc255c23.
 - 검증: 반응형 분기 및 원문 보존 단위 테스트 2개 추가, 정적 diff/기존 테스트 대조. push CI 대기. APK 없음.
+
+
+### 2026-12-28 08:15:41 KST — 스펙트럼·전문 측정값 카드의 반응형 가독성 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 검사 결과/내 리포트 상세
+- 대형 모듈: 측정 그래프·전문 Q&A 디자인; 작은 세부 모듈: PreferenceSpectrum, NeonPreferenceHighlight, NeonReportDataVisual, NeonReportProfessionalQuestions
+- 변경 파일: app/src/main/java/com/lovematchai/NeonReportVisuals.kt, app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 이유/변경: 좁은 폭·큰 글자에서 NBTI 축 제목과 방향, 상위 선호 축 카드, Q&A 측정 제목과 숫자/방향 문자열이 서로 공간을 빼앗지 않도록 세로 배치. 넓은 화면은 균형 있는 좌우 배치. 실제 축 위치·양끝·순위 및 측정 데이터, 비교 카드의 그래프 번호·근거 설명 그대로 유지. 기존 색상과 그라데이션 활용. 다른 화면과 분석/저장 로직 미변경.
+- 기준 HEAD: c2a2bba4ac5fe39bf64e8003c4f56dce008dd91e; 결과 소스 커밋: 3a07493396210ebababfc9a469fcda0c7235c547.
+- 검증: 공통 폭/글꼴 판정 사용, 기존 단위 테스트 및 신규 push CI 대기. 실제 기기 미검수. 중간 APK 없음.
