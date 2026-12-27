@@ -17999,3 +17999,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `5898f0478514201f8d900287617d94238dd00a8f`.
 - 결과 커밋 SHA: `18252fd2ec04d513956bd928ab6464f11232b593`.
 - 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
+
+
+## 2026-12-27T11:03:23+09:00 KST — 맥락 전용 리포트 회귀 실패 원인 식별을 위한 테스트 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: Draft 맥락 전용 서술 및 점수 비합산 정보
+- 작은 세부 모듈: TR-00, PAN-16, PAN-17, ALC-04, ALC-07 context-only narrative tests
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: CI에서 실패하는 context-only 검증의 정확한 문항 ID와 실제 본문을 식별해 근본 원인을 수정한다.
+- 변경 내용: 하나의 루프에 묶여 실패 문항이 드러나지 않던 테스트를 다섯 개의 문항별 테스트로 분리했다. 공통 helper는 기존 일반/전문 문구 검증과 선택지 재인용 금지 검증을 그대로 유지하며, 실패 시 실제 생성 본문을 assertion 메시지에 포함한다.
+- 기준 HEAD SHA: `18252fd2ec04d513956bd928ab6464f11232b593`.
+- 결과 커밋 SHA: `ebd3e26d0978c069502a0436bab516da8c55cf71`.
+- 검증 상태: 테스트 구조 변경 반영. 새 CI 결과를 통해 실패 문항을 특정할 예정이다.
