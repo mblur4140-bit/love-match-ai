@@ -264,6 +264,44 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun oneStageReportVoicesFollowPersonalityExecutionAndRelationshipThemes() {
+        val expected = mapOf(
+            OneStageTestId.NBTI to ("에너지와 교류 방식은 저마다 달라요." to "선호의 강도를 능력의 높고 낮음으로 읽지 않습니다."),
+            OneStageTestId.ADHD to ("집중 하나로 설명할 수 없는 흐름이에요." to "각 영역 안에서 분포와 근거를 해석합니다."),
+            OneStageTestId.PSYCHOPATHY to ("어느 한 측면도 사람 전체의 가치를 말해 주지는 않습니다." to "도덕성이나 범죄 위험을 판정하는 값은 아닙니다.")
+        )
+        expected.forEach { (test, phrases) ->
+            val questions = OneStageQuestionBank.questions(test)
+            val result = OneStageScoring.analyze(test, questions, questions.map { 0 })
+            assertTrue(test.name, result.generalText.contains(phrases.first))
+            assertTrue(test.name, result.professionalText.contains(phrases.second))
+            assertFalse(test.name, result.professionalText.contains(phrases.first))
+            assertFalse(test.name, result.generalText.contains(phrases.second))
+            if (test == OneStageTestId.NBTI) {
+                assertTrue("Type or axis combination remains first",
+                    result.generalText.startsWith("나의 NBTI"))
+            }
+        }
+    }
+
+    @Test
+    fun professionalWideRangeDoesNotInventSpecificContextDifferences() {
+        val cases = listOf(
+            Triple(OneStageTestId.ADHD, "정리·작업기억", "여러 단계를 한꺼번에 챙길 때와 순서대로 처리할 때 부담이 다르게 나타납니다."),
+            Triple(OneStageTestId.PSYCHOPATHY, "물질·보상 지향", "눈앞의 보상과 이후의 결과를 따져 보는 정도가 상황에 따라 달라집니다.")
+        )
+        cases.forEach { (test, facet, unsupported) ->
+            // The choices vary, but these fixture prompts contain no differing contexts.
+            val questions = questions(facet, "VOICE-NO-CONTEXT")
+            val result = OneStageScoring.analyze(test, questions, listOf(0, 2, 0))
+            assertEquals(1, result.domains.size)
+            assertTrue(test.name, result.professionalText.contains("영역 내 분포와 편차"))
+            assertTrue(test.name, result.professionalText.contains("0.00~4.00"))
+            assertFalse(test.name, result.professionalText.contains(unsupported))
+        }
+    }
+
+    @Test
     fun everyOneStageAssessmentBuildsDistinctReportsFromItsActualQuestionBank() {
         OneStageTestId.values().forEach { test ->
             val actualQuestions = OneStageQuestionBank.questions(test)

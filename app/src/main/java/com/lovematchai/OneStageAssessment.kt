@@ -1723,7 +1723,6 @@ internal object OneStageScoring {
         if (evidenceCount < MIN_DOMAIN_EVIDENCE) {
             return "이 영역은 반복되는 선택 방향을 판단하기에 근거가 충분하지 않습니다. 근거가 더 확보되면 해석 범위를 넓힐 수 있습니다."
         }
-        val variable = (responseSignalRange(domain) ?: 0.0) >= 2.0
         if (test == OneStageTestId.NBTI) {
             val balanced = kotlin.math.abs(domain.meanSignal) <= 0.25
             val direction = axisDirection(domain.domain, domain.meanSignal)
@@ -1775,23 +1774,11 @@ internal object OneStageScoring {
         val narrative = listOf(scene, observation).joinToString(" ")
         if (!professional) return listOf(narrative, context)
             .joinToString(" ")
-        val livedDetail = if (variable) when (test to domain.domain) {
-            OneStageTestId.ADHD to "주의 유지" -> "흥미가 이어지는 일과 주변 자극이 많은 일에서 집중의 흐름이 달라질 수 있습니다."
-            OneStageTestId.ADHD to "정리·작업기억" -> "여러 단계를 한꺼번에 챙길 때와 순서대로 처리할 때 부담이 다르게 나타납니다."
-            OneStageTestId.ADHD to "시작·마무리" -> "일을 시작하는 순간과 끝까지 이어 가는 순간에 필요한 도움이 서로 다를 수 있습니다."
-            OneStageTestId.ADHD to "활동 조절" -> "움직일 수 있는 환경과 오래 머물러야 하는 환경에서 몸의 리듬이 달라집니다."
-            OneStageTestId.ADHD to "즉각 반응·충동 조절" -> "시간에 쫓기거나 감정이 커질 때와 여유가 있을 때 반응의 속도가 달라집니다."
-            OneStageTestId.PSYCHOPATHY to "자기중심성" -> "내 목표와 상대의 필요가 부딪힐 때 어떤 쪽에 무게를 두는지 차이가 나타납니다."
-            OneStageTestId.PSYCHOPATHY to "물질·보상 지향" -> "눈앞의 보상과 이후의 결과를 따져 보는 정도가 상황에 따라 달라집니다."
-            OneStageTestId.PSYCHOPATHY to "냉담성" -> "상대의 감정을 알아차리는 일과 그 감정에 맞춰 행동하는 일 사이에 간격이 생기기도 합니다."
-            else -> "바로 행동할 수 있는 순간과 잠시 멈출 수 있는 순간에 선택이 달라집니다."
-        } else null
-        // The professional report already has its own measured distribution section.
-        // Keep this domain paragraph distinct from the general report: do not repeat its
-        // fixed observation or everyday context sentence.
-        val measuredDetail = oneStageProfessionalEvidenceLine(test, domain, evidenceCount)
-        return listOfNotNull(measuredDetail, livedDetail)
-            .joinToString(" ")
+        // A wide range alone does not establish a difference between particular
+        // life contexts. The evidence planner separately reports measured
+        // distributions and supported context contrasts; avoid repeating a
+        // generic or unmeasured contextual explanation here.
+        return oneStageProfessionalEvidenceLine(test, domain, evidenceCount)
     }
 
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
@@ -1859,9 +1846,9 @@ internal object OneStageScoring {
                 append("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다. 현재는 유형을 확정하지 않고, 근거가 충분한 축만 개별적으로 설명합니다.\n\n")
             }
             append(when (test) {
-                OneStageTestId.NBTI -> "에너지를 얻는 방식, 정보를 받아들이는 관점, 판단의 기준, 일정을 다루는 습관은 서로 다른 조합으로 나타납니다.\n\n"
-                OneStageTestId.ADHD -> "집중과 실행은 흥미, 주변 자극, 과제의 복잡도, 전환 조건에 따라 다르게 작동합니다.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "관계에서의 판단에는 자신의 목표, 보상의 가치, 타인의 감정, 행동의 결과를 다루는 기준이 담깁니다.\n\n"
+                OneStageTestId.NBTI -> "혼자 생각을 정리하고 이야기하는 시간, 이야기를 나누면서 생각이 선명해지는 시간. 에너지와 교류 방식은 저마다 달라요. 정보를 보는 시선, 판단의 기준, 일정을 다루는 방식까지 네 축이 어우러져 자신만의 조합을 만듭니다.\n\n"
+                OneStageTestId.ADHD -> "할 일을 시작하는 순간과 중간에 끊겼다가 다시 이어 가는 순간에는 필요한 조절이 다릅니다. 집중 하나로 설명할 수 없는 흐름이에요. 주의 유지, 정보 정리와 기억, 시작과 마무리, 활동과 즉각 반응의 조절은 각기 다른 생활 경험입니다.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "이해관계가 엇갈리는 순간 무엇을 우선할지, 눈앞의 보상이 있을 때 이후의 결과를 얼마나 고려할지. 관계의 목표와 보상에 관한 판단, 상대의 감정에 대한 반응, 행동 전에 멈추는 일은 서로 다른 과정입니다. 어느 한 측면도 사람 전체의 가치를 말해 주지는 않습니다.\n\n"
             })
             if (domains.isEmpty()) {
                 append("응답 근거가 없어 개인별 특성이나 영역 간 차이를 해석할 수 없습니다. 충분한 응답이 확보된 뒤 결과를 확인해 주세요.\n\n")
@@ -1923,9 +1910,9 @@ internal object OneStageScoring {
                 }
             }
             append(when (test) {
-                OneStageTestId.NBTI -> "네 가지 선호 축에서 반복된 선택과 장면에 따라 달라진 선택을 구분해, 각 방식이 편안하게 작동하는 조건을 살펴봅니다.\n\n"
-                OneStageTestId.ADHD -> "집중과 실행 조절을 생활 장면별로 나누어, 흐름이 이어지는 조건과 부담이 커지는 조건을 구체적으로 살펴봅니다.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 각 영역은 특정 행동 경험을 설명하며 사람의 가치나 도덕성을 평가하지 않습니다.\n\n"
+                OneStageTestId.NBTI -> "선호가 한 방향으로 모이는 것과 서로 다른 방향이 섞여 평균이 중앙에 가까워지는 것은 구별해야 합니다. 네 글자는 각 축의 방향과 선명도를 이해하기 위한 조합입니다. 선호의 강도를 능력의 높고 낮음으로 읽지 않습니다.\n\n"
+                OneStageTestId.ADHD -> "예를 들어 시작 자체의 어려움과 시작한 뒤 집중을 이어 가는 부담은 같은 기능을 뜻하지 않습니다. 0~4 자기보고 지표는 각 실행 영역의 경험 정도를 나타냅니다. 같은 수치라도 서로 다른 기능을 가리키므로 각 영역 안에서 분포와 근거를 해석합니다.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "관계 목표, 보상 선택, 정서 신호에 대한 반응, 충동 조절은 별개의 행동 경험입니다. 어느 한 영역의 값으로 다른 영역을 추정하지 않습니다. 각 영역의 근거와 분포는 행동 선택의 특성을 이해하는 자료이지, 도덕성이나 범죄 위험을 판정하는 값은 아닙니다.\n\n"
             })
             if (domains.isEmpty()) {
                 append("응답 근거가 없어 개인별 특성이나 영역 간 차이를 분석할 수 없습니다. 충분한 응답이 확보된 뒤 결과를 확인해 주세요.\n\n")
