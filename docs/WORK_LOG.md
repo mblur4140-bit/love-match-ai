@@ -17415,3 +17415,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `93f9add75967d5c054fa026201d8010b3705dbc7`.
 - 결과 커밋 SHA: `9f468ca897aa1762529b5588d6fb5faf0995a97e`.
 - 검증 상태: 재개 인덱스에 최신 작업 경로를 연결했다. CI 및 운영 migration 적용은 여전히 대기 중이다.
+
+
+## 2026-12-27 10:05:37.153 KST — 전문 리포트 광고 게이트 CI 상태 구분 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 상태 및 검증 이력
+- 대형 기능 모듈: ACTIVE 21개 리포트 접근 제어와 병행 중인 리포트 품질 회귀
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14-18
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: migration SHA #3194가 Android 테스트 441건 중 기존 narrative assertion 21건 실패로 종료된 사실과 SQL migration 미실행 특성을 구분해 기록했다. 접근 게이트 회귀 테스트 SHA #3196 및 후속 report narrative live HEAD #3204는 in_progress로 남겨 새 테스트 성공 여부를 추정하지 않도록 했다.
+- 기준 HEAD SHA: `4d319c9bb4bbbeccd8f57a397b18f1fb3892fdcc`.
+- 결과 커밋 SHA: `95132576c09fe0e39d6bfc933685602f56dca24c`.
+- 검증 상태: CI run #3194의 실패 테스트 수와 원인을 로그에서 확인했다. #3196/#3204는 확인 대기이며 운영 Supabase migration 적용은 미수행이다.
