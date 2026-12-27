@@ -679,7 +679,15 @@ internal object ProfessionalReportInsightBuilder {
             }?.let {
                 "생활 차질 발생 횟수는 $it로 각각 따로 확인합니다. 두 항목은 서로 합산하거나 음주 빈도·수량과 같은 지표로 취급하지 않습니다."
             }
-            return listOfNotNull(temporalContext, comparison, occurrenceSummary).joinToString(" ")
+            val bipolarMeasures = if (record.route == 131) measures.filter {
+                it.evidenceIds.any { id -> id in setOf("BIP-13", "BIP-14", "BIP-15", "BIP-24") }
+            } else emptyList()
+            val bipolarSummary = bipolarMeasures.takeIf { it.isNotEmpty() }?.joinToString(" · ") {
+                "${it.title}: ${it.value}"
+            }?.let {
+                "지속 기간·주변 관찰·생활 영향은 서로 다른 단위이므로 각각 별도로 확인합니다: $it. 이 값들을 하나의 점수나 순위로 합치지 않습니다."
+            }
+            return listOfNotNull(temporalContext, comparison, occurrenceSummary, bipolarSummary).joinToString(" ")
         }
         val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
@@ -788,7 +796,30 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         } else emptyList()
-        return aggregated + separateAlcoholCounts
+        val separateBipolarItems = if (record.route == 131) {
+            val labels = mapOf(
+                "BIP-13" to "가장 긴 변화 지속 기간",
+                "BIP-14" to "주변에서 알아차린 횟수",
+                "BIP-15" to "생활 영향 범주",
+                "BIP-24" to "주변에서 알아차린 상태의 지속 기간"
+            )
+            direct.filter { it.questionId in labels.keys && it.questionId in expectedIds }.mapNotNull { item ->
+                val score = item.interpretedScore ?: return@mapNotNull null
+                val title = labels[item.questionId] ?: return@mapNotNull null
+                val selected = item.selectedTexts.firstOrNull()?.takeIf(String::isNotBlank)
+                ProfessionalReportMeasure(
+                    title = title,
+                    value = selected?.let { "응답 범주: $it" } ?: "응답 범주 ${score.toInt()} / 4",
+                    detail = "${item.metric} · ${item.meaning} · ${item.timeframe} · 단일 문항의 별도 지표이며 평균·순위로 합치지 않음",
+                    kind = ProfessionalMeasureKind.ORDINAL,
+                    ordinal = score.toInt(),
+                    evidenceIds = listOf(item.questionId),
+                    comparisonKey = null,
+                    numericValue = null
+                )
+            }
+        } else emptyList()
+        return aggregated + separateAlcoholCounts + separateBipolarItems
     }
 
     private fun comparisonMeasures(
@@ -800,7 +831,11 @@ internal object ProfessionalReportInsightBuilder {
         if (record.answerEvidence.isNotEmpty()) {
             val comparableKeys = measures.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }.keys
-            val separateOccurrenceIds = if (record.route == 127) setOf("ALC-11", "ALC-20") else emptySet()
+            val separateOccurrenceIds = when (record.route) {
+                127 -> setOf("ALC-11", "ALC-20")
+                131 -> setOf("BIP-13", "BIP-14", "BIP-15", "BIP-24")
+                else -> emptySet()
+            }
             return measures.filter {
                 it.comparisonKey in comparableKeys || it.evidenceIds.any { id -> id in separateOccurrenceIds }
             }
