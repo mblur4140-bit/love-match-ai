@@ -23465,3 +23465,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `a378f7e01d8f2a5b0e3105de98bd1ad1472a4029`.
 - 결과 테스트 커밋 SHA: `f868d5bac5aca82ba7615b2784edeb9cd8b55347`.
 - 검증 상태: 테스트 변경 저장 완료. CI 실행 및 전체 회귀 결과 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:08:22 KST — 순서형 응답의 벡터 그래프 오표현 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트
+- 대형 기능 모듈: 질문별 측정 시각화
+- 작은 세부 모듈: `professionalQuestionVectorGroups`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 순서형 응답 범주를 동일한 0–4 숫자 범위라는 이유만으로 레이더형 벡터 그래프에 넣으면 범주 간 간격이 같다는 오해를 줄 수 있다.
+- 변경 내용: 벡터 그래프 그룹은 연속형 `SCALE` 측정값만 포함하도록 제한했다. 순서형 측정은 기존 범주형 표시기로 유지하고 metric·meaning·기간 일치 조건도 그대로 적용한다.
+- 기준 커밋 SHA: `ec46e252fb9b840d236f012d0bce21efc2e9fcf4`.
+- 결과 소스 커밋 SHA: `77d9575d1f4df77c5607c2bb10006803fb28e58a`.
+- 검증 상태: 소스 변경 저장 완료. 순서형 그래프 제외 회귀 assertion 및 CI 확인 전. APK·실기기 QA 미실시.
