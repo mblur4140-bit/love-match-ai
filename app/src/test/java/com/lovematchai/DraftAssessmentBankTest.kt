@@ -1790,6 +1790,33 @@ class DraftAssessmentBankTest {
     }
 
 
+    @Test fun firstDraftReportGroupUsesAssessmentSpecificReadingFrames() {
+        val cases = listOf(
+            Triple(118, "기분과 흥미의 변화", "최근 2주 동안 각 경험이 나타난 날의 빈도"),
+            Triple(119, "걱정이 생각에 머무는 모습", "걱정·긴장·초조·회피 경험이 나타난 빈도"),
+            Triple(130, "기억의 재등장, 회피", "불편감과 일상 영향의 정도")
+        )
+        cases.forEach { (route, generalFocus, professionalFocus) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
+            assertTrue("${assessment.title} professional measurement frame",
+                result.professionalText.contains("측정 구조와 해석 범위") &&
+                    result.professionalText.contains(professionalFocus))
+            assertNotEquals(result.generalText, result.professionalText)
+        }
+    }
+
     @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
         val forbidden = listOf(
             "이번 응답", "이번 검사", "이번 문항", "이번 응답은", "보고하지 않았다는 응답", "응답을 살펴보면",
