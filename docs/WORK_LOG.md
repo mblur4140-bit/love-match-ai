@@ -18823,3 +18823,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `24f3cc7313d5d4f7bf11b68a78cd178fd7500ae6`.
 - 결과 재개 문서 커밋 SHA: `afcd6ad740ebb5c5355f39eb78a7a23169a5644e`.
 - 검증 상태: 재개 문서 저장 성공. 최신 HEAD CI 결과는 별도 확인 대상이다.
+
+
+## 2026-12-27T12:11:45+09:00 KST — 검사 영역별 근거 카드 디자인 계층 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 검사 영역별 응답 근거 및 측정 카드
+- 작은 세부 모듈: `AssessmentReportContent`, `NeonReportSectionFrame`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 본문 서술 카드뿐 아니라 영역별 응답 근거 카드도 리포트 전체의 시그니처 디자인 체계로 통일한다.
+- 변경 내용: 기존 영역별 응답 수, 점수화 평균, 공통 정보, 전문/일반 근거 문구를 유지하면서 각 영역 카드를 다층 네이비 표면, 검사 강조색 그라데이션 테두리, 번호 메달 및 상단 벡터 라인으로 구성했다. 표시 데이터·척도·안전 경계는 변경하지 않았다.
+- 기준 HEAD SHA: `96029dfe66eaea6781a92066e698743d059a1925`.
+- 결과 소스 커밋 SHA: `a324e5c72725465e8e245c3f07aeb6b7c43ca53a`.
+- 검증 상태: GitHub 소스 쓰기 성공. Kotlin 컴파일·단위 테스트·최신 HEAD CI는 후속 확인 대기. APK 패키징·실기기 UI 검증은 수행하지 않았다.
