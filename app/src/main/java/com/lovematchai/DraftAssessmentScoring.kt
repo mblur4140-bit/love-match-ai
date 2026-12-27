@@ -1580,6 +1580,7 @@ internal object DraftAssessmentEngine {
     private fun ordinalNarrativeMedian(domain: DraftDomainResult): Double? {
         val isOrdinalReportFacet = domain.evidence.any { evidence ->
             evidence.questionId.startsWith("SOC-") ||
+                evidence.questionId.startsWith("SE-") ||
                 evidence.questionId.startsWith("TR-") ||
                 evidence.questionId.startsWith("BPD-")
         }
