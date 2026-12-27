@@ -20256,3 +20256,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `7bcbedd04adad1a780946dc7862559e817fb2240`.
 - 결과 재개 문서 커밋: `f3e7452c973cd9ae1429ffb317462eefd13e3502`.
 - 검증 상태: 브랜치 반영 확인. 최신 HEAD CI는 별도 확인한다.
+
+
+## 2026-12-27 17:28:47 KST — 21개 검사 특별 발견·근거 매트릭스 1차 작성
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 검사별 결과 → 내 리포트(11).
+- 대형 기능 모듈: 21개 검사별 일반·전문 리포트 특별 발견 설계 및 근거 연결 감사.
+- 세부 모듈: `docs/REPORT_DISCOVERY_MATRIX.md`.
+- 사용자 요청/이유: 리포트별로 특별한 발견이 무엇인지, 그 발견을 뒷받침하는 문항·태그·측정 단위와 일반/전문 차별화가 무엇인지 전수 정리하고 부족한 경우에만 보완한다.
+- 변경: OneStage 3개 + Draft 18개 총 21개 검사에 대해 발견의 중심, 측정/해석 경계, 기존 테스트 근거, 추가 질문·태그 검토 후보를 1차 매핑했다. `AssessmentEvidenceTags.kt`에서 facet ID/domain 기반 공통 태그와 EMP/EMO/ATT 중심의 선택적 semantic tag 구조를 확인했고, 다수 검사에 blanket semantic tag를 추가하는 대신 120/127/128/131/135의 구체적 발견 후보를 우선 심층 검토 대상으로 표시했다.
+- 기준 커밋: `f77290db7042531698d7e35a5a27a05f4d4c3595`.
+- 결과 문서 커밋: `e009be740084f2a2f4fc0596d5402d37120f928c`.
+- 검증 상태: 문서 생성·브랜치 반영 완료. 최신 HEAD CI 별도 확인. 이 문서는 1차 소스/테스트 기반 매핑이며 실제 Android 화면 문장·레이아웃 검수 완료를 뜻하지 않는다.
