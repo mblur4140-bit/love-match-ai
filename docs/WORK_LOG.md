@@ -24343,3 +24343,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 18종 도입부를 검사별로 직접 작성. 기분의 하루 장면, 걱정의 짧은 단문, 외상 안전과 존중, 사회 상황 대비, 애착의 관계적 장면, 자기존중의 성찰 질문, 수면의 시점 흐름 등 구조와 호흡을 달리함. 확인된 기존 핵심 구절 및 검사별 제목 유지. 전문 측정 경계, 실제 개인 해석, 채점·저장·안전 분기 그대로.
 - 기준 HEAD: 9b1eded71afe14165c30b1aefde2c3ab9d796ce7; 결과 소스 커밋: 16af2e71cb6543143d30115742ffd27b21d721da.
 - 검증: 18개 정확한 도입부 교체 수 확인, CI 대기. APK 미실시.
+
+
+### 2026-12-28 07:41:19 KST — 전문 Q&A 의미 우선 및 애착 5조합 회귀
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 전문 리포트
+- 대형 모듈: 개인화·서술 회귀; 작은 세부 모듈: additionalSixtyQuestionsUseQuestionSpecificHighLowMixedAndMissingEvidence, attachmentFiveCombinationsLeadWithThreeDistinctInterpretationsBeforeAxisValues
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/WORK_LOG.md
+- 이유/변경: 60개 질문의 기존 고·저·혼합·결측 회귀에 해석 문장 선행 검증을 추가. 애착 불안·회피의 5조건 × 3질문 해석 첫 문장 차별화와 실제 축 값·비규준 경계 보존 테스트 추가. 기존 테스트 삭제 없음.
+- 기준 HEAD: f7f4077ee6129c94c48ffd1895ebdbad04cd62db; 결과 테스트 커밋: 8610e8c6e06727f7d8aa4285bbe3d6081c63dfaa.
+- 검증: 소스 및 테스트 저장, 최신 push CI 대기. APK 미실시.
