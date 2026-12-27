@@ -21904,3 +21904,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 특정 평균 문구 기대값을 주제별 문장으로 갱신하고, 각 검사 내 전문 영역 첫 문장이 모두 다르며 generic template을 재사용하지 않고 문장 길이 범위도 일정 수준 이상인지 검사한다. 측정 점수·척도·근거 수 검증은 보존했다.
 - 결과 커밋: `d4adaee7734042d4cca321beddcc604c89e6b0ff`.
 - 검증 상태: 테스트 저장 완료. CI 대기. APK 패키징 없음.
+
+
+### 2026-12-27 23:22:43 KST — OneStage 근거 문장 Kotlin 문자열 보간 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트(114–116) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage 3개 검사 전문 근거 문장 생성.
+- 작은 세부 모듈: `oneStageProfessionalEvidenceLine`의 숫자·항목 수 문자열 보간.
+- 이유: CI run `52121784634`에서 Kotlin 컴파일러가 한국어 조사/단위가 바로 붙은 `$mean점`, `$evidenceCount개`, `$signedMean점`을 각각 다른 변수명으로 해석해 실패한 것을 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`.
+- 기준 SHA: `5d0b89208f08334f7308a13d14ac300350f77f97`.
+- 변경: 변수명을 중괄호로 감싸 `${mean}점`, `${evidenceCount}개`, `${signedMean}점`으로 수정했다. 문장 내용·수치·측정 로직은 변경하지 않았다.
+- 결과 커밋: `d672f5449c5b79242f169dba15f07c712bc8b97b`.
+- 검증 상태: 컴파일 실패 원인을 수정하고 저장했다. 후속 CI에서 컴파일·테스트를 재검증한다.
