@@ -26,9 +26,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `55facdea72875c95f4ca029c2a7e156ffa4f1744` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `746f06c3e8fb8f11623599219ae077d3c56da80b`).
-- 최신 live HEAD push CI: run #3109 / `52028128112` — in_progress. 앱/테스트 수정 SHA `746f06c3e8fb8f11623599219ae077d3c56da80b`의 run #3108 / `52028109292` — in_progress. 자폐 부분 응답 fixture 수정 SHA `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`의 run #3106 / `52027933886` — in_progress. 어느 것도 성공으로 간주하지 않는다.
-- 최신 리포트 변경: 자폐 부분 응답 테스트 fixture의 score=4 선택 명시 `43681674b3122f69eb8cdfd7c1af96b06c4a58d0`; 0–100 지수의 단순 환산·비백분위·비진단 안내 `746f06c3e8fb8f11623599219ae077d3c56da80b`; 스트레스 metric별 범례, 자폐 발달 맥락/생활 기능 그래프 분리, 응답 수준·근거량 반영 서술, 레이더 다각형의 비상관·비인과 안내는 CURRENT_WORK_STATE 14-6~14-7 및 WORK_LOG 최신 항목을 따른다.
+- 마지막 확인 live HEAD: `24434c1b37d4a50673e36f8ffc5fff91826734be` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `753fe3a29b552413344a3e58526b2f7130eae345`).
+- 최신 live HEAD push CI: run #3115 / `52028397645` — in_progress. 공황 PAN-17 응답별 맥락 서술 및 회귀 테스트 SHA `753fe3a29b552413344a3e58526b2f7130eae345`의 run #3114 / `52028369476` — in_progress. 자폐 부분 응답 테스트 기대값 수정 SHA `9b538a9a76432d7c04b688dec233357e02d61a97`의 run #3112 / `52028273763` — in_progress. 어느 것도 성공으로 간주하지 않는다.
+- 최신 리포트 변경: 공황 PAN-17의 미발생·미확정·실제 시간 응답 분기 `753fe3a29b552413344a3e58526b2f7130eae345`; 자폐 부분 응답 전문 문구 assertion 정합화 `9b538a9a76432d7c04b688dec233357e02d61a97`; 0–100 지수의 단순 환산·비백분위·비진단 안내 `746f06c3e8fb8f11623599219ae077d3c56da80b`. 세부 이력과 이전 CI 실패는 CURRENT_WORK_STATE 14-7~14-8 및 WORK_LOG 최신 항목을 따른다.
 - 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
@@ -137,3 +137,11 @@ ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 rout
 - 자폐 발달 맥락의 부분 응답 fixture는 실제 score=4 옵션을 명시하도록 보완했다. 이전 #3102는 fixture의 `lastIndex`가 미확정 선택지를 고를 수 있어 431 tests 중 1건 실패했다. 수정 SHA #3106의 결과를 확인한다.
 - 전문 지수/원형 게이지의 0–100은 0–4 자기보고 평균을 단순 환산한 값이며 백분위·진단 점수가 아니라는 설명을 추가했다. 해당 SHA #3108 및 최신 HEAD #3109 결과를 확인한다.
 - ACTIVE 21개 최종 품질 판정은 미완료다. 리포트 전수 완결 전 비리포트 감사·수정은 보류한다.
+
+
+## 2026-12-27 공황 맥락 서술 최신 재개 포인터
+
+- 최신 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-8.
+- PAN-17은 실제 불안 반응이 없었거나 시간을 기억하지 못하는 응답을 실제 최고조 시간처럼 서술하지 않도록 분기했다. 결과 SHA #3114 및 최신 HEAD #3115 CI를 확인한다.
+- 자폐 부분 응답의 score=4 fixture와 전문 문구 기대값을 수정했다. #3112 CI를 확인한다.
+- ACTIVE 21개 최종 품질 판정은 여전히 미완료다. 리포트 전수 완결 전 비리포트 감사·수정은 보류한다.
