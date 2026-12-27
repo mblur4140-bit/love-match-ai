@@ -19348,3 +19348,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 829b07f38382ec5ef158e1c404b60fad0b04f0fd.
 - 상태 문서 커밋: 6835db1a4b17881dcbb9aa7236b387fdcc1e2506; 재개 문서 커밋: 2a488071fde325c1a8448cf1f4fdc2ab3a4917f8; WORK_LOG 커밋은 이 기록 직후 생성된다.
 - 검증: GitHub 공식 소스·테스트 assertion 정적 대조. 기준 HEAD #3512 / 52057777080 completed/success 확인. 문서 변경 후 새 HEAD CI, APK·실기기 UI 검증은 미확인.
+
+
+## 2026-12-27T13:43:25+09:00 KST — ACTIVE 21개 질문은행·특별 발견 생성기 1차 매핑
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브(117), ACTIVE 검사 21개(114–116, 118–135), 일반/전문 리포트 및 내 리포트 보관함(11).
+- 대형 기능 모듈: 검사별 질문·측정영역·특별 발견 생성 경로 감사.
+- 작은 세부 모듈: DraftAssessmentBank, OneStageQuestionBank, AssessmentEvidenceTagger, AssessmentNarrativePlanner/InsightComposer, AssessmentNarrativeStoryMatcher/Composer, DraftAssessmentEngine, OneStageAssessmentEngine.
+- 사용자 요청/이유: 검사별로 응답만으로 도출되는 의미 있는 특별 발견을 갖추었는지 확인하고, 부족한 구성개념은 필요한 경우 질문 설계로 보완한다.
+- 조사 결과: 21개 검사 529문항(OneStage 145, Draft 384) 및 각 검사 영역을 정적 추출했다. Draft 공통 InsightPlanner는 facet당 최소 3개 점수화 근거를 요구한다. OneStage는 공통 InsightComposer를 사용하지만 StoryMatcher 호출은 없다. route 122 애착 2축과 route 133 감정 이해-표현 간격의 독립 임계값 해석을 확인했다. StoryMatcher 명시 Rule은 11개로 자존감·스트레스 회복·감정 기술·공감의 일부 자원 서사에 연결된다. EMP-17/18은 같은 facet에 각 1문항이지만 다른 구성개념이므로 독립 반복 근거를 만들기 어렵다. 기존 EMP-11/12/19/20/21–23과 중복하지 않는 문항 설계를 먼저 해야 하며 즉시 문항 수를 늘리지는 않는다.
+- 변경 파일: docs/CURRENT_WORK_STATE.md(14-55 추가), docs/RESUME.md(특별 발견 매트릭스 재개 포인터 추가), docs/WORK_LOG.md(본 항목 append).
+- 기준 HEAD SHA: 0a60fcd9c98157982bc9ced16d0837dd8b340aa3.
+- 상태 문서 커밋: c3b63da1aef26b4082245683808a6c7531d4a284; 재개 문서 커밋: c2be0944677ff1ded9310af350908a4ef82450fe; WORK_LOG 커밋은 이 기록 직후 생성된다.
+- 검증: 소스에서 문항/영역을 정적 추출하고 생성 경로를 대조했다. 기준 HEAD CI #3512 success; 이후 #3513/#3514 in_progress, #3515 queued였으며 이번 문서 커밋 CI는 미확인. APK·실기기 UI 검증 미수행.
