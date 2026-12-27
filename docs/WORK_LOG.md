@@ -21089,3 +21089,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `0228344b8e976bd2f12320494b5b5dbab5d9f5d0`.
 - 결과 커밋: `73d13015fec2179056b8e3d066f43f34df02b7fd`.
 - 검증 상태: 변경 저장 완료. 이 설정이 반영된 CI 및 감사 본문 로그는 아직 실행/확인 전. 이전 임시 harness CI run 3875는 completed/success였으나 stdout은 보이지 않았다. APK 패키징 없음.
+
+
+### 2026-12-27 21:23:57 KST — 21개 리포트 출력 감사용 CI 표준출력 노출
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 실행 로그 출력 설정, 앱 UI 미변경.
+- 세부 모듈: `app/build.gradle.kts`의 Gradle Test logging.
+- 사용자 요청/이유: 21개 검사 실제 생성 문장 감사용 임시 테스트는 성공했으나 Gradle 기본 설정이 테스트 `println`을 CI 로그에 노출하지 않아 42개 일반·전문 문장을 읽을 수 없었다. 생성 결과를 실제 검수하기 위해 테스트 표준출력을 일시적으로 노출한다.
+- 변경: Gradle Test task의 `testLogging.showStandardStreams`를 활성화했다. 임시 감사 harness의 출력 검수 후 이 설정은 원복하고 임시 테스트 파일도 제거한다. 제품 코드·질문은행·채점 로직은 변경하지 않는다.
+- 기준 SHA: `0228344b8e976bd2f12320494b5b5dbab5d9f5d0`.
+- 결과 커밋: `ba6fe359ee89d6e4d6b11f657bea1c57cdb5b308`.
+- 검증 상태: 설정 저장 확인. 이 커밋의 CI 결과 및 42개 출력 검수는 미확인. APK 패키징은 수행하지 않는다.
