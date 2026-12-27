@@ -1709,10 +1709,11 @@ internal object OneStageScoring {
                 } else {
                     "%.2f".format(domain.meanSignal)
                 }
+                val preferenceLabel = axisName(domain.domain)
                 val preferenceDetail = if (balanced) {
-                    "선호 방향은 한쪽으로 정하지 않았으며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
+                    "${preferenceLabel}의 선호 방향은 한쪽으로 정하지 않았으며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
                 } else {
-                    "선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
+                    "${preferenceLabel}의 선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
                 }
                 val evidenceDetail = "점수화된 ${evidenceCount}개 항목을 기준으로 산출했습니다."
                 listOf(preferenceDetail, evidenceDetail).joinToString(" ")
@@ -1754,10 +1755,11 @@ internal object OneStageScoring {
         // The professional report already has its own measured distribution section.
         // Keep this domain paragraph distinct from the general report: do not repeat its
         // fixed observation or everyday context sentence.
+        val measuredLabel = if (test == OneStageTestId.NBTI) axisName(domain.domain) else domain.domain
         val measuredDetail = if (test == OneStageTestId.PSYCHOPATHY) {
-            "점수화된 선택 항목 ${evidenceCount}개의 평균은 ${"%.2f".format(java.util.Locale.US, domain.meanSignal)}/4입니다."
+            "${measuredLabel}의 점수화된 선택 항목 ${evidenceCount}개 평균은 ${"%.2f".format(java.util.Locale.US, domain.meanSignal)}/4입니다."
         } else {
-            "점수화된 자기보고 항목 ${evidenceCount}개의 평균은 ${"%.2f".format(java.util.Locale.US, domain.meanSignal)}/4입니다."
+            "${measuredLabel}의 점수화된 자기보고 항목 ${evidenceCount}개 평균은 ${"%.2f".format(java.util.Locale.US, domain.meanSignal)}/4입니다."
         }
         return listOfNotNull(measuredDetail, livedDetail)
             .joinToString(" ")
