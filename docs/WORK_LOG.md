@@ -20637,3 +20637,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 22ad25dc2d997f4bbcfe8f98558f964d0ed6391b.
 - 결과 커밋: efb0218500c6688df31a451093eef41091320b9b.
 - 검증 상태: 매트릭스 저장 성공. 관련 테스트 CI run 52088522454, 52089649439, 52088924825 성공을 확인했다. 최신 문서 커밋 CI는 별도 확인한다.
+
+
+### 2026-12-27 18:46:36 KST — RESUME에 단일 응답 근거 부족 검증과 다음 작업 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 세션 재개 인덱스.
+- 세부 모듈: docs/RESUME.md 최신 근거량 회귀 진행 상황.
+- 사용자 요청/이유: 다음 세션이 무응답·단일 응답 검증을 반복하지 않고 2개 근거·상충 신호·안전 분기부터 이어가도록 한다.
+- 변경: CURRENT_WORK_STATE 14-91, REPORT_DISCOVERY_MATRIX의 회귀 근거, 단일 응답 finding 보존 계약, 최초 테스트 기대값 실패와 수정 후 CI 성공, 다음 실행 순서를 추가했다.
+- 기준 커밋: df44a8bf382866cd7a3831c3305f6b8e841e89b1.
+- 결과 커밋: 2530c0f6d75596320665895778719597e81e6d9f.
+- 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
