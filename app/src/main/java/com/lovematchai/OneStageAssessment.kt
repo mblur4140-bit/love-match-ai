@@ -1477,8 +1477,8 @@ internal object OneStageScoring {
                     "계획과 유연한 조정을 오가는 방식"
                 )
                 val body = buildString {
-                    append("생각을 발전시키는 조합에서는 ${interaction}과 ${information}가 함께 나타납니다. ")
-                    append("판단과 실행의 조합에서는 ${judgment}과 ${planning}가 함께 나타납니다. ")
+                    append("생각을 발전시키는 조합에서는 ${interaction}을 편안하게 여기고, ${information}을 우선하는 경향이 함께 나타납니다. ")
+                    append("판단과 실행에서는 ${judgment}을 중시하고, ${planning}을 선호하는 경향이 함께 나타납니다. ")
                     append(if (professional) {
                         "네 축은 각각 독립적인 선호 차원입니다. 이 조합은 네 방향을 함께 이해하기 위한 설명이며, 별도의 합산 점수나 행동 예측은 아닙니다."
                     } else {
@@ -1531,8 +1531,8 @@ internal object OneStageScoring {
                 )
                 val body = buildString {
                     append("집중과 정리: $firstStage ")
-                    append("시작과 마무리: $startStage 입니다. ")
-                    append("속도와 전환: 활동 조절은 $activityStage, 반응 전 멈춤은 $pauseStage, 다음 단계로 옮겨 가는 과정은 $transitionStage 입니다. ")
+                    append("시작과 마무리는 $startStage입니다. ")
+                    append("속도와 전환에서는 활동 조절은 $activityStage이고, 반응 전 멈춤은 $pauseStage이며, 다음 단계로 옮겨 가는 과정은 $transitionStage입니다. ")
                     append(if (professional) {
                         "여섯 과정은 서로 다른 실행 기능을 다루므로 하나의 총점이나 우열 순위로 합산하지 않습니다."
                     } else {
