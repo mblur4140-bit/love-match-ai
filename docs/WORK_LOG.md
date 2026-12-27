@@ -17687,3 +17687,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `a99051ef6f666ab1603bf3e000b1efe525a421b1`.
 - 결과 커밋 SHA: `58359e889b383ef228cc028bc90cdff73df5deae`.
 - 검증 상태: 테스트 fixture의 실제 choice.signal 매핑을 확인했다. CI 재실행 전이며 통과를 주장하지 않는다.
+
+
+## 2026-12-27T10:35:00.323+09:00 KST — 사이코패시 fixture 변수 참조 정합성 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: OneStage 사이코패시 일반·전문 리포트 해석 회귀 테스트
+- 작은 세부 모듈: OneStageNarrativeContextTest.psychopathyOneSidedClustersAreNotDescribedAsPolarized
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 중간 신호 fixture 수정 후 남아 있던 이전 변수 참조를 정리한다.
+- 변경 내용: high에서 middle로 바꾼 테스트 fixture와 두 부정 assertion의 변수 참조를 일치시켰다.
+- 기준 HEAD SHA: `bf93fe78c457bb738df03bc57ea4e183ab53deb5`.
+- 결과 커밋 SHA: `afefa2813840fc7fcb38ae7ebd818a2c17e7f33d`.
+- 검증 상태: 변경된 테스트 블록을 재조회해 참조 일치 확인. CI 재실행 전.
