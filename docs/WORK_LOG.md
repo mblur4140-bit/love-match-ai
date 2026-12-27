@@ -23770,3 +23770,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `38e049b987c58ef9d92aba92b79d5355148f995d`.
 - 결과 커밋 SHA: `17757c7e00ba328d5bdfbc22473f08e29e42c530`.
 - 검증 상태: 코드 수정 저장 확인. 실패 run #4295의 원인 수정이며, 이 수정 자체의 최신 HEAD CI 결과는 별도 확인 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:31:27 KST — 음주 Q3 다음 날 회복 지표 개별 표시
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 음주 습관·생활 영향 체크 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A의 질문별 측정 카드 및 개인 답변
+- 작은 세부 모듈: `questionScopedMeasures[127,Q3]`, `personalApplication[127]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 음주 Q3의 다음 날 회복 문항 ALC-10/19는 같은 빈도 척도라도 2개 응답뿐이라 3개 반복 근거 집계에서 빠졌고, 개인 답변에서도 실제 선택값이 드러나지 않았다.
+- 변경 내용: ALC-10(다음 날 피로·몸 상태·집중 영향)과 ALC-19(회복에 더 시간이 필요했던 경험)를 개별 순서형 카드로 표시한다. ALC-11/20의 생활 차질 발생 횟수와 평균·순위·통합 점수로 합치지 않는다. Q3 개인 답변에는 네 항목의 실제 응답 범주를 각각 표시하고 빈도와 발생 횟수를 서로 다른 단위로 유지한다.
+- 기준 커밋 SHA: `26d5b11d4be20f7084d3f0876cacd63b8194c709`.
+- 결과 소스 커밋 SHA: `cc830acbeec023a0a39c7ab917d28fe52f434b0a`.
+- 검증 상태: 소스 저장 및 WORK_LOG append-only 기록 완료. 회귀 테스트와 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
