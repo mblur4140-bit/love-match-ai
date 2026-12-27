@@ -20588,3 +20588,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 1b38b053dbaabda6d946532b4c3b62e0b2ecd5c3.
 - 결과 테스트 커밋: d85e31a980a4213be7ec3ec63161b8119a395147.
 - 검증 상태: 테스트 소스 저장 성공. Kotlin compile 및 전체 unit test CI는 아직 완료 전이다. APK 패키징·실기기 QA는 수행하지 않았다.
+
+
+### 2026-12-27 18:41:47 KST — 단일 응답 패턴 상태 기대값을 실제 분석 계약에 맞게 정밀화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 패턴 근거량 통합 단위 테스트.
+- 세부 모듈: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — oneAnsweredItemDoesNotCreateCrossDomainOrRepeatedPatternDiscoveries.
+- 요청/이유: 단일 응답은 패턴 결과 자체가 없어지는 것이 아니라 INSUFFICIENT 상태로 보존되는 기존 분석 계약을 테스트가 정확히 반영해야 한다.
+- 변경: Draft 18개 단일 응답 테스트에서 patternFindings가 빈 목록이어야 한다는 과도한 기대를 제거하고, 각 finding이 evidenceCount=1 및 DraftPatternState.INSUFFICIENT인지 확인하도록 수정했다. 리포트에서 반복 패턴을 서술하지 않는 기존 조건은 유지했다.
+- 기준 커밋: 04ebe5857edb3bc2935c0b77af706d869c846ffb.
+- 결과 테스트 커밋: b984bffb783967c8095743318a6e06959b83527d.
+- 검증 상태: 테스트 계약 수정 및 저장 성공. Kotlin compile/전체 unit test CI는 아직 완료 전이다.
