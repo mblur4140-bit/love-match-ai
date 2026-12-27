@@ -19098,3 +19098,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: adf0c776fd3701fd8b73c3817a6f7e6ee3092460.
 - 보정 커밋 SHA: e89d4dcbcee13404ef52be95f754fa62d1a06447.
 - 검증: 이전 SHA #3469 / 52054526528은 위 assertion이 남아 있어 1개 테스트 실패. 해당 실패를 재현한 뒤 테스트의 과도한 단일 매치 가정을 제거했다. 새 커밋 SHA의 CI는 별도 확인 대상이며 아직 성공으로 간주하지 않는다.
+
+
+## 2026-12-27T13:09:55+09:00 KST — 공감 부담·회복 교차 발견의 반복 근거 조건 강화
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 결과 및 내 리포트 보관함(11).
+- 대형 기능 모듈: 공감 검사 교차 발견 선별.
+- 작은 세부 모듈: AssessmentNarrativeStoryMatcher.relatedContrast, AssessmentNarrativeStoryIntegrationTest.empathyRecoveryDiscoverySeparatesEmotionalBurdenFromRecoveryResource.
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt, app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt.
+- 사용자 요청/이유: 공감 상황의 부담과 공감 후 회복 자원이 함께 나타난다는 교차 발견은 실제 두 부담 문항 모두 높은 신호일 때만 표시해야 한다.
+- 변경 내용: 기존에는 두 부담 문항의 평균 신호가 높으면 한 문항이 낮더라도 교차 발견이 나타날 수 있었다. 이제 점수화된 부담 항목이 2개 이상이고 평균 신호가 높은 것에 더해, 각 부담 항목 자체가 모두 3.0 이상일 때만 교차 발견을 허용한다. 한 항목이 낮고 다른 항목이 높아 평균만 높아지는 경우를 차단하는 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: 2ae90bee571538e891b6d41c0ce2bbca262eab89.
+- 수정 커밋 SHA: 8c201be4b409cffc47cc52312e9a8d55dff36e0a.
+- 검증: 이전 #3469 / 52054526528에서 확인한 기존 단일 매치 assertion 실패는 e89d4dcbcee13404ef52be95f754fa62d1a06447에서 수정했다. #3471 / 52054727217 및 #3472 / 52054803889는 마지막 확인 시 in_progress. 새 수정 SHA의 CI는 별도 확인 대상이다.
