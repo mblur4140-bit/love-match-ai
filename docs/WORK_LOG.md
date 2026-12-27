@@ -16950,3 +16950,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `c7cfebe6b61762f4c67593270e78833da0abf232`.
 - 결과 커밋 SHA: `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`.
 - 검증 상태: source 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 직전 source/test SHA `48e8fe7c4d00f979f2eec0c332fdb71395b2cf4d`의 #3124는 433 tests 중 BIP-17 문구/미확정 안내와 ALC-04 기대값 3건이 실패했으며, ALC-04 기대값은 후속 `cb2567f834b2df361dc0ea7f91ee13961e89cba2`에서 수정했다.
+
+
+## 2026-12-27 09:10:33.691+09:00 KST — context-only CI 후속 및 BIP-17 최종 문장 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스 및 현재 작업 상태
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: docs/RESUME.md / docs/CURRENT_WORK_STATE.md 14-10
+- 사용자 요청/이유: 새 세션에서 context-only 전체 테스트의 실패 원인, 최종 수정, 성공 여부를 정확히 이어서 확인할 수 있어야 한다.
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: #3124/#3126의 BIP-17 general 원문 중복·미확정 비합산 안내 누락과 ALC-04 기대값 불일치 원인을 14-10에 기록했다. BIP-17 source 수정 SHA #3130 및 live HEAD #3131 대기 상태, 이미 성공한 자폐 #3112/PAN-17 #3114를 구분해 RESUME 포인터를 갱신했다.
+- 기준 HEAD SHA: `675285146c9b2c5e1243431c4098e561d729e0e3`.
+- 결과 커밋 SHA: `97d894decbaf6a75050d69f57e6bae4abd52773a`.
+- 검증 상태: 문서 갱신 완료. BIP-17 source SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273`와 기준 live HEAD #3131 / `52029454788`은 마지막 확인 시 in_progress였다. 문서 커밋 이후 live HEAD CI를 재조회한다.
