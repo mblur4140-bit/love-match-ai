@@ -351,7 +351,7 @@ class DraftAssessmentBankTest {
 
         val result = DraftAssessmentEngine.analyze(test, answers)
         val discomfortScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
-        val copingScene = "잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"
+        val copingScene = "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
 
         listOf(result.generalText, result.professionalText).forEach { report ->
             assertEquals("The discomfort domain scene must appear once per report",

@@ -386,7 +386,7 @@ class OneStageNarrativeContextTest {
             val result = OneStageScoring.analyze(test, questions, answers)
             domains.forEach { (domain, expectedPair) ->
                 val (heading, scene) = expectedPair
-                val section = "$heading에서는\\n$scene"
+                val section = "$heading에서는\n$scene"
                 assertTrue("${test.name}/$domain: general title and scene mismatch",
                     result.generalText.contains(section))
                 assertTrue("${test.name}/$domain: professional title and scene mismatch",
