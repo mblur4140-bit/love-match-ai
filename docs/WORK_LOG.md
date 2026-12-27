@@ -21386,3 +21386,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 3개 오래된 치환 결과를 장면·세부 주제에 한정한 일반화 경계 문장으로 교체해 저근거 설명을 더 이상 획일적인 문구로 되돌리지 않도록 했다. 3가지 원문을 polisher에 넣었을 때 새 문장만 남고 오래된 템플릿이 재생성되지 않는 회귀 테스트를 추가했다.
 - 소스 커밋: `bb18d29d2c76b8aabd4e5302b51bc10ede39d510`; 테스트 커밋: `b2a7a24f14c454f78f47046638e6a6df9390c7d2`.
 - 검증 상태: run 3926 (`52111429883`)는 545개 테스트 중 1개 실패. 원인은 polisher의 오래된 치환 규칙으로 특정했고 수정·회귀 테스트 저장 완료. 최신 HEAD CI 대기. APK 패키징 및 화면 QA 미실시.
+
+
+### 2026-12-27 22:04:18 KST — 저근거 문장 회귀 실패의 실제 출력 진단 정보 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 진단 메시지 보강, 제품 화면/생성 코드 변경 없음.
+- 대형 모듈: DraftAssessmentBankTest 저근거·BPD 미확정 항목 회귀 테스트.
+- 작은 세부 모듈: 제외된 비점수화 항목 안내 문구 assertion 진단.
+- 이유: CI run 3935/3936에서 BPD 미확정 항목 안내 관련 2개 테스트가 예상 문구를 찾지 못해 실패했으나, CI 로그에는 assertion 위치만 표시되어 실제 생성 문장을 확인할 수 없었다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `25fb3329703286cd8c73edb77f38917ef0993470`.
+- 변경: 두 assertion에 실패 시 GENERAL/PROFESSIONAL 전체 실제 리포트 텍스트를 출력하는 메시지를 추가했다. 조건을 약화하거나 테스트를 삭제하지 않았다.
+- 결과 커밋: `d5750febcfc2a2b2d43be20f8484cf8aa097a383`.
+- 검증 상태: CI run 3935/3936에서 동일 2개 실패가 재현됨. 원인 텍스트를 확인하기 위한 진단 변경이며, 최신 HEAD CI 대기. APK 패키징 미실시.
