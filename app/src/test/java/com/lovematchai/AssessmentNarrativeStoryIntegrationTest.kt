@@ -463,11 +463,11 @@ class AssessmentNarrativeStoryIntegrationTest {
             "부정적 평가와 시선에 대한 걱정",
             "대화와 관계 상황의 긴장"
         ).toMutableList()
-        test.questions.filter { it.domain == "부정적 평가와 시선에 대한 걱정" }.take(2).forEach { question ->
+        test.questions.filter { it.domain == "부정적 평가와 시선에 대한 걱정" }.take(3).forEach { question ->
             ordinalNarrativeAnswers[test.questions.indexOf(question)] = -1
         }
         val ordinalNarrativeResult = DraftAssessmentEngine.analyze(test, ordinalNarrativeAnswers)
-        assertTrue(ordinalNarrativeResult.professionalText.contains("중앙 응답 범주 산출에서 제외"))
+        assertTrue(ordinalNarrativeResult.professionalText.contains("확인 가능한 2개 응답의 중앙 범주는"))
         assertFalse(ordinalNarrativeResult.professionalText.contains("평균"))
 
         val tiedAnswers = fixture(
