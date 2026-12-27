@@ -17288,3 +17288,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `770bedb627db74a38bdc249a0dcb40b4d4323c2e`.
 - 결과 커밋 SHA: `84048c741dcfcc4e8e7c7deabcf197a47bec37b5`, `4807be94986b5f6a6c864d0294b1940268316f00`.
 - 검증 상태: 코드와 테스트 변경은 공식 브랜치에 반영했다. 앞선 변경의 CI #3172·#3173과 이 묶음 CI는 확인 중이며, 아직 성공으로 주장하지 않는다. Android UI·APK·실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:54:33.258 KST — 서술 품질 변경에 따른 회귀 기대값 갱신 및 검증 실패 추적
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서술 및 테스트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: AssessmentNarrativeStylePolisher, AssessmentEvidenceTagsTest, AssessmentNarrativeStoryIntegrationTest, DraftAssessmentBankTest, OneStageNarrativeContextTest
+- 변경 내용: 공통 서술 정리기에 제한 근거·분포·저빈도 표현을 직접적인 성향/근거 표현으로 바꾸는 규칙을 추가했다. “점수화되지 않은 응답”, “응답 수”, “문항별 차이” 등 보고서가 검사 과정을 다시 가리키는 표현을 항목·지표·세부 주제 중심으로 바꾸고, 안전 관련 비점수화 정보와 해석 한계는 유지했다. 이에 맞춰 OneStage 및 Draft 21종 테스트의 문장 기대값과 분포 라벨을 갱신했다.
+- 검증 경과: 최초 통합 CI #3172 / run `52033835586` 및 #3173 / run `52033855259`는 441개 테스트 중 21개 assertion 실패로 종료됐다. 실패 원인은 서술 변경 후에도 이전 문구를 기대하던 테스트 assertion들이었으며, 컴파일 단계는 통과했다. 실패 테스트 목록과 소스 라인을 확인해 기대값을 갱신했고, 재검증 CI #3175–#3181을 실행/대기 중이다. 아직 최종 성공으로 간주하지 않는다.
+- 기준 HEAD SHA: `4efe7fcd2488aea7c6f39c9cdd3876f4e8afb4ef`.
+- 변경 커밋 SHA: `de7890e1c1510b2a79025d242ea0753cbb15a36c`, `79135d4abcea0c233db058b55f7383420bb92e42`, `a7c8608e7bd0407ddf14ca3c8560c404c2f8b8b1`, `9db72560700119179f77cca5d36fdb36b23b0209`, `372fc40e1a93b52328ee310ac85cbaeb0129a33b`.
+- 추가 제한: Android APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
