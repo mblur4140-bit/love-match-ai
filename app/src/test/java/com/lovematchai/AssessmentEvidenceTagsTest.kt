@@ -533,7 +533,7 @@ class AssessmentEvidenceTagsTest {
         val psychopathyHigh = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(4)
         ).generalText
-        assertTrue(psychopathyHigh.contains("선택 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+        assertTrue(psychopathyHigh.contains("선택 경향은 비교적 뚜렷하게 나타났습니다."))
         assertFalse(psychopathyHigh.contains("부담 신호가 뚜렷하게 나타났습니다."))
     }
 
