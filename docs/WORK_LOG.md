@@ -18357,3 +18357,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `78f04f5ff07b03932c0e6b25dca4b8f80abeb2f5`.
 - 결과 커밋 SHA: `f6b1acc18b69940b1ccf3587f286049fbe47cccd`.
 - 검증 상태: 상태 문서 저장 확인. 최신 HEAD CI 재확인 전.
+
+
+## 2026-12-27T11:27:24+09:00 KST — OneStage 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 리포트 품질 작업 재개
+- 작은 세부 모듈: docs/RESUME.md OneStage 재설계 진행 포인터
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 다음 세션에서 NBTI·ADHD·사이코패시 신규 분석 구조와 정확한 CI 대기 상태를 즉시 이어간다.
+- 변경 내용: 세 검사별 추가 분석, ADHD·사이코패시 독립 영역 그래프, 기존 점수 체계 보존, CI 상태 및 다음 행동을 요약해 재개 포인터에 추가했다.
+- 기준 HEAD SHA: `2e496f1c30bd86f53ca1bce41d527438bccc30d4`.
+- 결과 커밋 SHA: `ba67b5858cf275ebdfdb5417d31002946c1572dc`.
+- 검증 상태: RESUME 저장 확인. 최신 HEAD CI 대기.
