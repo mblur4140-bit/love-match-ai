@@ -19561,3 +19561,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation run 52063129649 completed/success. APK packaging 없음.
 - 질문은행 및 채점 규칙 변경 없음. 실제 이용자 과거 데이터 미사용.
 - 다음 후보: route130 외상 후 반응. TR-00 맥락 게이트와 모든 scored item의 복합 IMPACT 응답 의미를 확인해, 순수 증상/기능 분리 없이 상대 복합 불편·영향만 표현 가능한지 판단한다.
+
+
+## 2026-12-27 — route 130 외상 관련 복합 불편·일상 영향 프로필 구현
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route130 외상 후 스트레스 반응 체크 및 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 / 맥락 확인 기반 복합 IMPACT 프로필.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer, reviewedTraumaImpactFacetContrast, AssessmentEvidenceProfile.selectedContext, TR-00 context-only evidence, AssessmentNarrativeStoryIntegrationTest.
+- 조사: TR-00은 외상 경험 맥락 확인이며 CONTEXT_ONLY, 점수 합산 대상이 아니다. 나머지 23문항은 최근 한 달 동일 IMPACT/SYMPTOM_EXPERIENCE 0~4 범주이며 facet 점수화 문항 수는 6/6/6/5. 응답 범주는 불편감과 일상 영향을 하나로 결합한다.
+- 구현: selectedContext가 `떠올릴 수 있는 힘들었던 경험이 있음`이고 TR-00 선택이 명시적으로 `예`일 때만 비교를 활성화한다. 아니오·판단 어려움·맥락 미선택은 억제한다. 이 조건은 보고서 적용 범위의 맥락 확인일 뿐 임상 진단 기준이 아니다.
+- 각 facet label/count/meaning/metric 확인, 최소 3개 유효 정수 0~4 근거, distinct question ID, opposing response 없음, unique high/low ordinal median, 최소 1범주 차이를 요구한다. 평균을 사용하지 않고 짝수 응답은 낮은 쪽 중앙 범주를 사용한다.
+- 일반·전문 문구는 불편감과 일상 영향의 복합 범주임을 밝히며 순수 증상 강도/기능 손상으로 분리하지 않는다. PTSD 진단·임상적 심각도·외상 사건 기준 충족·원인·인과를 단정하지 않는다.
+- 테스트: 유효 맥락 게이트, TR-00 아니오/판단 어려움/맥락 미선택 억제, 동일 프로필 억제, 근거 부족 억제, 동률 억제, opposing 분포 억제를 합성 fixture로 확인했다.
+- 최종 코드·테스트 HEAD: aa58ac5613ecbff18033fe6e1a3e9426b19c7b9d.
+- CI: Theme 2 validation run 52063590168 completed/success. APK packaging 없음.
+- 질문은행/채점 규칙 변경 없음. 실제 이용자 과거 데이터 미사용.
+- 다음 후보: route132 경계선 성격 특성. 최근 3개월 AGREEMENT/PATTERN_ENDORSEMENT의 상대 동의 범주를 비교할 수 있는지, 진단·유형화로 비약하지 않는 서술 범위를 검토한다.
