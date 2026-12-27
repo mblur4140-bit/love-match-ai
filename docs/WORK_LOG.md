@@ -18192,3 +18192,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `d574355a22e579bd784454395cb4ebce47e226b1`.
 - 결과 커밋 SHA: `da36c9118d96d891d38d5ec39197028d21063f13`.
 - 검증 상태: 모듈 맵 수정 반영 확인. 소스/테스트 CI #3342 성공(컴파일 및 단위 테스트); 문서 변경 후 별도 CI는 아직 확인하지 않았다.
+
+
+## 2026-12-27T11:14:53+09:00 KST — 검사별 리포트 구성·회귀 통합 CI #3342 성공 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 묶음 검증 결과
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 구성 고도화
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-29, GitHub Actions #3342
+- 변경 파일: docs/CURRENT_WORK_STATE.md
+- 사용자 요청/이유: 검사별 구성 변경과 테스트가 실제로 통과했는지, 다음 검증 단계가 무엇인지 보존한다.
+- 변경 내용: #3342 / 52042598938 성공을 기록했다. Kotlin 컴파일·테스트 컴파일·app:testDebugUnitTest 성공, PAN-17 테스트 문구 정합화, 18개 route별 리포트 품질 테스트, 모듈 맵 반영, 미수행 실기기 검증과 다음 단계 명시.
+- 기준 HEAD SHA: e7bd1c4e2f6368319878513939de07dae52dcca9.
+- 결과 커밋 SHA: f8d5bde546e344216aa6f59a4a65feb3fa325846.
+- 검증 상태: 상태 문서 반영. #3342 CI 성공은 코드/테스트 SHA 8b0e7a2 기준이며, 이후는 문서 변경만 존재.
