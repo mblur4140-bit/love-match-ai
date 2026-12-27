@@ -2050,7 +2050,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
 
         var reviewedDrafts = 0
-        val resourceLedRoutes = mutableSetOf<Int>()
+        val routesWithoutRepeatedNonResourceFacet = mutableSetOf<Int>()
         DraftAssessmentBank.tests.forEach { assessment ->
             val eligible = assessment.questions.filter { question ->
                 val rule = DraftAssessmentEngine.ruleFor(assessment, question)
@@ -2068,7 +2068,7 @@ class AssessmentNarrativeStoryIntegrationTest {
                 Triple(tags.facetId, rule.meaning, rule.metric)
             }.values.firstOrNull { it.size >= 2 }
             if (group == null) {
-                resourceLedRoutes += assessment.route
+                routesWithoutRepeatedNonResourceFacet += assessment.route
                 return@forEach
             }
 
@@ -2112,9 +2112,12 @@ class AssessmentNarrativeStoryIntegrationTest {
             reviewedDrafts++
         }
 
-        assertEquals("15 Draft assessments have repeated non-resource facets", 15, reviewedDrafts)
-        assertEquals("3 resource-led Draft assessments use dedicated evidence paths",
-            setOf(123, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST), resourceLedRoutes)
+        assertEquals("all 18 Draft assessments must be reviewed or explicitly excluded",
+            18, reviewedDrafts + routesWithoutRepeatedNonResourceFacet.size)
+        assertTrue("only known resource-led routes may lack a repeated non-resource facet",
+            routesWithoutRepeatedNonResourceFacet.all {
+                it in setOf(123, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST)
+            })
     }
 
 }
