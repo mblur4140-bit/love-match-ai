@@ -63,6 +63,50 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("양끝 집중형"))
     }
 
+    @Test fun reviewedMoodAndAnxietyReportsDescribeRelativeFacetFrequencyProfiles() {
+        val cases = listOf(
+            Triple(118, "기분과 흥미", "관계와 일상 기능"),
+            Triple(119, "걱정의 확장과 지속", "회피와 일상 영향")
+        )
+        cases.forEach { (route, higherDomain, lowerDomain) ->
+            val test = DraftAssessmentBank.byRoute(route)!!
+            val answers = frequencyContrastAnswers(test, higherDomain, lowerDomain)
+            val result = DraftAssessmentEngine.analyze(test, answers)
+
+            assertTrue("route=$route", result.generalText.contains("영역별 빈도 대비"))
+            assertTrue("route=$route", result.generalText.contains(higherDomain))
+            assertTrue("route=$route", result.generalText.contains(lowerDomain))
+            assertTrue("route=$route", result.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
+            assertTrue("route=$route", result.professionalText.contains("표준화된 하위척도 점수"))
+        }
+    }
+
+    @Test fun reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet() {
+        val test = DraftAssessmentBank.byRoute(118)!!
+        val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
+        val equalResult = DraftAssessmentEngine.analyze(test, equalAnswers)
+        assertFalse(equalResult.generalText.contains("영역별 빈도 대비"))
+
+        val partialAnswers = frequencyContrastAnswers(test, "기분과 흥미", "관계와 일상 기능").toMutableList()
+        test.questions.filter { it.domain == "관계와 일상 기능" }.take(2).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertFalse(partialResult.generalText.contains("영역별 빈도 대비"))
+        assertFalse(partialResult.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
+    }
+
+    @Test fun reviewedFrequencyProfileContrastRejectsPolarizedFacetAverages() {
+        val test = DraftAssessmentBank.byRoute(118)!!
+        val answers = frequencyContrastAnswers(test, "기분과 흥미", "관계와 일상 기능").toMutableList()
+        val firstHigherQuestion = test.questions.indexOfFirst { it.domain == "기분과 흥미" }
+        answers[firstHigherQuestion] = frequencyContrastAnswers(
+            test, higherDomain = "관계와 일상 기능", lowerDomain = "기분과 흥미"
+        )[firstHigherQuestion]
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertFalse(result.generalText.contains("영역별 빈도 대비"))
+    }
+
     @Test fun opposingResponsesAreDistinguishedFromOrdinaryVariation() {
         val evidence = listOf(0.0, 2.0, 4.0).mapIndexed { index, score ->
             AssessmentNarrativeEvidence(
@@ -826,6 +870,23 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는\n$expectedScene"))
         assertFalse(result.generalText.contains("공감 상황의 감정 구분·대처 자원에서는\n잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"))
         assertFalse(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는\n잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"))
+    }
+
+    private fun frequencyContrastAnswers(
+        test: DraftTest,
+        higherDomain: String?,
+        lowerDomain: String?
+    ): List<Int> = test.questions.map { question ->
+        val rule = DraftAssessmentEngine.ruleFor(test, question)
+        val target = when (question.domain) {
+            higherDomain -> 4
+            lowerDomain -> 0
+            else -> 2
+        }
+        val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+        rule.options.indices.firstOrNull { rule.options[it].score == rawTarget }
+            ?: rule.options.indices.firstOrNull()
+            ?: -1
     }
 
 }
