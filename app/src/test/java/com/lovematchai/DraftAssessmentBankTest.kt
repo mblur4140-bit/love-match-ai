@@ -1133,6 +1133,8 @@ class DraftAssessmentBankTest {
         assertEquals(1.0, result.coverage, 0.0)
         assertTrue(result.generalText.isNotBlank())
         assertTrue(result.professionalText.isNotBlank())
+        assertTrue("${test.title}: general report must retain the assessment title",
+            result.generalText.contains(test.title))
         assertNotEquals("${test.title}: general and professional reports must remain distinct. GENERAL=${result.generalText} PROFESSIONAL=${result.professionalText}",
             result.generalText, result.professionalText)
         assertFalse("${test.title}: general report contains an unresolved template", result.generalText.contains("${'$'}{"))
