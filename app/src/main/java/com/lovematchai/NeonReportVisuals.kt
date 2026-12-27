@@ -148,6 +148,9 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
 }
 
 internal data class ReportResponseSignal(val title: String, val mean: Double, val answered: Int = 1)
+internal fun reportOneStageDomainsAreIndependent(route: Int): Boolean =
+    route == Theme2Routes.ADHD_TEST || route == Theme2Routes.PSYCHOPATHY_TEST
+
 internal fun reportResponseSignals(record: ArchivedAssessmentReport): List<ReportResponseSignal> =
     if (record.route !in setOf(Theme2Routes.ADHD_TEST, Theme2Routes.PSYCHOPATHY_TEST) || record.preview) emptyList()
     else record.sections.mapNotNull { section ->
@@ -406,25 +409,35 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 }
             }
         }
-    } else if (professional && signals.isNotEmpty()) {
-        val mean=requireNotNull(reportResponseWeightedMean(signals))
-        val label=if(record.route==Theme2Routes.PSYCHOPATHY_TEST) "사이코패스 성향 지수" else "영역 종합 응답 지수"
+    } else if (professional && signals.isNotEmpty() && reportOneStageDomainsAreIndependent(record.route)) {
         NeonPanel(accent=accent) {
-            if(signals.size>=3) {
-                NeonReportIndexLabel(label,mean,"전체 점수화 문항 수를 반영한 자기보고 평균 · 0–4 척도 환산")
-                ResponseRadar(signals)
-                signals.forEachIndexed { index, signal ->
+            Text("영역별 독립 측정값",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+            Text(
+                if(record.route==Theme2Routes.ADHD_TEST)
+                    "각 항목은 주의 유지, 정보 정리, 시작·마무리, 활동 조절, 반응 억제, 전환이라는 서로 다른 실행 과정을 나타냅니다. 하나의 총점이나 우열 순위로 합산하지 않습니다."
+                else
+                    "각 항목은 목표 우선순위, 보상 지향, 정서 신호, 충동적 선택이라는 서로 다른 행동 주제입니다. 하나의 성향 지수나 위험도·진단 점수로 합산하지 않습니다.",
+                color=n.muted,fontSize=12.sp,lineHeight=18.sp
+            )
+            signals.forEachIndexed { index, signal ->
+                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                         horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                         Text("${index+1}.",color=signalColors[index%signalColors.size],
                             fontSize=12.sp,fontWeight=FontWeight.Bold)
-                        Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
+                        Text(signal.title,color=n.ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold,
+                            modifier=Modifier.weight(1f))
                         Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),
-                            color=n.muted,fontSize=11.sp)
+                            color=n.muted,fontSize=12.sp)
                     }
+                    NeonVectorMeter((signal.mean/4.0).toFloat(),signalColors[index%signalColors.size])
+                    Text("점수화 항목 ${signal.answered}개 · 자기보고 평균",
+                        color=n.muted,fontSize=10.sp)
                 }
-            } else NeonReportIndexHero(label,(mean/4.0).toFloat(),accent,
-                "전체 점수화 문항 수를 반영한 자기보고 응답 평균을 0–100 범위로 환산")
+                if(index<signals.lastIndex) HorizontalDivider(color=n.outline.copy(alpha=.55f))
+            }
+            Text("0–4 값은 자체 문항의 자기보고 평균이며 임상적 중증도나 사람의 가치를 뜻하지 않습니다.",
+                color=n.muted,fontSize=11.sp,lineHeight=16.sp)
         }
     } else if (professional && draftGroups.isNotEmpty()) {
         NeonPanel(accent=accent) {
