@@ -24031,3 +24031,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `8ffd6e7e035f72c20fae46c4be7b7912cd8c7adc`.
 - 결과 테스트 커밋 SHA: `dd88837ee09463b3103754ed4146271ec3aea37e`.
 - 검증 상태: 코드·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:48:56 KST — 감정 표현 Q1/Q2 네 기술 영역 전체 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 감정 표현 체크 → 전문 리포트
+- 대형 기능 모듈: 감정 인식·명명·표현·조절 영역의 질문별 비교
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[133]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Q1은 감정 알아차림·명명과 실제 표현의 차이를 묻지만 표현 문항을 누락했고, Q2는 이해와 표현의 조합을 묻지만 인식·명명 문항을 제외했다.
+- 변경 내용: Q1/Q2/Q3 모두 EMO-01~20 전체를 연결해 감정 알아차림·이름 붙이기·타인에게 표현하기·표현 조절 네 기술을 모두 표시한다. 동일 AGREEMENT·PERSONAL_RESOURCE 안에서만 비교하며 한두 문항으로 기술 격차를 단정하지 않는다.
+- 기준 커밋 SHA: `dd88837ee09463b3103754ed4146271ec3aea37e`.
+- 결과 소스 커밋 SHA: `6861101a00a9744d6432ec6dcd0cf566353f56be`.
+- 결과 테스트 커밋 SHA: `c09fd7a1544288fa00c230427e79b47759ec340b`.
+- 검증 상태: 코드·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
