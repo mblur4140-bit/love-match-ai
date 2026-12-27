@@ -23423,3 +23423,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `b589e8b6b07c5261348752205b2fd65545d05ec5`.
 - 결과 소스 커밋 SHA: `153f0aba842545f0254530fa7fc63d6caac0309f`.
 - 검증 상태: 문구 변경 저장 완료. 테스트·CI 실행 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:05:10 KST — 제한 근거 테스트 문구 계약 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A 근거 부족 안내 회귀
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.contextAndSafetyEvidenceNeverIncreaseScoredCoverageOrCreateMeasures`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 제한 근거 답변이 응답 수와 부족 상태를 명시하도록 바뀐 문구에 맞춰 기존 테스트의 문장 기대값을 동기화한다.
+- 변경 내용: 맥락·안전 항목이 점수화 근거를 늘리지 않는 기존 검증은 유지하고, 새로 명시한 점수화 근거 수 및 부족 안내 문구를 확인하도록 assertion을 조정했다.
+- 기준 커밋 SHA: `e52bdf8cb91170b442c164300d8145f3d14f8cef`.
+- 결과 테스트 커밋 SHA: `a6e511213a14b819a3d4131f8cb5a28d12b0a1da`.
+- 검증 상태: 테스트 변경 저장 완료. 최신 CI 결과 확인 전. APK·실기기 QA 미실시.
