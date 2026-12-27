@@ -21346,3 +21346,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `3a27f3175b4a33c2d8275dbf48c068d7c8ee77e1`.
 - 결과 커밋: `738ac7032394af8454a8624a18e3fc7090561cd7`.
 - 검증 상태: 상태 문서 저장 완료. 최신 브랜치 HEAD는 `738ac7032394af8454a8624a18e3fc7090561cd7`; 이 문서 갱신 커밋의 CI는 아직 확인 전.
+
+
+### 2026-12-27 21:56:19 KST — 21개 검사 42개 대표 본문 1차 감사 매트릭스 반영
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트 발견/측정/문장 품질 매트릭스.
+- 대형 모듈: 검사별 일반·전문 보고서 품질 검수.
+- 세부 모듈: `docs/REPORT_DISCOVERY_MATRIX.md` 4절.
+- 수정 파일: `docs/REPORT_DISCOVERY_MATRIX.md`.
+- 사용자 요청/이유: 실제 생성 경로에서 수집한 42개 대표 합성 본문의 검사별 강점·측정 경계·재현 결함·남은 중복 문제를 검사별 매트릭스에 연결한다.
+- 변경: 21개 검사 각각의 일반판 발견, 전문판 추가 가치/반복, 확인된 조치와 미검증 범위를 표로 추가했다. 42개 출력은 대표 합성 fixture이며 모든 가능한 응답 조합이 아님을 명시했다. 전문판의 동일 domain narrative 반복을 다음 우선순위로 특정했다.
+- 기준 SHA: `7c66acc6bef432f8883774b446ea54a80d5ac19d`.
+- 결과 커밋: `fb970af73171667a9f9491804a742ce512564a94`.
+- 검증 상태: 매트릭스 저장 완료. 최신 HEAD는 `fb970af73171667a9f9491804a742ce512564a94`; 이 문서 변경의 CI는 아직 확인 전.
