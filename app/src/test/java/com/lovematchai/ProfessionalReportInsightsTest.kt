@@ -519,7 +519,11 @@ class ProfessionalReportInsightsTest {
             itemEvidence("BIP-03", "기분 변화", 3.0),
             itemEvidence("BIP-05", "활동 변화", 3.0),
             itemEvidence("BIP-06", "활동 변화", 2.0),
-            itemEvidence("BIP-07", "활동 변화", 1.0)
+            itemEvidence("BIP-07", "활동 변화", 1.0),
+            itemEvidence("BIP-13", "지속 기간", 2.0).copy(metric = "DURATION", selectedTexts = listOf("2~3일")),
+            itemEvidence("BIP-14", "주변 관찰", 1.0).copy(metric = "OBSERVATION_COUNT", selectedTexts = listOf("한 차례 들었다")),
+            itemEvidence("BIP-15", "생활 영향", 3.0).copy(metric = "IMPACT", selectedTexts = listOf("여러 생활 영역에 뚜렷한 영향이 있었다")),
+            itemEvidence("BIP-24", "주변에서 알아차린 지속 기간", 4.0).copy(metric = "DURATION", selectedTexts = listOf("일주일 이상"))
         )
         val context = itemEvidence(
             "BIP-17", "변화 시기의 관계", null,
@@ -531,9 +535,14 @@ class ProfessionalReportInsightsTest {
 
         assertTrue(insight.comparison.contains("같은 시기에 함께 나타났다고 선택했습니다"))
         assertTrue(insight.comparison.contains("시기 관계에 관한 회상"))
+        assertTrue(insight.comparison.contains("가장 긴 변화 지속 기간"))
+        assertTrue(insight.comparison.contains("주변에서 알아차린 횟수"))
+        assertTrue(insight.comparison.contains("생활 영향 범주"))
+        assertTrue(insight.comparison.contains("주변에서 알아차린 상태의 지속 기간"))
         assertTrue(insight.personalAnswer != insight.comparison)
         assertTrue(insight.evidenceNote.contains("맥락 1개"))
-        assertTrue(insight.measures.all { it.comparisonKey == "FREQUENCY · SYMPTOM_EXPERIENCE · 최근 한 달" })
+        assertTrue(insight.measures.any { it.title == "가장 긴 변화 지속 기간" && it.kind == ProfessionalMeasureKind.ORDINAL })
+        assertTrue(insight.measures.any { it.title == "주변에서 알아차린 횟수" && it.comparisonKey == null })
     }
 
     @Test
@@ -597,6 +606,32 @@ class ProfessionalReportInsightsTest {
         assertTrue(insight.evidenceNote.contains("맥락 1개"))
         assertTrue(insight.evidenceNote.contains("점수화 근거 0개"))
         assertTrue(insight.measures.isEmpty())
+    }
+
+    @Test
+    fun bipolarQuestionThreeShowsDurationObservationAndImpactAsSeparateItems() {
+        val evidence = listOf(
+            itemEvidence("BIP-13", "지속 기간", 2.0).copy(metric = "DURATION", selectedTexts = listOf("2~3일")),
+            itemEvidence("BIP-14", "주변 관찰", 1.0).copy(metric = "OBSERVATION_COUNT", selectedTexts = listOf("한 차례 들었다")),
+            itemEvidence("BIP-15", "생활 영향", 3.0).copy(metric = "IMPACT", selectedTexts = listOf("여러 생활 영역에 뚜렷한 영향이 있었다")),
+            itemEvidence("BIP-24", "주변에서 알아차린 지속 기간", 4.0).copy(metric = "DURATION", selectedTexts = listOf("일주일 이상")),
+            itemEvidence("BIP-16", "별도 저하 시기", null, meaning = "CONTEXT_ONLY", metric = "CONTEXT"),
+            itemEvidence("BIP-17", "변화 시기의 관계", null, meaning = "CONTEXT_ONLY", metric = "CONTEXT")
+        )
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(131, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "가장 긴 변화 지속 기간",
+            "주변에서 알아차린 횟수",
+            "생활 영향 범주",
+            "주변에서 알아차린 상태의 지속 기간"
+        )))
+        assertTrue(insight.measures.all { it.kind == ProfessionalMeasureKind.ORDINAL })
+        assertTrue(insight.measures.none { it.comparisonKey != null })
+        assertTrue(insight.evidenceNote.contains("점수화 근거 4개"))
+        assertTrue(insight.evidenceNote.contains("맥락 2개"))
     }
 
     @Test
