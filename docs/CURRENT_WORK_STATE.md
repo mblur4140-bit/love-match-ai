@@ -947,3 +947,18 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - #3502 / 52057348305 (HEAD 1677040679a4a467c827e1e91c764aacef8c4572) completed/success 확인.
 - 최신 문서 갱신 CI #3503 / 52057541305, #3504 / 52057560665, #3505 / 52057582354, #3506 / 52057675993, #3507 / 52057688212는 마지막 확인 시 in_progress. 이 중 #3503/#3504/#3505/#3506/#3507은 문서 커밋 이후 순차 실행된 상태이므로 최신 HEAD 검증 완료를 뜻하지 않는다.
 - 최신 확인 HEAD: 9e59dbffad398051c0189db473e38b35f8426b16. 자동화 검증은 #3507 완료 후 결과를 다시 확인한다.
+
+
+### 14-54. 2026-12-27 ACTIVE 검사 인벤토리 차이 해소 — 21개 전체 경로 확인
+
+- 앞선 14-52의 Draft 14개 집계는 DraftAssessmentBank.kt의 route 118–131까지만 파싱한 불완전 집계였다. 동일 파일 후반부에 route 132–135의 BPD·감정·공감·자폐 DraftTest 4개가 더 존재한다.
+- 공식 라우트 정의 Theme2Design.kt: OneStage route 114–116(NBTI, ADHD, 사이코패시) 3개 + draftRoutes = 118..135 18개 = assessmentRoutes 21개.
+- DraftAssessmentBank.tests.size == 18, publicRoutes.size == 18은 DraftAssessmentBankTest에서 명시 검증된다. isPubliclyAvailable(route)는 publicRoutes membership이며 공개 18개를 모두 허용한다.
+- AssessmentVisibility.defaults는 assessmentRoutes 전체를 visible로 초기화하고 대표 4개를 설정한다. AssessmentVisibilityTest.defaultCatalogMatchesAll21Routes는 visible 21개와 카탈로그 21개를 검증한다. testCategoryRoutes는 5개 범주에 21개를 나누어 배치한다.
+- AssessmentMenuCatalog.entry(route)는 NBTI·ADHD·사이코패시 3개 OneStage를 분기하고, 나머지 18개는 DraftAssessmentBank.byRoute(route)를 사용한다. 관리자 노출 설정도 동일 카테고리 목록을 순회한다.
+- MainActivity는 route 114–116을 OneStage로, draftRoutes를 DraftAssessmentScreen으로 라우팅한다. 검사 허브는 visibility와 isPubliclyAvailable을 함께 확인한다. 보관함은 assessmentArchiveCanPersist에서 assessmentRoutes에 속한 실제 기록만 저장 대상으로 허용한다.
+- 따라서 4개 누락이나 다른 별도 검사은행은 없다. 14-52의 오류는 파일 끝부분의 132–135 네 DraftTest를 누락한 조사 범위 오류다. ACTIVE 범위는 정확히 21개 = 3 OneStage + 18 Draft이며, 일반/전문 42개 출력 감사 대상도 유지된다.
+- 근거 파일: Theme2Design.kt, DraftAssessmentBank.kt, AssessmentVisibility.kt, MainActivity.kt, AssessmentJourney.kt, AssessmentArchive.kt, MENU_USAGE_STATUS.md, AssessmentVisibilityTest.kt, DraftAssessmentBankTest.kt.
+- 최신 브랜치 HEAD 확인: 829b07f38382ec5ef158e1c404b60fad0b04f0fd; 해당 SHA push CI #3512 / 52057777080 completed/success.
+- 검증은 GitHub 공식 소스·테스트 assertion 정적 대조와 CI 결과 확인이다. 이번 조사에서 앱 UI·APK·실기기 실행은 수행하지 않았다.
+- 다음: 잘못된 14-52 결론을 정정한 뒤 21개 검사별 특별 발견 매트릭스(질문/태그/반복 근거/반대 신호/임계값/일반·전문 경로/그래프 의미)를 작성하고, 공감 EMP-17·18의 구성개념 분리 필요성을 포함해 근거 부족 지점만 추가 설계한다.
