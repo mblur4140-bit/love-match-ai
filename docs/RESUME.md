@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `829b07f38382ec5ef158e1c404b60fad0b04f0fd` (#3512 / 52057777080 completed/success). ACTIVE 검사 인벤토리는 3 OneStage + 18 Draft = 21개로 확인했으며, 이전 14 Draft 집계는 route 132–135를 누락한 조사 오류였다. 상세는 CURRENT_WORK_STATE 14-54.
+- 마지막 확인 live HEAD: `0fd5de18ff42c3b53fabffcd363337de8e927a30` (2026-12-27 21:50 KST 확인; CI run 3919 / `52111096717` queued). 최신 코드·테스트 HEAD `1183be6f7070d52954a452c6732e40384ac1a2d1`의 CI run 3916 / `52110683494` completed/success. 42개 일반·전문 실제 생성 텍스트를 확보해 1차 감사했고, 임시 감사 테스트와 stdout 설정은 제거했다. 상세는 CURRENT_WORK_STATE 14-99 및 WORK_LOG 최신 항목.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114–116 3개 + Draft 118–135 18개) 전부 확인했다. 14-52의 Draft 14개 집계는 DraftAssessmentBank.kt 후반 route 132–135를 누락한 오류로 정정했다. 관리자 노출 설정·메뉴 카탈로그·검사 허브·보관함 저장 조건도 같은 21개 라우트와 일치한다. 최신 HEAD #3512 success. 상세 CURRENT_WORK_STATE 14-54. 21개 검사별 독자 질문 3개(총 63개) 1차 설계와 문항 ID·영역 연결을 완료했다. 데이터 충분성 1차 감사에서 Draft 공통 교차 domain 비교가 비활성임을 확인했다. 다음은 질문별 meaning/metric/context/safety/resource 규칙을 정밀 매핑하고 실제 일반·전문 생성 결과를 검수하는 것이다. 상세 CURRENT_WORK_STATE 14-89.
+ACTIVE 21개 검사(OneStage 114–116, Draft 118–135)의 일반·전문 42개 실제 생성 문장을 CI 감사 로그에서 확보했다. 첫 검수에서 NBTI·ADHD 문장 조사/주어 연결, 한국어 후처리기의 ‘점수화 근거이’ 조사 결합, 제한 근거 PERSONAL_RESOURCE 설명의 해석 경계를 수정하고 회귀 테스트를 추가했다. 감사용 테스트/Gradle stdout 설정은 출력 수집 후 제거했다. CI run 3903·3904·3916은 success이며, 최신 문서 HEAD run 3919는 queued 상태다. 전체 21개별 특별 발견·전문판 추가 정보·그래프 정합성·Android 실제 화면 QA는 아직 미완료다. 상세 CURRENT_WORK_STATE 14-99 및 REPORT_21_EXECUTION_PLAN.md.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -49,13 +49,13 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD `e3a275b84380553f037df8104fcc4b9137794b3d`와 해당 SHA의 push CI #3476 / `52055134304` completed/success를 확인한다. 코드 SHA #3475 / `52055092098`도 completed/success다.
-2. `docs/CURRENT_WORK_STATE.md` 14-46, `docs/RESUME.md`, `docs/WORK_LOG.md` 최신 항목, `docs/APP_PAGE_MODULE_MAP.md`의 공감 검사 매핑을 확인한다.
-3. 공감 23문항 일반·전문 생성 결과에서 EMP-21~23의 새 영역 제목·장면·근거 수·회복 서사와 EMP-09/10 부담 대비가 정확히 연결되는지 검토한다. EMP-17/18의 2문항 영역은 반복 근거 기준 미달로 별도 표시한다.
-4. ACTIVE 21개 각 검사에 대해 특별 발견 후보, 필요한 근거 문항, 의미 태그, 일반/전문 차별화, 부족한 질문·태그를 매트릭스로 확장한다. 기존 질문으로 구분 가능한 항목은 재사용하고, 새 질문은 측정 차이가 명확한 경우에만 추가한다.
-5. 일반·전문 42개 리포트 생성 경로의 제목-본문 정합성, 문항/응답 재인용 금지, 근거 수·안전 경계, 벡터 그래프와 본문 설명 연결을 검사별로 확인한다.
-6. 출시 전 데이터 보존 원칙에 따라 질문/스키마 변경 시 기존 보관 스냅샷, rememberSaveable 답변 복원, 새 reportId 분리를 회귀 검증한다.
-7. 각 묶음의 소스/테스트/문서 diff, WORK_LOG, 최신 HEAD CI를 확인한다. APK 패키징·실기기 검증은 사용자가 별도 요청하기 전 수행하지 않는다.
+1. live `theme2-current` HEAD와 해당 SHA의 push CI를 다시 확인한다. 현재 기록상 source/test SHA `1183be6f7070d52954a452c6732e40384ac1a2d1`의 run 3916 success이며, 문서 HEAD `0fd5de18ff42c3b53fabffcd363337de8e927a30`의 run 3919는 queued였다.
+2. `docs/CURRENT_WORK_STATE.md` 14-99, `docs/REPORT_21_EXECUTION_PLAN.md` 6절, `docs/WORK_LOG.md` 최신 기록을 확인한다.
+3. 확보된 42개 일반·전문 문장을 검사별로 계속 검수한다. 특별 발견의 구체성, 일반/전문 추가 정보 가치, 제목·본문·요약 정합성, 근거 수·안전 경계·메타 재인용 금지를 확인한다.
+4. 그래프 축·범례·단위·metric·meaning·weighted mean과 본문 특별 발견의 관계를 검사별로 대조한다. 기존 테스트가 보장하는 자동 정합성과 실제 Android 화면 가독성을 구분한다.
+5. 실제 데이터가 부족한 검사만 질문·태그 추가 필요성을 판정한다. 기존 질문·선택지·점수 체계는 근거 없이 변경하지 않는다.
+6. 수정은 재현 가능한 결함 위주로 최소 적용하고, 독립 작업을 묶어 테스트·CI·브랜치·WORK_LOG를 확인한다.
+7. `docs/CURRENT_WORK_STATE.md`, 이 문서, 실행계획을 최신 단계에 맞춰 갱신한다. APK 패키징·실기기 QA는 별도 요청 전 수행하지 않는다.
 
 ## 최신 감사 추가 사항
 
