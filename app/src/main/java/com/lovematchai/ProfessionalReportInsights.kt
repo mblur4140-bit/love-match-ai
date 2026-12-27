@@ -608,10 +608,16 @@ internal object ProfessionalReportInsightBuilder {
             }
         }
         if (record.route == 122) {
-            return "관계 불안과 친밀감 회피는 독립된 두 축으로 나란히 확인합니다. 한 축을 다른 축에서 빼거나 합산하지 않으며, 두 결과만으로 실제 관계에서의 사건이나 상대 반응을 추정하지 않습니다."
+            val readings = measures.joinToString(" · ") { "${it.title}: ${it.value}" }
+            val result = readings.takeIf { it.isNotBlank() }
+                ?.let { "이번 질문에 연결된 두 축의 응답은 $it 입니다. " }.orEmpty()
+            return "${result}관계 불안과 친밀감 회피는 독립된 두 축으로 나란히 확인합니다. 한 축을 다른 축에서 빼거나 합산하지 않으며, 두 결과만으로 실제 관계에서의 사건이나 상대 반응을 추정하지 않습니다."
         }
         if (record.route == 115 || record.route == 116) {
-            return "각 영역은 같은 0–4 자체 응답 척도로 나란히 볼 수 있지만 서로 다른 행동 주제와 실행 과정을 측정합니다. 상대적인 응답 위치만 확인하고, 가장 큰 문제·능력 순위·하나의 종합 점수로 환산하지 않습니다."
+            val readings = measures.joinToString(" · ") { "${it.title}: ${it.value}" }
+            val result = readings.takeIf { it.isNotBlank() }
+                ?.let { "이번 질문에 연결된 영역별 응답은 $it 입니다. " }.orEmpty()
+            return "${result}각 영역은 같은 0–4 자체 응답 척도로 나란히 볼 수 있지만 서로 다른 행동 주제와 실행 과정을 측정합니다. 상대적인 응답 위치만 확인하고, 가장 큰 문제·능력 순위·하나의 종합 점수로 환산하지 않습니다."
         }
         if (record.answerEvidence.isNotEmpty()) {
             val comparable = measures.filter { it.comparisonKey != null && it.numericValue != null }
@@ -721,7 +727,7 @@ internal object ProfessionalReportInsightBuilder {
         measures: List<ProfessionalReportMeasure>,
         expectedIds: Set<String>
     ): List<ProfessionalReportMeasure> {
-        if (record.route == 114 || record.route == 122) return measures
+        if (record.route in setOf(114, 115, 116, 122)) return measures
         if (record.answerEvidence.isNotEmpty()) {
             val comparableKeys = measures.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }.keys
