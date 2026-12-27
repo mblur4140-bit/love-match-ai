@@ -776,6 +776,30 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun emotionExpressionQuestionsCompareAwarenessNamingExpressionAndRegulation() {
+        val allIds = (1..20).map { "EMO-${it.toString().padStart(2, '0')}" }.toSet()
+        repeat(3) { index ->
+            assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(133, index))
+        }
+        val test = DraftAssessmentBank.tests.first { it.route == 133 }
+        val evidence = test.questions.map { question ->
+            itemEvidence(
+                question.id, question.domain, 3.0,
+                meaning = "PERSONAL_RESOURCE",
+                metric = "AGREEMENT",
+                timeframe = "평소"
+            )
+        }
+        val insights = ProfessionalReportInsightBuilder.build(
+            record(133, emptyList()).copy(answerEvidence = evidence)
+        )
+        val expectedFacets = setOf("감정 알아차림", "감정에 이름 붙이기", "타인에게 표현하기", "표현 조절")
+        insights.forEach { insight ->
+            assertEquals(expectedFacets, insight.measures.map { it.title }.toSet())
+        }
+    }
+
+    @Test
     fun borderlineQuestionsCoverAllFourDomainsAndOnlyTheDirectRecoveryContextForQ3() {
         val allScoredIds = (1..24).map { "BPD-${it.toString().padStart(2, '0')}" }.toSet()
         assertEquals(allScoredIds, ProfessionalReportQuestionCatalog.evidenceIds(132, 0))
