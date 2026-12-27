@@ -19696,3 +19696,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `eedd4bc4ccbed30add16cfd638c7e4abc8b22db0`.
 - 테스트 커밋: `cd2cd1cdc7c7156dae9bc0104052def85e1b882e`.
 - 검증 상태: 테스트 코드 변경 저장 확인. CI 미실행/미완료. APK packaging 없음.
+
+
+## 2026-12-27 15:49:14 KST — 일반 리포트 레이더 범례 표시 보완
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 결과 및 내 리포트 → 일반 리포트.
+- 대형 기능 모듈: 리포트 데이터 시각화.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `NeonReportDataVisual` 일반 리포트 분기.
+- 사용자 요청/이유: 그래프와 영역 카드의 관계를 독자가 시각적으로 이해할 수 있도록 안내를 그래프에 정확히 연결한다.
+- 변경: 전문 리포트에만 배치됐던 레이더 번호 안내를 일반 리포트 레이더 아래에도 한 번 표시한다. 카드 내부 반복 표시는 없다.
+- 기준 HEAD: `3a40e30ddd0dfa5cf9a2efcc797f4cc3bccdba58`.
+- 소스 커밋: `cdbaa4489878e1579dac52b84c202a1e0616b965`.
+- 검증 상태: 코드 저장 확인. CI 및 기기 렌더링 대기. APK packaging 없음.
