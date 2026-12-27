@@ -17387,3 +17387,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `f2becc52a3a0d08bedeba42b51d16c700aff87fc`.
 - 결과 커밋 SHA: `fa2e62344c302fe9d6691d7c764d9bd3cdbd541b`.
 - 검증 상태: 현재 작업 상태 문서에 실제 커밋 및 미검증 범위를 기록했다. 새 테스트 CI와 운영 Supabase 적용은 확인 대기다.
+
+
+## 2026-12-27 10:04:03.706 KST — 전문 리포트 광고 정책 RPC의 페이지·모듈 연결 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11) 전문 리포트 상세; N/A — 서버 권한 계층
+- 대형 기능 모듈: 전문 리포트 광고 접근 정책 및 서버 런타임 광고 설정 조회
+- 작은 세부 모듈: AssessmentReportTabs, assessmentReportCanOpen, AdRuntimeConfigApi.refresh, public.get_ad_runtime_config()
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`.
+- 변경 내용: 전문 리포트 광고 OFF 접근 경로의 서버 RPC 권한 수정 migration을 기존 페이지·모듈 연결에 추가하고, 광고 OFF 시 무보상 열람과 광고 ON 시 기존 보상 정책 유지 범위 및 검증 대기 상태를 기록했다.
+- 기준 HEAD SHA: `fa2e62344c302fe9d6691d7c764d9bd3cdbd541b`.
+- 결과 커밋 SHA: `b05707955d18fb8e285ba52e36d5fc0098d176e4`.
+- 검증 상태: 페이지·모듈 지도에 실제 연결 관계를 기록했다. CI #3194/#3196은 마지막 확인 시 in_progress이며 운영 DB 적용은 대기 중이다.
