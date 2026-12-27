@@ -19578,3 +19578,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation run 52063590168 completed/success. APK packaging 없음.
 - 질문은행/채점 규칙 변경 없음. 실제 이용자 과거 데이터 미사용.
 - 다음 후보: route132 경계선 성격 특성. 최근 3개월 AGREEMENT/PATTERN_ENDORSEMENT의 상대 동의 범주를 비교할 수 있는지, 진단·유형화로 비약하지 않는 서술 범위를 검토한다.
+
+
+## 2026-12-27 — route 132 자기서술 동의 프로필 구현
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route132 경계선 성격 특성 및 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 / 자기서술 동의의 순서형 영역 프로필.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer, reviewedBorderlineAgreementFacetContrast, AssessmentEvidenceProfileBuilder, AssessmentNarrativeStoryIntegrationTest.
+- 조사: 최근 3개월 24문항, 네 facet 7/7/5/5문항, 동일 AGREEMENT/PATTERN_ENDORSEMENT 5단계 척도. 중간 응답은 단순 중립 동의가 아니라 상황·맥락에 따른 차이를 뜻한다.
+- 구현: assessmentId/timeframe/facet label/count/meaning/metric 정확 일치, 각 facet 최소 3개 유효 정수 0~4 응답, distinct question IDs, opposing 응답 없음, unique high/low ordinal median, 최소 1범주 차이를 요구한다. 평균을 사용하지 않고 짝수 응답은 낮은 쪽 중앙 범주를 사용한다.
+- 일반·전문 서술은 자기서술 동의의 상대 프로필에 한정한다. 중간 범주의 맥락 의미와 비진단·비유형화 한계를 밝히며 고정 성격 유형·임상 심각도·대인관계 결과를 예측하지 않는다.
+- 테스트: 정상 대비 출력, 동일 프로필 억제, 근거 부족 억제, 동률 억제, opposing 분포 억제를 합성 fixture로 검증했다.
+- 최종 코드·테스트 HEAD: 03d276e6b91a9562112f27c0091a34406e9f2c82.
+- CI: Theme 2 validation run 52064019270 completed/success. APK packaging 없음.
+- 질문은행/채점 규칙 변경 없음. 실제 이용자 과거 데이터 미사용.
+- 다음 단계: 21개 ACTIVE 검사 일반·전문 리포트 42개 통합 감사. 제목-서술 정합성, 특별 발견의 근거와 중복, 벡터 그래프-본문의 의미 정합성, 일반·전문 버전 차이, 메타 문구, 과잉 해석을 합성 fixture로 점검한다.
