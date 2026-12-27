@@ -460,6 +460,25 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun bpdRecoveryContextArchiveSectionIsNotMislabelledAsOrdinalAgreement() {
+        val assessment = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        val question = assessment.questions.single { it.id == "BPD-25" }
+        val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[assessment.questions.indexOf(question)] =
+            DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 3))
+        val result = DraftAssessmentEngine.analyze(assessment, answers)
+        val domain = result.domains.single { it.evidence.any { item -> item.questionId == "BPD-25" } }
+
+        val section = archivedDraftReportSection(Theme2Routes.BPD_TEST, domain)
+        assertEquals("감정 회복을 돕는 방법 · 맥락 정보", section.title)
+        assertTrue(section.generalLines.any { it.contains("비점수화 맥락 정보") })
+        assertTrue(section.professionalLines.first().contains("비점수화 맥락 정보"))
+        assertFalse(section.professionalLines.first().contains("5단계 동의 범주"))
+        assertEquals(listOf("맥락 정보 · 비점수화 맥락 정보"), section.commonLines)
+        assertNull(section.signal)
+        assertNull(section.ordinalSignal)
+    }
+
     @Test fun sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern() {
         val test = DraftAssessmentBank.byRoute(119)!!
         for (count in 1..2) {

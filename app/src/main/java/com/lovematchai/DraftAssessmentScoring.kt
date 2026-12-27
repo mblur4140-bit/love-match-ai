@@ -81,6 +81,8 @@ internal data class DraftCrossDomainFinding(
 )
 
 internal fun draftMetricDisplayLabel(domain: DraftDomainResult): String {
+    if (domain.meaning == DraftSignalMeaning.CONTEXT_ONLY) return "맥락 정보"
+    if (domain.meaning == DraftSignalMeaning.SAFETY_CHECK) return "안전 확인"
     if (domain.evidence.any { it.questionId == "OCD-13" }) return "하루 시간 부담"
     return when (domain.metric) {
         EvidenceMetric.FREQUENCY -> "빈도"
@@ -2050,7 +2052,7 @@ internal object DraftAssessmentEngine {
                         if (professional) {
                             "감정 회복 자원 맥락: $summary. 선택된 범주 ${resourceLabels.size}개는 비점수화 자기보고 정보이며, 점수·유형 판정에 합산하지 않습니다. 실제 효과·지속성·모든 상황에서의 유효성은 이 검사만으로 확인할 수 없습니다."
                         } else {
-                            "감정이 크게 올라온 뒤 활용할 수 있다고 느끼는 회복 단서는 $summary예요. 이는 본인이 도움이 된다고 느끼는 방식에 대한 참고 정보이며, 실제 효과나 모든 상황에서의 유효성을 확인한 결과는 아니에요."
+                            "감정이 크게 올라온 뒤 활용할 수 있다고 느끼는 회복 단서는 ${summary}예요. 이는 본인이 도움이 된다고 느끼는 방식에 대한 참고 정보이며, 실제 효과나 모든 상황에서의 유효성을 확인한 결과는 아니에요."
                         }
                     }
                     else -> if (professional) {

@@ -43,6 +43,69 @@ internal fun normalizeDraftAnswerList(answers: List<Int>, requiredSize: Int): Li
     else answers + List(requiredSize - answers.size) { -1 }
 }
 
+private val ordinalDraftReportRoutes = setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)
+
+internal fun archivedDraftReportSection(route: Int, domain: DraftDomainResult): ArchivedReportSection {
+    val ordinal = route in ordinalDraftReportRoutes
+    val metricName = draftMetricDisplayLabel(domain)
+    val meaningName = when (domain.meaning) {
+        DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "증상 경험·생활 영향"
+        DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
+        DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+            if (domain.metric == EvidenceMetric.AGREEMENT) "경험 패턴 동의" else "변화 양상"
+        DraftSignalMeaning.CONTEXT_ONLY -> "비점수화 맥락 정보"
+        DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
+    }
+    val generalLines = buildList {
+        when (domain.meaning) {
+            DraftSignalMeaning.CONTEXT_ONLY ->
+                add("비점수화 맥락 정보 ${domain.answered}건은 점수·유형 판정에 합산하지 않습니다.")
+            DraftSignalMeaning.SAFETY_CHECK ->
+                add("안전 확인 정보는 점수화 영역과 분리해 다룹니다.")
+            else -> {
+                if (!ordinal) {
+                    domain.meanScore?.let {
+                        add("점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${String.format(java.util.Locale.US, "%.2f", it)}/4")
+                    }
+                } else {
+                    add("응답 범주는 등간격 점수로 환산하지 않고 순서형으로 해석합니다.")
+                }
+            }
+        }
+        add("응답 문항 · ${domain.answered}/${domain.total}")
+    }
+    val professionalDescription = when {
+        domain.meaning == DraftSignalMeaning.CONTEXT_ONLY ->
+            "비점수화 맥락 정보 ${domain.answered}건을 별도로 기록했으며, 점수·유형 판정에 합산하지 않습니다."
+        domain.meaning == DraftSignalMeaning.SAFETY_CHECK ->
+            "별도 안전 확인 정보 ${domain.answered}건을 점수화 영역과 분리했습니다."
+        route in setOf(120, 121, 130) ->
+            "응답 ${domain.scoredCount}개를 동일한 5단계 복합 영향 범주로 정리했습니다."
+        route == 123 ->
+            "응답 ${domain.scoredCount}개를 동일한 5단계 자기존중 자원 동의 범주로 정리했습니다."
+        route in setOf(118, 119, 125, 126, 127, 128, 129) ->
+            "응답 ${domain.scoredCount}개를 동일한 5단계 순서형 경험 빈도 범주로 정리했습니다."
+        route == Theme2Routes.BPD_TEST ->
+            "응답 ${domain.scoredCount}개를 동일한 5단계 동의 범주로 정리했습니다."
+        else -> "응답 ${domain.scoredCount}개를 ${metricName} 기준으로 종합했습니다."
+    }
+    return ArchivedReportSection(
+        title = "${domain.domain} · ${metricName}",
+        answered = domain.answered,
+        total = domain.total,
+        generalLines = generalLines,
+        professionalLines = listOf(professionalDescription, "해석 범위 · ${meaningName}"),
+        commonLines = listOf("${metricName} · ${meaningName}"),
+        signal = domain.meanScore.takeUnless {
+            ordinal || domain.meaning in setOf(DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK)
+        },
+        ordinalSignal = if (ordinal && domain.meaning !in setOf(
+                DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK
+            )
+        ) ordinalDraftDomainMedian(domain) else null
+    )
+}
+
 /** Public self-understanding assessments; synthetic sample reports remain admin/debug-only. */
 @Composable
 internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,
@@ -156,46 +219,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     professionalHeading = "심층 해석",
                     professionalText = result.professionalText,
                     sections = result.domains.map { domain ->
-                        val metricName = draftMetricDisplayLabel(domain)
-                        val meaningName = when (domain.meaning) {
-                            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "증상 경험·생활 영향"
-                            DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
-                            DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (domain.metric == EvidenceMetric.AGREEMENT) "경험 패턴 동의" else "변화 양상"
-                            DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
-                            DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
-                        }
-                        ArchivedReportSection(
-                            title = "${domain.domain} · ${metricName}",
-                            answered = domain.answered, total = domain.total,
-                            generalLines = listOfNotNull(
-                                domain.meanScore?.takeUnless {
-                                    test.route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)
-                                }?.let {
-                                    "점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${String.format(java.util.Locale.US, "%.2f", it)}/4"
-                                },
-                                if (test.route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
-                                    "응답 범주는 등간격 점수로 환산하지 않고 순서형으로 해석합니다."
-                                else null,
-                                "응답 문항 · ${domain.answered}/${domain.total}"
-                            ),
-                            professionalLines = listOf(
-                                when (test.route) {
-                                    120, 121, 130 -> "응답 ${domain.scoredCount}개를 동일한 5단계 복합 영향 범주로 정리했습니다."
-                                    123 -> "응답 ${domain.scoredCount}개를 동일한 5단계 자기존중 자원 동의 범주로 정리했습니다."
-                                    118, 119, 125, 126, 127, 128, 129 -> "응답 ${domain.scoredCount}개를 동일한 5단계 순서형 경험 빈도 범주로 정리했습니다."
-                                    Theme2Routes.BPD_TEST -> "응답 ${domain.scoredCount}개를 동일한 5단계 동의 범주로 정리했습니다."
-                                    else -> "응답 ${domain.scoredCount}개를 ${metricName} 기준으로 종합했습니다."
-                                },
-                                "해석 범위 · ${meaningName}"
-                            ),
-                            commonLines = listOf("${metricName} · ${meaningName}"),
-                            signal = domain.meanScore.takeUnless {
-                                test.route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)
-                            },
-                            ordinalSignal = if (test.route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)) {
-                                ordinalDraftDomainMedian(domain)
-                            } else null
-                        )
+                        archivedDraftReportSection(test.route, domain)
                     },
                     disclaimer = result.disclaimer
                 )
