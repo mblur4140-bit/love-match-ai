@@ -22003,3 +22003,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 118은 하루 시간 흐름, 119는 머릿속 걱정, 121은 평가 걱정·대화 긴장이라는 새 도입 문구를 기대하도록 바꿨다. 전문판의 측정 단위·범위 assertion은 유지했다.
 - 결과 커밋: `05fc66e818c94cbb3ee67af3bbf8bd54bd752441`.
 - 검증 상태: 테스트 기대값 수정 저장 완료. 최신 CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-27 23:53:21 KST — Draft 전문 리포트 도입 중복 제거 및 첫 문장 다양성 회귀 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 상세·일반/전문 리포트(118–135) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 18개 일반·전문 리포트 서술 생성.
+- 작은 세부 모듈: `DraftAssessmentScoring.professionalNarrative`, `assessmentSpecificReadingFrame`, `DraftAssessmentBankTest.allDraftGeneralAndProfessionalReadingFramesUseDistinctFirstSentences`.
+- 사용자 요청/이유: 리포트 문장 시작·해석 전개·검사별 목소리 반복을 줄이는 5대 품질 기준에 따라 실제 생성기를 감사했다. 전문판의 공통 개요가 검사별 측정 프레임과 같은 영역을 다시 열거해 도입부를 중복시키고, 강박(120)과 외상 후 스트레스(130)의 전문 도입 첫 문장이 동일한 구조로 시작하는 것을 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `f7360fea43d2b13b145d3a6d86b7a2ca1fc15694`.
+- 결과 코드 커밋: `d9f6eb511785616ca25398029a22028c581252b8`.
+- 변경: 전문 리포트의 중복 `testOverview` 문단과 미사용 helper를 제거하고, 검사별 측정 프레임을 첫 도입으로 사용한다. 118·119·120·121·130의 전문 첫 문장 구조를 측정 의미에 맞춰 차별화했다. 0~4 척도, 최근 관찰 기간, 빈도/불편감/생활 영향의 구분, 비진단 경계는 보존했다.
+- 회귀 테스트: route 118에서 중복 개요가 제거되고 검사별 측정 프레임이 바로 시작하는지 확인한다. Draft 18개 전체에서 일반·전문 도입 첫 문장이 각각 모두 고유한지 실제 생성 결과로 검사한다.
+- 검증 상태: 코드·테스트 커밋 저장 완료. 새 HEAD CI 및 테스트 실행 대기. APK 패키징 없음.
