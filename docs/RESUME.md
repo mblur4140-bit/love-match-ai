@@ -502,3 +502,11 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - CURRENT_WORK_STATE 14-56에 OneStage 3개 전용 종합(NBTI 4축 조합, ADHD 6단계, 사이코패스 4영역), Draft 18개 전체 route별 일반/전문 읽기 프레임, 공통 분포/맥락 대비 임계값을 기록했다.
 - 다음은 각 route에서 서로 다른 응답 패턴을 가진 실제 generalText/professionalText fixture를 생성해 개인별 발견의 차별성과 전문 리포트의 추가 정보 가치를 검증한다. 읽기 프레임이 있다는 사실만으로 특별 발견 품질을 통과시키지 않는다.
 - 상세: CURRENT_WORK_STATE 14-55~14-56.
+
+
+## 2026-12-27 영역 간 특별 발견 설계 재개 포인터
+
+- CURRENT_WORK_STATE 14-57: Draft 일반 cross-domain 비교는 현재 비활성이다(analyzeCrossDomain 빈 목록, comparisonGroup=null). 기존 contextContrast는 동일 facet 안의 맥락 그룹 비교이며 서로 다른 facet 비교가 아니다.
+- 검사별 승인된 종합(OneStage 3개, route 122, route 133, StoryMatcher route 124/134)은 별도 근거·임계값으로 유지한다.
+- 다음: 같은 meaning·metric의 facet만 비교할 수 있도록 후보 route의 문항별 custom/domain rule, 점수 방향, 안전·맥락 제외를 확인하고 explicit comparisonGroup을 설계한다. 첫 구현은 단일 route fixture로 일반·전문 출력과 무효/근거부족 차단을 검증한 뒤 확장한다.
+- 상세: CURRENT_WORK_STATE 14-57.
