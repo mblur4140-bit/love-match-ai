@@ -1784,10 +1784,11 @@ internal object DraftAssessmentEngine {
         if (domain.answered == 0) {
             return "이 맥락 정보는 점수에 합산하지 않으며, 상황을 이해하는 데만 활용합니다."
         }
-        val questionIds = domain.evidence.map { it.questionId }.toSet()
+        val activeEvidence = domain.evidence.filter { it.selectedTexts.isNotEmpty() }
+        val questionIds = activeEvidence.map { it.questionId }.toSet()
         return when {
             "TR-00" in questionIds -> {
-                val answer = domain.evidence.firstOrNull { it.questionId == "TR-00" }?.selectedTexts?.firstOrNull()
+                val answer = activeEvidence.firstOrNull { it.questionId == "TR-00" }?.selectedTexts?.firstOrNull()
                 when (answer) {
                     "아니오" -> if (professional) {
                         "사건 맥락은 증상 점수와 분리해 해석합니다. 이 정보만으로 외상 사건을 추정하지 않으며, 이후 반응은 별도의 근거로 검토해야 합니다."
@@ -1807,8 +1808,8 @@ internal object DraftAssessmentEngine {
                 }
             }
             questionIds.any { it == "BIP-16" || it == "BIP-17" } -> {
-                val bip16 = domain.evidence.firstOrNull { it.questionId == "BIP-16" }?.selectedTexts?.firstOrNull()
-                val bip17 = domain.evidence.firstOrNull { it.questionId == "BIP-17" }?.selectedTexts?.firstOrNull()
+                val bip16 = activeEvidence.firstOrNull { it.questionId == "BIP-16" }?.selectedTexts?.firstOrNull()
+                val bip17 = activeEvidence.firstOrNull { it.questionId == "BIP-17" }?.selectedTexts?.firstOrNull()
                 val notes = listOfNotNull(
                     when (bip16) {
                         "별도의 기분·에너지 저하 시기는 없었다" -> if (professional)
@@ -1848,7 +1849,7 @@ internal object DraftAssessmentEngine {
                 }
             }
             "PAN-16" in questionIds -> {
-                val selected = domain.evidence.filter { it.questionId == "PAN-16" }.flatMap { it.selectedTexts }
+                val selected = activeEvidence.filter { it.questionId == "PAN-16" }.flatMap { it.selectedTexts }
                 when {
                     "해당 없음" in selected -> if (professional) {
                         "특정 촉발 요인에 관한 정보는 비점수화 맥락 정보입니다. 이를 반응의 원인이 없었다는 확정이나 다른 요인의 증거로 확대하지 않습니다."
@@ -1868,7 +1869,7 @@ internal object DraftAssessmentEngine {
                 }
             }
             "PAN-17" in questionIds -> {
-                val selectedTexts = domain.evidence
+                val selectedTexts = activeEvidence
                     .filter { it.questionId == "PAN-17" }
                     .flatMap { it.selectedTexts }
                 when {
@@ -1890,9 +1891,9 @@ internal object DraftAssessmentEngine {
                 }
             }
             questionIds.any { it == "ALC-04" || it == "ALC-07" } -> {
-                val alc04 = domain.evidence.firstOrNull { it.questionId == "ALC-04" }?.selectedTexts.orEmpty()
-                val alc04Answered = domain.evidence.count { it.questionId == "ALC-04" }
-                val alc07 = domain.evidence.firstOrNull { it.questionId == "ALC-07" }?.selectedTexts?.firstOrNull()
+                val alc04 = activeEvidence.firstOrNull { it.questionId == "ALC-04" }?.selectedTexts.orEmpty()
+                val alc04Answered = activeEvidence.count { it.questionId == "ALC-04" }
+                val alc07 = activeEvidence.firstOrNull { it.questionId == "ALC-07" }?.selectedTexts?.firstOrNull()
                 when {
                     "ALC-04" in questionIds && "해당 없음" in alc04 -> if (professional) {
                         "특정 음주 상황에 관한 맥락 정보는 점수화하지 않습니다. 이 정보만으로 음주 여부나 빈도를 추정하지 않습니다."
