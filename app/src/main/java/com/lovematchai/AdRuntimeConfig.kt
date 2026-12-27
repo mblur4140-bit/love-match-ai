@@ -81,4 +81,4 @@ internal object AdRuntimeConfigApi {
             reportAdUnitId = json.optString("report_ad_unit_id", "ca-app-pub-3940256099942544/5224354917")
         ).also { AppFeatureFlags.updateAdRuntimeConfig(it) }
     }
-}}
+}
