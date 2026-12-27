@@ -21890,3 +21890,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 에너지·정보·판단·일정 축마다 방향 문구를 문법에 맞는 주어/서술어 구조로 조정했다. 선호 방향·점수·척도·근거 수는 바꾸지 않았다.
 - 결과 커밋: `596a437ca53107ac94fee9aefbef6ce3a6f06421`.
 - 검증 상태: 문장 교정 저장 완료. 단위 테스트·CI 대기.
+
+
+### 2026-12-27 23:21:47 KST — OneStage 전문 영역 도입 문장 다양성 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·진행률·일반/전문 리포트(114–116) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage NBTI·ADHD·사이코패시 전문 리포트 품질 회귀.
+- 작은 세부 모듈: `OneStageNarrativeContextTest`의 전문 근거 문장 및 검사별 도입 검증.
+- 사용자 요청/이유: OneStage 3개 검사의 전문판 영역이 같은 점수·항목 수·평균 템플릿으로 시작하지 않도록 하고, 문장 길이 차이도 회귀 기준으로 둔다.
+- 수정 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 기준 SHA: `e25b1eafc7d2c185de55f4f5ef45829630f126d5`.
+- 변경: 기존 특정 평균 문구 기대값을 주제별 문장으로 갱신하고, 각 검사 내 전문 영역 첫 문장이 모두 다르며 generic template을 재사용하지 않고 문장 길이 범위도 일정 수준 이상인지 검사한다. 측정 점수·척도·근거 수 검증은 보존했다.
+- 결과 커밋: `d4adaee7734042d4cca321beddcc604c89e6b0ff`.
+- 검증 상태: 테스트 저장 완료. CI 대기. APK 패키징 없음.
