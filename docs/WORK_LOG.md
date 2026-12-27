@@ -20048,3 +20048,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `861004ca0ad551a1bab4682a999d0410401bc2c7`.
 - 결과 테스트 커밋: `8deeaf0aca4dc9e50b69b3e3e0ab12a33a5212b3`.
 - 검증 상태: 브랜치 반영 확인. 최신 통합 CI 결과 대기.
+
+
+
+## 2026-12-27 16:35:00 KST — 요약 그래프와 상세 영역 카드의 평균 meter 중복 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: 내 리포트 보관함 → Draft/OneStage 일반·전문 리포트 상세.
+- 대형 기능 모듈: NeonReportDataVisual 요약 시각화와 AssessmentReportContent 상세 영역 카드 간 정보 중복 정리.
+- 세부 모듈: `NeonReportVisuals.kt`의 `reportShouldShowSectionSignalMeter`; `AssessmentArchive.kt`의 상세 카드 표시 분기; `NeonAssessmentDesignTest.kt`.
+- 발견: 순서형 검사 중앙값은 상단 요약과 상세 카드의 중복이 이미 제거됐지만, 등간척도 Draft는 상단 타일/레이더와 아래 영역 카드가 같은 영역 평균 meter를 반복했다. ADHD·사이코패시도 상단 영역별 평균 타일과 상세 카드 meter가 중복됐다.
+- 수정: 일반 리포트는 요약에 개별 영역 타일이 이미 표시되므로 상세 카드의 동일 평균 meter를 생략한다. 전문 리포트는 3개 이상 영역 레이더 그룹에서 중복 타일/meter를 생략하고, 1~2개 영역만 있는 그룹은 개별 상세 meter를 유지해 정보 손실을 피한다. ADHD·사이코패시의 상단 영역 타일은 일반·전문 모두 상세 중복 meter를 생략한다. 미리보기는 요약 그래프가 생략되므로 상세 meter를 보존한다. 응답 수/본문은 변경하지 않는다.
+- 회귀 테스트: 3축 그룹의 일반·전문 중복 제거, 2축 전문의 상세 meter 유지, ADHD 중복 제거, 미리보기 meter 보존을 확인한다.
+- CI 직전 기준 HEAD: `a51544292ed51fac71aef06efddb6c5b87d8f9d1` (이전 CI run `52075654404` completed/success).
+- 결과 소스·테스트 커밋: `5aba5607f4b4d92f75c687c17ceeb743e24b218f`.
+- 검증 상태: 브랜치 반영 확인. 이 변경의 새 CI 결과 대기. APK 패키징 및 실제 Android 렌더링 미실시.
