@@ -21497,3 +21497,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 일반판 저근거 metric 문장을 `이 장면의 [metric] 값은 ...` 형태로 바꿔 조사 오류를 없앴다. 전문판은 `professionalMetricLabel`을 공통 사용해 자원 활용 빈도·자원 설명 동의·패턴 빈도·특성/패턴 동의를 구분한다. 저근거 전문판도 점수화 근거 수/전체 수를 명시하고 순서형 metric은 중앙 응답 범주를 표시한다. 기존 점수·질문·metric·meaning 정의는 변경하지 않았다.
 - 소스 커밋: `38b1d2e25e8053cd3c17109f2db58f1f79567099`; 테스트 커밋: `6a252938351f4e93bf39d2c4abe7a7df36292cae`.
 - 검증 상태: run 3966 (`52115301067`)에서 최신 refactor 후 42개 출력 harness 및 전체 unit tests 성공. 이 수정 후 최신 HEAD CI 대기. 임시 audit test와 Gradle stdout 설정은 42개 본문 2차 검수 후 제거할 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:32:04 KST — OCD·음주·섭식 순서형 지표의 중앙값 해석 누락 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), Draft 검사 120 강박·127 음주·128 섭식의 전문 리포트.
+- 대형 모듈: DraftAssessmentScoring 영역별 서술 생성.
+- 작은 세부 모듈: `ordinalNarrativeMedian`의 검사·metric 적격 판정.
+- 사용자 요청/이유: refactor 후 실제 42개 출력에서 route 120의 5단계 복합 영향, route 127/128의 5단계 경험 빈도 분포는 순서형 범주로 비교되는데 개별 전문 영역 요약은 평균으로 표시되는 불일치를 확인했다. 평균은 범주 간 간격이 같다는 가정을 포함할 수 있어 해당 영역의 기존 ordinal profile 규칙과 일치하지 않는다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: `6b2bc0d6d422fa3b8d79841da2610cf320850416`.
+- 변경: OCD의 SYMPTOM_EXPERIENCE IMPACT/DURATION, ALC·ATE의 SYMPTOM_EXPERIENCE FREQUENCY facet을 ordinal median family에 추가했다. 기존 route 118/119/121/123/125/126/129/130/132 처리와 비순서형 metric은 그대로 둔다.
+- 결과 커밋: `4499cecba228e0f8cd7cd30323d8e5be0e272a16`.
+- 검증 상태: 코드 저장 완료. 3967 CI는 수정 전 임시 감사 harness HEAD에서 success. 수정 후 회귀 테스트 추가 및 CI 예정. APK 패키징 미실시.
