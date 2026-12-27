@@ -1627,3 +1627,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 코드/테스트 커밋 `999abe3ba1f564387db4fe5b1808678329cf938c`: `DraftAssessmentScoring.kt`, `DraftAssessmentBankTest.kt`. 실제 생성 프레임 18개 검사, 전문 빈도 경계 1회/모든 영역 수치 보존, 감정 표현 4 facet의 고·저·상충 fixture를 검증하는 회귀 테스트 3개 추가. #4153 / `52139352320` 마지막 확인 시 queued; 성공으로 간주하지 않는다.
 - NEXT ACTION: #4153 및 최종 문서 HEAD CI 상태 확인. 실패 시 실제 assertion/컴파일 원인을 수정한다. 이어 42개 일반·전문 대표 출력을 최신 생성 경로로 재수집하고, 관계/성격/정서/행동/발달의 각 목소리와 본문 중복·문장 호흡을 직접 대조한다. 일반 facet의 고정 템플릿이 남은 검사부터 충분한 근거에서만 검사 고유 서술로 교체한다. OneStage 3종도 별도로 검수한다.
 - 미검증: 최신 소스 CI 완료 전, 42개 전체 사람 검수·다양한 응답 조합 및 그래프/Android 렌더링 최종 QA 미완료. 질문·선택지·점수·안전 안내·저장 스냅샷·APK 및 HOLD/RETIRED 메뉴는 변경하지 않았다.
+
+### 14-104. 2026-12-28 01:45:22 KST — CI #4153의 2건 정합화
+
+- #4153 / 52139352320, source SHA `999abe3ba1f564387db4fe5b1808678329cf938c`: completed/failure. Kotlin compile 통과, 561 tests 중 2건 실패. `autismOverviewSeparatesNeutralTraitsFromFunctionalImpact`는 일반 읽기 프레임의 기존 중립 특성/생활 영향/발달 시기 구분 표현 누락, `actualUniformMidpointAnswersDoNotInventSituationalDifferences`는 신규 EMO 4 facet의 중간 수준 고유 서술 대신 이전 공통 `storyLevel` 한 문장을 기대한 assertion이었다.
+- 자폐 프레임에 중립 특성, 실제 생활 영향 구분, 발달 시기를 직접 밝혀 원래 경계 검증을 보존했다. EMO 균일 중간값의 4개 영역별 정확한 고유 문장을 기존 테스트에서 확인하도록 분기했다. 다른 검사·전문판 미반복·수치 근거 검증은 변경하지 않았다.
+- 코드/테스트 수정 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`; #4155 / 52139785245 queued. 새로 추가한 세 테스트는 #4153 실패 목록에 없어 통과했고, 전체 CI는 실패인 상태였다. 최신 수정 SHA와 문서 HEAD 검증을 별도로 확인한다.
+- NEXT ACTION: #4155 최신 CI → 42개 실제 대표 출력 전체 재수집/검수, OneStage 도입 목소리 및 상황 차이 추정의 근거 확인. 질문·채점·안전·과거 데이터·APK는 변경하지 않음.

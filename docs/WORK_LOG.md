@@ -22705,3 +22705,23 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_21_EXECUTION_PLAN.md`: `49ecf83c19dbdf452116217d3a002b3fda7b0475` → `19c98408a0fc01e511966bf7154db6966b59bfea`.
   - `docs/WORK_LOG.md`: 현재 두 항목만 append; 기존 원장 보존.
 - 검증: 상태 문서 내 source SHA/run 일치 확인, 문서 포함 최종 HEAD CI 추후 확인. 42개 전체 검수·실기기·APK 미수행.
+
+
+### 2026-12-28 01:45:22 KST — CI 실패 2건: 자폐 해석 경계 및 감정 표현 중간값 테스트 보존
+
+- 작업자: ChatGPT. 앱 페이지: ACTIVE Draft 일반/전문 리포트(133,135) 및 공통 균일 중간값 회귀.
+- 대형 기능 모듈: 리포트 문장력 게이트. 작은 세부 모듈: `assessmentSpecificReadingFrame` AUTISM 분기, `DraftAssessmentBankTest.actualUniformMidpointAnswersDoNotInventSituationalDifferences`.
+- 이유: #4153 / 52139352320 source SHA `999abe3ba1f564387db4fe5b1808678329cf938c` completed/failure, 561 tests 중 2건 실패(코틀린 컴파일 통과). 자폐 기존 구분 표현 및 감정 표현 4개 facet의 신규 균일 중간값 문구 assertion 불일치.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경: 중립 특성 자체가 장애가 아님·실제 생활 영향·발달 시기 구분을 자연스럽게 유지. EMO 충분한 균일 중간값에서 4개 실제 전문/일반 경로 중 일반 고유 문장을 검증하고 전문 반복 금지 및 나머지 검사 검증 유지. 점수/문항/안전 분기 불변.
+- 기준 커밋 `b1206176f6d205c98341625d5307f9e07a47090d`, 결과 커밋 `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`. 검증: #4155 / 52139785245 queued; 신규 세 테스트는 #4153의 실패 목록에 없었음. APK 없음.
+
+### 2026-12-28 01:45:22 KST — 실패 정합화 이후 세션 재개 포인터 갱신
+
+- 작업자: ChatGPT. 앱 페이지: N/A — 작업 상태 문서. 대형 모듈: 리포트 우선 품질 게이트 추적. 세부 모듈: CURRENT_WORK_STATE 14-104, RESUME 상단/NEXT ACTION, REPORT_21_EXECUTION_PLAN NEXT ACTION.
+- 사용자 요청/이유: 실제 CI 실패 정확히 표기, 다음 검증 지점 보존. 기준 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`. 수정 정확한 결과 blob:
+  - `docs/CURRENT_WORK_STATE.md` → `08c4c25752e6b39c2f62d34d0927707d8b2fe13a`
+  - `docs/RESUME.md` → `172cdb9a110ac7f203585bfa0f82b79b0be2e770`
+  - `docs/REPORT_21_EXECUTION_PLAN.md` → `8f203fb926cd0d37711cb9e55a23079045c27757`
+  - `docs/WORK_LOG.md` 본 두 항목 append-only.
+- 검증: 최신 소스 #4155 queued; 문서 포함 HEAD별 CI 확인 대기. 실제 화면/전체 42개 본문/최종 APK 미검증.

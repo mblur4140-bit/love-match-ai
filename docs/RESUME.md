@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `999abe3ba1f564387db4fe5b1808678329cf938c` (2026-12-28 01:41:55 KST; 코드/테스트 변경). Theme 2 validation #4153 / `52139352320` queued. 직전 live HEAD `6efe92ca42606d8495aad7fa6dd2b81795f998b2`의 #4152 / `52137387706` completed/success. 현재 문서 업데이트 후 HEAD는 live 조회한다. APK 패키징 없음. 상세 CURRENT_WORK_STATE 14-103.
+- 마지막 확인 live HEAD: `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5` (2026-12-28 01:45:22 KST; CI #4153 두 실패 정합화). Theme 2 validation #4155 / `52139785245` queued. 직전 #4153 / 52139352320은 561 tests 중 2개 실패. 상세 CURRENT_WORK_STATE 14-104. 새 문서 HEAD는 live 조회. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-사용자가 다시 명시한 다섯 문장력 기준(도입, 해석 전개, 호흡, 구체적 장면, 검사별 목소리)을 ACTIVE 21개 일반·전문 리포트에 적용한다. Draft 18개 일반 프레임의 반복 마무리를 재작성하고 전문 측정 경계의 중복을 줄였다. 감정 표현(133) 4개 영역×5단계의 근거 조건부 고유 서술과 3개 회귀 테스트를 추가했다. 최신 코드/테스트 SHA `999abe3ba1f564387db4fe5b1808678329cf938c`의 #4153은 대기 상태다. 전체 42개 본문 사람 검수, OneStage 3종 및 그래프/실기기 QA는 미완료다.
+다섯 리포트 문장력 기준을 ACTIVE 21개에 적용 중. Draft 18개 일반 프레임 전개, 전문 측정 경계 중복, 감정 표현 4영역×5단계 고유 서술을 개선했다. #4153의 자폐 중립 특성/기능 영향 구분 표현 및 감정 표현 중간 단계 기대값 2건을 수정한 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`의 #4155 queued. 전체 42개 최신 본문 직접 검수, OneStage 3종, 그래프/실기기 QA는 미완료.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -49,11 +49,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD와 해당 SHA의 push CI를 재확인한다. 직전 HEAD `6efe92ca42606d8495aad7fa6dd2b81795f998b2` #4152 success; 최신 소스 SHA `999abe3ba1f564387db4fe5b1808678329cf938c` #4153 / `52139352320` queued는 완료 여부를 확인한다.
-2. `docs/CURRENT_WORK_STATE.md` 14-103과 `docs/WORK_LOG.md` 최신 항목 및 `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D를 읽는다.
-3. CI 실패가 있으면 실패 step/artifact 및 assertion을 확인해 원인을 수정한다. 최신 21개 일반·전문 42개 합성 fixture 출력을 다시 수집해 도입·전개·호흡·구체성·주제별 목소리와 전문판 정보 가치를 검수한다.
-4. 감정 표현의 조건부 facet 서술(충분하고 일관된 근거에서만)을 다른 ACTIVE 검사에 맞게 확장할 필요성을 평가한다. 근거 없는 설명·동일한 템플릿 변형·진단적 해석은 금지한다. 기존 태그로 부족한 발견만 질문/태그 보완 여부를 판단한다.
-5. 그래프·본문·측정 의미·안전 정합성 및 실제 출력 품질을 확인하고 회귀 테스트와 WORK_LOG, CURRENT_WORK_STATE, RESUME 정보를 갱신한다. APK/실기기 QA는 별도 요청 전 미수행.
+1. live `theme2-current` HEAD와 그 SHA의 CI를 재확인. #4153은 561 tests 중 2개 실패; 수정 소스 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`의 #4155 / `52139785245` queued. 문서 HEAD CI는 별도 확인한다.
+2. `docs/CURRENT_WORK_STATE.md` 14-104, `docs/WORK_LOG.md` 최신, `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D에 따라 실패 원인 해소를 확인한다.
+3. 최신 42개 일반·전문 대표 본문 재수집 및 다섯 문장력 기준 직접 검수. OneStage 3종의 주제별 도입·전문 서술 및 근거 없는 상황 추정을 점검한다. Draft 영역별 고유 생활 서술은 검증된 근거에서만 확대한다.
+4. 발견·태그 충분성, 그래프/본문 정합성, 모든 회귀 검증을 이어간다. APK는 최종 요청 전 패키징하지 않는다.
 
 ## 최신 감사 추가 사항
 
