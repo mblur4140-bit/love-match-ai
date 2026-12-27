@@ -329,7 +329,7 @@ class DraftAssessmentBankTest {
 
             assertEquals(count, domain.scoredCount)
             assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목의"))
-            assertTrue(result.generalText.contains("이 영역의 특징을 판단하기에는 근거가 제한적"))
+            assertTrue(result.generalText.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표 ${count}개의 측정값은"))
             assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
@@ -547,8 +547,8 @@ class DraftAssessmentBankTest {
             ContextCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
             ContextCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
             ContextCase(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
-            ContextCase(127, "ALC-04", "선택한 음주 상황을 이해하는 보조 정보", "선택한 음주 상황을 이해하는 보조 정보"),
-            ContextCase(127, "ALC-07", "줄이거나 쉬려는 시도는 보고되지 않았어요", "줄이거나 쉬려는 실행 시도는 보고되지 않았습니다")
+            ContextCase(127, "ALC-04", "특정 음주 상황에 관한 맥락 정보", "특정 음주 상황에 관한 맥락 정보"),
+            ContextCase(127, "ALC-07", "줄이거나 쉬려는 실행은 확인되지 않았어요", "줄이거나 쉬려는 실행 시도는 확인되지 않았습니다")
         )
         cases.forEach { case ->
             val test = DraftAssessmentBank.byRoute(case.route)!!
@@ -1158,8 +1158,8 @@ class DraftAssessmentBankTest {
         assertEquals(1, result.answered)
         assertEquals(0, result.domains.single().scoredCount)
         assertNull(result.domains.single().meanScore)
-        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
-        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."))
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했습니다."))
         assertFalse(result.generalText.contains("${uncertainQuestion.domain}에서는"))
         assertFalse(result.professionalText.contains("${uncertainQuestion.domain}에서는"))
     }
@@ -1175,8 +1175,8 @@ class DraftAssessmentBankTest {
         assertEquals(1, result.answered)
         assertEquals(0, result.domains.single().scoredCount)
         assertNull(result.domains.single().meanScore)
-        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
-        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."))
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했습니다."))
         assertFalse(result.generalText.contains("${question.domain}에서는"))
         assertFalse(result.professionalText.contains("${question.domain}에서는"))
     }
@@ -1226,7 +1226,7 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
         assertTrue(result.generalText.contains("점수화된 근거가 뒷받침하는 범위 안에서 이해해 주세요."))
         assertTrue(result.professionalText.contains(
-            "점수화되지 않은 1개 항목은 영역 점수에서 제외했습니다."
+            "점수화되지 않은 1개 항목은 평균에서 제외했습니다."
         ))
     }
 
