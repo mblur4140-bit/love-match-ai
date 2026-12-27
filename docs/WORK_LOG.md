@@ -19545,3 +19545,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation run 52062729816 completed/success. APK packaging 없음.
 - 실제 이용자 과거 데이터 미사용, 질문·채점 규칙 변경 없음.
 - 다음 후보: route126 수면 영역 간 비교 가능성 감사. 수면 리듬·환경에 외부 일정/환경 제약이 포함되는지와 같은 빈도 척도라도 측정 의미가 달라지는지 확인한다.
+
+
+## 2026-12-27 — route 126 수면 경험 순서형 빈도 프로필 구현
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route126 수면 패턴·수면의 질 체크 및 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 / 서로 다른 수면 경험의 빈도 프로필.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer, reviewedSleepFrequencyFacetContrast, AssessmentEvidenceProfileBuilder, AssessmentNarrativeStoryIntegrationTest.
+- 조사: route126은 지난 한 달, 4영역 각 5문항, 동일 5단계 FREQUENCY/SYMPTOM_EXPERIENCE. 수면 리듬·환경 facet에는 생활 일정, 돌봄·업무 여건, 빛·소음·온도·공간 등 외부 제약이 포함된다.
+- 구현: 네 facet label/5문항/meaning/metric을 정확히 확인하고 각 영역 최소 3개 유효한 정수 0~4 점수화 응답, distinct question IDs, opposing response 없음, unique high/low ordinal median, 최소 1범주 차이를 요구한다. 동일 범주나 동률·근거 부족·양끝 양극화는 출력하지 않는다.
+- 척도 해석: 응답은 월간 빈도 구간의 순서형 범주이며 구간 간 실제 횟수 폭이 같지 않으므로 평균 대신 중앙 범주를 비교한다. 짝수 응답은 낮은 쪽 중앙 범주를 사용한다. 수면 리듬·환경의 상대적 빈도를 개인 내부의 수면 문제·능력 또는 원인으로 단정하지 않는다.
+- 테스트: 합성 fixture로 정상 대비, equal profile 억제, 최소 근거 부족 억제, 최고 범주 동률 억제, opposing 분포 억제를 검증했다.
+- 최종 코드·테스트 HEAD: af6401b4ae4ed6220dd5db401831d7d08b0728d2.
+- CI: Theme 2 validation run 52063129649 completed/success. APK packaging 없음.
+- 질문은행 및 채점 규칙 변경 없음. 실제 이용자 과거 데이터 미사용.
+- 다음 후보: route130 외상 후 반응. TR-00 맥락 게이트와 모든 scored item의 복합 IMPACT 응답 의미를 확인해, 순수 증상/기능 분리 없이 상대 복합 불편·영향만 표현 가능한지 판단한다.
