@@ -20160,3 +20160,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 코드 검토에서 전문 리포트 레이더 설명만 0~4 범위 문구로 변경되고 일반 리포트 설명은 기존 상태로 남아 있음을 발견했다.
 - 일반·전문 양쪽에 중심 0·외곽 4·번호-카드 연결·평균 응답값 윤곽 설명을 적용했다.
 - 기준 HEAD: `9e37645747e8aab92dd5379116ca1abcfe216312`. 두 분기 소스 검토 후 CI 실행 예정.
+
+
+## 2026-12-27 17:14:49 KST — ACTIVE Draft 18개 검사 응답 수준 변화에 따른 서술 반응 회귀 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)의 일반·전문 리포트.
+- 대형 기능 모듈: 추가 18개 검사 점수·근거 기반 서술 생성 및 통합 회귀 테스트.
+- 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.kt`의 `everyDraftAssessmentProducesResponseSpecificGeneralAndProfessionalNarratives`.
+- 사용자 요청/이유: 카드 생성 여부만이 아니라 실제 응답 조합이 달라질 때 일반·전문 리포트의 발견과 서술도 실제 측정값에 맞게 달라지는지 전 검사에 걸쳐 확인한다.
+- 변경: ACTIVE Draft 18개 각각에 대해 역채점 규칙을 반영한 최소/최대 점수 응답 fixture를 생성한다. 안전 문항은 우려 없음/우려 선택을 분리하고, 맥락 문항은 점수에 합산하지 않은 채 응답 상태를 유지한다. 두 fixture의 점수화 영역 평균이 실제로 달라지는지와 일반·전문 본문이 각각 달라지는지를 검증한다.
+- 기준 커밋: `c74a0cad36da1ded4faf6a930eedd52dcbc9f896`.
+- 테스트 변경 커밋: `6a4ba3f898087403c75575ee817ab95b11979998`.
+- 앱 페이지 매핑: 검사 허브·21개 검사 결과·내 리포트(11); 작은 단위는 위 통합 테스트 함수.
+- 검증 상태: GitHub 브랜치 반영 완료. 새 커밋 CI 실행 전이며 테스트 통과로 간주하지 않는다. APK 패키징 및 실제 Android 화면 렌더링 미실시.
