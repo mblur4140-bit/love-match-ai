@@ -826,3 +826,13 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - OneStage 3개 + Draft 18개에서 동일 영역 응답 2개만 남긴 fixture의 비교·반복 패턴·story·전문 분포 프로필 억제 테스트 통과. Draft finding은 INSUFFICIENT/evidenceCount=2로 보존. 최종 테스트 CI run 52090721211 completed/success, 최신 WORK_LOG CI run 52090757289 completed/success.
 - 기존 안전 확인은 DraftAssessmentBankTest.kt에서 우울감·음주·섭식 3상태, 미응답·미확정·context-only 비합산을 이미 검증하므로 중복 수정하지 않는다.
 - 다음 작업: 42개 일반·전문 실제 생성 문장의 특별 발견, 근거 수준, 제목-본문 정합성, 일반/전문 추가 정보 가치 및 그래프-본문 의미 정합성을 검사별로 검수한다. 추가 질문·태그는 현재 데이터로 답할 수 없는 부분이 구체적으로 확인된 경우에만 제안한다.
+
+
+## 최신 21개 출력 테스트 인벤토리·CI 확인 — 2026-12-27 18:59:53 KST
+
+- 상세 상태: docs/CURRENT_WORK_STATE.md 14-93.
+- 최신 확인 source/document baseline HEAD: 57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a; Theme 2 validation CI run 52091272264 completed/success (Kotlin compile + 전체 unit tests).
+- 근거량 회귀: 무응답 21개 run 52088522454 success, 단일 응답 21개 run 52089649439 success, 두 응답 21개 run 52090721211 success. 42개 출력 메타 표현 8종 가드 run 52088924825 success.
+- 기존 테스트 재사용: DraftAssessmentBankTest.kt의 18개 검사별 route quality test, AssessmentNarrativePlannerTest.kt 26개 공통 서사 테스트, AssessmentPatternAnalyzerTest.kt 6개 패턴 상태 테스트, 안전·맥락·미응답 테스트. OneStage 3개는 AssessmentNarrativeStoryIntegrationTest.kt의 전체 출력/응답 변화/근거 부족 회귀에 포함된다.
+- 자동 테스트 성공은 42개 문장에 대한 사람의 최종 문장 검수나 Android 화면 QA 완료를 뜻하지 않는다.
+- 다음: 기존 route-specific 테스트가 실제로 검증하는 문장을 검사별로 대조하고, 일반·전문 42개 출력의 특별 발견·근거·중복·제목/본문·그래프 정합성을 문장 단위로 검수한다. 누락된 측정 조합만 최소 수정한다.
