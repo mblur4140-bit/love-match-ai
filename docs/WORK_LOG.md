@@ -21291,3 +21291,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `4dc46cf1a74768c34d914eb0f3600bb7dba13573`.
 - 결과 커밋: `80d363b257802af1c848d35646c7592e9441f385`.
 - 검증 상태: 설정 원복 저장 완료. 최신 HEAD의 전체 단위 테스트 CI는 아직 확인 전이며, APK 패키징은 수행하지 않았다.
+
+
+### 2026-12-27 21:46:46 KST — ADHD 문장 회귀 assertion의 검사별 위치 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — OneStageNarrativeContextTest 회귀 검증만 수정, 생산 코드 변경 없음.
+- 대형 모듈: OneStage 3개 검사별 서술 품질 테스트.
+- 작은 세부 모듈: NBTI 조합 문장 테스트와 ADHD 실행 단계 문장 테스트의 assertion 배치.
+- 이유: run 3911에서 545개 테스트 중 1개 실패. ADHD 문장 assertion 4개가 편집 중 잘못 NBTI 테스트 함수에 들어가 NBTI 출력에서 해당 문구를 찾으려다 실패했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 기준 SHA: `babf72901a0f924cc9b0bbe20a0870ee5176ce0f`.
+- 변경: NBTI 테스트에서는 ADHD 문구 assertion을 제거하고, 동일 assertion을 `adhdReportsConnectExecutionStagesWithoutRankingDifferentDomains`에 배치했다. 생산 코드 변경은 없다.
+- 결과 커밋: `1183be6f7070d52954a452c6732e40384ac1a2d1`.
+- 검증 상태: run 3911 실패 원인은 테스트 assertion 위치 오류로 특정했다. 후속 최신 HEAD CI 대기. APK 패키징 및 실기기 QA 미실시.
