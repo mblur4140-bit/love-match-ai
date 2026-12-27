@@ -162,7 +162,7 @@ internal object AssessmentNarrativeInsightComposer {
                 val maximumText = String.format(java.util.Locale.US, "%.2f", maximum)
                 val meanText = String.format(java.util.Locale.US, "%.2f", mean)
                 val metricText = metricLabel(metric)
-                val distribution = "동일한 측정 기준의 ${candidate.signals.size}개 응답은 ${minimumText}~${maximumText} 범위에 있으며, 평균은 ${meanText}입니다."
+                val distribution = "같은 기준으로 산출한 ${candidate.signals.size}개 지표는 ${minimumText}~${maximumText} 범위에 분포하며, 평균은 ${meanText}입니다."
                 val shapeText = when {
                     metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
                         shape == ResponseDistributionShape.POLARIZED ->
@@ -478,10 +478,10 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 세부 주제에서 더 자주 나타나요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기가 여러 차례 보고됐다는 응답이 더 많아요."
-                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 언급이 많다는 응답이 더 많아요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 여러 차례 나타나는 편이에요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일이 잦은 편이에요."
                 EvidenceMetric.FREQUENCY -> "이런 경험은 자주 나타나는 편이에요."
-                EvidenceMetric.AGREEMENT -> "이 설명이 마음에 와닿는다는 응답이 더 많아요."
+                EvidenceMetric.AGREEMENT -> "이 설명은 자신의 모습과 잘 맞닿아 있어요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 영향이 큰 편이에요."
                 EvidenceMetric.DURATION -> "경험이 오래 이어지는 편이에요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "경험이 강하게 다가오는 순간이 많은 편이에요."
@@ -489,7 +489,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.ENDORSED_BEHAVIOR -> if (assessmentId == "assessment-psychopathy") {
                     "해당 행동이나 선택 경향은 높은 편이에요."
                 } else {
-                    "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
+                    "해당 행동을 실행하는 데 어려움이 큰 편이에요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 세부 주제에서 더 자주 나타나요."
             }
@@ -505,14 +505,14 @@ internal object AssessmentNarrativeInsightComposer {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "주변에서 변화를 알아차렸다고 언급한 횟수는 문항 전반에서 비슷해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "주변에서 변화를 알아차렸다는 언급이 적은 응답과 많은 응답이 함께 있어요."
+                        "주변에서 변화를 알아차리는 일이 드문 경우와 잦은 경우가 함께 있어요."
                     else -> "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                 }
                 EvidenceMetric.FREQUENCY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "이런 경험은 일상에서 비슷한 빈도로 나타나는 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
+                        "경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."
                     else -> "경험 빈도는 대체로 비슷하지만, 일부 세부 주제에서는 더 자주 나타나요."
                 }
                 EvidenceMetric.AGREEMENT -> when {
@@ -564,13 +564,13 @@ internal object AssessmentNarrativeInsightComposer {
                         "실행 부담은 문항 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-adhd" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
-                        "실행 부담이 낮은 쪽 응답과 높은 쪽 응답이 함께 나타나요."
+                        "실행이 수월한 때와 부담이 큰 때가 함께 나타나요."
                     assessmentId == "assessment-adhd" ->
                         "실행의 수월함은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "해당 행동 경험은 문항 전반에서 비슷하게 나타나요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
-                        "해당 행동 경험이 낮은 쪽 응답과 높은 쪽 응답이 함께 나타나요."
+                        "해당 행동 경험은 드물게 나타나는 때와 자주 나타나는 때가 함께 있어요."
                     else -> "세부 주제에 따라 해당 행동 경험의 응답 수준이 달라져요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
