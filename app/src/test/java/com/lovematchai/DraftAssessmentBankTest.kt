@@ -122,6 +122,7 @@ class DraftAssessmentBankTest {
             Theme2Routes.AUTISM_TEST to "실제 생활에서 얼마나 불편을 느끼는지는 별개의 정보예요."
         )
         assertEquals(DraftAssessmentBank.publicRoutes.toSet(), expected.keys)
+        val openingSentences = mutableListOf<String>()
         DraftAssessmentBank.tests.forEach { assessment ->
             val result = DraftAssessmentEngine.analyze(
                 assessment, List(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
@@ -132,7 +133,10 @@ class DraftAssessmentBankTest {
             val frame = result.generalText.substringAfter(marker).substringBefore("\n\n")
             assertTrue("route=${assessment.route}: $frame", frame.contains(expected.getValue(assessment.route)))
             assertFalse("route=${assessment.route}: $frame", frame.contains("나누어 살펴봐요") || frame.contains("나누어 이해해요"))
+            openingSentences += frame.substringBefore(".").substringBefore("?").trim()
         }
+        assertEquals("Each assessment needs its own actual narrative opening", 18, openingSentences.distinct().size)
+        assertTrue("Opening cadence should not be uniform", openingSentences.maxOf { it.length } - openingSentences.minOf { it.length } >= 20)
     }
 
     @Test fun professionalReportStatesSharedFrequencyBoundaryOnceWithoutDroppingFacetMeasurements() {
