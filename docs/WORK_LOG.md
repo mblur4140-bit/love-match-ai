@@ -21223,3 +21223,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `5b483b34717fbfb9db67c6273153610d0ee05d56`.
 - 결과 커밋: `107c5a799cc5eebe651371502fba846e8f306b9b`.
 - 검증 상태: 테스트 계층 보정 저장 완료. 신규 CI는 아직 확인 전. run 3898은 544개 중 이 잘못 배치된 assertion 하나로 실패했다.
+
+
+### 2026-12-27 21:43:00 KST — 애착 전문 최종 리포트의 조사 결합 회귀 가드 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — route 122 애착 패턴 최종 Draft 리포트.
+- 대형 모듈: DraftAssessmentEngine의 전문 본문 후처리·planner 통합.
+- 작은 세부 모듈: `DraftAssessmentBankTest.attachmentAnxietyAndIntimacyAvoidanceAreNotCollapsedIntoOneNarrativeScore`.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 이유: planner raw 출력은 후처리기 이전 계층이므로, 조사 치환 결함은 공개되는 최종 리포트 생성 경로에서 별도로 검증해야 한다.
+- 변경: route 122의 최종 `professionalText`가 `점수화 근거가 있을 때만 조합을 해석`을 포함하고 잘못된 `점수화 근거이`를 포함하지 않는지 기존 통합 테스트에 assertion을 추가했다.
+- 기준 SHA: `098ef34090ced9a7e38cd030175971f9138cc8fc`.
+- 결과 커밋: `db1663218afac0cb0db6529e7cd5e32f4e044420`.
+- 검증 상태: 테스트 저장 완료. 신규 CI는 아직 확인 전.
