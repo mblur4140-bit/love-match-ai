@@ -23,6 +23,13 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 “문서 하나 읽어봐”, “재개 문서 읽어봐”는 현재 대화에서 이 저장소를 이미 알고 있을 때 사용하는 편의 별칭일 뿐, 새 계정·새 대화에서 보장되는 독립 명령은 아니다. 사용자가 다른 저장소나 특정 파일 경로를 명시하면 그 요청을 우선한다.
 
+## 최신 재개 포인터 — 2026-12-28 07:45:25 KST (아래 이전 기록보다 우선)
+
+- Repository: mblur4140-bit/love-match-ai / theme2-current. 활성 묶음 2026-12-27-active-report-completion-01. 상세 docs/CURRENT_WORK_STATE.md 14-121.
+- 전문 Q&A 21개 의미 우선 배치 source be3a50103769dbc12cd3861252daa9b8bd416820, CI #4397 / 52182536677 성공. Draft 18개 일반 서문 개편 및 자폐·공감 보호 문구 복원 latest product source 0ec6a39a521c6eec7eeb020f162b98ce03c2b7bf. 60개 의미 선행·애착 15조합 질문·18개 실제 도입 회귀 추가.
+- 마지막 조사 기준 로그 HEAD af7749de0298765af0a6e0b4a0f0ebc0f3ac14a1, #4410/52183095121 in_progress; source #4409/52183070962 in_progress. 이전 #4399/#4401 문구 assertion 9건 실패를 원인별 교정했으나 재검증 성공 전 완료 선언 금지. 최신 live HEAD와 정확 SHA CI 조회 필수.
+- NEXT ACTION: 최신 CI 결과와 남은 assertion 해결 → 42개 실제 출력의 영역별 반복 서술, 의미 중심 전문 해석, 문체 차별화, 개인화·그래프·안전 실측 검수. OneStage 3개 일반 본문 및 Draft 18개 전문 본문 도입 이외 영역 직접 검수. 기존 개인화 로직·질문·채점·저장 데이터 보호, 중간 APK 금지.
+
 ## 최신 재개 포인터 — 2026-12-28 07:34:17 KST (이전 아래 기록보다 우선)
 
 - Repository: mblur4140-bit/love-match-ai / theme2-current; 활성 묶음 2026-12-27-active-report-completion-01. 상세: docs/CURRENT_WORK_STATE.md 14-120.
