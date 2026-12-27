@@ -18372,3 +18372,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `2e496f1c30bd86f53ca1bce41d527438bccc30d4`.
 - 결과 커밋 SHA: `ba67b5858cf275ebdfdb5417d31002946c1572dc`.
 - 검증 상태: RESUME 저장 확인. 최신 HEAD CI 대기.
+
+
+## 2026-12-27T11:27:24+09:00 KST — 공통 가중 평균 테스트의 독립 구성개념 예시 제거
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 공통 리포트 수학 유틸리티 단위 테스트
+- 대형 기능 모듈: 측정 의미 비교 가능성 회귀 검증
+- 작은 세부 모듈: NeonAssessmentDesignTest.weightedMeanHelperWeightsAnswersForComparableSignals
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+- 사용자 요청/이유: 공통 평균 함수 테스트가 ADHD·사이코패시의 서로 다른 영역을 합산하는 예시로 오해되지 않게 한다.
+- 변경 내용: 가중 평균 테스트 fixture의 네 항목 명칭을 특정 검사 영역명이 아닌 중립적인 Metric A–D로 교체했다. 계산식·기대값·검증 로직은 그대로 유지했다.
+- 기준 HEAD SHA: `76da5d13ccb9be045e09cd6a549a430a6b736b52`.
+- 결과 커밋 SHA: `8173b8fcc675dced2a982e1d5ba097f9256e7bc7`.
+- 검증 상태: 테스트 fixture 수정 저장 확인. 새 HEAD CI 대기.
