@@ -19403,3 +19403,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋 SHA: 44826a23faed68b453f840ba4a0115aab9b23636.
 - 테스트 커밋 SHA: 93cca2d3c2881bef27e5cb41eb2360b194cd1e87.
 - 검증 상태: 정확한 단일 소스 문장 및 테스트 assertion 2건을 확인해 수정했다. 이 기록 시점에는 새 HEAD CI 결과 미확인; push CI 후속 확인 필요. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T13:56:37.904+09:00 KST — 불안 검사 빈도 분포 서술 회귀 가드 추가
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트.
+- 대형 기능 모듈: Draft 검사 응답 패턴의 일반·전문 서술 및 회귀 검증.
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.anxietyFrequencyPolarizationDescribesSubtopicDifferencesNotTimeVariation.
+- 사용자 요청/이유: route 118에서 발견한 빈도 분포 문장의 시간적 오해가 동일 빈도 지표를 쓰는 route 119에도 재발하지 않도록 확인.
+- 변경 요약: route 119의 네 영역에서 낮음/높음 응답이 반복되는 fixture를 구성하고, 일반 리포트가 세부 주제별 빈도 차이를 표현하며 기존 시간적 표현을 쓰지 않는지, 전문 리포트가 동일 기준 분포와 양끝 집중형을 유지하는지 검증하는 테스트를 추가했다.
+- 기준 커밋 SHA: 17c4c12b9a531e1be41ac4e6a65354ba95ebee4f.
+- 테스트 커밋 SHA: 040c891b9599968b37ec5d73652553d523db0d86.
+- 검증 상태: 테스트 소스 반영 확인. 최종 HEAD CI 실행 결과 대기; 이전 소스/테스트/로그 커밋의 validation runs #3525–#3527도 진행 중이었음. APK·실기기 UI 검증 미수행.
