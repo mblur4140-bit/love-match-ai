@@ -19389,3 +19389,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: e1d6d30c9b601872813df6c6d2d47cab3e74fc0f.
 - 상태 문서 커밋: 51c443ae1f3d0fd8980e87b13ea9883029588baa; 재개 문서 커밋: d3d8ecca96b945361e00b8d6fe936829011aad82; WORK_LOG 커밋은 이 기록 직후 생성된다.
 - 검증: GitHub source 정적 경로 확인. 이전 최신 문서 CI #3515 success, 현재 새 문서 HEAD CI는 미확인. 코드/문항/점수 변경 없음. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T13:55:43.036+09:00 KST — 빈도 분포 서술의 시간적 오해 방지
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트.
+- 대형 기능 모듈: 공통 응답 패턴 분석 및 일반·전문 발견 서술.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.generalObservation의 FREQUENCY/POLARIZED 문장, AssessmentNarrativeStoryIntegrationTest의 route 118 회귀 assertion.
+- 사용자 요청/이유: 리포트 품질 개선을 계속 진행하며, 세부 문항 간 빈도 차이를 실제 시간에 따른 증상 변화처럼 표현하는 오해를 제거.
+- 변경 요약: “경험이 거의 없는 때와 자주 나타나는 때”를 “세부 주제에 따라 경험 빈도 차이”로 바꾸어 서로 다른 문항 주제 간 응답 분포임을 명확히 했다. 기존 route 118 생성 리포트의 두 회귀 기대값을 새 문장으로 갱신했다. 점수·질문·임계값·안전 처리 및 전문 수치 분포는 변경하지 않았다.
+- 기준 커밋 SHA: bb3a71afa5858b952a2bf33bc5b93901599b69c9.
+- 소스 커밋 SHA: 44826a23faed68b453f840ba4a0115aab9b23636.
+- 테스트 커밋 SHA: 93cca2d3c2881bef27e5cb41eb2360b194cd1e87.
+- 검증 상태: 정확한 단일 소스 문장 및 테스트 assertion 2건을 확인해 수정했다. 이 기록 시점에는 새 HEAD CI 결과 미확인; push CI 후속 확인 필요. APK·실기기 UI 검증 미수행.
