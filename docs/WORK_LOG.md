@@ -17955,3 +17955,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7a81510c271b7f86e3ce1bcd0006908f9e71460e`.
 - 결과 커밋 SHA: `bae58c21ce9bd92011bf5d706099fe61d29a7222`.
 - 검증 상태: RESUME 반영 확인. 최신 HEAD CI 미확인.
+
+
+## 2026-12-27T11:01:51+09:00 KST — 애착 리포트 프레임 테스트 기대 문구 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 애착 패턴 리포트 설계 회귀
+- 작은 세부 모듈: DraftAssessmentBankTest.secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: CI에서 새로 추가한 route 122 일반 프레임 테스트가 생성 문장과 다르게 작성된 부분을 바로잡는다.
+- 변경 내용: 일반 리포트의 실제 서술인 “가까운 관계를 잃을까 걱정하는 마음”을 검증하도록 기대 문구를 정합화했다. 리포트 생성 문구와 기능은 변경하지 않았다.
+- 기준 HEAD SHA: `dd7ae043d30077b0dfbaebd223b439e672c5df4d`.
+- 결과 커밋 SHA: `211da3255f212050feca52d802fbfc5aa5ab1e52`.
+- 검증 상태: 테스트 기대 문구 수정 반영. 재실행 CI 대기.
