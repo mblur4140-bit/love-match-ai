@@ -20711,3 +20711,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: ea929fb0fb5f7fb98210cbb18c37c05fb09266e9.
 - 결과 커밋: 343bb171bd794d8be2ac6d8961be2b89216ac160.
 - 검증 상태: 체크리스트 저장 성공. 최종 테스트 CI run 52090721211 성공을 확인했다. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 18:55:38 KST — 특별 발견 매트릭스에 두 응답 근거 부족 회귀 결과 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 검사별 결과 → 내 리포트(11).
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 특별 발견·근거 검증.
+- 세부 모듈: docs/REPORT_DISCOVERY_MATRIX.md 공통 검증 상태.
+- 사용자 요청/이유: 2개 응답만 있을 때의 반복 발견 억제 결과를 특별 발견 설계와 연결한다.
+- 변경: OneStage 3개 및 Draft 18개의 두 응답 fixture 검증, Draft finding의 INSUFFICIENT/evidenceCount=2 보존, Draft 전체 18개 검토/적격 facet 부재 분류를 공통 검증 상태에 추가했다.
+- 기준 커밋: d12c83ada2b3420f125945699ba3f857a1a39d5e.
+- 결과 커밋: 4bf92c1901507a2b02b0a1cc933027e381f4296e.
+- 검증 상태: 매트릭스 저장 성공. 테스트 CI run 52090721211 성공 확인. 최신 문서 HEAD CI는 별도 확인한다.
