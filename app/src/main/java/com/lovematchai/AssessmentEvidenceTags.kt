@@ -235,33 +235,33 @@ internal object AssessmentNarrativeEngine {
             meaning == "PERSONAL_RESOURCE" ->
                 "여러 장면에서 이 자원을 비교적 꾸준히 활용하는 모습이 보여요."
             range >= 3.0 -> when (scored.first().metric) {
-                EvidenceMetric.FREQUENCY -> "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 드물게 나타난 시기와 여러 차례 반복된 시기가 함께 보고돼요."
-                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다고 언급한 횟수가 적은 응답과 많은 응답이 함께 있어요."
+                EvidenceMetric.FREQUENCY -> "경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 드물게 나타난 시기와 여러 차례 반복된 시기가 함께 있어요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일이 드문 경우와 여러 차례 포착되는 경우가 함께 있어요."
                 EvidenceMetric.AGREEMENT -> "마음이 가는 설명과 그렇지 않은 설명이 뚜렷하게 갈려요."
                 EvidenceMetric.IMPACT -> "일상에 미치는 무게가 가벼운 때와 크게 느껴지는 때로 나뉘어요."
                 EvidenceMetric.DURATION -> "짧게 지나가는 때와 오래 이어지는 때의 차이가 커요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 적은 응답과 많은 응답이 함께 보여요."
+                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량이 적은 경우와 많은 경우가 함께 보여요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호가 한 방향으로 고정되기보다 상황에 따라 달라져요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙하게 해내는 때와 실행이 쉽지 않은 때의 차이가 커요."
             }
             range >= 1.5 -> when (scored.first().metric) {
                 EvidenceMetric.FREQUENCY -> "대체로 비슷한 빈도로 나타나지만, 상황에 따라 잦아지는 때도 있어요."
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타난 시기는 대체로 비슷한 횟수로 보고되지만, 일부 차이가 있어요."
-                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 일부 차이가 있어요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 횟수는 대체로 비슷하지만, 일부 차이가 있어요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 대체로 비슷하지만, 일부 차이가 있어요."
                 EvidenceMetric.AGREEMENT -> "전반적으로 비슷한 설명에 공감하지만, 일부 주제에서는 생각이 달라져요."
                 EvidenceMetric.IMPACT -> "생활에 미치는 영향은 대체로 비슷하지만, 상황에 따라 무게가 달라져요."
                 EvidenceMetric.DURATION -> "대체로 비슷한 시간 이어지지만, 때로는 길어지거나 짧아져요."
                 EvidenceMetric.EXPERIENCE_INTENSITY -> "대체로 비슷한 강도로 다가오지만, 때로는 체감이 달라져요."
-                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량은 대체로 비슷하지만, 응답에 차이가 있어요."
+                EvidenceMetric.QUANTITY -> "술을 마신 날의 음주량은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호의 큰 방향은 유지되지만, 상황에 따라 선택이 달라져요."
                 EvidenceMetric.ENDORSED_BEHAVIOR -> "익숙한 행동 방식은 대체로 유지되지만, 상황에 따라 실행 정도가 달라져요."
             }
             else -> when (scored.first().metric) {
                 EvidenceMetric.FREQUENCY -> "이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타난 시기는 여러 문항에서 비교적 비슷한 횟수로 보고돼요."
-                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다고 언급한 횟수는 여러 문항에서 비교적 일정해요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 횟수는 여러 세부 주제에서 비교적 일정해요."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 여러 세부 주제에서 비교적 일정해요."
                 EvidenceMetric.AGREEMENT -> "이 설명에 대한 생각은 여러 주제에서 한결같은 편이에요."
                 EvidenceMetric.IMPACT -> "생활에 미치는 영향은 여러 장면에서 비교적 일정해요."
                 EvidenceMetric.DURATION -> "이 경험이 이어지는 시간은 비교적 일정한 편이에요."
@@ -271,9 +271,9 @@ internal object AssessmentNarrativeEngine {
                 EvidenceMetric.ENDORSED_BEHAVIOR -> "행동 방식은 여러 장면에서 비교적 꾸준히 이어져요."
             }
         }
-        val distributionBase = "동일한 측정 기준의 점수화 응답 ${scored.size}개는 ${"%.2f".format(minimum)}~${"%.2f".format(maximum)} 범위에 있으며, 평균은 ${"%.2f".format(scores.average())}입니다."
+        val distributionBase = "같은 기준으로 산출한 점수화 지표 ${scored.size}개는 ${"%.2f".format(minimum)}~${"%.2f".format(maximum)} 범위에 분포하며, 평균은 ${"%.2f".format(scores.average())}입니다."
         val distribution = if (opposingResponses) {
-            "$distributionBase 낮은 값과 높은 값이 함께 있어 평균만으로 단일한 응답 양상을 대표하기 어렵습니다."
+            "$distributionBase 낮은 측정값과 높은 측정값이 함께 있어 평균만으로 하나의 양상으로 묶기 어렵습니다."
         } else distributionBase
         return if (professional) distribution else pattern
     }
@@ -294,9 +294,9 @@ internal object AssessmentNarrativeEngine {
             }
         val contrast = comparable.maxByOrNull { it.third } ?: return null
         if (contrast.third < 0.75 || contrast.first.first == contrast.second.first) return null
-        val summary = "전체 답변을 함께 보면 ${contrast.second.first}에서는 응답 신호가 상대적으로 높고, ${contrast.first.first}에서는 낮게 나타나요. 모든 상황에서 같은 강도로 반응하는 것이 아니라 주제에 따라 두드러지는 모습이 다르다는 점이 이 결과의 특징이에요."
+        val summary = "영역 간 비교에서 ${contrast.second.first}의 측정 신호는 상대적으로 높고, ${contrast.first.first}는 낮게 나타납니다. 두 영역은 동일한 강도로 작동하기보다 주제에 따라 두드러지는 양상이 다릅니다."
         return if (professional) {
-            "동일한 측정 기준을 적용한 두 영역의 평균 차이는 ${"%.2f".format(contrast.third)}점입니다. 이 차이는 응답 분포의 상대적 위치를 설명하며, 원인이나 기능의 우열을 뜻하지 않습니다."
+            "같은 측정 기준으로 산출한 두 영역의 평균 차이는 ${"%.2f".format(contrast.third)}점입니다. 이 차이는 측정값 분포의 상대적 위치를 설명하며, 원인이나 기능의 우열을 뜻하지 않습니다."
         } else summary
     }
 
