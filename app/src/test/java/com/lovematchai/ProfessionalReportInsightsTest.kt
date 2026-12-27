@@ -373,11 +373,11 @@ class ProfessionalReportInsightsTest {
     @Test
     fun applicationNarrativeChangesWhenTheSelectedResponsePatternChanges() {
         val high = (9..11).map { number ->
-            itemEvidence("STR-$number", "대처 자원과 회복 여지", 4.0, meaning = "PERSONAL_RESOURCE")
+            itemEvidence("STR-${number.toString().padStart(2, '0')}", "대처 자원과 회복 여지", 4.0, meaning = "PERSONAL_RESOURCE")
         }
         val low = (9..11).map { number ->
             itemEvidence(
-                "STR-$number", "대처 자원과 회복 여지", 0.0,
+                "STR-${number.toString().padStart(2, '0')}", "대처 자원과 회복 여지", 0.0,
                 meaning = "PERSONAL_RESOURCE",
                 semanticTags = listOf("response.low_endorsement")
             )
