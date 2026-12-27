@@ -268,7 +268,7 @@ class DraftAssessmentBankTest {
     @Test fun moodSafetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
         assertSafetyGuidanceStates(
             118, "MOOD-13",
-            "최근 2주 동안 스스로를 해칠 생각을 보고하지 않았다는 응답",
+            "최근 2주 동안 죽고 싶거나 스스로를 다치게 할 생각을 보고하지 않았다는 응답",
             "현재 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
             "최근 2주 동안 죽고 싶거나 스스로를 다치게 할 생각이 있었다면, 지금은 괜찮더라도"
         )
