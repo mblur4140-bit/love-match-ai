@@ -17537,3 +17537,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `44874e10e03795bbc581d4086d0531428971981e`.
 - 결과 커밋 SHA: `44874e10e03795bbc581d4086d0531428971981e`.
 - 검증 상태: 문서 상태 및 실제 저장 확인. 코드 CI 결과는 별도 확인 대기. 운영 DB 설정은 변경하지 않았고 실기기 검증은 미수행.
+
+
+## 2026-12-27 10:23:21.383 KST — 광고 OFF 전문 리포트 세션 갱신 재개 포인터 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: 전문 리포트 광고 접근 오류 후속 수정
+- 작은 세부 모듈: docs/RESUME.md의 최신 포인터
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 광고 OFF 전문 리포트 접근 오류의 수정·검증 상태를 다음 세션에서도 정확히 이어간다.
+- 변경 내용: 운영 DB 설정 해석, 실제 원인 수정 커밋, 회귀 테스트 및 CI 대기 상태를 최신 재개 위치로 연결했다.
+- 기준 HEAD SHA: `cdc38002a6ebb5ea03e78eecd17a11c909edd608`.
+- 결과 커밋 SHA: `cdc38002a6ebb5ea03e78eecd17a11c909edd608`.
+- 검증 상태: 문서 상태 및 실제 저장 확인. 코드 CI 결과는 별도 확인 대기. 운영 DB 설정은 변경하지 않았고 실기기 검증은 미수행.
