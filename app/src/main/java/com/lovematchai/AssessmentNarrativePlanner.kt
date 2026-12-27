@@ -165,19 +165,24 @@ internal object AssessmentNarrativeInsightComposer {
                 val ordinalAgreement = profile.assessmentId == "assessment-route-${Theme2Routes.BPD_TEST}" &&
                     metric == EvidenceMetric.AGREEMENT &&
                     candidate.facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name
+                val ordinalCompositeImpact = profile.assessmentId in setOf("assessment-route-121", "assessment-route-130") &&
+                    metric == EvidenceMetric.IMPACT &&
+                    candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
+                val ordinalCategories = ordinalAgreement || ordinalCompositeImpact
+                val categoryLabel = if (ordinalAgreement) "동의" else "복합 영향"
                 val sortedSignals = candidate.signals.sorted()
                 val medianCategory = sortedSignals[(sortedSignals.size - 1) / 2].toInt()
-                val distribution = if (ordinalAgreement) {
-                    "동일한 5단계 동의 범주에서 ${candidate.signals.size}개 응답은 ${minimum.toInt()}~${maximum.toInt()} 범위에 분포하며, 중앙 응답 범주는 ${medianCategory}입니다."
+                val distribution = if (ordinalCategories) {
+                    "동일한 5단계 ${categoryLabel} 범주에서 ${candidate.signals.size}개 응답은 ${minimum.toInt()}~${maximum.toInt()} 범위에 분포하며, 중앙 응답 범주는 ${medianCategory}입니다."
                 } else {
                     "같은 기준으로 산출한 ${candidate.signals.size}개 지표는 ${minimumText}~${maximumText} 범위에 분포하며, 평균은 ${meanText}입니다."
                 }
-                val shapeText = if (ordinalAgreement) when (shape) {
-                    ResponseDistributionShape.POLARIZED -> "낮은 동의 범주와 높은 동의 범주가 함께 나타나 중간 범주는 드문 분포입니다."
-                    ResponseDistributionShape.CENTERED -> "중간 동의 범주가 절반 이상을 차지하는 분포입니다."
-                    ResponseDistributionShape.LOWER_CLUSTERED -> "낮은 동의 범주에 상대적으로 많이 모인 분포입니다."
-                    ResponseDistributionShape.UPPER_CLUSTERED -> "높은 동의 범주에 상대적으로 많이 모인 분포입니다."
-                    ResponseDistributionShape.MIXED -> "응답이 여러 동의 범주에 나뉘어 분포합니다."
+                val shapeText = if (ordinalCategories) when (shape) {
+                    ResponseDistributionShape.POLARIZED -> "낮은 ${categoryLabel} 범주와 높은 ${categoryLabel} 범주가 함께 나타나 중간 범주는 드문 분포입니다."
+                    ResponseDistributionShape.CENTERED -> "중간 ${categoryLabel} 범주가 절반 이상을 차지하는 분포입니다."
+                    ResponseDistributionShape.LOWER_CLUSTERED -> "낮은 ${categoryLabel} 범주에 상대적으로 많이 모인 분포입니다."
+                    ResponseDistributionShape.UPPER_CLUSTERED -> "높은 ${categoryLabel} 범주에 상대적으로 많이 모인 분포입니다."
+                    ResponseDistributionShape.MIXED -> "응답이 여러 ${categoryLabel} 범주에 나뉘어 분포합니다."
                 } else when {
                     metric == EvidenceMetric.DIRECTIONAL_PREFERENCE &&
                         shape == ResponseDistributionShape.POLARIZED ->
@@ -196,14 +201,14 @@ internal object AssessmentNarrativeInsightComposer {
                         ResponseDistributionShape.MIXED -> "측정값은 여러 구간에 나뉘어 분포합니다."
                     }
                 }
-                val interpretation = if (ordinalAgreement) {
+                val interpretation = if (ordinalCategories) {
                     when (state) {
                         AssessmentFacetPatternState.OPPOSING_RESPONSES ->
-                            "낮은 동의 범주와 높은 동의 범주가 함께 있어 하나의 중앙 범주만으로 세부 양상을 대표하기 어렵습니다."
+                            "낮은 범주와 높은 범주가 함께 있어 하나의 중앙 범주만으로 세부 양상을 대표하기 어렵습니다."
                         AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                            "응답 범주의 폭이 좁아 해당 영역 안에서 자기서술 동의가 비교적 일정합니다. 이를 다른 생활 장면까지 일반화하지 않습니다."
+                            "응답 범주의 폭이 좁아 해당 영역 안에서 양상이 비교적 일정합니다. 이를 다른 생활 장면까지 일반화하지 않습니다."
                         else ->
-                            "세부 주제 사이에 동의 범주 차이가 있습니다. 범주 사이 간격이 같다고 가정하지 않으며 상황별 차이도 함께 고려해야 합니다."
+                            "세부 주제 사이에 ${categoryLabel} 범주 차이가 있습니다. 범주 사이 간격이 같다고 가정하지 않으며 상황별 차이도 함께 고려해야 합니다."
                     }
                 } else when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
