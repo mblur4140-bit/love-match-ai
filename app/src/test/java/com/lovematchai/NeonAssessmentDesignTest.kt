@@ -13,6 +13,21 @@ class NeonAssessmentDesignTest {
         assertTrue(ids.all { AssessmentMenuCatalog.entry(it).art == assessmentArt(it) })
     }
 
+    @Test fun reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues() {
+        val base = ArchivedAssessmentReport(
+            "first", 118, "불안", "anxiety", 10L, 4, 5, false, false,
+            "일반", "요약", "전문", "상세",
+            listOf(ArchivedReportSection("긴장", 2, 3, signal = 1.25)),
+            "안내"
+        )
+        val samePattern = base.copy(id = "second", createdAt = 99L)
+        val changedPattern = base.copy(sections = listOf(
+            ArchivedReportSection("긴장", 2, 3, signal = 3.75)
+        ))
+        assertEquals(assessmentReportSignatureSeed(base), assessmentReportSignatureSeed(samePattern))
+        assertNotEquals(assessmentReportSignatureSeed(base), assessmentReportSignatureSeed(changedPattern))
+    }
+
     @Test fun responseDisplayFractionIsBoundedAndHandlesEmptyData() {
         assertEquals(0f, neonCompletionFraction(0, 0), 0f)
         assertEquals(0f, neonCompletionFraction(-1, 10), 0f)
