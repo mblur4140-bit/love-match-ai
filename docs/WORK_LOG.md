@@ -18087,3 +18087,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `863d2fd36381649edfea7c827639684c0c20ffdb`.
 - 결과 커밋 SHA: `fa857c646fc4ef4ca7335e18fb8e273d625f180d`.
 - 검증 상태: CI #3326의 문항별 실패 테스트로 PAN-17을 특정하고 코드 원인을 수정했다. 수정 후 CI 재실행 대기.
+
+
+## 2026-12-27T11:07:27+09:00 KST — Draft 18개 검사 일반·전문 구분 검증을 검사별로 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE Draft 18개 검사 일반·전문 리포트 품질
+- 작은 세부 모듈: DraftAssessmentBankTest.assertDraftReportQuality 및 route별 18개 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 일반·전문 리포트가 동일해지는 결함을 검사별로 정확히 특정하고 수정한다.
+- 변경 내용: 18개 검사를 하나의 루프에서 검증하던 회귀 테스트를 공통 helper와 route별 개별 테스트 18개로 분리했다. 모든 검사에 대해 기존 응답 복사 금지, 미해결 템플릿 금지, 맥락 정보 비합산 안내, 본문 구조·근거 태그·disclaimer 및 일반/전문 구분 검증을 그대로 유지한다. 이제 실패 로그에서 검사명이 직접 식별된다.
+- 기준 HEAD SHA: `e85cc73600f1c9844627b7a86a0a47bf5488ff2e`.
+- 결과 커밋 SHA: `9b605d0e19f615e0dda35901f90a2edfa5deef7e`.
+- 검증 상태: 테스트 분리 반영. CI 실행 결과 대기.
