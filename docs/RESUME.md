@@ -854,3 +854,14 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - REPORT_DISCOVERY_MATRIX의 31개 테스트/함수 참조를 실제 테스트·소스에 대조해 미확인 참조를 찾지 못했다.
 - 최신 기준 전체 테스트 CI 52091272264 success. 이 성공은 실제 Android 화면 렌더링/모바일 카드 간격 QA를 의미하지 않는다.
 - 다음: 42개 일반·전문 실제 생성 문장을 검사별로 읽어 특별 발견의 구체성, 전문판의 추가 가치, 그래프와 본문 의미의 일치 여부를 검수한다. 기존 자동 테스트를 중복 추가하지 않고 실제 공백만 보완한다.
+
+
+## 최신 재개 포인터 — 2026-12-27 21:12:20 KST
+
+- 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`.
+- 최신 상태 문서: `docs/CURRENT_WORK_STATE.md` 14-96.
+- 최신 확인 HEAD(상태 문서 갱신 전): `0161df32c74e6568677a7a4d0f5f7e983dacd241`; 상태 문서 갱신 커밋은 현재 브랜치에서 다시 조회한다.
+- 118/119 순서형 분포 테스트의 실제 실패 원인은 최종 서술 polisher의 `개 응답은` → `개 지표는` 치환과 테스트 기대값 불일치였다. 후속으로 최종 문구 및 profile 근거 수를 확인하도록 수정하고 nullable finding은 `requireNotNull`로 처리했다.
+- 최신 테스트 소스 커밋: `a7ffadd6c75be7bb92f82bb2361058b8270241e5`; 그 직후 로그 커밋: `0161df32c74e6568677a7a4d0f5f7e983dacd241`.
+- CI: run 3862 (source SHA a7ffadd)와 run 3863 (HEAD SHA 0161df3)는 마지막 확인 시 `in_progress`. 성공으로 간주하지 않는다. 이전 run 3856–3858은 assertion 실패, 3859는 nullable compile 오류.
+- 다음 행동: run 3863 완료·로그 확인 → 결과를 WORK_LOG/CURRENT_WORK_STATE에 반영 → 성공 시 21개 검사 일반·전문 42개 실제 출력 문장 검수 재개. APK/실기기 QA는 미실시.
