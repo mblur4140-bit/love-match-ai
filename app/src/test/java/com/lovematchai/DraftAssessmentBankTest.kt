@@ -222,12 +222,12 @@ class DraftAssessmentBankTest {
             DraftAssessmentEngine.encodeSelection(assessment, question, setOf(1))
         val result = DraftAssessmentEngine.analyze(assessment, answers)
         listOf(result.generalText, result.professionalText).forEach { report ->
-            val safetyHeading = report.indexOf("건강과 안전에 관한 응답")
+            val safetyHeading = report.indexOf("건강과 안전을 위한 안내")
             val firstDomain = report.indexOf("기분과 흥미에서는")
             assertTrue("Safety guidance must be present", safetyHeading >= 0)
             assertTrue("Safety guidance must precede domain interpretation", firstDomain > safetyHeading)
             assertEquals("Safety guidance must appear once", 1,
-                "건강과 안전에 관한 응답".toRegex().findAll(report).count())
+                "건강과 안전을 위한 안내".toRegex().findAll(report).count())
         }
     }
 
@@ -679,7 +679,7 @@ class DraftAssessmentBankTest {
         assertTrue(partialAnswers[childhoodIndex] >= 0)
         val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
         assertTrue(partialResult.generalText.contains("발달 초기부터 이어짐에 관한 동의는 높게"))
-        assertTrue(partialResult.professionalText.contains("한 문항의 점수화 가능한 응답만으로"))
+        assertTrue(partialResult.professionalText.contains("한 개 항목의 점수화 가능한 근거만으로"))
         assertFalse(partialResult.generalText.contains("여러 생활 장면에서의 반복에 관한 동의"))
     }
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
@@ -1009,11 +1009,11 @@ class DraftAssessmentBankTest {
                 } else {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
-                        result.generalText.contains("답한 ${count}개 항목에서는 ${metricLabel}에 관한 해석값")
+                        result.generalText.contains("현재 확보된 ${count}개 항목에서는 ${metricLabel}에 관한 해석값")
                     )
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("점수화된 ${metricLabel} 응답 ${count}개의 해석값")
+                        result.professionalText.contains("점수화된 ${metricLabel} 항목 ${count}개의 해석값")
                     )
                 }
             }
@@ -1133,9 +1133,9 @@ class DraftAssessmentBankTest {
         safetyAnswers[depression.questions.indexOf(safetyQuestion)] = 1
 
         val safetyResult = DraftAssessmentEngine.analyze(depression, safetyAnswers)
-        assertTrue(safetyResult.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
+        assertTrue(safetyResult.professionalText.contains("점수화할 근거가 충분하지 않아"))
         assertFalse(safetyResult.professionalText.contains("안전 확인에서는"))
-        assertEquals(1, "건강과 안전에 관한 응답".toRegex().findAll(safetyResult.professionalText).count())
+        assertEquals(1, "건강과 안전을 위한 안내".toRegex().findAll(safetyResult.professionalText).count())
 
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val uncertainQuestion = alcohol.questions.first { it.id == "ALC-02" }
@@ -1143,7 +1143,7 @@ class DraftAssessmentBankTest {
         uncertainAnswers[alcohol.questions.indexOf(uncertainQuestion)] = 5
 
         val uncertainResult = DraftAssessmentEngine.analyze(alcohol, uncertainAnswers)
-        assertTrue(uncertainResult.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
+        assertTrue(uncertainResult.professionalText.contains("점수화할 근거가 충분하지 않아"))
         assertFalse(uncertainResult.professionalText.contains("${uncertainQuestion.domain}에서는"))
     }
 
@@ -1158,8 +1158,8 @@ class DraftAssessmentBankTest {
         assertEquals(1, result.answered)
         assertEquals(0, result.domains.single().scoredCount)
         assertNull(result.domains.single().meanScore)
-        assertTrue(result.generalText.contains("점수화되지 않은 1개 응답은 영역 점수에서 제외했어요."))
-        assertTrue(result.professionalText.contains("점수화되지 않은 1개 응답은 영역 점수에서 제외했습니다."))
+        assertTrue(result.generalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했습니다."))
         assertFalse(result.generalText.contains("${uncertainQuestion.domain}에서는"))
         assertFalse(result.professionalText.contains("${uncertainQuestion.domain}에서는"))
     }
@@ -1175,8 +1175,8 @@ class DraftAssessmentBankTest {
         assertEquals(1, result.answered)
         assertEquals(0, result.domains.single().scoredCount)
         assertNull(result.domains.single().meanScore)
-        assertTrue(result.generalText.contains("점수화되지 않은 1개 응답은 영역 점수에서 제외했어요."))
-        assertTrue(result.professionalText.contains("점수화되지 않은 1개 응답은 영역 점수에서 제외했습니다."))
+        assertTrue(result.generalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했습니다."))
         assertFalse(result.generalText.contains("${question.domain}에서는"))
         assertFalse(result.professionalText.contains("${question.domain}에서는"))
     }
@@ -1192,7 +1192,7 @@ class DraftAssessmentBankTest {
         val quantity = result.domains.single()
         assertEquals(0, quantity.scoredCount)
         assertNull(quantity.meanScore)
-        assertTrue(result.professionalText.contains("점수화할 수 있는 응답이 충분하지 않아"))
+        assertTrue(result.professionalText.contains("점수화할 근거가 충분하지 않아"))
     }
 
     @Test fun bipolarNoEpisodeAndUncertainDurationDiscloseExcludedResponse() {
@@ -1226,7 +1226,7 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains(
             "점수화되지 않은 1개 항목은 점수에서 제외했어요. 이번 해석은 점수화된 응답을 중심으로 살펴봐 주세요."
         ))
-        assertTrue(result.generalText.contains("점수화된 응답을 중심으로"))
+        assertTrue(result.generalText.contains("점수화된 정보가 뒷받침하는 범위 안에서"))
         assertTrue(result.professionalText.contains(
             "점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."
         ))
@@ -1268,9 +1268,9 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("동일한 측정 기준의 3개 응답은"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
         // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
-        assertTrue(result.generalText.contains("다만 1개 문항에서는"))
+        assertTrue(result.generalText.contains("다만 1개 세부 주제에서는"))
         assertFalse(result.professionalText.contains("양끝 집중형"))
-        assertTrue(result.professionalText.contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
+        assertTrue(result.professionalText.contains("평균만으로 세부 주제별 차이를 대표하기 어렵습니다"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
@@ -1800,7 +1800,7 @@ class DraftAssessmentBankTest {
             "응답에서 나타난", "응답에서 확인된", "검토한 결과",
             "분석해 보면", "문항 사이에서 드러난 차이", "문항 간 응답 구조", "문항별", "문항 간", "이번 응답에서", "이번 응답은",
             "선택한 생활 맥락은", "현재 확인된 응답은", "응답이 더 쌓이면", "응답을 중심으로", "문항 수가 적으므로", "이 문항은", "응답이 나타난 배경", "점수화된 응답", "점수화 가능한 응답", "응답을 중심으로", "이 문항은", "응답이 나타난 배경"
-            "동일한 측정 기준의"
+            "같은 기준으로 산출한"
         )
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->
