@@ -17702,3 +17702,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `bf93fe78c457bb738df03bc57ea4e183ab53deb5`.
 - 결과 커밋 SHA: `afefa2813840fc7fcb38ae7ebd818a2c17e7f33d`.
 - 검증 상태: 변경된 테스트 블록을 재조회해 참조 일치 확인. CI 재실행 전.
+
+
+## 2026-12-27T10:36:49.201+09:00 KST — 운영 광고 RPC 토큰 만료 실증 및 리포트 회귀 후속 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: 광고 정책 RPC 세션 갱신 및 ACTIVE 리포트 회귀
+- 작은 세부 모듈: 운영 DB ad_runtime_settings/RPC ACL/edge logs, CURRENT_WORK_STATE 14-23
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 운영 DB와 로그의 실제 근거, 코드 수정, 후속 CI 및 리포트 테스트 수정의 재개 지점을 보존한다.
+- 변경 내용: 운영 설정값, RPC 함수 권한, JWT 만료 시각과 401 발생 시각을 대조해 세션 만료 결함을 실증했다. 광고 RPC 수정은 이미 반영됐으며 운영 DB 권한 migration은 불필요한 것으로 현재 ACL을 확인했다. OneStage 분포 해석과 Draft/OneStage 테스트 후속 변경, 최신 #3288 in_progress 및 남은 distinctness 검증을 기록했다.
+- 기준 HEAD SHA: `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`.
+- 결과 커밋 SHA: `e1bc6e4b56de0d3eabf0325c62712ba2f7c4c8b1`.
+- 검증 상태: 운영 DB SELECT·migration history·RPC ACL·edge log, GitHub CI/job 로그 및 소스 diff를 확인했다. #3288은 아직 실행 중이며 운영 앱/실기기 검증은 미수행.
