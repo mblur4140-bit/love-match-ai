@@ -439,7 +439,7 @@ class NeonAssessmentDesignTest {
             )
             val groups = reportDraftIndexGroups(record)
             val scoredDomains = result.domains.filter { it.meanScore != null }
-            val expectedSignals = if (route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) {
+            val expectedSignals = if (route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)) {
                 // These routes use composite ordinal categories, so mean-based graph signals are suppressed.
                 emptyList()
             } else scoredDomains.map {
