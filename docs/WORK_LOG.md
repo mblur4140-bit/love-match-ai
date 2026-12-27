@@ -22159,3 +22159,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 검증 범위/한계: 합성 fixture의 대표 출력만 확인하며 모든 응답 조합이나 실제 회원 개인화 품질을 입증하지 않는다. 출력 수집 후 임시 테스트와 Gradle 설정을 반드시 제거하고 clean HEAD CI를 재검증한다. APK 패키징 없음.
 - 결과 commits: harness `${auditCreate.result.commit_sha}`, stdout 설정 `${gradleWrite.result.commit_sha}`.
 - 검증 상태: 임시 감사 harness 저장. 42개 출력 수집 및 문장력 판정 대기.
+
+
+### 2026-12-28 00:17:21 KST — 42개 리포트 출력 감사 완료 및 임시 harness 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트(114–116, 118–135) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage 3개 + Draft 18개, 총 42개 대표 본문 출력 검수.
+- 작은 세부 모듈: 임시 `ReportTextAuditDumpTest` 및 Gradle test stdout 설정.
+- 요청/이유: 전문판 장면 문장 개선 후 현재 코드로 42개 대표 본문을 재생성해 검사별 문장 흐름과 반복 구조를 직접 확인했다.
+- 임시 파일 제거: `${auditPath}`, `${gradlePath}`.
+- 기준 SHA: `${head}`.
+- 감사 결과: 전문판 Draft의 장면-측정 요약 분리와 저근거 경로 문장 완결은 출력에서 확인됐다. 추가 문장 결함으로 (1) 평균 지표에서 `평균 4.00로 산출됐습니다` 조사 오류, (2) ADHD 전문판 `활동 조절: 평균 ...` 문장 미완결, (3) NBTI 일반판 EI 장면과 해석에서 `사람들과 주고받는` 반복, (4) NBTI 전문판 SN `방식 쪽입니다` 중복 표현을 발견했다. 일반판 Draft는 검사별 생활 장면은 구분되지만 점수 수준을 설명하는 후속 문장 틀이 여러 영역에서 반복되는 점도 후속 개선 대상으로 남겼다.
+- 임시 감사 harness와 `showStandardStreams` 설정을 제거했다. 제품 코드·점수·문항은 변경하지 않았다.
+- 감사 실행: CI run `52128356330` 성공, 42개 섹션 출력 확인. 합성 fixture 기반의 대표 출력이며 실제 회원 데이터의 개인화 성능을 입증하지 않는다.
+- 결과 commits: harness 삭제 `${dw.result.commit_sha}`, Gradle 설정 복원 `${gw.result.commit_sha}`.
+- 검증 상태: 임시 코드 제거 및 WORK_LOG append-only 기록 완료. clean HEAD CI 재검증 대기. APK 패키징 없음.
