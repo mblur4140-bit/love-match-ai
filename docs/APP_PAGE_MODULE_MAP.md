@@ -717,3 +717,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 경계: 그래픽 변형은 장식적 시각화이며 새 점수·백분위·진단·위험도를 의미하지 않는다. 기존 21개 검사별 벡터 실루엣과 각 검사 측정 척도/비합산 경계를 보존한다.
 - 테스트: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues` — 동일 측정값의 ID/시간 변경은 동일 시드, 영역 평균 변경은 다른 시드.
 - CI: 최신 run #3406 / `52047887065` (SHA `64d3cce76872339fb8be70628d1d3df24244514e`) 진행 중.
+
+
+## 리포트 공통 디자인 체계 — 시그니처 배경·측정 카드·서술 카드 (2026-12-27)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 적용 범위 및 데이터 경계 |
+|---|---|---|---|---|
+| ACTIVE 21개 검사 결과 및 내 리포트(11) | 개인별 시그니처 히어로 | `NeonReportOverview`, `assessmentReportSignatureSeed`, `NeonSignatureArtwork` | `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`, `app/src/main/java/com/lovematchai/NeonSignatureArtwork.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/AssessmentArchive.kt` | 검사별 21종 벡터 아트와 실제 측정 패턴 기반의 결정적 배경 시드를 사용한다. 장식은 측정 점수·위험도·진단을 표현하지 않는다. |
+| ACTIVE 21개 검사 결과 및 내 리포트(11) | 영역별 측정 카드 | `NeonReportMetricTile`, `NeonReportDataVisual` | `app/src/main/java/com/lovematchai/NeonReportVisuals.kt` | 기존 영역별 평균·응답 수·척도·그룹 분리는 그대로 표시하고, 카드 번호·검사별 강조색·그라데이션 외곽·벡터 진행 바로 시각 계층을 만든다. 서로 다른 구성개념·측정 의미·척도를 합산하지 않는다. |
+| ACTIVE 21개 검사 결과 및 내 리포트(11) | 일반·전문 서술 카드 | `AssessmentReportContent`, `NeonReportNarrativeCard` | `app/src/main/java/com/lovematchai/AssessmentArchive.kt` | 기존 문단 데이터와 순서를 유지하면서 문단별 카드로 분리한다. 제목·본문 위계, 딥 네이비 레이어, 검사별 강조색 테두리와 읽기 간격을 제공한다. 문장 생성·일반/전문 차별화·안전 안내 내용은 별도 엔진의 책임으로 유지한다. |
+
+- 코드 반영: 영역별 측정 카드 `27864b2d23014b225c8149920d4fe8d7438184ba`; 본문 문단 카드 `0d1cb0798573ec837d528b6097bf2b9bfd028dbb`.
+- CI: 측정 카드 SHA run #3425 / `52048596692`, 본문 카드 SHA run #3427 / `52048704853`, 현재 문서·로그 포함 HEAD run #3428 / `52048741786`; 갱신 시점에는 모두 진행 중이다.
+- 미검증: 실제 Android 기기에서 카드 간격·글꼴 배율·긴 본문 스크롤·공유 캡처 구도 확인.
