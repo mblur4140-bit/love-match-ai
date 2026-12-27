@@ -20861,3 +20861,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 8627cfe4192d2fde36742070d31a04308ea1c294.
 - 결과 커밋: 13409aa928663d60cfd273a57692edcf8a27e1ba.
 - 검증 상태: 소스 저장 성공. 시각화 연결 회귀와 CI 확인 전.
+
+### 2026-12-27 19:23:58 — 우울·불안 보관 리포트 시각화의 평균 신호 차단
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 추가 검사 결과 → 내 리포트 보관함.
+- 대형 기능 모듈: Draft 리포트 벡터 그래프·순서형 지표 표시.
+- 세부 모듈: NeonReportVisuals.reportSectionSignal / reportOrdinalSectionSignal / reportOrdinalSignals / reportDraftIndexGroups.
+- 변경 파일: app/src/main/java/com/lovematchai/NeonReportVisuals.kt.
+- 사용자 요청/이유: route 118/119의 2주 빈도 범주가 비등간격 순서형이므로 평균 기반 레이더·인덱스 그룹이나 상세 평균 미터로 노출되지 않도록 서술 및 보관 데이터와 시각화 계약을 일치시킨다.
+- 변경 요약: route 118/119를 순서형 보관 신호 처리 경로에 추가했다. 평균 기반 section signal과 draft index group을 억제하고, 보관 overview에는 ordinal median signal을 사용한다. 관련 주석을 실제 대상 라우트에 맞게 갱신했다.
+- 기준 커밋: d4990b18c22436b0cda442db58d26fc6e8fa9aae.
+- 결과 커밋: f5e4c1aca2e90317696599176fe4766dfbecd7c9.
+- 검증 상태: 시각화 소스 저장 성공. 그래프 회귀 테스트 갱신 및 CI 확인 전.
