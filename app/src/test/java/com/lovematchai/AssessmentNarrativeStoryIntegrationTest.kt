@@ -1786,6 +1786,30 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("전환 조건"))
     }
 
+    @Test fun stressRecoveryStoryNamesOnlyTheHigherBurdenFacets() {
+        val test = DraftAssessmentBank.byRoute(124)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "요구와 부담의 누적" -> 4
+                "대처 자원과 회복 여지" -> 4
+                "일상 기능과 긴장의 영향" -> 0
+                else -> 2
+            }
+            val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+            rule.options.indices.firstOrNull { rule.options[it].score == rawTarget } ?: -1
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val match = AssessmentNarrativeStoryMatcher.match(profile).single { it.storyId == "recovery-rhythm" }
+
+        assertEquals(listOf("요구와-부담의-누적"), match.contrastFacetIds)
+        assertTrue(result.generalText.contains("요구와 부담의 누적에서 부담이 쌓이는 경험도 자주 나타났어요."))
+        assertFalse(result.generalText.contains("일상에 영향을 준 경험도 자주 나타났어요."))
+        assertTrue(result.professionalText.contains("요구와 부담의 누적에서는 부담 신호가 상대적으로 두드러집니다."))
+        assertFalse(result.professionalText.contains("일상 기능의 제약"))
+    }
+
     @Test fun nonResourceDraftAssessmentsNeverReceiveForcedStrengthStories() {
         val routesWithoutRepeatedResourceFacets = listOf(
             118, 119, 120, 121, 122, 125, 126, 127, 128, 129, 130, 131,
