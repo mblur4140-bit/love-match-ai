@@ -882,7 +882,13 @@ class AssessmentNarrativeStoryIntegrationTest {
             ordinalNarrativeAnswers[test.questions.indexOf(question)] = -1
         }
         val ordinalNarrativeResult = DraftAssessmentEngine.analyze(test, ordinalNarrativeAnswers)
-        assertTrue(ordinalNarrativeResult.professionalText.contains("확인 가능한 2개 응답의 중앙 범주는"))
+        val ordinalDomain = ordinalNarrativeResult.domains.single {
+            it.domain == "부정적 평가와 시선에 대한 걱정"
+        }
+        assertTrue(ordinalNarrativeResult.professionalText.contains(
+            "점수화된 불편·생활 영향 지표는 ${ordinalDomain.scoredCount}/${ordinalDomain.total}개이며, 중앙 응답 범주는"
+        ))
+        assertTrue(ordinalNarrativeResult.professionalText.contains("근거가 적어 영역 전체를 대표하지 않으며"))
         assertFalse(ordinalNarrativeResult.professionalText.contains("평균"))
 
         val tiedAnswers = fixture(
