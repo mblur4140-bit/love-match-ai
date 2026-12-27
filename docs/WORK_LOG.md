@@ -20600,3 +20600,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 04ebe5857edb3bc2935c0b77af706d869c846ffb.
 - 결과 테스트 커밋: b984bffb783967c8095743318a6e06959b83527d.
 - 검증 상태: 테스트 계약 수정 및 저장 성공. Kotlin compile/전체 unit test CI는 아직 완료 전이다.
+
+
+### 2026-12-27 18:45:01 KST — CURRENT_WORK_STATE 14-91에 단일 응답 근거 억제와 테스트 수정 이력 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 리포트 품질 작업 재개 상태 문서.
+- 세부 모듈: docs/CURRENT_WORK_STATE.md 14-91.
+- 사용자 요청/이유: 단일 응답 회귀 테스트의 실제 동작 계약, 최초 테스트 기대값 오류 및 수정 후 CI 성공을 투명하게 남긴다.
+- 변경: OneStage 3개·Draft 18개에서 단일 응답만 있을 때 비교/반복 발견을 억제하는 테스트, Draft INSUFFICIENT finding 보존, 누락 안내 및 story/profile 미생성 조건을 기록했다. 최초 테스트의 빈 목록 기대 오류와 수정 후 성공 run을 구분했다.
+- 기준 커밋: 00483ba06bedfdf4e9d19cbcc55741a6688410dc.
+- 결과 커밋: 24b551f11ff6370dc17ce1e4cbbb136de3c773e2.
+- 검증 상태: 상태 문서 저장 성공. 테스트 CI run 52089649439 및 최신 WORK_LOG HEAD CI run 52089680138 성공을 확인했다.
