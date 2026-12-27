@@ -1038,7 +1038,9 @@ internal object DraftAssessmentEngine {
         safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
         patternText: List<String> = emptyList()
     ): String = buildString {
-        append(test.title)\n        reportSubtitle(test)?.let { append("\n$it") }\n        append("\n\n")
+        append(test.title)
+        reportSubtitle(test)?.let { append("\n$it") }
+        append("\n\n")
         assessmentSpecificReadingFrame(test, professional = false)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
@@ -1148,7 +1150,9 @@ internal object DraftAssessmentEngine {
         coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
         patternText: List<String> = emptyList()
     ): String = buildString {
-        append(test.title)\n        reportSubtitle(test)?.let { append("\n$it") }\n        append("\n\n${testOverview(test)}\n\n")
+        append(test.title)
+        reportSubtitle(test)?.let { append("\n$it") }
+        append("\n\n${testOverview(test)}\n\n")
         assessmentSpecificReadingFrame(test, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
