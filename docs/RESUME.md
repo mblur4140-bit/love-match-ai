@@ -780,3 +780,12 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 기존 18개 Draft route별 품질 fixture가 단일 0번 응답 중심이었던 점을 보완해, 모든 검사에서 역채점 반영 최소/최대 해석 응답을 비교하는 통합 테스트를 추가했다.
 - 테스트 `everyDraftAssessmentProducesResponseSpecificGeneralAndProfessionalNarratives`: run `52079973766` completed/success. WORK_LOG 반영 커밋의 CI run `52079998920`도 completed/success.
 - 다음: Draft 18개 검사별 혼합 응답의 특별 발견·근거량·반대 신호 분기와 질문/태그 충분성을 전수 점검하고, 21개 검사 특별 발견 매트릭스를 완성한다. APK 패키징과 실기기 화면 검수는 사용자가 별도 요청하기 전 수행하지 않는다.
+
+
+## 2026-12-27 혼합 응답 특별 발견 검증 최신 포인터
+
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-88.
+- Draft 18개 모두의 저·고 응답 변화에 따른 일반·전문 서술 반응 테스트 통과.
+- 반복 비자원 CORE_PATTERN facet을 가진 Draft 15개 검사에서 최소·최대·최소 혼합 응답이 실제 특별 발견으로 이어지는지 테스트 통과. 자기 수용(route 123), 감정 기술, 공감은 자원 중심 전용 이야기 매칭 경로로 분리했다.
+- 최신 HEAD 기준 run `52080835509` completed/success. 혼합 응답 테스트 run `52080718186` completed/success. APK 및 실제 기기 렌더링은 미실시.
+- 다음: ACTIVE 21개 전수 특별 발견 매트릭스 작성·검증 → 질문/태그 보완 필요성 판정 → 그래프/본문 중복과 저근거·미응답·안전 경계 확인. 다른 공통 기반 작업은 리포트 완결 전 보류.
