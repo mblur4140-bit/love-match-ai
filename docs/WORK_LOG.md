@@ -24442,3 +24442,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 해시 기반 네 가지 추상적 문장 끝맺음 대신 실제 질문은행의 77개 고유 영역별 설명 작성. 걱정·청결·관계·자기평가·수면·식사·발달 등 개념과 구체적 생활 맥락을 명확히 구분하고 개인의 실제 경험이라고 단정하지 않음. 전문의 동일 영역 도입 중복 제거, 측정 요약, 근거량·안전 분기 및 기존 일반판·채점·저장 코드 불변. 이전 정확 문장 회귀는 새 구체 문구로 동기화, 77개 고유성·18개 실제 생성 경로의 모호 표현 제거와 측정 요약 보존 검사 추가.
 - 기준 HEAD: 38cfaebca225dd37c4d874563aadb5f21e463f47; 결과 소스+테스트 커밋: 26ab6d5b69b7590bde4d8d0a52bae4a87c70a628.
 - 검증: 실제 질문은행 77개 고유 영역과 새 매핑 77개 일대일 정적 대조, source/test 원자적 커밋 완료. push CI 대기. APK 없음.
+
+
+### 2026-12-28 07:56:32 KST — ADHD 실행 단계 종합 해석 문장 명료화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE ADHD 일반·전문 리포트
+- 대형 모듈: 종합 서술; 작은 세부 모듈: oneStageSpecializedSynthesis, adhdReportsConnectExecutionStagesWithoutRankingDifferentDomains
+- 변경 파일: app/src/main/java/com/lovematchai/OneStageAssessment.kt, app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt, docs/WORK_LOG.md
+- 이유/변경: 여섯 실행 단계의 길고 반복적인 '범위이며' 연결을 짧은 독립 문장과 두 문단으로 개선. 주의 유지·정보 정리의 차이는 영역별 실제 수준을 명시하며 중간 평균만으로 상황별 편차를 단정하지 않음. 활동·반응·전환의 높고 낮은 부담을 각각 독립적으로 서술. 기존 점수 경계·근거량·비합산·진단 경계 및 질문·저장 불변. 기존 혼합 fixture의 정확 문구 동기화와 6개 단계 확인 강화.
+- 기준 HEAD: 38a592d93d2e3ec6c41bd20b6bbf8c0e35a1209a; 결과 소스+테스트 커밋: 906109c1f45c785c265c2f2fdbdb7d78dc95e319.
+- 검증: 정적 변경 범위 및 혼합 fixture 대조, push CI 대기. APK 없음.
