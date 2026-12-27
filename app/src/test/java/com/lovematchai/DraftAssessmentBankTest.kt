@@ -1366,6 +1366,11 @@ class DraftAssessmentBankTest {
                         DraftSignalMeaning.CONTEXT_ONLY.name,
                         DraftSignalMeaning.SAFETY_CHECK.name
                     ) &&
+                    !(
+                        test.route in setOf(121, 130) &&
+                            facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                            facet.metric == EvidenceMetric.IMPACT
+                    ) &&
                     !(test.route == Theme2Routes.BPD_TEST &&
                         facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name &&
                         facet.metric == EvidenceMetric.AGREEMENT)
