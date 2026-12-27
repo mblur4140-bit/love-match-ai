@@ -211,6 +211,10 @@ class AssessmentNarrativeStoryIntegrationTest {
     }
 
     @Test fun allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards() {
+        val forbiddenMetaPhrases = listOf(
+            "앞서 답한 내용", "선택한 응답", "질문에서 드러난", "응답에서 드러난",
+            "문항에서 확인된", "답변에서 나타난", "질문에 답한 결과", "앞서 선택한"
+        )
         var outputCount = 0
         OneStageTestId.values().forEach { assessment ->
             val questions = OneStageQuestionBank.questions(assessment)
@@ -227,6 +231,10 @@ class AssessmentNarrativeStoryIntegrationTest {
                 assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
                 assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
                 assertEquals("${assessment.title} output=$index must retain its opening discovery", firstParagraph, cards.first())
+                forbiddenMetaPhrases.forEach { phrase ->
+                    assertFalse("${assessment.title} output=$index must not narrate the testing process",
+                        narrative.contains(phrase))
+                }
             }
         }
 
@@ -247,6 +255,10 @@ class AssessmentNarrativeStoryIntegrationTest {
                 assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
                 assertFalse("${assessment.title} output=$index must not repeat its title header",
                     cards.first().startsWith("${assessment.title}\n"))
+                forbiddenMetaPhrases.forEach { phrase ->
+                    assertFalse("${assessment.title} output=$index must not narrate the testing process",
+                        narrative.contains(phrase))
+                }
             }
         }
         assertEquals("3 OneStage + 18 Draft, each with general and professional output", 42, outputCount)
