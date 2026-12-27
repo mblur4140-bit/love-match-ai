@@ -18718,3 +18718,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `4af647872726b9ba07fd4faac9cf4a8b1de426f5`.
 - 결과 커밋 SHA: `94236c317cc190f0fd3740ce676db1d37769b2ca`.
 - 검증 상태: 상태 문서 저장 성공. CI #3417/#3418 대기.
+
+
+## 2026-12-27T12:00:02+09:00 KST — 개인별 시그니처 컴파일 보정 재개 포인터
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 작업 재개 인덱스
+- 대형 기능 모듈: 개인별 시그니처 리포트 디자인
+- 작은 세부 모듈: docs/RESUME.md 컴파일 보정 포인터
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 다음 세션에서 컴파일 오류 수정과 새 CI 결과를 즉시 이어간다.
+- 변경 내용: CircleShape 수정 SHA와 queued run ID, 다음 검증 단계를 갱신했다.
+- 기준 HEAD SHA: `$(await getHead())`.
+- 결과 커밋 SHA: `a924bf4a505ea949e5e14f3107f2075b59ef7ceb`.
+- 검증 상태: 재개 포인터 저장 성공. CI 대기.
