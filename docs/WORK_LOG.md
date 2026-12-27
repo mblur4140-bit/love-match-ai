@@ -23437,3 +23437,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `e52bdf8cb91170b442c164300d8145f3d14f8cef`.
 - 결과 테스트 커밋 SHA: `a6e511213a14b819a3d4131f8cb5a28d12b0a1da`.
 - 검증 상태: 테스트 변경 저장 완료. 최신 CI 결과 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:06:12 KST — 공황·외상 Q2/Q3 문항 근거 매핑 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공황 반응 체크·외상 후 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 63개 전문 질문의 질문별 근거 연결
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[129/130]`, 공황 Q3 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 공황 Q2가 PAN-01(갑작스러운 반응)·PAN-16(맥락 전용)·PAN-17(최고조까지의 시간/맥락)을 연결해 질문의 신체감각 해석·재발 걱정·일상 참여를 직접 측정하지 못했다. 외상 Q2도 TR-00 맥락 gate와 TR-03/TR-07 두 항목만 연결해 기억·회피·경계의 세 영역을 비교할 수 없었다. 공황 Q3 문구는 실제 연결 근거가 회복 후 영향이므로 '도움이 되는 조건'보다 측정 내용에 맞춰야 했다.
+- 변경 내용: 공황 Q2를 PAN-05~12 및 PAN-20~23(재발 걱정/회피·안전 행동의 직접 빈도 근거)로, Q3를 PAN-13~15 및 PAN-24(회복 후 피로·경계·일상 영향)로 재매핑했다. Q3 문구와 초점도 측정 가능한 회복 후 부담으로 정합화했다. 외상 Q2는 TR-00 맥락 gate를 점수에서 분리해 유지하면서 TR-01~08(재경험·회피) 및 TR-13/TR-14/TR-24(경계·각성)로 확장해 세 facet의 동일 영향 척도 응답을 비교할 수 있게 했다. 새 질문·점수·채점 규칙은 추가하지 않았다.
+- 기준 커밋 SHA: `a5ca06648d3386f3840ac6190ba3972b152a89ce`.
+- 결과 소스 커밋 SHA: `9cdb35cc93098e7f5c5c73fec9d2e11878d8867e`.
+- 검증 상태: 매핑/문구 변경 저장 완료. 후속 테스트 fixture와 CI 검증 전. APK·실기기 QA 미실시.
