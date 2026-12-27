@@ -224,17 +224,41 @@ class ProfessionalReportInsightsTest {
         )
         val record = record(130, listOf(section)).copy(answerEvidence = listOf(
             item("TR-00", null, "CONTEXT_ONLY"),
-            item("TR-01", 3.0, "SYMPTOM_EXPERIENCE"),
-            item("TR-02", 4.0, "SYMPTOM_EXPERIENCE", safety = true),
-            item("TR-03", null, "SAFETY_CHECK", safety = true)
+            item("TR-03", 3.0, "SYMPTOM_EXPERIENCE"),
+            item("TR-07", 4.0, "SYMPTOM_EXPERIENCE", safety = true)
         ))
         val insight = ProfessionalReportInsightBuilder.build(record)[1]
         assertTrue(insight.measures.isEmpty())
         assertTrue(insight.evidenceNote.contains("점수화 근거 1개"))
         assertTrue(insight.evidenceNote.contains("맥락 1개"))
-        assertTrue(insight.evidenceNote.contains("안전 확인 2개"))
+        assertTrue(insight.evidenceNote.contains("안전 확인 1개"))
         assertTrue(insight.personalAnswer.contains("충분하지 않아"))
     }
+
+    @Test
+    fun nbtiQuestionTwoUsesStoredItemDistributionWithoutInventingSituationCausality() {
+        val axes = listOf("EI", "SN", "TF", "JP").map { axis ->
+            ArchivedReportSection(axis, 20, 20, commonLines = listOf("자기보고 선택 방향 · 0.0"),
+                evidenceIds = (1..20).map { "NBTI-$axis-$it" })
+        }
+        val evidence = listOf(
+            ArchivedAnswerEvidence("NBTI-EI-01", "EI", "모임", listOf("사람들과 먼저 이야기한다."), listOf(2.0),
+                2.0, "DIRECTIONAL_PREFERENCE", "PREFERENCE", "평소", "ei", "EI", emptyList(), emptyList(),
+                "UNASSESSED", 1.0, false),
+            ArchivedAnswerEvidence("NBTI-EI-02", "EI", "생각", listOf("혼자 정리한다."), listOf(-1.0),
+                -1.0, "DIRECTIONAL_PREFERENCE", "PREFERENCE", "평소", "ei", "EI", emptyList(), emptyList(),
+                "UNASSESSED", 1.0, false),
+            ArchivedAnswerEvidence("NBTI-EI-03", "EI", "휴식", listOf("상황에 따라 다르다."), listOf(0.0),
+                0.0, "DIRECTIONAL_PREFERENCE", "PREFERENCE", "평소", "ei", "EI", emptyList(), emptyList(),
+                "UNASSESSED", 1.0, false)
+        )
+        val insight = ProfessionalReportInsightBuilder.build(record(114, axes).copy(answerEvidence = evidence))[1]
+        assertTrue(insight.comparison.contains("한쪽 방향 1개"))
+        assertTrue(insight.comparison.contains("중간 선택 1개"))
+        assertTrue(insight.comparison.contains("반대 방향 1개"))
+        assertTrue(insight.comparison.contains("입증하지는 않습니다"))
+    }
+
 
     @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {

@@ -432,7 +432,7 @@ internal object ProfessionalReportInsightBuilder {
             val contextCount = answeredItems.count { it.meaning == DraftSignalMeaning.CONTEXT_ONLY.name }
             val safetyCount = answeredItems.count { it.meaning == DraftSignalMeaning.SAFETY_CHECK.name || it.safetyConcern }
             val relevantMeasures = when {
-                hasItemEvidence && record.route !in setOf(114, 122) ->
+                hasItemEvidence && record.route != 114 ->
                     questionScopedMeasures(record, expectedIds)
                 hasItemEvidence ->
                     allMeasures.filter { measure -> measure.evidenceIds.any { it in expectedIds } }
@@ -465,7 +465,7 @@ internal object ProfessionalReportInsightBuilder {
             val insufficientEvidence = hasStoredIds && expectedIds.isNotEmpty() &&
                 (if (hasItemEvidence) scoredItems.size < 3 || relevantMeasures.isEmpty() else evidenceIds.size < 3)
             val answer = if (insufficientEvidence) {
-                "이 질문에 직접 연결된 응답 근거가 ${evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
+                "이 질문에 직접 연결된 점수화 근거가 ${if (hasItemEvidence) scoredItems.size else evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
             } else when (index) {
                 0 -> personalProfile(record, relevantMeasures)
                 1 -> personalContrast(record, relevantMeasures, expectedIds)
@@ -649,7 +649,7 @@ internal object ProfessionalReportInsightBuilder {
                 it.meaning !in setOf(DraftSignalMeaning.CONTEXT_ONLY.name, DraftSignalMeaning.SAFETY_CHECK.name)
         }
         if (direct.isEmpty()) return emptyList()
-        val grouped = direct.groupBy { listOf(it.domain, it.metric.orEmpty(), it.meaning.orEmpty(), it.timeframe) }
+        val grouped = direct.groupBy { listOf(it.domain, it.facetId, it.metric.orEmpty(), it.meaning.orEmpty(), it.timeframe) }
         val ordinalRoutes = setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)
         return grouped.values.mapNotNull { items ->
             val scores = items.mapNotNull { it.interpretedScore }

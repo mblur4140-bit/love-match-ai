@@ -23283,3 +23283,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `68f774bb61b7c5cd07e51fc48d4262a55072d9d4`.
 - 결과 커밋 SHA: atomic source/test/log commit (아래 GitHub commit SHA).
 - 검증 상태: 저장소 단위 회귀 테스트 추가. CI는 결과 커밋 push 후 별도 확인 예정. APK 패키징·Android 화면 QA·일반 인구 규준 비교는 수행하지 않음. 현재 등록된 적격 규준이 없으므로 인구 평균/백분위는 계속 표시하지 않는다.
+
+
+### 2026-12-28 05:30:53 KST — 문항별 근거 회귀 fixture 정합화 및 해석 분모 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: 전문 리포트 질문별 응답 근거·비교 생성
+- 작은 세부 모듈: 질문별 scored coverage 문구, facet 단위 그룹 키, 애착·NBTI 질문별 근거 회귀
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 새 item-level snapshot의 저근거 안내에서 전체 응답 수와 점수화 근거 수가 혼동되지 않도록 하고, facet이 다른 측정값을 한 그룹으로 합치지 않도록 보완한다. 테스트 fixture의 외상 맥락/증상 문항 ID를 실제 질문 매핑과 일치시킨다.
+- 변경 내용: 저근거 안내가 점수화 근거의 실제 분모를 표시하도록 수정하고, 질문별 측정 그룹에 facet ID를 추가했다. 애착 축도 신규 기록에서 질문별 문항으로 계산하도록 전환하고, NBTI Q2의 저장된 항목 방향 분포를 검증하는 회귀 테스트를 추가했다. 외상 Q2 테스트는 실제 매핑된 TR-00/TR-03/TR-07을 사용하며 맥락·안전은 점수화 근거에서 제외한다.
+- 기준 커밋 SHA: `a91161bf0b620f9f5ee7f08d576ecf42e026cff2`.
+- 결과 커밋 SHA: atomic source/test/log commit (아래 GitHub commit SHA).
+- 검증 상태: CI push 후 결과 확인 예정. APK·실기기 QA 미실시.
