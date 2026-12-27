@@ -23869,3 +23869,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `82bdfe4a0f7c0ab24188db0f1daa2c0657928f9f`.
 - 결과 테스트 커밋 SHA: `28f14e2cefe32094591e801a90090ef764626a83`.
 - 검증 상태: OneStage 매핑 회귀 테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:36:47 KST — 사이코패시 Q3 공개 근거 명세 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전문 리포트 질문별 근거 명세
+- 대형 기능 모듈: 21개 검사 × 3개 질문의 질문별 측정 정의
+- 작은 세부 모듈: `REPORT_21_PUBLIC_QUESTIONS.md` route 116 Q3
+- 변경 파일: `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: OneStage section-level 평균의 부분 영역 유입을 막기 위해 PSY Q3의 실제 코드 매핑을 완전한 세 영역으로 정렬했다. 공개 명세도 같은 문항 범위와 영역 경계를 반영해야 한다.
+- 변경 내용: Q3 근거를 PSY-08~27 및 PSY-30~35의 물질·보상 지향·냉담성·충동성 전체 문항으로 구체화했다. 자기중심성은 Q2에서 별도로 다루며, 영역 평균은 질문에 연결된 전체 문항일 때만 표시한다는 조건을 명시했다.
+- 기준 커밋 SHA: `28f14e2cefe32094591e801a90090ef764626a83`.
+- 결과 문서 커밋 SHA: `30784239de68504e71a2f9bcf4d51d3e71a31c1f`.
+- 검증 상태: 공개 근거 명세와 코드 매핑 동기화 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
