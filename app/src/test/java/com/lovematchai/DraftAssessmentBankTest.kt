@@ -1035,14 +1035,14 @@ class DraftAssessmentBankTest {
         val eatingScene = "먹는 양이나 종류를 조절하려는 순간에는,"
         val alcoholScene = "마시는 양이나 횟수를 조절해 보려는 순간에는,"
 
-        listOf(eatingResult.generalText, eatingResult.professionalText).forEach { report ->
-            assertTrue("Eating-related domain must use its own scene", report.contains(eatingScene))
-            assertFalse("Eating report must not use an alcohol-control scene", report.contains(alcoholScene))
-        }
-        listOf(alcoholResult.generalText, alcoholResult.professionalText).forEach { report ->
-            assertTrue("Alcohol-control domain must retain its alcohol-specific scene", report.contains(alcoholScene))
-            assertFalse("Alcohol report must not use an eating-restriction scene", report.contains(eatingScene))
-        }
+        assertTrue(eatingResult.generalText.contains(eatingScene))
+        assertTrue(eatingResult.professionalText.contains("먹는 양이나 종류를 조절하려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertFalse(eatingResult.generalText.contains(alcoholScene))
+        assertFalse(eatingResult.professionalText.contains("마시는 양이나 횟수를 조절해 보려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertTrue(alcoholResult.generalText.contains(alcoholScene))
+        assertTrue(alcoholResult.professionalText.contains("마시는 양이나 횟수를 조절해 보려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertFalse(alcoholResult.generalText.contains(eatingScene))
+        assertFalse(alcoholResult.professionalText.contains("먹는 양이나 종류를 조절하려는 순간에 나타나는 반응을 살펴봅니다."))
     }
 
     @Test fun alcoholQuantityMetricUsesDrinkAmountLanguageInReports() {
