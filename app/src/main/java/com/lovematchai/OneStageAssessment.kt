@@ -2002,7 +2002,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                     )
                 }
                 LaunchedEffect(record.id) { archive.add(record) }
-                NeonReportOverview(record.title, art, record.answered, record.total, sample)
+                NeonReportOverview(record.title, art, record.answered, record.total, sample, signatureSeed = assessmentReportSignatureSeed(record))
                 val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
                 AssessmentReportContent(record, professional)
                 Text(if (sample) "예시 결과는 실제 검사 기록에 포함되지 않습니다." else
