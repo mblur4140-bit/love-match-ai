@@ -905,17 +905,19 @@ internal object DraftAssessmentEngine {
 
     private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String {
         // A single domain can contain separate meanings/metrics (for example,
-        // empathy discomfort and coping resources). General prose introduces the
-        // shared lived scene once; professional prose uses evidence summaries instead.
-        val sharedScene = entries.firstOrNull()?.domain?.let(::storyScene)
+        // empathy discomfort and coping resources). Introduce its lived scene once,
+        // while keeping the professional measurement summary as a separate sentence.
+        val sharedScenePrefix = entries.firstOrNull()?.domain?.let { domain ->
+            if (professional) "${professionalStoryScene(domain)}\n" else "${storyScene(domain)} "
+        }
         var sceneIncluded = false
         return entries.joinToString("\n\n") { domain ->
             val narrative = domainNarrative(domain, professional)
-            if (sharedScene != null && !sceneIncluded && narrative.startsWith("$sharedScene ")) {
+            if (sharedScenePrefix != null && !sceneIncluded && narrative.startsWith(sharedScenePrefix)) {
                 sceneIncluded = true
                 narrative
-            } else if (sharedScene != null && sceneIncluded) {
-                narrative.removePrefix("$sharedScene ")
+            } else if (sharedScenePrefix != null && sceneIncluded) {
+                narrative.removePrefix(sharedScenePrefix)
             } else {
                 narrative
             }
@@ -1435,6 +1437,27 @@ internal object DraftAssessmentEngine {
         else -> "일상의 여러 장면을 이어서 살펴보면,"
     }
 
+    private fun professionalStoryScene(domain: String): String {
+        val scene = storyScene(domain)
+        return when {
+            scene.endsWith("때는,") ->
+                scene.removeSuffix("때는,") + "때의 경험을 살펴봅니다."
+            scene.endsWith("순간에는,") ->
+                scene.removeSuffix("에는,") + "에 나타나는 반응을 살펴봅니다."
+            scene.endsWith("과정에서는,") ->
+                scene.removeSuffix("에서는,") + "에서 나타나는 양상을 살펴봅니다."
+            scene.endsWith("상황에서는,") ->
+                scene.removeSuffix("에서는,") + "에서 나타나는 반응을 살펴봅니다."
+            scene.endsWith("살펴보면,") ->
+                scene.removeSuffix("살펴보면,") + "살펴봅니다."
+            scene.endsWith("돌아보면,") ->
+                scene.removeSuffix("돌아보면,") + "함께 살펴봅니다."
+            scene.endsWith("보면,") ->
+                scene.removeSuffix("보면,") + "살펴봅니다."
+            else -> "이 영역에서는 ${domain}과 관련된 일상 장면을 중심으로 살펴봅니다."
+        }
+    }
+
     internal fun storyLevel(
         score: Double,
         meaning: DraftSignalMeaning,
@@ -1706,8 +1729,10 @@ internal object DraftAssessmentEngine {
         }
         ocdDailyTimeNarrative(domain, mean, professional)?.let { return it }
         bipolarDurationNoEpisodeNarrative(domain, professional)?.let {
+            val scene = if (professional) professionalStoryScene(domain.domain) else storyScene(domain.domain)
+            val separator = if (professional) "\n" else " "
             return listOfNotNull(
-                "${storyScene(domain.domain)} $it",
+                "$scene$separator$it",
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
@@ -1730,7 +1755,7 @@ internal object DraftAssessmentEngine {
                 unscoredResponseNote(domain, professional = false)
             ).joinToString(" ")
         }
-        val opening = "${storyScene(domain.domain)} ${professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian)}"
+        val opening = "${professionalStoryScene(domain.domain)}\n${professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian)}"
         val uncertaintyCount = domain.evidence.count {
             it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
         }
@@ -1758,20 +1783,37 @@ internal object DraftAssessmentEngine {
         usesOrdinalMedian: Boolean
     ): String {
         val metric = professionalMetricLabel(domain)
-        val valueLabel = if (usesOrdinalMedian) {
-            "중앙 응답 범주 ${value.toInt()}"
+        val last = metric.lastOrNull()
+        val hasFinalConsonant = last != null &&
+            last in '\uAC00'..'\uD7A3' && (last.code - 0xAC00) % 28 != 0
+        val metricSubject = metric + if (hasFinalConsonant) "은" else "는"
+        val valuePhrase = if (usesOrdinalMedian) {
+            "중앙 응답 범주 ${value.toInt()}로 나타났습니다."
         } else {
-            "평균 ${String.format(Locale.US, "%.2f", value)}"
+            "평균 ${String.format(Locale.US, "%.2f", value)}로 산출됐습니다."
+        }
+        val evidencePhrase = "점수화된 항목은 ${domain.scoredCount}/${domain.total}개입니다."
+        val metricSummary = when {
+            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
+                "$metricSubject $valuePhrase $evidencePhrase"
+            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                "$metricSubject $valuePhrase $evidencePhrase"
+            domain.metric == EvidenceMetric.IMPACT ->
+                "$evidencePhrase $metricSubject $valuePhrase"
+            domain.metric == EvidenceMetric.EXPERIENCE_INTENSITY ->
+                "$evidencePhrase $metricSubject $valuePhrase"
+            else ->
+                "$metricSubject $valuePhrase $evidencePhrase"
         }
         val boundary = when {
             domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
                 "자원 신호는 증상이나 기능 영향 지표와 별도로 해석합니다."
             domain.metric == EvidenceMetric.FREQUENCY && domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                "해당 패턴이 나타난 빈도이며, 경험의 강도나 지속 기간과는 구분합니다."
+                "이는 해당 패턴이 나타난 빈도이며, 경험의 강도나 지속 기간과는 다른 지표입니다."
             domain.metric == EvidenceMetric.FREQUENCY ->
-                "경험이 나타난 빈도이며, 경험의 강도나 지속 기간과는 구분합니다."
+                "경험이 나타난 빈도이므로 강도나 지속 기간과는 구분합니다."
             domain.metric == EvidenceMetric.OCCURRENCE_COUNT ->
-                "개별 경험이나 변화가 발생한 횟수이며, 주변 관찰 횟수와는 구분합니다."
+                "본인의 경험 횟수이며, 주변 관찰 횟수와는 구분합니다."
             domain.metric == EvidenceMetric.OBSERVATION_COUNT ->
                 "주변에서 관찰한 횟수이며, 본인의 경험 횟수와는 구분합니다."
             domain.metric == EvidenceMetric.AGREEMENT && domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
@@ -1779,20 +1821,20 @@ internal object DraftAssessmentEngine {
             domain.metric == EvidenceMetric.AGREEMENT ->
                 "설명에 대한 자기보고 동의이며, 실제 행동 빈도나 진단을 뜻하지 않습니다."
             domain.metric == EvidenceMetric.IMPACT ->
-                "일상에 미친 영향이며, 경험의 발생 빈도와는 구분합니다."
+                "경험이 나타난 빈도와는 별도로 해석합니다."
             domain.metric == EvidenceMetric.DURATION ->
-                "경험이 이어진 기간이며, 발생 횟수와는 구분합니다."
+                "발생 횟수와는 다른 지표입니다."
             domain.metric == EvidenceMetric.EXPERIENCE_INTENSITY ->
-                "경험 자체의 강도이며, 발생 빈도와는 구분합니다."
+                "경험이 나타난 빈도와는 구분합니다."
             domain.metric == EvidenceMetric.QUANTITY ->
-                "마신 날의 음주량이며, 음주 빈도와는 구분합니다."
+                "음주 빈도와는 별도로 해석합니다."
             domain.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
-                "선호 방향이며, 실제 행동 빈도와는 구분합니다."
+                "실제 행동 빈도와는 다른 정보입니다."
             domain.metric == EvidenceMetric.ENDORSED_BEHAVIOR ->
-                "행동 경험의 정도이며, 진단적 심각도를 뜻하지 않습니다."
+                "진단적 심각도를 나타내는 값은 아닙니다."
             else -> "이 지표는 해당 세부 주제의 근거 범위 안에서 해석합니다."
         }
-        return "측정 요약: ${metric} 지표의 점수화 근거는 ${domain.scoredCount}/${domain.total}개이며, ${valueLabel}입니다. $boundary"
+        return "측정 요약: $metricSummary $boundary"
     }
 
     private fun unscoredResponseNote(
