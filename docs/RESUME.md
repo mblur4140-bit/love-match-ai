@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `e3a275b84380553f037df8104fcc4b9137794b3d` (공감 후 정서 회복 3문항·세부 태그·교차 발견·저장 답변 세션 전환 및 문서/로그 반영); 코드 SHA `ba07039e8c2e822e5bf5074c47de6ff9796f2ea0`의 #3475 / `52055092098` completed/success, 현재 HEAD #3476 / `52055134304` completed/success.
+- 마지막 확인 live HEAD: `a0bcb39708cb3b7fba0d12ca66696f66f8601dba` (공감 후 정서 회복·애착 2축 발견 및 공감 읽기 프레임 보정/회귀 테스트·상태 문서 반영); 소스 SHA `2f5fb117897c5caf63735ec833e397d1830c8ab5`의 #3482 / `52056671708`, 테스트 SHA `ea585a71bc1353d2c835f0cb9fe0f5e7e8a2f752`의 #3484는 마지막 확인 시 in_progress, 최신 HEAD #3485 / `52056721216`은 queued.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-공감 검사 EMP-01~23의 세부 의미 태그와 공감 후 정서 회복 3문항을 추가했다. 공감 부담과 회복 자원이 함께 높을 때만 비인과적 교차 발견을 표시하고, EMP-11/12/19/20의 행동·경계 서사는 별도 네 근거로 선별한다. 기존 저장 답변은 새 문항 수만큼 미응답을 채우며, 이미 보관된 완료 리포트는 새 reportId로 분리해 보존한다. 최신 코드 CI #3475 및 문서 HEAD CI #3476 모두 success. 상세는 `docs/CURRENT_WORK_STATE.md` 14-46절.
+공감 검사 EMP-01~23의 의미 태그·공감 후 정서 회복 3문항·부담/회복 교차 발견·기존 저장 답변 세션 전환이 구현되어 #3475/#3476 success. 애착 검사 route 122는 관계 불안과 친밀감 회피를 별도 축으로 태깅하고 네 조합을 일반/전문 리포트에 해석하도록 추가했으며 #3479 success, 문구 보정 #3480 success. 이어서 공감 첫 읽기 프레임이 새 회복 영역을 누락한 것을 발견해 일반/전문 안내를 수정하고 생성 결과 회귀 테스트를 추가했다. 소스 #3482와 테스트 #3484는 마지막 확인 시 in_progress, 최신 문서 HEAD #3485 queued. 상세는 `docs/CURRENT_WORK_STATE.md` 14-46~14-47절.
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
