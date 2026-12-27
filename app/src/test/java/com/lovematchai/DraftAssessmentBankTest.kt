@@ -517,7 +517,7 @@ class DraftAssessmentBankTest {
             assertEquals(count, domain.scoredCount)
             assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표는 ${count}/${domain.total}개이며, 중앙 응답 범주는"))
-            assertTrue(result.professionalText.contains("걱정 하나가 꼬리를 물고 다른 생각으로 번질 때의 경험을 살펴봅니다.\n"))
+            assertTrue(result.professionalText.contains("걱정 하나가 꼬리를 물고 다른 생각으로 번질 때의 경험을 영역별로 구분합니다.\n"))
             assertFalse(result.professionalText.contains("때는, 점수화된 경험 빈도 지표는"))
             assertTrue(result.professionalText.contains("근거가 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
@@ -541,9 +541,9 @@ class DraftAssessmentBankTest {
         val discomfortScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
         val copingScene = "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
         val professionalDiscomfortScene =
-            "상대의 감정이 낯설거나 부담스럽게 느껴질 때의 경험을 살펴봅니다."
+            "상대의 감정이 낯설거나 부담스럽게 느껴질 때 생활에 남는 양상을 살펴봅니다."
         val professionalCopingScene =
-            "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때의 경험을 살펴봅니다."
+            "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때 생활에 남는 양상을 살펴봅니다."
 
         assertEquals("General report must retain its two assessment-specific scenes",
             1, result.generalText.split(discomfortScene).size - 1)
@@ -1327,12 +1327,12 @@ class DraftAssessmentBankTest {
         val cases = listOf(
             Triple(
                 119,
-                "걱정 하나가 꼬리를 물고 다른 생각으로 번질 때의 경험을 살펴봅니다.",
+                "걱정 하나가 꼬리를 물고 다른 생각으로 번질 때의 경험을 영역별로 구분합니다.",
                 "경험 빈도는 중앙 응답 범주"
             ),
             Triple(
                 120,
-                "물건이나 공간이 깨끗한지 마음에 걸릴 때의 경험을 살펴봅니다.",
+                "물건이나 공간이 깨끗한지 마음에 걸릴 때 어떤 특징이 두드러지는지 정리합니다.",
                 "불편·생활 영향은 중앙 응답 범주"
             )
         )
@@ -2510,5 +2510,24 @@ class DraftAssessmentBankTest {
             }
         }
     }
+    @Test fun professionalDraftSceneOpeningsUseDistinctSentenceStructures() {
+        val domains = DraftAssessmentBank.tests
+            .flatMap { assessment -> assessment.questions.map { it.domain } }
+            .distinct()
+        val scenes = domains.map(DraftAssessmentEngine::professionalStoryScene)
+        val distinctOpenings = listOf(
+            "때의 경험을 영역별로 구분합니다.",
+            "때 나타나는 반응을 확인합니다.",
+            "때 어떤 특징이 두드러지는지 정리합니다.",
+            "때 생활에 남는 양상을 살펴봅니다."
+        ).count { ending -> scenes.any { it.endsWith(ending) } }
+
+        assertTrue(
+            "Professional domain scenes should use multiple sentence structures, not one repeated suffix",
+            distinctOpenings >= 3
+        )
+        assertFalse(scenes.any { it.endsWith("때의 경험을 살펴봅니다.") })
+    }
+
 
 }
