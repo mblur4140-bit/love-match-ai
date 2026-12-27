@@ -21442,3 +21442,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 실행계획에 전문판 metric/evidence summary refactor 및 CI 대기를 반영했다. 발견 매트릭스의 '전문판 반복' 결함을 최초 감사 결과로 보존하되 현재 구현은 metric·meaning별 요약으로 전환됐음을 명시했다. 현재 상태 14-100에 관련 코드/테스트/CI 이력, 42개 기존 출력이 refactor 이전임, 그래프 계약과 실제 Android UI 미검증을 기록했다. RESUME에 최신 HEAD/CI run과 다음 행동을 갱신했다.
 - 문서 커밋: plan `4d06fe006c6cb7f93b7a489a5b3d87034ac943d6`; matrix `625a9eea844f32d92e62b20382bba6d5c2963407`; current state `21316037000bf0197f5e10e3733390f4335171c5`; resume `7055b4ac43115b3cb65e5e2d7d296c9053002ec8`.
 - 검증 상태: 최신 HEAD `7055b4ac43115b3cb65e5e2d7d296c9053002ec8`; 코드/테스트 검증 run 3953 (`52114304701`) 진행 중이며 문서 갱신 HEAD run 3956 (`52114539781`) 진행 중. 두 run 모두 완료 전. APK 패키징 미실시.
+
+
+### 2026-12-27 22:23:32 KST — 전문판 차별화 및 최신 HEAD 전체 단위 테스트 CI 통과
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 리포트 공통 품질 회귀 검증.
+- 대형 모듈: Draft 18개 전문판 영역별 metric/evidence summary 및 OneStage/Draft 공통 테스트.
+- 작은 세부 모듈: 제한 근거 caveat, 순서형 중앙 범주, metric별 전문 경계, 21개 검사 회귀 가드.
+- 이유: 전문판 문장 역할 분리와 후속 문구/테스트 보정이 최신 공식 브랜치에서 정상 동작하는지 확인한다.
+- 수정 파일: 없음 — CI 결과만 기록.
+- 검증 SHA: `83ca5476787fa2e27f67a2f070d7e52fe8c87739` run 3953 (`52114304701`) success; `21316037000bf0197f5e10e3733390f4335171c5` run 3956 (`52114539781`) success; latest HEAD `917dce2587de7cffa349d3b6a60b5d21ae37ee7c` run 3958 (`52114646851`) success. 세 run 모두 canonical source 검증과 `:app:testDebugUnitTest` 성공, APK 패키징 없음.
+- 결과: 전문판 영역 본문이 충분한 근거에서 일반판 storyLevel 문장을 반복하지 않고 metric·meaning별 근거량/중앙 범주 또는 평균/해석 경계를 제공하는 변경을 CI로 확인했다. 저근거·BIP 순서형·음주 표현·전문 summary 테스트도 통과했다.
+- 남은 미검증: 전문판 refactor 후 42개 출력 전체 재수집/사람 문장 검수, 42개 실제 Android 화면 카드·벡터 그래프 렌더링 및 실기기 QA. 대표 합성 fixture는 실제 회원 데이터가 아니다.
