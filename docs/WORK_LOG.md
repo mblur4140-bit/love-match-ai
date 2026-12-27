@@ -23654,3 +23654,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `a7dad3fb61a075a059331d7050e341865dd0d152`.
 - 결과 테스트 커밋 SHA: `7bfc3d60d977b3fdbfc17522b4608c05e1bb114b`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:22:20 KST — Q2 결과 요약과 본인 비교 중복 제거
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A 질문별 개인 답변 및 본인 내부 비교
+- 작은 세부 모듈: `personalQuestionSummary`, `personalContrast`, `selectedContextDetail`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: Q2에서 동일한 본인 비교 문장이 '내 결과에서 읽히는 점'과 '본인 내부 비교'에 중복 표시되는 문제를 제거하고, 질문에 맞는 실제 응답과 비교 설명을 분리한다.
+- 변경 내용: Q2 개인 답변에는 질문별 측정 영역과 실제 값·응답 분포를 요약하고, 별도 비교 영역에는 동일 척도 안의 차이·균형만 서술한다. 음주 Q2의 ALC-07 조절 시도 선택 맥락은 비점수 정보로 개인 답변에 반영한다. 기존 NBTI·ADHD·사이코패시·애착의 독립 축/영역 원칙을 유지한다.
+- 기준 커밋 SHA: `7bfc3d60d977b3fdbfc17522b4608c05e1bb114b`.
+- 결과 소스 커밋 SHA: `7d6518f4ef15c321a964b104f16177793cedee97`.
+- 결과 테스트 커밋 SHA: `eebaceb0886e95ec1e0d4501e7d6e05b30c32cb9`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
