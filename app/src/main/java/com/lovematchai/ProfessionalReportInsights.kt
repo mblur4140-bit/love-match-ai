@@ -671,7 +671,15 @@ internal object ProfessionalReportInsightBuilder {
                     }
                 } + ". 각 비교는 질문에 지정된 문항의 직접 응답만 사용합니다."
             }
-            return listOfNotNull(temporalContext, comparison).joinToString(" ")
+            val occurrenceMeasures = if (record.route == 127) measures.filter {
+                it.evidenceIds.any { id -> id in setOf("ALC-11", "ALC-20") }
+            } else emptyList()
+            val occurrenceSummary = occurrenceMeasures.takeIf { it.isNotEmpty() }?.joinToString(" · ") {
+                "${it.title}: ${it.value}"
+            }?.let {
+                "생활 차질 발생 횟수는 $it로 각각 따로 확인합니다. 두 항목은 서로 합산하거나 음주 빈도·수량과 같은 지표로 취급하지 않습니다."
+            }
+            return listOfNotNull(temporalContext, comparison, occurrenceSummary).joinToString(" ")
         }
         val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
@@ -721,7 +729,7 @@ internal object ProfessionalReportInsightBuilder {
         if (direct.isEmpty()) return emptyList()
         val grouped = direct.groupBy { listOf(it.domain, it.facetId, it.metric.orEmpty(), it.meaning.orEmpty(), it.timeframe) }
         val ordinalRoutes = setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)
-        return grouped.values.mapNotNull { items ->
+        val aggregated = grouped.values.mapNotNull { items ->
             val scores = items.mapNotNull { it.interpretedScore }
             if (scores.size < 3) return@mapNotNull null
             val first = items.first()
@@ -757,6 +765,30 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         }
+        val separateAlcoholCounts = if (record.route == 127 &&
+            expectedIds.containsAll(setOf("ALC-11", "ALC-20"))
+        ) {
+            direct.filter { it.questionId in setOf("ALC-11", "ALC-20") }.mapNotNull { item ->
+                val score = item.interpretedScore ?: return@mapNotNull null
+                val title = when (item.questionId) {
+                    "ALC-11" -> "생활 차질: 약속·업무·관계"
+                    "ALC-20" -> "생활 차질: 맡은 일·약속 수행"
+                    else -> return@mapNotNull null
+                }
+                val selected = item.selectedTexts.firstOrNull()?.takeIf(String::isNotBlank)
+                ProfessionalReportMeasure(
+                    title = title,
+                    value = selected?.let { "응답 범주: $it" } ?: "응답 범주 ${score.toInt()} / 4",
+                    detail = "OCCURRENCE_COUNT · ${item.meaning} · ${item.timeframe} · 개별 발생 항목이며 음주 빈도·양과 합산하지 않음",
+                    kind = ProfessionalMeasureKind.ORDINAL,
+                    ordinal = score.toInt(),
+                    evidenceIds = listOf(item.questionId),
+                    comparisonKey = null,
+                    numericValue = null
+                )
+            }
+        } else emptyList()
+        return aggregated + separateAlcoholCounts
     }
 
     private fun comparisonMeasures(
@@ -768,7 +800,10 @@ internal object ProfessionalReportInsightBuilder {
         if (record.answerEvidence.isNotEmpty()) {
             val comparableKeys = measures.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }.keys
-            return measures.filter { it.comparisonKey in comparableKeys }
+            val separateOccurrenceIds = if (record.route == 127) setOf("ALC-11", "ALC-20") else emptySet()
+            return measures.filter {
+                it.comparisonKey in comparableKeys || it.evidenceIds.any { id -> id in separateOccurrenceIds }
+            }
         }
         val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
