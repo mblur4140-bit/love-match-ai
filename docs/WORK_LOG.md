@@ -19594,3 +19594,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation run 52064019270 completed/success. APK packaging 없음.
 - 질문은행/채점 규칙 변경 없음. 실제 이용자 과거 데이터 미사용.
 - 다음 단계: 21개 ACTIVE 검사 일반·전문 리포트 42개 통합 감사. 제목-서술 정합성, 특별 발견의 근거와 중복, 벡터 그래프-본문의 의미 정합성, 일반·전문 버전 차이, 메타 문구, 과잉 해석을 합성 fixture로 점검한다.
+
+
+## 2026-12-27 — route 121·130·132 순서형 범주 서술·그래프 정합성 보완
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 사회적 상황 긴장·회피(route121), 외상 관련 반응(route130), 경계선 성격 특성(route132)의 일반·전문 리포트 및 내 리포트 보관함.
+- 대형 기능 모듈: 검사별 특별 발견 및 보고서 그래프-본문 측정 의미 일치.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.reviewedSocialAnxietyImpactFacetContrast, ordinalCompositeImpact/ordinalAgreement 분포 서술, DraftAssessmentScreen archive signal, reportDraftIndexGroups, reportSectionSignal, NeonReportDataVisual, AssessmentReportContent.
+- route121 조사: 최근 한 달 동안 실제 경험한 상황, 20문항, 네 facet 각 5문항. 네 영역 모두 동일한 SYMPTOM_EXPERIENCE/IMPACT 5단계 범주이며 응답은 긴장·불편과 행동·참여 영향을 결합한다.
+- route121 구현: 각 facet에 최소 3개 유효 정수 0~4 응답, distinct question IDs, opposing 응답 없음, unique high/low median, 최소 1범주 차이를 요구한다. 일반·전문 서술은 복합 범주 상대 차이만 제시하고 두 구성요소를 분리하거나 진단·심각도·원인·인과를 단정하지 않는다.
+- route121/130의 복합 IMPACT 및 route132의 맥락 의존적 AGREEMENT는 등간격 점수로 취급하지 않는다. 전문 분포는 평균 대신 중앙 범주와 범주 분포를 사용한다.
+- 시각화: route121/130/132는 평균 기반 radar/index와 개별 평균 meter를 제외한다. `reportSectionSignal`이 기존 보관함 legacy mean도 숨긴다. 응답 수·응답 범위 벡터 표시는 보존한다.
+- 테스트: route121 정상 대비 및 동일/근거 부족/동률/opposing 억제, route121/130/132 평균 그래프 억제, legacy 평균 meter 숨김, 분포 quality audit 업데이트, 3개 OneStage 리포트 일반·전문 차이 검증. 기존 18개 Draft 품질 테스트 및 21개 그래프 테스트도 유지.
+- CI 중간 실패: 이전 테스트가 평균 기반 그래프/분포를 모든 route에 기대하던 가정과 충돌했다. 해당 테스트 기대값을 순서형 범주 처리에 맞게 수정했다.
+- 최종 코드·테스트 HEAD: 962dc33ff76f57646f26b2fae5dbd228d6882908.
+- CI: Theme 2 validation run 52066479611 completed/success. Compile and unit tests successful. APK packaging 없음.
+- 질문은행·점수화 규칙 변경 없음. 실제 이용자 과거 데이터 미사용; 합성 fixture만 사용.
+- 다음: route123 자존감·자기존중감의 네 자원 facet을 순서형 동의 범주로 해석할 수 있는지 검토한 뒤, 21개 ACTIVE 검사 일반·전문 42개 출력의 통합 감사를 진행한다.
