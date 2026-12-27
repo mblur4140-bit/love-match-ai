@@ -18493,3 +18493,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `c02c9197930d7902e8c9bedd282f29094ca91b27`.
 - 결과 커밋 SHA: `31769221e3445c63bcb6ac95681f6cd5765b5997`.
 - 검증 상태: 재개 포인터 저장 성공. CI 대기.
+
+
+## 2026-12-27T11:57:00+09:00 KST — 시그니처 카드 큰 글꼴 대응 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 공통 리포트 시그니처 히어로 카드
+- 작은 세부 모듈: `NeonReportOverview` 높이 및 내부 Column 정렬
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+- 사용자 요청/이유: 아름다운 첫 화면을 유지하면서 접근성 글꼴 확대 시 제목·응답 링·샘플 안내가 겹치지 않게 한다.
+- 변경 내용: 히어로 높이를 시스템 글꼴 배율에 따라 늘리고 내부 레이아웃을 전체 높이에 맞춰 배치했다. 하단 응답 링이 카드 아래쪽에 안정적으로 놓이도록 남는 공간을 유연하게 배분한다.
+- 기준 HEAD SHA: `e1c5790f13095183bd0ef99d14d70cd3790566ca`.
+- 결과 커밋 SHA: `1d4532b2bf541d41e37c53f37ac66bbaeb31a6d6`.
+- 검증 상태: GitHub 저장 성공. 최신 HEAD CI 및 기기 화면 검증 대기.
