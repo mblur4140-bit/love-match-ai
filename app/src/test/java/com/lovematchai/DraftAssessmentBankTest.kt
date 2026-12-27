@@ -1426,7 +1426,7 @@ class DraftAssessmentBankTest {
                         DraftSignalMeaning.SAFETY_CHECK.name
                     ) &&
                     !(
-                        test.route in setOf(121, 130) &&
+                        test.route in setOf(120, 121, 130) &&
                             facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
                             facet.metric == EvidenceMetric.IMPACT
                     ) &&
@@ -1434,7 +1434,7 @@ class DraftAssessmentBankTest {
                         facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name &&
                         facet.metric == EvidenceMetric.AGREEMENT) &&
                     !(
-                        test.route in setOf(125, 126, 129) &&
+                        test.route in setOf(125, 126, 127, 128, 129) &&
                             facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
                             facet.metric == EvidenceMetric.FREQUENCY
                     )
@@ -1443,8 +1443,8 @@ class DraftAssessmentBankTest {
                 .findAll(result.professionalText).count()
             assertEquals("${test.title} should report one distribution per sufficiently answered interval-scale domain",
                 expectedDistributions, actualDistributions)
-            // Routes 125/126/129 use ordinal-frequency categories; their output is asserted
-            // in dedicated per-route tests rather than mixed into interval-scale distribution counts.
+            // Routes 127/128/129 use ordinal-frequency categories and route 120 uses
+            // ordinal impact categories; their output is asserted in dedicated tests.
             assertFalse("${test.title} should not repeat the same min/max range in a reflection paragraph",
                 result.professionalText.contains("같은 영역 안에서도"))
         }
