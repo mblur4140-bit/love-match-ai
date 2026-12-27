@@ -22844,3 +22844,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md` → `bc8421d6af447c748015bdfe94e26073fe434e64`
   - `docs/WORK_LOG.md` 본 항목 append-only.
 - 검증: 기준 소스 CI 성공, 새 문서 HEAD는 CI 별도. 수정 후 42개 전량 대표 본문 및 Android 실기기 UI·APK 미실시. 다음 작업 14-112에 기록.
+
+
+### 2026-12-28 02:35:52 KST — 대중의 기대 63개를 기존 검사 근거와 연결한 리포트 수용 기준
+
+- 작업자: ChatGPT. 앱 페이지: 검사 허브 → ACTIVE 21개 일반/전문 리포트·내 리포트(11). 대형 모듈: 리포트 품질 게이트. 작은 세부 모듈: REPORT_21_PUBLIC_QUESTIONS 대중 기대 매트릭스, REPORT_21_EXECUTION_PLAN 단계 B, CURRENT_WORK_STATE 14-113, RESUME 다음 행동.
+- 요청/이유: 대중의 글·댓글에서 도출한 검사별 세 가지 기대를 반영하라는 사용자 승인. 21개×3개 요구를 실제 은행의 문항 ID·영역 및 E/A/C/L 경계에 1차 연결했다. 기존 근거 재사용 우선, 인과/진단/위험·질환 판별 불가 명시, 별도 맥락 후보와 바로 개선할 114/115/119/125/126/135를 정했다. 이는 설계 판정이며 전체 63개 실제 출력 검증이 아니다.
+- 기준 SHA `04e88034750e6ea64dc135473c52b9b9cf6552a9`. 정확한 변경 경로·결과 blob:
+  - `docs/REPORT_21_PUBLIC_QUESTIONS.md` → `8491b39684b60d70853c258a405e997bec705169`
+  - `docs/REPORT_21_EXECUTION_PLAN.md` → `cd13793829070cebd08fc9a6d3e71210b2ebf9bd`
+  - `docs/CURRENT_WORK_STATE.md` → `0d1d1382798f58efc3e1984e377545f4e24f4c7c`
+  - `docs/RESUME.md` → `a6ed40365e961b747ecfa80d409030ccffb45b55`
+  - `docs/WORK_LOG.md` 본 항목 append-only.
+- 검증: 기준 HEAD #4166 / 52144525234 completed/success. 매트릭스 21행×3 열=63건, 실제 질문은행/기존 설계 정적 대조. 신규 문서 SHA CI 별도, 코드·문항·점수·저장·APK 변경 없음.
