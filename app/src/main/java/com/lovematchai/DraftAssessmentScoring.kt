@@ -1818,7 +1818,7 @@ internal object DraftAssessmentEngine {
             val mean = String.format(Locale.US, "%.2f", value)
             when (summaryVariant) {
                 0 -> "${metric}의 평균은 ${mean}입니다. 점수화된 항목은 ${countPhrase}입니다."
-                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 평균이 ${mean}로 나타났습니다."
+                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 평균값이 ${mean}으로 나타났습니다."
                 2 -> "$countPhrase 항목의 $metric 값을 종합하면 평균은 ${mean}입니다."
                 else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, ${metric}의 평균은 ${mean}입니다."
             }
