@@ -921,8 +921,8 @@ class AssessmentEvidenceTagsTest {
         val outwardAxis = outward.domains.first { it.domain == "EI" }
         val inwardAxis = inward.domains.first { it.domain == "EI" }
         assertEquals(outwardAxis.meanSignal, inwardAxis.meanSignal * -1, 0.0001)
-        assertTrue(outward.generalText.contains("사람들과 에너지를 주고받는 장면"))
-        assertTrue(inward.generalText.contains("사람들과 에너지를 주고받는 장면"))
+        assertTrue(outward.generalText.contains("혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름"))
+        assertTrue(inward.generalText.contains("혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름"))
         assertNotEquals(outward.generalText, inward.generalText)
     }
 
