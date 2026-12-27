@@ -918,3 +918,15 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 이 보정은 테스트 데이터 생성 오류를 바로잡는 것이며 제품의 감정 측정/점수/해석 코드는 변경하지 않는다.
 - 최신 HEAD 5831eddcaa958b5e7f73ff5a0b2bd675f02fd2df의 CI #3498 / 52057233229는 마지막 확인 시 in_progress. 통과 전까지 실패 해결 완료로 단정하지 않는다.
 - 다음: #3498 및 최신 후속 CI 결과/로그 확인. 실패가 지속되면 실패 assertion과 생성된 실제 보고서 텍스트를 대조해 최소 수정한다.
+
+
+### 14-51. 2026-12-27 스토리 카탈로그 소비 경로와 CI 재확인
+
+- CI 재확인: 테스트 보정 소스 #3498 / 52057233229 completed/success. #3499 / 52057282679 completed/success, #3501 / 52057328239 completed/success. #3500 / 52057302887 및 최신 HEAD #3502 / 52057348305는 마지막 확인 시 in_progress.
+- 카탈로그 정확 재계산: `AssessmentNarrativeStoryCatalog.kt`의 `story(...)` 정의 28개. `AssessmentNarrativeStoryMatcher.kt`의 명시적 Rule 11개이며 전부 카탈로그 ID와 일치한다. 따라서 17개는 미연결이며 dangling/missing reference는 0개.
+- 호출 경로 확인: `OneStageAssessment.kt`에는 `AssessmentNarrativeStoryCatalog`, `AssessmentNarrativeStoryMatcher`, `storyId`, `findByTags` 사용이 없다. 현재 확인된 실제 consumer는 Draft 검사 `AssessmentNarrativeStoryMatcher`이며, 이 matcher는 11개 Rule만 선택적으로 적용한다. 카탈로그 자체는 `all()`, 정확 태그 `findByTags()`, `findById()` 조회 기능을 제공하지만 앱 본문에서 일반 탐색 호출은 확인되지 않았다.
+- 17개 미연결 스토리는 모두 상황·행동·자원에 대한 안전 주의문을 가진 reference story 자료다. 이들은 matcher에 연결되지 않았으므로 현재 자동 리포트에서 독자에게 제공되는 발견으로 취급하지 않는다. 질문 ID/facet/근거 요구사항을 검토하지 않고 임의로 연결하면, 예를 들어 말수 적음을 경청으로, 변화 민감성을 준비 능력으로, 갈등 회피를 배려로 오해하는 등 카탈로그 자체가 경고하는 과잉 해석이 발생할 수 있다.
+- 판단: 17개를 제거하거나 11개 Rule을 늘리지 않는다. 각 미연결 story는 해당 ACTIVE 검사에서 독립된 반복 근거·반대 신호·상황 맥락이 확인될 때만 연결 후보가 된다. 실제 소비 경로가 없는 카탈로그 탐색 기능이 향후 필요한지도 별도 제품 설계 대상으로 남긴다.
+- 감정 검사 테스트 보정은 domain별 ordinal 계산과 실제 DraftAssessmentEngine.analyze 일반/전문 본문 경로를 검증하도록 변경됐고 #3498 success로 통과했다. 이는 테스트 입력 구성 오류를 수정한 것으로 제품 채점 로직 변경은 아니다.
+- 미완료: #3500 / 52057302887, #3502 / 52057348305 CI 진행 중. ACTIVE 21개 전체 42개 리포트의 특별 발견 품질 판정, OneStage 3개 검사 별도 경로의 전체 본문 감사, 17개 스토리별 유효한 근거 매핑, 실기기/공유 캡처 검증은 미완료.
+- 다음: #3500/#3502 완료 결과 확인 → 21개 검사별 특별 발견/문항/태그/근거/반대 신호/일반·전문 출력 매트릭스 작성 → 공감 EMP-17/18 분리 측정안의 독립 문항·응답부담·비중복성 설계 → 충분한 근거가 없는 발견만 새 문항을 추가한다.
