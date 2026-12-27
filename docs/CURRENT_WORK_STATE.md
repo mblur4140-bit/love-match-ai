@@ -12,9 +12,9 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 - 작업 묶음 ID: `2026-12-27-active-report-completion-01`
 - 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`
-- 마지막 확인 기준 HEAD: `85c0023996471b4575e430dfbbc9ce35cfaa4644`
-- 마지막 확인 시각: 2026-12-28 06:42:35 KST
-- 작업 상태: **ACTIVE 21개 검사 일반·전문 리포트 완결 진행 중 · 63개 Q&A의 실제 문항 매핑/근거 격리 및 최신 CI #4332 검증 대기**
+- 마지막 확인 기준 HEAD: `20ca7fad13e59565ccc07b1eeb32bfac1e7d8eff`
+- 마지막 확인 시각: 2026-12-28 07:33:53 KST
+- 작업 상태: **ACTIVE 21개 검사 전문 Q&A 63개 개인화 분기 구현 · 나머지 60개 전수 반사실 CI 성공 · 전체 리포트 완결 감사 진행 중**
 - 작업 목적: 21개 검사 × 일반·전문 42개 출력의 특별 발견, 질문별 개인 근거, 본인 내부 비교, 전문가 해설, 시각화와 수치 정합성을 완결한다. 기존 문장력·메타 재언급 금지·안전·비진단 경계와 암호화 보관 기록을 유지한다.
 
 ## 2. 이전 완료 묶음 범위 — 프로필 생명주기 감사
@@ -1763,3 +1763,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 제품 코드 CI #4332 / 52175830099는 d66d548ec6a42b7a6eb96f176e490c1329e59ac0에 대해 in_progress. 성공으로 간주하지 않는다.
 - 다음: #4332 결과 확인. 실패 시 실제 assertion/컴파일 로그를 확인하고 최소 수정한다. 성공 시 latest HEAD/CI를 확인하고 63개 매핑·42개 출력 검수의 다음 묶음으로 진행한다.
 - APK 패키징, Android 화면 QA, 실기기 검수는 수행하지 않았다.
+
+
+### 14-120. 2026-12-28 07:33:53 KST — 전문 Q&A 63개 개인화 구현 및 60개 반사실 회귀 성공
+
+- 사용자 명시 요청: 나머지 60개 질문을 수정·테스트·커밋, 일반판·채점·저장 데이터 보호, 중간 APK 금지.
+- 기준 HEAD ab017c7b94b91a87bf4a4d1d6d40782b9474465e의 CI run 52180713812 completed/success. 기존 애착 3개 분기를 유지했다.
+- 소스 7ea7e671671433119855339495ebc1d26d18225d: questionPersonalInsight, questionVoices(19×3), preferencePersonalInsight(NBTI 3). 유효한 고유 문항의 동일 facet/metric/meaning/기간 반복을 고·저·혼합으로 별도 설명하고 독립 범주와 맥락을 분리한다. 결측/근거 부족에서는 반복 패턴을 주장하지 않는다. 일반판·채점·저장·안전 분기 변경 없음.
+- 테스트 251dc7047ceda4cb0cc7c808339451bcd8c12194: additionalSixtyQuestionsUseQuestionSpecificHighLowMixedAndMissingEvidence. CI run 52181560021 (#4391) completed/success, job 161360022059, :app:testDebugUnitTest BUILD SUCCESSFUL. 최신 로그 HEAD 20ca7fad13e59565ccc07b1eeb32bfac1e7d8eff의 run 52181583890 마지막 확인 in_progress. 문서 수정 HEAD의 CI는 별도 조회.
+- 검증 범위: 60개 질문의 고/저/혼합/결측 fixture 서로 다른 개인 답변, 기존 전체 단위 테스트. 전체 구현 63/63과 전체 리포트 단계 종료는 구분한다. 42개 실제 대표 본문·Q&A의 문장 및 그래프 전수 검수, 애착 5조합 별도 회귀, 동등한 외부 규준 적용 가능성 및 화면 가독성은 남음. APK/실기기 QA 없음.
+- NEXT ACTION: 최신 HEAD CI 확인 → 63개 개별 실제 facet·태그·결측·상충 및 안전 상황 검수, 42개 최신 실제 출력 재수집·문장/그래프 비교. 검증되지 않은 인구 평균·백분위 금지. 이미 수정한 60개 분기 반복 구현 금지.
