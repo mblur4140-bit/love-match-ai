@@ -17762,3 +17762,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7212512a3270cc3e1571bbe8bfd11dfd9782d5b7`.
 - 결과 커밋 SHA: `aa404ecdbdbae302e17d23b747f13f33db6806fa`.
 - 검증 상태: 해당 분기 구현의 실제 문자열을 확인했다. CI 재실행 전.
+
+
+## 2026-12-27T10:38:53.822+09:00 KST — 사이코패시 분포 서술 기대값 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 사이코패시 결과 및 전문 리포트
+- 대형 기능 모듈: OneStage 사이코패시 선택 분포 해석
+- 작은 세부 모듈: OneStageNarrativeContextTest.psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 실제 생성기의 선택 분포 표현과 회귀 테스트의 이전 문구를 일치시킨다.
+- 변경 내용: 양끝 집중형의 현재 문구인 “선호가 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며”를 검증하도록 테스트 기대값을 갱신했다. ADHD 실행 부담 표현이 섞이지 않는다는 부정 검증은 유지했다.
+- 기준 HEAD SHA: `33acaaf28f3a7a40d5f08eaa3112f18579c6f7a7`.
+- 결과 커밋 SHA: `68e9f9e55b35338f3ba590474a5f9d6bbd926882`.
+- 검증 상태: OneStageAssessment.kt의 실제 분포 문자열과 테스트 기대값을 대조했다. CI 재실행 전.
