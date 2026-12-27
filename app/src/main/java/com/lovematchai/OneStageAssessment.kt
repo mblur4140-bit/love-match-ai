@@ -1679,38 +1679,38 @@ internal object OneStageScoring {
             val signedMean = if (domain.meanSignal > 0) "+$mean" else mean
             return if (balanced) {
                 when (domain.domain) {
-                    "EI" -> "에너지와 교류 방식은 한쪽으로 기울지 않았습니다. 평균 선호 신호는 $mean점이며, $evidenceCount개 항목을 기준으로 했습니다."
-                    "SN" -> "정보를 받아들이는 관점은 중앙 범위에 있어 한 방향으로 정하기 어렵습니다. $evidenceCount개 항목의 평균 선호 신호는 $mean점입니다."
-                    "TF" -> "판단 기준은 한쪽으로 정해지지 않았습니다. $evidenceCount개 항목 평균은 $mean점입니다."
-                    else -> "일정을 다루는 방식에는 계획과 유연한 조정이 함께 나타났습니다. 평균 선호 신호는 $mean점($evidenceCount개 항목)입니다."
+                    "EI" -> "에너지와 교류 방식은 한쪽으로 기울지 않았습니다. 평균 선호 신호는 ${mean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
+                    "SN" -> "정보를 받아들이는 관점은 중앙 범위에 있어 한 방향으로 정하기 어렵습니다. ${evidenceCount}개 항목의 평균 선호 신호는 ${mean}점입니다."
+                    "TF" -> "판단 기준은 한쪽으로 정해지지 않았습니다. ${evidenceCount}개 항목 평균은 ${mean}점입니다."
+                    else -> "일정을 다루는 방식에는 계획과 유연한 조정이 함께 나타났습니다. 평균 선호 신호는 ${mean}점(${evidenceCount}개 항목)입니다."
                 }
             } else {
                 val direction = axisDirection(domain.domain, domain.meanSignal)
                 when (domain.domain) {
-                    "EI" -> "에너지와 교류에서는 $direction이 더 편안한 선택으로 나타났습니다. 평균 선호 신호는 $signedMean점입니다($evidenceCount개 항목, -2~+2 척도)."
-                    "SN" -> "정보를 받아들이는 방식은 $direction 쪽으로 기울었습니다. 평균 선호 신호는 $signedMean점이며, $evidenceCount개 항목을 기준으로 했습니다."
-                    "TF" -> "판단 기준에서는 $direction을 더 편안하게 선택했습니다. $signedMean점이 $evidenceCount개 항목의 평균입니다."
-                    else -> "일정과 선택에서는 $direction을 더 자연스럽게 선택했습니다. 평균은 $signedMean점($evidenceCount개 항목, -2~+2 척도)입니다."
+                    "EI" -> "에너지와 교류에서는 $direction이 더 편안한 선택으로 나타났습니다. 평균 선호 신호는 ${signedMean}점입니다(${evidenceCount}개 항목, -2~+2 척도)."
+                    "SN" -> "정보를 받아들이는 방식은 $direction 쪽으로 기울었습니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
+                    "TF" -> "판단 기준에서는 $direction을 더 편안하게 선택했습니다. ${signedMean}점이 ${evidenceCount}개 항목의 평균입니다."
+                    else -> "일정과 선택에서는 $direction을 더 자연스럽게 선택했습니다. 평균은 ${signedMean}점(${evidenceCount}개 항목, -2~+2 척도)입니다."
                 }
             }
         }
 
         return when (test) {
             OneStageTestId.ADHD -> when (domain.domain) {
-                "주의 유지" -> "주의 유지 영역의 평균은 $mean/4입니다. 산출에는 점수화된 자기보고 항목 $evidenceCount개가 포함됐습니다."
-                "정리·작업기억" -> "$evidenceCount개 자기보고 항목에서 정리·작업기억의 평균 신호는 $mean/4로 나타났습니다."
-                "시작·마무리" -> "시작·마무리 영역은 $mean/4로 산출됐습니다. 점수화된 항목은 $evidenceCount개입니다."
-                "활동 조절" -> "활동 조절: 평균 $mean/4($evidenceCount개 자기보고 항목)."
-                "즉각 반응·충동 조절" -> "$evidenceCount개 항목을 기준으로 보면, 즉각 반응·충동 조절의 평균은 $mean/4입니다."
-                "기다림·전환" -> "기다림·전환 영역에서 산출된 평균은 $mean/4이며, $evidenceCount개 자기보고 항목이 반영됐습니다."
-                else -> "${domain.domain}은 평균 $mean/4로 나타났습니다($evidenceCount개 자기보고 항목)."
+                "주의 유지" -> "주의 유지 영역의 평균은 $mean/4입니다. 산출에는 점수화된 자기보고 항목 ${evidenceCount}개가 포함됐습니다."
+                "정리·작업기억" -> "${evidenceCount}개 자기보고 항목에서 정리·작업기억의 평균 신호는 $mean/4로 나타났습니다."
+                "시작·마무리" -> "시작·마무리 영역은 $mean/4로 산출됐습니다. 점수화된 항목은 ${evidenceCount}개입니다."
+                "활동 조절" -> "활동 조절: 평균 $mean/4(${evidenceCount}개 자기보고 항목)."
+                "즉각 반응·충동 조절" -> "${evidenceCount}개 항목을 기준으로 보면, 즉각 반응·충동 조절의 평균은 $mean/4입니다."
+                "기다림·전환" -> "기다림·전환 영역에서 산출된 평균은 $mean/4이며, ${evidenceCount}개 자기보고 항목이 반영됐습니다."
+                else -> "${domain.domain}은 평균 $mean/4로 나타났습니다(${evidenceCount}개 자기보고 항목)."
             }
             OneStageTestId.PSYCHOPATHY -> when (domain.domain) {
-                "자기중심성" -> "자기중심성은 $mean/4로 나타났습니다. 산출 근거는 선택 항목 $evidenceCount개입니다."
-                "물질·보상 지향" -> "$evidenceCount개 선택 항목의 평균을 보면, 물질·보상 지향은 $mean/4입니다."
-                "냉담성" -> "냉담성 영역의 평균 신호는 $mean/4입니다($evidenceCount개 점수화 선택 항목)."
-                "충동성" -> "충동성은 평균 $mean/4로 산출됐으며, $evidenceCount개 선택 항목이 포함됐습니다."
-                else -> "${domain.domain}의 선택 항목 평균은 $mean/4입니다($evidenceCount개 항목)."
+                "자기중심성" -> "자기중심성은 $mean/4로 나타났습니다. 산출 근거는 선택 항목 ${evidenceCount}개입니다."
+                "물질·보상 지향" -> "${evidenceCount}개 선택 항목의 평균을 보면, 물질·보상 지향은 $mean/4입니다."
+                "냉담성" -> "냉담성 영역의 평균 신호는 $mean/4입니다(${evidenceCount}개 점수화 선택 항목)."
+                "충동성" -> "충동성은 평균 $mean/4로 산출됐으며, ${evidenceCount}개 선택 항목이 포함됐습니다."
+                else -> "${domain.domain}의 선택 항목 평균은 $mean/4입니다(${evidenceCount}개 항목)."
             }
             OneStageTestId.NBTI -> error("NBTI is handled by its independent preference scale")
         }
