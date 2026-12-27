@@ -252,3 +252,12 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 후속 리포트 수정: OneStage 측정 분포 insight 우선 표시, Draft 제한 근거/맥락/미점수 테스트 기대값 정합화, 사이코패시 중간 신호 fixture 보정. 최신 코드·테스트 변경 후 HEAD `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`의 #3288 / `52038821830`은 마지막 확인 시 in_progress.
 - 다음 행동: #3288의 실제 완료 결과를 확인한다. 특히 `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`의 남은 실패 여부를 확인하고, 실패하면 정확한 route의 일반/전문 본문 차이를 조사한다. 이후 ACTIVE 21개 리포트의 벡터 그래프 설명력·일반/전문 정보 가치 전수 완결로 복귀한다.
 - 운영 DB 변경, APK 패키징, 실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 광고 OFF·ACTIVE 리포트 최신 상태
+
+- 운영 DB/edge log로 광고 RPC의 만료 access token 401을 실증했고, `AdRuntimeConfigApi`가 공통 refresh/retry 경로를 사용하도록 반영했다. 상세는 `docs/CURRENT_WORK_STATE.md` 14-23.
+- #3288 / `52038821830`: 447 tests 중 5 failures. 이전 9 failures보다 감소했으며 Kotlin compile은 통과. 잔여는 Draft report distinctness 1건과 실제 문구/분포 assertion 4건.
+- 후속 코드·테스트 수정 HEAD `25dba8a29cadaf34983f84c8c627937f18f58ded`의 #3298 / `52039231031`은 마지막 확인 시 in_progress. #3292 / `52039051335`도 이전 문서 HEAD에서 in_progress였으므로 최신 코드 판정에 사용하지 않는다.
+- 다음 행동: #3298 완료 로그를 확인한다. 남은 `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`가 실패하면 임시 route 진단 출력을 통해 동일한 일반/전문 본문을 만드는 검사 ID를 특정하고 전문 보고서의 고유 근거·측정 설명을 보완한다. 이후 진단 출력 제거와 회귀 CI 재검증.
+- 광고 OFF 코드가 실제 회원 기기에서 작동하는 최종 확인은 앱 업데이트 배포 후 수행한다. 운영 DB 변경, APK 패키징, 실기기 검증은 하지 않았다.
