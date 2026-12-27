@@ -17747,3 +17747,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `46a6b636750968eb278aa7aa2b0522d88120600f`.
 - 결과 커밋 SHA: `a4f9671ec6f1b9754cb3dca6c3959328696dcdc1`.
 - 검증 상태: 소스 블록과 라벨 병합 로직을 재조회했다. CI 재실행 전.
+
+
+## 2026-12-27T10:38:40.170+09:00 KST — Draft 맥락·양극성 제외 안내 기대값 추가 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: Draft 맥락 전용 정보 및 양극성 기간 미확정 해석
+- 작은 세부 모듈: DraftAssessmentBankTest의 PAN-17, ALC-04, BIP-24 회귀 케이스
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 최신 CI에서 남은 assertion을 실제 맥락 서술 분기 및 점수 제외 문구와 대조한다.
+- 변경 내용: PAN-17의 미발생 조건 문구는 “최고조까지 걸리는 시간”, ALC-04의 일반 선택 상황 문구는 “음주 상황을 이해하는 보조 정보”로 기대값을 맞췄다. 양극성 기간 미확정 분기의 전문 제외 안내는 실제 구현의 “점수 산출에서 제외했습니다”로 수정했다.
+- 기준 HEAD SHA: `7212512a3270cc3e1571bbe8bfd11dfd9782d5b7`.
+- 결과 커밋 SHA: `aa404ecdbdbae302e17d23b747f13f33db6806fa`.
+- 검증 상태: 해당 분기 구현의 실제 문자열을 확인했다. CI 재실행 전.
