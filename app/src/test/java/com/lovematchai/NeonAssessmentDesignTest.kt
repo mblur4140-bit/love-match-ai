@@ -502,7 +502,7 @@ class NeonAssessmentDesignTest {
             DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
         }
         DraftAssessmentBank.publicRoutes
-            .filterNot { it in setOf(120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST) }
+            .filterNot { it in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST) }
             .forEach { route ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
             val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
@@ -535,7 +535,7 @@ class NeonAssessmentDesignTest {
                     ),
                     commonLines = listOf("$metric · $meaning"),
                     signal = domain.meanScore,
-                    ordinalSignal = if (route in setOf(120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
+                    ordinalSignal = if (route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
                         ordinalDraftDomainMedian(domain) else null
                 )
             }
@@ -547,7 +547,7 @@ class NeonAssessmentDesignTest {
             )
             val groups = reportDraftIndexGroups(record)
             val scoredDomains = result.domains.filter { it.meanScore != null }
-            val expectedSignals = if (route in setOf(120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)) {
+            val expectedSignals = if (route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST)) {
                 // These routes use composite ordinal categories, so mean-based graph signals are suppressed.
                 emptyList()
             } else scoredDomains.map {
@@ -624,7 +624,7 @@ class NeonAssessmentDesignTest {
                     ),
                     commonLines = listOf("$metric · $meaning"),
                     signal = domain.meanScore,
-                    ordinalSignal = if (route in setOf(120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
+                    ordinalSignal = if (route in setOf(118, 119, 120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
                         ordinalDraftDomainMedian(domain) else null
                 )
             }
