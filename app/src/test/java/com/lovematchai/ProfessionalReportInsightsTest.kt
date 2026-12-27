@@ -1285,4 +1285,63 @@ class ProfessionalReportInsightsTest {
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), sample = true)).isEmpty())
     }
+    @Test
+    fun additionalSixtyQuestionsUseQuestionSpecificHighLowMixedAndMissingEvidence() {
+        val routes = ProfessionalReportQuestionCatalog.byRoute.keys - 122
+        var checked = 0
+        routes.forEach { route ->
+            repeat(3) { index ->
+                val expected = ProfessionalReportQuestionCatalog.evidenceIds(route, index)
+                val bank = DraftAssessmentBank.tests.firstOrNull { it.route == route }
+                val oneStage = OneStageQuestionBank.all.filter { it.id in expected }
+                fun fixture(pattern: Int): ArchivedAssessmentReport {
+                    if (route == 132 && index == 2) {
+                        val choice = when (pattern) {
+                            0 -> "현재 도움이 된다고 느끼는 방법은 없다"
+                            1 -> "믿을 수 있는 사람과 대화하기"
+                            else -> "판단하기 어렵다"
+                        }
+                        return record(route, emptyList()).copy(answerEvidence = listOf(
+                            itemEvidence("BPD-25", "감정 회복", null,
+                                meaning = "CONTEXT_ONLY", metric = "CONTEXT").copy(selectedTexts = listOf(choice))
+                        ))
+                    }
+                    fun score(i: Int): Double = when (pattern) {
+                        0 -> if (route == 114) -2.0 else 0.0
+                        1 -> if (route == 114) 2.0 else 4.0
+                        else -> if (i % 2 == 0) 2.0 else if (route == 114) -2.0 else 0.0
+                    }
+                    val evidence = if (bank != null) bank.questions.filter { it.id in expected }
+                        .mapIndexed { i, question ->
+                            val rule = DraftAssessmentEngine.ruleFor(bank, question)
+                            val excluded = rule.meaning in setOf(DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK)
+                            itemEvidence(question.id, question.domain, if (excluded) null else score(i),
+                                meaning = rule.meaning.name, metric = rule.metric.name)
+                        }
+                    else oneStage.mapIndexed { i, question ->
+                        itemEvidence(question.id, question.domain, score(i),
+                            meaning = if (route == 114) "PREFERENCE" else "SELF_REPORT",
+                            metric = if (route == 114) "DIRECTIONAL_PREFERENCE" else "ENDORSED_BEHAVIOR")
+                    }
+                    val sections = if (route == 114) evidence.groupBy { it.domain }.map { (axis, items) ->
+                        ArchivedReportSection(axis, items.size, items.size,
+                            commonLines = listOf("자기보고 선택 방향 · ${items.mapNotNull { it.interpretedScore }.average()}"),
+                            evidenceIds = items.map { it.questionId })
+                    } else emptyList()
+                    return record(route, sections).copy(answerEvidence = evidence)
+                }
+                val answers = (0..2).map { pattern ->
+                    ProfessionalReportInsightBuilder.build(fixture(pattern))[index].personalAnswer
+                }
+                assertEquals("$route Q${index + 1} counterfactual outputs", 3, answers.distinct().size)
+                val missing = ProfessionalReportInsightBuilder.build(record(route, emptyList()))[index].personalAnswer
+                assertFalse(missing.contains("확인된 반복 신호:"))
+                assertFalse(missing.contains("개별 범주:"))
+                assertFalse(missing.contains("축별 선택 방향(+ / 중간 / -):"))
+                checked++
+            }
+        }
+        assertEquals(60, checked)
+    }
+
 }
