@@ -1679,18 +1679,18 @@ internal object OneStageScoring {
             val signedMean = if (domain.meanSignal > 0) "+$mean" else mean
             return if (balanced) {
                 when (domain.domain) {
-                    "EI" -> "에너지와 교류 방식은 한쪽으로 기울지 않았습니다. 평균 선호 신호는 ${mean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
-                    "SN" -> "정보를 받아들이는 관점은 중앙 범위에 있어 한 방향으로 정하기 어렵습니다. ${evidenceCount}개 항목의 평균 선호 신호는 ${mean}점입니다."
-                    "TF" -> "판단 기준은 한쪽으로 정해지지 않았습니다. ${evidenceCount}개 항목 평균은 ${mean}점입니다."
-                    else -> "일정을 다루는 방식에는 계획과 유연한 조정이 함께 나타났습니다. 평균 선호 신호는 ${mean}점(${evidenceCount}개 항목)입니다."
+                    "EI" -> "에너지와 교류 방식의 선호 방향은 한쪽으로 정하지 않았으며, 평균 선호 신호는 ${mean}점입니다(${evidenceCount}개 항목)."
+                    "SN" -> "정보를 받아들이는 관점의 선호 방향은 한쪽으로 정하지 않았으며, ${evidenceCount}개 항목의 평균 선호 신호는 ${mean}점입니다."
+                    "TF" -> "판단 기준의 선호 방향은 한쪽으로 정하지 않았으며, 평균 선호 신호는 ${mean}점입니다(${evidenceCount}개 항목)."
+                    else -> "일정과 계획을 다루는 방식의 선호 방향은 한쪽으로 정하지 않았으며, 평균 선호 신호는 ${mean}점(${evidenceCount}개 항목)입니다."
                 }
             } else {
                 val direction = axisDirection(domain.domain, domain.meanSignal)
                 when (domain.domain) {
-                    "EI" -> "에너지와 교류에서는 ${direction}이 더 편안한 선택으로 나타났습니다. 평균 선호 신호는 ${signedMean}점입니다(${evidenceCount}개 항목, -2~+2 척도)."
-                    "SN" -> "정보를 받아들이는 방식은 $direction 쪽으로 기울었습니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
-                    "TF" -> "판단 기준에서는 ${direction}을 더 편안하게 선택했습니다. ${signedMean}점이 ${evidenceCount}개 항목의 평균입니다."
-                    else -> "일정과 선택에서는 ${direction}을 더 자연스럽게 선택했습니다. 평균은 ${signedMean}점(${evidenceCount}개 항목, -2~+2 척도)입니다."
+                    "EI" -> "에너지와 교류에서 더 편안한 쪽은 ${direction}입니다. 선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(${evidenceCount}개 항목, -2~+2 척도)."
+                    "SN" -> "정보를 받아들이는 방식의 선호 방향은 ${direction} 쪽입니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
+                    "TF" -> "판단 기준의 선호 방향은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목의 평균입니다."
+                    else -> "일정과 선택을 다루는 선호 방향은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점(${evidenceCount}개 항목, -2~+2 척도)입니다."
                 }
             }
         }
