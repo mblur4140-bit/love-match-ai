@@ -24135,3 +24135,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 테스트 커밋 SHA: `ac3826f6b3bfe1fe62c02db5d7e18aeabd4a8f60`.
 - 결과 문서 커밋 SHA: `9a2e9bf8adaf328caec4cfe96ecd87bec2b099a3`.
 - 검증 상태: 코드·회귀 테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:54:55 KST — 강박 Q3의 하루 시간 지표를 독립 답변·카드로 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 강박적 사고·행동 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 개인 답변·동일 척도 측정 카드
+- 작은 세부 모듈: questionScopedMeasures[120,Q3], ocdDailyTimeAnswer
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 변경 이유: OCD-13은 하루 시간(DURATION) 단일 문항이고 다른 19개는 생활 영향(IMPACT)이다. 기존 questionScopedMeasures는 3개 미만 그룹을 생략해 Q3에서 핵심인 하루 시간 응답이 카드와 개인 답변에서 사라졌다.
+- 변경 내용: OCD-13의 실제 선택 범주를 독립 ORDINAL 카드로 표시하고, 개인 답변에도 하루 시간 범주를 직접 노출한다. 이 값은 IMPACT 점수나 임상적 중증도와 합산·비교하지 않는다. 미응답·불확실 응답은 확인 가능한 범위만 표시한다.
+- 기준 소스 blob SHA: 263cdeaed4113850a799558c250b7341a9ce5705.
+- 결과 소스 커밋 SHA: d10c0ef94405730a5f9fc185b77b644d1d3b4f4b.
+- 검증 상태: 소스 수정 저장 및 WORK_LOG append-only 기록 완료. 신규 회귀 테스트 추가 전이며 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
