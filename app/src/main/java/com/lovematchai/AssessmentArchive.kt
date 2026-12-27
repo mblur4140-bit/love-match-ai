@@ -356,7 +356,8 @@ internal fun AssessmentArchiveScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(archiveDate(chosen.createdAt),color=n.muted,fontSize=12.sp)
                 NeonReportOverview(chosen.title, chosen.art, chosen.answered, chosen.total, chosen.sample, chosen.preview,
-                    reportKind=if(professionalCard) "전문 리포트" else "일반 리포트")
+                    reportKind=if(professionalCard) "전문 리포트" else "일반 리포트",
+                    signatureSeed = assessmentReportSignatureSeed(chosen))
                 val access = if (professionalCard) AssessmentReportTabs(connection, chosen.id,
                     preview = chosen.preview || chosen.sample, accent = n.accent(chosen.art),
                     initialProfessional = true, showTabs = false) else true
