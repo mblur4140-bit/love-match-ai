@@ -1223,12 +1223,10 @@ class DraftAssessmentBankTest {
 
         val result = DraftAssessmentEngine.analyze(test, answers)
 
-        assertTrue(result.generalText.contains(
-            "점수화되지 않은 1개 항목은 점수에서 제외했어요. 이 영역은 점수화된 정보가 뒷받침하는 범위 안에서 이해해 주세요."
-        ))
-        assertTrue(result.generalText.contains("점수화된 정보가 뒷받침하는 범위 안에서"))
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.generalText.contains("점수화된 근거가 뒷받침하는 범위 안에서 이해해 주세요."))
         assertTrue(result.professionalText.contains(
-            "점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."
+            "점수화되지 않은 1개 항목은 영역 점수에서 제외했습니다."
         ))
     }
 
