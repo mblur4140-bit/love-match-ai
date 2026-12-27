@@ -1170,7 +1170,9 @@ class DraftAssessmentBankTest {
                 assertTrue(domain.evidence.mapNotNull { it.interpretedScore }.all { it == 2.0 })
                 val expected = DraftAssessmentEngine.storyLevel(2.0, domain.meaning, domain.metric)
                 assertTrue(test.title + ": " + expected, result.generalText.contains(expected))
-                assertTrue(test.title + ": " + expected, result.professionalText.contains(expected))
+                assertFalse("${test.title}: professional report must not repeat the general story", result.professionalText.contains(expected))
+                assertTrue("${test.title}: professional report must provide a metric/evidence summary", result.professionalText.contains("측정 요약:"))
+                assertTrue("${test.title}: professional report must retain the scored evidence count", result.professionalText.contains("${domain.scoredCount}/${domain.total}개"))
                 validatedDomains++
             }
         }
