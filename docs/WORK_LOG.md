@@ -19775,3 +19775,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `29d8d5cf700277622f57b1eb182466fdcde71b10` 이전 레이더 번호 레이아웃 수정.
 - 소스 커밋: `29d8d5cf700277622f57b1eb182466fdcde71b10`.
 - 검증 상태: 소스 저장 확인. CI 재검증 대기. 실제 기기 렌더링 미검증. APK packaging 없음.
+
+
+## 2026-12-27 15:57:16 KST — Draft 리포트 서술 카드의 제목·안내문 중복 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: 18개 Draft 검사 → 일반·전문 리포트 상세.
+- 대형 기능 모듈: 리포트 서술형 콘텐츠 레이아웃.
+- 세부 모듈: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`의 `reportDisplayParagraphs`, `AssessmentReportContent`.
+- 사용자 요청/이유: 리포트 상단에 검사 제목이 이미 표시되는데 Draft 일반·전문 본문 첫 문단이 제목과 검사 안내문을 다시 렌더링해 중복 공간을 차지한다.
+- 변경: route 118–135에서 첫 문단이 정확히 `record.title + newline`으로 시작할 때만 표시용 문단 목록에서 해당 헤더를 제외한다. 저장된 narrative 원문은 수정하지 않는다. OneStage route 114–116 및 일치하지 않는 과거 저장 문구는 그대로 보존한다.
+- 테스트: Draft 헤더 제거, OneStage 첫 발견 보존, 정확히 일치하지 않는 구형/특수 본문 보존 테스트 3개 추가.
+- 기준 HEAD: `cf13004de809ff0ac35b7997568b5d72fcf87c86`.
+- 소스 커밋: `a88f7c26149c6a50c97f879b1fedb01aa772644f`; 테스트 커밋: `c8c639ee68d8f10ade75ea6f810cef65aaffc394`.
+- 검증 상태: 코드·테스트 저장 확인. CI 및 실제 화면 렌더링 대기. APK packaging 없음.
