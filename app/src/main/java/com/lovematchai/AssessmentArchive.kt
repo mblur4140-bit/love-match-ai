@@ -265,6 +265,45 @@ internal fun isRawAssessmentEvidenceLine(line: String): Boolean {
 }
 
 @Composable
+private fun NeonReportSectionFrame(
+    index: Int,
+    accent: Color,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val n = NeonAssessmentDesign
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(
+                Brush.linearGradient(listOf(Color(0xFF152E4D), Color(0xFF0A1A33), Color(0xFF121F3B)))
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(listOf(accent.copy(alpha = .72f), n.blue.copy(alpha = .28f), n.violet.copy(alpha = .42f))),
+                shape
+            )
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                Modifier.size(25.dp)
+                    .background(Brush.radialGradient(listOf(accent.copy(alpha = .42f), accent.copy(alpha = .08f))), RoundedCornerShape(9.dp))
+                    .border(1.dp, accent.copy(alpha = .65f), RoundedCornerShape(9.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text((index + 1).toString().padStart(2, '0'), color = n.ink, fontSize = 9.sp,
+                    fontWeight = FontWeight.ExtraBold)
+            }
+            Box(Modifier.weight(1f).height(2.dp)
+                .background(Brush.horizontalGradient(listOf(accent.copy(alpha = .85f), n.blue.copy(alpha = .30f), Color.Transparent))))
+        }
+        content()
+    }
+}
+
+@Composable
 private fun NeonReportNarrativeCard(index: Int, paragraph: String, accent: Color) {
     val n = NeonAssessmentDesign
     val shape = RoundedCornerShape(18.dp)
@@ -326,8 +365,8 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     }
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
         color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-    record.sections.forEach { section ->
-        NeonPanel {
+    record.sections.forEachIndexed { index, section ->
+        NeonReportSectionFrame(index, accent) {
             NeonResponseMeter(section.title, section.answered, section.total, accent)
             section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
             section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }?.let {
