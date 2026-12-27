@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `c57f9f6e19a7e6da8367e52832feccc613d58db7` (감정 이해-표현 간격 테스트 #3498 success, 스토리 28개 중 11개 matcher 연결·17개 미연결, Draft 14 + OneStage 3개와 과거 21개 인벤토리 간 4개 차이 발견; #3500/#3502 success 반영). 최신 문서 HEAD 이후 #3503~#3507은 마지막 확인 시 in_progress. 상세는 CURRENT_WORK_STATE 14-50~14-53절.
+- 마지막 확인 live HEAD: `829b07f38382ec5ef158e1c404b60fad0b04f0fd` (#3512 / 52057777080 completed/success). ACTIVE 검사 인벤토리는 3 OneStage + 18 Draft = 21개로 확인했으며, 이전 14 Draft 집계는 route 132–135를 누락한 조사 오류였다. 상세는 CURRENT_WORK_STATE 14-54.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,8 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-공감 EMP-01~23 회복 문항·태그·교차 발견, 애착 route 122의 불안/회피 2축 해석, 공감 첫 읽기 프레임 보정 및 회귀 테스트 #3482/#3484 success. 감정 이해-표현 간격 테스트의 잘못된 ID 순번 가정을 domain별 순번으로 보정하고 실제 DraftAssessmentEngine.analyze 일반/전문 본문을 검증하는 #3498 success. 스토리 카탈로그 28개 중 matcher Rule은 11개, 미연결 17개이며 OneStageAssessment에 소비 경로가 없음을 확인했다. 미연결 스토리를 임의 연결하지 않고, 각 검사 근거를 확인한 뒤 필요한 경우에만 연결한다. 최신 상세 `docs/CURRENT_WORK_STATE.md` 14-50~14-51절. 다음은 21개 검사 특별 발견/근거 매트릭스 작성.
+ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114–116 3개 + Draft 118–135 18개) 전부 확인했다. 14-52의 Draft 14개 집계는 DraftAssessmentBank.kt 후반 route 132–135를 누락한 오류로 정정했다. 관리자 노출 설정·메뉴 카탈로그·검사 허브·보관함 저장 조건도 같은 21개 라우트와 일치한다. 최신 HEAD #3512 success. 상세 CURRENT_WORK_STATE 14-54. 다음은 21개 검사별 특별 발견 품질 매트릭스 작성 및 일반·전문 42개 생성 경로 감사다.
+
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
@@ -478,3 +479,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 새 질문은 아직 추가하지 않았다. 먼저 과거 20개 응답 저장·복원 호환성, 기존 문항의 세부 태깅 가능성, 새 문항이 추가하는 정보량을 조사한다.
 - 기준 HEAD: bf5bd842b1b2c0edd4144e72d02fe533b45ec937; 원칙 반영 커밋: d8b3ffcf89bad6ec4f73cde60d6167797caaa54d. 최신 문서/로그 커밋: 이 재개 포인터를 포함한 HEAD.
 - CI #3460 / 52051934762 및 #3461 / 52051974276은 마지막 확인 시 in_progress. 완료 결과를 확인한 뒤 다음 조사로 이동한다.
+
+
+## 2026-12-27 ACTIVE 검사 인벤토리 재개 포인터
+
+- 최신 live HEAD: 829b07f38382ec5ef158e1c404b60fad0b04f0fd; push CI #3512 / 52057777080 completed/success.
+- 확정 인벤토리: OneStage 3개(route 114–116) + Draft 18개(route 118–135) = ACTIVE 21개. DraftAssessmentBankTest의 tests/publicRoutes 18개 assertion, AssessmentVisibilityTest의 전체 21개 assertion과 실제 route/menu/archive 연결로 교차 확인했다.
+- 14-52의 “Draft 14 + OneStage 3” 및 4개 미확인 결론은 route 132–135를 놓친 조사 오류로 정정했다. 누락된 검사 4개나 별도 은행이 있는 것은 아니다.
+- 상세 근거 및 NEXT ACTION: CURRENT_WORK_STATE 14-54. 이제 검사별 특별 발견 매트릭스와 42개 일반·전문 출력 품질 감사를 이어간다.
