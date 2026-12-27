@@ -149,7 +149,7 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
 
 internal data class ReportResponseSignal(val title: String, val mean: Double, val answered: Int = 1)
 internal fun reportSectionSignal(record: ArchivedAssessmentReport, section: ArchivedReportSection): Double? {
-    if (record.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) return null
+    if (record.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)) return null
     return section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }
 }
 
@@ -159,12 +159,12 @@ internal fun reportOrdinalSectionSignal(
     record: ArchivedAssessmentReport,
     section: ArchivedReportSection
 ): Int? {
-    if (record.route !in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) return null
+    if (record.route !in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)) return null
     return section.ordinalSignal?.takeIf { section.answered > 0 && it in 0..4 }
 }
 
 internal fun reportOrdinalSignals(record: ArchivedAssessmentReport): List<ReportOrdinalSignal> =
-    if (record.preview || record.route !in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) emptyList()
+    if (record.preview || record.route !in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)) emptyList()
     else record.sections.mapNotNull { section ->
         reportOrdinalSectionSignal(record, section)?.let {
             ReportOrdinalSignal(section.title.substringBefore(" · "), it, section.answered)
@@ -200,7 +200,7 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
     // agreement categories. Do not render arithmetic means as radar/index values for them,
     // including legacy snapshots.
     if (record.route !in Theme2Routes.draftRoutes ||
-        record.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST) ||
+        record.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST) ||
         record.preview
     ) return emptyList()
     val valid = record.sections.mapNotNull { section ->
