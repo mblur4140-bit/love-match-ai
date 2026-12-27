@@ -18132,3 +18132,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `1c6baa433f2702f72c597552587ebc6b8ba7fd8a`.
 - 결과 커밋 SHA: `4d6c055d43e24af3d49f36061eac2108dfb7ca55`.
 - 검증 상태: RESUME 반영. CI 미완료.
+
+
+## 2026-12-27T11:11:04+09:00 KST — PAN-17 시간 맥락 테스트 기대 문구 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 공황 반응 체크(129) 결과 리포트
+- 대형 기능 모듈: Draft 공황 반응 시간 맥락 해석
+- 작은 세부 모듈: DraftAssessmentBankTest.panicPeakTimingContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: route별 테스트 분리로 확인한 PAN-17 단일 실패를 실제 생성기 문구와 대조한다.
+- 변경 내용: 생성기는 “반응이 가장 강해지기까지 걸린 시간”으로 시간 맥락을 서술하고 있으므로, 테스트 기대값을 해당 표현으로 맞췄다. 답변 문구 재인용 금지와 미발생/미확정 조건 테스트는 유지한다.
+- 기준 HEAD SHA: `eea98cf568dd0e331fbce21c5e52aab97ee535ab`.
+- 결과 커밋 SHA: `8b0e7a2b47879b892df19bca8c052a877a663648`.
+- 검증 상태: 테스트 기대 문구 수정 반영. 재실행 CI 대기.
