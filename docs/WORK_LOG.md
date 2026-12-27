@@ -21196,3 +21196,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `54ed00e5c218a099cce311711c71ba6995c9fa22`.
 - 결과 커밋: `ec285f59363fa40bce6cb838b8e607a876f14671`.
 - 검증 상태: 컴파일 오류 수정 저장 완료. 새 CI 결과 미확인. run 3891은 컴파일 단계에서 실패했으며 단위 테스트는 시작하지 않았다.
+
+
+### 2026-12-27 21:39:06 KST — 제한된 근거의 자원 facet 해석 경계 개선
+
+- 작업자: ChatGPT
+- App page: N/A — ACTIVE 21개 검사 공통 일반·전문 리포트 서술 로직, 화면 레이아웃 변경 없음.
+- 대형 기능 모듈: DraftAssessmentEngine 저근거 서술 생성.
+- 작은 세부 모듈: `limitedEvidenceNarrative`의 `PERSONAL_RESOURCE` 의미 설명 및 공감 검사 실제 생성 경로 회귀 테스트.
+- 사용자 요청/이유: 42개 대표 리포트 검수 중 route 134 공감 능력에서 자원 신호가 높은 범위로 표시되면서도 “활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다”라고 이어져, 측정값 수준과 근거 범위의 관계가 불명확하게 읽히는 문제를 개선한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `5b483b34717fbfb9db67c6273153610d0ee05d56`.
+- 변경 내용: PERSONAL_RESOURCE 저근거 안내를 일반판에서는 “자원 신호는 이 장면에 한정해 읽는 편이 정확해요. 다른 상황에서도 늘 활용된다고 단정할 근거는 아직 적어요.”로, 전문판에서는 해당 세부 주제에 한정된 근거이며 다른 상황으로 일반화할 근거가 제한적이라는 문장으로 분리했다. 점수·질문·선택지·facet·metric·meaning은 변경하지 않았다. 기존 공감 테스트를 활용해 일반/전문 각각의 문구와 이전 모호한 문구 미노출을 검증하도록 갱신했다.
+- 소스 커밋: `cc6931dce7137330401ff73cbdb89cd37f493486`; 테스트 커밋: `e239d753030319044aad16659a053fc8aa04f916`, 후속 assertion 정합 커밋: `10af276564aaf91f3d8062ee009024d43886d3c2`.
+- 검증 상태: 소스 및 테스트 저장 확인. 최신 HEAD CI는 후속 실행 대기. 기존 CI run 3898은 이 변경 이전 SHA `5b483b3`를 검증 중이며 이 변경의 검증으로 간주하지 않는다. APK 패키징 및 실기기 QA 미실시.
