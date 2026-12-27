@@ -60,6 +60,63 @@ class AssessmentNarrativeStoryIntegrationTest {
     }
 
 
+    @Test fun everyDraftAssessmentProducesResponseSpecificGeneralAndProfessionalNarratives() {
+        val assessments = DraftAssessmentBank.tests
+        assertEquals("ACTIVE Draft assessment inventory", 18, assessments.size)
+
+        assessments.forEach { assessment ->
+            fun answerFor(question: DraftQuestion, preferHigh: Boolean): Int {
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val selectedIndex = when (rule.meaning) {
+                    DraftSignalMeaning.SAFETY_CHECK -> {
+                        val desired = options.indexOfFirst { it.safetyConcern == preferHigh }
+                        if (desired >= 0) desired else if (preferHigh) options.lastIndex else 0
+                    }
+                    DraftSignalMeaning.CONTEXT_ONLY -> 0
+                    else -> {
+                        val scoreable = options.indices.filter { options[it].score != null }
+                        val chosen = if (preferHigh) {
+                            scoreable.maxByOrNull { index ->
+                                val score = options[index].score!!
+                                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - score else score
+                            }
+                        } else {
+                            scoreable.minByOrNull { index ->
+                                val score = options[index].score!!
+                                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - score else score
+                            }
+                        }
+                        chosen ?: 0
+                    }
+                }
+                return if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selectedIndex))
+                } else selectedIndex
+            }
+
+            val lowAnswers = assessment.questions.map { answerFor(it, preferHigh = false) }
+            val highAnswers = assessment.questions.map { answerFor(it, preferHigh = true) }
+            val context = assessment.contextOptions.firstOrNull()
+            val low = DraftAssessmentEngine.analyze(assessment, lowAnswers, context)
+            val high = DraftAssessmentEngine.analyze(assessment, highAnswers, context)
+
+            assertEquals("${assessment.title}: low fixture coverage", assessment.questions.size, low.answered)
+            assertEquals("${assessment.title}: high fixture coverage", assessment.questions.size, high.answered)
+            val highDomains = high.domains.associateBy { Triple(it.domain, it.meaning, it.metric) }
+            val changedDomain = low.domains.any { lowDomain ->
+                val highDomain = highDomains[Triple(lowDomain.domain, lowDomain.meaning, lowDomain.metric)]
+                lowDomain.meanScore != null && highDomain?.meanScore != null &&
+                    highDomain.meanScore!! > lowDomain.meanScore!!
+            }
+            assertTrue("${assessment.title}: low/high fixtures must change at least one comparable scored domain", changedDomain)
+            assertNotEquals("${assessment.title}: general narrative must respond to changed answers",
+                low.generalText, high.generalText)
+            assertNotEquals("${assessment.title}: professional narrative must respond to changed answers",
+                low.professionalText, high.professionalText)
+        }
+    }
+
     @Test fun allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards() {
         var outputCount = 0
         OneStageTestId.values().forEach { assessment ->
