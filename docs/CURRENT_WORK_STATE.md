@@ -1179,3 +1179,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 변경 커밋: builder `e0767e281847091dc9e7f99a097eb67dd5978f71`; visual `10ac25f973996a0b5a798a6db507fe95a5ce7c82`; visual regression test `f11053e8c0318e83291b053e85dcadc7e0284b4e`; all-draft narrative audit `0301abc87323dc21933fa827f8f7261af85b8fe5`; graph contract expectation `d232750f60ea5fd338034bcaa0783a871deae17d`; comment clarification/latest HEAD `2a012be27f9e9fc671732d4a329917a4b62b85ac`.
 - 질문은행·채점 로직은 변경하지 않음. 실제 이용자 데이터 미사용. APK 패키징 없음.
 - 다음 필수 단계: GitHub Actions에서 `Theme 2 validation`을 `theme2-current` 브랜치 대상으로 수동 실행하여 최신 HEAD `2a012be...`를 검증. 실패 시 최신 로그에서 실제 원인을 확인하고 수정. 성공 확인 전에는 기능 완료로 표기하지 않는다.
+
+
+### 14-67. 2026-12-27 — route 125/126/129 정합성 수정 CI 최종 확인
+
+- 코드·테스트 HEAD: `2a012be27f9e9fc671732d4a329917a4b62b85ac`; 해당 변경을 포함한 문서 HEAD: `86f54de6b1da1c5939ff7ac28f64443dd1426498`.
+- Theme 2 validation run `52069569520` (#3636) completed/success. 검증 job `161001032395`, `Compile and run unit tests (no APK packaging)` 성공, 로그 `BUILD SUCCESSFUL in 1m 35s`.
+- 앞선 run `52068766029`는 구버전 SHA `f11053e...`에서 테스트의 기대 route set이 구버전이라 실패했으며, 최신 검증은 후속 수정 커밋과 18개 Draft 전체 리포트 감사 테스트를 포함한 문서 HEAD에서 성공했다.
+- 125/126/129는 이제 보관 데이터·그래프·본문 모두 순서형 중앙 범주를 사용한다. 전체 18개 Draft 검사 일반·전문 출력 감사와 기존 3개 OneStage 검사 일반·전문 구분 테스트가 함께 통과했다.
+- APK 패키징 없음. 실제 이용자 데이터 미사용. 질문은행·채점 규칙 변경 없음.
+- 다음: 21개 ACTIVE 검사 42개 출력에 대한 시각적 UI 실기기 확인은 별도. 콘텐츠/저장 데이터 통계 정합성 통합 테스트는 완료.
