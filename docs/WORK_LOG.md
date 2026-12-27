@@ -20400,3 +20400,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `5d83239101fd6dccdf281edd37090d398bb39c6b` (WORK_LOG에 마지막으로 명시된 리포트 감사 결과 문서 커밋; 그 이후 로그 전용 커밋의 parent SHA는 현재 GitHub 응답에서 노출되지 않음).
 - 실행계획 문서 결과 커밋: `fbdb6053590f23996d7431bb814ca6fd780f6ce4`.
 - 검증 상태: `theme2-current` 브랜치에 파일 생성 성공 및 결과 커밋 확인. 문서 구조와 21개 ACTIVE 목록은 기존 `docs/REPORT_DISCOVERY_MATRIX.md` 및 `docs/MENU_USAGE_STATUS.md`와 대조했다. 문서 전용 커밋의 push CI는 조회 결과 없음; 최신 브랜치 HEAD 및 해당 SHA CI는 별도 재확인 필요. 코드 테스트·APK 빌드·Android 화면 QA는 수행하지 않음.
+
+
+## 2026-12-27 18:12:22 KST — 재개 인덱스에 21개 리포트 실행 체크리스트 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 세션 재개 인덱스 문서 갱신.
+- 세부 모듈: `docs/RESUME.md`의 ACTIVE 리포트 재개 포인터.
+- 사용자 요청/이유: 새 세션에서도 공식 실행계획과 21개 검사별 완료 체크를 바로 찾아 이어갈 수 있도록 한다.
+- 변경: `docs/REPORT_21_EXECUTION_PLAN.md`를 공식 실행·완료 추적 문서로 연결하고, 기존 `docs/REPORT_DISCOVERY_MATRIX.md`의 1차 매핑과 구분 및 바로 다음 작업을 명시했다.
+- 기준 커밋: `6c3910b3a2e7a52dfcd10456d2a28395dcad5f36`.
+- 결과 커밋: `82156bb325de316d9dff5817b5e1ce5714c5d2cc`.
+- 검증 상태: `theme2-current`의 `docs/RESUME.md` 업데이트 성공. 문서 변경 직후 본 로그 항목을 append-only로 추가한다. 문서 전용 변경이며 코드 테스트·APK 빌드·화면 QA는 수행하지 않음.
