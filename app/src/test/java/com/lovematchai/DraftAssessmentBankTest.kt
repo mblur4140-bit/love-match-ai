@@ -1325,7 +1325,7 @@ class DraftAssessmentBankTest {
             Triple(
                 120,
                 "물건이나 공간이 깨끗한지 마음에 걸릴 때의 경험을 살펴봅니다.",
-                "생활 영향은 중앙 응답 범주"
+                "불편·생활 영향은 중앙 응답 범주"
             )
         )
         cases.forEach { (route, expectedScene, expectedMetric) ->
