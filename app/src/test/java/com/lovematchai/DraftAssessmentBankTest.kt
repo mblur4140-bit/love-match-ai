@@ -1198,6 +1198,8 @@ class DraftAssessmentBankTest {
                 assertTrue(test.title + ": " + expected, result.generalText.contains(expected))
                 assertFalse("${test.title}: professional report must not repeat the general story", result.professionalText.contains(expected))
                 assertTrue("${test.title}: professional report must provide a metric/evidence summary", result.professionalText.contains("측정 요약:"))
+                assertFalse("${test.title}: professional metric summary must follow a complete scene sentence",
+                    result.professionalText.contains(", 측정 요약:"))
                 assertTrue("${test.title}: professional report must retain the scored evidence count", result.professionalText.contains("${domain.scoredCount}/${domain.total}개"))
                 validatedDomains++
             }
@@ -1313,6 +1315,39 @@ class DraftAssessmentBankTest {
             }
         }
     }
+    @Test fun professionalDraftNarrativesCompleteTheSceneBeforeTheMetricSummary() {
+        val cases = listOf(
+            Triple(
+                119,
+                "걱정 하나가 꼬리를 물고 다른 생각으로 번질 때의 경험을 살펴봅니다.",
+                "경험 빈도는 중앙 응답 범주"
+            ),
+            Triple(
+                120,
+                "물건이나 공간이 깨끗한지 마음에 걸릴 때의 경험을 살펴봅니다.",
+                "생활 영향은 중앙 응답 범주"
+            )
+        )
+        cases.forEach { (route, expectedScene, expectedMetric) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                options.indices.firstOrNull { options[it].score != null }
+                    ?: DraftAssessmentEngine.SKIPPED_ANSWER
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, selectedContext = assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title}: complete professional scene",
+                result.professionalText.contains("$expectedScene\n측정 요약:"))
+            assertTrue("${assessment.title}: metric-specific measured sentence",
+                result.professionalText.contains(expectedMetric))
+            assertFalse("${assessment.title}: no clause fragment before summary",
+                result.professionalText.contains(", 측정 요약:"))
+        }
+    }
+
     @Test fun reportDomainSectionsFollowAssessmentAuthoredQuestionOrder() {
         fun analyzeWithScoreableAnswers(route: Int): DraftAssessmentResult {
             val assessment = DraftAssessmentBank.byRoute(route)!!
