@@ -96,3 +96,23 @@ App page: 검사 허브 → 검사별 결과 → 내 리포트(11).
 - NBTI/ADHD 조사 및 문장 연결, route 122/129/133의 `점수화 근거가` 조사, route 124의 근거 없는 기능 영향 결합, route 134의 저근거 자원 설명은 수정/테스트를 추가했다. 해당 변경의 CI 이력과 최신 SHA는 `docs/WORK_LOG.md` 및 `docs/CURRENT_WORK_STATE.md`를 따른다.
 - 질문·태그 추가는 이 42개 대표 출력 감사만으로 결정하지 않았다. 21개 검사별 대중 질문, 기존 질문/태그의 구분 능력, 상충·저근거·미응답 조합을 별도 판정한 뒤 필요한 경우에만 추가한다.
 - 그래프 데이터 계약·metric/meaning·축 분리·본문과 동일 대비 캡션 억제의 기존 자동 테스트는 확인되어 있다. 그러나 실제 Android 화면의 42개 카드/그래프 라벨·간격·줄바꿈·스크롤·가독성은 미검증이다.
+
+
+## 5. 2026-12-27 — 전문판 refactor 후 실제 생성 본문 42개 2차 감사
+
+**감사 근거**
+- 임시 CI 감사 harness로 OneStage 3개(114–116) + Draft 18개(118–135)의 일반/전문 각 1개씩 총 42개 본문을 다시 생성했다. run 3987 / ID 52117721986 / SHA bd6457193ece5735b9198fcaa9fd2f1ea92a6605 completed/success; WORK_LOG 반영 HEAD run 3988 / ID 52117902976 / SHA 137d708bfcbd4cd770dc83a57d38e7d4c3560a2d completed/success. 두 run 모두 canonical source 검증과 unit-test CI 성공.
+- 이 출력은 Draft 전문판의 storyLevel 반복을 metric·meaning별 근거량/중앙 범주/평균/해석 경계로 분리한 refactor와 후속 저근거 metric label 개선 이후의 실제 생성 결과다. 이전 1차 출력은 refactor 이전 구조 진단 근거로 보존한다.
+- 감사 종료 후 임시 ReportTextAuditDumpTest.kt 및 app/build.gradle.kts의 showStandardStreams = true 설정을 제거했다. 제품 테스트/빌드 설정에 임시 출력 변경이 남지 않도록 clean HEAD CI를 별도 확인한다.
+
+**2차 검수 판정 및 재현 결함 수정**
+- Draft 전문판의 충분한 근거 영역은 일반판의 생활 장면·해석 문장을 반복하지 않고, metric/meaning별 점수화 근거 수/전체 수, 순서형 중앙 응답 범주 또는 비순서형 평균, 측정 의미의 경계를 제공한다. 저근거 영역은 의미별 metric label과 실제 근거량/전체 수를 표시하며, 자원·증상·패턴을 구분한다.
+- route 120 강박은 IMPACT를 동일 5단계 복합 영향 범주의 중앙 응답 범주로 표시하고, OCD-13 하루 시간 부담은 별도 DURATION 지표로 유지한다. route 127 음주는 FREQUENCY·QUANTITY·OCCURRENCE_COUNT를 혼합하지 않고 분리한다. route 128 섭식은 SYMPTOM_EXPERIENCE 빈도와 PERSONAL_RESOURCE 자원 활용 빈도를 서로 다른 meaning으로 표시한다.
+- 실제 출력에서 route 120의 복합 영향, route 127/128의 경험 빈도는 분포 profile이 중앙 범주를 사용하면서 영역별 전문 요약이 평균을 표시하는 불일치를 발견했다. ordinalNarrativeMedian에 OCD의 SYMPTOM_EXPERIENCE IMPACT/DURATION, ALC·ATE의 SYMPTOM_EXPERIENCE FREQUENCY를 추가했고, mixed 0/4 response regression reviewedOcdAlcoholAndEatingFacetsUseOrdinalMedianInProfessionalSummaries로 보호했다. route 120/127/128 전문 요약이 중앙 범주를 표시하고 평균을 사용하지 않는 것을 확인했다.
+- 저근거 professional summary의 metric label을 자원 활용 빈도·자원 설명 동의·패턴 빈도·특성/패턴 동의 등 meaning에 맞게 분리하고 점수화 근거 수/전체 수를 포함한다. 일반판 metric 조사, NBTI/ADHD 문장 연결, 점수화 근거이 오류, 이전 저근거 generic label과 검사 과정 메타 표현은 42개 출력 감사에서 재현되지 않았다.
+- 21개 검사별 특별 발견은 점수 요약만으로 강제하지 않는다. 같은 metric/meaning/timeframe을 공유하고 반복 근거가 충분한 경우에만 비교하며, 자원·안전·맥락 정보는 증상 점수와 분리한다. route 123/133/134의 자원·단계 간격 발견, route 131 시간 구조, route 135 발달 맥락/기능 영향 분리는 기존 측정 경계를 유지했다.
+
+**검증 한계와 다음 단계**
+- 42개 출력은 대표 합성 fixture다. 가능한 모든 응답 조합, 미응답·반대 신호, 실제 회원별 개인화 품질을 전부 증명하지 않는다.
+- 미실시: 42개 실제 Android 카드·벡터 그래프 렌더링, 제목/축/범례·본문 설명의 화면 정합성, 줄바꿈·간격·카드 높이·스크롤·가독성 및 실기기 QA.
+- 다음: 21개 검사별 대중 질문 3개와 기존 질문/태그의 측정 구분 능력을 실제 세부 facet·metric·meaning에 연결해 판정한다. 기존 질문으로 특별 발견을 충분히 구분하지 못하는 검사만 추가 태그/질문 필요성을 검토한다. 그래프 계약 테스트는 확인하되 실제 Android 화면은 별도 미검증으로 유지한다.
