@@ -27,10 +27,10 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         val result = DraftAssessmentEngine.analyze(test, answers)
 
-        assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
-        assertTrue(result.professionalText.contains("문항 간 응답 구조"))
-        assertTrue(result.generalText.contains("거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."))
-        assertTrue(result.professionalText.contains("동일한 측정 기준의"))
+        assertTrue(result.generalText.contains("세부 경험의 차이"))
+        assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
+        assertTrue(result.generalText.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
+        assertTrue(result.professionalText.contains("같은 기준으로 산출한"))
     }
 
     @Test fun opposingResponsesAreDistinguishedFromOrdinaryVariation() {
@@ -52,7 +52,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         val professional = AssessmentNarrativeEngine.domainStory(evidence, professional = true)
 
         assertNotNull(general)
-        assertTrue(general!!.contains("거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."))
+        assertTrue(general!!.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
         assertNotNull(professional)
         assertTrue(professional!!.contains("낮은 값과 높은 값이 함께"))
         assertTrue(professional.contains("평균만으로 단일한 응답 양상을 대표하기 어렵습니다"))
@@ -85,7 +85,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.generalText.contains("예를 들어"))
         assertTrue(result.generalText.contains("자원이 대응의 실마리가 될 수 있어요"))
         assertFalse(result.generalText.contains("부담으로 이어질 수 있어요"))
-        assertTrue(result.professionalText.contains("자원 응답"))
+        assertTrue(result.professionalText.contains("자원 항목"))
         assertTrue(result.professionalText.contains("실제 인물의 일화"))
         assertNotEquals(result.generalText, result.professionalText)
     }
@@ -163,7 +163,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         val sections = AssessmentNarrativeStoryComposer.compose(profile, matches)
         assertEquals(2, sections.size)
         val generalContrast =
-            "비교와 외부 평가의 영향에서는 자원에 관한 설명과 자신의 모습이 맞닿는 정도가 이번 검사에서 상대적으로 낮았어요."
+            "비교와 외부 평가의 영향에서는 자원에 관한 설명과 자신의 모습이 맞닿는 정도가 상대적으로 낮았어요."
         val professionalContrast =
             "영역별 차이: 비교와 외부 평가의 영향에서 자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮은 편이었습니다."
 
@@ -700,6 +700,6 @@ class AssessmentNarrativeStoryIntegrationTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
 
         assertFalse(result.generalText.contains("전환 조건:"))
-        assertFalse(result.professionalText.contains("자원 응답"))
+        assertFalse(result.professionalText.contains("자원 항목"))
     }
 }
