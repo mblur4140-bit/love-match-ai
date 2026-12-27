@@ -492,3 +492,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - `AdRuntimeConfig.kt` object 종료부의 중복 괄호를 제거한 수정 SHA는 `a1fada91b49082100c4b7e7320ab7f6002f6f18e`. 해당 SHA의 #3264 / `52037680745`는 마지막 확인 시 `in_progress`이며 Gradle compile/unit tests 단계 실행 중이다. 아직 성공 판정하지 않는다.
 - 테스트 2개는 기존 테스트 커밋 `306e82fcaa2bbc80181ae9eaf6cfc9e1097a4858`에 이미 포함되어 있다. #3252가 소스 구문 오류로 중단됐으므로 이 테스트들은 아직 실행·검증되지 않았다.
 - 다음 행동: #3264 결과를 확인한다. 성공이면 현재 live HEAD 및 후속 CI 상태를 대조하고, 실패면 로그의 최초 실제 오류부터 수정한다. APK·실기기 검증 및 운영 DB 변경은 하지 않았다.
+
+
+### 14-21. 2026-12-27 세션 갱신 수정 후 최신 CI 결과
+
+- 구문 보정 SHA `a1fada91b49082100c4b7e7320ab7f6002f6f18e`의 #3264 / `52037680745`는 컴파일을 통과해 447개 테스트 실행까지 진행했다.
+- #3264 결과는 447 tests completed, 10 failed로 전체 workflow failure다. 실패 10건은 기존 ACTIVE 리포트 서술 회귀(`AssessmentEvidenceTagsTest` 2건, `DraftAssessmentBankTest` 6건, `OneStageNarrativeContextTest` 2건)이며, `AssessmentReportAdGateTest`의 광고 게이트 및 새 세션 갱신 테스트는 실패 목록에 없다. 따라서 광고 RPC 수정은 컴파일됐고 새 테스트는 실패하지 않았지만, 전체 CI는 성공이 아니다.
+- 최초 #3249/#3252/#3254는 중복 중괄호 구문 오류로 실패했으며, #3264는 그 오류를 제거한 소스로 실행된 결과다. 두 실패 유형을 혼동하지 않는다.
+- #3264 로그에서 `:app:compileDebugKotlin`, `:app:compileDebugUnitTestKotlin`은 통과했고 `:app:testDebugUnitTest`에서 위 10건이 실패했다.
+- 최신 문서 HEAD `78d54ebbcc58a5ae3d9867dafcd6ab574ee9fabb`의 push CI #3265 / `52037888022`는 마지막 확인 시 queued다. 최종 HEAD CI도 완료/성공으로 간주하지 않는다.
+- 다음 행동: #3265의 정확한 SHA별 상태를 확인한다. 광고 수정 자체는 컴파일됐고 새 회귀 테스트는 실패 목록에 없으므로, 이번 문제의 수정은 소스 반영 완료·전체 CI는 기존 리포트 회귀 10건으로 실패 상태로 구분한다. 기존 ACTIVE 21개 리포트 작업에서 해당 실패를 계속 처리한다. 운영 DB 변경, APK 빌드 및 실기기 UI 확인은 미수행이다.
