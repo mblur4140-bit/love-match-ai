@@ -23493,3 +23493,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `25fef38b8153b4cd72fa1cf4bd29d1a0ae9485bb`.
 - 결과 테스트 커밋 SHA: `2c1c239695332d99d57980feb80f10eba1fceb80`.
 - 검증 상태: 테스트 변경 저장 완료. CI 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:10:14 KST — NBTI·ADHD·사이코패스·애착 Q2 실제 축/영역값 답변 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 성향·애착 검사 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A의 독립 축·실행 영역 비교
+- 작은 세부 모듈: `ProfessionalReportInsightBuilder.personalContrast`, `comparisonMeasures`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: NBTI·ADHD·사이코패스 성향·애착의 독립 축/영역은 합산·순위화하지 않더라도, Q2 답변에서 실제 사용자의 축별·영역별 결과값을 직접 읽을 수 있어야 한다.
+- 변경 내용: NBTI 외 ADHD·사이코패스 성향·애착 Q2도 실제 질문에 매핑된 측정값을 개인 답변 문장에 표시한다. 독립 구성개념은 하나의 종합 점수나 강약 순위로 환산하지 않으며, 비교가 아닌 나란한 영역별 값으로 제시한다. 해당 route의 측정 카드는 동일 비교 그룹이 없더라도 독립 영역값을 그대로 표시한다.
+- 기준 커밋 SHA: `b55c61f150967243a6d7724cc8d258fd0d23a73d`.
+- 결과 소스 커밋 SHA: `a978786f9a40e84b99fe2ea30a49b86be85b85ec`.
+- 검증 상태: 소스 변경 저장 완료. 신규 Q2 fixture 및 CI 확인 전. APK·실기기 QA 미실시.
