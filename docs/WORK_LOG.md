@@ -23713,3 +23713,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `895c4a121a9076ca96a275f653e6158fa230183b`.
 - 결과 소스 커밋 SHA: `ae68e17f58e62133331abd077e59ef3451313ce6`.
 - 검증 상태: 소스 수정 저장 완료. 재실행 CI 대기. 이전 run 52173440281은 Q2 문구 assertion 1건 실패, run 52173578857은 Kotlin 보간 컴파일 실패로 종료. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:27:15 KST — 양극성 Q2/Q3 측정 단위·문항 ID 명세 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전문 리포트 질문별 근거 명세 문서
+- 대형 기능 모듈: ACTIVE 21개 검사 × 3개 전문 질문의 근거 정의
+- 작은 세부 모듈: `REPORT_21_PUBLIC_QUESTIONS.md` route 131 Q2/Q3
+- 변경 파일: `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 양극성 Q2/Q3의 기간·주변 관찰·생활 영향이 서로 다른 metric이라는 점과 개별 표시 기준을 실제 질문은행 및 코드 구현과 맞춘다.
+- 변경 내용: BIP-17 시기 맥락, BIP-01~12 발생 횟수, BIP-18~23 빈도, BIP-13/24 지속 기간, BIP-14 주변 관찰 횟수, BIP-15 생활 영향을 구체 ID로 분리해 명시했다. Q3의 BIP-16 별도 기분·에너지 저하 시기 맥락도 점수화와 분리해 문서화했다.
+- 기준 커밋 SHA: `895c4a121a9076ca96a275f653e6158fa230183b`.
+- 결과 문서 커밋 SHA: `1a5badd08a61b7de57dbc99bf62e26c74ea6a13e`.
+- 검증 상태: 공개 근거 명세 갱신 완료. 관련 코드·테스트 CI 대기. APK·실기기 QA 미실시.
