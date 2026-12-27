@@ -331,6 +331,87 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+    @Test fun everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean() {
+        fun meaningLabel(domain: DraftDomainResult) = when (domain.meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "증상 경험·생활 영향"
+            DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
+            DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                if (domain.metric == EvidenceMetric.AGREEMENT) "경험 패턴 동의" else "변화 양상"
+            DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
+            DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
+        }
+        DraftAssessmentBank.publicRoutes.forEach { route ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            assessment.questions.forEachIndexed { index, question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK) return@forEachIndexed
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val selected = if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY) {
+                    0
+                } else {
+                    options.indexOfFirst { it.score == 3 }.also {
+                        assertTrue("${assessment.title} / ${question.id} needs a score-3 option", it >= 0)
+                    }
+                }
+                answers[index] = DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selected))
+            }
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            val sections = result.domains.map { domain ->
+                val metric = draftMetricDisplayLabel(domain)
+                val meaning = meaningLabel(domain)
+                ArchivedReportSection(
+                    title = "${domain.domain} · $metric",
+                    answered = domain.answered,
+                    total = domain.total,
+                    generalLines = listOfNotNull(
+                        domain.meanScore?.let {
+                            "점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${it}/4"
+                        },
+                        "응답 문항 · ${domain.answered}/${domain.total}"
+                    ),
+                    commonLines = listOf("$metric · $meaning"),
+                    signal = domain.meanScore
+                )
+            }
+            val record = ArchivedAssessmentReport(
+                "graph-$route", route, result.title, "graph-$route", 1L,
+                result.total, result.answered, false, false,
+                "일반", result.generalText, "전문", result.professionalText,
+                sections, result.disclaimer
+            )
+            val groups = reportDraftIndexGroups(record)
+            val scoredDomains = result.domains.filter { it.meanScore != null }
+            val expectedSignals = scoredDomains.map {
+                Triple(it.domain, draftMetricDisplayLabel(it), meaningLabel(it))
+            }
+            val actualSignals = groups.flatMap { group ->
+                group.signals.map { Triple(it.title, group.metric, group.meaning) }
+            }
+            assertEquals("${assessment.title} graph signals", expectedSignals.toSet(), actualSignals.toSet())
+            assertEquals("${assessment.title} graph signal count", expectedSignals.size, actualSignals.size)
+
+            groups.forEach { group ->
+                val domains = group.signals.map { signal ->
+                    scoredDomains.single {
+                        it.domain == signal.title &&
+                            draftMetricDisplayLabel(it) == group.metric &&
+                            meaningLabel(it) == group.meaning
+                    }
+                }
+                val totalWeight = domains.sumOf { it.scoredCount }
+                val expectedMean = domains.sumOf { it.meanScore!! * it.scoredCount } / totalWeight
+                assertEquals("${assessment.title} / ${group.title} weighted mean", expectedMean, group.mean, .0001)
+                group.signals.forEachIndexed { index, signal ->
+                    assertEquals("${assessment.title} / ${signal.title} scored weight",
+                        domains[index].scoredCount, signal.answered)
+                    assertEquals("${assessment.title} / ${signal.title} score",
+                        domains[index].meanScore!!, signal.mean, .0001)
+                }
+            }
+        }
+    }
+
     @Test fun ocdAndAlcoholGraphsKeepDifferentMetricsSeparateAndExcludeContextFromWeights() {
         data class BuiltReport(
             val result: DraftAssessmentResult,
