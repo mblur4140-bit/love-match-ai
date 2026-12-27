@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `2f4f65fbb8988aace8f2e7a745a07d39fda73a6d` (2026-12-28 02:14:57 KST; #4162 / 52142913835 completed/success, 42개 합성 대표 본문 CI 로그 수집 완료). 후속 10 facet 서술·BIP 저근거 교정 및 감사 harness 원복 커밋의 CI는 live 재조회. 상세 CURRENT_WORK_STATE 14-109. APK 패키징 없음.
+- 마지막 확인 live HEAD: `62a957551b179fff94f5c2d0061c5926b82e0417` (2026-12-28 02:18:32 KST; #4163 / 52143478202 completed/success, canonical source와 전체 단위 테스트 성공). #4162 / 52142913835의 실제 대표 42개 출력 감사 후 122/123/134 10 facet×5수준, 131 저근거 교정 및 임시 감사 도구 원복. 최신 문서 HEAD CI는 live 조회. 상세 CURRENT_WORK_STATE 14-110. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -49,9 +49,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD 및 SHA별 CI 조회. #4162 / 52142913835 success, 42개 대표 본문 수집; 후속 10 facet × 5단계 및 BIP 저근거 서술 변경과 임시 감사 설정 원복 커밋 검증.
-2. CURRENT_WORK_STATE 14-109 및 최신 WORK_LOG 확인. 새 source/test 검증을 완료하며 출력 감사로 발견한 남은 일반·전문 반복 지점을 단계별 개선한다.
-3. 실제 생성 경로 21개 일반·전문 42개 최신 대표 출력 재수집·문장 단위 직접 검수. 특히 Draft 122/123/134 등 일반 facet별 목소리와 전문판 정보 가치, 근거가 있는 특별 발견을 대조하고 필요한 최소 개선·회귀 검증만 진행.
+1. live `theme2-current` HEAD 및 SHA별 CI 조회. 코드·테스트 `62a957551b179fff94f5c2d0061c5926b82e0417`의 #4163 / 52143478202 success. 이후 문서 HEAD CI 확인.
+2. CURRENT_WORK_STATE 14-110 및 REPORT_DISCOVERY_MATRIX 6절, WORK_LOG 최신 확인.
+3. 118–121 일반 facet 고유 목소리 개선부터 진행하며 124–130/132/135의 일반 반복 및 OneStage 전문 분포 반복을 이어서 점검한다. 42개 대표 본문 감사 매트릭스의 재현 항목만 최소 개선·회귀 검증. 후속 42개 실제 출력 검수 및 그래프-본문 정합성 확인.
 4. 그래프/본문·질문/태그·측정/안전의 정합성과 모든 전수 완료 기준 확인. APK 패키징 및 실기기 QA 별도.
 
 ## 최신 감사 추가 사항

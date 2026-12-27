@@ -1674,3 +1674,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 소스: DraftAssessmentScoring.kt의 relationalSelfAssessmentVoice에서 ATT(2), SE(4), EMP(4) 총 10 facet × 5수준의 고유 일반 서술 추가. AGREEMENT, 실제 문항 ID/meaning, 3개 이상·75% 이상 coverage, 범위 1 이하 근거에서만 노출. 중간 범주는 맥락/방향의 불확정을 명시하고 특정 상황을 발명하지 않음. EMP 저근거 2개 및 별도 비자원 패턴은 기존 분리 경로 유지. 양극성 저근거의 '선호'를 변화 시점·전체 양상의 해석 제한으로 수정. 전문점수·일반점수·질문·안전·저장·그래프 코드 변경 없음.
 - 테스트: 10 facet의 다섯 밴드, 실제 점수 방향/역채점, 일반 전문 분리, 혼합·단일 근거 억제 테스트 추가. 기존 균일 중간값 검증의 기대값을 새 의미별 표현으로 갱신하며 점수·비반복·전문 수치 보존 assertion 유지. BIP 한 항목에서 선호 언어 금지, 변화 시기 해석 제한 검증 추가. 테스트 원래 강도 유지.
 - 감사용 ReportTextAuditDumpTest 및 임시 Gradle stdout 설정 원복. 변경 후 제품 코드/테스트 CI는 아직 미검증. 다음: 최신 HEAD CI 결과 확인→실패 시 원인 수정→새 일반판 출력 검수 후 남은 118–121/124–130/132/135 facet의 고유 서사 및 전문 분포 반복/그래프-본문 정합성 감사.
+
+
+### 14-110. 2026-12-28 02:18:32 KST — 21개 감사 매트릭스 및 10 facet/BIP 소스 CI 검증 닫기
+
+- 최신 코드·테스트 SHA `62a957551b179fff94f5c2d0061c5926b82e0417`의 #4163 / 52143478202 completed/success, job 161237616585 canonical source·Gradle :app:testDebugUnitTest 성공, BUILD SUCCESSFUL in 1m 57s. 이전 감사 #4162 / 52142913835 completed/success, 대표 합성 42개 로그 직접 수집. WORK_LOG 완전 append-only 유지, 임시 테스트 404 확인 및 app/build.gradle.kts 기준 blob 복원 일치 확인.
+- `docs/REPORT_DISCOVERY_MATRIX.md` 6절에 21개 모두의 일반/전문 실제 대표 문장 길이, 장면/전문 정보의 차이·반복·측정 경계 및 후속 작업을 명시했다. 테스트 성공은 전체 사람 검수·모든 조합·실제 화면 QA 완료가 아니다. 새 도입 10 facet 및 BIP 교정 후 42개 전량을 재수집하지 않았다.
+- NEXT ACTION: 최신 문서 HEAD CI 확인 → 118–121의 질문·선택지·metric/meaning에 맞춘 구체적 일반 facet 목소리, 124–130/132/135의 반복 및 OneStage 전문판 분포 문장 반복 개선 → 42개 대표 본문 재수집 및 그래프-본문 의미 대조. 질문/태그 보완은 특정 발견의 부족 근거를 입증할 때만. APK, 실제 Android 화면·실기기 QA는 별도 미검증. 비리포트 영역 보류.
