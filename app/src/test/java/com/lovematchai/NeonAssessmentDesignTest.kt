@@ -377,6 +377,37 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+    @Test fun archivedOrdinalOverviewOwnsMedianMeterWithoutRepeatingInDetailCard() {
+        val section = ArchivedReportSection(
+            title = "수면 리듬과 환경",
+            answered = 4,
+            total = 5,
+            signal = 2.5,
+            ordinalSignal = 2
+        )
+        val record = ArchivedAssessmentReport(
+            id = "ordinal-overview",
+            route = 126,
+            title = "수면 패턴",
+            art = "mood",
+            createdAt = 1L,
+            answered = 4,
+            total = 5,
+            preview = false,
+            sample = false,
+            generalHeading = "일반",
+            generalText = "일반 본문",
+            professionalHeading = "전문",
+            professionalText = "전문 본문",
+            sections = listOf(section),
+            disclaimer = "안내"
+        )
+
+        assertTrue(reportOrdinalSignals(record).isNotEmpty())
+        assertFalse(reportShouldShowOrdinalMeterInSection(record, section))
+        assertTrue(reportShouldShowOrdinalMeterInSection(record.copy(preview = true), section))
+    }
+
     @Test fun ordinalCompositeRoutesNeverRenderStoredMeanSignalsInArchivedSections() {
         listOf(121, 123, 130, Theme2Routes.BPD_TEST).forEach { route ->
             val record = ArchivedAssessmentReport(

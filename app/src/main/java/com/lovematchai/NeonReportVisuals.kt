@@ -169,6 +169,12 @@ internal fun reportOrdinalSignals(record: ArchivedAssessmentReport): List<Report
         }
     }
 
+/** The archived overview already owns the ordinal meter; keep it in detail only for previews. */
+internal fun reportShouldShowOrdinalMeterInSection(
+    record: ArchivedAssessmentReport,
+    section: ArchivedReportSection
+): Boolean = reportOrdinalSectionSignal(record, section) != null && reportOrdinalSignals(record).isEmpty()
+
 internal fun reportOneStageDomainsAreIndependent(route: Int): Boolean =
     route == Theme2Routes.ADHD_TEST || route == Theme2Routes.PSYCHOPATHY_TEST
 
