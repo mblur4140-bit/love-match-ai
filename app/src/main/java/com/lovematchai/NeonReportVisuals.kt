@@ -702,7 +702,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                         ResponseRadar(group.signals)
                         ReportSignalContrastNote(group, if (professional) record.professionalText else record.generalText)
                         Text(
-                            "번호는 아래 영역 카드와 연결됩니다. 다각형은 각 영역의 응답값 윤곽을 보여줍니다.",
+                            "중심은 0, 바깥 테두리는 4입니다. 번호는 아래 영역 카드와 연결되며 다각형은 영역별 평균 응답값의 윤곽입니다.",
                             color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)
