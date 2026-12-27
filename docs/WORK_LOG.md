@@ -17672,3 +17672,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `aaf0265bdb19cb22d5f36f5e3d53fdc517aa158b`.
 - 결과 커밋 SHA: `c024ce36626984f2c987c440c01270b6119fafd5`.
 - 검증 상태: 생성 코드의 실제 문자열과 테스트 기대값을 대조했다. CI 재실행 전이며 통과를 주장하지 않는다.
+
+
+## 2026-12-27T10:34:41.333+09:00 KST — 사이코패시 중간 신호 테스트 fixture 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: OneStage 사이코패시 일반·전문 리포트 해석
+- 작은 세부 모듈: OneStageNarrativeContextTest.psychopathyOneSidedClustersAreNotDescribedAsPolarized
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: CI에서 실패한 중간 신호 테스트의 선택 인덱스가 실제 신호값과 일치하는지 바로잡는다.
+- 변경 내용: 테스트 fixture의 선택 인덱스 [1,2,2]는 실제 신호 [2,4,4]를 만들어 중간 범위 기대값과 모순됐다. 세 문항 모두 signal=2인 인덱스 [1,1,1]을 사용하도록 수정하고 변수명을 middle로 맞췄다. 생성 로직은 변경하지 않았다.
+- 기준 HEAD SHA: `a99051ef6f666ab1603bf3e000b1efe525a421b1`.
+- 결과 커밋 SHA: `58359e889b383ef228cc028bc90cdff73df5deae`.
+- 검증 상태: 테스트 fixture의 실제 choice.signal 매핑을 확인했다. CI 재실행 전이며 통과를 주장하지 않는다.
