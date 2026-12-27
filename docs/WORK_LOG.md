@@ -22087,3 +22087,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: route 120 전문 요약 assertion을 실제 표시 라벨 `불편·생활 영향은 중앙 응답 범주`로 수정했다. 생산 코드·측정 로직은 변경하지 않았다.
 - 결과 커밋: `${tw.result.commit_sha}`.
 - 검증 상태: 테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:06:29 KST — Draft 전문판 저근거 문장도 장면 완결 구조로 통일
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 전문 리포트(118–135) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 18개 검사 전문 서술의 저근거 분기.
+- 작은 세부 모듈: `DraftAssessmentScoring.domainNarrative`의 `scoredCount < 3` 분기와 `professionalStoryScene` fallback.
+- 요청/이유: 전문판 장면 문장 완결 작업을 전수 경로로 재검토하던 중 충분한 근거가 있는 경로 외에 저근거 경로가 기존 쉼표형 생활 장면을 그대로 사용해 구조가 달라지는 점을 확인했다.
+- 수정 파일: `${sourcePath}`, `${testPath}`.
+- 기준 SHA: `a0f10413c018882b77f6950f49739d145aee3ae4`.
+- 변경: 전문판 저근거 영역도 장면을 완결된 문장으로 출력하고 제한 근거 설명을 다음 줄에 배치한다. 장면 fallback은 조사 결합에 의존하지 않는 문장으로 정리했다. 일반판의 기존 장면·문장 흐름과 근거 부족 경계는 유지했다.
+- 회귀 테스트: route 119 sparse fixture에서 전문 장면 문장 다음 줄에 제한 근거 안내가 이어지고, 기존 쉼표형 장면+측정 설명 연결이 재발하지 않는지 확인한다.
+- 결과 코드 커밋: `${tw.result.commit_sha}` (테스트 커밋; 생산 코드 커밋 `${sw.result.commit_sha}`).
+- 검증 상태: 소스·테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
