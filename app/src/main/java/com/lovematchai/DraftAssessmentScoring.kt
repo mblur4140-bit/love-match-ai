@@ -1608,15 +1608,22 @@ internal object DraftAssessmentEngine {
 
     private fun ordinalNarrativeMedian(domain: DraftDomainResult): Double? {
         val isOrdinalReportFacet = domain.evidence.any { evidence ->
-            evidence.questionId.startsWith("MOOD-") ||
-                evidence.questionId.startsWith("ANX-") ||
-                evidence.questionId.startsWith("SOC-") ||
-                evidence.questionId.startsWith("SE-") ||
-                evidence.questionId.startsWith("TR-") ||
-                evidence.questionId.startsWith("BO-") ||
-                evidence.questionId.startsWith("SL-") ||
-                evidence.questionId.startsWith("PAN-") ||
-                evidence.questionId.startsWith("BPD-")
+            val questionId = evidence.questionId
+            questionId.startsWith("MOOD-") ||
+                questionId.startsWith("ANX-") ||
+                questionId.startsWith("SOC-") ||
+                questionId.startsWith("SE-") ||
+                questionId.startsWith("TR-") ||
+                questionId.startsWith("BO-") ||
+                questionId.startsWith("SL-") ||
+                questionId.startsWith("PAN-") ||
+                questionId.startsWith("BPD-") ||
+                (questionId.startsWith("OCD-") &&
+                    domain.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE &&
+                    domain.metric in setOf(EvidenceMetric.IMPACT, EvidenceMetric.DURATION)) ||
+                ((questionId.startsWith("ALC-") || questionId.startsWith("ATE-")) &&
+                    domain.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE &&
+                    domain.metric == EvidenceMetric.FREQUENCY)
         }
         if (!isOrdinalReportFacet) return null
         val sorted = domain.evidence.asSequence()
