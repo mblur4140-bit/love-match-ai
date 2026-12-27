@@ -21946,3 +21946,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 네 축 모두 '선호 방향은' 및 '평균 선호 신호는' 측정 표현을 보존하되, 축마다 문장 순서·길이·도입을 다르게 구성했다. 중립 축은 기존의 '선호 방향은 한쪽으로 정하지 않았으며' 의미를 보존했다. 점수·평균·근거 수·-2~+2 척도는 유지했다.
 - 결과 커밋: `c856c46ecee9ba5432e98ccf42210970ad482c79`.
 - 검증 상태: 회귀 실패 원인에 맞춰 생산 문장을 수정했다. 최신 CI 재실행 대기. APK 패키징 없음.
+
+
+### 2026-12-27 23:33:48 KST — NBTI 전문 근거·척도 테스트를 축별 문장 계약에 맞춤
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트(114) 및 내 리포트(11).
+- 대형 기능 모듈: NBTI 전문 리포트 회귀 테스트.
+- 작은 세부 모듈: `OneStageNarrativeContextTest.nbtiProfessionalDomainsUseMeasurementEvidenceInsteadOfRepeatingGeneralContext`, `AssessmentEvidenceTagsTest.nbtiProfessionalReportExplainsDirectionAndStrengthForEveryAxis`.
+- 요청/이유: CI run `52122965847`에서 550개 중 2개 실패. 실패는 생산 문장 오류가 아니라 기존 테스트가 모든 축에 동일한 일반 근거 문구 및 괄호가 바로 붙는 척도 문자열을 요구해 축별 차등 문장 구조와 불일치한 assertion이었다.
+- 수정 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`.
+- 기준 SHA: `c856c46ecee9ba5432e98ccf42210970ad482c79` (첫 테스트 파일), `5790d8903ada007c451f4b310a52311430198e71` (두 번째 파일).
+- 변경: 일반 근거 문구 하나를 찾던 assertion을 네 축 각각의 근거 항목 수가 출력되는지 확인하도록 바꿨다. 척도 검증은 문장 내 위치·괄호 배치가 아닌 실제 `-2~+2 척도` 단위 표기 존재 여부를 확인하도록 정합화했다. 점수·척도·생산 문장은 변경하지 않았다.
+- 결과 커밋: `5790d8903ada007c451f4b310a52311430198e71`, `8300bee2dd65f5b79e7f3abf754deda615516a1d`.
+- 검증 상태: assertion 정합화 저장 완료. 최신 CI 대기. APK 패키징 없음.
