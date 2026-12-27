@@ -21762,3 +21762,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 확인: run `52119696396`의 validate job log에서 `DraftAssessmentScoring.kt:1028:47 Unsupported escape sequence`를 확인했다. 원인은 Kotlin char literal에 잘못된 escape를 전달한 것이었다.
 - 후속 수정 SHA: `30d58dd7e5f3966875eec56c21610f00762f4338`에서 문자열 구분자를 `"\\n"`로 교정했다. 이 수정 SHA의 CI run `52119764853` 및 후속 테스트 SHA `59f929b3137b6459463728ee9a6fd0a00d21e3ca`의 run `52119814680`은 확인 시점에 in_progress였다.
 - 검증 상태: 최초 실패는 정확히 기록했다. 후속 CI 완료 전까지 컴파일·테스트 성공으로 간주하지 않는다.
+
+
+### 2026-12-27 23:06:05 KST — 21개 검사 리포트 실행계획에 다섯 가지 문장력 게이트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트 품질 실행계획.
+- 대형 기능 모듈: 일반·전문 서술의 문장력 및 검사별 목소리 검수 기준.
+- 작은 세부 모듈: `REPORT_21_EXECUTION_PLAN.md` 단계 D 추가 품질 게이트.
+- 사용자 요청/이유: 도입 반복, 해석 전개 반복, 문장 호흡 단조로움, 구체적 장면 부족, 검사별 목소리 부족이라는 다섯 우려를 실제 42개 리포트의 완료 기준으로 전환한다.
+- 수정 파일: `docs/REPORT_21_EXECUTION_PLAN.md`.
+- 기준 SHA: `36b9aedce7a9d95f400286914961ee647680d518`.
+- 변경: 다섯 기준 각각의 검수 원칙과 21개 42출력 완료 조건을 추가했다. Draft 18개 도입 제목/테스트 반영은 CI 대기 상태로 표시하고, OneStage 3개를 포함한 실제 생성 결과의 사람 검수는 미완료로 유지했다.
+- 결과 커밋: `4da00162802e9588db3c07b38f67dfc09b9ec289`.
+- 검증 상태: 문서 저장 확인. 문서 변경 HEAD CI와 코드/테스트 CI는 별도 확인 대기.
