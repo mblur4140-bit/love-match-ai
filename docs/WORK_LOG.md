@@ -20835,3 +20835,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: fcbfa1526226fa1a041938910dd62e724ade41b5.
 - 결과 커밋: 64c7d6ad34ada0f2fc91541df9332e7c2d304d83.
 - 검증 상태: 소스 저장 성공. 회귀 테스트 수정 및 CI 검증은 다음 단계.
+
+### 2026-12-27 19:21:41 — 우울·불안 순서형 빈도 해석 회귀 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 리포트 분석 회귀 단위 테스트, UI 미변경.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 검증.
+- 세부 모듈: AssessmentNarrativeStoryIntegrationTest의 route 118/119 빈도 비교 및 본문 서술 테스트.
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt.
+- 사용자 요청/이유: 0일·1–2일·3–6일·7–11일·12–14일로 폭이 다른 최근 2주 빈도 범주를 평균으로 취급하지 않도록 수정한 로직의 회귀 보호가 필요하다.
+- 변경 요약: 기존 route 118/119 대비 테스트를 중앙 응답 범주·범주 간격 비동일 안내로 갱신하고, 평균 기반 단계 문구가 나오지 않는지 확인한다. 평균 순위와 중앙 범주 순위가 달라지는 fixture, 영역 본문에서 평균 밴드 대신 중앙 범주를 쓰는 fixture를 추가했다. 기존 저근거·상충 응답 억제 테스트도 새 문구를 기준으로 유지한다.
+- 기준 커밋: 47b0a1f5432e3dc09c272c0e1212984627061987.
+- 결과 커밋: bbf2c02d104a4deb2600ef4f73d95249e7ee2baf.
+- 검증 상태: 테스트 저장 성공. CI 실행 및 결과 확인 전.
