@@ -1062,6 +1062,15 @@ class DraftAssessmentBankTest {
                 if (questions.any { it.id == "OCD-13" }) {
                     assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지하는 시간 부담"))
                     assertTrue(result.professionalText.contains("하루의 시간 사용량"))
+                } else if (test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) {
+                    assertTrue(
+                        "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
+                        result.generalText.contains("확인 가능한 응답의 중앙 범주는")
+                    )
+                    assertTrue(
+                        "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
+                        result.professionalText.contains("응답의 중앙 범주는")
+                    )
                 } else {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
