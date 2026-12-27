@@ -229,7 +229,7 @@ class AssessmentNarrativePlannerTest {
         assertTrue(low.first.contains("이런 경험은 드물게 나타나는 편이에요"))
         assertTrue(low.first.contains("다만 1개 세부 주제에서는 자주 경험하는 모습이 나타나요."))
         assertTrue(low.second.contains("측정값이 낮은 구간에 상대적으로 많이 모인 분포"))
-        assertTrue(low.second.contains("낮은 신호와 높은 신호가 함께 확인"))
+        assertTrue(low.second.contains("낮은 측정값과 높은 측정값이 함께 나타나 평균만으로 세부 양상의 차이를 대표하기 어렵습니다."))
         assertFalse(low.second.contains("양끝 집중형"))
 
         val high = texts(listOf(0.0, 4.0, 4.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
