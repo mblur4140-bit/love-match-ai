@@ -21455,3 +21455,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 검증 SHA: `83ca5476787fa2e27f67a2f070d7e52fe8c87739` run 3953 (`52114304701`) success; `21316037000bf0197f5e10e3733390f4335171c5` run 3956 (`52114539781`) success; latest HEAD `917dce2587de7cffa349d3b6a60b5d21ae37ee7c` run 3958 (`52114646851`) success. 세 run 모두 canonical source 검증과 `:app:testDebugUnitTest` 성공, APK 패키징 없음.
 - 결과: 전문판 영역 본문이 충분한 근거에서 일반판 storyLevel 문장을 반복하지 않고 metric·meaning별 근거량/중앙 범주 또는 평균/해석 경계를 제공하는 변경을 CI로 확인했다. 저근거·BIP 순서형·음주 표현·전문 summary 테스트도 통과했다.
 - 남은 미검증: 전문판 refactor 후 42개 출력 전체 재수집/사람 문장 검수, 42개 실제 Android 화면 카드·벡터 그래프 렌더링 및 실기기 QA. 대표 합성 fixture는 실제 회원 데이터가 아니다.
+
+
+### 2026-12-27 22:25:16 KST — 전문판 refactor 이후 42개 대표 출력 재수집용 임시 감사 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — CI 전용 테스트 도구이며 사용자 UI/제품 기능을 변경하지 않음.
+- 대형 모듈: ACTIVE 21개 검사 일반·전문 리포트 생성 검증.
+- 작은 세부 모듈: `ReportTextAuditDumpTest.dumpRepresentativeReportsForAllTwentyOneAssessments`.
+- 사용자 요청/이유: Draft 18개 전문 리포트의 일반판 반복을 metric/meaning별 근거 요약으로 바꾼 뒤, 기존 refactor 이전의 42개 대표 출력만으로는 새 전문판 실제 문장을 검수할 수 없어 최신 생성 경로에서 다시 수집한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt`.
+- 기준 SHA: `ad2854665db0b32a6f66a5f960fdee52545a8b14`.
+- 변경: 기존에 성공적으로 사용한 21개 검사 합성 fixture 감사 harness를 재도입하고 파일 상단에 App page N/A 헤더를 추가했다. 일반·전문 본문을 CI stdout에 출력하는 임시 도구이며 검수 후 제거 예정. 질문·점수·제품 코드 변경 없음.
+- 결과 커밋: `99f78f4b5817e3042e204a41bff47378fe24235b`.
+- 검증 상태: 테스트 파일 저장 완료. Gradle stdout 표시 설정 및 새 HEAD CI는 다음 순서로 추가/실행 예정. APK 패키징 미실시.
