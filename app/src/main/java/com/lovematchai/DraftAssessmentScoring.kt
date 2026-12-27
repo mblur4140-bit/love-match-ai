@@ -1800,17 +1800,13 @@ internal object DraftAssessmentEngine {
         usesOrdinalMedian: Boolean
     ): String {
         val metric = professionalMetricLabel(domain)
-        val last = metric.lastOrNull()
-        val hasFinalConsonant = last != null &&
-            last in '\uAC00'..'\uD7A3' && (last.code - 0xAC00) % 28 != 0
-        val metricSubject = metric + if (hasFinalConsonant) "은" else "는"
         val countPhrase = "${domain.scoredCount}/${domain.total}개"
         val summaryVariant = domain.domain.hashCode() and 3
         val metricSummary = if (usesOrdinalMedian) {
             val category = value.toInt()
             when (summaryVariant) {
                 0 -> "${metric}의 중앙 응답 범주는 ${category}입니다. 점수화된 항목은 ${countPhrase}입니다."
-                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 중앙 범주가 ${category}로 나타났습니다."
+                1 -> "점수화된 $countPhrase 항목에서 중앙 응답 범주는 ${category}이며, 측정 기준은 $metric입니다."
                 2 -> "$countPhrase 항목의 $metric 응답을 보면, 중앙 범주는 ${category}입니다."
                 else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, ${metric}의 중앙 응답 범주는 ${category}입니다."
             }
@@ -1818,7 +1814,7 @@ internal object DraftAssessmentEngine {
             val mean = String.format(Locale.US, "%.2f", value)
             when (summaryVariant) {
                 0 -> "${metric}의 평균은 ${mean}입니다. 점수화된 항목은 ${countPhrase}입니다."
-                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 평균값이 ${mean}으로 나타났습니다."
+                1 -> "점수화된 $countPhrase 항목에서 평균은 ${mean}이며, 측정 기준은 $metric입니다."
                 2 -> "$countPhrase 항목의 $metric 값을 종합하면 평균은 ${mean}입니다."
                 else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, ${metric}의 평균은 ${mean}입니다."
             }
