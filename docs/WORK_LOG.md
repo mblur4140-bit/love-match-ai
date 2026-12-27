@@ -17344,3 +17344,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 537d23ec0d75bc5710724388f545f60bbb742286.
 - 결과 커밋 SHA: baa5bcbb74d0a4298c2c817c088e5bff3f977346 (CURRENT_WORK_STATE), 1c3f9d9639ebef6c829368c9f9fbafb7b3451a4b (MASTER_WORK_PLAN), 9c89898cb8e32899b4706222c8f3d05bd9dbd564 (RESUME).
 - 검증 상태: 문서 간 현재 작업 묶음·NEXT ACTION을 정합화했다. 코드/테스트 CI #3187 / 52034715962 및 #3188 / 52034745167은 마지막 확인 시 in_progress였으며, 성공으로 간주하지 않는다. 문서 변경은 앱 코드 테스트를 대신하지 않는다.
+
+
+## 2026-12-27 10:02:55.600 KST — 전문 리포트 광고 OFF 정책 조회 권한 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과·내 리포트 보관함의 전문 리포트 탭; N/A — Supabase RPC 권한 경계
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 접근 제어
+- 작은 세부 모듈: public.get_ad_runtime_config(), private.get_ad_runtime_config()
+- 사용자 요청/이유: 관리자 페이지에서 전문 리포트 열람 광고를 OFF로 설정해도 회원이 전문 리포트를 열 수 없는 문제를 수정한다.
+- 변경 파일: `supabase/migrations/20261227020000_fix_public_ad_runtime_config_permissions.sql`.
+- 변경 내용: 기존 public.get_ad_runtime_config()가 SECURITY INVOKER로 제한된 private.get_ad_runtime_config()를 호출하던 권한 오류 경로를 수정했다. 공개 RPC wrapper를 SECURITY DEFINER로 전환하고 search_path를 비워 객체 참조를 완전 수식했으며, anon/authenticated 실행 권한을 명시했다. 마이그레이션 마지막에 SECURITY DEFINER 속성과 두 역할의 EXECUTE 권한을 확인하는 SQL assertion을 추가했다. 반환 데이터는 기존 공개 광고 런타임 설정으로 한정되며 관리자 변경 RPC는 수정하지 않았다.
+- 기준 HEAD SHA: `ac0a3b728fc58f8fd795c0d3c9dc16171e0f057b`.
+- 결과 커밋 SHA: `71b96ec7e6953c723dc32e9d38910e82bca9ef79`.
+- 검증 상태: migration 소스와 권한 assertion을 정적 검토했다. 운영 Supabase에 migration을 적용하거나 anon/authenticated 실 RPC 호출을 수행하지 않았으므로 실제 운영 반영 및 전문 리포트 UI 접근은 아직 검증 대기다. 기준 HEAD의 Android CI #3193은 기존 리포트 회귀 테스트 441건 중 21건 실패로 종료됐으며 이 SQL migration과는 별도다. APK·실기기 검증은 수행하지 않았다.
