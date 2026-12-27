@@ -12,6 +12,54 @@ class DraftAssessmentBankTest {
         assertEquals(oldAnswers, normalizeDraftAnswerList(oldAnswers, 2))
     }
 
+    @Test fun ordinalFrequencyReportsDoNotExposeMeanBasedVisualIndex() {
+        val routes = listOf(125, 126, 129)
+        routes.forEach { route ->
+            val record = ArchivedAssessmentReport(
+                id = "ordinal-frequency-$route",
+                route = route,
+                title = "순서형 빈도 검사",
+                art = "sleep",
+                createdAt = 1L,
+                answered = 20,
+                total = 20,
+                preview = false,
+                sample = false,
+                generalHeading = "결과 요약",
+                generalText = "순서형 빈도 범주 대비",
+                professionalHeading = "심층 해석",
+                professionalText = "순서형 빈도 프로필",
+                sections = listOf(
+                    ArchivedReportSection(
+                        title = "영역 A · 빈도",
+                        answered = 5,
+                        total = 5,
+                        commonLines = listOf("빈도 · 증상 경험·생활 영향"),
+                        signal = null,
+                        ordinalSignal = 4
+                    ),
+                    ArchivedReportSection(
+                        title = "영역 B · 빈도",
+                        answered = 5,
+                        total = 5,
+                        commonLines = listOf("빈도 · 증상 경험·생활 영향"),
+                        signal = null,
+                        ordinalSignal = 1
+                    )
+                ),
+                disclaimer = "자기이해를 위한 결과입니다."
+            )
+
+            assertTrue("route=$route must not create arithmetic mean groups", reportDraftIndexGroups(record).isEmpty())
+            assertNull("route=$route must not expose mean section signal",
+                reportSectionSignal(record, record.sections.first()))
+            assertEquals("route=$route must expose ordinal median", 4,
+                reportOrdinalSectionSignal(record, record.sections.first()))
+            assertEquals("route=$route must expose both ordinal facets", 2,
+                reportOrdinalSignals(record).size)
+        }
+    }
+
     @Test fun ordinalBorderlineAgreementReportDoesNotExposeMeanBasedVisualIndex() {
         val record = ArchivedAssessmentReport(
             id = "ordinal-report",
