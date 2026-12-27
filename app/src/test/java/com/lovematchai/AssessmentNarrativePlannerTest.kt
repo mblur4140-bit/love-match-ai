@@ -218,7 +218,7 @@ class AssessmentNarrativePlannerTest {
             val professional = AssessmentNarrativeInsightComposer.compose(
                 consistent, professional = true
             ).single()
-            assertTrue(assessmentId, professional.contains("행동 영역의 측정값은 좁은 범위에 모여 있습니다."))
+            assertTrue(assessmentId, professional.contains("행동 경험 값이 좁은 범위에 모여, 이번 영역 안에서 선택 경향은 비교적 일정합니다."))
             assertTrue(assessmentId, professional.contains("측정값이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
             assertFalse(assessmentId, professional.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
             assertFalse(assessmentId, professional.contains("세부 주제 사이의 행동 경험 차이가 확인됩니다"))
@@ -281,6 +281,56 @@ class AssessmentNarrativePlannerTest {
         }
 
         assertEquals(cases.size, renderedLimits.distinct().size)
+    }
+
+    @Test fun consistentProfessionalInterpretationsUseMetricSpecificBoundaries() {
+        data class Case(
+            val assessmentId: String,
+            val title: String,
+            val meaning: String,
+            val metric: EvidenceMetric,
+            val expected: String
+        )
+        val cases = listOf(
+            Case(
+                "assessment-route-${Theme2Routes.BPD_TEST}", "관계 패턴 동의", "PATTERN_ENDORSEMENT",
+                EvidenceMetric.AGREEMENT, "동의 범주가 좁게 모여 제시된 설명 사이의 반응 차이는 크지 않습니다."
+            ),
+            Case(
+                "assessment-route-130", "외상 관련 생활 영향", "SYMPTOM_EXPERIENCE",
+                EvidenceMetric.IMPACT, "영향 범주가 좁게 모여 이 영역에서 다룬 생활 부담의 차이는 크지 않습니다."
+            ),
+            Case(
+                "assessment-route-125", "회복 지연 경험", "SYMPTOM_EXPERIENCE",
+                EvidenceMetric.FREQUENCY, "경험 빈도 범주가 좁게 모여 이 영역의 장면 사이에 큰 차이는 없습니다."
+            ),
+            Case(
+                "assessment-synthetic", "일상 부담", "IMPACT",
+                EvidenceMetric.IMPACT, "생활 영향 값이 좁은 범위에 모여, 이번 영역 안의 부담 수준은 비교적 고른 편입니다."
+            ),
+            Case(
+                "assessment-nbti", "관계 선택 방향", "PREFERENCE",
+                EvidenceMetric.DIRECTIONAL_PREFERENCE, "선호 방향 값이 좁은 범위에 모여, 이 영역에서 다룬 선택 기준은 비교적 일정합니다."
+            )
+        )
+
+        cases.forEach { case ->
+            val base = profile(listOf(
+                facet("consistent-metric", case.title, case.meaning, listOf(2.0, 2.0, 2.0), 3)
+            )).copy(assessmentId = case.assessmentId)
+            val measured = base.facets.map { facet ->
+                facet.copy(
+                    metric = case.metric,
+                    evidence = facet.evidence.map { it.copy(metric = case.metric) }
+                )
+            }
+            val report = AssessmentNarrativeInsightComposer.compose(
+                base.copy(facets = measured, evidence = measured.flatMap { it.evidence }),
+                professional = true
+            ).single()
+            assertTrue("${case.metric}: $report", report.contains(case.expected))
+            assertFalse(report.contains("측정값의 범위가 좁아 해당 영역 안에서 양상이 비교적 일정합니다."))
+        }
     }
 
     @Test fun centeredGeneralNarrativesNameTheMeasuredMetric() {
