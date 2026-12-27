@@ -18553,3 +18553,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `45d78de4765fa2c60eeefc7c07811c4c509cead5`.
 - 결과 커밋 SHA: `da84309029eff4a994d66c41314cf98c87e408f2`.
 - 검증 상태: 소스 저장 성공. CI 대기.
+
+
+## 2026-12-27T11:58:00+09:00 KST — 시그니처 배경을 개인 측정 패턴에 따라 변형
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 공통 시그니처 히어로 카드
+- 작은 세부 모듈: `NeonReportOverview` Canvas 궤적·입자 생성
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+- 사용자 요청/이유: 검사마다 같은 장식이 반복되지 않고 개인 결과마다 저장·공유할 만한 고유한 배경을 만든다.
+- 변경 내용: 히어로에 결정적 `signatureSeed` 입력을 추가하고, 실제 영역별 응답/측정값에서 산출한 시드에 따라 베지어 궤적의 곡률·위치와 입자 배치를 변형한다. 기존 21종 검사별 벡터 아트는 유지하고 측정값을 점수로 재해석하지 않는다.
+- 기준 HEAD SHA: `da84309029eff4a994d66c41314cf98c87e408f2`.
+- 결과 커밋 SHA: `3c03607dc98725f82fe9731e4036fe33d368495c`.
+- 검증 상태: 소스 저장 성공. CI 대기.
