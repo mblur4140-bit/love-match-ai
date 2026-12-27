@@ -17373,3 +17373,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `fb490751ff5795f32f8a18479a0ab80ed8f80352`.
 - 결과 커밋 SHA: `9a6cdbf6613e52bd43e291625246f06518e58f1a`.
 - 검증 상태: 테스트 소스 작성 및 기존 접근 정책 함수와의 연결을 정적 확인했다. CI 실행 결과는 대기 중이며 운영 Supabase migration 적용/실 RPC 호출/실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 10:03:41.761 KST — 광고 OFF 전문 리포트 차단 원인 및 재개 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트 상세; N/A — 서버 RPC 권한 정책 상태 문서
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 접근 제어
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14-18
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: 관리자 광고 OFF에도 전문 리포트가 차단되는 경로, 기존 앱 접근 판정과 서버 정책 조회 실패의 차이, 공개 RPC의 SECURITY INVOKER/private 함수 EXECUTE 권한 결함, 추가 migration 및 4개 회귀 테스트, 운영 DB 미적용·CI 대기 제한, 후속 검증 순서를 기록했다.
+- 기준 HEAD SHA: `f2becc52a3a0d08bedeba42b51d16c700aff87fc`.
+- 결과 커밋 SHA: `fa2e62344c302fe9d6691d7c764d9bd3cdbd541b`.
+- 검증 상태: 현재 작업 상태 문서에 실제 커밋 및 미검증 범위를 기록했다. 새 테스트 CI와 운영 Supabase 적용은 확인 대기다.
