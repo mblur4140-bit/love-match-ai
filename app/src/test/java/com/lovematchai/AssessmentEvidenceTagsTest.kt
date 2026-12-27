@@ -387,7 +387,7 @@ class AssessmentEvidenceTagsTest {
 
     @Test fun reportDomainParagraphsUseVariedNarrativeOpenings() {
         fun paragraphLeads(report: String, includedHeadings: Set<String>? = null): List<String> {
-            val headings = Regex("(?m)^(.+?)에서는\\n").findAll(report).toList()
+            val headings = Regex("(?m)^(.+?)에서는\n").findAll(report).toList()
             return headings.mapIndexedNotNull { index, match ->
                 val heading = match.groupValues[1]
                 if (includedHeadings != null && heading !in includedHeadings) return@mapIndexedNotNull null
@@ -1212,7 +1212,7 @@ class AssessmentEvidenceTagsTest {
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
             result.domains.filter { it.meanScore != null }.forEach { domain ->
-                val marker = "${domain.domain}에서는\\n"
+                val marker = "${domain.domain}에서는\n"
                 assertTrue("${test.title}: missing narrative heading ${domain.domain}", result.generalText.contains(marker))
                 assertTrue("${test.title}: missing professional heading ${domain.domain}", result.professionalText.contains(marker))
                 val generalLead = result.generalText.substringAfter(marker).lineSequence().firstOrNull().orEmpty()
