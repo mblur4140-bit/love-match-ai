@@ -18342,3 +18342,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `d190daf397e511889444e8e6fe5b8aa97851c951`.
 - 결과 커밋 SHA: `178098013052845bec3230c9a8d1d1ddf00f5b03`.
 - 검증 상태: 모듈 맵 저장 확인. 코드/테스트 CI 진행 중.
+
+
+## 2026-12-27T11:27:23+09:00 KST — OneStage 3개 검사 신규 설계 진행 상태 문서화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 ACTIVE 21개 리포트 작업 재개 상태
+- 대형 기능 모듈: OneStage 검사별 일반·전문 리포트 재설계 및 통합 검증
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14-30
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: NBTI·ADHD·사이코패시의 신규 분석 구성, 벡터 그래프 수정, 관련 테스트 및 남은 CI 검증을 다음 작업에서도 정확히 이어간다.
+- 변경 내용: 검사별 분석 구조, 영역 간 비합산 그래프, 테스트 파일과 각 변경 커밋, CI 대기 상태, 미검증 항목 및 다음 행동을 기록했다. ACTIVE 21개 리포트 완결이 여전히 최우선임을 명시했다.
+- 기준 HEAD SHA: `78f04f5ff07b03932c0e6b25dca4b8f80abeb2f5`.
+- 결과 커밋 SHA: `f6b1acc18b69940b1ccf3587f286049fbe47cccd`.
+- 검증 상태: 상태 문서 저장 확인. 최신 HEAD CI 재확인 전.
