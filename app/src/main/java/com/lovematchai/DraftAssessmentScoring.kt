@@ -1785,30 +1785,30 @@ internal object DraftAssessmentEngine {
         val metric = metricLabel(domain.metric)
         val meaningNote = when (domain.meaning) {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> if (professional) {
-                "해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."
+                "이 세부 장면의 경험만으로 영역 전체의 반복 양상을 판단하지 않습니다."
             } else {
-                "해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."
+                "이 장면의 경험만으로 영역 전체의 반복 양상이라고 볼 수는 없어요."
             }
             DraftSignalMeaning.PERSONAL_RESOURCE -> if (professional) {
-                "자원 신호는 해당 세부 주제의 근거에 한정해 해석해야 하며, 다른 상황에서도 일관되게 활용된다고 일반화할 근거는 제한적입니다."
+                "이 자원 신호는 해당 세부 주제에 한정해 해석하며, 다른 상황에서도 일관되게 활용된다고 일반화하지 않습니다."
             } else {
-                "자원 신호는 이 장면에 한정해 읽는 편이 정확해요. 다른 상황에서도 늘 활용된다고 단정할 근거는 아직 적어요."
+                "이 장면에서 확인되는 자원 신호이며, 다른 상황에서도 늘 활용된다고 일반화할 수는 없어요."
             }
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (professional) {
-                "특정 경험이나 선호 패턴은 아직 일부 장면에서만 뚜렷합니다."
+                "이 장면에서 나타난 패턴을 안정된 선호나 영역 전체의 반복 특성으로 확대하지 않습니다."
             } else {
-                "특정 경험이나 선호 패턴은 아직 일부 장면에서만 뚜렷합니다."
+                "이 장면에서 나타난 패턴만으로 늘 같은 선호가 이어진다고 볼 수는 없어요."
             }
             else -> if (professional) {
-                "이 영역의 특징을 판단하기에는 근거가 제한적입니다."
+                "근거가 제한적이므로 이 세부 주제의 범위를 넘어 일반화하지 않습니다."
             } else {
-                "이 영역의 특징을 판단하기에는 근거가 제한적이에요."
+                "근거가 아직 적어 이 영역 전체의 특징으로 일반화하지 않는 편이 정확해요."
             }
         }
         return if (professional) {
-            "점수화된 ${metric} 지표 ${domain.scoredCount}개의 측정값은 $level 범위입니다. $meaningNote 이 범위는 해당 세부 주제에서 해석할 수 있는 근거만 설명하며, 영역 전체의 반복 양상이나 개인의 안정된 특성으로 확대하지 않습니다."
+            "점수화된 ${metric} 지표 ${domain.scoredCount}개의 값은 $level 범위입니다. $meaningNote"
         } else {
-            "현재 확보된 ${domain.scoredCount}개 항목의 ${metric} 측정값은 $level 범위입니다. $meaningNote 근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."
+            "이 장면의 ${metric}은 $level 범위예요. $meaningNote"
         }
     }
 
