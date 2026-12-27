@@ -20174,3 +20174,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 변경 커밋: `6a4ba3f898087403c75575ee817ab95b11979998`.
 - 앱 페이지 매핑: 검사 허브·21개 검사 결과·내 리포트(11); 작은 단위는 위 통합 테스트 함수.
 - 검증 상태: GitHub 브랜치 반영 완료. 새 커밋 CI 실행 전이며 테스트 통과로 간주하지 않는다. APK 패키징 및 실제 Android 화면 렌더링 미실시.
+
+
+## 2026-12-27 17:18:00 KST — ACTIVE Draft 18개 응답 수준 회귀 테스트 통과 및 상태 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 현재 작업 묶음 상태 문서 갱신.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-87.
+- 사용자 요청/이유: 모든 Draft 검사에서 다양한 응답 조합이 일반·전문 서술에 반영되는지 검증하고 다음 감사 단계를 명확히 한다.
+- 결과: `everyDraftAssessmentProducesResponseSpecificGeneralAndProfessionalNarratives`가 Draft 18개 전부의 최소/최대 해석 응답 fixture에서 실제 점수화 영역 변화와 일반·전문 본문 차이를 검증하도록 추가됐다.
+- 검증: 테스트 커밋 `6a4ba3f898087403c75575ee817ab95b11979998`의 CI run `52079973766` completed/success. 상태 문서 반영 후 최신 HEAD `177e173dbb091e7c10f74033a2c5bd9ad46da614`의 CI는 별도 확인한다. APK 및 실기기 렌더링 미실시.
+- 기준 커밋: `9477ce3e444068f91acba550d0dd9c4d4628fd63`.
+- 결과 상태 문서 커밋: `177e173dbb091e7c10f74033a2c5bd9ad46da614`.
