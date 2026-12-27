@@ -261,7 +261,7 @@ class NeonAssessmentDesignTest {
         assertFalse(reportOneStageDomainsAreIndependent(118))
     }
 
-    @Test fun psychopathyOverallIndexWeightsEveryAnsweredQuestion() {
+    @Test fun weightedMeanHelperWeightsAnswersForComparableSignals() {
         val signals = listOf(
             ReportResponseSignal("자기중심성", 4.0, 7),
             ReportResponseSignal("물질·보상 지향", 0.0, 7),
