@@ -1790,9 +1790,9 @@ internal object DraftAssessmentEngine {
                 "해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."
             }
             DraftSignalMeaning.PERSONAL_RESOURCE -> if (professional) {
-                "활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."
+                "자원 신호는 해당 세부 주제의 근거에 한정해 해석해야 하며, 다른 상황에서도 일관되게 활용된다고 일반화할 근거는 제한적입니다."
             } else {
-                "활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."
+                "자원 신호는 이 장면에 한정해 읽는 편이 정확해요. 다른 상황에서도 늘 활용된다고 단정할 근거는 아직 적어요."
             }
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (professional) {
                 "특정 경험이나 선호 패턴은 아직 일부 장면에서만 뚜렷합니다."
