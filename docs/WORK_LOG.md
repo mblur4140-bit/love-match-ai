@@ -18297,3 +18297,33 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `0924edc324e2a6ca8505526a9aef75a5bbdc1ee6`.
 - 결과 커밋 SHA: `0235616c87b9d130a79fd81c6d7004525661f2f5`.
 - 검증 상태: 소스 정적 검토 및 저장 반영 확인. 컴파일·단위 테스트 CI 대기.
+
+
+## 2026-12-27T11:27:20+09:00 KST — 공통 가중 평균 함수의 척도 비교 가능성 주석 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 공통 리포트 시각화 유틸리티 주석
+- 대형 기능 모듈: 측정값 가중 평균 유틸리티
+- 작은 세부 모듈: reportResponseWeightedMean
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+- 사용자 요청/이유: ADHD·사이코패시의 서로 다른 영역 평균을 무조건 합산할 수 있다는 오해를 방지한다.
+- 변경 내용: 가중 평균 함수 주석에 동일한 측정 의미와 척도가 확인된 값만 결합해야 한다는 전제조건을 명시했다. ADHD·사이코패시 전문 그래프는 이 함수를 호출하지 않는다.
+- 기준 HEAD SHA: `0bac45e8d922b26a9e6c0ba006e24c3b300b0d0c`.
+- 결과 커밋 SHA: `edcbf94b55414bd27edfb8f5cb808bac173609b2`.
+- 검증 상태: 주석 수정 저장 확인. CI 대기.
+
+
+## 2026-12-27T11:27:21+09:00 KST — 가중 평균 테스트 명칭을 공통 유틸리티 의미로 정리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 공통 리포트 유틸리티 단위 테스트
+- 대형 기능 모듈: 측정값 가중 평균 회귀 테스트
+- 작은 세부 모듈: NeonAssessmentDesignTest.weightedMeanHelperWeightsAnswersForComparableSignals
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+- 사용자 요청/이유: 사이코패시 전체 지수처럼 보이던 과거 테스트 이름을 현재의 독립 영역 시각화 원칙과 일치시킨다.
+- 변경 내용: 테스트 함수명을 공통 가중 평균 유틸리티의 응답 수 가중 동작을 검증하는 이름으로 바꿨다. 테스트 로직과 함수 동작은 변경하지 않았다.
+- 기준 HEAD SHA: `edcbf94b55414bd27edfb8f5cb808bac173609b2`.
+- 결과 커밋 SHA: `324be49b3833cdeb2033213e618e28e7ac369625`.
+- 검증 상태: 테스트 이름 변경 저장 확인. CI 대기.
