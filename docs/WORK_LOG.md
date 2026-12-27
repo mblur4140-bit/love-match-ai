@@ -22470,3 +22470,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: metric-first/coverage-first 구조는 “경험 빈도의 중앙 응답 범주”, “생활 영향의 평균”처럼 주제어를 소유격으로 연결하고, evidence-first 구조는 주제어에 맞는 은/는 조사를 유지해 이중 주제 조사 문장을 방지했다.
 - 결과 커밋: `f2f3af7238b0c97f68cecdca43ee67e8df4cd65a`.
 - 검증 상태: 최신 코드 CI 실행 대기. 앞선 테스트 구조 검증 run 4122는 별도 상태 확인 대상. APK 패키징 없음.
+
+
+### 2026-12-28 01:05:47 KST — 측정 요약 변형 Kotlin 문자열 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalDomainEvidenceSummary` 문자열 템플릿.
+- 사용자 요청/이유: run 4122 컴파일에서 요약 문장 보간 변수명에 조사/접미사가 붙어 Kotlin이 다른 식별자로 해석하는 오류를 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `9aec184448672321a95339725a019e45c7f82f79`.
+- 변경: `$countPhrase입니다`, `$mean입니다`, `$mean로`를 중괄호 보간으로 교정해 각각 `${countPhrase}입니다`, `${mean}입니다`, `${mean}로`가 되도록 했다. 문장 내용과 점수 로직은 변경하지 않았다.
+- 결과 커밋: `5a2a8d126bbe901cf4cc689694e1693a8a86e65b`.
+- 검증 상태: run 4122 / `52134618825`는 위 컴파일 오류로 failed. 수정 커밋 CI 재실행 대기. APK 패키징 없음.
