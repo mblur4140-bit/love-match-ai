@@ -112,29 +112,29 @@ internal object AssessmentNarrativeStoryComposer {
     }
 
     private fun resourceContrastGeneral(metric: EvidenceMetric): String = when (metric) {
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 횟수는 상대적으로 적은 편이에요."
-        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 상대적으로 드문 편이에요."
-EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 상대적으로 낮은 편이에요."
-        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮아요."
-        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 되는 정도는 상대적으로 낮아요."
-        EvidenceMetric.DURATION -> "자원을 활용하는 기간은 상대적으로 짧은 편이에요."
-        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된다고 체감하는 정도는 상대적으로 낮아요."
-        EvidenceMetric.QUANTITY -> "자원 활용량은 상대적으로 적은 편이에요."
-        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호는 상대적으로 약해요."
-        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮기는 정도는 상대적으로 낮아요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 횟수가 상대적으로 적어요."
+        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 상대적으로 드물어요."
+EvidenceMetric.FREQUENCY -> "자원 활용 빈도가 상대적으로 낮아요."
+        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도가 상대적으로 낮아요."
+        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 되는 정도가 상대적으로 낮아요."
+        EvidenceMetric.DURATION -> "자원을 활용하는 기간이 상대적으로 짧아요."
+        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된다고 체감하는 정도가 상대적으로 낮아요."
+        EvidenceMetric.QUANTITY -> "자원 활용량이 상대적으로 적어요."
+        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호가 상대적으로 약해요."
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮기는 정도가 상대적으로 낮아요."
     }
 
     private fun resourceContrastProfessional(metric: EvidenceMetric): String = when (metric) {
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기의 발생 횟수 응답은 상대적으로 낮은 편이었습니다."
-        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 보고 횟수는 상대적으로 낮은 편이었습니다."
-EvidenceMetric.FREQUENCY -> "자원 활용 빈도 응답은 상대적으로 낮은 편이었습니다."
-        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮은 편이었습니다."
-        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도에 관한 응답은 상대적으로 낮은 편이었습니다."
-        EvidenceMetric.DURATION -> "자원 활용 기간은 상대적으로 짧은 편이었습니다."
-        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된 체감 강도는 상대적으로 낮은 편이었습니다."
-        EvidenceMetric.QUANTITY -> "자원 활용량 응답은 상대적으로 낮은 편이었습니다."
-        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호 응답은 상대적으로 약한 편이었습니다."
-        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원 관련 행동 실행 정도에 관한 응답 수준은 상대적으로 낮은 편이었습니다."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 횟수는 상대적으로 적었습니다."
+        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 상대적으로 드물었습니다."
+EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 상대적으로 낮았습니다."
+        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮았습니다."
+        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 되는 정도는 상대적으로 낮았습니다."
+        EvidenceMetric.DURATION -> "자원을 활용하는 기간은 상대적으로 짧았습니다."
+        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된다고 체감하는 정도는 상대적으로 낮았습니다."
+        EvidenceMetric.QUANTITY -> "자원 활용량은 상대적으로 적었습니다."
+        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호는 상대적으로 약했습니다."
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮기는 정도는 상대적으로 낮았습니다."
     }
 
     /**
