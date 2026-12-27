@@ -374,7 +374,7 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     if(signals.size<3) return
     val colors=signalColors
     Canvas(Modifier.fillMaxWidth().height(232.dp)) {
-        val radius=minOf(size.width*.265f,size.height*.315f)
+        val radius=minOf(size.width*.33f,size.height*.38f)
         val center=Offset(size.width/2f,size.height/2f)
         fun vertex(index:Int,fraction:Float): Offset {
             val a=-Math.PI/2+2*Math.PI*index/signals.size
@@ -393,42 +393,17 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
         drawPath(profile,Brush.linearGradient(listOf(n.cyan.copy(alpha=.30f),n.violet.copy(alpha=.32f))))
         drawPath(profile,n.cyan.copy(alpha=.16f),style=Stroke(7.dp.toPx(),cap=StrokeCap.Round))
         drawPath(profile,Brush.linearGradient(listOf(n.cyan,n.violet)),style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
-        val labelPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color=android.graphics.Color.WHITE
-            textSize=10.dp.toPx()
-            typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
-        }
         val indexPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color=android.graphics.Color.WHITE
             textSize=9.dp.toPx()
             textAlign=Paint.Align.CENTER
             typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
         }
-        val maxLabelWidth=size.width*.27f
         signals.forEachIndexed { i, signal ->
             val valuePoint=vertex(i,(signal.mean/4.0).toFloat())
             val color=colors[i%colors.size]
             drawCircle(color.copy(alpha=.24f),7.dp.toPx(),valuePoint)
             drawCircle(n.ink,3.dp.toPx(),valuePoint)
-            val angle=-Math.PI/2+2*Math.PI*i/signals.size
-            val ux=cos(angle).toFloat()
-            val uy=sin(angle).toFloat()
-            val labelPoint=vertex(i,1.20f)
-            labelPaint.textAlign=when {
-                ux>.28f -> Paint.Align.LEFT
-                ux<-.28f -> Paint.Align.RIGHT
-                else -> Paint.Align.CENTER
-            }
-            val raw=signal.title
-            val fitted=android.text.TextUtils.ellipsize(
-                raw,labelPaint,maxLabelWidth,android.text.TextUtils.TruncateAt.END).toString()
-            val x=(labelPoint.x+ux*3.dp.toPx()).coerceIn(4.dp.toPx(),size.width-4.dp.toPx())
-            val y=(labelPoint.y+when {
-                uy<-.45f -> -3.dp.toPx()
-                uy>.45f -> labelPaint.textSize+3.dp.toPx()
-                else -> labelPaint.textSize*.35f
-            }).coerceIn(labelPaint.textSize,size.height-3.dp.toPx())
-            drawContext.canvas.nativeCanvas.drawText(fitted,x,y,labelPaint)
             val axisMarker=vertex(i,1.04f)
             drawCircle(color,7.dp.toPx(),axisMarker)
             drawContext.canvas.nativeCanvas.drawText((i+1).toString(),
