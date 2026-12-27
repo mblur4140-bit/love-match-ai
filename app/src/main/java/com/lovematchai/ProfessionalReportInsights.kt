@@ -292,11 +292,124 @@ internal object ProfessionalReportQuestionCatalog {
         )
     )
 
+    private fun ids(prefix: String, vararg ranges: IntRange): Set<String> =
+        ranges.flatMap { range -> range.map { prefix + it.toString().padStart(2, '0') } }.toSet()
+
+    /** Exact source-question links transcribed from REPORT_21_PUBLIC_QUESTIONS.md. */
+    val evidenceIdsByRoute: Map<Int, List<Set<String>>> = mapOf(
+        114 to listOf(ids("NBTI-", 1..80), ids("NBTI-", 1..80), ids("NBTI-", 1..80)),
+        115 to listOf(
+            ids("ADHD-", 1..3, 19..20),
+            ids("ADHD-", 4..9, 16..18, 21..24, 29..30),
+            ids("ADHD-", 1..30)
+        ),
+        116 to listOf(
+            ids("PSY-", 1..35),
+            ids("PSY-", 1..21, 28..33),
+            ids("PSY-", 8..14, 22..27, 30..35)
+        ),
+        118 to listOf(
+            ids("MOOD-", 1..12, 14..19),
+            ids("MOOD-", 1..3, 10..12, 14..15, 19..19),
+            ids("MOOD-", 10..13, 19..19)
+        ),
+        119 to listOf(
+            ids("ANX-", 1..19),
+            ids("ANX-", 1..3, 13..14),
+            ids("ANX-", 10..12, 19..19)
+        ),
+        120 to listOf(
+            ids("OCD-", 1..12, 14..20),
+            ids("OCD-", 1..12, 14..20),
+            ids("OCD-", 1..13, 14..20)
+        ),
+        121 to listOf(
+            ids("SOC-", 1..20),
+            ids("SOC-", 1..3, 13..14),
+            ids("SOC-", 4..9, 15..18)
+        ),
+        122 to listOf(
+            ids("ATT-A", 1..12) + ids("ATT-V", 1..12),
+            ids("ATT-A", 1..12) + ids("ATT-V", 1..12),
+            ids("ATT-A", 1..12) + ids("ATT-V", 1..12)
+        ),
+        123 to listOf(
+            ids("SE-", 1..4, 9..12, 17..17, 19..19),
+            ids("SE-", 13..16, 20..20),
+            ids("SE-", 5..8, 18..18)
+        ),
+        124 to listOf(
+            ids("STR-", 1..8, 17..18),
+            ids("STR-", 13..16, 20..20),
+            ids("STR-", 9..12, 19..19)
+        ),
+        125 to listOf(
+            ids("BO-", 1..8, 17..18),
+            ids("BO-", 2..2, 4..4, 17..17),
+            ids("BO-", 9..16, 19..20)
+        ),
+        126 to listOf(
+            ids("SL-", 1..20),
+            ids("SL-", 1..10, 19..19),
+            ids("SL-", 5..8, 9..20)
+        ),
+        127 to listOf(
+            ids("ALC-", 1..3, 13..14),
+            ids("ALC-", 6..9, 11..11, 17..18, 20..20),
+            ids("ALC-", 10..12, 19..20)
+        ),
+        128 to listOf(
+            ids("ATE-", 1..4, 17..17),
+            ids("ATE-", 5..12, 18..19),
+            ids("ATE-", 13..16, 20..20)
+        ),
+        129 to listOf(
+            ids("PAN-", 1..4, 17..19),
+            ids("PAN-", 1..1, 16..17),
+            ids("PAN-", 5..12, 20..23)
+        ),
+        130 to listOf(
+            ids("TR-", 1..24),
+            setOf("TR-00", "TR-03", "TR-07"),
+            ids("TR-", 13..16, 24..24)
+        ),
+        131 to listOf(
+            ids("BIP-", 1..12, 18..23),
+            ids("BIP-", 1..24),
+            ids("BIP-", 13..17, 24..24)
+        ),
+        132 to listOf(
+            ids("BPD-", 1..4, 13..15),
+            ids("BPD-", 5..8, 16..18),
+            setOf("BPD-25") + ids("BPD-", 9..10, 19..20, 24..24)
+        ),
+        133 to listOf(
+            ids("EMO-", 1..8, 13..16),
+            ids("EMO-", 9..12, 17..20),
+            ids("EMO-", 1..20)
+        ),
+        134 to listOf(
+            ids("EMP-", 1..8, 13..16),
+            ids("EMP-", 9..12, 17..23),
+            ids("EMP-", 11..12, 19..23)
+        ),
+        135 to listOf(
+            ids("AUT-", 1..14, 18..21),
+            ids("AUT-", 15..17, 22..23),
+            ids("AUT-", 1..23)
+        )
+    )
+
+    fun evidenceIds(route: Int, questionIndex: Int): Set<String> =
+        evidenceIdsByRoute[route]?.getOrNull(questionIndex).orEmpty()
+
     init {
         require(byRoute.size == 21)
         require(byRoute.values.sumOf { it.size } == 63)
         require(byRoute.values.all { it.size == 3 })
         require(byRoute.values.flatten().map { it.question }.distinct().size == 63)
+        require(evidenceIdsByRoute.keys == byRoute.keys)
+        require(evidenceIdsByRoute.values.all { it.size == 3 && it.all { ids -> ids.isNotEmpty() } })
     }
 }
 
@@ -305,31 +418,47 @@ internal object ProfessionalReportInsightBuilder {
         if (record.preview || record.sample) return emptyList()
         val specs = ProfessionalReportQuestionCatalog.byRoute[record.route] ?: return emptyList()
         return specs.mapIndexed { index, spec ->
-            val measures = measures(record)
-            val comparisonMeasures = if (index == 1) comparisonMeasures(record, measures) else measures
-            val referencedMeasures = if (index == 1) comparisonMeasures else measures
-            val evidenceIds = referencedMeasures.flatMap { it.evidenceIds }.distinct().sorted()
+            val allMeasures = measures(record)
+            val expectedIds = ProfessionalReportQuestionCatalog.evidenceIds(record.route, index)
+            val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
+            val relevantMeasures = if (hasStoredIds && expectedIds.isNotEmpty()) {
+                allMeasures.filter { measure -> measure.evidenceIds.any { it in expectedIds } }
+            } else allMeasures
+            val comparisonMeasures = if (index == 1) comparisonMeasures(record, relevantMeasures, expectedIds) else relevantMeasures
+            val actualIds = record.sections.flatMap { it.evidenceIds }.toSet()
+            val evidenceIds = if (hasStoredIds && expectedIds.isNotEmpty()) {
+                expectedIds.intersect(actualIds).sorted()
+            } else {
+                (if (index == 1) comparisonMeasures else relevantMeasures).flatMap { it.evidenceIds }.distinct().sorted()
+            }
             val evidenceNote = when {
-                record.sections.none { it.evidenceIds.isNotEmpty() } ->
-                    "이전 보관 기록에는 문항 ID가 저장되지 않아 세부 근거 연결을 재구성할 수 없습니다."
-                evidenceIds.isEmpty() && index == 1 ->
-                    "동일 척도 비교에 필요한 근거가 부족하거나 기준이 달라 비교를 표시하지 않았습니다."
+                !hasStoredIds ->
+                    "이전 보관 기록에는 문항 ID가 저장되지 않아 질문별 근거 coverage를 재구성할 수 없습니다."
+                expectedIds.isEmpty() ->
+                    "이 질문에 연결할 직접 문항 ID가 아직 지정되지 않았습니다."
                 evidenceIds.isEmpty() ->
-                    "현재 영역 요약에서 직접 연결할 문항 ID를 확인하지 못했습니다."
-                else -> "연결된 근거 문항 ${evidenceIds.size}개 · ${evidenceIds.take(6).joinToString(", ")}${if (evidenceIds.size > 6) " 외 ${evidenceIds.size - 6}개" else ""}"
+                    "연결 대상 문항 중 응답 근거를 확인하지 못했습니다. 미응답 또는 기록 이전 버전일 수 있습니다."
+                else -> {
+                    val coverage = (evidenceIds.size * 100.0 / expectedIds.size).roundToInt()
+                    "질문 관련 근거 문항 ${evidenceIds.size}/${expectedIds.size}개 · coverage $coverage% · ${evidenceIds.take(6).joinToString(", ")}${if (evidenceIds.size > 6) " 외 ${evidenceIds.size - 6}개" else ""}"
+                }
+            }
+            val insufficientEvidence = hasStoredIds && expectedIds.isNotEmpty() && evidenceIds.size < 3
+            val answer = if (insufficientEvidence) {
+                "이 질문에 직접 연결된 응답 근거가 ${evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
+            } else when (index) {
+                0 -> personalProfile(record, relevantMeasures)
+                1 -> personalContrast(record, relevantMeasures, expectedIds)
+                else -> personalApplication(record, spec.applicationFocus, relevantMeasures)
             }
             ProfessionalReportInsight(
                 questionNumber = index + 1,
                 question = spec.question,
-                personalAnswer = when (index) {
-                    0 -> personalProfile(record, measures)
-                    1 -> personalContrast(record, measures)
-                    else -> personalApplication(record, spec.applicationFocus, measures)
-                },
-                comparison = if (index == 1) personalContrast(record, measures) else "",
+                personalAnswer = answer,
+                comparison = if (index == 1) personalContrast(record, relevantMeasures, expectedIds) else "",
                 expertNote = spec.expertNote,
                 measures = when (index) {
-                    0 -> measures
+                    0 -> relevantMeasures
                     1 -> comparisonMeasures
                     else -> emptyList()
                 },
@@ -407,7 +536,8 @@ internal object ProfessionalReportInsightBuilder {
 
     private fun personalContrast(
         record: ArchivedAssessmentReport,
-        measures: List<ProfessionalReportMeasure>
+        measures: List<ProfessionalReportMeasure>,
+        expectedIds: Set<String>
     ): String {
         if (record.route == 114) {
             return "네 축은 서로 다른 선호 차원이므로 축 사이의 높낮이를 순위처럼 비교하지 않습니다. 현재 보관된 요약에는 문항별 선택 분포가 없어, 같은 축 안에서 상황별 일관성이나 중간 선택 비중까지는 재구성할 수 없습니다."
@@ -417,6 +547,7 @@ internal object ProfessionalReportInsightBuilder {
         }
         val grouped = record.sections.mapNotNull { section ->
             if (section.answered < 3) return@mapNotNull null
+            if (expectedIds.isNotEmpty() && section.evidenceIds.none { it in expectedIds }) return@mapNotNull null
             val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
                 ?.takeIf { it.size == 2 } ?: return@mapNotNull null
             val continuous = reportSectionSignal(record, section)
@@ -427,17 +558,19 @@ internal object ProfessionalReportInsightBuilder {
                 else -> null
             }
         }.groupBy { it.first }
-        val best = grouped.values.filter { it.size >= 2 }
-            .maxByOrNull { rows -> rows.maxOf { it.third } - rows.minOf { it.third } }
-        if (best != null) {
-            val high = best.maxByOrNull { it.third }!!
-            val low = best.minByOrNull { it.third }!!
-            val gap = high.third - low.third
-            val metric = best.first().first
-            if (gap < 0.000001) {
-                return "같은 '$metric' 기준으로 비교 가능한 영역들은 현재 동일한 값으로 나타납니다. 차이가 확인되지 않는다는 점도 결과의 일부이며, 다른 척도와 섞어 순위를 만들지 않습니다."
-            }
-            return "같은 '$metric' 기준에서 ${high.second}은 ${formatMeasure(high.third)}, ${low.second}은 ${formatMeasure(low.third)}입니다. 두 값의 차이는 ${formatMeasure(gap)}이며, 이 비교는 해당 척도 안의 응답 차이만 설명합니다."
+        val comparableGroups = grouped.values.filter { it.size >= 2 }
+        if (comparableGroups.isNotEmpty()) {
+            return comparableGroups.joinToString(" · ") { group ->
+                val high = group.maxByOrNull { it.third }!!
+                val low = group.minByOrNull { it.third }!!
+                val gap = high.third - low.third
+                val metric = group.first().first
+                if (gap < 0.000001) {
+                    "같은 '$metric' 기준의 비교 영역은 동일한 값입니다."
+                } else {
+                    "'$metric' 기준에서 ${high.second} ${formatMeasure(high.third)}, ${low.second} ${formatMeasure(low.third)} (차이 ${formatMeasure(gap)})"
+                }
+            } + ". 각 비교는 해당 metric·meaning 안에서만 해석하며 다른 척도 간 순위를 만들지 않습니다."
         }
         if (record.route == 115 || record.route == 116) {
             return "각 영역은 0–4 자체 응답 척도로 표시되지만 서로 다른 행동 주제를 측정합니다. 나란히 살펴볼 수는 있어도 하나의 총점·위험도·능력 순위로 환산하지 않습니다."
@@ -450,11 +583,13 @@ internal object ProfessionalReportInsightBuilder {
 
     private fun comparisonMeasures(
         record: ArchivedAssessmentReport,
-        measures: List<ProfessionalReportMeasure>
+        measures: List<ProfessionalReportMeasure>,
+        expectedIds: Set<String>
     ): List<ProfessionalReportMeasure> {
         if (record.route == 114 || record.route == 122) return measures
         val grouped = record.sections.mapNotNull { section ->
             if (section.answered < 3) return@mapNotNull null
+            if (expectedIds.isNotEmpty() && section.evidenceIds.none { it in expectedIds }) return@mapNotNull null
             val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
                 ?.takeIf { it.size == 2 } ?: return@mapNotNull null
             val value = reportSectionSignal(record, section)
@@ -462,12 +597,8 @@ internal object ProfessionalReportInsightBuilder {
                 ?: return@mapNotNull null
             Triple(descriptor.joinToString(" · "), section.title.substringBefore(" · "), value)
         }.groupBy { it.first }
-        val best = grouped.values.filter { it.size >= 2 }
-            .maxByOrNull { rows -> rows.maxOf { it.third } - rows.minOf { it.third } }
-        if (best != null) {
-            val labels = best.map { it.second }.toSet()
-            return measures.filter { it.title in labels }
-        }
+        val labels = grouped.values.filter { it.size >= 2 }.flatten().map { it.second }.toSet()
+        if (labels.isNotEmpty()) return measures.filter { it.title in labels }
         return if (record.route in setOf(114, 115, 116, 122)) measures else emptyList()
     }
 
