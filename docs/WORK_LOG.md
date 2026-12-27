@@ -22288,3 +22288,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 실제 facet명 `걱정의 확장과 지속`의 안정적 hash variant 1에 맞춰 두 assertion을 “때 나타나는 반응을 확인합니다”로 갱신했다. 생산 코드·점수·측정 의미는 변경하지 않았다.
 - 결과 커밋: `b42e12b74435b5b17aea85d40eeb192c37bf4312`.
 - 검증 상태: 테스트 저장 확인. CI 대기.
+
+
+### 2026-12-28 00:35:22 KST — CURRENT_WORK_STATE 14-102 문장력 감사 재개 지점 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 일반·전문 리포트 작업 상태 문서.
+- 대형 기능 모듈: ACTIVE 21개 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-102.
+- 사용자 요청/이유: 도입 구조 다양화와 전문 영역 장면 문장 반복 완화의 변경·실패·후속 검증 상태를 다음 세션에도 정확히 이어간다.
+- 수정 파일: `docs/CURRENT_WORK_STATE.md`.
+- 기준 SHA: `0a116556e1cca4d898f95622680511cc359d60b7`.
+- 변경: 전문 장면 52/77 facet 반복 구조, 4개 안정적 변형, 일반판 5개 도입 재작성, 18개 첫 문장 고유성, run 4080 실패 원인과 테스트 기대값 정정, 최신 run 4090 대기 및 다음 행동을 14-102에 기록했다. 완료 판정이나 화면 QA 통과로 표시하지 않았다.
+- 결과 커밋: `ef79867a5d1a8dad3db1ec41a06f605b6ceeb7fb`.
+- 검증 상태: 상태 문서 저장 확인. run 4090 결과는 대기.
