@@ -23912,3 +23912,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 3527cbfbb2a76bb80603986e7322b5fe7144ac8a.
 - 결과 소스 커밋 SHA: b0c8022534f3876371c60879f56dae9f1828801d.
 - 검증 상태: 소스 수정 저장 및 WORK_LOG append-only 기록 완료. 기존 실패는 stressQuestionTwoShowsBurdenAndResourcesWithoutCrossMeaningComparison assertion 1건이며, 새 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:39:14 KST — 자존감·수면 Q&A의 측정 가능 범위와 문항 연결 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 자존감·자기존중감 / 수면 패턴·수면의 질 검사 → 전문 리포트
+- 대형 기능 모듈: 질문별 측정 영역과 실제 문항 근거
+- 작은 세부 모듈: `evidenceIdsByRoute[123/126]`, 수면 Q2 질문 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 자존감 Q1/Q2는 질문에 명시된 네 facet 중 일부만 연결되어 긍정 자원과 취약 신호의 대비를 충분히 분석하지 못했다. 수면 Q2는 질문은행에 없는 '수면 시간'을 실제 측정한 것처럼 표현하고, 낮 기능 문항을 근거에서 누락했다.
+- 변경 내용: 자존감 Q1/Q2는 SE-01~20 전체 네 facet을 연결하고, Q3는 자기 신뢰를 직접 다루는 SE-05~08/18을 유지한다. 수면 Q2는 '잠들기·수면 유지'와 회복감·낮 기능의 차이로 문구를 바꾸고 SL-01~04/09~16/19~20을 연결한다. 수면 Q3는 SL-01~20 전체를 연결한다. 실제 수면 시간(시간 단위)은 측정되지 않으므로 추정하지 않는다.
+- 기준 커밋 SHA: `af4c7853534a972e4b3ef01ef397310a1f7b20ec`.
+- 결과 소스 커밋 SHA: `69f859626f65bc38ffc17e25c3c1a3a5f9f03a73`.
+- 결과 테스트 커밋 SHA: `7486f1390a1462cf3fe11b1aaeedc48d63be0c7d`.
+- 결과 문서 커밋 SHA: `821a13bf385a4bea66439f17eaf5df37a8561116`.
+- 검증 상태: 코드·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
