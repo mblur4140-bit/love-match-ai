@@ -21638,3 +21638,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 검증: run 3987 SHA `bd6457193ece5735b9198fcaa9fd2f1ea92a6605` completed/success; 최신 HEAD 문서 로그 SHA `137d708bfcbd4cd770dc83a57d38e7d4c3560a2d`의 run 3988 (`52117902976`) completed/success. `:app:testDebugUnitTest` 및 canonical source 검증 성공. APK 패키징 없음.
 - 합성 fixture 한계: 대표 fixture 42개는 실제 회원 데이터가 아니며 가능한 모든 응답 조합, 미응답·반대 신호·사용자별 결과를 전부 검증하지 않는다.
 - 남은 미검증: 42개 실제 Android 카드·벡터 그래프 렌더링, 줄바꿈·간격·스크롤·가독성 및 실기기 QA.
+
+
+### 2026-12-27 22:51:09 KST — 임시 Gradle 표준출력 설정 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — CI 테스트 로깅 설정 정리, 제품 UI/빌드 동작 변경 없음.
+- 대형 모듈: Android Gradle unit-test configuration.
+- 작은 세부 모듈: `tasks.withType<Test>().testLogging.showStandardStreams` 임시 블록.
+- 사용자 요청/이유: 전문판 refactor 후 42개 대표 본문 재수집과 2차 문장 감사가 끝나 임시 CI 출력 노출 설정을 제거한다.
+- 수정 파일: `app/build.gradle.kts`.
+- 기준 SHA: `1789ec7ff40deac15d956f9484a4302f10812191`.
+- 변경: 임시 `showStandardStreams = true` 테스트 로깅 블록을 제거해 기존 Gradle 설정으로 복원했다. APK task는 실행하지 않는다.
+- 결과 커밋: `5a7c4a7abbb64c9fd7c71ef0a7366742d7365fbd`.
+- 검증 상태: 설정 복원 저장 완료. 최신 HEAD CI 예정. APK 패키징 미실시.
