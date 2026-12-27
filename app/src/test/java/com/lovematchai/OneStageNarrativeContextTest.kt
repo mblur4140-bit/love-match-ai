@@ -29,7 +29,7 @@ class OneStageNarrativeContextTest {
         )
 
         assertTrue(result.generalText.contains("세부 경험의 차이"))
-        assertTrue(result.generalText.contains("실행 부담은 낮은 쪽 응답이 더 많아요."))
+        assertTrue(result.generalText.contains("실행 부담은 낮은 편이에요."))
         assertFalse(result.generalText.contains("다만 1개 문항에서는 실행 부담이 크다고 답했어요."))
         assertFalse(result.professionalText.contains("양끝 집중형"))
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
@@ -93,7 +93,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 두드러지지 않았습니다."))
+        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 두드러지지 않았습니다."))
         assertTrue(result.generalText.contains("상대의 감정 신호를 알아차리고 반응하는 과정이 비교적 자연스럽게 나타납니다."))
         assertTrue(result.generalText.contains("대화의 오해를 줄이는 데 보탬"))
         assertFalse(result.generalText.contains("잠시 확인하고 묻는 행동이 관계를 이해하는 데 도움이 될 수 있습니다."))
@@ -182,7 +182,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-HIGH"), listOf(2, 2, 2)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 비교적 뚜렷하게 나타났습니다."))
         assertTrue(result.generalText.contains("상대의 감정을 알아차리는 일과 그 감정에 반응하는 일은 별개의 과정입니다."))
         assertFalse(result.generalText.contains("냉담한 사람입니다"))
     }
@@ -262,7 +262,7 @@ class OneStageNarrativeContextTest {
                 "답변을 바탕으로", "질문에서 드러난", "답변에서 드러난",
                 "응답에서 나타난", "응답에서 확인된", "검토한 결과",
                 "분석해 보면", "문항 사이에서 드러난 차이", "문항 간 응답 구조", "문항별", "문항 간", "이번 응답에서", "이번 응답은",
-                "동일한 측정 기준의"
+                "같은 기준으로 산출한"
             )
             forbidden.forEach { phrase ->
                 assertFalse("\${test.name}: report must not narrate the completed test process: $phrase",
