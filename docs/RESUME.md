@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `b4be627850d1e2e53756d1a8839085514eaf4398` (공감 의미 태그·경계 발견 코드 SHA `ad88c7f9059036e9f3a0f4f0e14637a3eddf9521` 포함, WORK_LOG 반영 완료); 해당 HEAD의 push CI #3464 / `52053343687`는 마지막 확인 시 in_progress.
+- 마지막 확인 live HEAD: `e3a275b84380553f037df8104fcc4b9137794b3d` (공감 후 정서 회복 3문항·세부 태그·교차 발견·저장 답변 세션 전환 및 문서/로그 반영); 코드 SHA `ba07039e8c2e822e5bf5074c47de6ff9796f2ea0`의 #3475 / `52055092098` completed/success, 현재 HEAD #3476 / `52055134304` completed/success.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 검사를 마친 사실을 알고 있으므로 검사·질문·답변·응답 과정을 다시 언급하지 않고, 분석 결과의 의미를 직접 서술한다. 현재 진행·수정·CI 상태는 `docs/CURRENT_WORK_STATE.md` 14-17절을 기준으로 한다.
+공감 검사 EMP-01~23의 세부 의미 태그와 공감 후 정서 회복 3문항을 추가했다. 공감 부담과 회복 자원이 함께 높을 때만 비인과적 교차 발견을 표시하고, EMP-11/12/19/20의 행동·경계 서사는 별도 네 근거로 선별한다. 기존 저장 답변은 새 문항 수만큼 미응답을 채우며, 이미 보관된 완료 리포트는 새 reportId로 분리해 보존한다. 최신 코드 CI #3475 및 문서 HEAD CI #3476 모두 success. 상세는 `docs/CURRENT_WORK_STATE.md` 14-46절.
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
@@ -48,12 +48,13 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 
 ## 다음 실행 순서
 
-1. live branch HEAD와 해당 SHA의 push CI를 확인한다. #3187/#3188의 고정 SHA별 결과를 확인하고 docs-only 커밋과 source/test SHA를 혼동하지 않는다.
-2. 프로필 생명주기 감사는 완료 상태다. 상세 근거는 `docs/CURRENT_WORK_STATE.md` 11절을 확인한다.
-3. ACTIVE 리포트 다듬기 1차 3단계는 완료 상태다. route 123의 대비 문장 수정과 회귀 테스트, ACTIVE 21 및 연계 리포트 교차 감사의 근거는 `docs/CURRENT_WORK_STATE.md` 12절을 확인한다.
-4. 사용자 확정 우선순위: ACTIVE 21개 검사 전체의 일반·전문 리포트 전수 완결을 먼저 수행한다. 12절의 route 123 및 기존 교차 감사 결과는 재사용하고 이미 완료된 검토를 반복하지 않는다.
-5. 리포트 전수 완료 조건은 CURRENT_WORK_STATE 13절 및 AI_WORK_RULES.md의 “리포트 우선 완결 게이트”를 따른다. 현재는 메타 재언급 금지 적용 후 남은 Planner/Draft/OneStage 원문을 직접 고치고, 일반·전문 정보 깊이와 벡터 그래프의 설명 가치를 강화한다. 완료 전에는 비리포트 감사로 넘어가지 않는다.
-6. 직전 공통 기반 변경: SHA 4803e76f28583c5d88ca91a569776e90ec2cd5b3의 run #2982 success; SHA 76710c5aa391d592fde1cab4ae75d680a3be6324의 run #2984 failure(테스트 async 스코프 컴파일 오류); 수정 SHA 10d5ce74cf62c62c2a8a47f22650e78814912882의 run #2988 / 52019531041은 마지막 확인 시 in_progress. 리포트 우선 단계 중에는 이 CI 결과 확인 외에 비리포트 작업을 보류한다.
+1. live `theme2-current` HEAD `e3a275b84380553f037df8104fcc4b9137794b3d`와 해당 SHA의 push CI #3476 / `52055134304` completed/success를 확인한다. 코드 SHA #3475 / `52055092098`도 completed/success다.
+2. `docs/CURRENT_WORK_STATE.md` 14-46, `docs/RESUME.md`, `docs/WORK_LOG.md` 최신 항목, `docs/APP_PAGE_MODULE_MAP.md`의 공감 검사 매핑을 확인한다.
+3. 공감 23문항 일반·전문 생성 결과에서 EMP-21~23의 새 영역 제목·장면·근거 수·회복 서사와 EMP-09/10 부담 대비가 정확히 연결되는지 검토한다. EMP-17/18의 2문항 영역은 반복 근거 기준 미달로 별도 표시한다.
+4. ACTIVE 21개 각 검사에 대해 특별 발견 후보, 필요한 근거 문항, 의미 태그, 일반/전문 차별화, 부족한 질문·태그를 매트릭스로 확장한다. 기존 질문으로 구분 가능한 항목은 재사용하고, 새 질문은 측정 차이가 명확한 경우에만 추가한다.
+5. 일반·전문 42개 리포트 생성 경로의 제목-본문 정합성, 문항/응답 재인용 금지, 근거 수·안전 경계, 벡터 그래프와 본문 설명 연결을 검사별로 확인한다.
+6. 출시 전 데이터 보존 원칙에 따라 질문/스키마 변경 시 기존 보관 스냅샷, rememberSaveable 답변 복원, 새 reportId 분리를 회귀 검증한다.
+7. 각 묶음의 소스/테스트/문서 diff, WORK_LOG, 최신 HEAD CI를 확인한다. APK 패키징·실기기 검증은 사용자가 별도 요청하기 전 수행하지 않는다.
 
 ## 최신 감사 추가 사항
 
@@ -70,9 +71,9 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 
 ## 최근 감사 진행 상황
 
-- 2026-12-27 최신 묶음: 공감 능력 검사 EMP-01~20에 세부 semantic tag와 응답 방향 태그를 연결하고, EMP-11/12/19/20의 네 문항이 모두 높은 자원 신호일 때만 공감 행동·경계 서사를 생성한다. 소스 SHA `ad88c7f9059036e9f3a0f4f0e14637a3eddf9521`의 #3463 / `52053205619` completed/success. WORK_LOG 기록 커밋 `b4be627850d1e2e53756d1a8839085514eaf4398`의 #3464 / `52053343687`는 마지막 확인 시 in_progress. 상세는 CURRENT_WORK_STATE 14-45.
+- 2026-12-27 최신 묶음: 공감 검사 EMP-01~23 세부 semantic tag, EMP-21~23 공감 후 정서 회복 영역, EMP-11/12/19/20 행동·경계 서사를 반영했다. 부담(EMP-09/10)과 회복 자원(EMP-21~23)이 각각 모두 높은 신호일 때만 공존 발견을 표시한다. 코드 SHA `ba07039e8c2e822e5bf5074c47de6ff9796f2ea0`의 #3475 / `52055092098` completed/success, 최신 문서 HEAD `e3a275b84380553f037df8104fcc4b9137794b3d`의 #3476 / `52055134304` completed/success. 상세는 CURRENT_WORK_STATE 14-46.
 - 출시 전이며 과거 데이터는 사용자 본인만 보유한다. 공개 회원의 하위 호환성은 절대 제약이 아니지만, 기존 개인 기록과 암호화 보관함 스냅샷은 백업·명시적 마이그레이션·롤백·회귀 테스트로 보호한다.
-- 다음: #3464 CI 닫기 → 공감 후 정서 회복의 독립 구성개념 및 문항 후보 설계 → DraftAssessmentScreen 저장 답변 길이·진행 상태 복원 검토 → 보관함 스냅샷 보존을 포함한 버전 전환 회귀 테스트.
+- 다음: 공감 23문항의 실제 일반·전문 생성 결과를 제목·장면·근거·서사 순서로 검토 → ACTIVE 21개 전체 특별 발견·근거·태그·질문 보완 필요성 매트릭스 확장 → 미완료 검사부터 42개 리포트 생성 경로 품질 검증.
 - 이메일/게스트 Auth signup 요청과 metadata 전달을 확인했다.
 - 자동 profiles 생성 trigger는 `backend/supabase/migrations/20261220_auth_profile_hardening.sql`에 있다. README의 수동 적용 순서도 이 backend migration을 실행하도록 안내한다.
 - `supabase/migrations/20261221090000_allow_guest_signup_without_birth_date.sql`는 trigger 함수를 교체하지만 trigger 자체를 만들지는 않는다.
