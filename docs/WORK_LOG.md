@@ -24627,3 +24627,8 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 
 - 작업자: ChatGPT; 앱 페이지: N/A (작업 상태); 대형 모듈: 검사 허브; 작은 세부 모듈: CURRENT_WORK_STATE 14-134.
 - 변경 파일: docs/CURRENT_WORK_STATE.md, docs/WORK_LOG.md. 기준 HEAD 4f0e1f06ab703b9b0286e60e7d47d188e47deca0. 정확 diff: 두 파일에 본 착수 항목 append. 사용자 요청에 따라 ACTIVE 허브만 수정, 카드/노출/기록 불변. 기준 CI #4451 성공; 문서 커밋 CI 별도. APK 없음.
+
+
+### 2026-12-28 08:45:48 KST — 사용자 추가 메인 홈 고급 벡터 범위 선언
+
+- 작업자: ChatGPT; 앱 페이지: N/A (작업 상태); 대형 모듈: 홈·허브 UI; 작은 세부 모듈: CURRENT_WORK_STATE 14-134 추가 범위. 변경: docs/CURRENT_WORK_STATE.md, docs/WORK_LOG.md 끝 추가. 기준 3c8d331747e0a3b5bb449f29e3c48644ad0eb03e, 사용자 추가 요청으로 기존 대표 카드와 다중 궤도 보존하면서 홈 완료 바를 데이터 기반 회로 셀로 고도화. 새 소스 검증 미착수, APK 없음.
