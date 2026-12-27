@@ -20367,3 +20367,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트는 '음주 빈도와 양상', '음주 동기와 상황', '조절 경험과 반복 패턴' 세 영역으로 한정하고, 다음 날 영향 영역의 빈도·사건 수 혼합을 평균/중앙값 비교에서 제외한다.
 - 결과 테스트 커밋: `8f37b4d211cedefb02babc389e04e460e3f67950`.
 - 검증 상태: 최신 변경 CI 대기. 이전 run `52083416582`의 실패는 OCD의 단일 문항 DURATION 영역까지 3개 이상 중앙값을 요구한 테스트 범위 오류였고, 이를 IMPACT 영역으로 한정했다. 다음 CI에서 추가 확인한다.
+
+
+## 2026-12-27 17:52:44 KST — 강박·음주·섭식 순서형 발견·보관 그래프 통합 검증 통과
+
+- 검증 대상 코드 커밋: `8f37b4d211cedefb02babc389e04e460e3f67950`.
+- CI: GitHub Actions run `52083811859` — `validate` 성공, `BUILD SUCCESSFUL`.
+- 확인: 앱 main 및 unit test Kotlin 컴파일 완료, 전체 `testDebugUnitTest` 성공. 강박·음주·섭식의 동일 척도 영역 대비, 동률·양극화·근거 부족 억제, 음주 발생 횟수 metric 분리, 보관 리포트 ordinal meter 연결 테스트를 포함한다.
+- 후속 문서 커밋: `6eeacaccb32fb3ce6a12dc940dc812e27eae60ad`.
+- 제한: CI는 코드·단위 테스트 검증이다. 실제 기기 화면의 카드 간격·타이포그래피·그래프 애니메이션 등 시각 QA는 아직 수행하지 않았다.
