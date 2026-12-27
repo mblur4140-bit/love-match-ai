@@ -18628,3 +18628,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `da09f3ed45702b9410d61b3b8339a92b341397bd`.
 - 결과 커밋 SHA: `64d3cce76872339fb8be70628d1d3df24244514e`.
 - 검증 상태: 테스트 저장 성공. 최신 통합 CI 대기.
+
+
+## 2026-12-27T11:59:00+09:00 KST — 개인별 시그니처 배경 데이터 흐름 모듈 맵 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 개인 측정 패턴 기반 벡터 시그니처
+- 작은 세부 모듈: assessmentReportSignatureSeed / NeonReportOverview(signatureSeed)
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 검사 결과 데이터가 새 배경 그래픽에 전달되는 실제 경로와 보관함 재현성을 추적한다.
+- 변경 내용: Draft·OneStage·보관함 연결, 결정적 시드 산출, 그래픽 비해석 경계 및 회귀 테스트를 모듈 맵에 기록했다.
+- 기준 HEAD SHA: `c276cc0b869e934e2537b4ad3e7e77d8ecb2de9f`.
+- 결과 커밋 SHA: `485c0146410c51882354f2d54f5a585b92b76d9d`.
+- 검증 상태: 문서 저장 성공. CI #3406 진행 중.
