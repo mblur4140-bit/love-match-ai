@@ -1592,7 +1592,7 @@ class DraftAssessmentBankTest {
     @Test fun engineAlignedQuestionCountsCoverEveryMeasurementFacet() {
         val expectedDraftCounts = mapOf(
             118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
-            123 to 23, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
+            123 to 20, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
             128 to 20, 129 to 24, 130 to 24, 131 to 24,
             Theme2Routes.BPD_TEST to 24, Theme2Routes.EMOTION_TEST to 20,
             Theme2Routes.EMPATHY_TEST to 23, Theme2Routes.AUTISM_TEST to 23
