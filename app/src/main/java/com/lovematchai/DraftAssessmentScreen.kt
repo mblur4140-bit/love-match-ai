@@ -138,7 +138,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 )
             }
             LaunchedEffect(record.id) { if (record.answered > 0 || sample) archive.add(record) }
-            NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = sample)
+            NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = sample, signatureSeed = assessmentReportSignatureSeed(record))
             val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
             AssessmentReportContent(record, detail)
             Text(
