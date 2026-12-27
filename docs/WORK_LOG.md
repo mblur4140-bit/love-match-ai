@@ -17147,3 +17147,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `587909850b068a78d67bc5ef11dabfbec5888aeb`.
 - 결과 커밋 SHA: `0525b0c841e59746cde43a4705af142bf62081be`.
 - 검증 상태: 테스트 분리 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 안전 코드 SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146은 436 tests 중 안전 상태 분리 테스트 1건 실패. 최신 코드/테스트 SHA의 CI로 실패 문항을 식별한다.
+
+
+## 2026-12-27 09:27:28.132+09:00 KST — 안전 안내 순서 테스트 fixture 보완 및 중복 도메인 순서 assertion 제거
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·기분 변화 검사 / 음주 습관 검사 결과·내 리포트 테스트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.safetyGuidanceAppearsBeforeLongDomainInterpretation / reportDomainSectionsFollowAssessmentAuthoredQuestionOrder
+- 사용자 요청/이유: 안전 안내 우선 노출과 검사별 실제 문항 순서를 회귀 테스트에서 정확히 검증한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 안전 안내 순서 테스트가 MOOD-13만 응답하고 점수화 영역은 비워 둔 상태에서 첫 영역을 찾으려 해 fixture가 불완전했다. 첫 점수화 문항에도 score=3 응답을 추가해 안전 섹션이 실제 영역 해석보다 앞서는지 검증한다. 또한 ACTIVE 전체 route loop에서 문항은행 순서와 결과 domain 순서를 이미 비교하고 있어 중복되며 실패하던 route127 별도 hard-coded assertion을 제거했다. 전수 route별 순서 검증은 유지한다.
+- 기준 HEAD SHA: `74860b9244dbeb0fd92d3931061461339c628eb0`.
+- 결과 커밋 SHA: `41c72290ab0b6cbe6dd07866560e31d8220704c3`.
+- 검증 상태: 테스트 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 이전 source/test SHA `80d85851e7b454d3db33495bd5df6b73bec67dad` #3154는 safety order fixture 및 중복 domain-order assertion 2건 실패로 확인했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
