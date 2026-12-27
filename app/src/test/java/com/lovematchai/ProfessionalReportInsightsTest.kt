@@ -456,6 +456,50 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun alcoholQuestionOneNarrativeUsesTheSelectedSituationContext() {
+        val scored = listOf(
+            itemEvidence("ALC-01", "음주 빈도와 양상", 2.0),
+            itemEvidence("ALC-03", "음주 빈도와 양상", 3.0),
+            itemEvidence("ALC-13", "음주 빈도와 양상", 1.0)
+        )
+        val context = itemEvidence(
+            "ALC-04", "음주 동기와 상황", null,
+            meaning = "CONTEXT_ONLY", metric = "CONTEXT"
+        ).copy(selectedTexts = listOf("모임·식사 자리", "혼자 쉬는 시간"))
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(127, emptyList()).copy(answerEvidence = scored + context)
+        )[0]
+
+        assertTrue(insight.personalAnswer.contains("함께 선택한 음주 상황은 모임·식사 자리·혼자 쉬는 시간"))
+        assertTrue(insight.personalAnswer.contains("음주의 원인을 확정하지 않습니다"))
+        assertTrue(insight.evidenceNote.contains("맥락 1개"))
+    }
+
+    @Test
+    fun bipolarQuestionTwoUsesTheSelectedTimingContextWithoutTreatingItAsAScore() {
+        val scored = listOf(
+            itemEvidence("BIP-01", "기분 변화", 1.0),
+            itemEvidence("BIP-02", "기분 변화", 2.0),
+            itemEvidence("BIP-03", "기분 변화", 3.0),
+            itemEvidence("BIP-05", "활동 변화", 3.0),
+            itemEvidence("BIP-06", "활동 변화", 2.0),
+            itemEvidence("BIP-07", "활동 변화", 1.0)
+        )
+        val context = itemEvidence(
+            "BIP-17", "변화 시기의 관계", null,
+            meaning = "CONTEXT_ONLY", metric = "CONTEXT"
+        ).copy(selectedTexts = listOf("여러 변화가 같은 시기에 함께 나타났다"))
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(131, emptyList()).copy(answerEvidence = scored + context)
+        )[1]
+
+        assertTrue(insight.comparison.contains("같은 시기에 함께 나타났다고 선택했습니다"))
+        assertTrue(insight.comparison.contains("시기 관계에 관한 회상"))
+        assertTrue(insight.evidenceNote.contains("맥락 1개"))
+        assertTrue(insight.measures.all { it.comparisonKey == "FREQUENCY · SYMPTOM_EXPERIENCE · 최근 한 달" })
+    }
+
+    @Test
     fun recoveryQuestionsExcludeSafetyChecksAndUseTheActualEatingResourceItems() {
         assertFalse("MOOD-13" in ProfessionalReportQuestionCatalog.evidenceIds(118, 2))
         assertFalse("ALC-12" in ProfessionalReportQuestionCatalog.evidenceIds(127, 2))
