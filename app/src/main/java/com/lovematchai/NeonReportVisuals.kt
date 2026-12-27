@@ -149,7 +149,7 @@ internal fun reportPreferenceAxes(record: ArchivedAssessmentReport): List<Report
 
 internal data class ReportResponseSignal(val title: String, val mean: Double, val answered: Int = 1)
 internal fun reportSectionSignal(record: ArchivedAssessmentReport, section: ArchivedReportSection): Double? {
-    if (record.route in setOf(121, 130, Theme2Routes.BPD_TEST)) return null
+    if (record.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) return null
     return section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }
 }
 
@@ -182,7 +182,7 @@ internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<Repo
     // ordinal agreement categories. Do not render arithmetic means as radar/index values for them,
     // including legacy snapshots.
     if (record.route !in Theme2Routes.draftRoutes ||
-        record.route in setOf(121, 130, Theme2Routes.BPD_TEST) ||
+        record.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST) ||
         record.preview
     ) return emptyList()
     val valid = record.sections.mapNotNull { section ->
