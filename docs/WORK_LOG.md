@@ -17132,3 +17132,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `587909850b068a78d67bc5ef11dabfbec5888aeb`.
 - 결과 커밋 SHA: `80d85851e7b454d3db33495bd5df6b73bec67dad`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 선행 안전 분기 SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442` #3146 및 후속 HEAD #3147은 safety no-concern assertion 1건 실패로 확인했다. 원인은 no-concern 응답이 safetyContext에서 제외되던 것이며, 본 수정에서 실제 전달 경로를 보완한다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:26:19.661+09:00 KST — 안전 확인 3문항 회귀 실패를 문항별로 분리해 원인 격리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·자살 사고 안전 확인 / 음주 안전 확인 / 섭식 관련 안전 확인
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.assertSafetyGuidanceStates and per-question safety tests
+- 사용자 요청/이유: 미우려·우려·미확정 세 상태를 각 검사에서 독립적으로 검증해 실패 원인을 정확히 분리한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 통합 안전 테스트는 #3146에서 436 tests 중 1건 실패했으나, 실패한 문항을 실행 로그만으로 식별하기 어려웠다. MOOD-13, ALC-12, ATE-16을 각각 독립 테스트로 분리하고, 세 선택지의 순서/텍스트도 먼저 assertion하도록 변경했다. 각 테스트는 no-concern/concern/uncertain 세 상태를 일반·전문 리포트에서 확인한다.
+- 기준 HEAD SHA: `587909850b068a78d67bc5ef11dabfbec5888aeb`.
+- 결과 커밋 SHA: `0525b0c841e59746cde43a4705af142bf62081be`.
+- 검증 상태: 테스트 분리 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 안전 코드 SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146은 436 tests 중 안전 상태 분리 테스트 1건 실패. 최신 코드/테스트 SHA의 CI로 실패 문항을 식별한다.
