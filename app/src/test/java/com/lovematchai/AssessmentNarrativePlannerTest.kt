@@ -218,11 +218,70 @@ class AssessmentNarrativePlannerTest {
             val professional = AssessmentNarrativeInsightComposer.compose(
                 consistent, professional = true
             ).single()
-            assertTrue(assessmentId, professional.contains("측정값의 범위가 좁아 해당 영역 안에서 양상이 비교적 일정합니다."))
+            assertTrue(assessmentId, professional.contains("행동 영역의 측정값은 좁은 범위에 모여 있습니다."))
             assertTrue(assessmentId, professional.contains("측정값이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
             assertFalse(assessmentId, professional.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
             assertFalse(assessmentId, professional.contains("세부 주제 사이의 행동 경험 차이가 확인됩니다"))
         }
+    }
+
+    @Test fun professionalInterpretationLimitsNameTheMeasuredMetricAndAvoidOneUniversalDisclaimer() {
+        data class Case(
+            val assessmentId: String,
+            val title: String,
+            val meaning: String,
+            val metric: EvidenceMetric,
+            val signals: List<Double>,
+            val expectedLimit: String
+        )
+        val cases = listOf(
+            Case(
+                "assessment-route-${Theme2Routes.BPD_TEST}", "관계 패턴 동의", "PATTERN_ENDORSEMENT",
+                EvidenceMetric.AGREEMENT, listOf(0.0, 2.0, 4.0),
+                "관계 패턴 동의의 동의 차이는 진술에 대한 반응을 보여 줄 뿐, 실제 행동이나 성격을 확정하지 않습니다."
+            ),
+            Case(
+                "assessment-route-130", "외상 관련 생활 영향", "SYMPTOM_EXPERIENCE",
+                EvidenceMetric.IMPACT, listOf(0.0, 2.0, 4.0),
+                "외상 관련 생활 영향의 영향 차이는 보고된 생활 부담을 나타내며, 원인이나 임상적 심각도를 판정하지 않습니다."
+            ),
+            Case(
+                "assessment-route-125", "회복 지연 경험", "SYMPTOM_EXPERIENCE",
+                EvidenceMetric.FREQUENCY, listOf(0.0, 2.0, 4.0),
+                "회복 지연 경험의 빈도 차이는 경험이 나타난 정도를 보여 줄 뿐, 그 원인이나 진단을 설명하지 않습니다."
+            ),
+            Case(
+                "assessment-nbti", "관계 선택 방향", "PREFERENCE",
+                EvidenceMetric.DIRECTIONAL_PREFERENCE, listOf(-2.0, 0.0, 2.0),
+                "관계 선택 방향의 선호 방향은 선택 경향을 보여 주며, 실제 행동이나 관계의 결과를 예측하지 않습니다."
+            ),
+            Case(
+                "assessment-synthetic", "집중 유지", "IMPACT",
+                EvidenceMetric.IMPACT, listOf(0.0, 2.0, 4.0),
+                "집중 유지에서 나타난 측정 차이만으로 특정 상황의 원인이나 고정된 특성을 단정할 수 없습니다."
+            )
+        )
+
+        val renderedLimits = cases.map { case ->
+            val base = profile(listOf(
+                facet("metric-boundary", case.title, case.meaning, case.signals, case.signals.size)
+            )).copy(assessmentId = case.assessmentId)
+            val measured = base.facets.map { facet ->
+                facet.copy(
+                    metric = case.metric,
+                    evidence = facet.evidence.map { it.copy(metric = case.metric) }
+                )
+            }
+            val report = AssessmentNarrativeInsightComposer.compose(
+                base.copy(facets = measured, evidence = measured.flatMap { it.evidence }),
+                professional = true
+            ).single()
+            assertTrue("${case.metric}: $report", report.contains(case.expectedLimit))
+            report.substringAfterLast(" ")
+            case.expectedLimit
+        }
+
+        assertEquals(cases.size, renderedLimits.distinct().size)
     }
 
     @Test fun centeredGeneralNarrativesNameTheMeasuredMetric() {
