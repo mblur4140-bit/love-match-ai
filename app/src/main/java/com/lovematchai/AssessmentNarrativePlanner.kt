@@ -451,7 +451,7 @@ internal object AssessmentNarrativeInsightComposer {
         if (!professional) {
             return "영역별 월간 빈도 범주 대비: 최근 한 달의 중앙 응답 범주는 ${higher.facet.facetLabel}에서 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 이 검사 안에서 경험 빈도 범주의 상대적 순서를 비교한 것이며, 실제 발생 횟수의 차이나 임상적 심각도·원인을 뜻하지 않아요."
         }
-        return "영역 간 월간 빈도 범주 대비: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개이며, 맥락 문항 PAN-16·PAN-17은 비교에서 제외했습니다. 각 영역에 3개 이상의 점수화 응답이 있고 최고·최저 범주가 각각 유일하며, 중앙 범주가 한 단계 이상 벌어질 때만 표시합니다. 응답 범주는 월간 빈도의 순서형 구간으로 구간 사이의 실제 횟수 간격이 같다고 볼 수 없으므로 중앙 범주만 비교했습니다. 이는 검사 내부의 상대적 자기보고 차이이며 표준화된 하위척도 점수·진단·임상적 심각도·원인·인과를 뜻하지 않습니다."
+        return "영역 간 월간 빈도 범주 대비: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개이며, 맥락 문항 PAN-16·PAN-17은 비교에서 제외했습니다. 각 영역에 3개 이상의 점수화 응답이 있고 최고·최저 범주가 각각 유일하며, 중앙 범주가 한 단계 이상 벌어질 때만 표시합니다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용했습니다. 응답 범주는 월간 빈도의 순서형 구간으로 구간 사이의 실제 횟수 간격이 같다고 볼 수 없으므로 중앙 범주만 비교했습니다. 이는 검사 내부의 상대적 자기보고 차이이며 표준화된 하위척도 점수·진단·임상적 심각도·원인·인과를 뜻하지 않습니다."
     }
 
     private data class ContextGroupSummary(
