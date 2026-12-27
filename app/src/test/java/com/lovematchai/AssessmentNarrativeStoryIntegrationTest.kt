@@ -288,7 +288,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.generalText.contains("세부 경험의 차이"))
         assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
         assertTrue(result.generalText.contains("세부 주제에 따라 경험 빈도 차이가 뚜렷해요."))
-        assertTrue(result.professionalText.contains("같은 기준으로 산출한"))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주에서"))
     }
 
     @Test fun anxietyFrequencyPolarizationDescribesSubtopicDifferencesNotTimeVariation() {
@@ -317,8 +317,8 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         assertTrue(result.generalText.contains("세부 주제에 따라 경험 빈도 차이가 뚜렷해요."))
         assertFalse(result.generalText.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
-        assertTrue(result.professionalText.contains("같은 기준으로 산출한"))
-        assertTrue(result.professionalText.contains("양끝 집중형"))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주에서"))
+        assertTrue(result.professionalText.contains("낮은 경험 빈도 범주와 높은 경험 빈도 범주가 함께 나타나"))
     }
 
     @Test fun reviewedMoodAndAnxietyReportsDescribeRelativeFacetFrequencyProfiles() {
@@ -354,12 +354,18 @@ class AssessmentNarrativeStoryIntegrationTest {
         )
         val positions = mutableMapOf<String, Int>()
         val answers = test.questions.map { question ->
-            val position = positions.getOrDefault(question.domain, 0)
-            positions[question.domain] = position + 1
-            val interpreted = categories.getValue(question.domain)[position]
             val rule = DraftAssessmentEngine.ruleFor(test, question)
-            val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - interpreted else interpreted
-            rule.options.indices.first { rule.options[it].score == raw }
+            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                rule.meaning == DraftSignalMeaning.SAFETY_CHECK
+            ) {
+                DraftAssessmentEngine.SKIPPED_ANSWER
+            } else {
+                val position = positions.getOrDefault(question.domain, 0)
+                positions[question.domain] = position + 1
+                val interpreted = categories.getValue(question.domain)[position]
+                val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - interpreted else interpreted
+                rule.options.indices.first { rule.options[it].score == raw }
+            }
         }
         val result = DraftAssessmentEngine.analyze(test, answers)
         val generalContrast = result.generalText.substringAfter("영역별 빈도 범주 대비:").substringBefore(".")
@@ -378,16 +384,22 @@ class AssessmentNarrativeStoryIntegrationTest {
         val test = DraftAssessmentBank.byRoute(118)!!
         val positions = mutableMapOf<String, Int>()
         val answers = test.questions.map { question ->
-            val position = positions.getOrDefault(question.domain, 0)
-            positions[question.domain] = position + 1
-            val interpreted = if (question.domain == "기분과 흥미") {
-                listOf(0, 0, 3, 3, 3)[position]
-            } else {
-                0
-            }
             val rule = DraftAssessmentEngine.ruleFor(test, question)
-            val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - interpreted else interpreted
-            rule.options.indices.first { rule.options[it].score == raw }
+            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                rule.meaning == DraftSignalMeaning.SAFETY_CHECK
+            ) {
+                DraftAssessmentEngine.SKIPPED_ANSWER
+            } else {
+                val position = positions.getOrDefault(question.domain, 0)
+                positions[question.domain] = position + 1
+                val interpreted = if (question.domain == "기분과 흥미") {
+                    listOf(0, 0, 3, 3, 3)[position]
+                } else {
+                    0
+                }
+                val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - interpreted else interpreted
+                rule.options.indices.first { rule.options[it].score == raw }
+            }
         }
         val result = DraftAssessmentEngine.analyze(test, answers)
         assertTrue(result.generalText.contains("이런 경험은 자주 나타났어요."))

@@ -489,10 +489,9 @@ class DraftAssessmentBankTest {
             val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
 
             assertEquals(count, domain.scoredCount)
-            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목의"))
-            assertTrue(result.generalText.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표 ${count}개의 측정값은"))
-            assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
+            assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
+            assertTrue(result.professionalText.contains("확인 가능한 ${count}개 응답의 중앙 범주는"))
+            assertTrue(result.professionalText.contains("응답이 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
             assertFalse(result.professionalText.contains("해석을 유보합니다"))
         }
@@ -1111,9 +1110,9 @@ class DraftAssessmentBankTest {
             repeat(count) { answers[it] = 4 }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
-            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목의"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표 ${count}개의 측정값은"))
-            assertTrue(result.professionalText.contains("이 범위는 해당 세부 주제에서 해석할 수 있는 근거만 설명"))
+            assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
+            assertTrue(result.professionalText.contains("확인 가능한 ${count}개 응답의 중앙 범주는"))
+            assertTrue(result.professionalText.contains("응답이 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
             assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
             assertFalse(result.professionalText.contains("하루의 흐름에 자주 끼어들 만큼"))
@@ -1179,7 +1178,7 @@ class DraftAssessmentBankTest {
                 if (questions.any { it.id == "OCD-13" }) {
                     assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지하는 시간 부담"))
                     assertTrue(result.professionalText.contains("하루의 시간 사용량"))
-                } else if (test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) {
+                } else if (test.route in setOf(118, 119, 121, 123, 130, Theme2Routes.BPD_TEST)) {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
                         result.generalText.contains("확인 가능한 응답의 중앙 범주는")
@@ -1466,12 +1465,12 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
         assertEquals(3, finding.opposingQuestionIds.size)
-        assertTrue(result.professionalText.contains("같은 기준으로 산출한 3개 지표는"))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주에서 3개 응답은 0~4 범위"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
         // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
         assertTrue(result.generalText.contains("다만 1개 세부 주제에서는"))
-        assertFalse(result.professionalText.contains("양끝 집중형"))
-        assertTrue(result.professionalText.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
+        assertTrue(result.professionalText.contains("낮은 범주와 높은 범주가 함께 있어 하나의 중앙 범주만으로"))
+        assertFalse(result.professionalText.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
@@ -1503,7 +1502,7 @@ class DraftAssessmentBankTest {
                         facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name &&
                         facet.metric == EvidenceMetric.AGREEMENT) &&
                     !(
-                        test.route in setOf(125, 126, 127, 128, 129) &&
+                        test.route in setOf(118, 119, 125, 126, 127, 128, 129) &&
                             facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
                             facet.metric == EvidenceMetric.FREQUENCY
                     )
@@ -1512,8 +1511,8 @@ class DraftAssessmentBankTest {
                 .findAll(result.professionalText).count()
             assertEquals("${test.title} should report one distribution per sufficiently answered interval-scale domain",
                 expectedDistributions, actualDistributions)
-            // Routes 127/128/129 use ordinal-frequency categories and route 120 uses
-            // ordinal impact categories; their output is asserted in dedicated tests.
+            // Routes 118/119/125/126/127/128/129 use ordinal-frequency categories,
+            // and routes 120/121/130 use ordinal impact categories; dedicated tests cover them.
             assertFalse("${test.title} should not repeat the same min/max range in a reflection paragraph",
                 result.professionalText.contains("같은 영역 안에서도"))
         }
@@ -1613,7 +1612,8 @@ class DraftAssessmentBankTest {
         assertEquals(2, selectedDomains.size)
         assertTrue(selectedDomains.all { it.meanScore == 2.0 })
         assertFalse(result.generalText.contains("이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."))
-        assertTrue(result.professionalText.contains("2.00~2.00"))
+        assertTrue(result.professionalText.contains("2~2 범위"))
+        assertTrue(result.professionalText.contains("중앙 응답 범주는 2"))
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
     }
