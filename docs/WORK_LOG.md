@@ -24530,3 +24530,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 최종 source/test 709f0fbeec29664b26db7897b2bd84bb9305b472 #4429/52185525110 completed/success, job 161372788890 :app:testDebugUnitTest BUILD SUCCESSFUL (2m 13s) 직접 확인. 이전 #4427 역시 성공. 42개 전수 실제 출력 및 전문 중복 검수 미완료 명시.
 - 기준 HEAD: 87f199daa00181313e6f25a40aa03b536f0d8a63; 결과 문서 커밋: 30b300d49065915bdeded769b6cfad88a22721b8.
 - 검증: 제품 source/test 전체 단위 테스트 성공, 최종 문서 HEAD의 별도 CI는 대기. APK 미실시.
+
+
+### 2026-12-28 08:14:29 KST — Theme 2 검사 리포트 표지·서술·그래프·전문 Q&A 시각 고도화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과와 내 리포트(11) 상세 일반·전문판
+- 대형 모듈: 리포트 디자인; 작은 세부 모듈: NeonReportOverview, ReportOverviewCount, reportUsesStackedLayout, NeonReportNarrativeCard, reportNarrativeParts, NeonReportSectionFrame, NeonReportMetricTile, NeonReportMetricLabel, NeonReportDataVisual, NeonReportProfessionalQuestions
+- 변경 파일: app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt, app/src/main/java/com/lovematchai/AssessmentArchive.kt, app/src/main/java/com/lovematchai/NeonReportVisuals.kt, app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt, docs/WORK_LOG.md
+- 이유/변경: 기존 Theme 2 네이비·청록·보라와 검사별 accent·21개 시그니처 벡터, 실제 데이터 시드 보존. 고정 높이 표지와 본문 겹침 위험을 콘텐츠 기반 가변 높이·좁은 폭/큰 글자 스택으로 완화, 완료율을 별도 글라스 카드로 분리. 본문 번호/강한 테두리 반복 제거와 문단 계층, 15sp/26sp 읽기 호흡, 짧은 제목만 제목 스타일 적용. 실제 레이더 축에 연결된 번호만 유지; 측정값·단위·근거·범례 보존. 전문 ADHD/사이코패시의 동일 측정 카드 중복 렌더 억제. 스펙트럼 중앙 평균 의미 교정. 전문 Q&A의 질문·개인 해석·측정·전문 자료를 시각적으로 분리하고 가독성 확대. 질문·점수·리포트 생성 알고리즘·저장 스키마·권한/광고·안전 내용 불변, HOLD/RETIRED 재노출 없음. UI 변경만 수행; 실제 Android 화면 검증은 별도.
+- 기준 HEAD: c4d636cfa3802582c04055d2a180eb832d505972; 결과 source/test 커밋: f44d893b9b1fbabf261d17e4aa37af4bfc255c23.
+- 검증: 반응형 분기 및 원문 보존 단위 테스트 2개 추가, 정적 diff/기존 테스트 대조. push CI 대기. APK 없음.
