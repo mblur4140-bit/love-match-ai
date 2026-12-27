@@ -71,7 +71,7 @@ class AssessmentNarrativeStoryIntegrationTest {
                 OneStageTestId.PSYCHOPATHY -> Theme2Routes.PSYCHOPATHY_TEST
             }
             listOf(result.generalText, result.professionalText).forEachIndexed { index, narrative ->
-                val firstParagraph = narrative.split("\\n\\n").first { it.isNotBlank() }
+                val firstParagraph = narrative.split("\n\n").first { it.isNotBlank() }
                 val cards = reportDisplayParagraphs(route, assessment.title, narrative)
                 outputCount++
                 assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
@@ -96,7 +96,7 @@ class AssessmentNarrativeStoryIntegrationTest {
                 assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
                 assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
                 assertFalse("${assessment.title} output=$index must not repeat its title header",
-                    cards.first().startsWith("${assessment.title}\\n"))
+                    cards.first().startsWith("${assessment.title}\n"))
             }
         }
         assertEquals("3 OneStage + 18 Draft, each with general and professional output", 42, outputCount)

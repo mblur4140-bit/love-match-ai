@@ -20146,3 +20146,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 명시적 출력 카운터를 추가해 OneStage 3 + Draft 18의 일반·전문 합계가 정확히 42인지 assert한다.
 - OneStage는 첫 발견 문단 보존, Draft는 반복 제목 헤더 제거를 모든 일반·전문 출력에서 검증한다.
 - 기준 HEAD: `59071df6a8cb623eea3c1d69768e11f5f378745f`. 신규 CI 확인 예정. 실기기 렌더링은 미실시.
+
+
+## 2026-12-27 17:05:36 KST — 42개 카드 테스트 개행 이스케이프 교정
+
+- 정적 검토에서 신규 테스트의 Kotlin 문자열에 역슬래시가 중복되어 실제 개행 대신 문자열 `\\n`를 분리하는 결함을 발견했다.
+- 테스트 파일의 개행 분할 및 제목 접두사 이스케이프를 올바른 Kotlin `\n` 형식으로 교정했다.
+- 이전 테스트 커밋 `4fcb3f5e7cbb57b5ad47e5fffcfd8eca42d07b6c`는 교정 전이며 CI 검증 대상으로 인정하지 않는다. 새 커밋에서 전체 테스트를 다시 실행한다.
