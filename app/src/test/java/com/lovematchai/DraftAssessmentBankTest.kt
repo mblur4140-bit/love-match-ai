@@ -24,7 +24,7 @@ class DraftAssessmentBankTest {
             routes.size, professionalHeadings.distinct().size)
         assertTrue(generalHeadings.none { it == "읽을 핵심" })
         assertTrue(professionalHeadings.none { it == "측정 구조와 해석 범위" })
-        assertTrue(generalHeadings[routes.indexOf(122)].contains("관계"))
+        assertTrue(generalHeadings[routes.indexOf(122)].contains("가까워지고"))
         assertTrue(generalHeadings[routes.indexOf(133)].contains("감정"))
         assertTrue(generalHeadings[routes.indexOf(135)].contains("발달"))
         assertTrue(professionalHeadings[routes.indexOf(127)].contains("음주"))
@@ -879,7 +879,7 @@ class DraftAssessmentBankTest {
         assertTrue(partialAnswers[childhoodIndex] >= 0)
         val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
         assertTrue(partialResult.generalText.contains("발달 초기부터 이어짐에 관한 동의는 높게"))
-        assertTrue(partialResult.professionalText.contains("한 개 항목의 점수화 가능한 근거만으로"))
+        assertTrue(partialResult.professionalText.contains("하나의 근거만으로"))
         assertFalse(partialResult.generalText.contains("여러 생활 장면에서의 반복에 관한 동의"))
     }
 
@@ -2186,7 +2186,7 @@ class DraftAssessmentBankTest {
             )
             assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
             assertTrue("${assessment.title} professional measurement frame",
-                result.professionalText.contains("측정 구조와 해석 범위") &&
+                result.professionalText.contains(DraftAssessmentEngine.reportVoiceHeading(route, professional = true)!!) &&
                     result.professionalText.contains(professionalFocus))
             if (route == 118) {
                 assertFalse(result.generalText.contains(
@@ -2224,7 +2224,7 @@ class DraftAssessmentBankTest {
             )
             assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
             assertTrue("${assessment.title} professional measurement frame",
-                result.professionalText.contains("측정 구조와 해석 범위") &&
+                result.professionalText.contains(DraftAssessmentEngine.reportVoiceHeading(route, professional = true)!!) &&
                     result.professionalText.contains(professionalFocus))
             assertNotEquals(result.generalText, result.professionalText)
         }
@@ -2251,7 +2251,7 @@ class DraftAssessmentBankTest {
             )
             assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
             assertTrue("${assessment.title} professional measurement frame",
-                result.professionalText.contains("측정 구조와 해석 범위") &&
+                result.professionalText.contains(DraftAssessmentEngine.reportVoiceHeading(route, professional = true)!!) &&
                     result.professionalText.contains(professionalFocus))
             assertNotEquals(result.generalText, result.professionalText)
         }
@@ -2278,7 +2278,7 @@ class DraftAssessmentBankTest {
             )
             assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
             assertTrue("${assessment.title} professional measurement frame",
-                result.professionalText.contains("측정 구조와 해석 범위") &&
+                result.professionalText.contains(DraftAssessmentEngine.reportVoiceHeading(route, professional = true)!!) &&
                     result.professionalText.contains(professionalFocus))
             assertNotEquals(result.generalText, result.professionalText)
         }
@@ -2305,7 +2305,7 @@ class DraftAssessmentBankTest {
             )
             assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
             assertTrue("${assessment.title} professional measurement frame",
-                result.professionalText.contains("측정 구조와 해석 범위") &&
+                result.professionalText.contains(DraftAssessmentEngine.reportVoiceHeading(route, professional = true)!!) &&
                     result.professionalText.contains(professionalFocus))
             assertNotEquals(result.generalText, result.professionalText)
         }
@@ -2332,7 +2332,7 @@ class DraftAssessmentBankTest {
             )
             assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
             assertTrue("${assessment.title} professional measurement frame",
-                result.professionalText.contains("측정 구조와 해석 범위") &&
+                result.professionalText.contains(DraftAssessmentEngine.reportVoiceHeading(route, professional = true)!!) &&
                     result.professionalText.contains(professionalFocus))
             assertNotEquals(result.generalText, result.professionalText)
         }
