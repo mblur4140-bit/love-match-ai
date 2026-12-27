@@ -331,6 +331,95 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+    @Test fun ocdAndAlcoholGraphsKeepDifferentMetricsSeparateAndExcludeContextFromWeights() {
+        data class BuiltReport(
+            val result: DraftAssessmentResult,
+            val record: ArchivedAssessmentReport
+        )
+        fun meaningLabel(domain: DraftDomainResult) = when (domain.meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "증상 경험·생활 영향"
+            DraftSignalMeaning.PERSONAL_RESOURCE -> "심리적 자원·기술"
+            DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                if (domain.metric == EvidenceMetric.AGREEMENT) "경험 패턴 동의" else "변화 양상"
+            DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
+            DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
+        }
+        fun buildReport(route: Int): BuiltReport {
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            assessment.questions.forEachIndexed { index, question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK) return@forEachIndexed
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val selected = when (rule.meaning) {
+                    DraftSignalMeaning.CONTEXT_ONLY -> setOf(0)
+                    else -> setOf(options.indexOfFirst { it.score == 3 }.also {
+                        assertTrue("${question.id} must have a scored option", it >= 0)
+                    })
+                }
+                answers[index] = DraftAssessmentEngine.encodeSelection(assessment, question, selected)
+            }
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            val sections = result.domains.map { domain ->
+                val metric = draftMetricDisplayLabel(domain)
+                val meaning = meaningLabel(domain)
+                ArchivedReportSection(
+                    title = "${domain.domain} · $metric",
+                    answered = domain.answered,
+                    total = domain.total,
+                    generalLines = listOfNotNull(
+                        domain.meanScore?.let {
+                            "점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${it}/4"
+                        },
+                        "응답 문항 · ${domain.answered}/${domain.total}"
+                    ),
+                    commonLines = listOf("$metric · $meaning"),
+                    signal = domain.meanScore
+                )
+            }
+            val record = ArchivedAssessmentReport(
+                "draft-$route", route, result.title, "draft-$route", 1L,
+                result.total, result.answered, false, false,
+                "일반", result.generalText, "전문", result.professionalText,
+                sections, result.disclaimer
+            )
+            return BuiltReport(result, record)
+        }
+
+        val ocd = buildReport(120)
+        val ocdGroups = reportDraftIndexGroups(ocd.record)
+        assertEquals(2, ocdGroups.size)
+        val timeDomain = ocd.result.domains.single { domain ->
+            domain.evidence.any { it.questionId == "OCD-13" }
+        }
+        val timeGroup = ocdGroups.single { it.metric == "하루 시간 부담" }
+        assertEquals(listOf(timeDomain.domain), timeGroup.signals.map { it.title })
+        assertEquals(timeDomain.scoredCount, timeGroup.signals.single().answered)
+        assertTrue(ocdGroups.any { it.metric == "영향" })
+
+        val alcohol = buildReport(127)
+        val alcoholGroups = reportDraftIndexGroups(alcohol.record)
+        val expectedMetrics = alcohol.result.domains
+            .filter { it.meanScore != null }
+            .map { draftMetricDisplayLabel(it) }
+            .distinct()
+            .sorted()
+        assertEquals(expectedMetrics, alcoholGroups.map { it.metric }.distinct().sorted())
+        assertTrue(alcoholGroups.any { it.metric == "음주량" })
+        assertTrue(alcoholGroups.any { it.metric == "빈도" })
+
+        val mixedContextDomain = alcohol.result.domains.single { domain ->
+            domain.evidence.any { it.questionId == "ALC-04" } && domain.scoredCount > 0
+        }
+        assertTrue(mixedContextDomain.answered > mixedContextDomain.scoredCount)
+        val mixedGroup = alcoholGroups.single {
+            it.metric == draftMetricDisplayLabel(mixedContextDomain) &&
+                it.meaning == meaningLabel(mixedContextDomain)
+        }
+        val mixedSignal = mixedGroup.signals.single { it.title == mixedContextDomain.domain }
+        assertEquals(mixedContextDomain.scoredCount, mixedSignal.answered)
+    }
+
     @Test fun autismDevelopmentalContextAndFunctionalImpactRemainSeparateGraphGroups() {
         fun section(title: String, metric: String, meaning: String, mean: Double, count: Int) =
             ArchivedReportSection(
