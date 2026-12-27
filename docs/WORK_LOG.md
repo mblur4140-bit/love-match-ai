@@ -18448,3 +18448,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `21a5e4d6e8219cb3981d406e59a4af169f27195f`.
 - 결과 커밋 SHA: `f4da6584bb5d5cdfd0dac16920e84594ee85cd1c`.
 - 검증 상태: GitHub 저장 성공. CI 및 실제 기기 화면 검증 대기.
+
+
+## 2026-12-27T11:56:01+09:00 KST — 리포트 시그니처 카드 모듈 맵 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 공통 리포트 첫 화면 디자인
+- 작은 세부 모듈: `NeonReportOverview` / `NeonSignatureArtwork`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 실제 화면 변경의 영향 페이지와 구현 연결을 다음 작업에서도 추적한다.
+- 변경 내용: 검사별 대형 벡터 아트·글로우·궤적·입자 배경을 사용하는 공통 히어로 카드와 데이터 비해석 경계를 추가했다.
+- 기준 HEAD SHA: `532b98ebb1d785947baeaced6c10195d0f337818`.
+- 결과 커밋 SHA: `333c93a7f564cceaf311db8db6821a8be465cd06`.
+- 검증 상태: 모듈 맵 저장 성공. UI/CI 검증 대기.
