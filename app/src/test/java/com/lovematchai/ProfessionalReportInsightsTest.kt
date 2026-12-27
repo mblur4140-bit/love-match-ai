@@ -88,6 +88,24 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun adhdQuestionTwoStatesActualDomainValuesWithoutCreatingARank() {
+        val evidence = listOf(
+            itemEvidence("ADHD-04", "정리·작업기억", 1.0, meaning = "SELF_REPORT", metric = "ENDORSED_BEHAVIOR"),
+            itemEvidence("ADHD-05", "정리·작업기억", 2.0, meaning = "SELF_REPORT", metric = "ENDORSED_BEHAVIOR"),
+            itemEvidence("ADHD-06", "정리·작업기억", 3.0, meaning = "SELF_REPORT", metric = "ENDORSED_BEHAVIOR")
+        )
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(115, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+
+        assertTrue(insight.personalAnswer.contains("정리·작업기억"))
+        assertTrue(insight.personalAnswer.contains("2.00 / 4"))
+        assertTrue(insight.personalAnswer.contains("종합 점수로 환산하지 않습니다"))
+        assertEquals(1, insight.measures.size)
+        assertEquals("정리·작업기억", insight.measures.single().title)
+    }
+
+    @Test
     fun ordinalComparisonUsesOnlySectionsWithTheSameMetricAndMeaning() {
         val sections = listOf(
             ArchivedReportSection("오염", 4, 4, commonLines = listOf("영향 · 생활 부담 범주"), ordinalSignal = 4),
