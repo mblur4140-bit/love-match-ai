@@ -789,7 +789,7 @@ internal object DraftAssessmentEngine {
         Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 표현하는 방식에 관한 자기이해 결과입니다."
         Theme2Routes.EMPATHY_TEST -> "공감 방식은 관계와 상황에 따라 달라질 수 있습니다."
         Theme2Routes.AUTISM_TEST -> "발달 특성에 관한 자기보고 결과로, 진단은 발달력과 전문가 평가를 통해 확인해야 합니다."
-        else -> "이 결과는 자기이해를 위한 참고 자료이며, 전문적인 진단을 대신하지 않습니다."
+        else -> "이 결과는 자기이해를 돕기 위한 설명이며, 전문적인 진단을 대신하지 않습니다."
     }
 
     fun analyze(test: DraftTest, answers: List<Int>, selectedContext: String? = null): DraftAssessmentResult {
