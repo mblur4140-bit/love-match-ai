@@ -18808,3 +18808,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `53f602e612176bae08593f6cfffcf4ebd55ffb5c`.
 - 결과 상태 문서 커밋 SHA: `3e872e3882e0bc3c040e6bab23de942cd81dc7b4`.
 - 검증 상태: 상태 문서 저장 성공. #3425/#3427/#3428 CI 최종 결과는 계속 확인해야 한다.
+
+
+## 2026-12-27T12:11:01+09:00 KST — 리포트 카드 디자인 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 리포트 디자인 작업 재개
+- 작은 세부 모듈: docs/RESUME.md 최신 포인터
+- 변경 파일: `docs/RESUME.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 이후 접속에서도 새 리포트 카드 디자인과 미완료 CI를 즉시 이어갈 수 있도록 한다.
+- 변경 내용: 측정·서술 카드 적용 범위, 정확한 source SHA와 CI run, 다음 검증 순서 및 미검증 항목을 재개 문서 끝에 추가했다.
+- 기준 HEAD SHA: `24f3cc7313d5d4f7bf11b68a78cd178fd7500ae6`.
+- 결과 재개 문서 커밋 SHA: `afcd6ad740ebb5c5355f39eb78a7a23169a5644e`.
+- 검증 상태: 재개 문서 저장 성공. 최신 HEAD CI 결과는 별도 확인 대상이다.
