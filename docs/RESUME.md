@@ -596,3 +596,12 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - route121/130/132의 평균 기반 그래프 및 legacy section 평균 meter를 숨긴다. 응답 수/coverage 벡터 표시는 유지한다.
 - CI run `52066479611` completed/success on HEAD `962dc33ff76f57646f26b2fae5dbd228d6882908`; APK packaging 없음.
 - 상세: CURRENT_WORK_STATE 14-66 및 WORK_LOG 최신 항목. 다음은 route123 자기존중감 자원 프로필 검토, 이후 21개 ACTIVE 일반·전문 42개 출력 통합 감사.
+
+
+## route123 자기존중 자원 순서형 프로필 완료
+
+- route123은 평소 자기평가 20문항, 네 facet(각 5문항), 동일 AGREEMENT/PERSONAL_RESOURCE 5단계 응답이다. 역문항은 자기존중 자원 방향으로 환산하고, 중간 응답은 상황·맥락 의존 범주로 해석한다.
+- 네 facet에 각각 3개 이상 근거, opposing 응답 없음, 고유한 최고·최저 중앙 범주, 1범주 차이를 요구한다. 개인의 전체 가치나 단일 자존감 점수로 확대하지 않는다.
+- route121/123/130/132의 영역 서술·전문 분포는 중앙 응답 범주를 사용하며 평균 기반 그래프와 legacy mean meter를 숨긴다. 응답 수 벡터는 유지한다.
+- CI run `52067635606` completed/success on HEAD `817c7d70d3a7c9335b4f14774356cc62dc0f49ce`; APK packaging 없음.
+- 상세: CURRENT_WORK_STATE 14-67 및 WORK_LOG 최신 항목. 다음은 21개 ACTIVE 검사 일반·전문 42개 출력 통합 감사.
