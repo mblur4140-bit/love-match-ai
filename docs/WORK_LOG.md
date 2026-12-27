@@ -23451,3 +23451,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `a5ca06648d3386f3840ac6190ba3972b152a89ce`.
 - 결과 소스 커밋 SHA: `9cdb35cc93098e7f5c5c73fec9d2e11878d8867e`.
 - 검증 상태: 매핑/문구 변경 저장 완료. 후속 테스트 fixture와 CI 검증 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:07:40 KST — 공황·외상 Q2/Q3 매핑의 실제 은행 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공황 반응 체크·외상 후 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 응답 근거 및 본인 내부 비교
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.panicAndTraumaQuestionTwoUseQuestionAlignedSameScaleFacets`, `panicQuestionThreeUsesRecoveryAndDailyImpactEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공황·외상 Q2에서 질문과 직접 연결된 세부 영역을 동일 측정 기준으로 비교하고, 공황 Q3가 실제 회복 후 영향 근거를 사용하는지 확인한다.
+- 변경 내용: 공황 Q2의 재발 걱정/회피 두 facet과 외상 Q2의 재경험/회피/경계·각성 세 facet이 질문별 매핑대로 측정되는지, 외상 TR-00 맥락 gate가 점수화 근거에 포함되지 않는지 검증한다. 공황 Q3의 회복·일상 영향 문항 4개가 해당 질문의 측정 카드와 서술에 반영되는 테스트를 추가했다.
+- 기준 커밋 SHA: `a378f7e01d8f2a5b0e3105de98bd1ad1472a4029`.
+- 결과 테스트 커밋 SHA: `f868d5bac5aca82ba7615b2784edeb9cd8b55347`.
+- 검증 상태: 테스트 변경 저장 완료. CI 실행 및 전체 회귀 결과 확인 전. APK·실기기 QA 미실시.
