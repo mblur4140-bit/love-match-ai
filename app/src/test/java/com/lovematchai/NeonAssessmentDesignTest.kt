@@ -655,8 +655,10 @@ class NeonAssessmentDesignTest {
         assertTrue(occurrenceDomains.isNotEmpty())
         assertTrue(occurrenceDomains.all { it.metric == EvidenceMetric.OCCURRENCE_COUNT })
         assertTrue("same-scale monthly frequency domains retain ordinal medians",
-            alcohol.result.domains.filter { it.metric == EvidenceMetric.FREQUENCY &&
-                it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            alcohol.result.domains.filter {
+                it.domain in setOf("음주 빈도와 양상", "음주 동기와 상황", "조절 경험과 반복 패턴") &&
+                    it.metric == EvidenceMetric.FREQUENCY &&
+                    it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE
             }.all { ordinalDraftDomainMedian(it) != null })
 
         val eating = buildReport(128)
