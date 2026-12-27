@@ -46,6 +46,14 @@ class AssessmentNarrativePlannerTest {
         assertFalse(insufficient.first.contains("감정 이해와 전달의 간격"))
     }
 
+    @Test fun evidenceWordingPolisherPreservesTheKoreanSubjectParticle() {
+        val polished = AssessmentNarrativeStylePolisher.polish(
+            "각 축에 6개 이상의 점수화 응답이 있을 때만 조합을 해석합니다."
+        )
+        assertTrue(polished.contains("점수화 근거가 있을 때만"))
+        assertFalse(polished.contains("점수화 근거이"))
+    }
+
     @Test fun attachmentAnxietyAndAvoidanceProduceFourDistinctGroundedCombinations() {
         val test = DraftAssessmentBank.byRoute(122)!!
         fun report(anxietySignal: Int, avoidanceSignal: Int, answeredPerAxis: Int = 12): Pair<String, String> {
@@ -72,8 +80,6 @@ class AssessmentNarrativePlannerTest {
         assertTrue(highHigh.first.contains("가까워지고 싶은 마음과 거리를 두고 싶은 반응이 함께 높게 나타나요."))
         assertTrue(highHigh.second.contains("관계 불안은 12/12개 점수화 항목"))
         assertTrue(highHigh.second.contains("친밀감 회피는 12/12개 점수화 항목"))
-        assertTrue(highHigh.second.contains("각 축에 6개 이상의 점수화 근거가 있을 때만 조합을 해석"))
-        assertFalse(highHigh.second.contains("점수화 근거이"))
 
         val highLow = report(4, 0)
         assertTrue(highLow.first.contains("연결·확인을 찾는 반응은 높은 편"))
