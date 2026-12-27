@@ -19084,3 +19084,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 04dbb53bdbb55aa3717a1572aa7de3cf0c3c1382.
 - 보정 커밋 SHA: c5e039795c8aa4da120ab4ca07fc3f4fdcabd48d.
 - 검증: push CI #3469 / 52054526528는 마지막 확인 시 in_progress. #3467/#3468도 이전 고정 SHA 기준으로 각각 상태 확인 대상이다. 성공으로 간주하지 않는다.
+
+
+## 2026-12-27T13:08:19+09:00 KST — 공감 서사 다중 매칭 회귀 테스트 보정
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 결과 및 내 리포트 보관함(11).
+- 대형 기능 모듈: 공감 검사 이야기 매칭 회귀 검증.
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.empathyBoundaryStoryRequiresAllFourSpecificHighResourceItems.
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt.
+- 사용자 요청/이유: 공감 후 정서 회복 서사를 추가하면서 한 검사에서 두 개의 검토된 서사가 함께 매칭될 수 있게 되었으므로, 기존 행동·경계 서사 테스트가 전체 매치 수를 하나로 가정하지 않도록 한다.
+- 변경 내용: 경계 서사 선택을 `matches.single`에서 특정 storyId를 선택하는 `matches.first`로 바꿨다. 해당 테스트는 여전히 EMP-11/12/19/20 네 근거가 모두 높은 신호일 때 경계 서사가 존재하고, 일부 응답이 낮거나 미응답이면 차단되는지 검증한다.
+- 기준 HEAD SHA: adf0c776fd3701fd8b73c3817a6f7e6ee3092460.
+- 보정 커밋 SHA: e89d4dcbcee13404ef52be95f754fa62d1a06447.
+- 검증: 이전 SHA #3469 / 52054526528은 위 assertion이 남아 있어 1개 테스트 실패. 해당 실패를 재현한 뒤 테스트의 과도한 단일 매치 가정을 제거했다. 새 커밋 SHA의 CI는 별도 확인 대상이며 아직 성공으로 간주하지 않는다.
