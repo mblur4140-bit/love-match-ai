@@ -35,7 +35,7 @@ class OneStageNarrativeContextTest {
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
         assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
         assertTrue(result.professionalText.contains("주의 유지: 같은 기준으로 산출한 3개 지표는 0.00~4.00 범위"))
-        assertTrue(result.professionalText.contains("점수화된 자기보고 항목 3개의 평균은 1.33/4입니다."))
+        assertTrue(result.professionalText.contains("주의 유지의 점수화된 자기보고 항목 3개 평균은 1.33/4입니다."))
         assertFalse(result.professionalText.contains("실행 부담은 낮은 편이에요."))
         assertFalse(result.professionalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertEquals(1, Regex("주의 유지: 같은 기준으로 산출한").findAll(result.professionalText).count())
