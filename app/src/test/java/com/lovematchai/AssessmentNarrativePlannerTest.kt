@@ -5,6 +5,49 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentNarrativePlannerTest {
+    @Test fun emotionUnderstandingAndInterpersonalExpressionGapIsGroundedAndThresholded() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMOTION_TEST)!!
+        fun report(innerSignal: Int, outerSignal: Int, answeredPerFacet: Int = 6): Pair<String, String> {
+            val answers = test.questions.map { question ->
+                val internalDomain = question.domain in setOf("감정 알아차림", "감정에 이름 붙이기")
+                val target = if (internalDomain) innerSignal else outerSignal
+                val ordinal = question.id.takeLast(2).toInt()
+                val domainTotal = if (internalDomain) 6 else 4
+                if (ordinal > minOf(domainTotal, answeredPerFacet)) -1 else {
+                    val rule = DraftAssessmentEngine.ruleFor(test, question)
+                    rule.options.indexOfFirst { option ->
+                        val raw = option.score ?: return@indexOfFirst false
+                        val interpreted = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                        interpreted == target
+                    }
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+            return narrativeTexts(profile)
+        }
+        val innerStrong = report(4, 0)
+        assertTrue(innerStrong.first.contains("감정을 알아차리고 구체적인 말로 정리하는 내면의 이해 자원은 높은 편"))
+        assertTrue(innerStrong.second.contains("내면 이해(감정 알아차림 6/6"))
+        assertTrue(innerStrong.second.contains("대인 전달(타인에게 표현하기 4/4"))
+
+        val outerStrong = report(0, 4)
+        assertTrue(outerStrong.first.contains("대인 전달 자원은 높은 편"))
+
+        val balanced = report(4, 4)
+        assertFalse(balanced.first.contains("감정 이해와 전달의 간격"))
+
+        val middle = report(4, 2)
+        assertFalse(middle.first.contains("감정 이해와 전달의 간격"))
+
+        val insufficient = report(4, 0, answeredPerFacet = 2)
+        assertFalse(insufficient.first.contains("감정 이해와 전달의 간격"))
+    }
+
+    private fun narrativeTexts(profile: AssessmentEvidenceProfile): Pair<String, String> =
+        AssessmentNarrativeInsightComposer.compose(profile, professional = false).joinToString(" ") to
+            AssessmentNarrativeInsightComposer.compose(profile, professional = true).joinToString(" ")
+
     @Test fun attachmentAnxietyAndAvoidanceProduceFourDistinctGroundedCombinations() {
         val test = DraftAssessmentBank.byRoute(122)!!
         fun report(anxietySignal: Int, avoidanceSignal: Int, answeredPerAxis: Int = 12): Pair<String, String> {

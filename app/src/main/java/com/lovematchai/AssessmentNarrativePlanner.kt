@@ -194,7 +194,10 @@ internal object AssessmentNarrativeInsightComposer {
                     " 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
             }
         }
-        return narratives + listOfNotNull(attachmentAxisNarrative(profile, professional))
+        return narratives + listOfNotNull(
+            attachmentAxisNarrative(profile, professional),
+            emotionSkillGapNarrative(profile, professional)
+        )
     }
 
     private enum class AttachmentAxisBand { LOW, MIDDLE, HIGH }
@@ -253,6 +256,46 @@ internal object AssessmentNarrativeInsightComposer {
         val anxietyMean = String.format(java.util.Locale.US, "%.2f", anxiety.mean)
         val avoidanceMean = String.format(java.util.Locale.US, "%.2f", avoidance.mean)
         return "두 축의 분리 해석: 관계 불안은 ${anxiety.answered}/${anxiety.total}개 점수화 항목, 평균 ${anxietyMean}이고 친밀감 회피는 ${avoidance.answered}/${avoidance.total}개 점수화 항목, 평균 ${avoidanceMean}입니다. 각 축에 6개 이상의 점수화 응답이 있을 때만 조합을 해석하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. $interpretation 이는 가까운 관계 맥락의 자기보고 경향이며, 고정된 애착 유형·진단·관계 결과를 예측하지 않습니다."
+    }
+
+    private data class EmotionSkillFacetMean(val answered: Int, val mean: Double)
+
+    /**
+     * Emotion understanding and interpersonal expression are separate resource stages.
+     * A large gap is described only when all four facets have repeated scored evidence.
+     */
+    private fun emotionSkillGapNarrative(profile: AssessmentEvidenceProfile, professional: Boolean): String? {
+        if (profile.assessmentId != "assessment-route-" + Theme2Routes.EMOTION_TEST) return null
+        fun facetMean(facetId: String, expectedTotal: Int): EmotionSkillFacetMean? {
+            val facet = profile.facets.singleOrNull {
+                it.facetId == facetId &&
+                    it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                    it.metric == EvidenceMetric.AGREEMENT &&
+                    it.totalQuestions == expectedTotal
+            } ?: return null
+            val signals = facet.evidence.filter {
+                it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
+            }.mapNotNull { it.interpretedSignal }
+            if (signals.size < 3) return null
+            return EmotionSkillFacetMean(signals.size, signals.average())
+        }
+        val awareness = facetMean("감정-알아차림", 6) ?: return null
+        val labeling = facetMean("감정에-이름-붙이기", 6) ?: return null
+        val expression = facetMean("타인에게-표현하기", 4) ?: return null
+        val regulation = facetMean("표현-조절", 4) ?: return null
+        val innerUnderstanding = (awareness.mean + labeling.mean) / 2.0
+        val interpersonalExpression = (expression.mean + regulation.mean) / 2.0
+        val interpretation = when {
+            innerUnderstanding >= 3.0 && interpersonalExpression <= 1.5 ->
+                "감정을 알아차리고 구체적인 말로 정리하는 내면의 이해 자원은 높은 편이지만, 그 마음을 상대에게 전하고 상황에 맞게 조절하는 대인 전달 자원은 상대적으로 낮게 나타나요. 내 감정을 이해하는 일과 관계 안에서 표현하는 일은 서로 다른 기술일 수 있어요."
+            interpersonalExpression >= 3.0 && innerUnderstanding <= 1.5 ->
+                "감정을 상대에게 전하고 표현을 조절하는 대인 전달 자원은 높은 편이지만, 그 전에 내 감정을 세밀하게 알아차리고 이름 붙이는 내면의 이해 과정은 상대적으로 더 많은 노력이 필요할 수 있어요."
+            else -> return null
+        }
+        if (!professional) return "감정 이해와 전달의 간격: $interpretation"
+        val inner = String.format(java.util.Locale.US, "%.2f", innerUnderstanding)
+        val outer = String.format(java.util.Locale.US, "%.2f", interpersonalExpression)
+        return "감정 기술 단계의 분리 해석: 내면 이해(감정 알아차림 ${awareness.answered}/6, 감정에 이름 붙이기 ${labeling.answered}/6)의 두 영역 평균은 ${inner}, 대인 전달(타인에게 표현하기 ${expression.answered}/4, 표현 조절 ${regulation.answered}/4)의 두 영역 평균은 ${outer}입니다. 각 영역에 3개 이상의 점수화 응답이 있을 때만 비교하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. 두 합성값은 동일한 자기보고 척도의 영역 평균을 동일 가중으로 묶은 탐색적 해석이며, 정서 지능이나 고정된 능력을 측정하지 않습니다."
     }
 
     private data class ContextGroupSummary(

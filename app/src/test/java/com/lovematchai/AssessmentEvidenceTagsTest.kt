@@ -120,6 +120,28 @@ class AssessmentEvidenceTagsTest {
         assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, avoidance.first(), 0).semanticTags.contains("response.low_endorsement"))
     }
 
+    @Test fun emotionQuestionsReceiveStageSpecificSemanticTagsAndReverseScoringDirections() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMOTION_TEST)!!
+        val expected = mapOf(
+            "감정 알아차림" to setOf("emotion.awareness"),
+            "감정에 이름 붙이기" to setOf("emotion.labeling"),
+            "타인에게 표현하기" to setOf("emotion.expression"),
+            "표현 조절" to setOf("emotion.regulation")
+        )
+        expected.forEach { (domain, tags) ->
+            val questions = test.questions.filter { it.domain == domain }
+            assertTrue(questions.isNotEmpty())
+            questions.forEach { question ->
+                assertEquals(question.id, tags, AssessmentEvidenceTagger.forDraft(test, question).semanticTags)
+            }
+        }
+        listOf("EMO-08", "EMO-12").forEach { id ->
+            val question = test.questions.single { it.id == id }
+            assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, question, 0).semanticTags.contains("response.high_endorsement"))
+            assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, question, 4).semanticTags.contains("response.low_endorsement"))
+        }
+    }
+
     @Test fun allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->

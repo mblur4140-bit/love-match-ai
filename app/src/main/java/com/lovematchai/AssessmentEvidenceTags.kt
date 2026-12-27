@@ -152,6 +152,14 @@ internal object AssessmentEvidenceTagger {
         "EMP-16" -> setOf("empathy.response_adjustment")
         "EMP-17" -> setOf("empathy.self_other_differentiation")
         "EMP-18" -> setOf("empathy.help_scope_judgment")
+        "EMO-01", "EMO-02", "EMO-03", "EMO-04", "EMO-13", "EMO-14" ->
+            setOf("emotion.awareness")
+        "EMO-05", "EMO-06", "EMO-07", "EMO-08", "EMO-15", "EMO-16" ->
+            setOf("emotion.labeling")
+        "EMO-09", "EMO-10", "EMO-17", "EMO-18" ->
+            setOf("emotion.expression")
+        "EMO-11", "EMO-12", "EMO-19", "EMO-20" ->
+            setOf("emotion.regulation")
         "ATT-A01", "ATT-A02", "ATT-A03", "ATT-A04", "ATT-A05", "ATT-A06",
         "ATT-A07", "ATT-A08", "ATT-A09", "ATT-A10", "ATT-A11", "ATT-A12" ->
             setOf("attachment.anxiety")
