@@ -1684,7 +1684,7 @@ internal object OneStageScoring {
                 if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 평균 선호가 중앙에 가까워 한쪽 글자로 정하지 않았습니다. ?는 평균이 중앙에 가까운 축입니다.\n")
                 append("\n")
             } else if (test == OneStageTestId.NBTI) {
-                append("대표 유형은 네 축 각각에 점수화 응답이 3개 이상 모였을 때 표시합니다. 현재는 유형을 확정하지 않고, 근거가 확보된 영역만 따로 설명합니다.\n\n")
+                append("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다. 현재는 유형을 확정하지 않고, 근거가 충분한 축만 개별적으로 설명합니다.\n\n")
             }
             append(when (test) {
                 OneStageTestId.NBTI -> "당신이 편안함을 느끼는 방식은 네 가지 선택의 조합에서 드러납니다.\n\n"
@@ -1730,7 +1730,7 @@ internal object OneStageScoring {
                     if (type.balancedAxes.isNotEmpty()) append("${type.balancedAxes.joinToString("·")} 축은 평균 선호가 중앙에 가까워 한쪽 글자로 확정하지 않았습니다. ?는 평균이 중앙에 가까운 축입니다.\n")
                     append("\n")
                 } else {
-                    append("대표 유형은 네 축 각각에 점수화 응답이 3개 이상 모였을 때 표시합니다. 현재는 유형을 확정하지 않고, 근거가 확보된 영역만 따로 설명합니다.\n\n")
+                    append("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다. 현재는 유형을 확정하지 않고, 근거가 충분한 축만 개별적으로 설명합니다.\n\n")
                 }
             }
             append(when (test) {
