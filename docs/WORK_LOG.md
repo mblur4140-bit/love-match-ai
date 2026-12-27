@@ -24219,3 +24219,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 소스 blob SHA: 8da15fe46a7a63eb1bf5e07041d137ddb59489b2.
 - 결과 소스 커밋 SHA: 34014f2c9903f31bb8641476f2f6ab7b23bffe15.
 - 검증 상태: Q&A 개인 답변 연결 저장 및 WORK_LOG append-only 기록 완료. 보관 round-trip 및 route122 Q3 회귀 테스트 추가 전. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 07:00:07 KST — 선택 맥락 스냅샷 왕복 및 구버전 호환 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 내 리포트 보관함의 암호화 JSON 스냅샷 회귀
+- 대형 기능 모듈: 기존 저장 기록 보존 및 선택 맥락 복원
+- 작은 세부 모듈: AssessmentArchiveEvidenceTest의 round-trip / legacy version 1
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentArchiveEvidenceTest.kt, docs/WORK_LOG.md
+- 변경 이유: selectedContext를 version 1의 선택 필드로 추가했으므로 새 기록에서 왕복 보존되는지와 과거 기록에서 키가 없어도 읽히는지 검증해야 한다.
+- 변경 내용: 새 스냅샷은 '가상의 상황' 선택값이 복원되는지 확인하고, selectedContext·answerEvidence·section evidenceIds가 없는 구버전 version 1 JSON은 null/빈 목록 기본값으로 계속 읽히는지 확인한다.
+- 기준 테스트 blob SHA: c81e9068b63d503faba0ca35fcca3918ad30300b.
+- 결과 테스트 커밋 SHA: ea23542a7f092050f74e594511e6949a46a7cef7.
+- 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
