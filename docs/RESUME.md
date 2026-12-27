@@ -197,3 +197,11 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 세 안전 확인 문항(MOOD-13, ALC-12, ATE-16)의 미우려·우려·미확정 응답, 질문별 관찰 기간, 안전 안내 우선 배치가 일반·전문 리포트에서 검증됐다.
 - ACTIVE Draft 18종 전체 그래프 데이터 검증 #3144 및 context-only 전체 회귀 #3130도 completed/success.
 - 다음 작업: ACTIVE 21개 리포트의 일반·전문 문장 흐름과 전문 리포트 추가 가치, 그래프 설명·모바일 가독성 감사를 계속한다. 현재까지 완료한 route123, route129–131, OneStage 3종, context-only 7문항, Draft 그래프 18종 결과를 재사용한다.
+
+
+## 2026-12-27 전문 리포트 광고 OFF 접근 오류 재개 포인터
+
+- 현재 상세 원인·수정·검증 상태: `docs/CURRENT_WORK_STATE.md` 14-18절.
+- 공개 광고 런타임 RPC가 제한된 private helper를 SECURITY INVOKER로 호출해 일반 회원의 정책 조회가 실패할 수 있는 권한 결함을 확인했다. 수정 migration `supabase/migrations/20261227020000_fix_public_ad_runtime_config_permissions.sql` 및 게이트 회귀 테스트를 `theme2-current`에 추가했다.
+- 다음 행동: 테스트 SHA `9a6cdbf6613e52bd43e291625246f06518e58f1a`의 CI #3196과 migration SHA `71b96ec7e6953c723dc32e9d38910e82bca9ef79`의 CI #3194를 확인한다. 이후 운영 Supabase에 migration이 적용되어야 실제 회원의 광고 OFF 전문 리포트 접근이 복구된다. 운영 DB 적용과 실기기 검증은 아직 수행하지 않았다.
+- 기존 ACTIVE 21개 리포트 품질 고도화 작업은 이 오류 검증을 마친 뒤 `docs/CURRENT_WORK_STATE.md`의 최신 NEXT ACTION부터 이어간다.
