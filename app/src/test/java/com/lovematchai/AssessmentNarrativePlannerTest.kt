@@ -30,6 +30,8 @@ class AssessmentNarrativePlannerTest {
         assertTrue(innerStrong.first.contains("감정을 알아차리고 구체적인 말로 정리하는 내면의 이해 자원은 높은 편"))
         assertTrue(innerStrong.second.contains("내면 이해(감정 알아차림 6/6"))
         assertTrue(innerStrong.second.contains("대인 전달(타인에게 표현하기 4/4"))
+        assertTrue(innerStrong.second.contains("각 영역에 3개 이상의 점수화 근거가 있을 때만 비교"))
+        assertFalse(innerStrong.second.contains("점수화 근거이"))
 
         val outerStrong = report(0, 4)
         assertTrue(outerStrong.first.contains("대인 전달 자원은 높은 편"))
@@ -70,6 +72,8 @@ class AssessmentNarrativePlannerTest {
         assertTrue(highHigh.first.contains("가까워지고 싶은 마음과 거리를 두고 싶은 반응이 함께 높게 나타나요."))
         assertTrue(highHigh.second.contains("관계 불안은 12/12개 점수화 항목"))
         assertTrue(highHigh.second.contains("친밀감 회피는 12/12개 점수화 항목"))
+        assertTrue(highHigh.second.contains("각 축에 6개 이상의 점수화 근거가 있을 때만 조합을 해석"))
+        assertFalse(highHigh.second.contains("점수화 근거이"))
 
         val highLow = report(4, 0)
         assertTrue(highLow.first.contains("연결·확인을 찾는 반응은 높은 편"))
