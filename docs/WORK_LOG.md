@@ -19199,3 +19199,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 256d9d4ea4e2bd4435ecc5c59c8ab969503513df.
 - 문서 커밋 SHA: CURRENT_WORK_STATE a0bcb39708cb3b7fba0d12ca66696f66f8601dba; RESUME 1b59a0a92cdbe5b565fb4e45e42470a430d367ab.
 - 검증: 변경 파일 반영 확인. 새 문서 HEAD push CI 결과는 별도 확인 대상. 소스 #3482 및 테스트 #3484는 마지막 확인 시 in_progress. 실기기·APK 검증 미수행.
+
+
+## 2026-12-27T13:34:00+09:00 KST — 특별 발견 매핑 범위와 공감 구성개념 분리 필요성 감사
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·21개 검사 질문·일반/전문 리포트.
+- 대형 기능 모듈: ACTIVE 검사별 특별 발견 및 story mapping coverage.
+- 작은 세부 모듈: AssessmentNarrativeStoryCatalog / AssessmentNarrativeStoryMatcher / EMP-17·18 facet design audit.
+- 변경 파일: docs/CURRENT_WORK_STATE.md.
+- 사용자 요청/이유: 리포트에 독자에게 의미 있는 특별 발견이 충분히 연결되어 있는지 계속 조사한다.
+- 조사 결과: 카탈로그 story 28개 중 Draft matcher 명시 Rule은 11개. 나머지 17개는 matcher에 연결되지 않았으나 OneStage 후보/구형 스토리/미사용 여부는 별도 호출 경로 확인 전 미확정으로 기록했다. EMP-17(자기-타인 감정 구분)과 EMP-18(도움 범위 판단)은 서로 다른 semantic tag인데 같은 facet에 1문항씩 묶여 있어, 현재 공통 평균이나 반복 발견으로 개별 구성개념을 설명하기 어렵다. 신규 문항을 무조건 추가하지 않고 개념 분리·중복 검토 후 설계하기로 했다.
+- CI: #3482 / 52056671708 completed/success; #3484 / 52056702182 completed/success; #3488 / 52056811092 마지막 확인 in_progress.
+- 기준 HEAD: 7ed824c05beb28e5f37fe1d62daf028c9bfe7826.
+- 상태 문서 커밋: 4613132144bf8f4e65847ec78b9281d72958b709.
+- 검증: GitHub 파일/소스 정적 감사. 앱 단위 테스트·APK·실기기 실행은 이 묶음에서 직접 수행하지 않았다. 21개 검사 42개 출력 전수 품질 판정은 미완료.
