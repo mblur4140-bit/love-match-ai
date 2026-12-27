@@ -569,7 +569,7 @@ class DraftAssessmentBankTest {
         assertContextOnlyCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태")
 
     @Test fun panicPeakTimingContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
-        assertContextOnlyCase(129, "PAN-17", "최고조까지 걸리는 시간", "최고조까지 걸리는 시간")
+        assertContextOnlyCase(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간")
 
     @Test fun alcoholSituationContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
         assertContextOnlyCase(127, "ALC-04", "음주 상황을 이해하는 보조 정보", "음주 상황을 이해하는 보조 정보")
