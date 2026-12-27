@@ -377,3 +377,11 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 
 #### 개인별 시그니처 재개 포인터 SHA 보완
 - WORK_LOG의 RESUME 갱신 항목에서 base HEAD 문자열이 잘못 남았다. 실제 기준 HEAD는 `fc8f1e1180e466efc367d5db3dea82102b67e050`, 재개 문서 결과 커밋은 `0f15b6074b843b45c6e2f3bac851817fab76d533`이다. 최신 live HEAD는 `7712d159a8a1cdb51d84d1fa5935e3e1c2ef9ba5`이다.
+
+
+## 2026-12-27 개인별 시그니처 컴파일 보정 최신 포인터
+
+- 상세: `docs/CURRENT_WORK_STATE.md` 14-34~14-35.
+- 개인별 시그니처 배경의 최초 CI #3406에서 `CircleShape` import 누락이 확인되어 `NeonAssessmentDesign.kt`에 import를 추가했다. 수정 소스 SHA `131cbdc05708e67234c7360ebe8a0e151cb4d2fd`.
+- 후속 CI #3417 / `52048107181`, #3418 / `52048120226`는 마지막 확인 시 queued. 성공으로 간주하지 않는다.
+- 다음: 두 run 완료 및 compile/unit test 로그 확인. 실제 기기 렌더링·공유 캡처는 별도 검증.
