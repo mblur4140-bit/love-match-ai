@@ -17777,3 +17777,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `33acaaf28f3a7a40d5f08eaa3112f18579c6f7a7`.
 - 결과 커밋 SHA: `68e9f9e55b35338f3ba590474a5f9d6bbd926882`.
 - 검증 상태: OneStageAssessment.kt의 실제 분포 문자열과 테스트 기대값을 대조했다. CI 재실행 전.
+
+
+## 2026-12-27T10:39:54.078+09:00 KST — CI #3288 잔여 리포트 회귀 및 후속 수정 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: OneStage 분포·생활 맥락 insight 및 Draft 미확정/맥락 전용 보고
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-24, #3288/#3298
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: #3288의 5개 잔여 실패와 재수정, 다음 검증을 세션 재개 가능하게 보존한다.
+- 변경 내용: #3288에서 447 tests 중 5건 실패로 줄어든 사실과 실패 테스트를 기록했다. OneStage 일반 insight와 분포를 한 라벨로 병합하고, Draft PAN-17/ALC-04 및 양극성 미확정 기대값, 사이코패시 분포 기대값을 현행 생성 문구에 맞춘 커밋들을 기록했다. #3298 실행 중 및 남은 본문 동일성 진단 계획을 추가했다.
+- 기준 HEAD SHA: `25dba8a29cadaf34983f84c8c627937f18f58ded`.
+- 결과 커밋 SHA: `d8b9386a02dfdeea218abea1ae8a4980e998d358`.
+- 검증 상태: #3288 job 로그에서 Kotlin compile 통과, 447 tests/5 failures를 확인했다. #3298은 실행 중이므로 새 수정의 테스트 결과는 미확정.
