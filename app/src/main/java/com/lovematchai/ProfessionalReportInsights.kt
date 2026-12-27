@@ -821,7 +821,7 @@ internal object ProfessionalReportInsightBuilder {
             val low = group.count { responseBand(it) == "low" }
             val label = group.first().facetLabel.ifBlank { group.first().domain }
             val storedChoices = group.count { it.selectedTexts.any(String::isNotBlank) }
-            "$label: 높은 응답 범주 ${high}개 · 중간 ${middle}개 · 낮은 ${low}개 (점수화 응답 ${group.size}개" +
+            "$label: 높은 응답 범주 ${high}개 · 중간 응답 범주 ${middle}개 · 낮은 응답 범주 ${low}개 (점수화 응답 ${group.size}개" +
                 if (storedChoices == group.size) ", 선택 내용 보존 확인)" else ")"
         }
         return summaries.takeIf { it.isNotEmpty() }?.joinToString(" / ")
