@@ -1715,7 +1715,7 @@ internal object OneStageScoring {
                     "선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
                 }
                 val evidenceDetail = "점수화된 ${evidenceCount}개 항목을 기준으로 산출했습니다."
-                listOf(scene, preferenceDetail, evidenceDetail).joinToString(" ")
+                listOf(preferenceDetail, evidenceDetail).joinToString(" ")
             } else narrative
         }
 
