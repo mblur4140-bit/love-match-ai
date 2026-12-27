@@ -20808,3 +20808,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 18416a94fda0aca9bc83e0615bf001b956266acd.
 - 결과 커밋: c66b5dac30179f6225e364f9545d8be7e5b4dfad.
 - 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 19:20:18 — 118·119 2주 빈도 범주의 순서형 중앙값 해석 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 리포트 생성·통계 해석 공통 모듈 수정, UI 미변경.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 분석·서술.
+- 세부 모듈: AssessmentNarrativeInsightComposer.reviewedSymptomFrequencyFacetContrast 및 compose.
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt.
+- 사용자 요청/이유: 21개 리포트의 실제 문장·그래프 정합성 검수 중, route 118/119의 2주 빈도 구간(0일, 1–2일, 3–6일, 7–11일, 12–14일)이 폭이 다른 순서형 범주인데 영역 비교와 전문 분포 서술이 산술 평균 및 동일 간격 단계로 처리하는 것을 확인했다.
+- 변경 요약: route 118/119의 네 facet 비교를 공통 순서형 중앙값 helper로 전환했다. 각 facet 3개 이상 유효 근거, 상충 신호 제외, 고유한 최고·최저 중앙 범주, 한 범주 이상 차이 조건을 적용한다. 일반·전문 문구를 중앙 응답 범주로 바꾸고 범주 간 간격이 같지 않음을 명시했다. 전문 insight 분포도 route 118/119를 ordinal frequency로 분류한다.
+- 기준 커밋: 80d6138f0f22f2ac84f152a523bc84a546d21281.
+- 결과 커밋: b4f7ef1b49b1777696a2966df42a695ac36c1b77.
+- 검증 상태: 소스 저장 성공. 관련 회귀 테스트 수정 및 CI 검증은 다음 단계.
