@@ -24321,3 +24321,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/내용: 63개 개인화 구현과 60개 반사실 CI 성공을 다음 세션에서 중복 수행하지 않도록 명시, 미완료 42개 출력/규준/화면 감사 및 정확한 다음 행동 기록.
 - 기준 HEAD 6f31111d2c6f7985d3047a7d952b64bdb8c580eb; 결과 재개 문서 커밋 3bf53b58c50b7e3616c197bcb327d33dd019ee8e.
 - 검증: 문서 전용 변경, 신규 HEAD CI 별도 확인. APK 없음.
+
+
+### 2026-12-28 07:39:40 KST — 전문 Q&A 의미 우선 문단 구성
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 전문 리포트
+- 대형 모듈: 전문 Q&A 서술; 작은 세부 모듈: questionPersonalInsight, preferencePersonalInsight, attachmentPersonalInsight, build
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 이유/변경: 사용자 지적에 따라 반복 신호·수치가 첫 문장을 차지하는 구조를 제거하고 검사별 실제 해석을 먼저 전달. 근거와 기존 설명은 별도 문단으로 보존. 부족한 근거와 개별 범주 처리, 기존 문항·점수·저장·안전 경로 불변.
+- 기준 HEAD: 8c5ab3c2103bc1fe23b5fa2073b5f45854883452; 결과 소스 커밋: be3a50103769dbc12cd3861252daa9b8bd416820.
+- 검증: 문자열 교체 및 범위 정적 확인, CI 대기. 중간 APK 없음.
