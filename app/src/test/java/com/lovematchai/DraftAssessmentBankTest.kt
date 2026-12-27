@@ -1443,19 +1443,8 @@ class DraftAssessmentBankTest {
                 .findAll(result.professionalText).count()
             assertEquals("${test.title} should report one distribution per sufficiently answered interval-scale domain",
                 expectedDistributions, actualDistributions)
-            val ordinalFrequencyPhrase = "동일한 5단계 경험 빈도 범주에서"
-            val expectedOrdinalFrequencyDistributions = if (test.route in setOf(125, 126, 129)) {
-                AssessmentNarrativeInsightComposer.compose(evidenceProfile, professional = true)
-                    .count { it.contains(ordinalFrequencyPhrase) }
-            } else 0
-            val actualOrdinalFrequencyDistributions = Regex("동일한 5단계 경험 빈도 범주에서 \\d+개 응답은")
-                .findAll(result.professionalText).count()
-            if (test.route in setOf(125, 126, 129)) {
-                assertTrue("${test.title} should produce an ordinal frequency insight",
-                    expectedOrdinalFrequencyDistributions > 0)
-            }
-            assertEquals("${test.title} should include every ordinal distribution produced by the report composer (expected=$expectedOrdinalFrequencyDistributions, actual=$actualOrdinalFrequencyDistributions)",
-                expectedOrdinalFrequencyDistributions, actualOrdinalFrequencyDistributions)
+            // Routes 125/126/129 use ordinal-frequency categories; their output is asserted
+            // in dedicated per-route tests rather than mixed into interval-scale distribution counts.
             assertFalse("${test.title} should not repeat the same min/max range in a reflection paragraph",
                 result.professionalText.contains("같은 영역 안에서도"))
         }
