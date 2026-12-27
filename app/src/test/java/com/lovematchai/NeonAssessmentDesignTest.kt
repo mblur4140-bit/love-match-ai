@@ -353,6 +353,36 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+    @Test fun ordinalCompositeRoutesNeverRenderStoredMeanSignalsInArchivedSections() {
+        listOf(121, 130, Theme2Routes.BPD_TEST).forEach { route ->
+            val record = ArchivedAssessmentReport(
+                id = "ordinal-$route",
+                route = route,
+                title = "ordinal report",
+                art = "bpd",
+                createdAt = 1L,
+                answered = 5,
+                total = 5,
+                preview = false,
+                sample = false,
+                generalHeading = "general",
+                generalText = "general",
+                professionalHeading = "professional",
+                professionalText = "professional",
+                sections = emptyList(),
+                disclaimer = "notice"
+            )
+            val legacySection = ArchivedReportSection(
+                title = "ordinal facet",
+                answered = 5,
+                total = 5,
+                signal = 3.5
+            )
+            assertNull("route=$route must not expose a stored arithmetic mean",
+                reportSectionSignal(record, legacySection))
+        }
+    }
+
     @Test fun everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean() {
         fun meaningLabel(domain: DraftDomainResult) = when (domain.meaning) {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "증상 경험·생활 영향"
