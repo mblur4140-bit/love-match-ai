@@ -24205,3 +24205,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 모델 커밋 SHA: 3329dc90d3a226a20d8ea15fd7e76e812ee1b01f.
 - 결과 화면 소스 커밋 SHA: 15d541935e0a4be231a0a34d682a1e5528ea46be.
 - 검증 상태: 선택 맥락 전달 저장 완료. archive round-trip 및 전문 Q&A 사용 회귀 테스트 추가 전. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:59:34 KST — 애착 Q3 개인 답변에 선택한 관계 맥락 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 애착 패턴 체크 → 전문 리포트
+- 대형 기능 모듈: 두 독립 애착 축과 생활 맥락의 개인화 해석
+- 작은 세부 모듈: personalApplication[122,Q3]
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 변경 이유: 검사 시작 전에 고른 관계 맥락이 보관 기록에 저장되기 시작했지만 전문 Q3 개인 답변에는 연결되지 않아, 질문이 요구하는 맥락별 소통·경계 성찰이 일반 문구에 머물렀다.
+- 변경 내용: route 122 Q3에서 저장된 선택 맥락을 '살펴볼 상황 범위'로 표시한다. 실제 관계 상태·상대의 반응·상대의 애착 유형을 확인한 정보처럼 해석하지 않는다.
+- 기준 소스 blob SHA: 8da15fe46a7a63eb1bf5e07041d137ddb59489b2.
+- 결과 소스 커밋 SHA: 34014f2c9903f31bb8641476f2f6ab7b23bffe15.
+- 검증 상태: Q&A 개인 답변 연결 저장 및 WORK_LOG append-only 기록 완료. 보관 round-trip 및 route122 Q3 회귀 테스트 추가 전. APK·Android 화면/실기기 QA 미실시.
