@@ -514,3 +514,17 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - CI 상태: #3248 / `52037258781`은 445 tests 중 16건 실패로 종료됐으나, 이는 후속 수정 전 SHA의 결과다. 코드 SHA `afeab6a7bec73dd26251f1fd4bfb5c972abfce41`의 #3275 / `52037958586`와 문서 포함 live HEAD `ba41b48ffb24388977d220b70679b9c68893062d`의 #3278 / `52037984888`은 마지막 확인 시 in_progress다. 이 결과를 성공으로 간주하지 않는다.
 - 별도 광고 RPC 세션 갱신 수정은 CURRENT_WORK_STATE 14-19~14-21의 작업이다. 해당 CI 실패와 이번 리포트 서술 회귀를 혼동하지 않는다.
 - 다음 행동: #3275 및 #3278 결과를 SHA별로 확인하고 남은 실패만 수정한다. 그 후 기존 벡터 그래프의 설명 캡션·영역 간 패턴 해석·일반/전문 시각화 차별화 및 ACTIVE 21개 전수 최종 품질 판정을 계속한다. APK 빌드·실기기 검증은 수행하지 않았다.
+
+
+### 14-23. 2026-12-27 운영 광고 RPC 세션 만료 실증 및 리포트 회귀 후속 수정
+
+- 운영 프로젝트 `isnltruaultbsvljhxsv`의 읽기 전용 실측값: `private.ad_runtime_settings`는 `global_enabled=false`, `reports_enabled=true`, `points_enabled=true`, `test_mode=true`. 앱 `AppFeatureFlags.reportAdsEnabled`는 `globalEnabled && reportsEnabled && countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)`이므로 전역 OFF일 때 전문 리포트 광고도 OFF다. `reports_enabled=true`만으로 광고가 요구되지 않는다.
+- 운영 DB 권한 확인: `public.get_ad_runtime_config()`는 SECURITY INVOKER이며 anon/authenticated EXECUTE 권한이 있다. 내부 `private.get_ad_runtime_config()`는 SECURITY DEFINER, `search_path=''`이며 anon/authenticated EXECUTE 권한도 확인했다. `20261227020000_fix_public_ad_runtime_config_permissions` migration은 운영 migration history에 없지만, 현재 확인된 권한은 정상이며 이번 401의 직접 원인으로 볼 근거가 없다. 운영 DB는 변경하지 않았다.
+- 최근 24시간 edge log에서 해당 RPC는 401 27건, 200 6건. JWT `expires_at=1798323755`(2026-12-26 22:22:35 UTC)였고 200은 21:22~21:25 UTC, 401은 23:28 UTC 이후 발생했다. 토큰 만료 시각 이후 반복된 401이므로 만료 access token을 갱신 없이 보내던 앱 경로와 일치한다.
+- 코드 수정은 이미 반영됨: `AdRuntimeConfigApi.post`가 `SupabaseConnection.authorizedRequest`를 사용해 정책 조회와 관리자 저장 모두 401 시 refresh token으로 갱신 후 새 access token으로 한 번 재시도한다. 세션 갱신은 DataStore의 access/refresh token을 함께 갱신한다. 관련 코드/구문 수정 SHA: `f2073ca14c3f6852ab7dc5299794b04fda87afe7`, `a1fada91b49082100c4b7e7320ab7f6002f6f18e`; 만료 토큰 재시도/정상 요청 미갱신 회귀는 `AssessmentReportAdGateTest`에 포함됐다.
+- #3264 / `52037680745`: Kotlin main/test compile 통과, 447 tests 중 10건은 기존 리포트 서술 테스트 실패. 광고 게이트·세션 갱신 테스트는 실패 목록에 없었다. 최신 이전 HEAD #3278 / `52037984888`는 447 tests 중 9건의 기존 리포트 서술 assertion 실패로 종료.
+- 후속 리포트 수정: `OneStageAssessment.kt`에서 측정 분포 insight가 같은 영역의 일반 요약 insight 때문에 사라지지 않도록 분포 해석을 우선 노출한다. `DraftAssessmentBankTest.kt`의 제한 근거·맥락 정보·미점수 안내 기대값을 현재 생성 문구에 맞췄다. `OneStageNarrativeContextTest.kt`의 사이코패시 중간 신호 fixture를 실제 choice.signal=2에 해당하는 인덱스 `[1,1,1]`로 정정했다.
+- 후속 수정 커밋: OneStage 분포 표시 `91da753be4d1ccc50a659a0bc98f8c41c902a511`; Draft 기대값 `c024ce36626984f2c987c440c01270b6119fafd5`; 사이코패시 fixture `58359e889b383ef228cc028bc90cdff73df5deae`; fixture 변수 참조 정리 `afefa2813840fc7fcb38ae7ebd818a2c17e7f33d`. 각 변경 직후 WORK_LOG에 별도 기록했다.
+- 최신 통합 CI: 문서/코드 HEAD `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`의 #3288 / `52038821830`은 마지막 확인 시 in_progress이며 Gradle compile/unit test 단계 실행 중이다. 성공으로 간주하지 않는다.
+- 남은 확인: #3288 완료 후 실패 목록을 대조한다. #3278의 9건 중 현재 명확한 문구/fixture/분포 회귀는 수정했으며, `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`의 report distinctness assertion은 남아 있을 수 있어 실제 결과를 확인한 뒤 route별 원인을 조사한다.
+- 배포 후 실제 회원 세션으로 전문 리포트 재진입을 확인해야 한다. 현재 운영 앱 설치본 반영, 실제 기기 UI, APK 패키징은 미검증이며 운영 DB 변경은 하지 않았다.
