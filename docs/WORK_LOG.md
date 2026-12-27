@@ -16965,3 +16965,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `675285146c9b2c5e1243431c4098e561d729e0e3`.
 - 결과 커밋 SHA: `97d894decbaf6a75050d69f57e6bae4abd52773a`.
 - 검증 상태: 문서 갱신 완료. BIP-17 source SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273`와 기준 live HEAD #3131 / `52029454788`은 마지막 확인 시 in_progress였다. 문서 커밋 이후 live HEAD CI를 재조회한다.
+
+
+## 2026-12-27 09:11:48.642+09:00 KST — context-only 회귀 통과 결과 및 ACTIVE 리포트 본문 감사 단계 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스 및 현재 작업 상태
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: docs/RESUME.md / docs/CURRENT_WORK_STATE.md 14-11
+- 사용자 요청/이유: context-only 문항 검증 완료 근거와 다음 ACTIVE 21개 리포트 감사 범위를 새 세션에서도 정확히 재개할 수 있어야 한다.
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: context-only 전체 회귀 run #3130 completed/success와 개별 자폐 #3112/PAN-17 #3114 성공을 기록했다. 최신 live HEAD #3133 및 문서 SHA #3132의 별도 CI 대기 상태를 명시하고, 다음 감사 범위를 남은 Draft route 118–128 및 전체 ACTIVE 21개 문장·그래프·모바일 검토로 연결했다.
+- 기준 HEAD SHA: `13a6eba37561cc0ff8786faca5412a46c5f33aa5`.
+- 결과 커밋 SHA: `4013f7f48c950d907f2f33e2475867b502726093`.
+- 검증 상태: 문서 갱신 완료. 코드 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success. 최신 live HEAD 직전 SHA #3133 / `52029645766` 및 문서 SHA #3132 / `52029623801`은 마지막 확인 시 in_progress였다. 문서 커밋 이후 live HEAD CI를 재조회한다.
