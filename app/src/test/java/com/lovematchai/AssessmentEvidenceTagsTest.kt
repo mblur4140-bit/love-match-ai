@@ -457,7 +457,7 @@ class AssessmentEvidenceTagsTest {
 
         val balancedAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 0 } }
         val balanced = OneStageScoring.analyze(OneStageTestId.NBTI, questions, balancedAnswers)
-        assertTrue(balanced.generalText.contains("모두 중간 선택을 했으며"))
+        assertTrue(balanced.generalText.contains("중간 선택이 일관되게 이어져 한쪽 선호가 뚜렷하지 않습니다."))
         assertFalse(balanced.generalText.contains("상황에 맞춰 선택의 무게를 조절합니다"))
         assertFalse(balanced.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
     }
@@ -488,17 +488,17 @@ class AssessmentEvidenceTagsTest {
         val sparse = resultFor(2)
         for (result in listOf(neutral, opposing, sparse)) {
             assertTrue(result.domains.all { kotlin.math.abs(it.meanSignal) <= 0.25 })
-            assertTrue(result.generalText.contains("????"))
+            assertTrue(result.generalText.contains("중간 선택"))
             assertTrue(result.professionalText.contains("선호 방향은 한쪽으로 정하지 않았으며"))
             assertFalse(result.generalText.contains("상황에 맞춰 선택의 무게를 조절합니다"))
             assertFalse(result.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
         }
         assertTrue(neutral.domains.all { it.meanSignal == 0.0 })
         assertTrue(opposing.domains.all { it.meanSignal == 0.0 })
-        assertTrue(neutral.generalText.contains("모두 중간 선택을 했으며"))
-        assertFalse(opposing.generalText.contains("모두 중간 선택을 했으며"))
+        assertTrue(neutral.generalText.contains("중간 선택이 일관되게 이어져 한쪽 선호가 뚜렷하지 않습니다."))
+        assertFalse(opposing.generalText.contains("중간 선택이 일관되게 이어져 한쪽 선호가 뚜렷하지 않습니다."))
         assertTrue(opposing.generalText.contains("서로 다른 방향의 선택이 함께 나타나 평균 선호가 중앙에 가깝습니다"))
-        assertTrue(sparse.generalText.contains("중간 선택이 많고 일부 문항에서 한쪽 선호가 나타났지만"))
+        assertTrue(sparse.generalText.contains("중간 선택이 중심이고 일부 세부 주제에서 한쪽 선호가 나타나지만, 전체 선호는 중앙에 가깝습니다."))
         assertFalse(sparse.generalText.contains("서로 다른 방향의 선택이 함께 나타나 평균 선호가 중앙에 가깝습니다"))
     }
 
