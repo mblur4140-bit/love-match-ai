@@ -479,6 +479,8 @@ internal object ProfessionalReportInsightBuilder {
             val insufficientEvidence = hasStoredIds && expectedIds.isNotEmpty() &&
                 (if (hasItemEvidence) scoredItems.size < 3 || relevantMeasures.isEmpty() else evidenceIds.size < 3)
             val answer = when {
+                index == 2 && record.route == 120 && answeredItems.any { it.questionId == "OCD-13" } ->
+                    ocdDailyTimeAnswer(answeredItems, spec.applicationFocus)
                 index == 2 && record.route == 128 && answeredItems.any { it.questionId in expectedIds && it.interpretedScore != null } ->
                     eatingResourceAnswer(answeredItems, spec.applicationFocus)
                 index == 2 && record.route == 132 && answeredItems.any { it.questionId == "BPD-25" && it.meaning == DraftSignalMeaning.CONTEXT_ONLY.name } ->
@@ -857,6 +859,29 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         } else emptyList()
+        val separateOcdDailyTimeItem = if (record.route == 120 && expectedIds.contains("OCD-13")) {
+            record.answerEvidence.firstOrNull {
+                it.questionId == "OCD-13" && !it.safetyConcern &&
+                    it.meaning !in setOf(DraftSignalMeaning.CONTEXT_ONLY.name, DraftSignalMeaning.SAFETY_CHECK.name)
+            }?.let { item ->
+                val score = item.interpretedScore
+                val selected = item.selectedTexts.firstOrNull()?.takeIf(String::isNotBlank)
+                listOf(
+                    ProfessionalReportMeasure(
+                        title = "하루 중 반복 사고·행동에 쓰인 시간",
+                        value = selected?.let { "응답 범주: $it" }
+                            ?: score?.let { "응답 범주 ${it.toInt()} / 4" }
+                            ?: "응답 범주 확인 불가",
+                        detail = "DURATION · ${item.meaning} · ${item.timeframe} · 하루 시간 부담이며 생활 영향 점수나 임상적 중증도와 별개",
+                        kind = ProfessionalMeasureKind.ORDINAL,
+                        ordinal = score?.toInt(),
+                        evidenceIds = listOf(item.questionId),
+                        comparisonKey = null,
+                        numericValue = null
+                    )
+                )
+            } ?: emptyList()
+        } else emptyList()
         val separateAutismContext = if (record.route == 135) {
             val labels = mapOf(
                 "AUT-15" to "어린 시절부터 이어진 특성",
@@ -878,7 +903,7 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         } else emptyList()
-        return aggregated + separateAlcoholCounts + separateAlcoholNextDayItems + separateBipolarItems + separateAutismContext
+        return aggregated + separateAlcoholCounts + separateAlcoholNextDayItems + separateBipolarItems + separateOcdDailyTimeItem + separateAutismContext
     }
 
     private fun comparisonMeasures(
@@ -936,6 +961,22 @@ internal object ProfessionalReportInsightBuilder {
             "이번 기록에서 확인되는 자원 단서는 ${rows.joinToString(" / ")}입니다."
         }
         return "$detail 세 항목은 서로 다른 자원 측면을 각각 한 문항으로 확인하므로 평균·순위·하나의 자원 점수로 합치지 않습니다. $focus 실제 생활에서 도움이 되는 정도는 개인의 경험과 환경에 따라 달라질 수 있습니다."
+    }
+
+    private fun ocdDailyTimeAnswer(
+        answeredItems: List<ArchivedAnswerEvidence>,
+        focus: String
+    ): String {
+        val item = answeredItems.firstOrNull { it.questionId == "OCD-13" }
+            ?: return focus
+        val selected = item.selectedTexts.firstOrNull()?.takeIf(String::isNotBlank)
+        val detail = when {
+            selected == null -> "하루 중 반복 사고·행동이 차지한 시간 범주는 현재 기록에서 확인할 수 없습니다."
+            selected.contains("모르") || selected.contains("판단하기 어렵") ->
+                "하루 중 반복 사고·행동이 차지한 시간은 판단하기 어렵다고 선택했습니다."
+            else -> "하루 중 반복 사고·행동이 차지한 시간은 '$selected' 범주로 기록되어 있습니다."
+        }
+        return "$detail 이 항목은 하루 시간 부담을 나타내며, 생활 영향 점수와 합산하거나 진단적 중증도로 해석하지 않습니다. $focus"
     }
 
     private fun recoveryMethodAnswer(
