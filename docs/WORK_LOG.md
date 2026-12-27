@@ -20296,3 +20296,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `d2e72272a4b7ebee0405f467ee275554e8b0131c`.
 - 결과 코드 커밋: `09f5f19f1f60042a45a46026a624a2ce7d3f40d6`.
 - 검증 상태: 브랜치 반영 완료. metric 기대값·그래프 그룹 회귀 테스트 수정 및 CI 대기.
+
+
+## 2026-12-27 17:37:31 KST — 음주 발생 횟수 metric·그래프 그룹 회귀 테스트 보강
+
+- 작업자: ChatGPT.
+- 앱 페이지: 음주 검사(127) 결과 및 내 리포트(11).
+- 세부 모듈: `DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet`, `NeonAssessmentDesignTest.ocdAndAlcoholGraphsKeepDifferentMetricsSeparateAndExcludeContextFromWeights`.
+- 변경: ALC-13은 공유 3개월 월간 빈도 척도(FREQUENCY)로 유지하고, ALC-11/20은 사건 수 응답 옵션에 맞춰 OCCURRENCE_COUNT인지 확인한다. 그래프 회귀 테스트는 '빈도', '음주량', '발생 횟수'가 별도 그룹으로 나타나는지 확인한다.
+- 기준 커밋: `09f5f19f1f60042a45a46026a624a2ce7d3f40d6`.
+- 결과 테스트 커밋: `c00caddd5e62ad8a203f4de9a5f04a27cfb22a5c`, `4c36d062ba7e28d5e0c24f6d011a3b378ba6cf52`.
+- 검증 상태: 테스트 브랜치 반영 완료. 전체 CI 대기.
