@@ -816,3 +816,13 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 단일 응답 fixture 회귀: OneStage 3개 + Draft 18개. OneStage는 한 영역만 남고 영역 간 비교·반복 발견을 만들지 않는다. Draft는 단일 finding을 INSUFFICIENT/evidenceCount=1로 보존하며 반복 패턴·story·전문 분포 프로필을 생성하지 않는다. CI run 52089649439 completed/success.
 - 최초 테스트 run 52089521636의 실패는 Draft 단일 finding이 빈 목록이어야 한다는 잘못된 테스트 기대값 때문이었다. 구현 계약에 맞게 INSUFFICIENT 상태 보존을 검증하도록 수정했고 후속 CI는 성공했다.
 - 다음 작업: 동일 facet의 점수화 근거 2개, 반대 신호·상충 응답, 안전 확인의 우려/미응답 분기를 확인한다. 이어 일반·전문 42개 실제 생성 문장의 의미·차별성과 그래프-본문 정합성을 검수한다.
+
+
+## 최신 2개 응답 근거량 검증 — 2026-12-27 18:55:53 KST
+
+- 상세 상태: docs/CURRENT_WORK_STATE.md 14-92.
+- 실행계획: docs/REPORT_21_EXECUTION_PLAN.md 단계 C에 완료 항목 반영.
+- 특별 발견 매트릭스: docs/REPORT_DISCOVERY_MATRIX.md 공통 검증 상태 갱신.
+- OneStage 3개 + Draft 18개에서 동일 영역 응답 2개만 남긴 fixture의 비교·반복 패턴·story·전문 분포 프로필 억제 테스트 통과. Draft finding은 INSUFFICIENT/evidenceCount=2로 보존. 최종 테스트 CI run 52090721211 completed/success, 최신 WORK_LOG CI run 52090757289 completed/success.
+- 기존 안전 확인은 DraftAssessmentBankTest.kt에서 우울감·음주·섭식 3상태, 미응답·미확정·context-only 비합산을 이미 검증하므로 중복 수정하지 않는다.
+- 다음 작업: 42개 일반·전문 실제 생성 문장의 특별 발견, 근거 수준, 제목-본문 정합성, 일반/전문 추가 정보 가치 및 그래프-본문 의미 정합성을 검사별로 검수한다. 추가 질문·태그는 현재 데이터로 답할 수 없는 부분이 구체적으로 확인된 경우에만 제안한다.
