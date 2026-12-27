@@ -1072,7 +1072,9 @@ internal object ProfessionalReportInsightBuilder {
                     .ifBlank { "현재 확인 가능한 응답 근거" }
         }
         val context = responseContextSummary(scoredItems)
-        val selectedContext = selectedContextDetail(record.route, 2, answeredItems)
+        val selectedContext = if (record.route == 122 && !record.selectedContext.isNullOrBlank()) {
+            "살펴볼 관계 맥락은 '${record.selectedContext}'로 선택되어 있습니다. 이는 검토할 상황 범위이며 실제 관계 상태나 상대의 반응을 확인한 자료는 아닙니다."
+        } else selectedContextDetail(record.route, 2, answeredItems)
         val caveat = if (record.route in setOf(118, 119, 120, 121, 129, 130, 131, 132, 135))
             " 증상·발달 특성 관련 자기보고이므로 진단이나 치료 처방으로 해석하지 않습니다."
         else
