@@ -1833,7 +1833,8 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("2~2 범위"))
         assertTrue(
             result.professionalText.contains("중앙 응답 범주는 2") ||
-                result.professionalText.contains("중앙 범주는 2")
+                result.professionalText.contains("중앙 범주는 2") ||
+                result.professionalText.contains("중앙 범주가 2")
         )
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
