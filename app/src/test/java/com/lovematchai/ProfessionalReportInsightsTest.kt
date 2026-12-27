@@ -11,7 +11,8 @@ class ProfessionalReportInsightsTest {
         route: Int,
         sections: List<ArchivedReportSection>,
         preview: Boolean = false,
-        sample: Boolean = false
+        sample: Boolean = false,
+        selectedContext: String? = null
     ) = ArchivedAssessmentReport(
         id = "00000000-0000-0000-0000-000000000001",
         route = route,
@@ -27,7 +28,8 @@ class ProfessionalReportInsightsTest {
         professionalHeading = "전문 리포트",
         professionalText = "전문 리포트 본문",
         sections = sections,
-        disclaimer = "자기이해 참고 자료"
+        disclaimer = "자기이해 참고 자료",
+        selectedContext = selectedContext
     )
 
     private fun itemEvidence(
@@ -504,6 +506,40 @@ class ProfessionalReportInsightsTest {
         assertEquals("회복과 일상 영향", insight.measures.single().title)
         assertTrue(insight.personalAnswer.contains("회복과 일상 영향"))
         assertTrue(insight.evidenceNote.contains("점수화 근거 4개"))
+    }
+
+    @Test
+    fun attachmentQuestionThreeUsesOnlyTheSelectedRelationshipContext() {
+        val test = DraftAssessmentBank.tests.first { it.route == 122 }
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(122, 2)
+        assertEquals(
+            (1..12).map { "ATT-A${it.toString().padStart(2, '0')}" }.toSet() +
+                (1..12).map { "ATT-V${it.toString().padStart(2, '0')}" }.toSet(),
+            expected
+        )
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            itemEvidence(
+                question.id,
+                question.domain,
+                if (question.id.startsWith("ATT-A")) 3.0 else 2.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "평소"
+            )
+        }
+        val selected = ProfessionalReportInsightBuilder.build(
+            record(122, emptyList(), selectedContext = "연인·배우자")
+                .copy(answerEvidence = evidence)
+        )[2]
+        assertTrue(selected.personalAnswer.contains("살펴볼 관계 맥락은 '연인·배우자'로 선택되어 있습니다"))
+        assertTrue(selected.personalAnswer.contains("실제 관계 상태나 상대의 반응을 확인한 자료는 아닙니다"))
+
+        val unspecified = ProfessionalReportInsightBuilder.build(
+            record(122, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+        assertFalse(unspecified.personalAnswer.contains("연인·배우자"))
+        assertFalse(unspecified.personalAnswer.contains("가족"))
     }
 
     @Test
