@@ -19683,3 +19683,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `a9e4509c10a3384dc28758fd9aa88153a05a5e89`.
 - 소스 커밋: `aec46a9386fed551e2b400a3438ea86879eea498`.
 - 검증 상태: 코드 변경 저장 확인. CI 및 실제 기기 화면 렌더링은 아직 미검증. APK packaging 없음.
+
+
+## 2026-12-27 15:48:33 KST — 보류한 접근성 전용 회귀 테스트 분리
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 코드만 변경.
+- 대형 기능 모듈: 리포트 시각화 단위 테스트.
+- 세부 모듈: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`의 `radarAccessibilityDescriptionNamesEveryAxisAndMatchesTheNumberedCards`.
+- 사용자 요청/이유: 화면낭독기 접근성은 현재 시각 디자인 작업 범위에서 제외한다.
+- 변경: 보류한 contentDescription 전용 helper에 종속된 테스트를 제거했다. 시각적 그래프·측정 데이터 계약 테스트는 유지했다.
+- 기준 HEAD: `eedd4bc4ccbed30add16cfd638c7e4abc8b22db0`.
+- 테스트 커밋: `cd2cd1cdc7c7156dae9bc0104052def85e1b882e`.
+- 검증 상태: 테스트 코드 변경 저장 확인. CI 미실행/미완료. APK packaging 없음.
