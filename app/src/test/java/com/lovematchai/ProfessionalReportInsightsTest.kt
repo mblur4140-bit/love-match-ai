@@ -456,6 +456,57 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun recoveryQuestionsExcludeSafetyChecksAndUseTheActualEatingResourceItems() {
+        assertFalse("MOOD-13" in ProfessionalReportQuestionCatalog.evidenceIds(118, 2))
+        assertFalse("ALC-12" in ProfessionalReportQuestionCatalog.evidenceIds(127, 2))
+        assertEquals(
+            setOf("ATE-17", "ATE-18", "ATE-19"),
+            ProfessionalReportQuestionCatalog.evidenceIds(128, 2)
+        )
+        assertFalse("ATE-16" in ProfessionalReportQuestionCatalog.evidenceIds(128, 2))
+    }
+
+    @Test
+    fun eatingApplicationExplainsTheThreeDistinctResourceAnswersWithoutCombiningThem() {
+        val evidence = listOf(
+            itemEvidence("ATE-17", "식사 리듬과 몸의 신호", 3.0, meaning = "PERSONAL_RESOURCE")
+                .copy(selectedTexts = listOf("주 4~5일")),
+            itemEvidence("ATE-18", "감정과 식사의 관계", 2.0, meaning = "PERSONAL_RESOURCE")
+                .copy(selectedTexts = listOf("주 2~3일")),
+            itemEvidence("ATE-19", "외부·사회적 단서의 영향", 4.0, meaning = "PERSONAL_RESOURCE")
+                .copy(selectedTexts = listOf("거의 매일"))
+        )
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(128, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+
+        assertTrue(insight.personalAnswer.contains("배고픔·포만감 신호 알아차림: 주 4~5일"))
+        assertTrue(insight.personalAnswer.contains("음식 외 방법으로 감정 다루기: 주 2~3일"))
+        assertTrue(insight.personalAnswer.contains("주변 권유와 무관하게 몸의 신호에 맞춰 먹기: 거의 매일"))
+        assertTrue(insight.personalAnswer.contains("평균·순위·하나의 자원 점수로 합치지 않습니다"))
+        assertTrue(insight.measures.isEmpty())
+        assertTrue(insight.evidenceNote.contains("점수화 근거 3개"))
+    }
+
+    @Test
+    fun borderlineRecoveryApplicationUsesTheSelectedContextMethodWithoutScoringIt() {
+        val context = itemEvidence(
+            "BPD-25", "감정 회복을 돕는 방법", null,
+            meaning = "CONTEXT_ONLY", metric = "CONTEXT"
+        ).copy(selectedTexts = listOf("믿을 수 있는 사람과 대화하기", "감정을 글이나 메모로 정리하기"))
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(132, emptyList()).copy(answerEvidence = listOf(context))
+        )[2]
+
+        assertTrue(insight.personalAnswer.contains("믿을 수 있는 사람과 대화하기"))
+        assertTrue(insight.personalAnswer.contains("감정을 글이나 메모로 정리하기"))
+        assertTrue(insight.personalAnswer.contains("실제 효과나 모든 상황에서의 유용성을 입증하지는 않습니다"))
+        assertTrue(insight.evidenceNote.contains("맥락 1개"))
+        assertTrue(insight.evidenceNote.contains("점수화 근거 0개"))
+        assertTrue(insight.measures.isEmpty())
+    }
+
+    @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())
