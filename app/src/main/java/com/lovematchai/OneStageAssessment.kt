@@ -1531,8 +1531,8 @@ internal object OneStageScoring {
                 )
                 val body = buildString {
                     append("집중과 정리: $firstStage ")
-                    append("시작과 마무리는 $startStage입니다. ")
-                    append("속도와 전환에서는 활동 조절은 $activityStage이고, 반응 전 멈춤은 $pauseStage이며, 다음 단계로 옮겨 가는 과정은 $transitionStage입니다. ")
+                    append("시작과 마무리는 ${startStage}입니다. ")
+                    append("속도와 전환에서는 활동 조절은 ${activityStage}이고, 반응 전 멈춤은 ${pauseStage}이며, 다음 단계로 옮겨 가는 과정은 ${transitionStage}입니다. ")
                     append(if (professional) {
                         "여섯 과정은 서로 다른 실행 기능을 다루므로 하나의 총점이나 우열 순위로 합산하지 않습니다."
                     } else {
