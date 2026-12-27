@@ -454,10 +454,17 @@ class OneStageNarrativeContextTest {
         assertFalse(result.professionalText.contains("범위 입니다"))
         assertFalse(result.generalText.contains("범위, 반응 전 멈춤"))
         assertFalse(result.professionalText.contains("범위, 반응 전 멈춤"))
-        assertTrue(result.generalText.contains("활동 조절 단계가"))
+        assertTrue(result.generalText.contains("몸의 움직임을 상황에 맞추는 부담은 낮게 나타납니다."))
         assertFalse(result.generalText.contains("속도와 전환에서는 활동 조절은"))
-        assertTrue(result.professionalText.contains("활동 조절 단계가"))
+        assertTrue(result.professionalText.contains("몸의 움직임을 상황에 맞추는 부담은 낮게 나타납니다."))
         assertFalse(result.professionalText.contains("속도와 전환에서는 활동 조절은"))
+        listOf(result.generalText, result.professionalText).forEach { report ->
+            assertTrue(report.contains("주의 유지 부담은 낮은 범위, 정보 정리 부담은 높은 범위입니다."))
+            assertTrue(report.contains("일의 시작과 마무리에서 느끼는 어려움은 중간 범위입니다."))
+            assertTrue(report.contains("즉각 반응을 늦추고 선택을 다시 살피는 어려움은 높은 편입니다."))
+            assertTrue(report.contains("기다림·전환 영역은 높은 범위입니다."))
+            assertFalse(report.contains("반응 전 멈춤은"))
+        }
         assertFalse(result.generalText.contains("영역 간 비교"))
     }
 

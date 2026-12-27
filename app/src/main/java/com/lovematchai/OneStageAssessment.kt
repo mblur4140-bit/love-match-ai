@@ -1566,40 +1566,40 @@ internal object OneStageScoring {
                 val activity = byDomain.getValue("활동 조절").meanSignal
                 val pause = byDomain.getValue("즉각 반응·충동 조절").meanSignal
                 val transition = byDomain.getValue("기다림·전환").meanSignal
-                val focusBand = band(focus, "비교적 수월한 범위", "상황에 따라 달라지는 중간 범위", "부담이 커질 수 있는 범위")
-                val memoryBand = band(memory, "비교적 수월한 범위", "상황에 따라 달라지는 중간 범위", "부담이 커질 수 있는 범위")
+                val focusBand = band(focus, "낮은 범위", "중간 범위", "높은 범위")
+                val memoryBand = band(memory, "낮은 범위", "중간 범위", "높은 범위")
                 val firstStage = when {
                     focus < 1.6 && memory < 1.6 ->
-                        "주의를 붙잡고 필요한 정보를 정리하는 앞단계가 모두 비교적 수월한 범위입니다."
+                        "주의를 유지하거나 필요한 정보를 정리하는 어려움은 모두 낮은 범위입니다."
                     focus >= 2.4 && memory >= 2.4 ->
-                        "주의를 유지하는 일과 여러 정보를 순서대로 정리하는 일이 함께 요구될 때 부담이 커질 수 있습니다."
+                        "주의 유지와 정보 정리에서 모두 부담 신호가 뚜렷합니다. 여러 단계의 일을 진행할 때 두 과정에 필요한 지원을 따로 생각해 볼 수 있습니다."
                     else ->
-                        "주의 유지와 정보 정리는 서로 다른 단계이며, 현재는 각각 ${focusBand}와 ${memoryBand}로 나타납니다."
+                        "주의 유지와 정보 정리는 서로 다른 단계입니다. 주의 유지 부담은 ${focusBand}, 정보 정리 부담은 ${memoryBand}입니다. 한 가지 일에 몰입하는 것과 그 일에 필요한 여러 정보를 머릿속에 정리하는 일은 같지 않습니다."
                 }
                 val startStage = band(
-                    start, "일을 시작하고 마무리하는 흐름이 비교적 안정적인 범위",
-                    "과제의 크기와 마감 조건에 따라 달라질 수 있는 범위",
-                    "첫 단계에 착수하거나 마지막 정리를 이어 갈 때 부담이 커질 수 있는 범위"
+                    start, "일의 시작과 마무리에서는 어려움이 적은 편입니다.",
+                    "일의 시작과 마무리에서 느끼는 어려움은 중간 범위입니다.",
+                    "해야 할 일을 아는 것만으로 시작하거나 마무리하기 쉬운 것은 아닙니다. 이 단계의 부담 신호가 뚜렷합니다."
                 )
                 val activityStage = band(
-                    activity, "몸의 속도를 상황에 맞추기 비교적 수월한 범위",
-                    "환경의 요구에 따라 활동 속도가 달라질 수 있는 범위",
-                    "움직임과 휴식의 리듬을 조절할 때 부담이 커질 수 있는 범위"
+                    activity, "몸의 움직임을 상황에 맞추는 부담은 낮게 나타납니다.",
+                    "활동량을 상황에 맞추는 어려움은 중간 범위에 있습니다.",
+                    "움직임과 휴식의 리듬을 조절하는 영역은 부담 신호가 뚜렷합니다."
                 )
                 val pauseStage = band(
-                    pause, "반응 전에 잠시 멈추고 결과를 살피기 비교적 수월한 범위",
-                    "시간 압박이나 감정의 크기에 따라 반응 속도가 달라질 수 있는 범위",
-                    "급한 순간에 반응을 늦추고 선택을 다시 살피기 어려울 수 있는 범위"
+                    pause, "행동에 앞서 잠시 멈추고 결과를 살피는 데 관한 어려움은 적은 편입니다.",
+                    "말이나 행동에 앞서 멈추는 과정의 부담은 중간 범위입니다.",
+                    "즉각 반응을 늦추고 선택을 다시 살피는 어려움은 높은 편입니다."
                 )
                 val transitionStage = band(
-                    transition, "기다림과 다음 활동으로의 전환이 비교적 수월한 범위",
-                    "전환 준비 시간과 상황에 따라 수월함이 달라질 수 있는 범위",
-                    "하던 일을 멈추거나 순서를 기다릴 때 부담이 커질 수 있는 범위"
+                    transition, "하던 일을 멈추거나 다음 순서를 기다리는 어려움은 낮게 나타납니다.",
+                    "기다림과 다음 활동으로의 전환에서 느끼는 어려움은 중간 범위에 있습니다.",
+                    "한 가지 일을 끝냈더라도 다음 일로 옮겨 가는 과정이 별도의 부담일 수 있습니다. 기다림·전환 영역은 높은 범위입니다."
                 )
                 val body = buildString {
-                    append("집중과 정리: $firstStage ")
-                    append("시작과 마무리는 ${startStage}입니다. ")
-                    append("속도와 전환에서는 활동 조절 단계가 ${activityStage}이고, 반응 전 멈춤은 ${pauseStage}이며, 다음 단계로 옮겨 가는 과정은 ${transitionStage}입니다. ")
+                    append("$firstStage ")
+                    append("$startStage\n\n")
+                    append("$activityStage $pauseStage $transitionStage ")
                     append(if (professional) {
                         "여섯 과정은 서로 다른 실행 기능을 다루므로 하나의 총점이나 우열 순위로 합산하지 않습니다."
                     } else {
