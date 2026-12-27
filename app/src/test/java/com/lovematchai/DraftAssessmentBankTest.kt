@@ -297,8 +297,8 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             assertTrue(result.generalText.contains(expectedGeneral))
             assertTrue(result.professionalText.contains(expectedProfessional))
-            assertTrue(result.generalText.contains("점수에 더하지 않은 맥락 정보"))
-            assertTrue(result.professionalText.contains("점수에 합산하지 않은 맥락 정보"))
+            assertTrue(result.generalText.contains("점수에 더하지 않는 맥락 정보"))
+            assertTrue(result.professionalText.contains("점수에 합산하지 않는 맥락 정보"))
             val selectedText = DraftAssessmentEngine.optionsFor(test, timingQuestion)[choice].text
             assertFalse(result.generalText.contains(selectedText))
             assertFalse(result.professionalText.contains(selectedText))
@@ -531,7 +531,7 @@ class DraftAssessmentBankTest {
             Case(131, "BIP-16", "잘 모르겠다", "저하 시기 여부는 미확정", "저하 시기 여부는 미확정"),
             Case(131, "BIP-17", "여러 변화가 같은 시기에 함께 나타났다", "한 시기에 함께 나타났다는 시간 관계", "한 시기에 함께 나타났다는 시간 관계"),
             Case(131, "BIP-17", "각 변화가 서로 다른 시기에 나타났다", "서로 다른 시기로 나뉘었다는 시간 관계", "서로 다른 시기로 나뉘었다는 시간 관계"),
-            Case(131, "BIP-17", "기억하기 어렵다", "시기 관계는 미확정", "시기 관계는 미확정")
+            Case(131, "BIP-17", "기억하기 어렵다", "변화 시기의 관계는 미확정", "변화 시기의 관계는 미확정")
         )
         cases.forEach { case ->
             val assessment = DraftAssessmentBank.byRoute(case.route)!!
