@@ -23784,3 +23784,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `26d5b11d4be20f7084d3f0876cacd63b8194c709`.
 - 결과 소스 커밋 SHA: `cc830acbeec023a0a39c7ab917d28fe52f434b0a`.
 - 검증 상태: 소스 저장 및 WORK_LOG append-only 기록 완료. 회귀 테스트와 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:31:47 KST — 음주 Q3 네 개 생활 영향 문항의 개별 응답 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 음주 습관·생활 영향 체크 → 전문 리포트
+- 대형 기능 모듈: Q3 측정 카드·개인 답변의 항목별 근거 보존
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.alcoholQuestionThreeKeepsNextDayRecoveryAndLifeImpactItemsSeparate`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: ALC-10/19가 최소 반복 근거 3개 미달로 누락되는 회귀를 막고, 다음 날 회복 빈도와 생활 차질 발생 횟수가 혼합되지 않는지 확인한다.
+- 변경 내용: 실제 선택 범주가 포함된 ALC-10·19·11·20 fixture로 네 카드가 각각 생성되고, 개인 답변에도 네 선택값이 보이며, 네 항목 모두 비교 키·수치 합산 대상이 되지 않는지 검증한다.
+- 기준 커밋 SHA: `915fd81ac926e582918529a1ff14ec77a3e6c42b`.
+- 결과 테스트 커밋 SHA: `a32d5350eb70542ca84ad962c6d5f03ef04e3157`.
+- 검증 상태: 회귀 테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
