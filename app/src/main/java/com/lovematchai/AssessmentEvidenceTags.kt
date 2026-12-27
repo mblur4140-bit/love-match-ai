@@ -104,7 +104,7 @@ internal object AssessmentEvidenceTagger {
         }
         val note = if (choice?.score == null && rule.meaning != DraftSignalMeaning.CONTEXT_ONLY &&
             rule.meaning != DraftSignalMeaning.SAFETY_CHECK) {
-            "${rule.interpretation} 선택한 응답은 점수 산출에서 제외합니다."
+            "${rule.interpretation} 해당 맥락 항목은 점수 산출에서 제외합니다."
         } else rule.interpretation
         return AssessmentChoiceTags(
             metric = rule.metric,
