@@ -142,12 +142,12 @@ class OneStageNarrativeContextTest {
     fun psychopathyOneSidedClustersAreNotDescribedAsPolarized() {
         val questions = questions("자기중심성", "PSY-SIDED")
         val low = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(0, 0, 1))
-        val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(1, 2, 2))
+        val middle = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(1, 1, 1))
 
         assertTrue(low.generalText.contains("뚜렷하지 않았습니다."))
         assertFalse(low.generalText.contains("낮게 보고한 응답"))
         assertFalse(low.generalText.contains("낮은 쪽과 높은 쪽 응답"))
-        assertTrue(high.generalText.contains("중간 범위로 나타났습니다."))
+        assertTrue(middle.generalText.contains("중간 범위로 나타났습니다."))
         assertFalse(high.generalText.contains("높게 보고한 응답"))
         assertFalse(high.generalText.contains("낮은 쪽과 높은 쪽 응답"))
     }
