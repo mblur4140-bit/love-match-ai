@@ -21680,3 +21680,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: run 3987/3988 성공 근거, Draft 전문판 metric/meaning별 근거량과 중앙 범주/평균 분리, route 120/127/128 ordinal 수정, 저근거 label, 42개 출력의 합성 fixture 한계 및 Android 화면 미검증을 5절에 추가했다. 기존 1차 감사 이력은 보존했다.
 - 결과 커밋: 0fd1fbb493bca9b5b02e6d07a058391bf66a0fa8.
 - 검증 상태: 문서 저장 완료. 최신 HEAD CI 예정. APK 패키징/실기기 QA 미실시.
+
+
+### 2026-12-27 22:54:13 KST — 21개 검사 실행계획을 42개 post-refactor 감사 결과로 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트 실행계획.
+- 대형 모듈: 21개 검사 일반·전문 품질 완결 단계 관리.
+- 작은 세부 모듈: REPORT_21_EXECUTION_PLAN 6절 진행 상태와 NEXT ACTION.
+- 사용자 요청/이유: 전문판 refactor 후 실제 42개 본문 재수집·검수와 ordinal metric 정합성 수정이 끝났으므로, 이전의 '재수집 미실시' 상태를 현재 사실로 갱신한다.
+- 수정 파일: docs/REPORT_21_EXECUTION_PLAN.md.
+- 기준 SHA: 49a1ef121db849a35aaea398591859fdfc048dd5.
+- 변경: run 3987/3988 성공, 42개 2차 출력 검수, route 120/127/128 중앙값 정합성 수정, 임시 harness/Gradle stdout 제거를 완료로 기록했다. 다음 작업을 21개 검사별 대중 질문 3개와 기존 facet/metric/meaning/tag의 측정 근거 대조로 갱신했다. 특별 발견 전수 판정과 실제 Android 화면 QA는 미완료로 유지했다.
+- 결과 커밋: 4eb878819dddef5d7e7d99b6160e4551eeb5ef74.
+- 검증 상태: 문서 저장 완료. 최신 HEAD CI 예정. APK 패키징/실기기 QA 미실시.
