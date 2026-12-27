@@ -19140,3 +19140,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: e3a275b84380553f037df8104fcc4b9137794b3d.
 - 문서 커밋 SHA: 7e03a0e9ad1209c0a15e7e617e0de63104200eaf.
 - 검증: 문서 4개 변경 커밋 반영 확인. 새 문서 HEAD의 push CI는 별도 확인 대상. APK 패키징·실기기 검증 미수행.
+
+
+## 2026-12-27T13:24:44+09:00 KST — 관계 불안·친밀감 회피 2축 발견 구현
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·관계 경험 검사(라우트 122)·일반/전문 리포트.
+- 대형 기능 모듈: 관계 불안과 친밀감 회피를 독립된 두 축으로 해석하는 검사 주제별 특별 발견.
+- 작은 세부 모듈: AssessmentEvidenceTagger ATT-A/ATT-V semantic tags, AssessmentNarrativeInsightComposer.attachmentAxisNarrative, AssessmentNarrativePlannerTest.
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt, AssessmentNarrativePlanner.kt, app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt, AssessmentNarrativePlannerTest.kt.
+- 사용자 요청/이유: ACTIVE 21개 검사 전체에서 기존 문항으로도 새롭게 발견할 수 있는 영역 간 관계를 검토하고, 임의의 교차 영역 비교 대신 이 검사에 명시적으로 정의된 두 관계 축을 분리해 해석한다.
+- 변경 내용: ATT-A01~12는 attachment.anxiety, ATT-V01~12는 attachment.avoidance로 태깅한다. 관계 불안·친밀감 회피 각 12문항에서 최소 6개 이상 점수화된 근거가 있을 때만 두 축을 해석하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 분류하고 중간 구간은 조합 서사를 생성하지 않는다. 높은/낮은 조합 4종(높음-높음, 높음-낮음, 낮음-높음, 낮음-낮음)을 각각 다른 일반 서술로 표현하고, 전문은 응답 수·평균·임계값과 자기보고/비진단 한계를 설명한다. 고정된 애착 유형을 판정하지 않는다.
+- 추가 보정: 선택 맥락을 모든 사용자가 지정했다고 가정하지 않도록 전문 서술에서 '선택한 가까운 관계' 표현을 제거하고 일반적인 '가까운 관계 맥락'으로 수정했다.
+- 회귀 테스트: 두 축의 semantic tag 분리, 네 가지 조합의 개별 서술, 중간 신호 구간에서 유형 분류 차단, 각 축 5개 이하 응답 시 발견 차단을 추가했다.
+- 기준 HEAD SHA: 498b7e30b02a4eb0c298455ecce31d314707eb72.
+- 코드 커밋 SHA: 5880397c2ed9e693e473141839074830a7aa1348; 해당 SHA의 #3479 / 52056169810 completed/success (Kotlin compile 및 `:app:testDebugUnitTest` 통과).
+- 문구 보정 커밋 SHA: a3c31db5ba2f363c87f4ace1b74f2edb14550a39. 이 SHA의 CI는 별도 확인 대상이다.
+- 검증 범위: 단위 테스트 및 CI 성공. 실기기 보고서 UI/벡터 시각화 검증은 미수행.
