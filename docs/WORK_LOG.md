@@ -21076,3 +21076,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `cc187a99e0560052d36691567c45fe3268f65e3a`.
 - 결과 커밋: `25be2042faec15aa6067fc226c98a53405886f82`.
 - 검증 상태: 임시 테스트 저장 완료, CI 컴파일/실행 결과 미확인. 출력 harness의 첫 실행에서 오류가 발생하면 테스트 코드만 수정하고 생산 코드는 변경하지 않는다.
+
+
+### 2026-12-27 21:23:27 KST — 실제 리포트 감사 출력의 CI 로그 노출 임시 설정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 실행 로그 설정, 사용자 UI/생산 기능 미변경.
+- 대형 모듈: ACTIVE 21개 검사 일반·전문 리포트 테스트 인프라.
+- 세부 모듈: `app/build.gradle.kts`의 `tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true } }`.
+- 사용자 요청/이유: 21개 검사 감사 harness의 첫 CI는 성공했으나 Gradle 기본 설정이 JUnit `println` 출력을 숨겨 실제 문장 검수 자료가 확보되지 않았다. CI 로그에서 출력물을 읽기 위한 일시 설정이다.
+- 변경: 테스트 task의 standard streams를 CI 로그에 보이도록 임시 활성화했다. 감사 완료 후 이 설정을 제거한다.
+- 기준 커밋: `0228344b8e976bd2f12320494b5b5dbab5d9f5d0`.
+- 결과 커밋: `73d13015fec2179056b8e3d066f43f34df02b7fd`.
+- 검증 상태: 변경 저장 완료. 이 설정이 반영된 CI 및 감사 본문 로그는 아직 실행/확인 전. 이전 임시 harness CI run 3875는 completed/success였으나 stdout은 보이지 않았다. APK 패키징 없음.
