@@ -2022,4 +2022,99 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+
+    @Test fun twoResponsesRemainInsufficientForRepeatedOrCrossDomainDiscoveries() {
+        OneStageTestId.values().forEach { assessment ->
+            val questions = OneStageQuestionBank.questions(assessment)
+            val targetDomain = questions.groupBy { it.domain }.values.first { it.size >= 2 }
+            val answers = MutableList(questions.size) { -1 }
+            targetDomain.take(2).forEachIndexed { index, question ->
+                val position = questions.indexOf(question)
+                answers[position] = if (index == 0) {
+                    question.choices.indices.minBy { question.choices[it].signal }
+                } else {
+                    question.choices.indices.maxBy { question.choices[it].signal }
+                }
+            }
+            val result = OneStageScoring.analyze(assessment, questions, answers)
+
+            assertEquals("${assessment.title}: only one domain has two responses", 1, result.domains.size)
+            assertEquals("${assessment.title}: two responses are retained as evidence", 2,
+                result.domains.single().evidence.size)
+            listOf(result.generalText, result.professionalText).forEach { narrative ->
+                assertFalse("${assessment.title}: two items cannot support cross-domain comparison",
+                    narrative.contains("영역 간 비교"))
+                assertFalse("${assessment.title}: two items cannot support repeated-pattern discovery",
+                    narrative.contains("세부 경험의 차이"))
+            }
+        }
+
+        var reviewedDrafts = 0
+        val resourceLedRoutes = mutableSetOf<Int>()
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val eligible = assessment.questions.filter { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                rule.mode == DraftAnswerMode.SINGLE_CHOICE &&
+                    rule.meaning !in setOf(
+                        DraftSignalMeaning.PERSONAL_RESOURCE,
+                        DraftSignalMeaning.CONTEXT_ONLY,
+                        DraftSignalMeaning.SAFETY_CHECK
+                    ) &&
+                    rule.options.count { it.score != null } >= 2
+            }
+            val group = eligible.groupBy { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val tags = AssessmentEvidenceTagger.forDraft(assessment, question)
+                Triple(tags.facetId, rule.meaning, rule.metric)
+            }.values.firstOrNull { it.size >= 2 }
+            if (group == null) {
+                resourceLedRoutes += assessment.route
+                return@forEach
+            }
+
+            val targets = group.take(2)
+            val firstRule = DraftAssessmentEngine.ruleFor(assessment, targets.first())
+            val firstTags = AssessmentEvidenceTagger.forDraft(assessment, targets.first())
+            val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            targets.forEachIndexed { index, question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val scoreable = options.indices.filter { options[it].score != null }
+                val selected = if (index == 0) {
+                    scoreable.minBy { option ->
+                        val raw = options[option].score!!
+                        if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                    }
+                } else {
+                    scoreable.maxBy { option ->
+                        val raw = options[option].score!!
+                        if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                    }
+                }
+                answers[assessment.questions.indexOf(question)] = selected
+            }
+
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            val finding = result.patternFindings.single {
+                it.facetId == firstTags.facetId &&
+                    it.meaning == firstRule.meaning &&
+                    it.metric == firstRule.metric
+            }
+
+            assertEquals("${assessment.title}: exactly two items answered", 2, result.answered)
+            assertEquals("${assessment.title}: two items remain insufficient evidence",
+                DraftPatternState.INSUFFICIENT, finding.state)
+            assertEquals("${assessment.title}: only two scored responses", 2, finding.evidenceCount)
+            assertFalse("${assessment.title}: two items cannot support a general repeated-pattern story",
+                result.generalText.contains("전환 조건:"))
+            assertFalse("${assessment.title}: two items cannot support a professional distribution profile",
+                result.professionalText.contains("영역 내 분포와 편차"))
+            reviewedDrafts++
+        }
+
+        assertEquals("15 Draft assessments have repeated non-resource facets", 15, reviewedDrafts)
+        assertEquals("3 resource-led Draft assessments use dedicated evidence paths",
+            setOf(123, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST), resourceLedRoutes)
+    }
+
 }
