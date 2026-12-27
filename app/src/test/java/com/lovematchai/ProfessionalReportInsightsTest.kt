@@ -38,7 +38,12 @@ class ProfessionalReportInsightsTest {
         metric: String = "FREQUENCY",
         timeframe: String = "최근 한 달",
         contextTags: List<String> = listOf("self_report", "daily_function"),
-        semanticTags: List<String> = listOf("response.high_endorsement"),
+        semanticTags: List<String> = when {
+            score == null -> listOf("response.not_scored")
+            score >= 3.0 -> listOf("response.high_endorsement")
+            score <= 1.0 -> listOf("response.low_endorsement")
+            else -> listOf("response.middle_endorsement")
+        },
         safetyConcern: Boolean = false
     ) = ArchivedAnswerEvidence(
         questionId = id,
