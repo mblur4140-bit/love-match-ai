@@ -23577,3 +23577,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `f84b97b93a2fb0fa604ef1e051be81ed63d54bcc`.
 - 결과 테스트 커밋 SHA: `629566d2b6cfbc9115bf0a7ad1144262b5a90ce0`.
 - 검증 상태: 테스트 수정 저장 완료. 최신 CI 재검증 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:16:02 KST — 응답 변화 테스트의 실제 문항 ID 패딩 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: Q3 실제 응답 변화 회귀 테스트
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.applicationNarrativeChangesWhenTheSelectedResponsePatternChanges`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 테스트 fixture가 STR-09~11을 STR-9~11로 생성해 질문별 evidence mapping과 일치하지 않아, 개인화 엔진에 응답 근거가 전달되지 않았다.
+- 변경 내용: 테스트 데이터 ID를 실제 문항은행과 동일한 2자리 형식으로 맞춰 높은/낮은 응답 변화가 올바른 질문 카드에 연결되도록 수정했다.
+- 기준 커밋 SHA: `333e8f0b40cd854d52d7263939812cdbd35d86ce`.
+- 결과 테스트 커밋 SHA: `027d029eaaa4dec4062b673edda6a3f288905b99`.
+- 검증 상태: fixture ID 수정 저장 완료. 새 CI 실행 및 결과 확인 전. APK·실기기 QA 미실시.
