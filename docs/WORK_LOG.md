@@ -19655,3 +19655,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 앞선 구버전 run 52068766029의 실패는 구버전 테스트 기대 route set 불일치였고 후속 커밋에서 수정. 최신 검증 run 성공으로 정리.
 - APK packaging 없음. 실제 이용자 데이터 미사용. 질문은행·채점 규칙 변경 없음.
 - 다음: 21개 ACTIVE 검사 42개 일반·전문 출력의 실제 기기 UI 레이아웃, 카드 디자인, 벡터 그래프의 가독성·본문 연결을 시각 검수.
+
+
+## 2026-12-27 15:45:16 KST — 리포트 레이더 그래프 범례·접근성 보완
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11) → 일반·전문 리포트 상세.
+- 대형 기능 모듈: 리포트 데이터 시각화·영역별 레이더 그래프.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `ResponseRadar`, `reportRadarContentDescription`; `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 사용자 요청/이유: 21개 검사 일반·전문 42개 출력의 카드·벡터 그래프·본문 가독성을 점검하고, 그래프가 본문 이해를 돕는지 확인한다. 정적 화면 경로 감사에서 레이더의 번호가 아래 영역별 카드와 연결된다는 시각 안내가 부족하고, TalkBack 설명이 실제 영역명·값·근거 수를 제공하지 않는 점을 확인했다.
+- 변경: 레이더 바로 아래에 그래프 번호와 아래 영역 카드 번호의 대응을 안내하는 문장을 표시한다. Canvas의 접근성 contentDescription은 실제 각 축의 영역명, 0–4 값, 점수화 항목 수를 순서대로 읽고, 다각형이 상관·인과를 뜻하지 않는다는 한계를 전달한다. 숫자 표기와 카드 순서는 같은 signals 목록을 사용한다.
+- 회귀 테스트: 세 개의 영역 신호 fixture로 번호·영역명·값·근거 수의 접근성 설명과 상관·인과 비해석 문구를 검증하는 테스트를 추가했다.
+- 기준 HEAD: `699950212b8a2d5dda7bbec4d5a6b02b3bac82c3`.
+- 소스 커밋: `064cc41df3ba45201da586a9924b5443a0cd958d`.
+- 테스트 커밋/현재 HEAD: `3309d753e6015898c537d57a45679c1ed8e667da`.
+- 검증 상태: GitHub 파일 재조회로 두 변경이 현재 브랜치 HEAD에 포함된 것 확인. 새 HEAD CI는 아직 확인 전이다. 기존 HEAD `6999502...`의 Theme 2 validation run `52069865483`은 completed/success이나, 이번 변경을 검증한 결과로 간주하지 않는다. 실제 Android 화면 캡처·기기 렌더링은 수행하지 않았다. APK 패키징 없음.
