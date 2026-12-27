@@ -18778,3 +18778,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `792739c30e3debf48385853b1f2842117da0687c`.
 - 결과 소스 커밋 SHA: `0d1cb0798573ec837d528b6097bf2b9bfd028dbb`.
 - 검증 상태: GitHub 소스 쓰기 성공. Kotlin 컴파일·단위 테스트·최신 HEAD CI는 후속 확인 대기. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27T12:10:16+09:00 KST — 리포트 공통 디자인 모듈 맵 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 시그니처 히어로·영역 측정 카드·서술 문단 카드
+- 작은 세부 모듈: `NeonReportOverview`, `NeonReportMetricTile`, `NeonReportNarrativeCard`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 새 리포트 디자인의 실제 페이지·모듈 연결과 측정 데이터의 표현 경계를 추적한다.
+- 변경 내용: 히어로 배경, 영역별 측정 카드, 일반·전문 서술 문단 카드의 공통 구현 파일·적용 범위·데이터 비해석 원칙·CI 포인터·실기기 미검증 항목을 페이지 모듈 맵에 추가했다.
+- 기준 HEAD SHA: `dcb3d46d627ea02f6bc904d00a40a91e38cc1e6a`.
+- 결과 문서 커밋 SHA: `b85476291655878e455b075fd97eec958af6cd66`.
+- 검증 상태: 모듈 맵 문서 저장 성공. 앱 코드·테스트는 변경하지 않았다.
