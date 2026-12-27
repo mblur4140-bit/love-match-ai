@@ -905,8 +905,8 @@ internal object DraftAssessmentEngine {
 
     private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String {
         // A single domain can contain separate meanings/metrics (for example,
-        // empathy discomfort and coping resources). Keep each interpretation,
-        // but introduce the shared lived scene only once for the domain.
+        // empathy discomfort and coping resources). General prose introduces the
+        // shared lived scene once; professional prose uses evidence summaries instead.
         val sharedScene = entries.firstOrNull()?.domain?.let(::storyScene)
         var sceneIncluded = false
         return entries.joinToString("\n\n") { domain ->
@@ -1666,17 +1666,17 @@ internal object DraftAssessmentEngine {
                 limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian)
             ).joinToString(" ")
         }
-        val scene = storyScene(domain.domain)
-        val story = storyLevel(
-            mean, domain.meaning, domain.metric, domain.evidence.map { it.questionId }.toSet()
-        )
-        val opening = "$scene $story"
         if (!professional) {
+            val scene = storyScene(domain.domain)
+            val story = storyLevel(
+                mean, domain.meaning, domain.metric, domain.evidence.map { it.questionId }.toSet()
+            )
             return listOfNotNull(
-                opening,
-                unscoredResponseNote(domain, professional)
+                "$scene $story",
+                unscoredResponseNote(domain, professional = false)
             ).joinToString(" ")
         }
+        val opening = professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian)
         val uncertaintyCount = domain.evidence.count {
             it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
         }
@@ -1688,6 +1688,39 @@ internal object DraftAssessmentEngine {
             }
         } else null
         return listOfNotNull(opening, detail).joinToString(" ")
+    }
+
+    private fun professionalDomainEvidenceSummary(
+        domain: DraftDomainResult,
+        value: Double,
+        usesOrdinalMedian: Boolean
+    ): String {
+        val metric = metricLabel(domain.metric)
+        val valueLabel = if (usesOrdinalMedian) {
+            "중앙 응답 범주 ${value.toInt()}"
+        } else {
+            "평균 ${String.format(Locale.US, "%.2f", value)}"
+        }
+        val boundary = when (domain.meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> when (domain.metric) {
+                EvidenceMetric.FREQUENCY -> "경험이 나타난 빈도이며, 경험의 강도나 지속 기간과는 구분합니다."
+                EvidenceMetric.OCCURRENCE_COUNT -> "경험의 발생 횟수이며, 주변 관찰 횟수와는 구분합니다."
+                EvidenceMetric.OBSERVATION_COUNT -> "주변에서 관찰한 횟수이며, 본인의 경험 횟수와는 구분합니다."
+                EvidenceMetric.AGREEMENT -> "설명에 대한 자기보고 동의이며, 실제 행동 빈도나 진단을 뜻하지 않습니다."
+                EvidenceMetric.IMPACT -> "일상에 미친 영향이며, 경험의 발생 빈도와는 구분합니다."
+                EvidenceMetric.DURATION -> "경험이 이어진 기간이며, 발생 횟수와는 구분합니다."
+                EvidenceMetric.EXPERIENCE_INTENSITY -> "경험 자체의 강도이며, 발생 빈도와는 구분합니다."
+                EvidenceMetric.QUANTITY -> "마신 날의 음주량이며, 음주 빈도와는 구분합니다."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "선호 방향이며, 실제 행동 빈도와는 구분합니다."
+                EvidenceMetric.ENDORSED_BEHAVIOR -> "자기보고된 행동 경험 정도이며, 진단적 심각도를 뜻하지 않습니다."
+            }
+            DraftSignalMeaning.PERSONAL_RESOURCE ->
+                "자원 신호는 증상이나 기능 영향 지표와 별도로 해석합니다."
+            DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                "동의 범주는 자기보고된 특성·패턴의 수준이며, 행동 빈도나 진단을 뜻하지 않습니다."
+            else -> "이 지표는 해당 세부 주제의 근거 범위 안에서 해석합니다."
+        }
+        return "측정 요약: ${metric} 지표의 점수화 근거는 ${domain.scoredCount}/${domain.total}개이며, ${valueLabel}입니다. $boundary"
     }
 
     private fun unscoredResponseNote(
