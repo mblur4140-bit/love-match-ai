@@ -19375,3 +19375,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: b8522b36c560ba2d2af54474343da83e68b5bc4b.
 - 상태 문서 커밋: d7b0a9ce54967063c28a22561abcb97af574878f; 재개 문서 커밋: e9c4d94e792673c5e1f7c76a1d4b82f9a3dd0ee7; WORK_LOG 커밋은 이 기록 직후 생성된다.
 - 검증: source 정적 호출 경로 및 임계값 확인. 이전 문서 HEAD의 #3515 success, 새 HEAD CI는 별도 확인 대상. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T13:47:30+09:00 KST — Draft 영역 간 특별 발견 공백 및 안전한 비교 설계 후보 감사
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트 및 내 리포트 보관함.
+- 대형 기능 모듈: 검사별 영역 간 관계·개인화 특별 발견.
+- 작은 세부 모듈: DraftAssessmentScoring.analyzeCrossDomain/narrativeEvidence, AssessmentNarrativeEvidence comparisonGroup/value, AssessmentNarrativeInsightComposer.contextContrast, route-specific synthesis.
+- 조사 결과: Draft 일반 cross-domain analyzer는 명시적으로 emptyList()를 반환하고, 모든 Draft evidence의 comparisonGroup/value가 null이다. 같은 metric/meaning만으로 구성개념을 비교하지 않으려는 안전 장치다. contextContrast는 단일 facet 안의 맥락 그룹 비교다. OneStage 3개와 route 122/133 및 StoryMatcher route 124/134는 개별 승인 경로로 별도 종합을 제공한다. 비교 후보 route 118/119/120/121/123/125/126/129/130/132/133을 예비 목록으로 두되 모든 문항 규칙·척도·역채점·비합산 항목 확인 전 확정하지 않는다. 124/127/128/131/134는 혼합 의미/척도라 단순 비교에서 제외하고 135는 보류한다.
+- 설계 원칙: 명시 comparisonGroup, 같은 meaning·metric, facet별 3개 이상 근거, 차이 임계값, 분포/반대 신호 및 안전·맥락 제외를 갖춘 경우에만 비교한다. 일반·전문 정보 깊이를 나누고 유효 대비가 없으면 발견을 만들지 않는다.
+- 변경 파일: docs/CURRENT_WORK_STATE.md(14-57 추가), docs/RESUME.md(재개 포인터 추가), docs/WORK_LOG.md(본 항목 append).
+- 기준 HEAD SHA: e1d6d30c9b601872813df6c6d2d47cab3e74fc0f.
+- 상태 문서 커밋: 51c443ae1f3d0fd8980e87b13ea9883029588baa; 재개 문서 커밋: d3d8ecca96b945361e00b8d6fe936829011aad82; WORK_LOG 커밋은 이 기록 직후 생성된다.
+- 검증: GitHub source 정적 경로 확인. 이전 최신 문서 CI #3515 success, 현재 새 문서 HEAD CI는 미확인. 코드/문항/점수 변경 없음. APK·실기기 UI 검증 미수행.
