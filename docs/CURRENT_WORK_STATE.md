@@ -424,3 +424,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 문항 작성 순서에 따라 domain·meaning·metric 섹션을 정렬하는 변경도 ACTIVE Draft 18개 전체 route loop로 검증했다. #3159의 단일 실패는 MOOD-13 concern 문구 기대값이 강화된 실제 문장과 달랐던 테스트 문제였으며, 최신 테스트 기대값은 실제 문구와 일치한다.
 - 그래프/맥락 관련 선행 성공: context-only 7문항 #3130 success, route120/127 metric 분리 #3142 success, Draft 18종 전체 그래프 signal·metric·meaning·scoredCount 가중 평균 #3144 success.
 - 다음 행동: ACTIVE 21개 일반·전문 리포트의 문장력, 독자 발견 가치, 전문 정보 추가 가치, 섹션 연결과 그래프 설명·모바일 가독성을 계속 감사한다. 특히 route118–128의 실제 생성 문장과 route127의 문항 순서 개선을 교차 검토한다. 비리포트 영역은 리포트 전수 완결 전까지 보류한다.
+
+
+### 14-15. 2026-12-27 문서 갱신 후 최신 live HEAD CI 포인터
+
+- 최신 확인 live HEAD `4d53248c55d53840c9dd8393ecd3490b6e31401f`는 WORK_LOG 기록 커밋이며 #3167 / `52032238182` queued 상태다. 최신 앱/테스트 코드 SHA는 `f1b4ac5c8fcab698dae923e73182e72786ebf549`이며 #3162 / `52031785007` completed/success다.
+- 다음 세션 시작 시 live HEAD와 그 SHA의 push CI를 재조회한다. RESUME의 SHA/CI는 마지막 확인 스냅샷이며 현재 사실을 대체하지 않는다.
+- 다음 작업은 ACTIVE 21개 일반·전문 리포트 문장·구조·추가 정보 가치·그래프 설명·모바일 가독성 최종 감사다.
