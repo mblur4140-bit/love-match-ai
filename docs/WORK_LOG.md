@@ -22777,3 +22777,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_21_EXECUTION_PLAN.md` → `46c36356e6fa856d08cee837e6f3b24b3656bd8d`
   - `docs/WORK_LOG.md` 본 항목 append-only, 과거 전체 로그 내용 보존 확인.
 - 검증: source CI success, 문서 변경 후 최종 HEAD CI 별도. 42개 전체 실제 출력 사람 검수, 실제 Android 렌더링/그래프, 실기기 QA 및 APK 미수행.
+
+
+### 2026-12-28 02:10:22 KST — 42개 최신 실제 본문 감사 테스트 재개
+
+- 작업자: ChatGPT. 앱 페이지: 검사 허브 → 검사별 일반·전문 리포트(114–116, 118–135), 내 리포트(11); 테스트 전용.
+- 대형 기능 모듈: ACTIVE 리포트 문장력 품질 게이트. 작은 세부 모듈: ReportTextAuditDumpTest.dumpRepresentativeReportsForAllTwentyOneAssessments, Gradle testLogging, CURRENT_WORK_STATE 14-108, RESUME 재개 포인터.
+- 요청/이유: 공식 재개 명령에 따라 #4161 성공 확인 후 최신 생성 경로의 대표 42개 일반·전문 문장 직접 검수. 이전에 통과한 합성 fixture를 재사용하며 실제 회원 자료는 사용하지 않음. 출력 수집 완료 후 임시 변경 원복 예정.
+- 기준 SHA: `8fd238e8e1ed96f46f1f6505073fa93a3a234d85`. 정확한 변경 파일 및 결과 blob:
+  - `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt` → `5c178b2b16657ba3add3e63eb0d4308c38eded4b`
+  - `app/build.gradle.kts` → `9ccdd556076728979fc6451b77e584d2dd640d26`
+  - `docs/CURRENT_WORK_STATE.md` → `05df1cc7de1c96c3f89611c8d987391d16986f4d`
+  - `docs/RESUME.md` → `33ea9e3abbd3fc091da4f69f72bbe30c979c5797`
+  - `docs/WORK_LOG.md` 본 항목 append-only.
+- 검증: 기준 HEAD #4161 canonical source 및 unit tests success, 감사 변경 SHA의 CI 미확인. 생산 코드·질문·점수·안전·저장·APK 미변경.
