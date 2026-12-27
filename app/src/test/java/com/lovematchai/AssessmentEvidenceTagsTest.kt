@@ -132,6 +132,10 @@ class AssessmentEvidenceTagsTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             assertTrue("General report should begin with the measured timeframe for ${test.title}", result.generalText.contains(test.instructions))
             assertTrue("Professional report should introduce the test purpose for ${test.title}", result.professionalText.contains(test.title))
+            if (test.route == Theme2Routes.EMPATHY_TEST) {
+                assertTrue(result.generalText.contains("공감 후 마음을 가라앉히고 회복할 시간을 확보하는 일"))
+                assertTrue(result.professionalText.contains("공감 후 정서 회복"))
+            }
 
             test.questions.forEachIndexed { index, question ->
                 assertFalse(
