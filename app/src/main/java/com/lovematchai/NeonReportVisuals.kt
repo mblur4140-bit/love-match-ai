@@ -197,8 +197,8 @@ internal data class ReportDraftIndexGroup(
 /** Aggregate only domains with the same metric and interpretation meaning. */
 internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<ReportDraftIndexGroup> {
     // Routes 121/130 use composite ordinal impact categories; routes 123/132 use ordinal
-    // agreement categories. Do not render arithmetic means as radar/index values for them,
-    // including legacy snapshots.
+    // agreement categories; routes 125/126/129 use ordinal frequency categories. Do not
+    // render arithmetic means as radar/index values for these routes, including legacy snapshots.
     if (record.route !in Theme2Routes.draftRoutes ||
         record.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST) ||
         record.preview
