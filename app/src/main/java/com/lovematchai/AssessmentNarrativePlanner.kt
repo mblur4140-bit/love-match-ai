@@ -276,15 +276,15 @@ internal object AssessmentNarrativeInsightComposer {
                 val lowerMean = String.format(java.util.Locale.US, "%.2f", lower.mean)
                 val higherMean = String.format(java.util.Locale.US, "%.2f", higher.mean)
                 val difference = String.format(java.util.Locale.US, "%.2f", higher.mean - lower.mean)
-                return "${lower.label}으로 분류된 ${lower.count}개 문항의 평균 응답값은 $lowerMean, ${higher.label}으로 분류된 ${higher.count}개 문항은 ${higherMean}이며 차이는 ${difference}점입니다. 이 비교는 문항에 부여된 맥락 태그를 기준으로 한 것으로, 실제 상황의 원인이나 행동을 직접 입증하지 않습니다."
+                return "${lower.label}으로 분류된 ${lower.count}개 세부 주제의 평균 측정값은 $lowerMean, ${higher.label}으로 분류된 ${higher.count}개 세부 주제는 ${higherMean}이며 차이는 ${difference}점입니다. 이 비교는 세부 주제에 부여된 맥락 태그를 기준으로 한 것으로, 실제 상황의 원인이나 행동을 직접 입증하지 않습니다."
             }
     }
     private val contextGroupLabels = listOf(
         "interpersonal" to "대인관계 장면",
         "daily_function" to "일상 기능 장면",
         "body_or_sensory" to "몸·감각 경험",
-        "developmental_history" to "성장 과정 관련 문항",
-        "situational_context" to "상황을 가정한 문항"
+        "developmental_history" to "성장 과정 관련 주제",
+        "situational_context" to "가정 상황 관련 주제"
     )
 
     /**
@@ -366,13 +366,13 @@ internal object AssessmentNarrativeInsightComposer {
         if (count == 0) return null
         val detail = when (metric) {
             EvidenceMetric.OCCURRENCE_COUNT ->
-                if (lowerClustered) "변화 시기가 여러 차례 보고된 모습이" else "변화 시기가 적게 보고된 모습이"
+                if (lowerClustered) "변화가 여러 차례 나타나는 모습이" else "변화가 드물게 나타나는 모습이"
             EvidenceMetric.OBSERVATION_COUNT ->
-                if (lowerClustered) "주변에서 변화를 알아차렸다는 언급이 많은 경우가" else "그런 언급이 적은 경우가"
+                if (lowerClustered) "주변에서 변화를 알아차리는 일이 잦은 경우가" else "주변에서 변화를 알아차리는 일이 드문 경우가"
             EvidenceMetric.FREQUENCY ->
                 if (lowerClustered) "자주 경험하는 모습이" else "드물게 경험하는 모습이"
             EvidenceMetric.AGREEMENT ->
-                if (lowerClustered) "해당 내용에 더 가까운 반응이" else "해당 내용과 거리가 있는 반응이"
+                if (lowerClustered) "해당 내용이 자신의 모습과 잘 맞닿는 경우가" else "해당 내용이 자신의 모습과 거리가 있는 경우가"
             EvidenceMetric.IMPACT ->
                 if (lowerClustered) "생활 영향이 큰 모습이" else "생활 영향이 크지 않은 모습이"
             EvidenceMetric.DURATION ->
