@@ -776,6 +776,41 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun borderlineQuestionsCoverAllFourDomainsAndOnlyTheDirectRecoveryContextForQ3() {
+        val allScoredIds = (1..24).map { "BPD-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(allScoredIds, ProfessionalReportQuestionCatalog.evidenceIds(132, 0))
+        assertEquals(allScoredIds, ProfessionalReportQuestionCatalog.evidenceIds(132, 1))
+        assertEquals(setOf("BPD-25"), ProfessionalReportQuestionCatalog.evidenceIds(132, 2))
+
+        val test = DraftAssessmentBank.tests.first { it.route == 132 }
+        val evidence = test.questions.filter { it.id in allScoredIds }.map { question ->
+            itemEvidence(
+                question.id, question.domain, 2.0,
+                meaning = "PATTERN_ENDORSEMENT",
+                metric = "AGREEMENT",
+                timeframe = "평소"
+            )
+        }
+        val insights = ProfessionalReportInsightBuilder.build(
+            record(132, emptyList()).copy(answerEvidence = evidence)
+        )
+        val expectedDomains = setOf("감정의 강도와 회복", "관계의 안정감과 거리", "자기 이미지와 정체감", "충동과 행동 조절")
+        assertEquals(expectedDomains, insights[0].measures.map { it.title }.toSet())
+        assertEquals(expectedDomains, insights[1].measures.map { it.title }.toSet())
+
+        val recovery = itemEvidence(
+            "BPD-25", "감정 회복을 돕는 방법", null,
+            meaning = "CONTEXT_ONLY", metric = "CONTEXT"
+        ).copy(selectedTexts = listOf("믿을 수 있는 사람과 대화하기"))
+        val q3 = ProfessionalReportInsightBuilder.build(
+            record(132, emptyList()).copy(answerEvidence = listOf(recovery))
+        )[2]
+        assertTrue(q3.personalAnswer.contains("믿을 수 있는 사람과 대화하기"))
+        assertTrue(q3.measures.isEmpty())
+        assertTrue(q3.evidenceNote.contains("맥락 1개"))
+    }
+
+    @Test
     fun anxietyQuestionTwoComparesAllFourWorryAndAvoidanceFacets() {
         val expected = (1..19).map { "ANX-${it.toString().padStart(2, '0')}" }.toSet()
         assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(119, 0))
