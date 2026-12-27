@@ -302,6 +302,120 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(result.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
     }
 
+    @Test fun reviewedTraumaReportComparesOnlyCompositeDiscomfortAndImpactCategories() {
+        val test = DraftAssessmentBank.byRoute(130)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "원치 않는 기억과 재경험" -> 4
+                "경계·각성과 일상 영향" -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: 0
+        }
+        val result = DraftAssessmentEngine.analyze(
+            test,
+            answers,
+            selectedContext = "떠올릴 수 있는 힘들었던 경험이 있음"
+        )
+
+        assertTrue(result.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+        assertTrue(result.generalText.contains("원치 않는 기억과 재경험"))
+        assertTrue(result.generalText.contains("경계·각성과 일상 영향"))
+        assertTrue(result.professionalText.contains("외상 관련 복합 영향 프로필"))
+        assertTrue(result.professionalText.contains("6/6개"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(result.professionalText.contains("불편감과 일상 영향이 결합된 값"))
+        assertTrue(result.professionalText.contains("PTSD 진단"))
+    }
+
+    @Test fun reviewedTraumaImpactContrastRequiresBothContextGates() {
+        val test = DraftAssessmentBank.byRoute(130)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = if (question.domain == "원치 않는 기억과 재경험") 4 else 0
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: 0
+        }
+        val missingSelectedContext = DraftAssessmentEngine.analyze(test, answers)
+        assertFalse(missingSelectedContext.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+
+        val noTraumaContext = answers.toMutableList()
+        noTraumaContext[test.questions.indexOfFirst { it.id == "TR-00" }] = 1
+        val noTraumaResult = DraftAssessmentEngine.analyze(
+            test, noTraumaContext,
+            selectedContext = "떠올릴 수 있는 힘들었던 경험이 있음"
+        )
+        assertFalse(noTraumaResult.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+
+        val uncertainTraumaContext = answers.toMutableList()
+        uncertainTraumaContext[test.questions.indexOfFirst { it.id == "TR-00" }] = 2
+        val uncertainResult = DraftAssessmentEngine.analyze(
+            test, uncertainTraumaContext,
+            selectedContext = "떠올릴 수 있는 힘들었던 경험이 있음"
+        )
+        assertFalse(uncertainResult.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+    }
+
+    @Test fun reviewedTraumaImpactContrastRequiresEvidenceAndUniqueEndpoints() {
+        val test = DraftAssessmentBank.byRoute(130)!!
+        fun fixture(high: String?, low: String?): List<Int> = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                high -> 4
+                low -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: 0
+        }
+        val context = "떠올릴 수 있는 힘들었던 경험이 있음"
+        val equalResult = DraftAssessmentEngine.analyze(
+            test, fixture(null, null), selectedContext = context
+        )
+        assertFalse(equalResult.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+
+        val partialAnswers = fixture("원치 않는 기억과 재경험", "경계·각성과 일상 영향").toMutableList()
+        test.questions.filter { it.domain == "경계·각성과 일상 영향" }.take(3).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(
+            test, partialAnswers, selectedContext = context
+        )
+        assertFalse(partialResult.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+        assertFalse(partialResult.professionalText.contains("외상 관련 복합 영향 프로필"))
+
+        val tiedAnswers = fixture("원치 않는 기억과 재경험", "경계·각성과 일상 영향").toMutableList()
+        val otherHigh = fixture("회피와 거리두기", null)
+        test.questions.filter { it.domain == "회피와 거리두기" }.forEach { question ->
+            val index = test.questions.indexOf(question)
+            tiedAnswers[index] = otherHigh[index]
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(
+            test, tiedAnswers, selectedContext = context
+        )
+        assertFalse(tiedResult.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+    }
+
+    @Test fun reviewedTraumaImpactContrastRejectsPolarizedFacetResponses() {
+        val test = DraftAssessmentBank.byRoute(130)!!
+        val context = "떠올릴 수 있는 힘들었던 경험이 있음"
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "원치 않는 기억과 재경험" -> 4
+                "경계·각성과 일상 영향" -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: 0
+        }.toMutableList()
+        val firstHigh = test.questions.indexOfFirst {
+            it.domain == "원치 않는 기억과 재경험"
+        }
+        answers[firstHigh] = 0
+        val result = DraftAssessmentEngine.analyze(test, answers, selectedContext = context)
+        assertFalse(result.generalText.contains("영역별 복합 불편·일상 영향 범주 대비"))
+        assertFalse(result.professionalText.contains("외상 관련 복합 영향 프로필"))
+    }
+
     @Test fun reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
