@@ -1353,7 +1353,22 @@ class DraftAssessmentBankTest {
                 result.professionalText.contains(expectedMetric))
             assertFalse("${assessment.title}: no clause fragment before summary",
                 result.professionalText.contains(", 측정 요약:"))
+            if (route == 119) {
+                assertFalse(result.professionalText.contains("경험이 나타난 빈도이므로"))
+                assertTrue(result.professionalText.contains("강도나 지속 기간과는 다른 지표입니다."))
+            }
         }
+
+        val emotionAssessment = DraftAssessmentBank.byRoute(133)!!
+        val emotionAnswers = emotionAssessment.questions.map { question ->
+            val options = DraftAssessmentEngine.optionsFor(emotionAssessment, question)
+            options.indices.firstOrNull { options[it].score != null }
+                ?: DraftAssessmentEngine.SKIPPED_ANSWER
+        }
+        val emotionResult = DraftAssessmentEngine.analyze(emotionAssessment, emotionAnswers)
+        assertTrue(Regex("자원 설명 동의는 평균 \\d+\\.\\d+입니다\\.")
+            .containsMatchIn(emotionResult.professionalText))
+        assertFalse(emotionResult.professionalText.contains("평균 4.00로 산출됐습니다."))
     }
 
     @Test fun reportDomainSectionsFollowAssessmentAuthoredQuestionOrder() {
