@@ -582,12 +582,16 @@ class ProfessionalReportInsightsTest {
     @Test
     fun alcoholQuestionTwoShowsControlContextSeparatelyFromScoredDomainComparison() {
         val scored = listOf(
+            itemEvidence("ALC-01", "음주 빈도와 양상", 1.0),
+            itemEvidence("ALC-03", "음주 빈도와 양상", 1.0),
+            itemEvidence("ALC-13", "음주 빈도와 양상", 1.0),
+            itemEvidence("ALC-14", "음주 빈도와 양상", 1.0),
             itemEvidence("ALC-05", "음주 동기와 상황", 3.0),
-            itemEvidence("ALC-15", "음주 동기와 상황", 2.0),
+            itemEvidence("ALC-15", "음주 동기와 상황", 3.0),
             itemEvidence("ALC-16", "음주 동기와 상황", 3.0),
-            itemEvidence("ALC-08", "조절 경험과 반복 패턴", 1.0),
+            itemEvidence("ALC-08", "조절 경험과 반복 패턴", 2.0),
             itemEvidence("ALC-09", "조절 경험과 반복 패턴", 2.0),
-            itemEvidence("ALC-17", "조절 경험과 반복 패턴", 1.0),
+            itemEvidence("ALC-17", "조절 경험과 반복 패턴", 2.0),
             itemEvidence("ALC-11", "다음 날 영향과 생활 결과", 2.0)
                 .copy(metric = "OCCURRENCE_COUNT", selectedTexts = listOf("2~3회 있었다")),
             itemEvidence("ALC-20", "다음 날 영향과 생활 결과", 1.0)
@@ -603,8 +607,10 @@ class ProfessionalReportInsightsTest {
 
         assertTrue(insight.personalAnswer.contains("줄이거나 쉬려는 시도"))
         assertTrue(insight.personalAnswer.contains("계획한 기간보다 일찍 중단했다"))
-        assertTrue(insight.comparison.contains("음주 동기와 상황"))
-        assertTrue(insight.comparison.contains("조절 경험과 반복 패턴"))
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "음주 빈도와 양상", "음주 동기와 상황", "조절 경험과 반복 패턴"
+        )))
+        assertTrue(insight.comparison.contains("음주 빈도와 양상"))
         assertTrue(insight.comparison.contains("약속·업무·관계"))
         assertTrue(insight.comparison.contains("맡은 일·약속 수행"))
         assertTrue(insight.comparison.contains("2~3회 있었다"))
@@ -715,6 +721,7 @@ class ProfessionalReportInsightsTest {
         val second = ProfessionalReportQuestionCatalog.evidenceIds(127, 1)
         assertTrue("ALC-04" in first)
         assertTrue(setOf("ALC-05", "ALC-15", "ALC-16").all { it in first })
+        assertTrue(setOf("ALC-01", "ALC-03", "ALC-13", "ALC-14").all { it in second })
         assertTrue(setOf("ALC-05", "ALC-15", "ALC-16").all { it in second })
         assertTrue("ALC-07" in second)
         assertTrue(setOf("ALC-11", "ALC-20").all { it in second })
