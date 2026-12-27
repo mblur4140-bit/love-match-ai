@@ -467,6 +467,18 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun alcoholQuestionsIncludeTheSituationMotivationAndControlItemsTheyAskAbout() {
+        val first = ProfessionalReportQuestionCatalog.evidenceIds(127, 0)
+        val second = ProfessionalReportQuestionCatalog.evidenceIds(127, 1)
+        assertTrue("ALC-04" in first)
+        assertTrue(setOf("ALC-05", "ALC-15", "ALC-16").all { it in first })
+        assertTrue(setOf("ALC-05", "ALC-15", "ALC-16").all { it in second })
+        assertTrue("ALC-07" in second)
+        assertTrue(setOf("ALC-11", "ALC-20").all { it in second })
+        assertFalse("ALC-12" in ProfessionalReportQuestionCatalog.evidenceIds(127, 2))
+    }
+
+    @Test
     fun eatingApplicationExplainsTheThreeDistinctResourceAnswersWithoutCombiningThem() {
         val evidence = listOf(
             itemEvidence("ATE-17", "식사 리듬과 몸의 신호", 3.0, meaning = "PERSONAL_RESOURCE")
