@@ -517,6 +517,8 @@ class DraftAssessmentBankTest {
             assertEquals(count, domain.scoredCount)
             assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표는 ${count}/${domain.total}개이며, 중앙 응답 범주는"))
+            assertTrue(result.professionalText.contains("걱정 하나가 꼬리를 물고 다른 생각으로 번질 때의 경험을 살펴봅니다.\n"))
+            assertFalse(result.professionalText.contains("때는, 점수화된 경험 빈도 지표는"))
             assertTrue(result.professionalText.contains("근거가 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
             assertFalse(result.professionalText.contains("해석을 유보합니다"))
