@@ -21469,3 +21469,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존에 성공적으로 사용한 21개 검사 합성 fixture 감사 harness를 재도입하고 파일 상단에 App page N/A 헤더를 추가했다. 일반·전문 본문을 CI stdout에 출력하는 임시 도구이며 검수 후 제거 예정. 질문·점수·제품 코드 변경 없음.
 - 결과 커밋: `99f78f4b5817e3042e204a41bff47378fe24235b`.
 - 검증 상태: 테스트 파일 저장 완료. Gradle stdout 표시 설정 및 새 HEAD CI는 다음 순서로 추가/실행 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:25:41 KST — 임시 감사 테스트 stdout 노출 설정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — CI 테스트 출력 설정만 변경, 앱 화면 영향 없음.
+- 대형 모듈: Android Gradle unit-test 실행 설정.
+- 작은 세부 모듈: `tasks.withType<Test>().testLogging.showStandardStreams`.
+- 사용자 요청/이유: 전문판 refactor 이후 생성된 42개 실제 본문을 CI 로그에서 읽고 검수하기 위해 임시 감사 테스트의 stdout 출력이 보이도록 한다.
+- 수정 파일: `app/build.gradle.kts`.
+- 기준 SHA: `99f78f4b5817e3042e204a41bff47378fe24235b`.
+- 변경: 테스트 태스크에서 표준 출력을 표시하는 임시 설정을 추가했다. 본문 수집 직후 제거할 예정이다. APK task를 실행하지 않는다.
+- 결과 커밋: `294e885f05958be346899a8c92d4d52acb5e067c`.
+- 검증 상태: 설정 저장 완료. 해당 HEAD의 Theme 2 validation CI 실행 예정. APK 패키징 미실시.
