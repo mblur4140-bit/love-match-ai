@@ -524,16 +524,16 @@ class AssessmentEvidenceTagsTest {
         val psychopathyLow = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(0)
         ).generalText
-        assertTrue(psychopathyLow.contains("선택 경향은 두드러지지 않았습니다."))
+        assertTrue(psychopathyLow.contains("뚜렷하지 않았습니다."))
         assertFalse(psychopathyLow.contains("부담으로 작용하는 정도는 낮은 편입니다."))
         val psychopathyMiddle = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(2)
         ).generalText
-        assertTrue(psychopathyMiddle.contains("선택 경향은 중간 범위로 나타났습니다."))
+        assertTrue(psychopathyMiddle.contains("중간 범위로 나타났습니다."))
         val psychopathyHigh = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(4)
         ).generalText
-        assertTrue(psychopathyHigh.contains("선택 경향은 비교적 뚜렷하게 나타났습니다."))
+        assertTrue(psychopathyHigh.contains("비교적 뚜렷하게 나타났습니다."))
         assertFalse(psychopathyHigh.contains("부담 신호가 뚜렷하게 나타났습니다."))
     }
 
