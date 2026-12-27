@@ -395,6 +395,7 @@ internal object ProfessionalReportInsightBuilder {
             return "관계 불안과 친밀감 회피는 독립된 두 축으로 나란히 확인합니다. 한 축을 다른 축에서 빼거나 합산하지 않으며, 두 결과만으로 실제 관계에서의 사건이나 상대 반응을 추정하지 않습니다."
         }
         val grouped = record.sections.mapNotNull { section ->
+            if (section.answered < 3) return@mapNotNull null
             val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
                 ?.takeIf { it.size == 2 } ?: return@mapNotNull null
             val continuous = reportSectionSignal(record, section)
@@ -432,6 +433,7 @@ internal object ProfessionalReportInsightBuilder {
     ): List<ProfessionalReportMeasure> {
         if (record.route == 114 || record.route == 122) return measures
         val grouped = record.sections.mapNotNull { section ->
+            if (section.answered < 3) return@mapNotNull null
             val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
                 ?.takeIf { it.size == 2 } ?: return@mapNotNull null
             val value = reportSectionSignal(record, section)
@@ -445,7 +447,7 @@ internal object ProfessionalReportInsightBuilder {
             val labels = best.map { it.second }.toSet()
             return measures.filter { it.title in labels }
         }
-        return measures
+        return if (record.route in setOf(114, 115, 116, 122)) measures else emptyList()
     }
 
     private fun personalApplication(
