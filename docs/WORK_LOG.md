@@ -23549,3 +23549,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `20f530907dd8e55ab79ccd1e5ed02232e6951fa9`.
 - 결과 테스트 커밋 SHA: `38ad487032bc588552932492a1732c395be0f788`.
 - 검증 상태: fixture 수정 저장 완료. 최신 CI 재검증 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:14:20 KST — 공개 63개 질문 기준 문서와 코드 매핑 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공황·외상 검사 → 전문 리포트
+- 대형 기능 모듈: 21개 검사 × 3개 공개 전문가 질문 명세
+- 작은 세부 모듈: `docs/REPORT_21_PUBLIC_QUESTIONS.md` route 129·130 Q2/Q3 근거 명세
+- 변경 파일: `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 코드의 공황·외상 질문별 evidence mapping을 정정한 뒤, 원본 공개 질문 문서에 이전 근거 설명이 남아 코드와 명세가 불일치했다.
+- 변경 내용: 공황 Q2/Q3의 실제 문항 ID와 동일 FREQUENCY 기준을 문서에 반영하고, 회복 후 영향 문구를 코드와 일치시켰다. 외상 Q2는 TR-00 맥락 gate와 TR-01~08 및 TR-13/14/24의 동일 IMPACT 근거를 분리해 명시했다.
+- 기준 커밋 SHA: `dd479d9c5a12e19bc0e79917b4696598b2b15f39`.
+- 결과 문서 커밋 SHA: `0801375311169532416254d578dc820917fc9bf4`.
+- 검증 상태: 문서·코드 명세 동기화 저장 완료. CI 최신 결과 확인 전. APK·실기기 QA 미실시.
