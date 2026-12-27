@@ -19946,3 +19946,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `249a2dbf66880f2663c532cebd9a0dd783104ed5`.
 - 결과 커밋: `865ae1764444715fe264a3e1e3c286aae587f5ec`.
 - 검증 상태: 문서 저장 확인. CI 진행 중.
+
+
+
+## 2026-12-27 16:16:00 KST — 번아웃·수면·공황 순서형 본문 통계 정합성 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 번아웃(125)·수면(126)·공황(129) 일반/전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 검사 리포트 품질 전수 감사.
+- 세부 모듈: `DraftAssessmentScoring.kt`의 `ordinalNarrativeMedian`; `AssessmentNarrativePlanner.kt`의 `AssessmentNarrativeInsightComposer`; `AssessmentNarrativeStoryIntegrationTest.kt`.
+- 사용자 요청/이유: 그래프·본문·영역 간 특별 발견이 동일한 측정 척도와 통계량을 사용하도록 42개 출력 감사를 계속한다.
+- 발견: 125/126/129는 저장·그래프·영역 간 비교에서 순서형 중앙 범주를 사용하지만, 개별 영역 본문은 BO-/SL-/PAN- 문항 ID를 ordinal 판별 목록에서 빠뜨려 산술평균으로 구간을 정하고 있었다. 전문 패턴 분포도 FREQUENCY 지표를 ordinal category로 처리하지 않아 평균을 표시했다.
+- 수정: 개별 영역 중앙값 판별에 BO-/SL-/PAN- 접두사를 추가했다. 전문 패턴 분포는 route 125/126/129의 FREQUENCY + SYMPTOM_EXPERIENCE를 5단계 순서형 경험 빈도로 해석하고, 평균 대신 중앙 응답 범주를 표시한다.
+- 회귀 테스트: 번아웃·수면·공황 전문 패턴의 순서형 빈도 문구와 평균 문구 미노출을 추가 검증. 수면 영역의 0·4·0·4·0 합성 응답으로 산술평균 1.6과 낮은 쪽 중앙값 0을 구분해 개별 영역 서술이 중앙값을 따르는지 검증한다.
+- 기준 HEAD: `3c93a39e955a79cd5bbe4f49d031ce90bbeef7db`.
+- 결과 소스·테스트 커밋: `f7e9ac353ffec78f2e08e3bcdd41c4bd556a2e98`.
+- 검증 상태: 커밋 및 브랜치 반영 확인. 새 커밋의 Theme 2 validation CI 결과 대기. CI 성공으로 간주하지 않는다. APK 패키징·실기기 렌더링 없음.
