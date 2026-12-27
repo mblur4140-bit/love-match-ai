@@ -376,7 +376,7 @@ class AssessmentNarrativeStoryIntegrationTest {
             val result = DraftAssessmentEngine.analyze(assessment, answers)
             val facetNarrative = result.professionalText
                 .substringAfter("$targetDomain에서는")
-                .substringBefore("\\n\\n")
+                .substringBefore("\n\n")
             assertTrue("route=$route must report the lower ordinal median: $facetNarrative",
                 facetNarrative.contains("중앙 응답 범주 0입니다."))
             assertFalse("route=$route must not average ordinal categories: $facetNarrative",
