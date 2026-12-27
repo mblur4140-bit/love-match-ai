@@ -22964,3 +22964,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `7d73be83765661cbbb9a9153a88bba565e0571b5`.
 - 결과 커밋: `ff2d68ba021ebcaa716c8acf83733772bccf1984`.
 - 검증 상태: 테스트 파일 저장 성공. 테스트 실행·CI는 아직 확인 전. APK 패키징 및 실기기 QA 미수행.
+
+
+### 2026-12-28 04:16:14 KST — 전문 리포트 Q&A 화면 연결 중복 호출 정리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 리포트 콘텐츠 렌더링.
+- 작은 세부 모듈: `AssessmentReportContent`의 `NeonReportProfessionalQuestions` 단일 호출.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`.
+- 변경 이유: 기존 전문판 삽입이 이미 반영된 상태를 다시 확인하지 못해 동일 렌더링 호출이 중복 추가된 것을 바로 발견하고 단일 호출로 정리했다.
+- 기준 커밋: `c0ee4605cc13cd23742b1787705cb3fcdf75d4b8`.
+- 결과 커밋: `21b985a8a617a0ca23447125284e70da3c37fd3d`.
+- 검증 상태: 중복 호출 제거 저장 및 해당 위치 재조회로 단일 호출 확인. CI/테스트 결과는 별도 확인 중. APK 패키징 및 실기기 QA 미수행.
