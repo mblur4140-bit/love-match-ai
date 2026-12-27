@@ -18983,3 +18983,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - #3456 / 52050835087 로그에서 제품 소스 컴파일 성공, 테스트 컴파일 실패를 확인했다. 원인은 테스트 문자열 `$heading에서는`이 Kotlin에서 잘못된 식별자로 해석된 것.
 - 테스트를 `${heading}에서는`으로 수정했다. 제품 서술 로직은 변경하지 않았다.
 - 보정 커밋 SHA: 94bae664280046f9245f2fc1ad57cc9f1b96de80; 문서 기준 HEAD: 94bae664280046f9245f2fc1ad57cc9f1b96de80. 최신 소스 CI #3458 / 52051160118은 최종 결과 확인 대기. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T12:40:30.451+09:00 KST — 특별한 발견·태그·질문 보완 원칙 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11); 공통 질문·태그 설계 규칙은 N/A — 비UI 제품 원칙
+- 대형 기능 모듈: 발견 중심 검사 설계 및 리포트 개인화 품질
+- 작은 세부 모듈: AI_WORK_RULES.md 특별한 발견·태그·질문 보완 원칙, docs/CURRENT_WORK_STATE.md 14-43, docs/RESUME.md 재개 포인터
+- 변경 파일: AI_WORK_RULES.md, docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/WORK_LOG.md
+- 사용자 요청/이유: 리포트가 특별한 발견을 제공해야 하며 기존 근거가 부족하면 주제에 맞는 태그를 도출할 질문을 추가해도 된다는 원칙을 정식 작업 규칙에 반영한다.
+- 변경 내용: 발견 후보 정의, 기존 문항/태그의 분해능 감사, 부족한 근거 식별, 필요 시 새 문항 설계, 질문/선택지별 의미 태그, 점수와 보고서 전용 태그 분리, 충분한 근거에서만 통찰 노출, 일반/전문 차별화, 새 문항 도입 시 저장·복원·점수·그래프·안전·보관함 회귀 검증을 규정했다.
+- 기준 HEAD SHA: caf2c6158c2489f196f9711c759c5f4c24935971.
+- 규칙 및 상태 반영 커밋 SHA: d8b3ffcf89bad6ec4f73cde60d6167797caaa54d.
+- 검증: 문서 변경만 수행. 최신 이전 HEAD CI #3459 / 52051278497 completed/success. 규칙·상태 커밋 SHA의 CI는 후속 확인 대상. 앱 소스/질문/점수 로직은 변경하지 않았다.
