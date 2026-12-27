@@ -1022,12 +1022,23 @@ internal object DraftAssessmentEngine {
             else -> null
         }
 
+    private fun reportSubtitle(test: DraftTest): String? {
+        val instruction = test.instructions.trim()
+        if (instruction.isBlank()) return null
+        val subtitle = instruction
+            .replace(Regex("(?:을|를) 떠올리며 답하기$"), "")
+            .replace(Regex("에 대해 답하기$"), "")
+            .replace(Regex("답하기$"), "")
+            .trim()
+        return subtitle.takeIf { it.length >= 8 }
+    }
+
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
         patternText: List<String> = emptyList()
     ): String = buildString {
-        append("${test.title}\n${test.instructions}\n\n")
+        append(test.title)\n        reportSubtitle(test)?.let { append("\n$it") }\n        append("\n\n")
         assessmentSpecificReadingFrame(test, professional = false)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
@@ -1137,7 +1148,7 @@ internal object DraftAssessmentEngine {
         coverage: Double, safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
         patternText: List<String> = emptyList()
     ): String = buildString {
-        append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        append(test.title)\n        reportSubtitle(test)?.let { append("\n$it") }\n        append("\n\n${testOverview(test)}\n\n")
         assessmentSpecificReadingFrame(test, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
@@ -1900,9 +1911,9 @@ internal object DraftAssessmentEngine {
             else -> "높게"
         }
         val evidenceScope = if (domain.scoredCount == 1) {
-            "한 문항의 점수화 가능한 응답만으로"
+            "하나의 근거만으로"
         } else {
-            "두 문항의 응답만으로"
+            "두 가지 근거만으로"
         }
         val limitation = when {
             "AUT-15" in questionIds && "AUT-16" in questionIds ->
