@@ -721,3 +721,12 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 #### 14-34 SHA 기록 보완
 - WORK_LOG의 상태 문서 갱신 항목에서 base HEAD를 표시하는 문자열이 잘못 남았다. 실제 기준 HEAD는 `54c5de1351bfece7eda107badcfeb0f154554319`, 상태 문서 결과 커밋은 `4448424a5fe91be200bae701cc920317368cc250`이다. 최신 live HEAD는 이후 append-only 로그/재개 포인터 커밋까지 포함한 `7712d159a8a1cdb51d84d1fa5935e3e1c2ef9ba5`이다.
+
+
+### 14-35. 2026-12-27 개인별 시그니처 배경 컴파일 오류 보정
+
+- 개인별 측정 시드 연결을 포함한 최초 CI #3406 / `52047887065`는 Kotlin 컴파일에서 `NeonAssessmentDesign.kt:472`의 `CircleShape` unresolved reference 1건으로 실패했다. 디자인 구현의 원형 강조 점에 필요한 Compose import가 누락된 단순 컴파일 오류다.
+- `NeonAssessmentDesign.kt`에 `androidx.compose.foundation.shape.CircleShape` import를 추가했다. 수정 SHA `131cbdc05708e67234c7360ebe8a0e151cb4d2fd`.
+- 수정 HEAD CI #3417 / `52048107181` 및 로그 포함 최신 HEAD CI #3418 / `52048120226`은 queued 상태로 확인했다. 성공 여부는 미확정이다.
+- 다음: #3417/#3418 완료 후 compile/test 결과 확인. 실패 시 로그의 실제 원인만 수정하고 회귀 테스트를 약화하지 않는다.
+- APK 빌드·실기기 UI·공유 캡처 검증은 수행하지 않았다.
