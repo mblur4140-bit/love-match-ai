@@ -252,7 +252,7 @@ internal object AssessmentNarrativeInsightComposer {
         }
         val anxietyMean = String.format(java.util.Locale.US, "%.2f", anxiety.mean)
         val avoidanceMean = String.format(java.util.Locale.US, "%.2f", avoidance.mean)
-        return "두 축의 분리 해석: 관계 불안은 ${anxiety.answered}/${anxiety.total}개 점수화 항목, 평균 ${anxietyMean}이고 친밀감 회피는 ${avoidance.answered}/${avoidance.total}개 점수화 항목, 평균 ${avoidanceMean}입니다. 각 축에 6개 이상의 점수화 응답이 있을 때만 조합을 해석하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. $interpretation 이는 선택한 가까운 관계 맥락의 자기보고 경향이며, 고정된 애착 유형·진단·관계 결과를 예측하지 않습니다."
+        return "두 축의 분리 해석: 관계 불안은 ${anxiety.answered}/${anxiety.total}개 점수화 항목, 평균 ${anxietyMean}이고 친밀감 회피는 ${avoidance.answered}/${avoidance.total}개 점수화 항목, 평균 ${avoidanceMean}입니다. 각 축에 6개 이상의 점수화 응답이 있을 때만 조합을 해석하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. $interpretation 이는 가까운 관계 맥락의 자기보고 경향이며, 고정된 애착 유형·진단·관계 결과를 예측하지 않습니다."
     }
 
     private data class ContextGroupSummary(
