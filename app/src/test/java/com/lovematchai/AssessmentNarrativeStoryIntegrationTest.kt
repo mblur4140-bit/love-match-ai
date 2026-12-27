@@ -1799,4 +1799,126 @@ class AssessmentNarrativeStoryIntegrationTest {
             ?: -1
     }
 
+    @Test fun reviewedOcdAlcoholAndEatingContrastsUseOnlySameScaleFacets() {
+        val ocd = DraftAssessmentBank.byRoute(120)!!
+        val ocdResult = DraftAssessmentEngine.analyze(
+            ocd, ordinalContrastAnswers(ocd, "책임감·확인 관련 부담", "원치 않는 생각의 침투")
+        )
+        assertTrue(ocdResult.generalText.contains("영역별 일상 영향 범주 대비"))
+        assertTrue(ocdResult.professionalText.contains("OCD-13의 하루 시간 부담"))
+        assertTrue(ocdResult.professionalText.contains("중앙 응답 범주"))
+
+        val alcohol = DraftAssessmentBank.byRoute(127)!!
+        val alcoholResult = DraftAssessmentEngine.analyze(
+            alcohol, ordinalContrastAnswers(alcohol, "음주 동기와 상황", "음주 빈도와 양상")
+        )
+        assertTrue(alcoholResult.generalText.contains("음주 경험의 세부 빈도 대비"))
+        assertTrue(alcoholResult.professionalText.contains("ALC-11·ALC-20의 발생 횟수"))
+        assertTrue(alcoholResult.professionalText.contains("다음 날 영향 영역은"))
+        listOf("ALC-11", "ALC-20").forEach { id ->
+            val domain = alcoholResult.domains.single { result ->
+                result.evidence.any { it.questionId == id }
+            }
+            assertEquals(id, EvidenceMetric.OCCURRENCE_COUNT, domain.metric)
+        }
+
+        val eating = DraftAssessmentBank.byRoute(128)!!
+        val eatingResult = DraftAssessmentEngine.analyze(
+            eating, ordinalContrastAnswers(eating, "감정과 식사의 관계", "외부·사회적 단서의 영향")
+        )
+        assertTrue(eatingResult.generalText.contains("식사 경험의 세부 빈도 대비"))
+        assertTrue(eatingResult.professionalText.contains("식사 리듬과 몸의 신호"))
+        assertTrue(eatingResult.professionalText.contains("ATE-16의 안전 확인"))
+    }
+
+    @Test fun reviewedOrdinalContrastsSuppressTiedPolarizedAndLowEvidenceOcdProfiles() {
+        val assessment = DraftAssessmentBank.byRoute(120)!!
+
+        val tied = DraftAssessmentEngine.analyze(
+            assessment, ordinalContrastAnswers(assessment, tieAll = true)
+        )
+        assertFalse(tied.generalText.contains("영역별 일상 영향 범주 대비"))
+
+        val polarized = DraftAssessmentEngine.analyze(
+            assessment,
+            ordinalContrastAnswers(
+                assessment,
+                highFacet = "책임감·확인 관련 부담",
+                lowFacet = "원치 않는 생각의 침투",
+                polarizedFacet = "대칭·정돈 관련 부담"
+            )
+        )
+        assertFalse(polarized.generalText.contains("영역별 일상 영향 범주 대비"))
+
+        val lowEvidenceFacet = assessment.questions
+            .filter { it.domain == "책임감·확인 관련 부담" }
+            .filter { DraftAssessmentEngine.ruleFor(assessment, it).metric == EvidenceMetric.IMPACT }
+            .drop(2)
+            .map { it.id }
+            .toSet()
+        val lowEvidence = DraftAssessmentEngine.analyze(
+            assessment,
+            ordinalContrastAnswers(
+                assessment,
+                highFacet = "책임감·확인 관련 부담",
+                lowFacet = "원치 않는 생각의 침투",
+                skippedQuestionIds = lowEvidenceFacet
+            )
+        )
+        assertFalse(lowEvidence.generalText.contains("영역별 일상 영향 범주 대비"))
+    }
+
+    private fun ordinalContrastAnswers(
+        assessment: DraftTest,
+        highFacet: String? = null,
+        lowFacet: String? = null,
+        tieAll: Boolean = false,
+        polarizedFacet: String? = null,
+        skippedQuestionIds: Set<String> = emptySet()
+    ): List<Int> {
+        val targetMetric = when (assessment.route) {
+            120 -> EvidenceMetric.IMPACT
+            127, 128 -> EvidenceMetric.FREQUENCY
+            else -> error("Unsupported ordinal contrast route=${assessment.route}")
+        }
+        val polarizedPositions = mutableMapOf<String, Int>()
+        return assessment.questions.map { question ->
+            if (question.id in skippedQuestionIds) return@map DraftAssessmentEngine.SKIPPED_ANSWER
+            val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+            val options = DraftAssessmentEngine.optionsFor(assessment, question)
+            if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                rule.meaning == DraftSignalMeaning.SAFETY_CHECK
+            ) {
+                val index = if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
+                    options.indexOfFirst { !it.safetyConcern }.coerceAtLeast(0)
+                } else 0
+                return@map if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(index))
+                } else index
+            }
+
+            val target = when {
+                tieAll -> 2
+                rule.meaning != DraftSignalMeaning.SYMPTOM_EXPERIENCE || rule.metric != targetMetric -> 2
+                question.domain == polarizedFacet -> {
+                    val position = polarizedPositions.getOrDefault(question.domain, 0)
+                    polarizedPositions[question.domain] = position + 1
+                    if (position % 2 == 0) 0 else 4
+                }
+                question.domain == highFacet -> 4
+                question.domain == lowFacet -> 0
+                else -> 2
+            }
+            val scored = options.indices.filter { options[it].score != null }
+            val selected = scored.minByOrNull { index ->
+                val raw = options[index].score!!
+                val interpreted = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                kotlin.math.abs(interpreted - target)
+            } ?: 0
+            if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selected))
+            } else selected
+        }
+    }
+
 }
