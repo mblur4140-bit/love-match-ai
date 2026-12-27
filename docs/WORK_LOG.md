@@ -21183,3 +21183,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `049d2589926b5622951716da6dda8ea8f6f5a442`.
 - 결과 커밋: `f44ca4a02a10ad8a36ee1d86cc43835a84eadc26`.
 - 검증 상태: 테스트 저장 완료. 전체 CI는 아직 확인 전.
+
+
+### 2026-12-27 21:36:50 KST — ADHD 전문 서술 문자열 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — OneStage ADHD 리포트 전문 서술.
+- 세부 모듈: `OneStageAssessment.oneStageSpecializedSynthesis`.
+- 사용자 요청/이유: 42개 출력 검수 전 최신 CI run 3891이 `:app:compileDebugKotlin`에서 실패해 원인을 확인한다.
+- 원인: 한국어 조사/어미가 바로 이어지는 Kotlin 템플릿 문자열에서 `$startStage입니다`, `$activityStage이고`, `$pauseStage이며`, `$transitionStage입니다`가 변수 이름 전체로 해석되어 unresolved reference가 발생했다.
+- 변경: 네 문자열 참조를 각각 `${startStage}`, `${activityStage}`, `${pauseStage}`, `${transitionStage}`로 중괄호 처리했다. 표시 문구의 의미는 바꾸지 않았다.
+- 기준 SHA: `54ed00e5c218a099cce311711c71ba6995c9fa22`.
+- 결과 커밋: `ec285f59363fa40bce6cb838b8e607a876f14671`.
+- 검증 상태: 컴파일 오류 수정 저장 완료. 새 CI 결과 미확인. run 3891은 컴파일 단계에서 실패했으며 단위 테스트는 시작하지 않았다.
