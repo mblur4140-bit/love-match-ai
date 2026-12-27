@@ -93,6 +93,26 @@ class ProfessionalReportInsightsTest {
         assertTrue(insights[2].personalAnswer.contains("협력"))
     }
 
+
+    @Test
+    fun draftComparisonsRequireThreeResponsesPerFacetAndNeverMixDifferentMetrics() {
+        val lowEvidence = listOf(
+            ArchivedReportSection("오염", 2, 4, commonLines = listOf("영향 · 생활 부담 범주"), ordinalSignal = 4),
+            ArchivedReportSection("확인", 2, 4, commonLines = listOf("영향 · 생활 부담 범주"), ordinalSignal = 1)
+        )
+        val lowInsight = ProfessionalReportInsightBuilder.build(record(120, lowEvidence))[1]
+        assertTrue(lowInsight.comparison.contains("같은 metric과 해석 의미를 공유하는 비교 집단"))
+        assertTrue(lowInsight.measures.isEmpty())
+
+        val mixedMetrics = listOf(
+            ArchivedReportSection("생활 부담", 4, 4, commonLines = listOf("영향 · 생활 부담 범주"), ordinalSignal = 4),
+            ArchivedReportSection("하루 시간", 4, 4, commonLines = listOf("시간 · 하루 범주"), ordinalSignal = 1)
+        )
+        val mixedInsight = ProfessionalReportInsightBuilder.build(record(120, mixedMetrics))[1]
+        assertTrue(mixedInsight.comparison.contains("같은 metric과 해석 의미를 공유하는 비교 집단"))
+        assertTrue(mixedInsight.measures.isEmpty())
+    }
+
     @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
