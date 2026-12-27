@@ -1395,3 +1395,23 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 혼합 응답 테스트 커밋 `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f`의 CI run `52080718186` completed/success. 후속 WORK_LOG 커밋 CI `52080747414`도 completed/success. 최신 HEAD `3de1d6c5c24d901437956258bd71256b71da3829`의 run `52080835509` 역시 completed/success 및 `BUILD SUCCESSFUL`.
 - 검증은 canonical source 확인, Kotlin 컴파일 및 전체 unit test task다. APK 패키징·실제 Android 기기/에뮬레이터 화면 렌더링은 수행하지 않았다.
 - 다음: ACTIVE 21개 전수 특별 발견 매트릭스를 완성한다. 검사별로 질문·태그·점수/지표·영역 연결, 일반/전문 차별화, 반대 신호·저근거·미응답, 그래프와 본문 관계, 안전/비진단 경계를 기록하고 부족한 질문·태그가 있는 경우에만 최소 보완한다.
+
+
+### 14-89. 2026-12-27 18:20:36 KST — 21개 검사별 독자 질문 설계 및 데이터 충분성 1차 감사
+
+- 작업 묶음: `2026-12-27-active-report-completion-01`.
+- 앱 페이지: N/A — ACTIVE 21개 검사 일반·전문 리포트 설계 및 데이터 근거 감사.
+- 현재 범위: 21개 검사 × 독자 핵심 질문 3개 설계, 기존 문항 ID·영역 연결, 생성 엔진의 측정/비교 가능 범위 판정.
+- 신규 산출물: `docs/REPORT_21_PUBLIC_QUESTIONS.md` — 21개 검사별 고유 질문 63개와 문항 ID·영역·해석 경계, 코드 기반 데이터 충분성 1차 감사.
+- 실행 추적: `docs/REPORT_21_EXECUTION_PLAN.md` — 21개 검사 모두 질문 설계 칸 [x], 단계 C 데이터 충분성 감사 [~]. 근거·태그의 검사별 세부 판정, 실제 일반/전문 출력, 그래프·화면, 통합 검증은 미완료.
+- 확인한 코드: `OneStageAssessment.kt`, `DraftAssessmentBank.kt`, `DraftAssessmentScoring.kt`, `AssessmentEvidenceTags.kt`, `AssessmentNarrativePlanner.kt`.
+- 핵심 발견: Draft 공통 `analyzeCrossDomain()`은 `emptyList()`이므로 서로 다른 domain 간 범용 관계 발견은 현재 생성하지 않는다. 반복 근거 3개 이상인 동일 facet 패턴과, 하나의 facet 안에서 명시 context group별 3개 이상 근거 및 차이 기준을 충족하는 context contrast는 지원한다. NBTI는 네 축 모두에 최소 3개 근거가 있을 때 축 조합/선명도 대비, ADHD는 여섯 실행 영역별 최소 3개 근거일 때 실행 단계 합성, 사이코패시는 네 독립 영역의 비합산 합성을 제공한다. 기존 120/127/128/122/131/134/135 전용 경계는 재사용한다.
+- 코드 변경: 없음. 신규 문서와 실행 체크리스트/로그/상태 문서만 갱신했다.
+- 기준 코드 HEAD: `b4f0a4b24f21d0cd72c6642878c0d493a34a5078` (당시 확인한 Android APK Build run `51014441178` completed/success; 이 결과를 최신 문서 커밋 CI 성공으로 혼동하지 않는다).
+- 최신 문서/로그 커밋: `d1e0b32ae65d5528df81db181807d89746397951`; 해당 SHA의 Theme 2 validation run `52087225731`은 마지막 확인 시 queued이며 미검증이다.
+- 제한: 실제 회원 응답 데이터는 사용하지 않았다. 실제 일반·전문 생성 문장 42개 출력의 전수 검수, fixture 회귀, APK 패키징, 실제 Android 화면 렌더링은 미실시.
+- NEXT ACTION:
+  1. 21개 질문 각각에 대해 실제 질문 ID의 `meaning/metric/polarity/context/safety/resource` 규칙을 매핑하고, 질문 2가 교차 영역 관계를 요구하는 경우 현재 전용 생성 경로가 있는지 판정한다.
+  2. 실제 테스트 fixture 또는 명시적 합성 응답으로 검사별 일반·전문 생성 결과를 확인한다. 질문·응답을 되풀이하는 문장, 일반/전문 중복, 근거 부족·반대 신호·미응답에서 과장되는 문장을 기록한다.
+  3. 현재 데이터로 답할 수 없는 질문만 context-only 태그 또는 최소 추가 질문 후보로 제안한다. 질문은행 변경 전 사용자 개인 기록·암호화 보관 스냅샷 보호와 회귀 계획을 마련한다.
+  4. 실제 문장 검수가 끝난 뒤 벡터 그래프와 카드/본문의 연결, 42개 화면의 모바일 간격·가독성 QA를 이어간다.
