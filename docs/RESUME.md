@@ -613,3 +613,11 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 회귀 테스트는 세 route의 mean signal/index 차단과 ordinal signal 표시를 확인한다. 18개 Draft 검사 일반·전문 리포트의 기본 품질 통합 테스트도 추가했다.
 - 현재 HEAD `2a012be27f9e9fc671732d4a329917a4b62b85ac`. 이전 CI run `52068766029`는 구버전 SHA `f11053e...`에서 그래프 계약 기대 목록 불일치로 실패했고, 기대 목록을 `d232750...`에서 수정했다. 최신 HEAD CI는 아직 실행되지 않아 미검증이다.
 - GitHub Actions `Theme 2 validation`을 브랜치 `theme2-current`에서 수동 실행한 뒤 로그를 확인해야 한다. 상세: CURRENT_WORK_STATE 14-66 및 WORK_LOG 최신 항목. APK packaging 없음.
+
+
+## route 125/126/129 순서형 빈도 그래프 정합성 — CI 통과
+
+- 125/126/129 본문 중앙 범주와 저장 데이터·그래프 통계량을 일치시켰다. 121/123/130/132와 동일하게 평균 레이더 대신 순서형 중앙 범주 그래프를 사용한다.
+- 18개 Draft 검사 전체 일반·전문 출력 통합 감사 추가. OneStage 3개 검사의 일반·전문 출력 테스트와 함께 통과.
+- Theme 2 validation run `52069569520` (#3636) 성공, job `161001032395`, 로그 `BUILD SUCCESSFUL in 1m 35s`. 코드·테스트 HEAD `2a012be...`, 문서 HEAD 당시 `86f54de...`. APK packaging 없음.
+- 상세: CURRENT_WORK_STATE 14-66/14-67 및 WORK_LOG 최신 항목. 다음은 42개 출력의 실제 기기 레이아웃·가독성 시각 검수.
