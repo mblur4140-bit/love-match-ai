@@ -795,6 +795,14 @@ internal object DraftAssessmentEngine {
                 safetyConcern = selectedOptions.any { it.safetyConcern }
             )
         }
+        // The assessment authoring order is the intended reading flow; alphabetical
+        // domain sorting can place consequences before context or core measurements.
+        val domainOrder = mutableMapOf<Triple<String, DraftSignalMeaning, EvidenceMetric>, Int>()
+        test.questions.forEachIndexed { index, question ->
+            val rule = ruleFor(test, question)
+            val key = Triple(question.domain, rule.meaning, rule.metric)
+            if (key !in domainOrder) domainOrder[key] = index
+        }
         val grouped = evidence.groupBy { Triple(it.domain, it.meaning, it.metric) }
         val domains = grouped.map { (key, items) ->
             val scored = items.mapNotNull { it.interpretedScore }
@@ -809,7 +817,7 @@ internal object DraftAssessmentEngine {
                 scoredCoverage = if (total == 0) 0.0 else scored.size.toDouble() / total,
                 evidence = items
             )
-        }.sortedWith(compareBy<DraftDomainResult>({ it.domain }, { it.meaning.name }, { it.metric.name }))
+        }.sortedBy { domainOrder[Triple(it.domain, it.meaning, it.metric)] ?: Int.MAX_VALUE }
         val safetyFlags = evidence.filter { it.safetyConcern }
         val safetyContext = evidence.filter { item ->
             item.meaning == DraftSignalMeaning.SAFETY_CHECK &&

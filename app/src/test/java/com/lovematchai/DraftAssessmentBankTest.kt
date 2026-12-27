@@ -998,6 +998,47 @@ class DraftAssessmentBankTest {
             }
         }
     }
+    @Test fun reportDomainSectionsFollowAssessmentAuthoredQuestionOrder() {
+        fun analyzeWithScoreableAnswers(route: Int): DraftAssessmentResult {
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            assessment.questions.forEachIndexed { index, question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK) return@forEachIndexed
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val selected = if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY) {
+                    0
+                } else {
+                    options.indexOfFirst { it.score != null }.also {
+                        assertTrue("${assessment.title} / ${question.id} needs a scoreable option", it >= 0)
+                    }
+                }
+                answers[index] = DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selected))
+            }
+            return DraftAssessmentEngine.analyze(assessment, answers)
+        }
+
+        DraftAssessmentBank.publicRoutes.forEach { route ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val expectedOrder = assessment.questions
+                .filter { DraftAssessmentEngine.ruleFor(assessment, it).meaning != DraftSignalMeaning.SAFETY_CHECK }
+                .map { it.domain }
+                .distinct()
+            val actualOrder = analyzeWithScoreableAnswers(route).domains
+                .filter { it.meaning != DraftSignalMeaning.SAFETY_CHECK }
+                .map { it.domain }
+                .distinct()
+            assertEquals("${assessment.title} report section order", expectedOrder, actualOrder)
+        }
+
+        val alcohol = analyzeWithScoreableAnswers(127)
+        assertEquals(
+            listOf("음주 빈도와 양", "음주 동기와 상황", "조절 경험과 반복 패턴", "다음 날 영향과 생활 결과"),
+            alcohol.domains.filter { it.meaning != DraftSignalMeaning.SAFETY_CHECK }
+                .map { it.domain }.distinct()
+        )
+    }
+
     @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->
