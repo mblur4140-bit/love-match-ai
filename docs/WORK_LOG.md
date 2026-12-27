@@ -23798,3 +23798,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `915fd81ac926e582918529a1ff14ec77a3e6c42b`.
 - 결과 테스트 커밋 SHA: `a32d5350eb70542ca84ad962c6d5f03ef04e3157`.
 - 검증 상태: 회귀 테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:33:15 KST — 스트레스 Q1~Q3의 부담·자원·조정 조건 매핑 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 응답 근거 및 서로 다른 의미의 영역 비교
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[124]`, `comparisonMeasures`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 Q2는 일상 기능 영향 문항만 연결해 '부담과 회복 자원 대비' 질문에 답하지 못했고, Q3도 통제감·예측 가능성 문항을 빼고 회복 자원만 연결했다. Q1 역시 전체 부담 프로필을 묻지만 20개 중 일부만 연결했다.
+- 변경 내용: Q1은 STR-01~20 전체를 연결해 요구·통제·자원·기능 영향 영역을 본다. Q2는 STR-01~12 및 STR-17~19를 연결해 부담과 회복 자원을 함께 보여주되, SYMPTOM_EXPERIENCE와 PERSONAL_RESOURCE를 교차 비교하지 않는다. Q2 카드에는 서로 다른 의미의 측정값을 모두 표시한다. Q3는 STR-05~12 및 STR-18~19를 연결해 통제·예측 가능성과 회복 자원을 함께 제시한다.
+- 기준 커밋 SHA: `33472661da3c83c4831f052017899c16ace57745`.
+- 결과 소스 커밋 SHA: `3d5dcfb2a2d97f18b491a3e70c10a0c6eccc89c4`.
+- 결과 테스트 커밋 SHA: `33472661da3c83c4831f052017899c16ace57745`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
