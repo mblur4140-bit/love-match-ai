@@ -1435,3 +1435,16 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
   2. 안전 확인 문항의 우려 없음·우려·미응답이 일반/전문 리포트에서 분리되는지 3상태 회귀를 재검토한다.
   3. 42개 일반·전문 출력의 실제 문장 의미, 일반/전문 추가 정보 가치, 제목-본문 정합성, 응답 문장 재진술 여부를 검사별로 검수한다.
   4. 본문과 벡터 그래프의 축·단위·범례·발견 설명 정합성을 검사별로 연결해 확인하고, 이후 실제 화면 QA를 진행한다.
+
+
+### 14-91. 2026-12-27 18:44:48 KST — 21개 검사 단일 응답·부분 미응답 발견 억제 회귀 검증
+
+- 작업 묶음: `2026-12-27-active-report-completion-01`.
+- 앱 페이지: N/A — OneStage/Draft 일반·전문 리포트 근거량 회귀 테스트.
+- 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.oneAnsweredItemDoesNotCreateCrossDomainOrRepeatedPatternDiscoveries`.
+- 변경: OneStage 3개 검사에서 첫 문항만 유효 응답으로 남겨 단일 영역만 생성되고 영역 간 비교·반복 발견이 나타나지 않는지 검증한다. Draft 18개는 점수화 가능한 문항 한 개만 응답하고 나머지를 SKIPPED_ANSWER로 두어 답변 누락 안내, 반복 발견 억제, 자원 스토리·전문 분포 프로필 미생성을 확인한다. Draft pattern finding은 사라지는 것이 아니라 기존 계약대로 evidenceCount=1 및 INSUFFICIENT 상태로 보존되는지 검사한다.
+- 테스트 수정 이력: 최초 초안은 patternFindings가 빈 목록이어야 한다고 가정해 CI run `52089521636`에서 536 tests 중 1개가 실패했다. 실제 분석 계약은 단일 응답을 INSUFFICIENT finding으로 보존하므로 테스트 기대값을 수정했다. 이는 앱 동작 결함이 아니라 테스트 기대값 오류였다.
+- 최종 테스트 커밋: `b984bffb783967c8095743318a6e06959b83527d`; CI run `52089649439` completed/success, Kotlin compile 및 전체 unit test task 성공, `BUILD SUCCESSFUL in 1m 32s`.
+- 최신 WORK_LOG 커밋 CI: `52089680138` completed/success.
+- 제한: 실제 회원 응답이 아닌 명시적 합성 fixture만 사용했다. APK 패키징·실제 Android 화면 렌더링은 미실시.
+- 다음: 동일 facet·meaning·metric에 점수화 근거 2개만 있을 때 LIMITED/INSUFFICIENT 상태가 서술상 반복 발견으로 승격되지 않는지 검사한다. 이어 안전 문항의 우려·미응답 분리, 42개 출력의 문장 의미·그래프 정합성 검수를 진행한다.
