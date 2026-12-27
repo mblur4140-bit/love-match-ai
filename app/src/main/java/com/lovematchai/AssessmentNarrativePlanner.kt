@@ -496,17 +496,17 @@ internal object AssessmentNarrativeInsightComposer {
             ResponseDistributionShape.MIXED -> when (metric) {
                 EvidenceMetric.OCCURRENCE_COUNT -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "변화 시기의 발생 횟수는 문항 전반에서 비슷하게 보고돼요."
+                        "변화가 나타나는 횟수는 여러 세부 주제에서 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "변화가 거의 없었던 때와 여러 차례 나타난 때가 함께 있어요."
-                    else -> "변화 시기의 발생 횟수는 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
+                    else -> "변화가 나타나는 횟수는 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                 }
                 EvidenceMetric.OBSERVATION_COUNT -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "주변에서 변화를 알아차렸다고 언급한 횟수는 문항 전반에서 비슷해요."
+                        "주변에서 변화를 알아차리는 일은 여러 세부 주제에서 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "주변에서 변화를 알아차리는 일이 드문 경우와 잦은 경우가 함께 있어요."
-                    else -> "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
+                    else -> "주변에서 변화를 알아차리는 일은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                 }
                 EvidenceMetric.FREQUENCY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
@@ -527,33 +527,33 @@ internal object AssessmentNarrativeInsightComposer {
                         "일상에 미치는 영향은 전반적으로 비슷한 무게로 느껴져요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "일상에서 거의 걸림돌이 되지 않는 때와 꽤 큰 영향을 주는 때가 함께 있어요."
-                    else -> "일상에 미치는 영향은 대체로 비슷하지만, 세부 주제에 따라 무게가 달라졌어요."
+                    else -> "일상에 미치는 영향은 대체로 비슷하지만, 세부 주제에 따라 무게가 달라져요."
                 }
                 EvidenceMetric.DURATION -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "경험이 이어지는 시간은 대체로 비슷한 편이에요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "짧게 지나가는 경험과 오래 이어지는 경험이 함께 보여요."
-                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 세부 주제에 따라 지속 시간이 달라졌어요."
+                    else -> "경험이 이어지는 시간은 대체로 비슷하지만, 세부 주제에 따라 지속 시간이 달라져요."
                 }
                 EvidenceMetric.EXPERIENCE_INTENSITY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "경험이 다가오는 강도는 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "가볍게 스치는 경험과 강하게 다가오는 경험이 함께 보여요."
-                    else -> "경험이 다가오는 강도는 대체로 비슷하지만, 세부 주제에 따라 체감 강도가 달랐어요."
+                    else -> "경험이 다가오는 강도는 대체로 비슷하지만, 세부 주제에 따라 체감 강도가 달라요."
                 }
                 EvidenceMetric.QUANTITY -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
                         "술을 마신 날의 음주량은 비교적 일정해요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "술을 마신 날의 음주량이 적은 경우와 많은 경우가 함께 나타나요."
-                    else -> "술을 마신 날의 음주량은 대체로 비슷하지만, 응답에 따라 차이가 있어요."
+                    else -> "술을 마신 날의 음주량은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                 }
                 EvidenceMetric.ENDORSED_BEHAVIOR -> when {
                     assessmentId == "assessment-psychopathy" &&
                         state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "해당 행동이나 선택 경향은 문항 전반에서 비슷하게 나타나요."
+                        "해당 행동이나 선택 경향은 세부 주제 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-psychopathy" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
                         "세부 주제에 따라 해당 행동이나 선택 경향의 강도가 크게 달라져요."
@@ -561,17 +561,17 @@ internal object AssessmentNarrativeInsightComposer {
                         "세부 주제에 따라 해당 행동이나 선택 경향의 응답 수준이 달라져요."
                     assessmentId == "assessment-adhd" &&
                         state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "실행 부담은 문항 전반에서 비슷하게 나타나요."
+                        "실행 부담은 세부 주제 전반에서 비슷하게 나타나요."
                     assessmentId == "assessment-adhd" &&
                         (state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0) ->
                         "실행이 수월한 때와 부담이 큰 때가 함께 나타나요."
                     assessmentId == "assessment-adhd" ->
                         "실행의 수월함은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "해당 행동 경험은 문항 전반에서 비슷하게 나타나요."
+                        "해당 행동 경험은 세부 주제 전반에서 비슷하게 나타나요."
                     state == AssessmentFacetPatternState.OPPOSING_RESPONSES || range >= 3.0 ->
                         "해당 행동 경험은 드물게 나타나는 때와 자주 나타나는 때가 함께 있어요."
-                    else -> "세부 주제에 따라 해당 행동 경험의 응답 수준이 달라져요."
+                    else -> "세부 주제에 따라 해당 행동 경험의 강도가 달라져요."
                 }
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> when {
                     state == AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
