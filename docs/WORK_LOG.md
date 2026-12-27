@@ -23120,3 +23120,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 6c6f39ce1492207bb687c7ee145dc00cf4a3d4a8.
 - 결과 커밋: 0d7b372b5a616fd97fb1919c64112e51e7dd6962.
 - 검증 상태: 소스 저장 성공. OneStage 연결, 구형/신형 보관 스냅샷 round-trip 및 CI 검증은 남아 있다. APK 미수행.
+
+### 2026-12-28 04:31:01 KST — OneStage 3개 검사 영역에 실제 질문 ID 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패시 성향 결과 → 전문 리포트.
+- 대형 기능 모듈: OneStage 결과 영역과 전문 Q&A 근거 연결.
+- 작은 세부 모듈: OneStageAssessmentScreen의 ArchivedReportSection 생성.
+- 변경 파일: app/src/main/java/com/lovematchai/OneStageAssessment.kt.
+- 변경 이유: OneStage 세 검사도 각 결과 영역이 어떤 실제 질문에 근거하는지 보관 리포트에서 추적한다.
+- 변경 내용: OneStageDomainResult.evidence의 questionId를 각 ArchivedReportSection.evidenceIds에 중복 없이 저장한다. NBTI 축 평균, ADHD/사이코패시 점수 및 기존 서술은 변경하지 않았다.
+- 기준 커밋: 7ef6ff5998b227c7c742d0b5117742ed79e99a3a.
+- 결과 커밋: e4c6da08b5ee5d6fb374e77914541132b2e180ef.
+- 검증 상태: 소스 저장 성공. 새/구형 스냅샷 호환 회귀와 최신 CI는 확인 전. APK 미수행.
