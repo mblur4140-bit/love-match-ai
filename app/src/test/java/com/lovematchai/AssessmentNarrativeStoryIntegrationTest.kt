@@ -328,6 +328,85 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(result.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
     }
 
+    @Test fun reviewedSelfEsteemReportComparesOrdinalResourceCategories() {
+        val test = DraftAssessmentBank.byRoute(123)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "자기 수용과 기본 가치감" -> 4
+                "비교와 외부 평가의 영향" -> 0
+                else -> 2
+            }
+            val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+            rule.options.indices.firstOrNull { rule.options[it].score == rawTarget } ?: -1
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("자기존중 자원 영역의 상대 차이"))
+        assertTrue(result.generalText.contains("자기 수용과 기본 가치감"))
+        assertTrue(result.generalText.contains("비교와 외부 평가의 영향"))
+        assertTrue(result.professionalText.contains("자기존중 자원 프로필"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(result.professionalText.contains("역문항은 자기존중 자원 방향으로 환산"))
+        assertTrue(result.professionalText.contains("중간 응답은 중립 동의가 아니라"))
+        assertTrue(result.professionalText.contains("개인의 가치 평가가 아닙니다"))
+        assertFalse(result.professionalText.contains("평균"))
+    }
+
+    @Test fun reviewedSelfEsteemResourceContrastRequiresEvidenceAndUniqueEndpoints() {
+        val test = DraftAssessmentBank.byRoute(123)!!
+        fun fixture(higher: String?, lower: String?): List<Int> = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                higher -> 4
+                lower -> 0
+                else -> 2
+            }
+            val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+            rule.options.indices.firstOrNull { rule.options[it].score == rawTarget } ?: -1
+        }
+
+        val equalResult = DraftAssessmentEngine.analyze(test, fixture(null, null))
+        assertFalse(equalResult.generalText.contains("자기존중 자원 영역의 상대 차이"))
+
+        val partialAnswers = fixture(
+            "자기 수용과 기본 가치감",
+            "비교와 외부 평가의 영향"
+        ).toMutableList()
+        test.questions.filter { it.domain == "비교와 외부 평가의 영향" }.take(3).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertFalse(partialResult.generalText.contains("자기존중 자원 영역의 상대 차이"))
+        assertFalse(partialResult.professionalText.contains("자기존중 자원 프로필"))
+
+        val tiedAnswers = fixture(
+            "자기 수용과 기본 가치감",
+            "비교와 외부 평가의 영향"
+        ).toMutableList()
+        test.questions.filter { it.domain == "실수 후 자기 대우" }.forEach { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 0 else 4
+            tiedAnswers[test.questions.indexOf(question)] =
+                rule.options.indexOfFirst { it.score == rawTarget }
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
+        assertFalse(tiedResult.generalText.contains("자기존중 자원 영역의 상대 차이"))
+        assertFalse(tiedResult.professionalText.contains("자기존중 자원 프로필"))
+
+        val polarizedAnswers = fixture(
+            "자기 수용과 기본 가치감",
+            "비교와 외부 평가의 영향"
+        ).toMutableList()
+        val firstAcceptance = test.questions.indexOfFirst {
+            it.domain == "자기 수용과 기본 가치감"
+        }
+        polarizedAnswers[firstAcceptance] = 0
+        val polarizedResult = DraftAssessmentEngine.analyze(test, polarizedAnswers)
+        assertFalse(polarizedResult.generalText.contains("자기존중 자원 영역의 상대 차이"))
+        assertFalse(polarizedResult.professionalText.contains("자기존중 자원 프로필"))
+    }
+
     @Test fun reviewedSocialAnxietyReportComparesOrdinalCompositeImpactCategories() {
         val test = DraftAssessmentBank.byRoute(121)!!
         val answers = test.questions.map { question ->
