@@ -19042,3 +19042,45 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: b4be627850d1e2e53756d1a8839085514eaf4398.
 - 문서 커밋 SHA: 114cb23d0f0e93456a178347dfa536229cc37c7f.
 - 검증: 문서 내용 및 변경 커밋 반영 확인. 소스 커밋 ad88c7f9059036e9f3a0f4f0e14637a3eddf9521의 #3463 / 52053205619 completed/success. 직전 WORK_LOG HEAD b4be627850d1e2e53756d1a8839085514eaf4398의 #3464 / 52053343687은 문서 HEAD 기준 검증으로 마지막 확인 시 in_progress; 새 문서 커밋의 CI도 별도 확인 대상. APK·실기기 검증 미수행.
+
+
+## 2026-12-27T13:03:12+09:00 KST — 공감 후 정서 회복 문항 및 발견 경로 추가
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 문항 및 결과(11)·내 리포트 보관함(11).
+- 대형 기능 모듈: 공감 검사 문항 설계·근거 태그·발견 선별·일반/전문 리포트·진행 상태 복원.
+- 작은 세부 모듈: DraftAssessmentBank EMP-21~23, DraftAssessmentEngine.storyScene, AssessmentEvidenceTagger, AssessmentNarrativeStoryMatcher, AssessmentNarrativeStoryCatalog, AssessmentNarrativeStoryComposer, DraftAssessmentScreen.normalizeDraftAnswerList 및 rememberSaveable session migration.
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentBank.kt, app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, app/src/main/java/com/lovematchai/AssessmentEvidenceTags.kt, app/src/main/java/com/lovematchai/AssessmentNarrativeStoryMatcher.kt, app/src/main/java/com/lovematchai/AssessmentNarrativeStoryCatalog.kt, app/src/main/java/com/lovematchai/AssessmentNarrativeStoryComposer.kt, app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt, app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt, app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt.
+- 사용자 요청/이유: 특별한 발견이 부족하면 검사 주제에 맞는 태그를 도출할 질문을 설계해도 된다는 승인 및 출시 전 데이터는 사용자 본인만 보유한다는 조건을 반영해, 공감 상황의 부담과 그 이후 회복 자원을 구분할 수 있도록 한다.
+- 변경 내용: 공감 후 정서 회복을 별도 영역으로 구성하고 EMP-21(감정 알아차림), EMP-22(마음 가라앉히기), EMP-23(회복 시간 확보) 세 문항을 추가했다. 세 문항은 기존 공감 점수 체계의 AGREEMENT / PERSONAL_RESOURCE / FORWARD 정의를 사용한다. 세 문항이 모두 높은 신호일 때만 'empathy-recovery' 서사를 생성하며, 별도 공감 불편감 영역의 두 항목도 높은 신호인 경우에만 '부담 신호와 회복 자원의 공존'이라는 교차 발견을 덧붙인다. 일반 리포트는 감정적 부담과 회복 자원이 공존할 수 있음을 일상 적용과 함께 설명하고, 전문 리포트는 각 근거 수와 두 지표의 비인과적 구분 및 자기보고 한계를 명시한다.
+- 데이터 전환: 질문 수가 20→23으로 늘어날 때 rememberSaveable의 기존 답변을 유지하고 신규 항목을 미응답(-1)으로 채운다. 기존 완료 세션에 이미 보관된 스냅샷이 있으면 그 스냅샷은 수정하지 않고 새 reportId의 새 검사 시도로 분리한다. 기존 기록이 없는 완료 상태는 기존 답변을 보존한 채 이어서 마칠 수 있도록 한다. 보관함 JSON 스키마는 변경하지 않았다.
+- 회귀 테스트: 새 문항의 개수·영역·점수 의미·방향, 세부 태그, 부담-회복 공존 발견, 부담 신호가 낮을 때 교차 문구 차단, 회복 문항 미응답 시 발견 차단, 기존 답변 배열 확장 시 기존 값 보존을 추가했다.
+- 기준 HEAD SHA: 571403c60ce0ec0bc154405a07f3290ef1a94508.
+- 소스·테스트 커밋 SHA: e7634b9a6e05ba305e5c8f881b45087ec1100ec2.
+- 검증: push CI #3467 / 52054385429는 마지막 확인 시 in_progress, 최종 결과 미확정. APK 패키징·실기기 검증 미수행.
+
+## 2026-12-27T13:04:02+09:00 KST — 공감 질문 수 전수 기대값 갱신
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 문항 및 결과(11).
+- 대형 기능 모듈: 질문은행 수량·전수 태그 회귀 검증.
+- 작은 세부 모듈: DraftAssessmentBankTest, AssessmentEvidenceTagsTest의 Draft 18개 총 문항 수·공감 검사별 문항 수·태그 기대 개수.
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt.
+- 사용자 요청/이유: EMP-21~23 추가에 따라 전체 질문 수 및 검사별 질문 수 테스트 기대값을 실제 질문은행과 일치시킨다.
+- 변경 내용: Draft 18개 전체 질문 수 381→384, 전체 ACTIVE 21개 질문 수 526→529, 공감 검사 20→23, 공감 세부 태그 기대 개수 20→23으로 갱신했다.
+- 기준 HEAD SHA: e7634b9a6e05ba305e5c8f881b45087ec1100ec2.
+- 테스트 기대값 보정 커밋 SHA: 04dbb53bdbb55aa3717a1572aa7de3cf0c3c1382.
+- 검증: push CI #3468 / 52054455139는 마지막 확인 시 in_progress. 이전 코드 HEAD #3467 / 52054385429도 in_progress이며 최종 결과 미확정.
+
+## 2026-12-27T13:04:44+09:00 KST — 자기평가·공감 검사별 문항 수 기대값 분리 보정
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 문항 및 결과(11).
+- 대형 기능 모듈: 검사별 질문은행 수량 회귀 검증.
+- 작은 세부 모듈: DraftAssessmentBankTest.engineAlignedQuestionCountsCoverEveryMeasurementFacet.
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt.
+- 사용자 요청/이유: 검사별 기대값 갱신 과정에서 route 123 자기평가 검사 수량을 잘못 변경한 것을 발견해 원래 20개로 복구하고, EMPATHY_TEST의 실제 수량만 23개로 유지한다.
+- 변경 내용: route 123은 20문항, Theme2Routes.EMPATHY_TEST는 23문항으로 분리해 정확히 검증한다.
+- 기준 HEAD SHA: 04dbb53bdbb55aa3717a1572aa7de3cf0c3c1382.
+- 보정 커밋 SHA: c5e039795c8aa4da120ab4ca07fc3f4fdcabd48d.
+- 검증: push CI #3469 / 52054526528는 마지막 확인 시 in_progress. #3467/#3468도 이전 고정 SHA 기준으로 각각 상태 확인 대상이다. 성공으로 간주하지 않는다.
