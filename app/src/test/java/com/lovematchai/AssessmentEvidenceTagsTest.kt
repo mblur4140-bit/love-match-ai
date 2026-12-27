@@ -104,6 +104,22 @@ class AssessmentEvidenceTagsTest {
         assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, reverse, 4).semanticTags.contains("response.low_endorsement"))
     }
 
+    @Test fun attachmentItemsKeepAnxietyAndAvoidanceAsSeparateSemanticAxes() {
+        val test = DraftAssessmentBank.byRoute(122)!!
+        val anxiety = test.questions.filter { it.id.startsWith("ATT-A") }
+        val avoidance = test.questions.filter { it.id.startsWith("ATT-V") }
+        assertEquals(12, anxiety.size)
+        assertEquals(12, avoidance.size)
+        anxiety.forEach { question ->
+            assertEquals(setOf("attachment.anxiety"), AssessmentEvidenceTagger.forDraft(test, question).semanticTags)
+        }
+        avoidance.forEach { question ->
+            assertEquals(setOf("attachment.avoidance"), AssessmentEvidenceTagger.forDraft(test, question).semanticTags)
+        }
+        assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, anxiety.first(), 4).semanticTags.contains("response.high_endorsement"))
+        assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, avoidance.first(), 0).semanticTags.contains("response.low_endorsement"))
+    }
+
     @Test fun allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->

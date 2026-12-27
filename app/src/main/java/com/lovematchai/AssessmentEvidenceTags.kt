@@ -46,7 +46,7 @@ internal object AssessmentEvidenceTagger {
             domain = question.domain,
             prompt = question.prompt,
             timeframe = test.instructions
-        ).copy(polarity = polarity, semanticTags = empathySemanticTags(question.id))
+        ).copy(polarity = polarity, semanticTags = draftSemanticTags(question.id))
     }
 
     fun forOneStage(test: OneStageTestId, question: OneStageQuestion): AssessmentQuestionTags =
@@ -138,7 +138,7 @@ internal object AssessmentEvidenceTagger {
         )
     }
 
-    private fun empathySemanticTags(questionId: String): Set<String> = when (questionId) {
+    private fun draftSemanticTags(questionId: String): Set<String> = when (questionId) {
         "EMP-01", "EMP-03", "EMP-13" -> setOf("empathy.cognitive_perspective")
         "EMP-02", "EMP-14" -> setOf("empathy.cognitive_perspective", "empathy.context_inquiry")
         "EMP-04" -> setOf("empathy.cognitive_perspective", "empathy.perspective_gap")
@@ -152,6 +152,12 @@ internal object AssessmentEvidenceTagger {
         "EMP-16" -> setOf("empathy.response_adjustment")
         "EMP-17" -> setOf("empathy.self_other_differentiation")
         "EMP-18" -> setOf("empathy.help_scope_judgment")
+        "ATT-A01", "ATT-A02", "ATT-A03", "ATT-A04", "ATT-A05", "ATT-A06",
+        "ATT-A07", "ATT-A08", "ATT-A09", "ATT-A10", "ATT-A11", "ATT-A12" ->
+            setOf("attachment.anxiety")
+        "ATT-V01", "ATT-V02", "ATT-V03", "ATT-V04", "ATT-V05", "ATT-V06",
+        "ATT-V07", "ATT-V08", "ATT-V09", "ATT-V10", "ATT-V11", "ATT-V12" ->
+            setOf("attachment.avoidance")
         "EMP-21" -> setOf("empathy.post_empathy_emotion_awareness")
         "EMP-22" -> setOf("empathy.emotion_regulation")
         "EMP-23" -> setOf("empathy.recovery_time_protection")

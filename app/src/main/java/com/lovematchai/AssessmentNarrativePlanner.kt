@@ -142,7 +142,7 @@ internal object AssessmentNarrativeInsightComposer {
             Candidate(insight, facet, pattern, signals)
         }.sortedByDescending { it.pattern.signalRange ?: 0.0 }.take(if (professional) profile.facets.size else 3)
 
-        return candidates.map { candidate ->
+        val narratives = candidates.map { candidate ->
             val metric = candidate.facet.metric
             val state = candidate.pattern.state
             val minimum = candidate.signals.minOrNull() ?: 0.0
@@ -194,6 +194,65 @@ internal object AssessmentNarrativeInsightComposer {
                     " 응답 차이만으로 특정 상황의 원인이나 고정된 특성을 단정하지 않습니다."
             }
         }
+        return narratives + listOfNotNull(attachmentAxisNarrative(profile, professional))
+    }
+
+    private enum class AttachmentAxisBand { LOW, MIDDLE, HIGH }
+
+    private data class AttachmentAxisEvidence(
+        val answered: Int,
+        val total: Int,
+        val mean: Double,
+        val band: AttachmentAxisBand
+    )
+
+    /**
+     * The attachment check is intentionally interpreted as two reviewed, independent
+     * axes. It is not a generic cross-domain comparison or a diagnostic attachment label.
+     */
+    private fun attachmentAxisNarrative(profile: AssessmentEvidenceProfile, professional: Boolean): String? {
+        if (profile.assessmentId != "assessment-route-122") return null
+        fun axis(facetId: String): AttachmentAxisEvidence? {
+            val facet = profile.facets.singleOrNull {
+                it.facetId == facetId &&
+                    it.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name &&
+                    it.metric == EvidenceMetric.AGREEMENT &&
+                    it.totalQuestions == 12
+            } ?: return null
+            val signals = facet.evidence.filter {
+                it.meaning == facet.meaning && it.metric == facet.metric &&
+                    it.interpretedSignal != null && !it.isContextOnly && !it.isSafetySignal
+            }.mapNotNull { it.interpretedSignal }
+            if (signals.size < 6) return null
+            val mean = signals.average()
+            val band = when {
+                mean >= 3.0 -> AttachmentAxisBand.HIGH
+                mean <= 1.5 -> AttachmentAxisBand.LOW
+                else -> AttachmentAxisBand.MIDDLE
+            }
+            return AttachmentAxisEvidence(signals.size, facet.totalQuestions, mean, band)
+        }
+
+        val anxiety = axis("관계-불안") ?: return null
+        val avoidance = axis("친밀감-회피") ?: return null
+        if (anxiety.band == AttachmentAxisBand.MIDDLE || avoidance.band == AttachmentAxisBand.MIDDLE) return null
+        val interpretation = when (anxiety.band to avoidance.band) {
+            AttachmentAxisBand.HIGH to AttachmentAxisBand.HIGH ->
+                "가까워지고 싶은 마음과 거리를 두고 싶은 반응이 함께 높게 나타나요. 관계가 멀어질까 확인하고 싶으면서도 감정적으로 깊이 기대는 순간에는 거리를 확보하려는 반응이 동시에 나타날 수 있어요."
+            AttachmentAxisBand.HIGH to AttachmentAxisBand.LOW ->
+                "관계가 멀어질까 하는 걱정과 연결·확인을 찾는 반응은 높은 편이지만, 친밀감 자체를 피하려는 반응은 낮은 편이에요."
+            AttachmentAxisBand.LOW to AttachmentAxisBand.HIGH ->
+                "관계가 멀어질까 하는 걱정은 낮은 편이지만, 속마음을 드러내거나 도움을 받는 상황에서는 거리를 확보하려는 반응이 더 뚜렷해요."
+            AttachmentAxisBand.LOW to AttachmentAxisBand.LOW ->
+                "관계가 멀어질까 하는 걱정과 친밀감 회피 신호가 모두 낮은 편이에요. 가까워짐과 개인 공간을 비교적 유연하게 조율할 여지가 있어요."
+            else -> return null
+        }
+        if (!professional) {
+            return "관계 불안과 친밀감 회피의 조합: $interpretation 두 축은 서로 다른 관계 반응을 나타내며, 고정된 애착 유형이나 진단을 뜻하지 않아요."
+        }
+        val anxietyMean = String.format(java.util.Locale.US, "%.2f", anxiety.mean)
+        val avoidanceMean = String.format(java.util.Locale.US, "%.2f", avoidance.mean)
+        return "두 축의 분리 해석: 관계 불안은 ${anxiety.answered}/${anxiety.total}개 점수화 항목, 평균 ${anxietyMean}이고 친밀감 회피는 ${avoidance.answered}/${avoidance.total}개 점수화 항목, 평균 ${avoidanceMean}입니다. 각 축에 6개 이상의 점수화 응답이 있을 때만 조합을 해석하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. $interpretation 이는 선택한 가까운 관계 맥락의 자기보고 경향이며, 고정된 애착 유형·진단·관계 결과를 예측하지 않습니다."
     }
 
     private data class ContextGroupSummary(

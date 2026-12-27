@@ -5,6 +5,50 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentNarrativePlannerTest {
+    @Test fun attachmentAnxietyAndAvoidanceProduceFourDistinctGroundedCombinations() {
+        val test = DraftAssessmentBank.byRoute(122)!!
+        fun report(anxietySignal: Int, avoidanceSignal: Int, answeredPerAxis: Int = 12): Pair<String, String> {
+            val answers = test.questions.map { question ->
+                val axis = if (question.id.startsWith("ATT-A")) anxietySignal else avoidanceSignal
+                val ordinal = question.id.takeLast(2).toInt()
+                if (ordinal > answeredPerAxis) -1 else {
+                    val rule = DraftAssessmentEngine.ruleFor(test, question)
+                    rule.options.indexOfFirst { option ->
+                        val raw = option.score ?: return@indexOfFirst false
+                        val interpreted = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                        interpreted == axis
+                    }
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+            val general = AssessmentNarrativeInsightComposer.compose(profile, professional = false)
+            val professional = AssessmentNarrativeInsightComposer.compose(profile, professional = true)
+            return general.joinToString(" ") to professional.joinToString(" ")
+        }
+
+        val highHigh = report(4, 4)
+        assertTrue(highHigh.first.contains("가까워지고 싶은 마음과 거리를 두고 싶은 반응이 함께 높게 나타나요."))
+        assertTrue(highHigh.second.contains("관계 불안은 12/12개 점수화 항목"))
+        assertTrue(highHigh.second.contains("친밀감 회피는 12/12개 점수화 항목"))
+
+        val highLow = report(4, 0)
+        assertTrue(highLow.first.contains("연결·확인을 찾는 반응은 높은 편"))
+        assertFalse(highLow.first.contains("거리를 두고 싶은 반응이 함께 높게"))
+
+        val lowHigh = report(0, 4)
+        assertTrue(lowHigh.first.contains("속마음을 드러내거나 도움을 받는 상황에서는 거리를 확보"))
+
+        val lowLow = report(0, 0)
+        assertTrue(lowLow.first.contains("가까워짐과 개인 공간을 비교적 유연하게 조율"))
+
+        val middle = report(2, 4)
+        assertFalse(middle.first.contains("관계 불안과 친밀감 회피의 조합"))
+
+        val insufficient = report(4, 0, answeredPerAxis = 5)
+        assertFalse(insufficient.first.contains("관계 불안과 친밀감 회피의 조합"))
+    }
+
     @Test fun repeatedBehaviorEvidenceCanBecomeACorePattern() {
         val profile = profile(listOf(facet("focus", "집중", "BEHAVIOR", listOf(1.0, 3.0, 4.0), 3)))
         val plan = AssessmentNarrativePlanner.plan(profile)
