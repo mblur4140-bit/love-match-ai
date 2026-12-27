@@ -19962,3 +19962,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `3c93a39e955a79cd5bbe4f49d031ce90bbeef7db`.
 - 결과 소스·테스트 커밋: `f7e9ac353ffec78f2e08e3bcdd41c4bd556a2e98`.
 - 검증 상태: 커밋 및 브랜치 반영 확인. 새 커밋의 Theme 2 validation CI 결과 대기. CI 성공으로 간주하지 않는다. APK 패키징·실기기 렌더링 없음.
+
+
+
+## 2026-12-27 16:18:00 KST — 순서형 리포트 중앙값 카드 중복 표시 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: 내 리포트 보관함 → 21개 ACTIVE 검사 일반·전문 상세.
+- 대형 기능 모듈: 공통 리포트 카드·벡터 시각화.
+- 세부 모듈: `NeonReportVisuals.kt`의 `reportShouldShowOrdinalMeterInSection`; `AssessmentArchive.kt`의 `AssessmentReportContent`; `NeonAssessmentDesignTest.kt`.
+- 사용자 요청/이유: 카드·그래프·본문의 정보 위계를 개선하고 같은 측정값을 불필요하게 반복하지 않는다.
+- 발견: 7개 순서형 검사(121/123/125/126/129/130/132)는 `NeonReportDataVisual`의 상단 중앙 범주 패널에서 이미 각 영역의 중앙값 meter를 보여준 뒤, 아래 영역별 상세 카드에서 같은 중앙값 meter를 한 번 더 반복했다.
+- 수정: 보관된 일반·전문 리포트는 상단 중앙 범주 패널만 중앙값 meter를 소유하도록 하고, 상세 카드에서는 중복 meter를 생략한다. 미리보기는 상단 패널이 생략되므로 상세 카드 meter를 계속 표시한다. 영역별 응답 수와 서술은 유지한다.
+- 회귀 테스트: 보관 리포트에서 중복 meter 억제, 미리보기에서 상세 meter 보존을 검증하는 계약 테스트 추가.
+- 기준 HEAD: `8bdbc0c73ca22033f243cc8e307d545cc1c549c7`.
+- 결과 소스·테스트 커밋: `6f8895f5b93ff6093bec5e9652cbac84a6d4c0b4`.
+- 검증 상태: 브랜치 반영 확인. 해당 변경의 CI 결과 대기. APK 패키징·실기기 렌더링 없음.
