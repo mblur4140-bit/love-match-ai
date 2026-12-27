@@ -1368,11 +1368,11 @@ internal object OneStageScoring {
         val broad = range >= 3.0
         val observation = if (test == OneStageTestId.PSYCHOPATHY) {
             when (shape) {
-                "양끝 집중형" -> if (broad) "선호가 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며, 중간 수준은 드물어요." else "낮은 선호와 높은 선호가 함께 나타나지만, 강도 차이는 비교적 완만해요."
-                "중간 중심형" -> if (broad) "중간 수준의 선택 경향이 중심이지만, 일부 세부 주제에서는 크게 달라져요." else "중간 수준의 선택 경향이 중심이에요."
-                "낮은 구간 집중형" -> if (broad) "낮은 선택 경향이 중심이지만, 일부 세부 주제에서는 높은 경향도 나타나요." else "해당 행동이나 선택 경향은 낮은 편이에요."
-                "높은 구간 집중형" -> if (broad) "높은 선택 경향이 중심이지만, 일부 세부 주제에서는 낮은 경향도 나타나요." else "해당 행동이나 선택 경향은 높은 편이에요."
-                else -> if (broad) "세부 주제에 따라 해당 행동이나 선택 경향의 강도가 크게 달라져요." else "세부 주제에 따라 해당 행동이나 선택 경향의 강도가 달라져요."
+                "양끝 집중형" -> if (broad) "낮은 선택 경향과 높은 선택 경향이 뚜렷하게 나뉘며, 중간 수준은 드물어요." else "낮은 행동·선택 경향과 높은 행동·선택 경향이 함께 나타나지만, 강도 차이는 비교적 완만해요."
+                "중간 중심형" -> if (broad) "중간 수준의 행동·선택 경향이 중심이지만, 일부 세부 주제에서는 크게 달라져요." else "중간 수준의 행동·선택 경향이 중심이에요."
+                "낮은 구간 집중형" -> if (broad) "낮은 행동·선택 경향이 중심이지만, 일부 세부 주제에서는 높은 경향도 나타나요." else "해당 행동·선택 경향은 낮은 편이에요."
+                "높은 구간 집중형" -> if (broad) "높은 행동·선택 경향이 중심이지만, 일부 세부 주제에서는 낮은 경향도 나타나요." else "해당 행동·선택 경향은 높은 편이에요."
+                else -> if (broad) "세부 주제에 따라 행동·선택 경향의 강도가 크게 달라져요." else "세부 주제에 따라 행동·선택 경향의 강도가 달라져요."
             }
         } else when (metric) {
             EvidenceMetric.ENDORSED_BEHAVIOR -> when (shape) {
@@ -1427,6 +1427,140 @@ internal object OneStageScoring {
         "네 축을 함께 놓으면 ${axisName(contrast.strongerDomain)}에서 한쪽 선호가 ${axisName(contrast.weakerDomain)}보다 더 뚜렷해요. 이는 성향의 우열이 아니라 선택 방향의 선명도 차이예요."
     } else {
         "${contrast.strongerDomain}과 ${contrast.weakerDomain}의 측정 특성이 서로 달랐어요. 두 영역은 다른 행동 주제를 다루므로 각각의 상황 안에서 이해하는 것이 정확해요."
+    }
+
+    /**
+     * Test-specific synthesis sits above the domain narratives: it connects related
+     * stages without inventing a cross-domain score or treating distinct constructs
+     * as interchangeable.
+     */
+    private fun oneStageSpecializedSynthesis(
+        test: OneStageTestId, domains: List<OneStageDomainResult>, professional: Boolean
+    ): Pair<String, String>? {
+        val byDomain = domains.associateBy { it.domain }
+        fun supported(vararg keys: String): Boolean =
+            keys.all { byDomain[it]?.evidence?.size ?: 0 >= MIN_DOMAIN_EVIDENCE }
+        fun band(signal: Double, low: String, middle: String, high: String): String = when {
+            signal < 1.6 -> low
+            signal < 2.4 -> middle
+            else -> high
+        }
+        return when (test) {
+            OneStageTestId.NBTI -> {
+                if (!supported("EI", "SN", "TF", "JP")) return null
+                fun preference(key: String, positive: String, negative: String, balanced: String): String {
+                    val signal = byDomain.getValue(key).meanSignal
+                    return when {
+                        signal > 0.25 -> positive
+                        signal < -0.25 -> negative
+                        else -> balanced
+                    }
+                }
+                val interaction = preference(
+                    "EI", "사람들과 생각을 주고받으며 발전시키는 방식",
+                    "혼자 생각을 정리하며 에너지를 회복하는 방식",
+                    "교류와 혼자 정리를 오가는 방식"
+                )
+                val information = preference(
+                    "SN", "구체적인 사실과 경험을 먼저 확인하는 시선",
+                    "정보 사이의 관계와 가능성을 먼저 연결하는 시선",
+                    "세부 정보와 전체 맥락을 함께 살피는 시선"
+                )
+                val judgment = preference(
+                    "TF", "일관된 기준과 논리적 근거를 우선하는 판단",
+                    "사람에게 미치는 영향과 관계 맥락을 함께 보는 판단",
+                    "기준과 사람의 상황을 함께 조율하는 판단"
+                )
+                val planning = preference(
+                    "JP", "계획과 순서를 정해 진행하는 방식",
+                    "선택지를 열어두고 상황에 맞춰 조정하는 방식",
+                    "계획과 유연한 조정을 오가는 방식"
+                )
+                val body = buildString {
+                    append("생각을 발전시키는 조합에서는 $interaction 과 $information 가 함께 나타납니다. ")
+                    append("판단과 실행의 조합에서는 $judgment 과 $planning 가 함께 나타납니다. ")
+                    append(if (professional) {
+                        "네 축은 각각 독립적인 선호 차원입니다. 이 조합은 네 방향을 함께 이해하기 위한 설명이며, 별도의 합산 점수나 행동 예측은 아닙니다."
+                    } else {
+                        "서로 다른 축이 함께 놓일 때, 어떤 환경에서 생각이 잘 풀리고 결정을 편안하게 내리는지 더 입체적으로 이해할 수 있습니다."
+                    })
+                }.replace(" 과 ", "과 ")
+                (if (professional) "네 축 조합과 해석 범위" else "네 축이 만드는 나만의 조합") to body
+            }
+            OneStageTestId.ADHD -> {
+                val keys = listOf(
+                    "주의 유지", "정리·작업기억", "시작·마무리",
+                    "활동 조절", "즉각 반응·충동 조절", "기다림·전환"
+                )
+                if (!supported(*keys.toTypedArray())) return null
+                val focus = byDomain.getValue("주의 유지").meanSignal
+                val memory = byDomain.getValue("정리·작업기억").meanSignal
+                val start = byDomain.getValue("시작·마무리").meanSignal
+                val activity = byDomain.getValue("활동 조절").meanSignal
+                val pause = byDomain.getValue("즉각 반응·충동 조절").meanSignal
+                val transition = byDomain.getValue("기다림·전환").meanSignal
+                val focusBand = band(focus, "비교적 수월한 범위", "상황에 따라 달라지는 중간 범위", "부담이 커질 수 있는 범위")
+                val memoryBand = band(memory, "비교적 수월한 범위", "상황에 따라 달라지는 중간 범위", "부담이 커질 수 있는 범위")
+                val firstStage = when {
+                    focus < 1.6 && memory < 1.6 ->
+                        "주의를 붙잡고 필요한 정보를 정리하는 앞단계가 모두 비교적 수월한 범위입니다."
+                    focus >= 2.4 && memory >= 2.4 ->
+                        "주의를 유지하는 일과 여러 정보를 순서대로 정리하는 일이 함께 요구될 때 부담이 커질 수 있습니다."
+                    else ->
+                        "주의 유지와 정보 정리는 서로 다른 단계이며, 현재는 각각 $focusBand 와 $memoryBand 로 나타납니다."
+                }.replace("범위 와 ", "범위와 ")
+                val startStage = band(
+                    start, "일을 시작하고 마무리하는 흐름이 비교적 안정적인 범위",
+                    "과제의 크기와 마감 조건에 따라 달라질 수 있는 범위",
+                    "첫 단계에 착수하거나 마지막 정리를 이어 갈 때 부담이 커질 수 있는 범위"
+                )
+                val activityStage = band(
+                    activity, "몸의 속도를 상황에 맞추기 비교적 수월한 범위",
+                    "환경의 요구에 따라 활동 속도가 달라질 수 있는 범위",
+                    "움직임과 휴식의 리듬을 조절할 때 부담이 커질 수 있는 범위"
+                )
+                val pauseStage = band(
+                    pause, "반응 전에 잠시 멈추고 결과를 살피기 비교적 수월한 범위",
+                    "시간 압박이나 감정의 크기에 따라 반응 속도가 달라질 수 있는 범위",
+                    "급한 순간에 반응을 늦추고 선택을 다시 살피기 어려울 수 있는 범위"
+                )
+                val transitionStage = band(
+                    transition, "기다림과 다음 활동으로의 전환이 비교적 수월한 범위",
+                    "전환 준비 시간과 상황에 따라 수월함이 달라질 수 있는 범위",
+                    "하던 일을 멈추거나 순서를 기다릴 때 부담이 커질 수 있는 범위"
+                )
+                val body = buildString {
+                    append("집중과 정리: $firstStage ")
+                    append("시작과 마무리: $startStage 입니다. ")
+                    append("속도와 전환: 활동 조절은 $activityStage, 반응 전 멈춤은 $pauseStage, 다음 단계로 옮겨 가는 과정은 $transitionStage 입니다. ")
+                    append(if (professional) {
+                        "여섯 과정은 서로 다른 실행 기능을 다루므로 하나의 총점이나 우열 순위로 합산하지 않습니다."
+                    } else {
+                        "각 단계의 조건을 따로 살피면 어떤 환경에서 흐름이 이어지고 어디에서 추가적인 도움이 필요한지 구체적으로 찾을 수 있습니다."
+                    })
+                }
+                (if (professional) "실행 단계별 연결과 측정 경계" else "집중에서 전환까지 이어지는 실행 흐름") to body
+            }
+            OneStageTestId.PSYCHOPATHY -> {
+                val keys = listOf("자기중심성", "물질·보상 지향", "냉담성", "충동성")
+                if (!supported(*keys.toTypedArray())) return null
+                val goal = band(byDomain.getValue("자기중심성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
+                val reward = band(byDomain.getValue("물질·보상 지향").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
+                val emotion = band(byDomain.getValue("냉담성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
+                val impulse = band(byDomain.getValue("충동성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
+                val body = buildString {
+                    append("관계에서 자신의 목적을 상대의 필요보다 앞세우는 선택 경향은 $goal 이고, 타인의 감정 신호에 거리를 두는 반응 경향은 $emotion 입니다. ")
+                    append("목표의 우선순위와 정서 신호를 다루는 방식은 별개의 과정이므로 한쪽의 특징만으로 다른 쪽을 추정하지 않습니다. ")
+                    append("보상과 행동 속도에서는 즉각적인 보상을 우선하는 선택 경향이 $reward 이고, 결과를 살피기 전에 행동으로 옮기는 경향은 $impulse 입니다. ")
+                    append(if (professional) {
+                        "보상에 대한 판단과 행동 전 멈춤도 서로 다른 측정 주제입니다. 네 영역을 하나의 성향 지수로 합산하거나 진단·범죄성·위험도를 예측하지 않습니다."
+                    } else {
+                        "눈앞의 이익을 중요하게 여기는 정도와 행동 전에 멈추는 방식은 같은 특성이 아닙니다. 각각의 상황에서 어떤 기준이 작동하는지 나누어 이해하는 편이 정확합니다."
+                    })
+                }
+                (if (professional) "관계·보상·정서·충동의 독립 구조" else "관계와 선택을 보는 네 가지 렌즈") to body
+            }
+        }
     }
 
     private fun oneStageStoryScene(test: OneStageTestId, domain: String): String = when (test) {
@@ -1628,7 +1762,7 @@ internal object OneStageScoring {
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
         OneStageTestId.NBTI -> "선호는 환경과 경험에 따라 달라질 수 있으며, 고정된 성격이나 능력의 한계를 뜻하지 않습니다."
         OneStageTestId.ADHD -> "이 결과만으로 ADHD를 진단할 수 없습니다. 어려움이 지속되면 전문가 평가를 받아보세요."
-        OneStageTestId.PSYCHOPATHY -> "특정 행동 경향만으로 사람의 가치나 성격 전체를 판단할 수 없습니다."
+        OneStageTestId.PSYCHOPATHY -> "특정 행동 경향만으로 사람의 가치나 성격 전체를 판단할 수 없으며, 이 결과는 임상 진단·범죄성·위험도를 예측하지 않습니다."
     }
 
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
@@ -1700,6 +1834,11 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, professional = false))
                 append("\n\n")
             }
+            oneStageSpecializedSynthesis(test, domains, professional = false)?.let { (heading, body) ->
+                append("$heading\n")
+                append(body)
+                append("\n\n")
+            }
             val distributionInsights = domains.mapNotNull { domain ->
                 oneStageDistributionNarrative(test, domain)
             }
@@ -1753,6 +1892,11 @@ internal object OneStageScoring {
             domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
                 append(oneStageDomainNarrative(test, d, professional = true))
+                append("\n\n")
+            }
+            oneStageSpecializedSynthesis(test, domains, professional = true)?.let { (heading, body) ->
+                append("$heading\n")
+                append(body)
                 append("\n\n")
             }
             val professionalInsights = professionalPatternInsights
