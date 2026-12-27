@@ -1643,3 +1643,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 변경 경로: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`. 3개 은행의 실제 일반/전문 고유 도입 검증과 ADHD/psychopathy 인위적 분산 fixture의 무근거 맥락 추정 방지 회귀 2개를 추가했다. 질문, 채점, 그래프, 안전, 저장 데이터 변경 없음.
 - 코드/테스트 SHA `863d859dc983b50bfae715db43d69017fefbec62`; #4157 / 52140174231 queued. 최신 42개 출력 전체 직접 검수 완료로 표시하지 않는다.
 - NEXT ACTION: #4157 및 최종 문서 HEAD CI 확인 → 실제 생성 경로 21개 일반·전문 최신 42개 대표 본문 재수집 → 검사별 문단 흐름·호흡·구체성·발견·전문판 역할 확인. Draft EMO 이외의 일반 facet 목소리와 전문 근거 연결을 계속 고도화한다. Android 그래프 렌더링/실기기/APK는 별도 미검증.
+
+### 14-106. 2026-12-28 01:51:38 KST — OneStage 전문 도입 생활 장면 회귀 정합화
+
+- #4157 / 52140174231 (source SHA `863d859dc983b50bfae715db43d69017fefbec62`) completed/failure. Kotlin compile 통과, 563 tests 중 1건 실패: `AssessmentEvidenceTagsTest.reportNarrativesUseEverydayScenesAndSelectedEvidence` 846행에서 OneStage 전문판의 생활 장면 표지가 누락된 것을 검증했다. 신규 2개 테스트는 실패 목록에 없었다.
+- NBTI(혼자/여럿이 생각을 정리하는 맥락), ADHD(일을 시작하거나 이어 가는 장면), 사이코패스 성향(의견이 엇갈리는 장면에서 판단과 정서 반응 구별)의 전문 도입에 명시적 생활 장면 예시를 추가했다. 이는 측정 개념의 예시일 뿐 개인이 그 상황에서 다르게 행동한다는 결론을 내리지 않는다. 무근거 livedDetail 복구 없음, 기존 테스트 변경/약화 없음.
+- `app/src/main/java/com/lovematchai/OneStageAssessment.kt` 수정 SHA `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa`; #4159 / 52140559077 queued. 현재 SHA CI 완료 검증 대기.
+- NEXT ACTION: 해당 소스+최종 문서 HEAD CI 재확인 → 42개 실제 대표 출력 전체 재수집/사람 검수 및 미완료 facet 목소리 계속 개선. 질문·점수·안전·저장·APK 변경 없음.

@@ -22746,3 +22746,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_21_EXECUTION_PLAN.md` → `d910d020322cbaa17bf4b80b97c0a4f9a2683ea0`
   - `docs/WORK_LOG.md` 본 두 항목 append-only.
 - 검증: source #4157 queued. 최종 HEAD CI 및 42개 보고서 전체 직접 검수·실기기·APK 미수행.
+
+
+### 2026-12-28 01:51:38 KST — OneStage 전문 생활 장면 회귀 한 건 실제 문장 보완
+
+- 작업자: ChatGPT. 앱 페이지: NBTI/ADHD/사이코패스 성향 전문 리포트(114–116). 대형 모듈: 검사별 문장력. 작은 모듈: `OneStageScoring.analyze` 전문 도입 3개.
+- 이유: #4157 / 52140174231 completed/failure, 563 tests 중 1건 (AssessmentEvidenceTagsTest 846행). 이전 무근거 livedDetail 제거와 전문 도입 고유화로 생활 장면 표지가 누락됐다.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`.
+- 변경: 세 검사 전문 도입에 각 주제의 구체적 생활 장면 예시를 추가해 개념을 쉽게 설명하되, 개인의 장면 차이를 측정되지 않은 사실로 단정하지 않는다. 기존 테스트 삭제/약화나 livedDetail 복귀 없이 수정.
+- 기준 commit `57f3a25c3c70266291fd1c6e0a3ac311bbd17c54`, 결과 commit `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa`. 검증: #4159 / 52140559077 queued. APK 패키징 없음.
+
+### 2026-12-28 01:51:38 KST — OneStage 전문 회귀 후 재개 상태 갱신
+
+- 작업자: ChatGPT. 앱 페이지 N/A — 재개 문서. 메인 모듈: 리포트 우선 단계 추적; 세부 모듈 CURRENT_WORK_STATE 14-106, RESUME 상단/다음 행동, REPORT_21_EXECUTION_PLAN 마지막 행동.
+- 이유: #4157 실패와 수정 SHA 및 다음 CI·42개 출력 검수 지점을 보존. 기준 SHA `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa`. 정확한 결과 blob:
+  - `docs/CURRENT_WORK_STATE.md` → `6abed5f0e5c1be04d9b884ad5854023a8e1cb8bd`
+  - `docs/RESUME.md` → `5185949f8cb0c933b609b4cba634f1dcc6f7bf39`
+  - `docs/REPORT_21_EXECUTION_PLAN.md` → `927b6da02d762df7dc7cc4511e5f7b4fe119aeb8`
+  - `docs/WORK_LOG.md` 위 두 항목 append-only.
+- 검증: 최신 소스 #4159 queued; 문서 HEAD 검증 및 42개 사람 검수 미완료. APK/실기기 미수행.
