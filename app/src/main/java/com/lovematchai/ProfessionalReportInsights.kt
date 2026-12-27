@@ -37,7 +37,8 @@ internal data class ProfessionalReportMeasure(
     val kind: ProfessionalMeasureKind = ProfessionalMeasureKind.SCALE,
     val leftLabel: String? = null,
     val rightLabel: String? = null,
-    val ordinal: Int? = null
+    val ordinal: Int? = null,
+    val preferenceAxis: ReportPreferenceAxis? = null
 )
 
 internal data class ProfessionalReportInsight(
@@ -312,7 +313,11 @@ internal object ProfessionalReportInsightBuilder {
                 },
                 comparison = if (index == 1) personalContrast(record, measures) else "",
                 expertNote = spec.expertNote,
-                measures = if (index == 1) comparisonMeasures(record, measures) else measures
+                measures = when (index) {
+                    0 -> measures
+                    1 -> comparisonMeasures(record, measures)
+                    else -> emptyList()
+                }
             )
         }
     }
@@ -327,7 +332,8 @@ internal object ProfessionalReportInsightBuilder {
                 fraction = axis.position,
                 kind = ProfessionalMeasureKind.SPECTRUM,
                 leftLabel = axis.left,
-                rightLabel = axis.right
+                rightLabel = axis.right,
+                preferenceAxis = axis
             )
         }
         val oneStage = reportResponseSignals(record)
@@ -372,9 +378,9 @@ internal object ProfessionalReportInsightBuilder {
     ): String {
         if (measures.isEmpty()) return "현재 저장된 결과에서 이 질문에 답할 수 있는 측정값을 확인하지 못했습니다. 근거가 없는 개인 특성은 추정하지 않습니다."
         return when (record.route) {
-            114 -> "현재 저장된 네 선호 축은 ${measures.joinToString(" · ") { "${it.title.substringBefore(" · ")}: ${it.value}" }}로 나타납니다. 네 축의 조합을 함께 읽되 하나의 축이 전체 성향을 대신한다고 보지는 않습니다."
-            115, 116 -> "현재 확인 가능한 각 영역은 ${measures.joinToString(" · ") { "${it.title}: ${it.value}" }}입니다. 서로 다른 행동 주제를 하나의 종합 점수로 합치지 않고 각각의 응답 강도로 읽습니다."
-            else -> "현재 결과에서 확인되는 영역은 ${measures.joinToString(" · ") { "${it.title}: ${it.value}" }}입니다. 각 수치는 저장된 응답 범위 안의 요약이며, 확인되지 않은 생활 경험까지 뜻하지는 않습니다."
+            114 -> "네 선호 축은 서로 다른 방향과 강도로 조합됩니다. 각 축의 위치는 아래 양극 스펙트럼에서 확인할 수 있으며, 한 축만으로 전체 성향을 설명하지 않습니다."
+            115, 116 -> "각 영역은 서로 다른 실행 과정 또는 대인 행동 주제를 나타냅니다. 아래 수치와 척도 범위 대비 비율은 영역별로 읽으며, 하나의 종합 점수로 합치지 않습니다."
+            else -> "아래 결과는 같은 측정 의미와 척도 안에서 해석할 수 있는 영역별 응답 요약입니다. 서로 다른 기준은 분리해 읽고, 확인되지 않은 생활 경험까지 추정하지 않습니다."
         }
     }
 
@@ -447,7 +453,7 @@ internal object ProfessionalReportInsightBuilder {
         focus: String,
         measures: List<ProfessionalReportMeasure>
     ): String {
-        val evidence = measures.take(3).joinToString(" · ") { it.title }.ifBlank { "현재 확인 가능한 응답 근거" }
+        val evidence = measures.map { it.title }.distinct().joinToString(" · ").ifBlank { "현재 확인 가능한 응답 근거" }
         val caveat = if (record.route in setOf(118, 119, 120, 121, 129, 130, 131, 132, 135))
             " 증상·발달 특성 관련 자기보고이므로 진단이나 치료 처방으로 해석하지 않습니다."
         else
@@ -497,11 +503,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                             ProfessionalMeasureKind.SCALE -> measure.fraction?.let { NeonVectorMeter(it, accent, cells = 14) }
                             ProfessionalMeasureKind.ORDINAL -> measure.ordinal?.let { NeonOrdinalCategoryMeter(it, accent) }
                             ProfessionalMeasureKind.SPECTRUM -> {
-                                measure.fraction?.let { NeonVectorMeter(it, accent, cells = 14) }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(measure.leftLabel.orEmpty(), color = n.muted, fontSize = 9.sp)
-                                    Text(measure.rightLabel.orEmpty(), color = n.muted, fontSize = 9.sp)
-                                }
+                                measure.preferenceAxis?.let { PreferenceSpectrum(it) }
                             }
                         }
                         Text(measure.detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
