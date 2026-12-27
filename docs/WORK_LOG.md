@@ -18252,3 +18252,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `52495a135f985157944c89322c6eb5ac123c6958`.
 - 결과 커밋 SHA: `3b938500ee5f972337ab3ad6adfed082368a598a`.
 - 검증 상태: GitHub 저장 반영 확인. 그래프 회귀 테스트 추가 및 CI 실행 전.
+
+
+## 2026-12-27T11:27:17+09:00 KST — OneStage 3개 검사별 신규 해석 구조 회귀 테스트
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 홈·검사 허브의 NBTI·ADHD·사이코패스 결과 리포트
+- 대형 기능 모듈: OneStage 검사별 일반·전문 리포트 품질 회귀
+- 작은 세부 모듈: OneStageNarrativeContextTest의 NBTI 축 조합·ADHD 실행 흐름·사이코패시 독립 렌즈 테스트
+- 변경 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`
+- 사용자 요청/이유: 새로 설계한 세 검사 종합分析이 실제 질문은행 전체를 사용한 결과 생성에 반영되는지 고정한다.
+- 변경 내용: 실제 NBTI 질문은행의 네 축 조합, ADHD 여섯 실행 단계의 연결 및 비순위화, 사이코패시 네 독립 렌즈의 분리와 진단·범죄성·위험도 예측 금지를 검증하는 테스트를 추가했다. 사이코패시 분포 용어 변경에 맞춰 기존 기대 문구도 갱신했다.
+- 기준 HEAD SHA: `ef5f79a60594989a5a7500a526bf1414fe9ae889`.
+- 결과 커밋 SHA: `df117694f0c73d8aa09581905929cd6af8f485ef`.
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 전.
