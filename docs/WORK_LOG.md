@@ -23883,3 +23883,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `28f14e2cefe32094591e801a90090ef764626a83`.
 - 결과 문서 커밋 SHA: `30784239de68504e71a2f9bcf4d51d3e71a31c1f`.
 - 검증 상태: 공개 근거 명세와 코드 매핑 동기화 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:36:45 KST — 번아웃 Q1~Q3의 회복·참여·집중·정서 영역 매핑 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 번아웃·소진 패턴 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 영역 근거 및 본인 내부 비교
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[125]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 Q1은 집중·정서 조절 영역을 누락했고, Q2는 회복 지연 3문항만 연결해 질문에 명시된 참여 저하·집중 어려움을 분석하지 못했다. Q3도 조정 대상을 넓게 묻지만 일부 영역만 연결했다.
+- 변경 내용: Q1과 Q3는 BO-01~20 전체를 연결한다. Q2는 BO-02~12 및 BO-17~19를 연결해 회복 지연·참여 저하·집중 어려움 세 영역을 동일 빈도 기준으로 비교한다. 정서 조절은 Q1/Q3의 전체 프로필 및 적용 영역으로 유지한다.
+- 기준 커밋 SHA: `fcfe9ea4dffdcba56cf964054e6a4c88491e406d`.
+- 결과 소스 커밋 SHA: `65d1f6ba7b746c0361fe9244320352c9df50826a`.
+- 결과 테스트 커밋 SHA: `688ed3157523adb91b4925540d5a9ff25d34544e`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
