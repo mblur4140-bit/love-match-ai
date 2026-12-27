@@ -499,12 +499,12 @@ internal object ProfessionalReportInsightBuilder {
                 questionNumber = index + 1,
                 question = spec.question,
                 personalAnswer = if (record.route == 122 && !insufficientEvidence) {
-                    listOfNotNull(attachmentPersonalInsight(index, scoredItems), answer).joinToString(" ")
+                    listOfNotNull(attachmentPersonalInsight(index, scoredItems), answer).joinToString("\n\n")
                 } else listOfNotNull(
                     questionPersonalInsight(record.route, index, scoredItems, answeredItems,
                         expectedIds, insufficientEvidence),
                     answer
-                ).joinToString(" "),
+                ).joinToString("\n\n"),
                 comparison = if (index == 1) {
                     if (insufficientEvidence && hasItemEvidence) {
                         limitedEvidenceComparison(scoredItems.size, contextCount, safetyCount)
@@ -597,8 +597,9 @@ internal object ProfessionalReportInsightBuilder {
             a == -1 && v == -1 -> listOf("관계 불안과 친밀감 회피 모두 낮은 응답 강도를 보입니다.", "두 부담 신호가 모두 적게 보고되었지만 모든 관계의 안정성을 보장하지는 않습니다.", "현재 편안하게 느끼는 소통 방식과 개인 경계를 구체적으로 확인해 볼 수 있습니다.")
             else -> listOf("두 축 중 적어도 하나는 자체 응답 범위의 중간에 있습니다.", "뚜렷한 양극 조합으로 단정하기보다 상황에 따른 차이를 살펴보는 편이 적절합니다.", "연락·갈등·친밀감 중 실제로 부담이 되는 상황을 구분해 필요한 소통 방식을 찾아볼 수 있습니다.")
         }
-        return "나의 관계 불안 ${formatMeasure(anxiety)}/4, 친밀감 회피 ${formatMeasure(avoidance)}/4. " +
-            pattern[index] + " 자체 응답 강도에 따른 해석이며 인구 규준이나 애착 유형 판정은 아닙니다."
+        return pattern[index] + "\n" +
+            "나의 관계 불안 ${formatMeasure(anxiety)}/4, 친밀감 회피 ${formatMeasure(avoidance)}/4. " +
+            "자체 응답 강도에 따른 해석이며 인구 규준이나 애착 유형 판정은 아닙니다."
     }
 
     // Each question has its own interpretation for repeated high, low and mixed evidence.
@@ -939,10 +940,10 @@ internal object ProfessionalReportInsightBuilder {
         val partial = if (direct.size < expectedIds.size)
             " 모든 연결 문항의 점수화 자료가 확인된 것은 아닙니다." else ""
         return listOfNotNull(
+            interpretation,
             repeatedText.takeIf { it.isNotBlank() }?.let { "확인된 반복 신호: $it." },
-            independentText.takeIf { it.isNotBlank() }?.let { "개별 범주: $it. 서로 합산하지 않습니다." },
-            interpretation + partial
-        ).joinToString(" ")
+            independentText.takeIf { it.isNotBlank() }?.let { "개별 범주: $it. 서로 합산하지 않습니다." }
+        ).joinToString("\n") + partial
     }
 
     private fun preferencePersonalInsight(
@@ -978,7 +979,7 @@ internal object ProfessionalReportInsightBuilder {
                 else "반복된 선택 방향이 잘 작동하는 대화·계획 조건을 찾아보되 상대에게 같은 선호를 요구하지 마세요."
         }
         val coverage = if (items.size < expectedIds.size) " 확인된 문항 범위에 한정합니다." else ""
-        return "축별 선택 방향(+ / 중간 / -): ${summaries.joinToString(" · ")}. $interpretation$coverage"
+        return "$interpretation\n축별 선택 방향(+ / 중간 / -): ${summaries.joinToString(" · ")}.$coverage"
     }
 
     private fun personalProfile(
