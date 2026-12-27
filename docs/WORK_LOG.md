@@ -24076,3 +24076,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 테스트 커밋 SHA: `e1986232be36befda449fc934eb0cd980bc12c8c`.
 - 결과 문서 커밋 SHA: `917340eecbf527612996fba1021e2c3806a1e1af`.
 - 검증 상태: 코드·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:49:52 KST — 우울감 Q2 네 영역·안전 제외 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 우울감·기분 변화 체크 → 전문 리포트
+- 대형 기능 모듈: 63개 전문 질문의 실제 응답 근거·측정 카드 회귀
+- 작은 세부 모듈: moodQuestionTwoCoversAllFourCooccurringSymptomFacetsWithoutSafetyItem
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/WORK_LOG.md
+- 변경 이유: route 118 Q2의 확대된 근거 연결이 실제 Draft 질문은행의 네 영역을 모두 카드로 만들고, 안전 문항을 일반 증상 근거에서 배제하는지 보장할 테스트가 없었다.
+- 변경 내용: 최근 2주 빈도 fixture 18개로 네 facet 카드와 evidenceIds를 확인하고, MOOD-13이 근거에 포함되지 않는지 및 점수화 근거 수가 18개인지 검증한다.
+- 기준 소스 커밋 SHA: 5d6b643a12043ea9d4f2ec05512aaa9b9fd192bd.
+- 결과 테스트 커밋 SHA: cda3e7bce00ac80e8c8216b1b13bdd2bf3b91abd.
+- 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI #4352 / 52176689565 진행 중. 테스트 삭제·약화 없음. APK·Android 화면/실기기 QA 미실시.
