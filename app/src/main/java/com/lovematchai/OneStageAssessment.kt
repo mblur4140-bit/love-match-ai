@@ -1524,33 +1524,51 @@ internal object OneStageScoring {
                     }
                 }
                 val interaction = preference(
-                    "EI", "사람들과 생각을 주고받으며 발전시키는 방식",
-                    "혼자 생각을 정리하며 에너지를 회복하는 방식",
-                    "교류와 혼자 정리를 오가는 방식"
+                    "EI", "사람들과 생각을 주고받으며 발전시키는 방식이 조금 더 편안한 쪽입니다.",
+                    "혼자 생각을 정리하며 에너지를 회복하는 방식에 더 가까운 선호입니다.",
+                    "교류와 혼자 정리 중 어느 한쪽을 더 편안해한다고 정할 수는 없습니다."
                 )
                 val information = preference(
-                    "SN", "구체적인 사실과 경험을 먼저 확인하는 시선",
-                    "정보 사이의 관계와 가능성을 먼저 연결하는 시선",
-                    "세부 정보와 전체 맥락을 함께 살피는 시선"
+                    "SN", "새로운 정보를 만날 때는 구체적인 사실과 경험을 먼저 확인하는 시선이 두드러집니다.",
+                    "새로운 정보 앞에서는 정보 사이의 관계와 가능성을 먼저 연결하는 시선이 두드러집니다.",
+                    "사실 중심과 가능성 중심 중 어느 쪽을 먼저 택하는지 역시 뚜렷하지 않습니다."
                 )
                 val judgment = preference(
-                    "TF", "일관된 기준과 논리적 근거를 우선하는 판단",
-                    "사람에게 미치는 영향과 관계 맥락을 함께 보는 판단",
-                    "기준과 사람의 상황을 함께 조율하는 판단"
+                    "TF", "결정할 때는 일관된 기준과 논리적 근거를 먼저 검토하는 쪽에 가깝습니다.",
+                    "판단할 때 사람에게 미치는 영향과 관계의 맥락을 먼저 고려하는 쪽에 가깝습니다.",
+                    "판단에서 기준과 관계 중 어느 한쪽의 우선순위가 뚜렷하지 않습니다."
                 )
                 val planning = preference(
-                    "JP", "계획과 순서를 정해 진행하는 방식",
-                    "선택지를 열어두고 상황에 맞춰 조정하는 방식",
-                    "계획과 유연한 조정을 오가는 방식"
+                    "JP", "실행할 일의 순서와 계획을 미리 정하는 방식을 더 편안하게 여깁니다.",
+                    "실행 단계에서는 선택지를 열어두고 상황에 맞춰 조정하는 쪽을 더 선호합니다.",
+                    "계획에 대한 선호는 중앙에 가까워 미리 정하기와 유연한 조정 중 하나를 택했다고 말하기 어렵습니다."
                 )
-                val body = buildString {
-                    append("생각을 발전시키는 조합에서는 ${interaction}을 편안하게 여기며, ${information}이 함께 나타납니다. ")
-                    append("판단과 실행에서는 ${judgment}을 중시하며, ${planning}을 선호하는 경향이 함께 나타납니다. ")
-                    append(if (professional) {
-                        "네 축은 각각 독립적인 선호 차원입니다. 이 조합은 네 방향을 함께 이해하기 위한 설명이며, 별도의 합산 점수나 행동 예측은 아닙니다."
-                    } else {
-                        "서로 다른 축이 함께 놓일 때, 어떤 환경에서 생각이 잘 풀리고 결정을 편안하게 내리는지 더 입체적으로 이해할 수 있습니다."
-                    })
+                val body = if (!professional) {
+                    "$interaction $information\n\n$judgment $planning"
+                } else {
+                    val names = mapOf("EI" to "교류", "SN" to "정보", "TF" to "판단", "JP" to "계획")
+                    val opposed = mutableListOf<String>()
+                    val centered = mutableListOf<String>()
+                    val neutralIncluded = mutableListOf<String>()
+                    val uniform = mutableListOf<String>()
+                    names.forEach { (key, name) ->
+                        val signs = byDomain.getValue(key).evidence.mapNotNull { it.choiceTags.rawSignal }
+                        if (signs.size >= MIN_DOMAIN_EVIDENCE) {
+                            when {
+                                signs.all { it == 0 } -> centered.add(name)
+                                signs.any { it > 0 } && signs.any { it < 0 } -> opposed.add(name)
+                                signs.any { it == 0 } -> neutralIncluded.add(name)
+                                else -> uniform.add(name)
+                            }
+                        }
+                    }
+                    buildString {
+                        if (opposed.isNotEmpty()) append("${opposed.joinToString("·")} 축은 서로 반대되는 선호 방향이 공존합니다. 평균만으로는 그 차이가 가려질 수 있습니다. ")
+                        if (centered.isNotEmpty()) append("${centered.joinToString("·")} 축은 중간 선택으로만 이루어졌습니다. 양쪽 방향이 서로 상쇄된 경우와는 다릅니다. ")
+                        if (neutralIncluded.isNotEmpty()) append("${neutralIncluded.joinToString("·")} 축에는 한쪽 방향과 중간 선택이 함께 있습니다. 반대 방향까지 선택했다고 볼 수는 없습니다. ")
+                        if (uniform.isNotEmpty()) append("${uniform.joinToString("·")} 축의 선택 방향은 각각 일치합니다. 어느 정도로 선호하는지는 각 축의 위치에서 확인할 수 있습니다. ")
+                        append("\n\n네 축은 각각 독립적인 선호 차원입니다. 이 조합은 네 방향을 함께 이해하기 위한 설명이며, 별도의 합산 점수나 행동 예측은 아닙니다.")
+                    }.trim()
                 }
                 (if (professional) "네 축 조합과 해석 범위" else "네 축이 만드는 나만의 조합") to body
             }
@@ -1611,19 +1629,40 @@ internal object OneStageScoring {
             OneStageTestId.PSYCHOPATHY -> {
                 val keys = listOf("자기중심성", "물질·보상 지향", "냉담성", "충동성")
                 if (!supported(*keys.toTypedArray())) return null
-                val goal = band(byDomain.getValue("자기중심성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
-                val reward = band(byDomain.getValue("물질·보상 지향").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
-                val emotion = band(byDomain.getValue("냉담성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
-                val impulse = band(byDomain.getValue("충동성").meanSignal, "낮은 범위", "중간 범위", "높은 범위")
-                val body = buildString {
-                    append("관계에서 자신의 목적을 상대의 필요보다 앞세우는 선택 경향은 ${goal}이고, 타인의 감정 신호에 거리를 두는 반응 경향은 ${emotion}입니다. ")
-                    append("목표의 우선순위와 정서 신호를 다루는 방식은 별개의 과정이므로 한쪽의 특징만으로 다른 쪽을 추정하지 않습니다. ")
-                    append("보상과 행동 속도에서는 즉각적인 보상을 우선하는 선택 경향이 ${reward}이고, 결과를 살피기 전에 행동으로 옮기는 경향은 ${impulse}입니다. ")
-                    append(if (professional) {
-                        "보상에 대한 판단과 행동 전 멈춤도 서로 다른 측정 주제입니다. 네 영역을 하나의 성향 지수로 합산하거나 진단·범죄성·위험도를 예측하지 않습니다."
-                    } else {
-                        "눈앞의 이익을 중요하게 여기는 정도와 행동 전에 멈추는 방식은 같은 특성이 아닙니다. 각각의 상황에서 어떤 기준이 작동하는지 나누어 이해하는 편이 정확합니다."
-                    })
+                val goal = byDomain.getValue("자기중심성").meanSignal
+                val reward = byDomain.getValue("물질·보상 지향").meanSignal
+                val emotion = byDomain.getValue("냉담성").meanSignal
+                val impulse = byDomain.getValue("충동성").meanSignal
+                val goalLine = band(goal,
+                    "관계에서 자신의 목적을 상대의 필요보다 앞세우는 선택 경향은 낮은 편입니다.",
+                    "관계에서 자신의 목적을 상대의 필요보다 앞세우는 선택 경향은 중간 범위입니다.",
+                    "이해관계가 부딪칠 때 자신의 목적을 앞세우는 선택이 뚜렷한 편입니다.")
+                val emotionLine = band(emotion,
+                    "타인의 감정이나 어려움에 거리를 두는 반응은 낮은 범위입니다.",
+                    "타인의 감정이나 어려움에 거리를 두는 반응은 중간 범위입니다.",
+                    "타인의 감정이나 어려움에 거리를 두는 반응이 비교적 뚜렷합니다.")
+                val rewardLine = band(reward,
+                    "관계·책임보다 보상과 이익을 앞세우는 선택은 낮은 범위입니다.",
+                    "관계·책임보다 보상과 이익을 앞세우는 선택은 중간 범위입니다.",
+                    "보상과 이익을 관계나 책임보다 먼저 고려하는 선택이 비교적 두드러집니다.")
+                val impulseLine = band(impulse,
+                    "결과를 충분히 살피기 전에 행동으로 옮기는 경향은 낮은 편입니다.",
+                    "결과를 충분히 살피기 전에 행동으로 옮기는 경향은 중간 범위입니다.",
+                    "행동을 먼저 시작하고 결과를 나중에 살피는 선택 경향이 뚜렷한 편입니다.")
+                val body = if (!professional) {
+                    "$goalLine $emotionLine 목표의 우선순위와 정서 신호를 다루는 방식은 별개의 과정입니다.\n\n$rewardLine $impulseLine"
+                } else {
+                    val relationship = when {
+                        goal >= 2.4 && emotion < 1.6 -> "자신의 목적을 앞세우는 선택은 두드러지지만 상대의 감정에 거리를 두는 반응은 낮습니다. 자신의 이익을 중시한다는 이유만으로 타인의 감정을 외면한다고 판단할 수 없습니다."
+                        goal < 1.6 && emotion >= 2.4 -> "자신의 목적을 앞세우는 선택은 낮지만 상대의 감정에 거리를 두는 반응은 두드러집니다. 이해관계에 관한 판단과 정서적 반응을 구별해야 합니다."
+                        else -> "관계에서 무엇을 우선하는지와 상대의 감정에 어떤 반응을 보이는지는 별개의 정보입니다. 한 영역의 수준만으로 다른 영역을 설명할 수 없습니다."
+                    }
+                    val decision = when {
+                        reward >= 2.4 && impulse < 1.6 -> "보상 중심 선택은 두드러지지만 충동적 선택은 낮습니다. 보상을 중요하게 여기는 것과 충분히 생각하지 않고 행동하는 것은 다릅니다."
+                        reward < 1.6 && impulse >= 2.4 -> "보상 중심 선택은 낮지만 충동적 선택은 두드러집니다. 즉각적인 행동을 금전적 이익을 추구한 결과로 해석할 근거는 없습니다."
+                        else -> "보상에 대한 판단과 행동 전 멈춤도 서로 다른 측정 주제입니다. 두 수준이 비슷해도 하나가 다른 하나의 원인임을 뜻하지 않습니다."
+                    }
+                    "$relationship\n\n$decision 네 영역을 하나의 성향 지수로 합산하거나 진단·범죄성·위험도를 예측하지 않습니다."
                 }
                 (if (professional) "관계·보상·정서·충동의 독립 구조" else "관계와 선택을 보는 네 가지 렌즈") to body
             }

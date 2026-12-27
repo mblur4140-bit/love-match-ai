@@ -418,12 +418,65 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("정보 사이의 관계와 가능성을 먼저 연결하는 시선"))
         assertTrue(result.professionalText.contains("네 축 조합과 해석 범위"))
         assertTrue(result.professionalText.contains("독립적인 선호 차원"))
-        assertTrue(result.generalText.contains("방식을 편안하게 여기며"))
-        assertTrue(result.generalText.contains("시선이 함께 나타납니다"))
-        assertTrue(result.professionalText.contains("방식을 선호하는 경향"))
+        assertTrue(result.generalText.contains("방식이 조금 더 편안한 쪽입니다."))
+        assertTrue(result.generalText.contains("시선이 두드러집니다."))
+        assertTrue(result.generalText.contains("상황에 맞춰 조정하는 쪽을 더 선호합니다."))
+        assertTrue(result.professionalText.contains("교류·정보·판단·계획 축의 선택 방향은 각각 일치합니다."))
         assertFalse(result.generalText.contains("시선가"))
         assertFalse(result.generalText.contains("방식가"))
         assertFalse(result.professionalText.contains("하나의 합산 점수"))
+    }
+
+    @Test
+    fun nbtiSynthesisDistinguishesNeutralFromOppositeDirectionsAtTheSameMean() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val counts = mutableMapOf<String, Int>()
+        fun analyze(mixed: Boolean): OneStageResult {
+            counts.clear()
+            val answers = questions.map { q ->
+                val count = counts.getOrDefault(q.domain, 0)
+                counts[q.domain] = count + 1
+                val signal = when {
+                    q.domain != "EI" -> 2
+                    !mixed -> 0
+                    count % 2 == 0 -> 2
+                    else -> -2
+                }
+                q.choices.indexOfFirst { it.signal == signal }.also { assertTrue(it >= 0) }
+            }
+            return OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+        }
+        val neutral = analyze(false)
+        val opposed = analyze(true)
+        assertEquals(0.0, neutral.domains.single { it.domain == "EI" }.meanSignal, 0.0)
+        assertEquals(0.0, opposed.domains.single { it.domain == "EI" }.meanSignal, 0.0)
+        assertTrue(neutral.professionalText.contains("교류 축은 중간 선택으로만 이루어졌습니다."))
+        assertFalse(neutral.professionalText.contains("교류 축은 서로 반대되는 선호 방향이 공존합니다."))
+        assertTrue(opposed.professionalText.contains("교류 축은 서로 반대되는 선호 방향이 공존합니다."))
+        assertTrue(neutral.generalText.contains("교류와 혼자 정리 중 어느 한쪽을 더 편안해한다고 정할 수는 없습니다."))
+        assertTrue(opposed.generalText.contains("교류와 혼자 정리 중 어느 한쪽을 더 편안해한다고 정할 수는 없습니다."))
+    }
+
+    @Test
+    fun psychopathySynthesisSeparatesOppositeLensesWithoutInferredMotives() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+        fun report(reversed: Boolean): OneStageResult {
+            val answers = questions.map { q ->
+                val high = q.domain == "자기중심성" || q.domain == "물질·보상 지향"
+                val signal = if (high != reversed) 4 else 0
+                q.choices.indexOfFirst { it.signal == signal }.also { assertTrue(it >= 0) }
+            }
+            return OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, answers)
+        }
+        val first = report(false)
+        val second = report(true)
+        assertTrue(first.professionalText.contains("자신의 목적을 앞세우는 선택은 두드러지지만 상대의 감정에 거리를 두는 반응은 낮습니다."))
+        assertTrue(first.professionalText.contains("보상 중심 선택은 두드러지지만 충동적 선택은 낮습니다."))
+        assertTrue(second.professionalText.contains("자신의 목적을 앞세우는 선택은 낮지만 상대의 감정에 거리를 두는 반응은 두드러집니다."))
+        assertTrue(second.professionalText.contains("보상 중심 선택은 낮지만 충동적 선택은 두드러집니다."))
+        listOf(first, second).forEach {
+            assertTrue(it.professionalText.contains("진단·범죄성·위험도를 예측하지 않습니다."))
+        }
     }
 
     @Test
@@ -487,6 +540,7 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("관계와 선택을 보는 네 가지 렌즈"))
         assertTrue(result.generalText.contains("목표의 우선순위와 정서 신호를 다루는 방식은 별개의 과정"))
         assertTrue(result.professionalText.contains("보상에 대한 판단과 행동 전 멈춤도 서로 다른 측정 주제"))
+        assertTrue(result.professionalText.contains("진단·범죄성·위험도를 예측하지 않습니다."))
         assertTrue(OneStageScoring.disclaimerFor(OneStageTestId.PSYCHOPATHY).contains("범죄성·위험도"))
         assertFalse(result.generalText.contains("선호가 낮은 쪽과 높은 쪽"))
     }
