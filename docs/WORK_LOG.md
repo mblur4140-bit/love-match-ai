@@ -20035,3 +20035,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `b5cb7d27c1f18af855051c60ae512fb1b18840e1`.
 - 결과 테스트 커밋: `c14cae4e8532a975072c1c1970e0a6bf784c7c67`.
 - 검증 상태: 브랜치 반영 확인. 최신 CI 결과 대기.
+
+
+
+## 2026-12-27 16:29:00 KST — ordinal frequency 계약을 전용 검사로 분리
+
+- 작업자: ChatGPT.
+- 앱 페이지: Draft 18개 전문 분포 회귀 테스트.
+- 대형 기능 모듈: interval-scale 분포 계약과 ordinal-frequency 분포 계약 분리.
+- 세부 모듈: `DraftAssessmentBankTest.kt`의 `professionalDomainRangeIsReportedOnlyOnce`.
+- 수정: route125/126/129의 순서형 빈도 출력은 해당 route별 통합 테스트(번아웃·수면·공황)에서 중앙 범주 문구와 평균 미노출을 직접 확인한다. 따라서 모든 Draft 검사 공통의 등간격 평균 분포 개수 검사에서는 순서형 3개 route를 분리하고, 그 공통 테스트에 별도의 composer 후보 수 가정을 넣지 않는다. route별 전용 테스트와 수면 중앙값 반례 테스트는 유지한다.
+- 기준 HEAD: `861004ca0ad551a1bab4682a999d0410401bc2c7`.
+- 결과 테스트 커밋: `8deeaf0aca4dc9e50b69b3e3e0ab12a33a5212b3`.
+- 검증 상태: 브랜치 반영 확인. 최신 통합 CI 결과 대기.
