@@ -24233,3 +24233,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 테스트 blob SHA: c81e9068b63d503faba0ca35fcca3918ad30300b.
 - 결과 테스트 커밋 SHA: ea23542a7f092050f74e594511e6949a46a7cef7.
 - 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 07:00:46 KST — 애착 Q3 선택 관계 맥락 개인화 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 애착 패턴 체크 → 전문 리포트
+- 대형 기능 모듈: 관계 불안·친밀감 회피 독립 축과 선택 맥락 연결
+- 작은 세부 모듈: attachmentQuestionThreeUsesOnlyTheSelectedRelationshipContext
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/WORK_LOG.md
+- 변경 이유: 저장된 선택 맥락이 route 122 Q3에 정확히 연결되고, 미선택 상태에서는 특정 관계를 추정하지 않는지 검증할 회귀가 필요하다.
+- 변경 내용: 실제 ATT-A/ATT-V 24문항 근거를 구성해 '연인·배우자' 선택 시 상황 범위로만 표시되는지, 선택값이 없을 때 가족·연인 등 관계를 임의로 가정하지 않는지 확인한다.
+- 기준 소스 커밋 SHA: 34014f2c9903f31bb8641476f2f6ab7b23bffe15.
+- 결과 테스트 커밋 SHA: 8965330cf98f7e69091eec819462d83bc80c0e53.
+- 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 대기. 테스트 삭제·약화 없음. APK·Android 화면/실기기 QA 미실시.
