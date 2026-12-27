@@ -61,8 +61,8 @@ internal object AssessmentNarrativeStylePolisher {
         return result
             .replace(Regex("[ \\t]{2,}"), " ")
             .replace(Regex(" +([,.])"), "$1")
-            .replace(Regex(" +\\n"), "\\n")
-            .replace(Regex("\\n{3,}"), "\\n\\n")
+            .replace(Regex(" +\\n"), "\n")
+            .replace(Regex("\\n{3,}"), "\n\n")
             .trim()
     }
 }
