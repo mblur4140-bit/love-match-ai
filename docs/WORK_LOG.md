@@ -17252,3 +17252,24 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `579ddaa7ac913501ca3f406af1c8334831a7f035`.
 - 결과 커밋 SHA: `b3ed2491ca0f8b0c70f4c0d6ff0dffc3a3dd6bb7`.
 - 검증 상태: 문서 갱신 완료. 결과 커밋의 push CI는 확인 전이다.
+
+
+## 2026-12-27 09:49:18.081 KST — ACTIVE 21개 리포트 메타 서술 제거 및 품질 회귀 가드
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 21개 검사 공통 서술 생성 계층; 검사 결과·내 리포트 화면의 그래프 라벨 포함
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: AssessmentNarrativeStylePolisher, DraftAssessmentScoring.analyze, OneStageScoring.analyze, NeonReportVisuals, DraftAssessmentBankTest, OneStageNarrativeContextTest
+- 사용자 요청/이유: 독자는 이미 검사를 마쳤고 보고서가 그 결과를 검토한 산출물임을 알고 있으므로, 검사·질문·답변·응답을 다시 가리키며 분석 과정을 설명하는 메타 서술을 줄이고 결론과 의미를 직접 전달한다.
+- 변경 파일:
+  - `app/src/main/java/com/lovematchai/AssessmentNarrativeStylePolisher.kt` (신규)
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+  - `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+  - `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`
+- 변경 내용: Draft 18종 및 OneStage 3종의 최종 일반·전문 문장에 공통 서술 정리기를 적용했다. “이번 응답/검사/문항”, 질문·답변을 살펴보거나 검토·분석했다고 알리는 도입 문구, 측정 문항을 재인용하는 제목·표현을 독자 관점의 직접 서술로 정리한다. 점수화 가능한 항목 수와 측정값의 분포, 안전 경계 등 분석 투명성에 필요한 정보는 유지한다. Draft·OneStage 21개 실제 검사 생성 경로에 메타 서술 금지 표현 회귀 가드를 추가하고, 그래프 제목을 “영역별 측정값”, “영역별 특성 분포” 등 결과 중심 표현으로 조정했다.
+- 기준 HEAD SHA: `61136747a0179ffc3cb7a6bd01a8d25cea3a9701`.
+- 결과 커밋 SHA: `98c8a9b0c8d09df054af11ed5a9e0d26623f5e1d`; 후속 서술 정리기의 공백/줄바꿈 처리 보정 커밋: `7af79a236009a9a94e117e63574be5a13f382241`.
+- 검증 상태: 소스·테스트 변경은 공식 브랜치에 반영했다. 이번 결과 SHA의 CI 및 신규 21개 회귀 가드 실행 결과는 아직 확인 전이며, 성공으로 간주하지 않는다. APK 패키징 및 Android 실기기 UI 검증은 수행하지 않았다.
