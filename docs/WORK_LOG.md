@@ -21722,3 +21722,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 검사별 읽기 프레임의 본문과 측정 경계는 보존하면서, Draft 18개 각 검사에 서로 다른 일반판 도입 제목과 전문판 측정 해석 제목을 부여했다. 일반판은 독자가 궁금해할 생활 장면을, 전문판은 해당 검사의 고유 측정 구조를 앞세우도록 분리했다. 점수·질문·응답·metric·meaning·안전 분기는 변경하지 않았다.
 - 결과 커밋: `b28c0f616dbc09ed6af2b51a34571d1bde0a6a5b`.
 - 검증 상태: 소스 변경 저장 확인. 테스트·CI는 아직 실행/확인 전이며, 완료로 간주하지 않는다. APK 패키징·실기기 QA 미실시.
+
+
+### 2026-12-27 23:03:20 KST — 도입 프레임 문자열 구분자·표기 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE Draft 18개 검사 공통 리포트 서술 생성기.
+- 대형 기능 모듈: 검사별 도입 프레임 렌더링.
+- 작은 세부 모듈: `DraftAssessmentEngine.reportReadingFrame`, `reportVoiceHeading`.
+- 이유: 첫 스타일 반영 직후 소스 자체 점검에서 줄바꿈 구분자 escape가 Kotlin char literal로 잘못 작성된 점과 전문 제목의 비한국어 문자 1자를 발견했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: `b28c0f616dbc09ed6af2b51a34571d1bde0a6a5b`.
+- 변경: 줄바꿈 구분을 문자열 리터럴 `"\\n"`로 바로잡고 제목을 자연스러운 한국어 `반응 시간`으로 교정했다. 해석 로직과 측정 데이터는 변경하지 않았다.
+- 결과 커밋: `30d58dd7e5f3966875eec56c21610f00762f4338`.
+- 검증 상태: 정적 소스 재확인 완료, 컴파일·테스트·CI는 미실행.
