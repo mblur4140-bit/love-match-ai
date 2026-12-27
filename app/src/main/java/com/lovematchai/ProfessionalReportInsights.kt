@@ -38,7 +38,8 @@ internal data class ProfessionalReportMeasure(
     val leftLabel: String? = null,
     val rightLabel: String? = null,
     val ordinal: Int? = null,
-    val preferenceAxis: ReportPreferenceAxis? = null
+    val preferenceAxis: ReportPreferenceAxis? = null,
+    val evidenceIds: List<String> = emptyList()
 )
 
 internal data class ProfessionalReportInsight(
@@ -47,7 +48,9 @@ internal data class ProfessionalReportInsight(
     val personalAnswer: String,
     val comparison: String,
     val expertNote: String,
-    val measures: List<ProfessionalReportMeasure>
+    val measures: List<ProfessionalReportMeasure>,
+    val evidenceIds: List<String>,
+    val evidenceNote: String
 )
 
 /** The 63 public expectations are report questions, not new questionnaire items. */
@@ -303,6 +306,18 @@ internal object ProfessionalReportInsightBuilder {
         val specs = ProfessionalReportQuestionCatalog.byRoute[record.route] ?: return emptyList()
         return specs.mapIndexed { index, spec ->
             val measures = measures(record)
+            val comparisonMeasures = if (index == 1) comparisonMeasures(record, measures) else measures
+            val referencedMeasures = if (index == 1) comparisonMeasures else measures
+            val evidenceIds = referencedMeasures.flatMap { it.evidenceIds }.distinct().sorted()
+            val evidenceNote = when {
+                record.sections.none { it.evidenceIds.isNotEmpty() } ->
+                    "이전 보관 기록에는 문항 ID가 저장되지 않아 세부 근거 연결을 재구성할 수 없습니다."
+                evidenceIds.isEmpty() && index == 1 ->
+                    "동일 척도 비교에 필요한 근거가 부족하거나 기준이 달라 비교를 표시하지 않았습니다."
+                evidenceIds.isEmpty() ->
+                    "현재 영역 요약에서 직접 연결할 문항 ID를 확인하지 못했습니다."
+                else -> "연결된 근거 문항 ${evidenceIds.size}개 · ${evidenceIds.take(6).joinToString(", ")}${if (evidenceIds.size > 6) " 외 ${evidenceIds.size - 6}개" else ""}"
+            }
             ProfessionalReportInsight(
                 questionNumber = index + 1,
                 question = spec.question,
@@ -315,9 +330,11 @@ internal object ProfessionalReportInsightBuilder {
                 expertNote = spec.expertNote,
                 measures = when (index) {
                     0 -> measures
-                    1 -> comparisonMeasures(record, measures)
+                    1 -> comparisonMeasures
                     else -> emptyList()
-                }
+                },
+                evidenceIds = evidenceIds,
+                evidenceNote = evidenceNote
             )
         }
     }
@@ -333,7 +350,8 @@ internal object ProfessionalReportInsightBuilder {
                 kind = ProfessionalMeasureKind.SPECTRUM,
                 leftLabel = axis.left,
                 rightLabel = axis.right,
-                preferenceAxis = axis
+                preferenceAxis = axis,
+                evidenceIds = record.sections.firstOrNull { it.title == axis.key }?.evidenceIds.orEmpty()
             )
         }
         val oneStage = reportResponseSignals(record)
@@ -343,7 +361,8 @@ internal object ProfessionalReportInsightBuilder {
                 title = signal.title,
                 value = "${String.format(Locale.US, "%.2f", signal.mean)} / 4 · $percent%",
                 detail = "자체 척도 범위 대비 · 점수화 항목 ${signal.answered}개 · 인구 백분위 아님",
-                fraction = (signal.mean / 4.0).toFloat()
+                fraction = (signal.mean / 4.0).toFloat(),
+                evidenceIds = record.sections.firstOrNull { it.title == signal.title }?.evidenceIds.orEmpty()
             )
         }
         return record.sections.mapNotNull { section ->
@@ -357,7 +376,8 @@ internal object ProfessionalReportInsightBuilder {
                     title = title,
                     value = "${String.format(Locale.US, "%.2f", signal)} / 4 · $percent%",
                     detail = "$metric · $meaning · 자체 척도 범위 대비, 인구 백분위 아님",
-                    fraction = (signal / 4.0).toFloat()
+                    fraction = (signal / 4.0).toFloat(),
+                    evidenceIds = section.evidenceIds
                 )
             } else {
                 val ordinal = reportOrdinalSectionSignal(record, section) ?: return@mapNotNull null
@@ -366,7 +386,8 @@ internal object ProfessionalReportInsightBuilder {
                     value = "중앙 범주 $ordinal / 4",
                     detail = "$metric · $meaning · 순서형 범주이며 범주 간 간격은 동일하지 않음",
                     kind = ProfessionalMeasureKind.ORDINAL,
-                    ordinal = ordinal
+                    ordinal = ordinal,
+                    evidenceIds = section.evidenceIds
                 )
             }
         }
@@ -492,6 +513,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
             }
             Text("내 결과에서 읽히는 점", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(insight.personalAnswer, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp)
+            Text(insight.evidenceNote, color = n.muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (insight.measures.isNotEmpty()) {
                 insight.measures.forEachIndexed { index, measure ->
                     if (index > 0) HorizontalDivider(color = n.outline.copy(alpha = .55f))
