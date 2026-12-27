@@ -19362,3 +19362,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 0a60fcd9c98157982bc9ced16d0837dd8b340aa3.
 - 상태 문서 커밋: c3b63da1aef26b4082245683808a6c7531d4a284; 재개 문서 커밋: c2be0944677ff1ded9310af350908a4ef82450fe; WORK_LOG 커밋은 이 기록 직후 생성된다.
 - 검증: 소스에서 문항/영역을 정적 추출하고 생성 경로를 대조했다. 기준 HEAD CI #3512 success; 이후 #3513/#3514 in_progress, #3515 queued였으며 이번 문서 커밋 CI는 미확인. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T13:46:56+09:00 KST — 검사별 종합 서사·읽기 프레임 실제 소비 경로 감사
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 결과 및 보관함 상세.
+- 대형 기능 모듈: 검사별 전용 종합 서사·읽기 프레임과 공통 패턴/분포 해석.
+- 작은 세부 모듈: OneStageAssessment.oneStageSpecializedSynthesis/oneStageDistributionNarrative/profileContrast, DraftAssessmentScoring.assessmentSpecificReadingFrame, AssessmentNarrativeInsightComposer.contextContrast.
+- 조사 결과: OneStage 3개 모두 최소 3개 근거 기준의 검사별 종합 서사를 생성한다. NBTI는 4축 조합과 0.5 이상 선명도 대비, ADHD는 6개 실행 단계의 1.6/2.4 밴드 연결, 사이코패스는 4개 독립 영역의 1.6/2.4 밴드 연결을 사용한다. Draft 18개 모두 route별 일반/전문 읽기 프레임이 있다. 공통 contextContrast는 맥락 그룹당 3개 이상, 그룹 평균 차이 1.0 이상(방향 선호 0.75 이상)을 요구한다. 읽기 프레임은 측정 경계를 안내하지만 개인별 특별 발견의 충분성을 입증하지 않으므로 실제 상이 응답 fixture 비교가 남아 있다.
+- 변경 파일: docs/CURRENT_WORK_STATE.md(14-56 추가), docs/RESUME.md(재개 포인터 추가), docs/WORK_LOG.md(본 항목 append).
+- 기준 HEAD SHA: b8522b36c560ba2d2af54474343da83e68b5bc4b.
+- 상태 문서 커밋: d7b0a9ce54967063c28a22561abcb97af574878f; 재개 문서 커밋: e9c4d94e792673c5e1f7c76a1d4b82f9a3dd0ee7; WORK_LOG 커밋은 이 기록 직후 생성된다.
+- 검증: source 정적 호출 경로 및 임계값 확인. 이전 문서 HEAD의 #3515 success, 새 HEAD CI는 별도 확인 대상. APK·실기기 UI 검증 미수행.
