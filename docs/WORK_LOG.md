@@ -21114,3 +21114,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 커밋: 감사 테스트 출력 변경은 직후 설정 커밋 `e8914cad000c0c5279a7953b18609e60fd9e4a2d`에 포함된 HEAD에서 확인. 이 HEAD의 CI run `3883`(run ID `52108327379`)은 현재 진행 중이며 결과 미확인.
 - 다음: run 3883 완료 후 로그에서 42개 본문을 추출해 검사별 특별 발견·일반/전문 차별성·근거 경계 검수. 출력 검수 완료 후 임시 테스트와 표준출력 설정을 제거하고 전체 테스트 CI를 재실행한다.
 - 검증 상태: 코드 저장 확인. 42개 문장 검수 미완료, 최신 CI 미완료, APK/Android 화면 QA 미실시.
+
+
+### 2026-12-27 21:32:25 KST — 스트레스 리포트의 근거 없는 기능 영향 병합 문구 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE route 124 스트레스·부담감 체크 리포트 서술.
+- 세부 모듈: `AssessmentNarrativeStoryMatcher.relatedContrast`, `AssessmentNarrativeStoryComposer`, `AssessmentNarrativeStoryIntegrationTest`.
+- 사용자 요청/이유: 21개 검사 42개 synthetic 본문 감사 중 route 124의 전문 리포트가 '요구와 부담의 누적' 한 facet만 높은 근거인데도 '일상 기능의 제약'까지 함께 두드러진다고 서술하는 것을 발견했다. matcher는 두 facet 중 높은 신호가 있는 facet만 `contrastFacetIds`에 넣지만 composer가 두 지표를 고정 문구로 함께 언급했다.
+- 변경: contrastLabels에 실제 포함된 facet에 따라 general/professional 문구를 분기한다. 누적 부담만 높으면 부담 신호만, 일상 기능 영향만 높으면 기능 영향만, 두 facet이 모두 높을 때만 두 가지를 함께 서술한다. 기존 두 facet 모두 높은 경우의 문구와 인과관계 주의는 유지했다.
+- 회귀 테스트: route 124에서 부담 누적 4, 회복 자원 4, 일상 기능 영향 0으로 구성해 matcher가 부담 facet만 반환하고 두 보고서가 기능 영향까지 주장하지 않는지 검증한다. 기존 두 facet 모두 높은 test는 유지한다.
+- 기준 SHA: `e8914cad000c0c5279a7953b18609e60fd9e4a2d`.
+- 결과 커밋: composer `093bb3a4b311f603028245871642823aeec1aa70`, regression test `8886110bd1f718c792954b1711c50428e5ac78ed`.
+- 검증 상태: 생산 서술 및 회귀 테스트 저장 완료. 최신 HEAD 조회 결과: `{"ref":"refs/heads/theme2-current","node_id":"REF_kwDOWZyZurlyZWZzL2hlYWRzL3RoZW1lMi1jdXJyZW50","url":"https://api.github.com/repos/mblur4140-bit/love-match-ai/git/refs/heads/theme2-current","object":{"sha":"8886110bd1f718c792954b1711c50428e5ac78ed","type":"commit","url":"https://api.github.com/repos/mblur4140-bit/love-match-ai/git/commits/8886110bd1f718c792954b1711c50428e5ac78ed"}}`. 이 변경의 CI 결과는 아직 확인 전이다. 임시 42개 출력 harness와 Gradle standard-stream 설정은 감사 완료 후 제거 예정이며, APK 패키징은 하지 않는다.
