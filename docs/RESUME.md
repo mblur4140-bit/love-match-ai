@@ -558,3 +558,12 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 일반·전문 문구는 소진 심각도/직업 적합성/수행 능력/원인을 단정하지 않는다.
 - 최종 코드·테스트 HEAD `6e223598d441bb56e4be26c3edacdbd59574a997`, CI run `52062729816` completed/success. APK packaging 없음.
 - 상세: CURRENT_WORK_STATE 14-62 및 WORK_LOG 최신 항목. 다음은 route126의 수면·환경 영역 비교 가능성 감사.
+
+
+## route 126 수면 경험 특별 발견 완료
+
+- route126은 지난 한 달 동일 5단계 빈도 범주로 네 facet(각 5문항)을 비교한다. 수면 리듬·환경 facet은 일정·공간·소음 등 외부 여건을 포함하므로 개인 내부의 수면 증상이나 능력으로 단정하지 않는다.
+- 실제 월간 빈도 구간 폭이 같지 않아 평균 대신 순서형 중앙 응답 범주를 사용한다. 짝수 응답은 낮은 쪽 중앙 범주를 대표값으로 사용한다.
+- 각 facet 최소 3개 점수화 근거, opposing 응답 없음, unique high/low median, 최소 1범주 차이를 요구한다.
+- 최종 코드·테스트 HEAD `af6401b4ae4ed6220dd5db401831d7d08b0728d2`, CI run `52063129649` completed/success. APK packaging 없음.
+- 상세: CURRENT_WORK_STATE 14-63 및 WORK_LOG 최신 항목. 다음은 route130의 외상 맥락과 복합 IMPACT 척도 감사.
