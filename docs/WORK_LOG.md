@@ -19670,3 +19670,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋: `064cc41df3ba45201da586a9924b5443a0cd958d`.
 - 테스트 커밋/현재 HEAD: `3309d753e6015898c537d57a45679c1ed8e667da`.
 - 검증 상태: GitHub 파일 재조회로 두 변경이 현재 브랜치 HEAD에 포함된 것 확인. 새 HEAD CI는 아직 확인 전이다. 기존 HEAD `6999502...`의 Theme 2 validation run `52069865483`은 completed/success이나, 이번 변경을 검증한 결과로 간주하지 않는다. 실제 Android 화면 캡처·기기 렌더링은 수행하지 않았다. APK 패키징 없음.
+
+
+## 2026-12-27 15:48:18 KST — 리포트 그래프 안내 위치 정리 및 접근성 전용 변경 보류
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 결과 및 내 리포트 → 전문 리포트 그래프.
+- 대형 기능 모듈: 리포트 데이터 시각화.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `NeonReportMetricTile`, `ResponseRadar`, `NeonReportDataVisual`.
+- 사용자 요청/이유: 현재 우선순위는 시각 디자인 완성도이며 화면낭독기 접근성은 적용 시기가 아님. 그래프 번호 안내가 각 측정 카드마다 반복되고 레이더가 없는 독립 측정 카드에도 노출되는 위치 오류를 바로잡는다.
+- 변경: 카드 내부의 반복 안내를 제거하고, 레이더 그래프 바로 아래에 한 번만 표시하도록 이동했다. 화면낭독기 전용 contentDescription helper와 semantics 연결은 현 범위에서 보류했다.
+- 기준 HEAD: `a9e4509c10a3384dc28758fd9aa88153a05a5e89`.
+- 소스 커밋: `aec46a9386fed551e2b400a3438ea86879eea498`.
+- 검증 상태: 코드 변경 저장 확인. CI 및 실제 기기 화면 렌더링은 아직 미검증. APK packaging 없음.
