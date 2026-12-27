@@ -516,9 +516,10 @@ class DraftAssessmentBankTest {
 
             assertEquals(count, domain.scoredCount)
             assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표는 ${count}/${domain.total}개이며, 중앙 응답 범주는"))
+            assertTrue(result.professionalText.contains("${count}/${domain.total}개"))
+            assertTrue(result.professionalText.contains("중앙 응답 범주"))
             assertTrue(result.professionalText.contains("걱정 하나가 꼬리를 물고 다른 생각으로 번질 때 나타나는 반응을 확인합니다.\n"))
-            assertFalse(result.professionalText.contains("때는, 점수화된 경험 빈도 지표는"))
+            assertFalse(result.professionalText.contains(", 측정 요약:"))
             assertTrue(result.professionalText.contains("근거가 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
             assertFalse(result.professionalText.contains("해석을 유보합니다"))
@@ -1215,6 +1216,25 @@ class DraftAssessmentBankTest {
         assertTrue("Expected real repeated midpoint evidence", validatedDomains > 0)
     }
 
+    @Test fun professionalMetricSummaryUsesMultipleStableSentenceStructures() {
+        val firstSentences = DraftAssessmentBank.publicRoutes.flatMap { route ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                options.indices.firstOrNull { options[it].score != null }
+                    ?: DraftAssessmentEngine.SKIPPED_ANSWER
+            }
+            val report = DraftAssessmentEngine.analyze(assessment, answers).professionalText
+            report.lineSequence()
+                .filter { it.startsWith("측정 요약: ") }
+                .map { it.removePrefix("측정 요약: ").substringBefore(".") }
+                .toList()
+        }
+        assertTrue("Professional metric summaries should vary their sentence openings: $firstSentences",
+            firstSentences.distinct().size >= 4)
+    }
+
     @Test fun lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory() {
         val test = DraftAssessmentBank.byRoute(119)!!
         for (count in 1..2) {
@@ -1304,19 +1324,17 @@ class DraftAssessmentBankTest {
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
                         result.generalText.contains("확인 가능한 응답의 중앙 범주는")
                     )
-                    assertTrue(
-                        "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("점수화된 $professionalMetric 지표는 $count/${domain.total}개이며, 중앙 응답 범주는")
-                    )
+                    assertTrue(result.professionalText.contains("$count/${domain.total}개"))
+                    assertTrue(result.professionalText.contains(professionalMetric))
+                    assertTrue(result.professionalText.contains("중앙 응답 범주"))
                 } else {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
                         result.generalText.contains("이 장면의 ${metricLabel} 값은")
                     )
-                    assertTrue(
-                        "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("점수화된 $professionalMetric 지표는 $count/${domain.total}개이며, 값은")
-                    )
+                    assertTrue(result.professionalText.contains("$count/${domain.total}개"))
+                    assertTrue(result.professionalText.contains(professionalMetric))
+                    assertTrue(result.professionalText.contains("평균"))
                     assertFalse(result.generalText.contains("현재 확보된 ${count}개 항목"))
                     assertFalse(result.generalText.contains("근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."))
                 }
@@ -1328,12 +1346,12 @@ class DraftAssessmentBankTest {
             Triple(
                 119,
                 "걱정 하나가 꼬리를 물고 다른 생각으로 번질 때 나타나는 반응을 확인합니다.",
-                "경험 빈도는 중앙 응답 범주"
+                "경험 빈도"
             ),
             Triple(
                 120,
                 "물건이나 공간이 깨끗한지 마음에 걸릴 때 어떤 특징이 두드러지는지 정리합니다.",
-                "불편·생활 영향은 중앙 응답 범주"
+                "생활 영향"
             )
         )
         cases.forEach { (route, expectedScene, expectedMetric) ->
@@ -1803,7 +1821,10 @@ class DraftAssessmentBankTest {
         assertTrue(selectedDomains.all { it.meanScore == 2.0 })
         assertFalse(result.generalText.contains("이런 경험은 여러 장면에서 비슷한 빈도로 나타나요."))
         assertTrue(result.professionalText.contains("2~2 범위"))
-        assertTrue(result.professionalText.contains("중앙 응답 범주가 2로 나타났습니다."))
+        assertTrue(
+            result.professionalText.contains("중앙 응답 범주는 2") ||
+                result.professionalText.contains("중앙 범주는 2")
+        )
         assertFalse(result.generalText.contains("몇 차례 같은 생각이나 연쇄 걱정이 다시 떠올랐다."))
         assertFalse(result.professionalText.contains("몇 차례 일을 미루거나 재확인하고 집중을 되찾는 데 시간이 걸렸다."))
     }
