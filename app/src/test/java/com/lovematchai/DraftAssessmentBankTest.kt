@@ -2167,8 +2167,8 @@ class DraftAssessmentBankTest {
 
     @Test fun firstDraftReportGroupUsesAssessmentSpecificReadingFrames() {
         val cases = listOf(
-            Triple(118, "기분과 흥미의 변화", "최근 2주 동안 각 경험이 나타난 날의 빈도"),
-            Triple(119, "걱정이 생각에 머무는 모습", "걱정·긴장·초조·회피 경험이 나타난 빈도"),
+            Triple(118, "아침에 눈을 뜬 뒤 하루를 마칠 때까지", "최근 2주 동안 각 경험이 나타난 날의 빈도"),
+            Triple(119, "걱정은 머릿속에서 맴돌기도 하고", "걱정·긴장·초조·회피 경험이 나타난 빈도"),
             Triple(130, "기억의 재등장, 회피", "불편감과 일상 영향의 정도")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
@@ -2235,7 +2235,7 @@ class DraftAssessmentBankTest {
     @Test fun secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct() {
         val cases = listOf(
             Triple(120, "오염·청결", "반복 사고·행동이 하루를 차지하는 시간"),
-            Triple(121, "다른 사람의 평가를 걱정", "긴장·불편과 행동·참여에 미친 영향"),
+            Triple(121, "평가 걱정, 대화의 긴장", "긴장·불편과 행동·참여에 미친 영향"),
             Triple(122, "가까운 관계를 잃을까 걱정하는 마음", "각각 별도로 산출하는 두 차원")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
