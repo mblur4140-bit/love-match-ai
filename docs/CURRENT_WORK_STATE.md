@@ -472,3 +472,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - CI 후속 확인: migration commit `71b96ec7e6953c723dc32e9d38910e82bca9ef79`의 #3194 / `52035359941`는 441 tests 중 21개 기존 Draft/OneStage narrative assertion 실패로 종료됐다. SQL migration은 Android CI에서 실행되지 않으므로 이 결과는 RPC 권한 수정의 실패를 뜻하지 않는다. 게이트 테스트 commit `9a6cdbf6613e52bd43e291625246f06518e58f1a`의 #3196 / `52035395253`은 마지막 조회 시 in_progress이며, 후속 report narrative commit이 추가된 live HEAD `e529a98951aa6b6827dce88bbe63862a3836f56a`의 #3204 / `52035573043`도 in_progress다. #3196/#3204 완료 결과를 확인해야 새 4개 테스트의 실제 통과 여부를 판정할 수 있다.
 
 - CI #3196 / `52035395253` 완료: 445 tests 중 21개 실패. 실패 목록은 기존 ACTIVE 리포트 서술 기대값 관련 테스트들이며, 새로 추가한 `AssessmentReportAdGateTest` 4개는 실패 목록에 없어 통과했다. 따라서 앱 접근 판정의 OFF/ON 상태 회귀는 통과했지만 전체 CI는 기존 21개 리포트 품질 실패로 실패 상태다. 최신 live HEAD #3204는 별도 확인 중이다.
+
+
+### 14-19. 2026-12-27 운영 DB 실측 및 광고 정책 RPC 세션 갱신 결함 수정
+
+- 운영 Supabase 프로젝트를 읽기 전용으로 조회했다. `private.ad_runtime_settings`의 실제 값은 `global_enabled=false`, `reports_enabled=true`, `points_enabled=true`, `test_mode=true`였다. 앱의 `AppFeatureFlags.reportAdsEnabled`는 `globalEnabled && reportsEnabled && countryAdsEnabled && (!adminSessionActive || adminAdsEnabled)`이므로, 전역 광고 OFF는 전문 리포트 광고도 OFF로 계산된다. `reports_enabled=true`만으로 광고가 켜지는 구조가 아니다.
+- 운영 edge log에서 `get_ad_runtime_config` 호출의 토큰 만료 401/PGRST303 실패와 성공 응답을 대조했다. 이전 14-18의 SQL 권한 결함 가설은 당시 근거만으로 직접 원인으로 확정할 수 없었다. 실제 운영의 공개 RPC 권한은 별도로 조회했고, 현재까지 확인된 직접적인 앱 결함은 광고 RPC 호출이 만료 access token을 그대로 전송한다는 점이다.
+- `AuthScreen.kt`의 `SupabaseConnection.authorizedRequest`는 401 시 저장된 refresh token으로 세션을 갱신하고 재시도하는 구현을 이미 갖고 있으며, 앱의 공통 연결 객체에도 refresh callback이 연결돼 있다. 그러나 기존 `AdRuntimeConfigApi.refresh/adminUpdate`는 이 경로를 우회해 `connection.accessToken`을 직접 Authorization 헤더에 넣었다.
+- 수정 커밋 `f2073ca14c3f6852ab7dc5299794b04fda87afe7`: `AdRuntimeConfigApi.post` 공통 요청기를 추가하고 조회·관리자 저장 RPC 모두 `connection.authorizedRequest`를 사용하도록 변경했다. 401이면 새 access token으로 한 번 재시도한다.
+- 회귀 테스트 커밋 `306e82fcaa2bbc80181ae9eaf6cfc9e1097a4858`: 만료 토큰 → refresh 1회 → 새 토큰 재시도 성공, 정상 200에서는 refresh 미호출을 검증하는 2개 테스트를 추가했다. 기존 광고 OFF/ON 게이트 4개 테스트는 유지했다.
+- 최신 push CI는 해당 코드/테스트 커밋 이후 실행 대기 중이다. 아직 컴파일·단위 테스트 성공을 주장하지 않는다. 운영 DB migration 적용/변경은 하지 않았으며, APK 빌드·실기기 UI 확인도 미수행이다.
+- 다음 행동: 최신 live HEAD의 CI가 완료될 때까지 상태를 확인한다. 실패하면 실제 테스트/컴파일 오류를 수정하고 재검증한다. 성공 후 앱 업데이트 배포 및 회원 세션에서 광고 OFF 전문 리포트 진입을 확인한다. 운영 DB에 남아 있는 권한 migration은 별도 필요성이 확인되기 전까지 적용하지 않는다.
