@@ -1341,3 +1341,12 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 범위: OneStage 3개 검사와 Draft 18개 검사 각각 일반·전문 텍스트를 생성해 `reportDisplayParagraphs`에 전달하고, 모든 출력이 비어 있지 않은 카드 목록을 만들며 빈 카드가 없는지 검증한다.
 - 제한: 이는 실제 Compose/Android 화면 렌더링이나 글자 잘림 검증이 아니라 문단→카드 데이터 경계 테스트다. 실제 기기 캡처는 별도 최종 검수 단계로 남긴다.
 - 기준 HEAD: `bebd11f8361af6f65e9cc7d1b4f958951c51157d`. 테스트·상태/재개 문서 반영 후 CI 확인 예정.
+
+
+### 14-83. 2026-12-27 17:03:29 KST — 42개 리포트 카드 분할 회귀 테스트 통과
+
+- 최신 소스 HEAD `aa43db350bed8abafe0b290ff04dd8490af4e469`에서 GitHub Actions run `52078429953` 성공.
+- OneStage 3개 + Draft 18개, 일반·전문 각각을 생성하는 총 42개 narrative 출력을 fixture로 분할해 빈 카드/빈 결과가 없는지 확인하는 `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards` 통과.
+- 함께 검증된 변경 CI: `52077827578`(실제 route 118/119 본문 대비 중복 억제), `52078141802`(양쪽 평균값 포함), `52078258872`(레이더 축 범위 안내·번호 마커 대비) 모두 성공.
+- 검증 범위: canonical source 확인, Kotlin 컴파일, 전체 단위 테스트. APK 패키징과 실제 Android 화면 렌더링·모바일 잘림/스크롤 검수는 포함하지 않음.
+- 다음: 42개 출력의 실제 카드 문장과 그래프 역할을 fixture 기준으로 검사별 추가 감사하고, 최종 실기기 렌더링은 별도 진행.

@@ -20128,3 +20128,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트: `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards`.
 - 검증 한계: Compose 화면 렌더링·모바일 글자 잘림·실기기 스크롤은 검증하지 않는다.
 - 기준 HEAD: `bebd11f8361af6f65e9cc7d1b4f958951c51157d`. CI는 신규 커밋 반영 후 확인.
+
+
+## 2026-12-27 17:03:29 KST — 42개 일반·전문 리포트 카드 분할 CI 통과
+
+- 대상 커밋: `aa43db350bed8abafe0b290ff04dd8490af4e469`.
+- GitHub Actions run `52078429953`: completed/success. canonical Theme 2 source 확인, Kotlin 컴파일, 전체 단위 테스트 성공.
+- 신규 테스트 `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards`는 OneStage 3개와 Draft 18개에서 각각 일반·전문 텍스트를 생성해 총 42개 결과가 빈 카드 없는 narrative card 목록으로 분할되는지 확인한다.
+- 관련 후속 검증 run `52077827578`, `52078141802`, `52078258872`도 성공했다.
+- APK 패키징 및 실제 Android 화면 렌더링은 CI에 포함되지 않았고 미실시다.
+- 다음: 42개 출력의 본문/그래프/상세 카드가 중복 없이 특별한 발견을 전달하는지 fixture 중심으로 계속 검토한다.
