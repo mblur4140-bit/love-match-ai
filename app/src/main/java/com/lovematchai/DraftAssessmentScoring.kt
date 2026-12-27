@@ -1454,7 +1454,7 @@ internal object DraftAssessmentEngine {
                 scene.removeSuffix("돌아보면,") + "함께 살펴봅니다."
             scene.endsWith("보면,") ->
                 scene.removeSuffix("보면,") + "살펴봅니다."
-            else -> "이 영역에서는 ${domain}과 관련된 일상 장면을 중심으로 살펴봅니다."
+            else -> "이 영역과 연결되는 일상 장면을 중심으로 살펴봅니다."
         }
     }
 
@@ -1739,9 +1739,10 @@ internal object DraftAssessmentEngine {
         if (domain.scoredCount < 3) {
             // Keep the item-level evidence limitation, but anchor it in this
             // facet's actual life scene instead of repeating one generic opener.
+            val scene = if (professional) professionalStoryScene(domain.domain) else storyScene(domain.domain)
+            val separator = if (professional) "\n" else " "
             return listOfNotNull(
-                storyScene(domain.domain),
-                limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian),
+                "$scene$separator${limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian)}",
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
