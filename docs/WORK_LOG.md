@@ -21736,3 +21736,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 줄바꿈 구분을 문자열 리터럴 `"\\n"`로 바로잡고 제목을 자연스러운 한국어 `반응 시간`으로 교정했다. 해석 로직과 측정 데이터는 변경하지 않았다.
 - 결과 커밋: `30d58dd7e5f3966875eec56c21610f00762f4338`.
 - 검증 상태: 정적 소스 재확인 완료, 컴파일·테스트·CI는 미실행.
+
+
+### 2026-12-27 23:03:55 KST — Draft 18개 검사별 도입 목소리 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE Draft 18개 검사 리포트 품질 테스트.
+- 대형 기능 모듈: 검사별 일반·전문 도입 프레임의 고유성 검증.
+- 작은 세부 모듈: `DraftAssessmentBankTest.everyDraftAssessmentHasItsOwnGeneralAndProfessionalReadingFrameVoice`.
+- 사용자 요청/이유: 첫 문장·검사별 목소리가 비슷해지는 현상을 재발 방지하고, 모든 Draft 검사에 서로 구별되는 일반·전문 도입을 보장한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `3d672e910bb36c7de7cc78c1ce597430b8273780`.
+- 변경: ACTIVE Draft 18개 route 각각에 일반판/전문판 도입 제목이 존재하고 각 집합 내 18개가 모두 고유한지 검증한다. 관계·감정·발달·음주·시간 관련 검사에서 주제에 맞는 제목이 연결되는지도 확인한다.
+- 결과 커밋: `59f929b3137b6459463728ee9a6fd0a00d21e3ca`.
+- 검증 상태: 테스트 소스 저장 완료. CI 미실행/미확인; 성공으로 간주하지 않는다.
