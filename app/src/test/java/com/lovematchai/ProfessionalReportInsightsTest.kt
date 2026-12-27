@@ -113,6 +113,59 @@ class ProfessionalReportInsightsTest {
         assertTrue(mixedInsight.measures.isEmpty())
     }
 
+
+    @Test
+    fun allSixtyThreeEvidenceMappingsReferenceRealQuestionBankIds() {
+        val bankIds = OneStageQuestionBank.all.map { it.id }.toSet() +
+            DraftAssessmentBank.tests.flatMap { test -> test.questions.map { it.id } }
+        val mappedIds = ProfessionalReportQuestionCatalog.evidenceIdsByRoute.values.flatten().flatten().toSet()
+
+        assertEquals(21, ProfessionalReportQuestionCatalog.evidenceIdsByRoute.size)
+        assertTrue(mappedIds.isNotEmpty())
+        assertTrue(mappedIds.subtract(bankIds).isEmpty())
+    }
+
+    @Test
+    fun questionCardsFilterMeasuresByTheirMappedEvidenceAndShowCoverage() {
+        val sections = listOf(
+            ArchivedReportSection("주의 유지", 3, 5, commonLines = listOf("자기보고 응답 평균 · 1.20 / 4"), signal = 1.2,
+                evidenceIds = listOf("ADHD-01", "ADHD-02", "ADHD-03")),
+            ArchivedReportSection("정리·작업기억", 3, 5, commonLines = listOf("자기보고 응답 평균 · 2.10 / 4"), signal = 2.1,
+                evidenceIds = listOf("ADHD-04", "ADHD-05", "ADHD-06")),
+            ArchivedReportSection("시작·마무리", 3, 5, commonLines = listOf("자기보고 응답 평균 · 3.10 / 4"), signal = 3.1,
+                evidenceIds = listOf("ADHD-07", "ADHD-08", "ADHD-09")),
+            ArchivedReportSection("활동 조절", 3, 5, commonLines = listOf("자기보고 응답 평균 · 1.50 / 4"), signal = 1.5,
+                evidenceIds = listOf("ADHD-10", "ADHD-11", "ADHD-12")),
+            ArchivedReportSection("즉각 반응·충동 조절", 3, 5, commonLines = listOf("자기보고 응답 평균 · 2.70 / 4"), signal = 2.7,
+                evidenceIds = listOf("ADHD-13", "ADHD-14", "ADHD-15")),
+            ArchivedReportSection("기다림·전환", 3, 5, commonLines = listOf("자기보고 응답 평균 · 2.00 / 4"), signal = 2.0,
+                evidenceIds = listOf("ADHD-16", "ADHD-17", "ADHD-18"))
+        )
+        val insights = ProfessionalReportInsightBuilder.build(record(115, sections))
+
+        assertEquals(listOf("주의 유지"), insights[0].measures.map { it.title })
+        assertTrue(insights[0].evidenceNote.contains("3/5개"))
+        assertEquals(
+            setOf("정리·작업기억", "시작·마무리", "기다림·전환"),
+            insights[1].measures.map { it.title }.toSet()
+        )
+        assertTrue(insights[1].comparison.contains("순위"))
+        assertEquals(18, insights[2].evidenceIds.size)
+        assertTrue(insights[2].evidenceNote.contains("18/30개"))
+    }
+
+    @Test
+    fun questionSpecificPersonalInterpretationIsSuppressedBelowThreeDirectEvidenceItems() {
+        val sections = listOf(
+            ArchivedReportSection("기분과 흥미", 2, 5, commonLines = listOf("빈도 · 증상 경험·생활 영향"),
+                ordinalSignal = 2, evidenceIds = listOf("MOOD-01", "MOOD-02"))
+        )
+        val insight = ProfessionalReportInsightBuilder.build(record(118, sections)).first()
+
+        assertTrue(insight.personalAnswer.contains("근거가 2개로 충분하지 않아"))
+        assertTrue(insight.evidenceNote.contains("2/18개"))
+    }
+
     @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
