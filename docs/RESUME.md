@@ -363,3 +363,13 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 글꼴 배율에 따라 카드 높이를 늘리고 내부 내용을 전체 높이에 맞춰 배치하도록 보완했다.
 - 최신 CI #3390 / `52047580614`는 마지막 확인 시 in_progress. 성공 여부를 확인한 뒤 후속 작업을 진행한다.
 - 상세: `docs/CURRENT_WORK_STATE.md` 14-32~14-33, `docs/WORK_LOG.md` 최신 항목.
+
+
+## 2026-12-27 개인별 시그니처 배경 데이터 연결 최신 포인터
+
+- 최신 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-32~14-34.
+- 검사별 기존 21종 벡터 작품 위에 실제 보고서의 영역 신호·응답량에서 계산한 결정적 시드를 연결했다. 시드에 따라 배경 곡선과 입자 위치가 달라진다.
+- Draft 18개·OneStage 3개·보관함 상세가 같은 시드 함수를 공유하므로 동일한 저장 결과는 재열람 시 같은 배경을 재현한다.
+- 테스트: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues`.
+- 최신 코드/테스트 SHA `64d3cce76872339fb8be70628d1d3df24244514e`, CI #3406 / `52047887065`는 마지막 확인 시 in_progress.
+- 다음: CI 결과 확인 후 필요시 수정. 실제 기기 카드 렌더링·큰 글꼴·공유 캡처 확인은 APK 빌드와 별도로 수행한다.
