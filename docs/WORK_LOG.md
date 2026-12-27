@@ -19873,3 +19873,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋: OneStage `cb1d0715833ffe2344d383f2b653094f54873501`; Draft `b6e3860a55a2e1b56d51bbacc65202430092f3f1`.
 - 테스트 커밋: `e1140b555993fce52b7b2eaf7ac00c85adc8d11a`, `6102b5585194a51963b196dba71bb4f9ee1bfb7e`, `b238c3d4aa117fc2f9042f4116c8d641f659e80f`.
 - 검증 상태: 실패 로그의 테스트명·행 번호를 확인하고 원인을 수정했다. 후속 CI run `52072973128`은 위 마지막 자폐 일반 프레임 보완 이전 커밋을 대상으로 실행 중이며, 최신 변경 포함 CI 결과를 별도 확인한다. APK packaging·실기기 렌더링 없음.
+
+
+
+## 2026-12-27 16:08:53 KST — CURRENT_WORK_STATE 14-71 리포트 감사 재개 상태 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 현재 작업 묶음의 재개 상태 문서.
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 42개 리포트 전수 감사.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-71절.
+- 사용자 요청/이유: 검사별 서술형과 일반·전문 차별화 검증을 이어가고 CI 실패·수정·대기 상태를 다음 재개 시 정확히 파악한다.
+- 변경: Draft 일반 도입부 중복 제거, route 135 해석 경계 복원, OneStage 전문 영역별 측정 근거 도입 및 회귀 테스트 조정, CI 실패 원인과 최신 대기 run을 정리했다.
+- 기준 HEAD: `afdc66cf523b63dbf56e64a0d6c966df78ccde2d`.
+- 결과 커밋: `ee89e3d8e033a763668082a7797fe819b378af6e`.
+- 검증 상태: 문서 저장 확인. 최신 CI run `52073039031` 진행 중.
