@@ -730,3 +730,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 코드 반영: 영역별 측정 카드 `27864b2d23014b225c8149920d4fe8d7438184ba`; 본문 문단 카드 `0d1cb0798573ec837d528b6097bf2b9bfd028dbb`.
 - CI: 측정 카드 SHA run #3425 / `52048596692`, 본문 카드 SHA run #3427 / `52048704853`, 현재 문서·로그 포함 HEAD run #3428 / `52048741786`; 갱신 시점에는 모두 진행 중이다.
 - 미검증: 실제 Android 기기에서 카드 간격·글꼴 배율·긴 본문 스크롤·공유 캡처 구도 확인.
+
+
+## 리포트 시각 체계 — 기존 시그니처 유지 및 적응형 편집 디자인 (2026-12-28 08:17:12 KST)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 변경/경계 |
+|---|---|---|---|---|
+| ACTIVE 21개 결과 및 내 리포트(11) 상세 | 시그니처 표지·완료율 | NeonReportOverview, ReportOverviewCount, reportUsesStackedLayout | app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt | 기존 개인별 시그니처·측정 seed 보존, 가변 높이 및 적응형 제목/아트/완료율 |
+| 동일 | 일반·전문 서술 | NeonReportNarrativeCard, reportNarrativeParts, NeonReportSectionFrame | app/src/main/java/com/lovematchai/AssessmentArchive.kt | 실제 제목/본문 계층, 기존 원문 및 순서·안전 문구 보존, 장식 번호 제거 |
+| 동일 | 측정 그래프 및 전문 Q&A | NeonReportMetricTile, NeonReportMetricLabel, PreferenceSpectrum, NeonPreferenceHighlight, NeonReportDataVisual, NeonReportProfessionalQuestions | app/src/main/java/com/lovematchai/NeonReportVisuals.kt, app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt | 레이더 대응 번호 및 기존 측정값/단위/범례/근거/자료·비진단 경계 보존, 좁은 폭/큰 글자 값 가독성, 독립 평균 카드 중복 억제 |
+
+- 소스 f44d893b9b1fbabf261d17e4aa37af4bfc255c23, 3a07493396210ebababfc9a469fcda0c7235c547; #4435 success, #4437 in_progress. 실제 기기 렌더/글자 배율/스크롤/캡처 미검수, 중간 APK 없음.
