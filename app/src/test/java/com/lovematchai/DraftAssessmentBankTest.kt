@@ -1365,11 +1365,13 @@ class DraftAssessmentBankTest {
                         DraftSignalMeaning.PERSONAL_RESOURCE.name,
                         DraftSignalMeaning.CONTEXT_ONLY.name,
                         DraftSignalMeaning.SAFETY_CHECK.name
-                    )
+                    ) &&
+                    !(test.route == Theme2Routes.BPD_TEST &&
+                        facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name &&
+                        facet.metric == EvidenceMetric.AGREEMENT)
             }
-            val actualDistributions = Regex(
-                "(?:같은 기준으로 산출한 \\d+개 지표는|동일한 5단계 동의 범주에서 \\d+개 응답은)"
-            ).findAll(result.professionalText).count()
+            val actualDistributions = Regex("같은 기준으로 산출한 \\d+개 지표는")
+                .findAll(result.professionalText).count()
             assertEquals("${test.title} should report one distribution per sufficiently answered domain",
                 expectedDistributions, actualDistributions)
             assertFalse("${test.title} should not repeat the same min/max range in a reflection paragraph",
