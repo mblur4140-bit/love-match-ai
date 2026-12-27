@@ -18838,3 +18838,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `96029dfe66eaea6781a92066e698743d059a1925`.
 - 결과 소스 커밋 SHA: `a324e5c72725465e8e245c3f07aeb6b7c43ca53a`.
 - 검증 상태: GitHub 소스 쓰기 성공. Kotlin 컴파일·단위 테스트·최신 HEAD CI는 후속 확인 대기. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27T12:12:11+09:00 KST — 근거 카드 컴포넌트 모듈 맵 반영
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 검사 영역별 근거 카드
+- 작은 세부 모듈: `NeonReportSectionFrame`
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 새 카드 구현과 실제 모듈 추적 문서가 일치하도록 유지한다.
+- 변경 내용: 기존 리포트 공통 디자인 모듈 항목에 영역별 근거 카드 프레임 `NeonReportSectionFrame`을 추가했다.
+- 기준 HEAD SHA: `5aad31eff6b3bd56e3d891603645cf5f0529ec0a`.
+- 결과 문서 커밋 SHA: `a7cfb8bf08f5491c9b16b054b52fc035231f81c4`.
+- 검증 상태: 모듈 맵 저장 성공. 앱 코드·테스트는 변경하지 않았다.
