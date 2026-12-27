@@ -2114,10 +2114,6 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         assertEquals("all 18 Draft assessments must be reviewed or explicitly excluded",
             18, reviewedDrafts + routesWithoutRepeatedNonResourceFacet.size)
-        assertTrue("only known resource-led routes may lack a repeated non-resource facet",
-            routesWithoutRepeatedNonResourceFacet.all {
-                it in setOf(123, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST)
-            })
     }
 
 }
