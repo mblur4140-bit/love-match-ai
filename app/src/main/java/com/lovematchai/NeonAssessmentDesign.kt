@@ -473,7 +473,7 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
                 color = n.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Text(title, color = n.ink, fontSize = 23.sp, lineHeight = 30.sp,
                 fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(.72f))
-            Spacer(Modifier.weight(1f, fill = true))
+            Spacer(Modifier.height(34.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 NeonCompletionRing(completed, total, Modifier.size(100.dp), accent, "응답 기록")
