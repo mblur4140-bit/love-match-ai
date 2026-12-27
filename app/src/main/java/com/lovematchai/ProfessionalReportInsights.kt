@@ -355,9 +355,9 @@ internal object ProfessionalReportQuestionCatalog {
             ids("SE-", 5..8, 18..18)
         ),
         124 to listOf(
-            ids("STR-", 1..8, 17..18),
-            ids("STR-", 13..16, 20..20),
-            ids("STR-", 9..12, 19..19)
+            ids("STR-", 1..20),
+            ids("STR-", 1..12, 17..19),
+            ids("STR-", 5..12, 18..19)
         ),
         125 to listOf(
             ids("BO-", 1..8, 17..18),
@@ -850,7 +850,7 @@ internal object ProfessionalReportInsightBuilder {
         measures: List<ProfessionalReportMeasure>,
         expectedIds: Set<String>
     ): List<ProfessionalReportMeasure> {
-        if (record.route in setOf(114, 115, 116, 122)) return measures
+        if (record.route in setOf(114, 115, 116, 122, 124)) return measures
         if (record.answerEvidence.isNotEmpty()) {
             val comparableKeys = measures.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }.keys
