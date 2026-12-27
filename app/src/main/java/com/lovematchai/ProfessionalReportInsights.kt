@@ -3,6 +3,7 @@ package com.lovematchai
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -785,6 +787,31 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
             }
             Text("전문 해설", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(insight.expertNote, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        }
+    }
+    val uriHandler = LocalUriHandler.current
+    val sources = ProfessionalReportExpertSources.forRoute(record.route)
+    if (sources.isNotEmpty()) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Color(0xFF101F39), RoundedCornerShape(16.dp))
+                .border(1.dp, n.violet.copy(alpha = .28f), RoundedCornerShape(16.dp))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Text("전문 해설 참고 자료", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("아래 자료는 각 주제의 일반적인 심리·건강 정보를 설명합니다. 이 앱의 자체 검사 타당도나 개인의 진단을 입증하는 자료는 아닙니다.",
+                color = n.muted, fontSize = 10.sp, lineHeight = 15.sp)
+            sources.forEach { source ->
+                Column(
+                    Modifier.fillMaxWidth().clickable { uriHandler.openUri(source.url) },
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text("${source.publisher} · ${source.title}", color = n.cyan, fontSize = 11.sp, lineHeight = 16.sp,
+                        fontWeight = FontWeight.SemiBold)
+                    Text(source.scopeNote, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
+                }
+            }
         }
     }
 }

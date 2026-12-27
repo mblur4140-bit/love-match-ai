@@ -261,6 +261,19 @@ class ProfessionalReportInsightsTest {
 
 
     @Test
+    fun expertSourcesCoverAllTwentyOneRoutesAndStateTheirLimits() {
+        assertEquals(21, ProfessionalReportExpertSources.all.keys.size)
+        assertEquals(ProfessionalReportQuestionCatalog.byRoute.keys, ProfessionalReportExpertSources.all.keys)
+        ProfessionalReportExpertSources.all.values.flatten().forEach { source ->
+            assertTrue(source.url.startsWith("https://"))
+            assertTrue(source.title.isNotBlank())
+            assertTrue(source.publisher.isNotBlank())
+            assertTrue(source.scopeNote.contains("검사"))
+        }
+    }
+
+
+    @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())

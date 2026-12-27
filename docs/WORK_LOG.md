@@ -23325,3 +23325,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `7c805b0adaf5527b73c9241a4c6e8d151d1d5d2e`.
 - 결과 커밋 SHA: atomic test/log commit (아래 GitHub commit SHA).
 - 검증 상태: CI #4232는 컴파일 성공, 585개 테스트 중 1개 fixture 실패. 본 수정 후 CI 재실행 대기.
+
+
+### 2026-12-28 05:42:00 KST — 21개 전문 Q&A의 검증 가능한 참고자료 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트
+- 대형 기능 모듈: 전문 Q&A의 전문가 해설·출처 표시
+- 작은 세부 모듈: ProfessionalReportExpertSources, 참고자료 클릭 행, route별 출처 범위 제한 테스트
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, app/src/main/java/com/lovematchai/ProfessionalReportExpertSources.kt, app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/REPORT_21_EXPERT_SOURCES.md, docs/WORK_LOG.md
+- 변경 이유: 63개 질문의 전문가 해설이 일반적 주의 문구에 머물지 않도록 공신력 있는 심리·건강 자료를 검사별로 연결하되, 참고자료가 앱 자체검사의 타당도나 진단을 증명하는 것처럼 오해되지 않게 한다.
+- 변경 내용: 21개 검사별 APA/NIMH/NHS/WHO/CDC/NIAAA 등 공식·전문 출처를 route별로 매핑했다. 전문 Q&A 하단에 링크와 해당 자료가 뒷받침하는 범위·뒷받침하지 않는 범위를 표시한다. 인구 규준·백분위·진단 근거로 사용하지 않는다는 공통 한계를 명시하고, 21개 route 전체 출처 보유·HTTPS·범위 설명 테스트를 추가했다.
+- 기준 커밋 SHA: a8e455bab461c5048d4d49c81a2b877332c75adf.
+- 결과 커밋 SHA: atomic source/test/docs/log commit (아래 GitHub commit SHA).
+- 검증 상태: 외부 출처 링크·범위의 1차 확인 완료. CI 실행 및 화면 링크 동작 확인 대기. APK·실기기 QA 미실시.
