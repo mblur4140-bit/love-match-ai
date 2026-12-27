@@ -82,7 +82,7 @@ class AssessmentNarrativePlannerTest {
         assertTrue(highHigh.second.contains("친밀감 회피는 12/12개 점수화 항목"))
 
         val highLow = report(4, 0)
-        assertTrue(highLow.first.contains("연결·확인을 찾는 반응은 높은 편"))
+        assertTrue("attachment highLow general: ${highLow.first}", highLow.first.contains("연결·확인을 찾는 반응은 높은 편"))
         assertFalse(highLow.first.contains("거리를 두고 싶은 반응이 함께 높게"))
 
         val lowHigh = report(0, 4)
