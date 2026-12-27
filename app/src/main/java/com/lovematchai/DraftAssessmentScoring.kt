@@ -1712,7 +1712,7 @@ internal object DraftAssessmentEngine {
             domain.metric == EvidenceMetric.OBSERVATION_COUNT ->
                 "주변에서 관찰한 횟수이며, 본인의 경험 횟수와는 구분합니다."
             domain.metric == EvidenceMetric.AGREEMENT && domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                "동의 범주는 자기보고된 특성·패턴의 수준이며, 행동 빈도나 진단을 뜻하지 않습니다."
+                "동의 범주는 특성·패턴에 대한 자기평가 수준이며, 행동 빈도나 진단을 뜻하지 않습니다."
             domain.metric == EvidenceMetric.AGREEMENT ->
                 "설명에 대한 자기보고 동의이며, 실제 행동 빈도나 진단을 뜻하지 않습니다."
             domain.metric == EvidenceMetric.IMPACT ->
