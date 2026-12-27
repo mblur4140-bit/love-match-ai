@@ -118,7 +118,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
 
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(18.dp),
+        contentPadding = PaddingValues(if(Theme2Design.active) 16.dp else 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -159,9 +159,9 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     border = androidx.compose.foundation.BorderStroke(if (Theme2Design.active) 1.dp else 0.dp, if (Theme2Design.active) NeonAssessmentDesign.outline else Color.Transparent),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (Theme2Design.active) 3.dp else 0.dp)
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(if(Theme2Design.active) 16.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            if (Theme2Design.active) NeonSymbol("book", Modifier.size(34.dp))
+                            if (Theme2Design.active) NeonVectorMedallion("book", Modifier.size(44.dp))
                             Text(appText("새 문의 작성"), color = ink, fontWeight = FontWeight.Bold, style=if(Theme2Design.active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)
                         }
                         Text(appText("문의 유형"), color = ink.copy(alpha = .7f), style = MaterialTheme.typography.labelMedium)
@@ -212,7 +212,7 @@ internal fun CustomerSupportScreen(connection: SupabaseConnection, modifier: Mod
                     }
                 }
             }
-            item { Text(appText("내 문의 내역"), color = ink, fontWeight = FontWeight.Bold) }
+            item { Text(appText("내 문의 내역"), color = ink, fontWeight = FontWeight.Bold, style = if(Theme2Design.active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge) }
             items((0 until tickets.length()).mapNotNull { tickets.optJSONObject(it) }) { ticket ->
                 Card(
                     onClick = { openTicket(ticket) },

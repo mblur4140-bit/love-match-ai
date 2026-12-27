@@ -28,6 +28,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -511,9 +512,10 @@ internal fun AssessmentArchiveScreen(
     val progress = remember(assessmentVisibility, session.records) {
         assessmentArchiveProgress(assessmentVisibility, session.records, includeTestCompletions = BuildConfig.DEBUG)
     }
-    LazyVerticalGrid(columns = GridCells.Adaptive(minSize = 144.dp), state = gridState,
+    val largeText = LocalDensity.current.fontScale > 1.2f
+    LazyVerticalGrid(columns = if(largeText) GridCells.Fixed(1) else GridCells.Adaptive(minSize = 154.dp), state = gridState,
         modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(9.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        horizontalArrangement = Arrangement.spacedBy(11.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -547,19 +549,19 @@ internal fun AssessmentArchiveScreen(
             val r = card.report
             val professional = card.kind == ArchiveReportKind.PROFESSIONAL
             val accent = if(professional) n.violet else n.cyan
-            val shape=RoundedCornerShape(15.dp)
-            Column(Modifier.fillMaxWidth().heightIn(min=132.dp).clip(shape)
+            val shape=n.cardShape
+            Column(Modifier.fillMaxWidth().heightIn(min=146.dp).clip(shape)
                 .background(Brush.verticalGradient(listOf(accent.copy(alpha=.16f),n.surface,n.background)))
-                .border(1.dp,Brush.linearGradient(listOf(accent.copy(alpha=.95f),n.outline)),shape)
+                .border(1.dp,Brush.verticalGradient(listOf(accent.copy(alpha=.78f),n.outline)),shape)
                 .clickable(role=Role.Button,onClick={ selectedKind=card.kind.name; selectedId=r.id })
-                .padding(10.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                .padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     NeonVectorMedallion(r.art,Modifier.size(35.dp))
                     Text(card.kind.label,color=accent,fontSize=12.sp,lineHeight=16.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
                     NeonSymbol(if(professional) "report_pro" else "book",Modifier.size(19.dp),tint=accent)
                 }
-                Text(r.title,color=n.ink,fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.Bold)
+                Text(r.title,color=n.ink,fontSize=15.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold)
                 Text(archiveDate(r.createdAt),color=n.muted,fontSize=11.sp)
                 HorizontalDivider(color=accent.copy(alpha=.22f))
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {

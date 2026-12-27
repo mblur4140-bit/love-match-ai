@@ -51,6 +51,8 @@ internal object NeonAssessmentDesign {
     val pink = Color(0xFFF5A3E8)
     val outline = Color(0xFF375779)
     val action = Brush.horizontalGradient(listOf(cyan, Color(0xFF8CDFFF), violet))
+    val cardShape = RoundedCornerShape(20.dp)
+    val panelShape = RoundedCornerShape(22.dp)
     fun accent(art: String) = when (art) {
         "adhd", "loop", "sleep", "trauma", "sensory" -> violet
         "mood", "anxiety", "burnout", "panic", "social" -> blue
@@ -186,20 +188,28 @@ internal fun NeonSymbol(art: String, modifier: Modifier = Modifier, tint: Color?
     }
 }
 
+/** Presentation-only column count; preserve card order and all available items. */
+internal fun neonCardColumns(widthDp: Float, fontScale: Float): Int =
+    if (widthDp < 320f || fontScale > 1.2f) 1 else 2
+
 @Composable
 internal fun NeonAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val n=NeonAssessmentDesign
-    val shape=RoundedCornerShape(26.dp)
-    Button(onClick=onClick, enabled=enabled, modifier=modifier.heightIn(min=52.dp).background(if(enabled)n.action else Brush.horizontalGradient(listOf(n.surfaceSoft,n.surface)),shape),
+    val shape=RoundedCornerShape(18.dp)
+    Button(onClick=onClick, enabled=enabled, modifier=modifier.heightIn(min=54.dp).clip(shape).border(1.dp, if(enabled) n.cyan.copy(alpha=.45f) else n.outline, shape).background(if(enabled)n.action else Brush.horizontalGradient(listOf(n.surfaceSoft,n.surface)),shape),
         shape=shape, colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=n.background,disabledContainerColor=Color.Transparent,disabledContentColor=n.muted)) {
-        Text(text, fontWeight=FontWeight.ExtraBold, fontSize=15.sp, textAlign=TextAlign.Center)
+        Text(text, fontWeight=FontWeight.ExtraBold, fontSize=15.sp, lineHeight=21.sp, textAlign=TextAlign.Center)
     }
 }
 
 @Composable
 internal fun NeonPanel(modifier: Modifier = Modifier, accent: Color = NeonAssessmentDesign.outline, content: @Composable ColumnScope.()->Unit) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Brush.verticalGradient(listOf(NeonAssessmentDesign.surfaceSoft,NeonAssessmentDesign.surface)))
-        .border(1.dp,accent.copy(alpha=.85f),RoundedCornerShape(18.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
+    val n = NeonAssessmentDesign
+    val shape = n.panelShape
+    Column(modifier.fillMaxWidth().clip(shape)
+        .background(Brush.verticalGradient(listOf(n.surfaceSoft,n.surface)))
+        .border(1.dp,Brush.verticalGradient(listOf(accent.copy(alpha=.78f),n.outline.copy(alpha=.60f))),shape)
+        .padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
 }
 
 /** Compact service introduction; the route title is already in the top bar. */
@@ -230,15 +240,18 @@ internal fun NeonBrand(modifier: Modifier = Modifier, compact: Boolean = false) 
 
 @Composable
 internal fun NeonFeaturedCard(title:String,subtitle:String,art:String,onClick:()->Unit,modifier:Modifier=Modifier,status:String?=null) {
-    val a=NeonAssessmentDesign.accent(art);val shape=RoundedCornerShape(17.dp)
-    Column(modifier.heightIn(min=166.dp).clip(shape)
-        .background(Brush.verticalGradient(listOf(a.copy(alpha=.17f),NeonAssessmentDesign.surface,NeonAssessmentDesign.background)))
-        .border(1.25.dp,Brush.linearGradient(listOf(a.copy(alpha=.94f),NeonAssessmentDesign.outline,NeonAssessmentDesign.violet.copy(alpha=.52f))),shape)
-        .clickable(role=Role.Button,onClick=onClick).padding(12.dp),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)){
-        NeonVectorMedallion(art,Modifier.size(78.dp),a)
-        Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.ExtraBold,fontSize=15.sp,textAlign=TextAlign.Center,lineHeight=19.sp)
-        Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=12.sp,textAlign=TextAlign.Center,lineHeight=17.sp)
+    val n=NeonAssessmentDesign
+    val a=n.accent(art);val shape=n.cardShape
+    Column(modifier.heightIn(min=180.dp).clip(shape)
+        .background(Brush.verticalGradient(listOf(a.copy(alpha=.19f),n.surface,n.background)))
+        .border(1.dp,Brush.verticalGradient(listOf(a.copy(alpha=.82f),n.outline.copy(alpha=.70f))),shape)
+        .clickable(role=Role.Button,onClick=onClick).padding(horizontal=13.dp,vertical=15.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(7.dp)){
+        Box(Modifier.size(82.dp),contentAlignment=Alignment.Center) {
+            NeonVectorMedallion(art,Modifier.size(80.dp),a)
+        }
+        Text(title,color=n.ink,fontWeight=FontWeight.ExtraBold,fontSize=16.sp,textAlign=TextAlign.Center,lineHeight=22.sp)
+        Text(subtitle,color=n.muted,fontSize=13.sp,textAlign=TextAlign.Center,lineHeight=19.sp)
         if(status!=null)Text(status,modifier=Modifier.background(a.copy(alpha=.12f),RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
             color=a,fontSize=11.sp,lineHeight=15.sp,fontWeight=FontWeight.SemiBold)
     }
@@ -246,18 +259,24 @@ internal fun NeonFeaturedCard(title:String,subtitle:String,art:String,onClick:()
 
 @Composable
 internal fun NeonMenuRow(title:String,subtitle:String,art:String,status:String,onClick:()->Unit,enabled:Boolean=true) {
-    val a=NeonAssessmentDesign.accent(art);val shape=RoundedCornerShape(15.dp)
-    Row(Modifier.fillMaxWidth().clip(shape)
-        .background(Brush.horizontalGradient(listOf(a.copy(alpha=.09f),NeonAssessmentDesign.surface)))
-        .border(1.dp,Brush.horizontalGradient(listOf(if(enabled)a.copy(alpha=.66f) else NeonAssessmentDesign.outline,NeonAssessmentDesign.outline)),shape)
-        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-        NeonVectorMedallion(art,Modifier.size(47.dp),a)
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-            Text(title,color=NeonAssessmentDesign.ink,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=21.sp)
-            Text(subtitle,color=NeonAssessmentDesign.muted,fontSize=12.sp,lineHeight=17.sp)
+    val n=NeonAssessmentDesign
+    val a=n.accent(art);val shape=n.cardShape
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = neonCardColumns(maxWidth.value, LocalDensity.current.fontScale) == 1
+        Row(Modifier.fillMaxWidth().heightIn(min=76.dp).clip(shape)
+            .background(Brush.horizontalGradient(listOf(a.copy(alpha=.11f),n.surface)))
+            .border(1.dp,Brush.horizontalGradient(listOf(if(enabled)a.copy(alpha=.55f) else n.outline,n.outline)),shape)
+            .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(12.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+            NeonVectorMedallion(art,Modifier.size(49.dp),a)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+                Text(title,color=n.ink,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=22.sp)
+                Text(subtitle,color=n.muted,fontSize=13.sp,lineHeight=19.sp)
+                if(stacked) Text(status,color=if(enabled)a else n.muted,fontSize=12.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold)
+            }
+            if(!stacked) Text(status,color=if(enabled)a else n.muted,fontSize=12.sp,lineHeight=17.sp,
+                textAlign=TextAlign.End,fontWeight=FontWeight.Bold)
         }
-        Text(status,color=if(enabled)a else NeonAssessmentDesign.muted,fontSize=11.sp,lineHeight=15.sp,
-            textAlign=TextAlign.End,fontWeight=FontWeight.Bold)
     }
 }
 
@@ -326,32 +345,33 @@ internal fun NeonCompletionRing(completed:Int,total:Int,modifier:Modifier=Modifi
 internal fun NeonAssessmentIntro(title: String, description: String, art: String) {
     val n = NeonAssessmentDesign
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        NeonSymbol(art, Modifier.size(132.dp))
-        Text(title, color = n.ink, fontSize = 24.sp, lineHeight = 30.sp,
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val accent = n.accent(art)
+        NeonVectorMedallion(art, Modifier.size(126.dp), accent)
+        Text(title, color = n.ink, fontSize = 25.sp, lineHeight = 33.sp,
             fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
         if (description.isNotBlank()) Text(description, color = n.muted, fontSize = 14.sp,
-            lineHeight = 21.sp, textAlign = TextAlign.Center)
+            lineHeight = 23.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 internal fun NeonQuestionChoice(label: String, text: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
     val n = NeonAssessmentDesign
-    val shape = RoundedCornerShape(15.dp)
+    val shape = n.cardShape
     val fill by animateColorAsState(if(selected) n.surfaceSoft else n.surface,animationSpec=tween(190),label="choiceFill")
     val stroke by animateColorAsState(if(selected) accent else n.outline,animationSpec=tween(190),label="choiceStroke")
     Card(modifier = Modifier.fillMaxWidth().clip(shape)
         .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = shape, colors = CardDefaults.cardColors(containerColor = fill),
         border = BorderStroke(if (selected) 2.dp else 1.dp, Brush.linearGradient(listOf(stroke,if(selected) n.violet else stroke)))) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(13.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(horizontal=14.dp, vertical=15.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(30.dp).background(if (selected) accent else n.background, RoundedCornerShape(50)),
                 contentAlignment = Alignment.Center) {
                 Text(label, color = if (selected) n.background else accent, fontWeight = FontWeight.Bold)
             }
-            Text(text, color = n.ink, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.weight(1f))
+            Text(text, color = n.ink, fontSize = 16.sp, lineHeight = 24.sp, modifier = Modifier.weight(1f))
             if (selected) Canvas(Modifier.size(21.dp)) {
                 val path=Path().apply { moveTo(size.width*.15f,size.height*.52f);lineTo(size.width*.41f,size.height*.77f);lineTo(size.width*.86f,size.height*.22f) }
                 drawPath(path,accent.copy(alpha=.21f),style=Stroke(6.dp.toPx(),cap=StrokeCap.Round))
@@ -382,8 +402,8 @@ internal fun NeonQuestionProgress(domain: String, index: Int, answered: Int, tot
 @Composable
 internal fun NeonQuestionPrompt(prompt: String, accent: Color) {
     NeonPanel(accent = accent) {
-        Text(prompt, color = NeonAssessmentDesign.ink, fontSize = 19.sp, lineHeight = 28.sp,
-            fontWeight = FontWeight.ExtraBold)
+        Text(prompt, color = NeonAssessmentDesign.ink, fontSize = 20.sp, lineHeight = 31.sp,
+            fontWeight = FontWeight.Bold)
     }
 }
 

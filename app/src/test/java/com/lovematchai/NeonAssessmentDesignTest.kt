@@ -5,6 +5,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NeonAssessmentDesignTest {
+    @Test fun activeCardsAdaptToNarrowScreensAndLargeText() {
+        assertEquals(1, neonCardColumns(280f, 1f))
+        assertEquals(1, neonCardColumns(319f, 1f))
+        assertEquals(2, neonCardColumns(320f, 1f))
+        assertEquals(2, neonCardColumns(360f, 1.2f))
+        assertEquals(1, neonCardColumns(360f, 1.3f))
+        assertEquals(1, neonCardColumns(600f, 2f))
+    }
     @Test fun draftReportPresentationOmitsRepeatedTitleAndInstructions() {
         val narrative = "기분과 흥미 검사\n지난 2주 동안의 경험을 살펴봅니다.\n\n기분과 흥미에서는\n일상에서의 변화가 다르게 나타납니다."
         assertEquals(

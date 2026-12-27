@@ -200,11 +200,12 @@ internal fun AssessmentComparisonScreen(session:AssessmentArchiveSession,onBack:
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     NeonVectorMedallion(pair.comparison.art,Modifier.size(74.dp),n.cyan)
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                        Text(pair.comparison.title,color=n.ink,fontSize=21.sp,fontWeight=FontWeight.ExtraBold)
+                        Text(pair.comparison.title,color=n.ink,fontSize=23.sp,lineHeight=30.sp,fontWeight=FontWeight.ExtraBold)
                         Text("${group.records.size}건의 동일 검사 기록",color=n.muted,fontSize=13.sp)
                         if(pair.comparison.preview || pair.baseline.preview) Text("테스트 기록 비교",color=n.violet,fontSize=12.sp,fontWeight=FontWeight.Bold)
                     }
                 }
+                HorizontalDivider(color=n.outline.copy(alpha=.65f))
                 ComparisonDropdown("검사 선택",pair.comparison.title,groups.map{it.route.toString() to "${it.records.first().title} · ${it.records.size}건"}){ value->
                     wantedRoute=value.toInt();baselineId=null;comparisonId=null
                 }
@@ -216,7 +217,7 @@ internal fun AssessmentComparisonScreen(session:AssessmentArchiveSession,onBack:
                 ComparisonDropdown("비교 기록",description(pair.comparison),group.records.filter{it.id!=pair.baseline.id}.map{it.id to description(it)}){comparisonId=it;baselineId=pair.baseline.id}
             }
             NeonPanel {
-                Text("응답 범위",color=n.ink,fontSize=16.sp,fontWeight=FontWeight.Bold)
+                Text("응답 범위",color=n.ink,fontSize=18.sp,lineHeight=25.sp,fontWeight=FontWeight.Bold)
                 ComparisonMeter("기준","${pair.baseline.answered} / ${pair.baseline.total}",neonCompletionFraction(pair.baseline.answered,pair.baseline.total),n.cyan)
                 ComparisonMeter("비교","${pair.comparison.answered} / ${pair.comparison.total}",neonCompletionFraction(pair.comparison.answered,pair.comparison.total),n.violet)
             }

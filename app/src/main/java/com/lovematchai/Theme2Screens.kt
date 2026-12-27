@@ -432,15 +432,15 @@ private fun Theme2RoundAction(label: String, action: () -> Unit, artwork: Int? =
 internal fun Theme2BottomBar(selectedTab: Int, selectedRoot: Int = Theme2Routes.bottomSelected(selectedTab), onSelect: (Int) -> Unit) {
     val n=NeonAssessmentDesign
     val active=Theme2Routes.bottomSelected(selectedTab,listOf(selectedRoot))
-    val navShape=RoundedCornerShape(topStart=21.dp,topEnd=21.dp)
+    val navShape=RoundedCornerShape(topStart=25.dp,topEnd=25.dp)
     Surface(color=Color.Transparent,shape=navShape,border=BorderStroke(1.dp,
         Brush.verticalGradient(listOf(n.blue.copy(alpha=.55f),n.outline.copy(alpha=.52f))))) {
         Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(n.surfaceSoft.copy(alpha=.88f),n.background.copy(alpha=.96f))))
-            .padding(horizontal=7.dp,vertical=5.dp).selectableGroup(),
+            .padding(horizontal=9.dp,vertical=7.dp).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             listOf(Triple(0,"home","홈"),Triple(Theme2Routes.TESTS,"nav_test","검사"),Triple(11,"book","리포트"),Triple(16,"settings","설정")).forEach{(tab,art,label)->
                 val selected=active==tab
-                val shape = RoundedCornerShape(12.dp)
+                val shape = RoundedCornerShape(16.dp)
                 val tint = if (selected) n.cyan else n.muted
                 Column(Modifier.weight(1f).heightIn(min=54.dp).clip(shape)
                     .background(Brush.verticalGradient(if(selected) listOf(n.cyan.copy(alpha=.15f),n.violet.copy(alpha=.10f))
@@ -494,7 +494,7 @@ internal fun Theme2HomeScreen(
     val completed=remember(visibility,archive.records) { assessmentCompletedRoutes(visibility,archive.records,BuildConfig.DEBUG) }
     val progress=remember(visibility,archive.records) { assessmentArchiveProgress(visibility,archive.records,BuildConfig.DEBUG) }
     val next=nextVisibleAssessment(visibility,completed,includePublicDraftTests)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(17.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
             NeonBrand(Modifier.weight(1f),compact=true)
             if(isAdmin) TextButton(onClick=onAdmin){Text("관리자",color=n.cyan,fontSize=12.sp)}
@@ -503,9 +503,9 @@ internal fun Theme2HomeScreen(
             }
         }
         AssessmentHomeJourney(progress,archive.loading,next,onAssessment,onReports)
-        if(visibility.featured.any{it in visibility.visible}) Text("주요 검사",color=n.ink,fontSize=19.sp,fontWeight=FontWeight.ExtraBold)
+        if(visibility.featured.any{it in visibility.visible}) Text("주요 검사",color=n.ink,fontSize=21.sp,lineHeight=28.sp,fontWeight=FontWeight.ExtraBold)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val columns = if (maxWidth < 300.dp || LocalDensity.current.fontScale > 1.25f) 1 else 2
+            val columns = neonCardColumns(maxWidth.value, LocalDensity.current.fontScale)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 visibility.featured.filter { it in visibility.visible }.chunked(columns).forEach { routes ->
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -543,13 +543,13 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:Assess
     LaunchedEffect(categories.map { it.first }) {
         if(expanded.isNotEmpty() && categories.isNotEmpty() && categories.none{it.first==expanded}) expanded=categories.first().first
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(13.dp)){
         NeonCatalogSearch(query,{ query=it; if(it.isNotBlank()) all=true },"검사명 또는 분야 검색")
         NeonReportTabs(listOf("주요 검사","전체 검사"),if(all) 1 else 0,{all=it==1})
         if(!archive.loading) NeonReportTabs(AssessmentDiscoveryFilter.values().map{it.label},filterIndex,{filterIndex=it})
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            Text("검사 ${filtered.size}개",color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-            Text(if(archive.loading) "기록 확인 중" else "공개 검사 ${completed.size}/${visibility.visible.size}개 완료",color=n.muted,fontSize=11.sp)
+            Text("검사 ${filtered.size}개",color=n.ink,fontSize=17.sp,lineHeight=23.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            Text(if(archive.loading) "기록 확인 중" else "공개 검사 ${completed.size}/${visibility.visible.size}개 완료",color=n.muted,fontSize=12.sp,lineHeight=17.sp,textAlign=TextAlign.End,modifier=Modifier.weight(1f))
         }
         val row:@Composable (Int)->Unit={route->
             val e=AssessmentMenuCatalog.entry(route)
@@ -591,8 +591,8 @@ private fun Theme2TestCategoryRow(title: String, count: Int, expanded: Boolean, 
     val category=categoryVector(title)
     val art=category.art
     val accent=category.accent
-    val shape = RoundedCornerShape(14.dp)
-    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(shape)
+    val shape = n.cardShape
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape)
         .background(Brush.horizontalGradient(listOf(accent.copy(alpha=if(expanded) .18f else .09f),n.surface)))
         .border(1.dp, Brush.horizontalGradient(listOf(accent.copy(alpha=if(expanded) .9f else .48f),n.outline)), shape)
         .clickable(role = Role.Button, onClick = onClick)
@@ -1356,7 +1356,7 @@ internal fun Theme2SettingsScreen(accountEmail: String, sound: Boolean, onSound:
                 }
             }
         }
-        Text("서비스 안내", color = n.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text("서비스 안내", color = n.ink, fontSize = 18.sp, lineHeight=24.sp, fontWeight = FontWeight.Bold)
         NeonMenuRow("공지사항", "새로운 소식과 업데이트", "notice", "›", onNotice)
         NeonMenuRow("고객센터", "문의 및 개인정보 관련 안내", "support", "›", onSupport)
         OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),

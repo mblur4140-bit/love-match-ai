@@ -84,7 +84,7 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
 
     LazyColumn(
         modifier.fillMaxSize(),
-        contentPadding = PaddingValues(18.dp),
+        contentPadding = PaddingValues(if(Theme2Design.active) 16.dp else 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (!Theme2Design.active || selected == null) item {
@@ -149,13 +149,13 @@ internal fun AnnouncementScreen(connection: SupabaseConnection, modifier: Modifi
                     Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             val noticeArt = when(notice.optString("category")) { "update" -> R.drawable.theme2_scene_growth; "event" -> R.drawable.theme2_scene_couple; "maintenance" -> R.drawable.theme2_inner; else -> R.drawable.theme2_scene_chat }
-                            if (Theme2Design.active) NeonSymbol(when (notice.optString("category")) {
+                            if (Theme2Design.active) NeonVectorMedallion(when (notice.optString("category")) {
                                 "update" -> "book"; "event" -> "esteem"; "maintenance" -> "settings"; else -> "notice"
-                            }, Modifier.size(44.dp))
+                            }, Modifier.size(48.dp))
                             else Theme2Art(noticeArt, Modifier.size(58.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 if (!Theme2Design.active) Text("NBTI 종합심리검사 · NEWS", color = rose.copy(alpha = .78f), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
-                                Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold)
+                                Text(notice.optString("title"), color = ink, fontWeight = FontWeight.Bold, style = if(Theme2Design.active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)
                             }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),

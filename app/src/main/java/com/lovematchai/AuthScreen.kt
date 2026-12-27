@@ -586,9 +586,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             Modifier.fillMaxSize()
                 .statusBarsPadding().navigationBarsPadding().imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(15.dp)
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Spacer(Modifier.height(8.dp))
             NeonBrand(modifier = Modifier.fillMaxWidth())
@@ -599,9 +599,9 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
             )
 
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = n.surface.copy(alpha=.94f)),
+                modifier = Modifier.widthIn(max=480.dp).fillMaxWidth(),
+                shape = RoundedCornerShape(26.dp),
+                colors = CardDefaults.cardColors(containerColor = n.surface.copy(alpha=.97f)),
                 border = BorderStroke(1.dp,Brush.linearGradient(listOf(n.cyan.copy(alpha=.65f),n.outline,n.violet.copy(alpha=.52f))))
             ) {
                 Column(
@@ -616,7 +616,7 @@ fun AuthGate(content: @Composable (email: String, connection: SupabaseConnection
                         }),
                         color = n.ink,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.ExtraBold
                     )
                     Text(
                         appText(when (mode) {
