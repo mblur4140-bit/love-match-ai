@@ -1804,25 +1804,24 @@ internal object DraftAssessmentEngine {
         val hasFinalConsonant = last != null &&
             last in '\uAC00'..'\uD7A3' && (last.code - 0xAC00) % 28 != 0
         val metricSubject = metric + if (hasFinalConsonant) "은" else "는"
-        val valuePhrase = if (usesOrdinalMedian) {
+        val countPhrase = "${domain.scoredCount}/${domain.total}개"
+        val summaryVariant = domain.domain.hashCode() and 3
+        val metricSummary = if (usesOrdinalMedian) {
             val category = value.toInt()
-            val categoryParticle = if (category == 0 || category == 3) "으로" else "로"
-            "중앙 응답 범주가 ${category}${categoryParticle} 나타났습니다."
+            when (summaryVariant) {
+                0 -> "$metricSubject 중앙 응답 범주는 ${category}입니다. 점수화된 항목은 $countPhrase입니다."
+                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 중앙 범주는 ${category}로 나타났습니다."
+                2 -> "$countPhrase 항목의 $metric 응답을 보면, 중앙 범주는 ${category}입니다."
+                else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, $metricSubject 중앙 응답 범주는 ${category}입니다."
+            }
         } else {
-            "평균 ${String.format(Locale.US, "%.2f", value)}입니다."
-        }
-        val evidencePhrase = "점수화된 항목은 ${domain.scoredCount}/${domain.total}개입니다."
-        val metricSummary = when {
-            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
-                "$metricSubject $valuePhrase $evidencePhrase"
-            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                "$metricSubject $valuePhrase $evidencePhrase"
-            domain.metric == EvidenceMetric.IMPACT ->
-                "$evidencePhrase $metricSubject $valuePhrase"
-            domain.metric == EvidenceMetric.EXPERIENCE_INTENSITY ->
-                "$evidencePhrase $metricSubject $valuePhrase"
-            else ->
-                "$metricSubject $valuePhrase $evidencePhrase"
+            val mean = String.format(Locale.US, "%.2f", value)
+            when (summaryVariant) {
+                0 -> "$metricSubject 평균은 $mean입니다. 점수화된 항목은 $countPhrase입니다."
+                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 평균이 $mean로 나타났습니다."
+                2 -> "$countPhrase 항목의 $metric 값을 종합하면 평균은 $mean입니다."
+                else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, $metricSubject 평균은 $mean입니다."
+            }
         }
         val boundary = when {
             domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
