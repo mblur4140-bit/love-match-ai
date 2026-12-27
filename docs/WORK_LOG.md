@@ -21820,3 +21820,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 이력: run `52119696396`은 최초 도입 구현의 잘못된 Kotlin 줄바꿈 escape로 컴파일 실패. run `52119764853`, `52119814680`, `52120075683`, `52120124373`, `52120364602`는 기존 generic heading/부제 기대값을 새 생성 방식에 맞춰 갱신하는 과정의 테스트 실패였다. 해당 실패 원인과 후속 테스트 조정은 각각 앞선 로그에 기록했다.
 - 최종 검증: 코드·테스트 SHA `29d39238c9b7b2b873c6567a35c6afbcb743b9f4`의 run `52120446484` completed/success. 최신 로그 HEAD `cdd8cdc0d0fee28077cce9dff316012d36f323d5`의 run `52120476598` (run #4014) completed/success; canonical source 확인 및 `:app:testDebugUnitTest` 성공. APK 패키징 없음.
 - 미완료: 도입 제목 고유성은 자동 검증됐지만 문장 첫 문장·문단 전개·길이/호흡·비유·일상 장면의 실제 42개 출력 검수는 아직 진행해야 한다. OneStage 3개와 Draft 18개 전체의 최종 문장 승인으로 간주하지 않는다.
+
+
+### 2026-12-27 23:13:57 KST — CURRENT_WORK_STATE 14-101 리포트 문장력 작업 재개 상태 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트 작업 묶음의 상태 문서.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 품질 완결.
+- 작은 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-101.
+- 사용자 요청/이유: 사용자가 추가한 다섯 문장력 기준과 이번 도입부 변경·CI 결과·남은 전수 문장 검수 작업을 세션 재개 지점에 보존한다.
+- 수정 파일: `docs/CURRENT_WORK_STATE.md`.
+- 기준 SHA: `a0477538b9125e0d2601053145107f2a42b73159`.
+- 변경: Draft 18개 도입 제목 고유화 및 테스트/실행계획 반영, 실패·수정·최종 CI run, 21개 42출력 사람 검수 미완료 상태, 다음 작업 순서를 14-101에 추가했다.
+- 결과 커밋: `db2e14b3a8ec81ac3afb1c10b768644af66412b5`.
+- 검증 상태: 상태 문서 저장 확인. 이 문서 커밋의 CI 및 최신 HEAD 재확인은 후속으로 수행한다.
