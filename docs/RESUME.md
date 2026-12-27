@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114–116 3개 + Draft 118–135 18개) 전부 확인했다. 14-52의 Draft 14개 집계는 DraftAssessmentBank.kt 후반 route 132–135를 누락한 오류로 정정했다. 관리자 노출 설정·메뉴 카탈로그·검사 허브·보관함 저장 조건도 같은 21개 라우트와 일치한다. 최신 HEAD #3512 success. 상세 CURRENT_WORK_STATE 14-54. 다음은 21개 검사별 특별 발견 품질 매트릭스 작성 및 일반·전문 42개 생성 경로 감사다.
+ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114–116 3개 + Draft 118–135 18개) 전부 확인했다. 14-52의 Draft 14개 집계는 DraftAssessmentBank.kt 후반 route 132–135를 누락한 오류로 정정했다. 관리자 노출 설정·메뉴 카탈로그·검사 허브·보관함 저장 조건도 같은 21개 라우트와 일치한다. 최신 HEAD #3512 success. 상세 CURRENT_WORK_STATE 14-54. 21개 검사별 독자 질문 3개(총 63개) 1차 설계와 문항 ID·영역 연결을 완료했다. 데이터 충분성 1차 감사에서 Draft 공통 교차 domain 비교가 비활성임을 확인했다. 다음은 질문별 meaning/metric/context/safety/resource 규칙을 정밀 매핑하고 실제 일반·전문 생성 결과를 검수하는 것이다. 상세 CURRENT_WORK_STATE 14-89.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
