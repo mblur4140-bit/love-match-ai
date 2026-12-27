@@ -1921,4 +1921,43 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+
+    @Test fun allTwentyOneAssessmentsSuppressPersonalizedFindingsWithoutAnsweredEvidence() {
+        OneStageTestId.values().forEach { assessment ->
+            val questions = OneStageQuestionBank.questions(assessment)
+            val result = OneStageScoring.analyze(
+                assessment, questions, List(questions.size) { -1 }
+            )
+
+            assertTrue("${assessment.title}: no valid answers must produce no measured domains",
+                result.domains.isEmpty())
+            listOf(result.generalText, result.professionalText).forEach { narrative ->
+                assertTrue("${assessment.title}: missing evidence must be explicit",
+                    narrative.contains("응답 근거가 없어 개인별 특성"))
+                assertFalse("${assessment.title}: no-evidence output must not claim cross-domain comparison",
+                    narrative.contains("영역 간 비교"))
+                assertFalse("${assessment.title}: no-evidence output must not claim response-pattern discovery",
+                    narrative.contains("세부 경험의 차이"))
+            }
+        }
+
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val result = DraftAssessmentEngine.analyze(
+                assessment, List(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            )
+
+            assertEquals("${assessment.title}: every item is unanswered", 0, result.answered)
+            assertTrue("${assessment.title}: no answered items must produce no measured domains",
+                result.domains.isEmpty())
+            assertTrue("${assessment.title}: general report must state the evidence limit",
+                result.generalText.contains("점수화할 근거가 충분하지 않아"))
+            assertTrue("${assessment.title}: professional report must state the evidence limit",
+                result.professionalText.contains("점수화할 근거가 충분하지 않아"))
+            assertFalse("${assessment.title}: no-evidence output must not invent a pattern story",
+                result.generalText.contains("전환 조건:"))
+            assertFalse("${assessment.title}: no-evidence output must not invent a professional pattern profile",
+                result.professionalText.contains("영역 내 분포와 편차"))
+        }
+    }
+
 }
