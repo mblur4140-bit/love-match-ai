@@ -24431,3 +24431,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 최종 제품 소스 0ec6a39a521c6eec7eeb020f162b98ce03c2b7bf의 #4409 / 52183070962 completed/success, job 161364871816에서 :app:testDebugUnitTest BUILD SUCCESSFUL 직접 확인. 이전 9→2→1건 문구 assertion 교정 확인. 42개 전체 본문·그래프의 사람 수준 전수 감사 및 실기기 검증은 남음.
 - 기준 HEAD: a7b63eb004f4d41a2399e5d8ce04d57ffcaa6b53; 결과 상태 커밋: 518fad5872b60003e02a7037238ad6d7281d7bc9.
 - 검증: 소스 전체 단위 테스트 성공, 문서 커밋 CI 별도 조회. APK 미실시.
+
+
+### 2026-12-28 07:54:29 KST — 전문 리포트 77개 영역 도입의 모호한 서술 교체
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 18개 Draft 검사 전문 리포트 및 내 리포트(신규 생성)
+- 대형 모듈: 영역 해석 문장; 작은 세부 모듈: professionalStoryScene, domainNarratives, professionalDraftSceneOpeningsUseDistinctSentenceStructures, actualProfessionalDraftReportsAvoidVagueSceneFillersAcrossAllRoutes
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 이유/변경: 해시 기반 네 가지 추상적 문장 끝맺음 대신 실제 질문은행의 77개 고유 영역별 설명 작성. 걱정·청결·관계·자기평가·수면·식사·발달 등 개념과 구체적 생활 맥락을 명확히 구분하고 개인의 실제 경험이라고 단정하지 않음. 전문의 동일 영역 도입 중복 제거, 측정 요약, 근거량·안전 분기 및 기존 일반판·채점·저장 코드 불변. 이전 정확 문장 회귀는 새 구체 문구로 동기화, 77개 고유성·18개 실제 생성 경로의 모호 표현 제거와 측정 요약 보존 검사 추가.
+- 기준 HEAD: 38cfaebca225dd37c4d874563aadb5f21e463f47; 결과 소스+테스트 커밋: 26ab6d5b69b7590bde4d8d0a52bae4a87c70a628.
+- 검증: 실제 질문은행 77개 고유 영역과 새 매핑 77개 일대일 정적 대조, source/test 원자적 커밋 완료. push CI 대기. APK 없음.
