@@ -363,7 +363,7 @@ private fun NeonReportIndexHero(
 }
 
 @Composable
-private fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
+internal fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
     val n=NeonAssessmentDesign
     val pos by animateFloatAsState(axis.position,animationSpec=tween(380),label="preference")
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(5.dp)) {
