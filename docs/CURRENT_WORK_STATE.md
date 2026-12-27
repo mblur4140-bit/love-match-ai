@@ -1798,3 +1798,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - source/test 906109c1f45c785c265c2f2fdbdb7d78dc95e319: ADHD 여섯 실행 단계 종합 해석을 독립적 문장과 두 문단으로 정리, 중간 평균이 맥락별 편차를 뜻한다고 단정하는 표현 수정. mixed fixture의 각 단계 수준과 비합산 경계 검증. #4419/52184463563 실행 중.
 - test 42e776f4a5aa88305664c81fe780e9726e4fb8da: AssessmentNarrativeStoryIntegrationTest 공감 제목/전문 도입 일치 테스트의 구문 동기화, 기존 검사 강도 유지. 통합 run #4421/52184537022 실행 중. 로그 HEAD a66ed9ce852a0ad190a46edb56d3f41cd9b60896. CI 결과는 해당 SHA로 재확인.
 - 다음: #4421 통합 CI 결과 및 실패 원인 확인; 성공 후 NBTI·사이코패시 종합 해석 및 Draft 전문 측정 요약/개인 Q&A의 중복을 실제 생성 출력에서 검사. 42개 전체 사람 수준 문장 감사·그래프·실기기 미완료. APK 없음.
+
+
+### 14-124. 2026-12-28 07:59:53 KST — 문장 명료화 최종 통합 CI 성공
+
+- #4421 / 52184537022, source/test SHA 42e776f4a5aa88305664c81fe780e9726e4fb8da, job 161369615748 completed/success. :app:testDebugUnitTest BUILD SUCCESSFUL (1m 46s). 이전 #4419/52184463563도 #4417과 동일한 공감 전문 scene 과거 문구 1건만 실패(626개); 최종 통합 CI 성공 확인. 77개 영역 매핑, Draft 18개 실제 출력 가드와 ADHD 혼합 실행 단계 테스트 포함.
+- 확인 당시 문서/로그 HEAD f3dc98d18bb782e76824225576b528b14d769b27, #4424 / 52184747375 in_progress. 이후 문서 전용 변경은 별도 SHA 검증. APK·실기기 없음.
+- NEXT ACTION: NBTI·사이코패시 종합 문장 및 전문 측정 요약과 Q&A 중복의 실제 결과 감사, 42개 전체 출력·그래프·안전 측정 경계 검수. 점수·기록·기존 질문 보존.
