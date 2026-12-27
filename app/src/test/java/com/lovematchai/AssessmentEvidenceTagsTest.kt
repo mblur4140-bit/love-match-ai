@@ -88,7 +88,7 @@ class AssessmentEvidenceTagsTest {
             "EMP-22" to setOf("empathy.emotion_regulation"),
             "EMP-23" to setOf("empathy.recovery_time_protection")
         )
-        assertEquals(20, expected.size)
+        assertEquals(23, expected.size)
         expected.forEach { (questionId, semanticTags) ->
             val question = test.questions.single { it.id == questionId }
             assertEquals(questionId, semanticTags, AssessmentEvidenceTagger.forDraft(test, question).semanticTags)

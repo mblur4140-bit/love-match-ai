@@ -1595,7 +1595,7 @@ class DraftAssessmentBankTest {
             123 to 23, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
             128 to 20, 129 to 24, 130 to 24, 131 to 24,
             Theme2Routes.BPD_TEST to 24, Theme2Routes.EMOTION_TEST to 20,
-            Theme2Routes.EMPATHY_TEST to 20, Theme2Routes.AUTISM_TEST to 23
+            Theme2Routes.EMPATHY_TEST to 23, Theme2Routes.AUTISM_TEST to 23
         )
         expectedDraftCounts.forEach { (route, expected) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -1807,7 +1807,7 @@ class DraftAssessmentBankTest {
         val questions = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.map { assessment to it }
         }
-        assertEquals(381, questions.size)
+        assertEquals(384, questions.size)
 
         questions.forEach { (assessment, question) ->
             val rule = DraftAssessmentEngine.ruleFor(assessment, question)
