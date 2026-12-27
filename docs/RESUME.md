@@ -215,3 +215,11 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 직접 코드 결함: `AdRuntimeConfigApi.refresh/adminUpdate`가 `SupabaseConnection.authorizedRequest`를 우회해 만료 access token을 그대로 사용했다. `f2073ca14c3f6852ab7dc5299794b04fda87afe7`에서 공통 인증 요청기로 수정.
 - 회귀 테스트 2개 추가: `306e82fcaa2bbc80181ae9eaf6cfc9e1097a4858`. 만료 토큰 갱신 후 재시도 및 정상 토큰의 불필요한 갱신 방지를 검증한다.
 - 다음 행동: 현재 live HEAD의 push CI를 재조회하고 완료 결과를 확인한다. CI 성공과 운영 회원 세션의 실제 전문 리포트 UI 확인은 구분한다. 운영 DB는 변경하지 않았다.
+
+
+## 2026-12-27 광고 RPC 인증 수정 CI 재검증 포인터
+
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-19 및 14-20.
+- `AdRuntimeConfigApi.refresh/adminUpdate`를 `SupabaseConnection.authorizedRequest`로 연결했고 만료 토큰 갱신·재시도 테스트 2개를 추가했다.
+- 최초 #3249/#3252/#3254는 동일한 `AdRuntimeConfig.kt:84` 중복 중괄호로 컴파일 실패. 수정 SHA `a1fada91b49082100c4b7e7320ab7f6002f6f18e`의 #3264 / `52037680745`는 마지막 확인 시 in_progress.
+- 다음 세션은 live `theme2-current` HEAD와 그 SHA의 push CI를 먼저 확인한다. #3264의 성공 여부와 후속 HEAD CI를 분리해 판정한다. 운영 DB는 변경하지 않았고 APK·실기기 검증은 미수행.
