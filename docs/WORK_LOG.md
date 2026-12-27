@@ -16890,3 +16890,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `2741774468bc131672a1c559c24cafb5bf1ab675`.
 - 결과 커밋 SHA: `c6559e41cf1a3493681f164958c849c27ed7504e`.
 - 검증 상태: 테스트 기대 문구 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 관련 source SHA `92102ce1f68fc4275f5469c451e5eb511d848432`의 run #3120은 마지막 확인 시 in_progress였다.
+
+
+## 2026-12-27 09:05:07.074+09:00 KST — ALC-04 맥락 응답 수 유지 및 BIP-17 시간 관계 기대값 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 음주 습관·양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: ALC-04 contextOnlyNarrative / DraftAssessmentBankTest context-only assertions
+- 사용자 요청/이유: 맥락 응답은 점수에 합산하지 않되, 응답 문항 수와 실제 응답 상태를 정확히 표시한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: ALC-04에서 일반 상황 선택을 했을 때 기존에 표시하던 `맥락 확인 응답 1건`과 점수·종합지수 비합산 안내가 응답별 분기 과정에서 빠진 것을 복구했다. 선택한 상황의 개수가 아니라 답변한 질문 수(`domain.answered`)를 표시한다. BIP-17 미확정 응답 테스트 기대값을 실제 문구 `변화 시기의 관계는 미확정`에 맞추고, BIP-16/17의 맥락 비합산 안내도 현재형 표현에 맞춰 갱신했다.
+- 기준 HEAD SHA: `d3206fb1604a17b55a768990b4ad8b421186022d`.
+- 결과 커밋 SHA: `48e8fe7c4d00f979f2eec0c332fdb71395b2cf4d`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 선행 context-only SHA `881b40480041e44e1ffb00c0a201f1e3cc37df84`의 #3118은 433 tests 중 4건 실패했으며, 이 변경은 실패 원인인 응답 수/문구 기대값을 정합화한다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
