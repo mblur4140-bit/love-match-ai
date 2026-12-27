@@ -18673,3 +18673,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `$(await getHead())`.
 - 결과 커밋 SHA: `0f15b6074b843b45c6e2f3bac851817fab76d533`.
 - 검증 상태: 재개 포인터 저장 성공. CI #3406 진행 중.
+
+
+## 2026-12-27T11:59:02+09:00 KST — 상태·재개 문서 SHA 표기 정정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 작업 상태 및 재개 문서
+- 대형 기능 모듈: 개인별 시그니처 배경 작업 추적
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-34 / RESUME 최신 포인터
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`
+- 사용자 요청/이유: 작업 로그와 재개 포인터의 기준 커밋을 혼동 없이 정확하게 유지한다.
+- 변경 내용: 이전 자동 기록에 잘못 삽입된 동적 표현을 바로잡고 실제 기준/결과 SHA를 문서에 명시했다.
+- 기준 HEAD SHA: `7712d159a8a1cdb51d84d1fa5935e3e1c2ef9ba5`.
+- 결과 커밋 SHA: state `9db72c42fd899577c7c3f601dbd3def51f9afa4c`; resume `9a859d89538fbf0e35465218687b2d13d330c572`.
+- 검증 상태: 두 문서 저장 성공.
