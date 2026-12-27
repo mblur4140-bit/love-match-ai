@@ -17086,3 +17086,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `a09294c54e94f22d7ba7961255223ebb1fc08f68`.
 - 결과 커밋 SHA: `3786a45dab76370ebd1247d7899a77250f2cf594`.
 - 검증 상태: 문서 갱신 완료. graph SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 completed/success, safety SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146 in_progress. 문서 커밋 이후 live HEAD CI를 재조회한다.
+
+
+## 2026-12-27 09:23:02.460+09:00 KST — 안전 확인 안내를 리포트 상단으로 이동하고 우선 노출 회귀 검증
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·기분 변화 검사 / 음주 습관 검사 / 식습관·섭식 패턴 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.generalNarrative / professionalNarrative safety section ordering; DraftAssessmentBankTest.safetyGuidanceAppearsBeforeLongDomainInterpretation
+- 사용자 요청/이유: 안전 관련 안내가 긴 결과 해석 뒤에 묻히지 않고, 사용자가 먼저 확인할 수 있는 위치에 보여야 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: MOOD-13, ALC-12, ATE-16 안전 확인 응답이 있는 경우 일반·전문 리포트 모두 검사 개요 바로 뒤에 `건강과 안전에 관한 응답` 섹션을 표시하도록 이동했다. 이전처럼 영역 해석·패턴·스토리 뒤에 표시하지 않는다. 본문에 중복 출력되지 않도록 기존 후단 블록을 제거했다. 우려 응답에서 안전 안내가 첫 영역 해석보다 먼저 나오고 섹션이 한 번만 나타나는지 검증하는 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `90cd967dabb11c50a5e661111ec02e8c9332f9be`.
+- 결과 커밋 SHA: `907fe2eb0b5853a42a6bbaa945f9d92b44121c10`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 앞선 safety response 분기 SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146 및 당시 HEAD #3147은 마지막 확인 시 in_progress였다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
