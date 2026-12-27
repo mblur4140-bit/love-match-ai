@@ -20230,3 +20230,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI run `52080505731`은 532 tests 중 1개 실패했다. 실패 테스트는 `allDraftAssessmentsDescribeRepeatedWithinFacetResponseContrasts`이며, 원인은 18개 모든 Draft 검사가 공통 비자원 CORE_PATTERN facet을 가진다고 잘못 가정한 출력 수 기대값이다.
 - 실패는 앱 코드나 점수 산출 실패가 아니라 테스트 범위 가정의 오류다. route 123(자기 수용 자원), EMOTION_TEST(감정 기술 자원), EMPATHY_TEST(자원 중심이며 공통 3문항 비자원 facet이 없음)는 별도 story/resource 매칭 검증 경로다.
 - 해당 범위를 15개 CORE_PATTERN 대상 검사 + 정확히 지정된 3개 자원 중심 검사로 분리한 수정 커밋 `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f`에서 재검증 중이다. 실패 커밋은 최종 통과 근거로 인정하지 않는다.
+
+
+## 2026-12-27 17:24:59 KST — 혼합 응답 특별 발견 회귀 검증 통과 및 상태 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)의 일반·전문 리포트.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-88.
+- 사용자 요청/이유: 각 검사에서 응답 조합에 따라 개인화된 특별 발견이 실제로 생성되고, 반복 근거와 측정 의미에 맞게 설명되는지 검증한다.
+- 결과: 비자원 CORE_PATTERN facet이 있는 Draft 15개 검사에서 최소·최대·최소 혼합 응답이 VARIABLE/OPPOSING 발견으로 인식되고, 일반·전문 본문이 해당 영역을 설명하는 회귀 테스트 통과. 자원 중심 route 123 및 EMOTION/EMPATHY는 전용 이야기 매칭 경로로 분리하고 제외 집합을 명시 검증했다.
+- 검증: 최종 테스트 커밋 `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f` run `52080718186` success. 후속 로그 커밋 run `52080747414` success. 최신 HEAD `3de1d6c5c24d901437956258bd71256b71da3829` run `52080835509` completed/success, `BUILD SUCCESSFUL`.
+- 앞선 초안 run `52080505731`의 1건 실패는 18개 전체를 CORE_PATTERN 대상으로 간주한 테스트 범위 오류였으며, 코드 경로에 맞춰 15개 CORE_PATTERN + 자원 중심 3개 전용 경로로 정정 후 통과했다.
+- 기준 커밋: `3de1d6c5c24d901437956258bd71256b71da3829`.
+- 결과 상태 문서 커밋: `9739dc6df0be19e36b911e526f5c8b1df998ebbb`.
+- 미검증: APK 패키징, 실제 Android 기기/에뮬레이터 렌더링, 실화면 카드 간격·스크롤.
