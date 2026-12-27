@@ -319,6 +319,11 @@ class ProfessionalReportInsightsTest {
             it.comparisonKey == "빈도 · 경험 · 최근 2주"
         })
         assertTrue(professionalQuestionVectorGroups(sameScale.take(2)).isEmpty())
+        val ordinal = measure("순서형 범주", "빈도 · 경험 · 최근 2주", 3.0)
+            .copy(kind = ProfessionalMeasureKind.ORDINAL, ordinal = 3)
+        assertEquals(1, professionalQuestionVectorGroups(sameScale + ordinal).size)
+        assertEquals(3, professionalQuestionVectorGroups(sameScale + ordinal).single().size)
+        assertTrue(professionalQuestionVectorGroups(sameScale + ordinal).flatten().none { it.kind == ProfessionalMeasureKind.ORDINAL })
         assertTrue(professionalQuestionVectorGroups(sameScale + measure("범위 밖", "빈도 · 경험 · 최근 2주", 5.0))
             .single().none { it.title == "범위 밖" })
     }
