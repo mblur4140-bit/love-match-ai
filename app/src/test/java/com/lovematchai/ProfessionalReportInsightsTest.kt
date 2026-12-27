@@ -776,6 +776,31 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun anxietyQuestionTwoComparesAllFourWorryAndAvoidanceFacets() {
+        val expected = (1..19).map { "ANX-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(119, 0))
+        assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(119, 1))
+        assertEquals(
+            setOf("ANX-10", "ANX-11", "ANX-12", "ANX-19"),
+            ProfessionalReportQuestionCatalog.evidenceIds(119, 2)
+        )
+        val test = DraftAssessmentBank.tests.first { it.route == 119 }
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            itemEvidence(question.id, question.domain, 2.0, metric = "FREQUENCY", timeframe = "최근 2주")
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(119, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+        assertEquals(4, insight.measures.size)
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "걱정의 확장과 지속",
+            "긴장과 경계",
+            "초조와 감정 반응",
+            "회피와 일상 영향"
+        )))
+    }
+
+    @Test
     fun socialAnxietyQ2AndQ3CoverAllFourSituationFacets() {
         val allIds = (1..20).map { "SOC-${it.toString().padStart(2, '0')}" }.toSet()
         assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(121, 0))
