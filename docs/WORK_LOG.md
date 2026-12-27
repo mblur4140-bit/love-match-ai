@@ -19429,3 +19429,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: fdcaa1a45cdb331147dc1288d4b8b3be2da95313.
 - 테스트 커밋 SHA: a7503d495ca201860b94c7022f550f692dcb2373.
 - 검증 상태: 실패 원인을 테스트 소스의 잘못된 기대값 변경으로 특정했다. 최신 HEAD CI 재실행 결과 대기. 이전 #3526 실패는 이 보정 이전 테스트 커밋 결과이므로 최신 결과와 구분한다.
+
+
+## 2026-12-27T14:02:29.341+09:00 KST — 우울감·불안 검사 내 영역별 빈도 프로필 발견 추가
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 승인형 복합 발견 및 일반·전문 서술 생성.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.reviewedSymptomFrequencyFacetContrast, AssessmentNarrativeStoryIntegrationTest의 route 118/119 프로필 fixture 및 근거 부족·양끝 혼재 차단 테스트.
+- 사용자 요청/이유: 제목에 맞는 특별한 발견을 강화하되, 동일 척도와 충분한 독립 근거가 있는 경우에만 검사 안의 상대적 영역 차이를 보여준다.
+- 변경 요약: route 118/119에 한해 최근 2주 동일 5단계 빈도 척도의 네 개 사전 검토 영역을 비교한다. 각 영역 최소 3개 점수화 응답, 정확한 영역 ID·문항 수·측정 의미·지표 일치, 반대 양끝 응답 부재, 최고·최저 평균 응답 단계 차이 1.0 이상을 요구한다. 일반 리포트는 가장 높은/낮은 영역의 상대적 차이를 자연어로 전달하고, 전문 리포트는 네 영역의 평균·근거 수·범위 및 비표준화/비진단 한계를 표시한다. 안전 확인 문항은 비교에서 제외한다. 다른 검사에 일반화하거나 Draft 전체 cross-domain analyzer를 활성화하지 않았다.
+- 기준 커밋 SHA: bbca89cdb3bb9c652318a5add9b2e24f7e24639b.
+- 소스 커밋 SHA: 2132fa2a91f4a12f0abc1bb95261aecd57d1f53e.
+- 테스트 커밋 SHA: e5185c7d1e8c5b15a8682ec55014c7e685fdcc05.
+- 검증 상태: 소스·테스트 반영 확인. 이 기록 시점 최신 HEAD CI 결과 대기. 합성 fixture만 사용했으며 실제 이용자 데이터나 임상 타당도를 주장하지 않는다. APK·실기기 UI 검증 미수행.
