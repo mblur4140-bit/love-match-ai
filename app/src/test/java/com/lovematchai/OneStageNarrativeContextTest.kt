@@ -353,4 +353,46 @@ class OneStageNarrativeContextTest {
         assertFalse(result.generalText.contains("선호가 낮은 쪽과 높은 쪽"))
     }
 
+
+    @Test fun everyOneStageReportHeadingMatchesItsAssessmentSpecificScene() {
+        val expected = mapOf(
+            OneStageTestId.NBTI to mapOf(
+                "EI" to ("에너지와 교류 방식" to "사람들과 에너지를 주고받는 장면을 따라가 보면,"),
+                "SN" to ("정보를 받아들이는 방식" to "새로운 정보 앞에서 무엇을 먼저 살피는지 보면,"),
+                "TF" to ("판단할 때 중요하게 보는 기준" to "의견이 부딪히고 결정을 내려야 하는 순간에는,"),
+                "JP" to ("일정과 선택을 다루는 방식" to "하루의 일정과 예상 밖의 변화를 마주할 때는,")
+            ),
+            OneStageTestId.ADHD to mapOf(
+                "주의 유지" to ("주의 유지" to "읽던 흐름이나 하던 일에 집중해야 하는 순간에는,"),
+                "정리·작업기억" to ("정리·작업기억" to "여러 할 일과 준비물을 한꺼번에 챙겨야 할 때는,"),
+                "시작·마무리" to ("시작·마무리" to "첫 단추를 끼우고 마지막 매듭을 지어야 할 때는,"),
+                "활동 조절" to ("활동 조절" to "몸의 속도와 주변의 리듬을 맞춰야 할 때는,"),
+                "즉각 반응·충동 조절" to ("즉각 반응·충동 조절" to "말이나 행동이 먼저 튀어나오려는 순간에는,"),
+                "기다림·전환" to ("기다림·전환" to "하던 일을 멈추고 다음 장면으로 넘어가야 할 때는,")
+            ),
+            OneStageTestId.PSYCHOPATHY to mapOf(
+                "자기중심성" to ("자기중심성" to "내 계획과 상대의 사정이 마주치는 순간에는,"),
+                "물질·보상 지향" to ("물질·보상 지향" to "눈앞의 보상과 나중에 감당할 몫을 저울질할 때는,"),
+                "냉담성" to ("냉담성" to "상대의 표정과 말투에 담긴 감정 신호를 마주할 때는,"),
+                "충동성" to ("충동성" to "바로 행동하고 싶은 마음과 결과를 생각하는 마음이 맞설 때는,")
+            )
+        )
+
+        expected.forEach { (test, domains) ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.map { question ->
+                question.choices.indices.maxByOrNull { question.choices[it].signal } ?: -1
+            }
+            val result = OneStageScoring.analyze(test, questions, answers)
+            domains.forEach { (domain, expectedPair) ->
+                val (heading, scene) = expectedPair
+                val section = "$heading에서는\\n$scene"
+                assertTrue("${test.name}/$domain: general title and scene mismatch",
+                    result.generalText.contains(section))
+                assertTrue("${test.name}/$domain: professional title and scene mismatch",
+                    result.professionalText.contains(section))
+            }
+        }
+    }
+
 }
