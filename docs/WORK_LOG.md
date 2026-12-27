@@ -22058,3 +22058,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 `선호 방향은` 횟수 기대값을 4회에서 3회로 조정하고, EI 축의 `에너지와 교류에서 더 편안한 쪽은` 문구가 실제 전문판에 포함되는지 별도로 검증한다. 평균 선호 신호 4회, 중립 축, -2~+2 척도 assertion은 유지한다. 생산 코드·점수·측정 로직은 변경하지 않았다.
 - 결과 커밋: `a0e3dc2e52a89980c5759d0f06eaf1134d8562c8`.
 - 검증 상태: 테스트 assertion 수정 및 WORK_LOG append-only 기록 완료. 새 HEAD CI 실행 및 전체 테스트 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:04:35 KST — Draft 전문판 장면 문장 완결 및 지표 서술 리듬 개선
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 상세·일반/전문 리포트(118–135) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 18개 검사 전문 리포트 서술 생성.
+- 작은 세부 모듈: `DraftAssessmentScoring.domainNarratives`, `professionalStoryScene`, `professionalDomainEvidenceSummary`, `domainNarrative`.
+- 사용자 요청/이유: 검사별 고유한 문장력과 자연스러운 전문판 읽기 흐름을 계속 개선한다. 기존 전문판은 생활 장면을 여는 종속절이 쉼표로 끝난 직후 `측정 요약:` 표지가 붙어 문장으로 완결되지 않는 문제가 있었다. 측정 근거와 경계를 그대로 유지하면서 장면·지표 설명을 완결된 문장으로 구성한다.
+- 수정 파일: `${sourcePath}`, `${testPath}`.
+- 기준 SHA: `4e9b9a58cc796f74b740d543a8f436ed244ba03d`.
+- 변경: 전문판 장면 도입을 문장으로 완결하고 측정 요약을 다음 줄에 분리했다. metric/meaning에 따라 근거 수와 측정값의 배치 순서를 달리하고, 빈도·영향·기간·발생 횟수·관찰 횟수·동의·자원 신호의 해석 경계를 보존하면서 중복되는 설명을 정리했다. 동일 domain 안에서 전문 장면이 반복되지 않도록 공유 장면 제거 로직과 양극성 기간 특수 서술도 함께 정합화했다. 점수·문항·metric·meaning·판정 로직은 변경하지 않았다.
+- 회귀 테스트: route 119/120에서 전문 장면이 완결된 문장으로 측정 요약 앞에 배치되는지, metric별 측정 표현이 나타나는지, 쉼표 뒤 불완전한 `측정 요약:` 연결이 없는지 검증한다. 기존 18개 검사 전문 측정 요약·근거량 검증에도 불완전 연결 금지 assertion을 추가했다.
+- 결과 코드 커밋: `${testWrite.result.commit_sha}` (테스트 커밋; 생산 코드 커밋 `${sourceWrite.result.commit_sha}`).
+- 검증 상태: 소스·테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
