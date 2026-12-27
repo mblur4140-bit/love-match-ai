@@ -206,3 +206,12 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - CI #3194는 441 tests 중 기존 리포트 서술 테스트 21건 실패, #3196은 445 tests 중 동일한 21건 실패로 종료됐다. 새 `AssessmentReportAdGateTest` 4건은 실패 목록에 없어 통과했다. 최신 리포트 서술 코드 HEAD `e529a98951aa6b6827dce88bbe63862a3836f56a`의 #3204 / `52035573043`는 마지막 확인 시 in_progress다.
 - 다음 행동: #3204 결과를 확인한다. 이후 운영 Supabase에 migration이 적용되어야 실제 회원의 광고 OFF 전문 리포트 접근이 복구된다. 운영 DB 적용과 실기기 검증은 아직 수행하지 않았다.
 - 기존 ACTIVE 21개 리포트 품질 고도화 작업은 이 오류 검증을 마친 뒤 `docs/CURRENT_WORK_STATE.md`의 최신 NEXT ACTION부터 이어간다.
+
+
+## 2026-12-27 광고 OFF 전문 리포트 세션 갱신 수정 최신 포인터
+
+- 최신 상세 근거: `docs/CURRENT_WORK_STATE.md` 14-19.
+- 운영 DB 실측: `global_enabled=false`, `reports_enabled=true`; 앱은 두 값을 AND로 계산하므로 전체 OFF 시 전문 리포트 광고도 OFF다.
+- 직접 코드 결함: `AdRuntimeConfigApi.refresh/adminUpdate`가 `SupabaseConnection.authorizedRequest`를 우회해 만료 access token을 그대로 사용했다. `f2073ca14c3f6852ab7dc5299794b04fda87afe7`에서 공통 인증 요청기로 수정.
+- 회귀 테스트 2개 추가: `306e82fcaa2bbc80181ae9eaf6cfc9e1097a4858`. 만료 토큰 갱신 후 재시도 및 정상 토큰의 불필요한 갱신 방지를 검증한다.
+- 다음 행동: 현재 live HEAD의 push CI를 재조회하고 완료 결과를 확인한다. CI 성공과 운영 회원 세션의 실제 전문 리포트 UI 확인은 구분한다. 운영 DB는 변경하지 않았다.
