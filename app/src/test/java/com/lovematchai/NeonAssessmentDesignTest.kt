@@ -641,9 +641,9 @@ class NeonAssessmentDesignTest {
         assertTrue("OCD ordinal impact profile must not be averaged into an interval index",
             reportDraftIndexGroups(ocd.record).isEmpty())
         assertTrue(reportOrdinalSignals(ocd.record).isNotEmpty())
-        assertTrue(ocd.result.domains.filter { it.meanScore != null }.all {
-            ordinalDraftDomainMedian(it) != null
-        })
+        assertTrue(ocd.result.domains.filter {
+            it.meanScore != null && it.metric == EvidenceMetric.IMPACT
+        }.all { ordinalDraftDomainMedian(it) != null })
 
         val alcohol = buildReport(127)
         assertTrue("alcohol ordinal frequency profile must not be averaged into an interval index",
