@@ -19416,3 +19416,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 17c4c12b9a531e1be41ac4e6a65354ba95ebee4f.
 - 테스트 커밋 SHA: 040c891b9599968b37ec5d73652553d523db0d86.
 - 검증 상태: 테스트 소스 반영 확인. 최종 HEAD CI 실행 결과 대기; 이전 소스/테스트/로그 커밋의 validation runs #3525–#3527도 진행 중이었음. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T13:58:31.879+09:00 KST — 레거시 서술 유틸리티 테스트 기대값 분리
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: N/A — ACTIVE 검사 공통 리포트 테스트 보정.
+- 대형 기능 모듈: 공통 서술 생성기 회귀 테스트.
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.opposingResponsesAreDistinguishedFromOrdinaryVariation.
+- 변경 이유: CI #3526에서 실패한 assertion이 활성 Draft 보고서 생성기가 아닌 미사용 레거시 AssessmentNarrativeEngine.domainStory()의 기존 문구를 검증한다는 점을 확인했다.
+- 변경 요약: 활성 AssessmentNarrativeInsightComposer의 route 118/119 기대값은 새 문구로 유지하고, 별도 레거시 유틸리티 단위 테스트는 변경하지 않은 레거시 구현의 원래 문구를 검증하도록 복원했다. 레거시 소스는 활성 보고서 경로에서 호출되지 않아 범위 밖으로 두었다.
+- 기준 커밋 SHA: fdcaa1a45cdb331147dc1288d4b8b3be2da95313.
+- 테스트 커밋 SHA: a7503d495ca201860b94c7022f550f692dcb2373.
+- 검증 상태: 실패 원인을 테스트 소스의 잘못된 기대값 변경으로 특정했다. 최신 HEAD CI 재실행 결과 대기. 이전 #3526 실패는 이 보정 이전 테스트 커밋 결과이므로 최신 결과와 구분한다.
