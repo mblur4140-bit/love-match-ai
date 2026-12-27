@@ -21708,3 +21708,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 문자열 안에 잘못 삽입된 literal `\\n`을 실제 소스 줄바꿈으로 복원하고, `append("\\n$it")` 등 Kotlin 문자열 이스케이프는 유지했다. 의미/문장 내용은 변경하지 않았다.
 - 결과 커밋: `1633f2934dd8523a982ef2452288349ab2ca74a7`.
 - 검증 상태: run 3999는 해당 두 구문의 syntax error로 실패. 수정 후 최신 HEAD CI 재실행 대기. APK 패키징 미실시.
+
+
+### 2026-12-27 23:02:53 KST — Draft 18개 검사별 리포트 도입부 제목·목소리 구분 1차 반영
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE Draft 18개 검사 공통 리포트 서술 생성기.
+- 대형 기능 모듈: 검사별 일반·전문 리포트 도입 프레임.
+- 작은 세부 모듈: `DraftAssessmentEngine.reportReadingFrame`, `reportVoiceHeading`, `generalNarrative`, `professionalNarrative`.
+- 사용자 요청/이유: 검사 주제가 달라도 동일한 도입 문구와 서술 어조가 반복되는 문제를 줄이고, 관계·정서·행동·발달 등 각 검사의 정체성을 첫 화면부터 구분한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: `0fd5de18ff42c3b53fabffcd363337de8e927a30`.
+- 변경: 기존 검사별 읽기 프레임의 본문과 측정 경계는 보존하면서, Draft 18개 각 검사에 서로 다른 일반판 도입 제목과 전문판 측정 해석 제목을 부여했다. 일반판은 독자가 궁금해할 생활 장면을, 전문판은 해당 검사의 고유 측정 구조를 앞세우도록 분리했다. 점수·질문·응답·metric·meaning·안전 분기는 변경하지 않았다.
+- 결과 커밋: `b28c0f616dbc09ed6af2b51a34571d1bde0a6a5b`.
+- 검증 상태: 소스 변경 저장 확인. 테스트·CI는 아직 실행/확인 전이며, 완료로 간주하지 않는다. APK 패키징·실기기 QA 미실시.
