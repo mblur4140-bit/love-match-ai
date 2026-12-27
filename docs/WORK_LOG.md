@@ -18043,3 +18043,32 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `c598ffe11789f26342134363d8a5144e1fb652b9`.
 - 결과 커밋 SHA: `863d2fd36381649edfea7c827639684c0c20ffdb`.
 - 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
+
+
+## 2026-12-27T11:05:03+09:00 KST — 여섯 번째 검사군별 읽기 프레임 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 감정 표현·공감·자폐 스펙트럼 특성을 같은 성향 리포트로 뭉뚱그리지 않고 각 측정 목적에 맞게 구성한다.
+- 변경 내용: 감정 표현은 알아차림·명명·표현·조절, 공감은 관점 수용·정서 공감·불편감·행동/경계·대처 자원, 자폐 스펙트럼 특성은 사회적 의사소통·예측 가능성·집중/반복·감각·발달 맥락·생활 기능을 구분하는 일반/전문 프레임을 추가했다. 공감 불편감을 공감 결핍으로 해석하지 않고, 발달 맥락 및 진단 한계를 명시했다.
+- 기준 HEAD SHA: `720fd5a90ccbcecb1c89a54dbdfb6a52a91fdd6f`.
+- 결과 커밋 SHA: `30afcfc95c5306b0de697dff10ccbbf71d720313`.
+- 검증 상태: 소스 반영. CI 확인 전.
+
+## 2026-12-27T11:05:03+09:00 KST — 여섯 번째 검사군 리포트 설계 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentBankTest.sixthDraftReportGroupDistinguishesEmotionEmpathyAndAutismConstructs
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 감정 표현·공감·자폐 스펙트럼 특성의 개별 해석과 측정 한계가 실제 생성 결과에 반영되는지 확인한다.
+- 변경 내용: 세 검사의 일반 해석 초점, 전문 측정 구조 및 일반/전문 구분을 확인하는 테스트를 추가했다.
+- 기준 HEAD SHA: `30afcfc95c5306b0de697dff10ccbbf71d720313`.
+- 결과 커밋 SHA: `701e2b603222394927d45ea0c493592fcd3ddcb9`.
+- 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
