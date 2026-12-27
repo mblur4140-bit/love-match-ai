@@ -81,6 +81,75 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+    @Test fun reviewedPanicReportUsesOrdinalMonthlyFrequencyFacetMedians() {
+        val test = DraftAssessmentBank.byRoute(129)!!
+        val answers = frequencyContrastAnswers(
+            test,
+            higherDomain = "갑작스러운 신체·감정 반응",
+            lowerDomain = "회복과 일상 영향"
+        )
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("영역별 월간 빈도 범주 대비"))
+        assertTrue(result.generalText.contains("갑작스러운 신체·감정 반응"))
+        assertTrue(result.generalText.contains("회복과 일상 영향"))
+        assertTrue(result.professionalText.contains("영역 간 월간 빈도 범주 대비"))
+        assertTrue(result.professionalText.contains("6/7개"))
+        assertTrue(result.professionalText.contains("4/5개"))
+        assertTrue(result.professionalText.contains("PAN-16·PAN-17은 비교에서 제외"))
+        assertTrue(result.professionalText.contains("순서형 구간"))
+        assertFalse(result.professionalText.contains("표준화된 하위척도 점수"))
+    }
+
+    @Test fun reviewedPanicFrequencyContrastRequiresEvidenceAndUniqueEndpoints() {
+        val test = DraftAssessmentBank.byRoute(129)!!
+        val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
+        val equalResult = DraftAssessmentEngine.analyze(test, equalAnswers)
+        assertFalse(equalResult.generalText.contains("영역별 월간 빈도 범주 대비"))
+
+        val partialAnswers = frequencyContrastAnswers(
+            test, "갑작스러운 신체·감정 반응", "회복과 일상 영향"
+        ).toMutableList()
+        test.questions.filter {
+            it.domain == "회복과 일상 영향" && it.id != "PAN-16"
+        }.take(2).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertFalse(partialResult.generalText.contains("영역별 월간 빈도 범주 대비"))
+        assertFalse(partialResult.professionalText.contains("영역 간 월간 빈도 범주 대비"))
+
+        val tiedAnswers = frequencyContrastAnswers(
+            test, "갑작스러운 신체·감정 반응", "회복과 일상 영향"
+        ).toMutableList()
+        val secondHighAnswers = frequencyContrastAnswers(
+            test, "신체감각 해석과 재발 걱정", null
+        )
+        test.questions.filter { it.domain == "신체감각 해석과 재발 걱정" }.forEach { question ->
+            val index = test.questions.indexOf(question)
+            tiedAnswers[index] = secondHighAnswers[index]
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
+        assertFalse(tiedResult.generalText.contains("영역별 월간 빈도 범주 대비"))
+        assertFalse(tiedResult.professionalText.contains("영역 간 월간 빈도 범주 대비"))
+    }
+
+    @Test fun reviewedPanicFrequencyContrastRejectsPolarizedFacetAverages() {
+        val test = DraftAssessmentBank.byRoute(129)!!
+        val answers = frequencyContrastAnswers(
+            test, "갑작스러운 신체·감정 반응", "회복과 일상 영향"
+        ).toMutableList()
+        val firstHighQuestion = test.questions.indexOfFirst {
+            it.domain == "갑작스러운 신체·감정 반응" && it.id != "PAN-17"
+        }
+        answers[firstHighQuestion] = frequencyContrastAnswers(
+            test, "회복과 일상 영향", "갑작스러운 신체·감정 반응"
+        )[firstHighQuestion]
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertFalse(result.generalText.contains("영역별 월간 빈도 범주 대비"))
+        assertFalse(result.professionalText.contains("영역 간 월간 빈도 범주 대비"))
+    }
+
     @Test fun reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
