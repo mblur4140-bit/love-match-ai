@@ -23479,3 +23479,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `ec46e252fb9b840d236f012d0bce21efc2e9fcf4`.
 - 결과 소스 커밋 SHA: `77d9575d1f4df77c5607c2bb10006803fb28e58a`.
 - 검증 상태: 소스 변경 저장 완료. 순서형 그래프 제외 회귀 assertion 및 CI 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:09:03 KST — 순서형 벡터 그래프 제외 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트
+- 대형 기능 모듈: 질문별 시각화 회귀
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.questionVectorGroupsNeverMixDifferentMetricsOrMeanings`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 벡터 그래프가 동일 metric·meaning·기간 조건 외에도 연속형 측정값만 포함하는지 확인한다.
+- 변경 내용: 같은 비교 키를 가진 3개 연속형 측정과 1개 순서형 측정을 함께 넣었을 때 연속형 3개만 그래프 그룹에 남는지 테스트를 추가했다. 기존 혼합 metric·두 항목 이하·범위 밖 값 보호 검증은 유지한다.
+- 기준 커밋 SHA: `25fef38b8153b4cd72fa1cf4bd29d1a0ae9485bb`.
+- 결과 테스트 커밋 SHA: `2c1c239695332d99d57980feb80f10eba1fceb80`.
+- 검증 상태: 테스트 변경 저장 완료. CI 확인 전. APK·실기기 QA 미실시.
