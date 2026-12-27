@@ -21428,3 +21428,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 음주 관련 생활 차질의 '보고' 표현을 '나타나다'로 바꾸고, 전문 행동 경험 metric의 '자기보고된'을 '행동 경험의 정도'로 바꿨다. BIP 지속기간 저근거 테스트는 해당 metric의 중앙 범주 경계 문구를 확인하도록 수정했다. 점수/질문/선택지는 변경하지 않았다.
 - 결과 커밋: source `97e46c9eda6bf3d80222e4f7900b0f86d303244b`; test `f145c05bab990ac8a65559082f8d3e02e88d3a4f`.
 - 검증 상태: 최신 HEAD `6564f78bfbb1787a19f6482a090583c9445fb889`; run 3951 (`52113888130`) 진행 중. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-27 22:19:59 KST — 전문판 차별화 구현 및 최신 재개 포인터 문서 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 실행계획·발견 매트릭스·현재 작업 상태·재개 문서.
+- 대형 모듈: ACTIVE 21개 리포트 완료 작업의 문서 상태 관리.
+- 작은 세부 모듈: `REPORT_21_EXECUTION_PLAN.md`, `REPORT_DISCOVERY_MATRIX.md`, `CURRENT_WORK_STATE.md` 14-100, `RESUME.md` 최신 재개 포인터.
+- 이유: 전문판의 영역별 고유 근거 요약 구현과 테스트 수정, CI 대기 상태, 42개 초기 출력과 전문판 refactor 후 출력의 검증 범위를 새 세션에서 혼동하지 않도록 문서를 동기화한다.
+- 수정 파일: `docs/REPORT_21_EXECUTION_PLAN.md`, `docs/REPORT_DISCOVERY_MATRIX.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`.
+- 기준 SHA: `6564f78bfbb1787a19f6482a090583c9445fb889`.
+- 변경: 실행계획에 전문판 metric/evidence summary refactor 및 CI 대기를 반영했다. 발견 매트릭스의 '전문판 반복' 결함을 최초 감사 결과로 보존하되 현재 구현은 metric·meaning별 요약으로 전환됐음을 명시했다. 현재 상태 14-100에 관련 코드/테스트/CI 이력, 42개 기존 출력이 refactor 이전임, 그래프 계약과 실제 Android UI 미검증을 기록했다. RESUME에 최신 HEAD/CI run과 다음 행동을 갱신했다.
+- 문서 커밋: plan `4d06fe006c6cb7f93b7a489a5b3d87034ac943d6`; matrix `625a9eea844f32d92e62b20382bba6d5c2963407`; current state `21316037000bf0197f5e10e3733390f4335171c5`; resume `7055b4ac43115b3cb65e5e2d7d296c9053002ec8`.
+- 검증 상태: 최신 HEAD `7055b4ac43115b3cb65e5e2d7d296c9053002ec8`; 코드/테스트 검증 run 3953 (`52114304701`) 진행 중이며 문서 갱신 HEAD run 3956 (`52114539781`) 진행 중. 두 run 모두 완료 전. APK 패키징 미실시.
