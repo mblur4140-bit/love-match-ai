@@ -23107,3 +23107,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 260e85113764a90ffe1db7d3dbf7118b6e1324a4.
 - 결과 커밋: a5c3e05e5633b553643e01a2e05b1ec98aa087e4.
 - 검증 상태: 모델 및 JSON 경로 저장 성공. OneStage/Draft 생성 경로 연결, 보관 round-trip 테스트 및 CI는 아직 확인 전. 기존 사용자 스냅샷은 읽기 호환을 유지하도록 설계했으나 회귀 테스트 전이다. APK 미수행.
+
+### 2026-12-28 04:30:28 KST — Draft 18개 검사 영역에 실제 질문 ID 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 18개 추가 검사 결과 → 일반/전문 리포트.
+- 대형 기능 모듈: Draft 검사 결과 영역과 전문 Q&A 근거 연결.
+- 작은 세부 모듈: archivedDraftReportSection의 evidenceIds 매핑.
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt.
+- 변경 이유: Draft 영역 결과가 어떤 실제 문항에서 산출됐는지 보관 리포트에서 추적할 수 있게 한다.
+- 변경 내용: 각 DraftDomainResult.evidence의 questionId를 ArchivedReportSection.evidenceIds에 중복 없이 저장한다. 점수·metric·meaning·질문 내용·기존 서술은 변경하지 않았다.
+- 기준 커밋: 6c6f39ce1492207bb687c7ee145dc00cf4a3d4a8.
+- 결과 커밋: 0d7b372b5a616fd97fb1919c64112e51e7dd6962.
+- 검증 상태: 소스 저장 성공. OneStage 연결, 구형/신형 보관 스냅샷 round-trip 및 CI 검증은 남아 있다. APK 미수행.
