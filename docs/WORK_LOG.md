@@ -20269,3 +20269,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `f77290db7042531698d7e35a5a27a05f4d4c3595`.
 - 결과 문서 커밋: `e009be740084f2a2f4fc0596d5402d37120f928c`.
 - 검증 상태: 문서 생성·브랜치 반영 완료. 최신 HEAD CI 별도 확인. 이 문서는 1차 소스/테스트 기반 매핑이며 실제 Android 화면 문장·레이아웃 검수 완료를 뜻하지 않는다.
+
+
+## 2026-12-27 17:36:26 KST — 강박·음주·섭식 리포트의 검토된 순서형 영역 대비 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사별 결과 및 내 리포트(11).
+- 대형 기능 모듈: 검사별 특별 발견 생성기 `AssessmentNarrativeInsightComposer`.
+- 세부 모듈: `reviewedOcdImpactFacetContrast`, `reviewedAlcoholFrequencyFacetContrast`, `reviewedEatingFrequencyFacetContrast`, 공통 `reviewedOrdinalFacetEndpoints`.
+- 사용자 요청/이유: 점수 요약을 넘어 검사 주제에 맞는 특별 발견을 제공하되, 서로 다른 의미·측정 단위·응답 범주를 임의로 비교하지 않는다.
+- 변경: 강박(120)은 네 개 IMPACT 영역, 음주(127)는 동일한 3개월 월간 빈도 척도를 공유하는 세 영역, 섭식(128)은 동일한 4주 빈도 척도를 공유하는 세 증상 경험 영역만 중앙 범주로 비교하도록 했다. 세 함수 모두 facet별 3개 이상 유효 응답, 동일 meaning/metric/timeframe, 양끝 endpoint의 유일성, 1범주 이상 차이, 양극화 facet 배제를 요구한다. OCD-13 duration, ALC quantity/context/safety 및 occurrence count, ATE 자원·안전 및 별도 pattern endorsement는 비교에서 제외한다.
+- 추가: 공통 CORE_PATTERN 전문 서술에서도 route 120은 ordinal impact, route 127/128은 ordinal frequency 범주로 표현하도록 했다.
+- 기준 커밋: `9491cfd64baf7fbd7b5576a57e41e96a85703024`.
+- 결과 코드 커밋: `fe79e252f5aa80b54d86d566a43628f940acd709`.
+- 검증 상태: 브랜치 반영 완료. 테스트 추가 및 CI 대기. 점수 엔진의 ALC-11/20 발생 횟수 metric 분리와 화면 그래프 median 반영은 후속 변경으로 남아 있다.
