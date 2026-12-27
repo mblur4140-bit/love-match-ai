@@ -24453,3 +24453,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 여섯 실행 단계의 길고 반복적인 '범위이며' 연결을 짧은 독립 문장과 두 문단으로 개선. 주의 유지·정보 정리의 차이는 영역별 실제 수준을 명시하며 중간 평균만으로 상황별 편차를 단정하지 않음. 활동·반응·전환의 높고 낮은 부담을 각각 독립적으로 서술. 기존 점수 경계·근거량·비합산·진단 경계 및 질문·저장 불변. 기존 혼합 fixture의 정확 문구 동기화와 6개 단계 확인 강화.
 - 기준 HEAD: 38a592d93d2e3ec6c41bd20b6bbf8c0e35a1209a; 결과 소스+테스트 커밋: 906109c1f45c785c265c2f2fdbdb7d78dc95e319.
 - 검증: 정적 변경 범위 및 혼합 fixture 대조, push CI 대기. APK 없음.
+
+
+### 2026-12-28 07:57:10 KST — 공감 영역 제목·전문 도입 일치 회귀 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 공감 일반·전문 리포트
+- 대형 모듈: 서술 회귀; 작은 세부 모듈: empathyEmotionBoundaryTitleMatchesItsNarrativeSceneInBothReports
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt, docs/WORK_LOG.md
+- 이유/변경: #4417 / 52184231659의 626개 검사 중 1개 실패(1954줄) 직접 확인. 기존 정확 문자열이 교체된 공감 감정 구분·대처 자원의 전문 도입부를 가리키도록 동기화. 제목과 실제 생성 문장 일치 및 일반판 기존 문장과 잘못된 영역 연결 배제의 기존 검증 보존.
+- 기준 HEAD: 2470a8630d49948c10cbce05d5f6b4283b7111d2; 결과 테스트 커밋: 42e776f4a5aa88305664c81fe780e9726e4fb8da.
+- 검증: 이전 실패 로그 확인, 신규 CI 대기. APK 없음.
