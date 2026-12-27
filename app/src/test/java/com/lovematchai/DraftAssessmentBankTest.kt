@@ -811,7 +811,7 @@ class DraftAssessmentBankTest {
             assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
             assertTrue(result.professionalText.contains("${count}/${domain.total}개"))
             assertTrue(result.professionalText.contains("중앙 응답 범주"))
-            assertTrue(result.professionalText.contains("걱정 하나가 꼬리를 물고 다른 생각으로 번질 때 나타나는 반응을 확인합니다.\n"))
+            assertTrue(result.professionalText.contains("걱정이 한 가지 문제에서 다른 문제로 번지는 것과, 이미 지나간 생각에서 벗어나기 어려운 경험을 함께 다룹니다.\n"))
             assertFalse(result.professionalText.contains(", 측정 요약:"))
             assertTrue(result.professionalText.contains("근거가 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
@@ -835,9 +835,9 @@ class DraftAssessmentBankTest {
         val discomfortScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
         val copingScene = "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
         val professionalDiscomfortScene =
-            "상대의 감정이 낯설거나 부담스럽게 느껴질 때 생활에 남는 양상을 살펴봅니다."
+            "타인의 감정에 마음이 움직이는 것과 그 상황에서 압도되거나 불편함을 느끼는 것은 구별해야 합니다."
         val professionalCopingScene =
-            "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때 생활에 남는 양상을 살펴봅니다."
+            "상대의 감정과 내 감정을 구별하면서 실질적으로 도울 수 있는 범위를 판단하는 대처 자원입니다."
 
         assertEquals("General report must retain its two assessment-specific scenes",
             1, result.generalText.split(discomfortScene).size - 1)
@@ -1336,13 +1336,13 @@ class DraftAssessmentBankTest {
         val alcoholScene = "마시는 양이나 횟수를 조절해 보려는 순간에는,"
 
         assertTrue(eatingResult.generalText.contains(eatingScene))
-        assertTrue(eatingResult.professionalText.contains("먹는 양이나 종류를 조절하려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertTrue(eatingResult.professionalText.contains("식사 규칙이 주는 불안과 먹는 과정에서 느끼는 조절의 어려움이 초점입니다. 먹은 양만으로 판단하지 않습니다."))
         assertFalse(eatingResult.generalText.contains(alcoholScene))
-        assertFalse(eatingResult.professionalText.contains("마시는 양이나 횟수를 조절해 보려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertFalse(eatingResult.professionalText.contains("술을 줄이려는 계획이 있었는지와 실제로 계획을 이어 가기 어려웠는지는 별개의 정보입니다."))
         assertTrue(alcoholResult.generalText.contains(alcoholScene))
-        assertTrue(alcoholResult.professionalText.contains("마시는 양이나 횟수를 조절해 보려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertTrue(alcoholResult.professionalText.contains("술을 줄이려는 계획이 있었는지와 실제로 계획을 이어 가기 어려웠는지는 별개의 정보입니다."))
         assertFalse(alcoholResult.generalText.contains(eatingScene))
-        assertFalse(alcoholResult.professionalText.contains("먹는 양이나 종류를 조절하려는 순간에 나타나는 반응을 살펴봅니다."))
+        assertFalse(alcoholResult.professionalText.contains("식사 규칙이 주는 불안과 먹는 과정에서 느끼는 조절의 어려움이 초점입니다. 먹은 양만으로 판단하지 않습니다."))
     }
 
     @Test fun alcoholQuantityMetricUsesDrinkAmountLanguageInReports() {
@@ -1677,12 +1677,12 @@ class DraftAssessmentBankTest {
         val cases = listOf(
             Triple(
                 119,
-                "걱정 하나가 꼬리를 물고 다른 생각으로 번질 때 나타나는 반응을 확인합니다.",
+                "걱정이 한 가지 문제에서 다른 문제로 번지는 것과, 이미 지나간 생각에서 벗어나기 어려운 경험을 함께 다룹니다.",
                 "경험 빈도"
             ),
             Triple(
                 120,
-                "물건이나 공간이 깨끗한지 마음에 걸릴 때 어떤 특징이 두드러지는지 정리합니다.",
+                "깨끗한 상태를 좋아하는 것과 청결에 관한 걱정이 활동을 방해하는 것은 다릅니다. 여기서는 후자의 불편감과 생활 영향을 다룹니다.",
                 "생활 영향"
             )
         )
@@ -2884,24 +2884,50 @@ class DraftAssessmentBankTest {
             .flatMap { assessment -> assessment.questions.map { it.domain } }
             .distinct()
         val scenes = domains.map(DraftAssessmentEngine::professionalStoryScene)
-        val distinctOpenings = listOf(
+        assertEquals("Every current facet has its own explanatory lens", domains.size, scenes.distinct().size)
+        assertFalse(scenes.any { it == "이 영역의 측정값은 해당 주제의 범위 안에서만 해석할 수 있습니다." })
+        val vagueEndings = listOf(
+            "때의 경험을 영역별로 구분합니다.",
+            "때 나타나는 반응을 확인합니다.",
+            "때 어떤 특징이 두드러지는지 정리합니다.",
+            "때 생활에 남는 양상을 살펴봅니다.",
+            "때의 경험을 살펴봅니다."
+        )
+        assertTrue(scenes.none { scene -> vagueEndings.any { scene.endsWith(it) } })
+        assertTrue(scenes.all { it.endsWith(".") })
+        assertTrue(scenes.any { it.contains("다릅니다. ") })
+        assertTrue(scenes.any { it.length < 60 })
+        assertTrue(scenes.any { it.length > 75 })
+        assertEquals(
+            "역할을 시작하기 전의 기운과 쉬고 난 뒤 돌아오는 에너지를 함께 다룹니다. 이때 피로의 원인까지 확정할 수는 없습니다.",
+            DraftAssessmentEngine.professionalStoryScene("에너지 고갈과 회복 지연")
+        )
+    }
+
+    @Test fun actualProfessionalDraftReportsAvoidVagueSceneFillersAcrossAllRoutes() {
+        val forbidden = listOf(
             "때의 경험을 영역별로 구분합니다.",
             "때 나타나는 반응을 확인합니다.",
             "때 어떤 특징이 두드러지는지 정리합니다.",
             "때 생활에 남는 양상을 살펴봅니다."
-        ).count { ending -> scenes.any { it.endsWith(ending) } }
-
-        assertTrue(
-            "Professional domain scenes should use multiple sentence structures, not one repeated suffix",
-            distinctOpenings >= 3
         )
-        assertFalse(scenes.any { it.endsWith("때의 경험을 살펴봅니다.") })
-        assertTrue(
-            scenes.any {
-                it == "쉬고 난 뒤에도 기운이 돌아오지 않는 날에는 일상에 어떤 변화가 남는지 살펴봅니다."
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                DraftAssessmentEngine.optionsFor(test, question).indices
+                    .firstOrNull { DraftAssessmentEngine.optionsFor(test, question)[it].score != null }
+                    ?: DraftAssessmentEngine.SKIPPED_ANSWER
             }
-        )
-        assertFalse(scenes.any { it == "이 영역과 연결되는 일상 장면을 중심으로 살펴봅니다." })
+            val result = DraftAssessmentEngine.analyze(
+                test, answers, selectedContext = test.contextOptions.firstOrNull()
+            )
+            val professional = result.professionalText
+            assertTrue("${test.route}: no vague scene fillers", forbidden.none { professional.contains(it) })
+            assertTrue("${test.route}: distinct construct explanation",
+                test.questions.map { it.domain }.distinct().any {
+                    professional.contains(DraftAssessmentEngine.professionalStoryScene(it))
+                })
+            assertTrue("${test.route}: measurement summary preserved", professional.contains("측정 요약:"))
+        }
     }
 
 
