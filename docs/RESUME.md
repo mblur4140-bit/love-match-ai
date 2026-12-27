@@ -241,3 +241,14 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - Planner, Draft, OneStage, Evidence, StoryComposer의 실제 생성 문장을 직접 서술로 고쳤고 관련 회귀 테스트를 갱신했다. 다섯 생성 파일의 대표 메타 재언급 패턴 문자열 스캔은 0건이다.
 - 코드 SHA `afeab6a7bec73dd26251f1fd4bfb5c972abfce41`의 #3275 / `52037958586`, 현재 문서 포함 live HEAD `ba41b48ffb24388977d220b70679b9c68893062d`의 #3278 / `52037984888`은 마지막 확인 시 in_progress다. #3248 / `52037258781`의 16 failures는 후속 수정 전 결과이므로 최신 판정으로 사용하지 않는다.
 - 다음 행동: #3275/#3278 결과를 확인하고 잔여 테스트를 수정한다. 이후 벡터 그래프 설명력, 일반·전문 리포트의 추가 정보 가치, ACTIVE 21개 전체 품질 판정을 이어간다. APK/실기기 검증은 미수행.
+
+
+## 2026-12-27 광고 OFF 접근 수정·ACTIVE 리포트 회귀 최신 재개 포인터
+
+- 최신 상세 근거: `docs/CURRENT_WORK_STATE.md` 14-19~14-23.
+- 운영 DB의 전역 광고 설정은 OFF이며, 앱의 전문 광고 정책도 전역 설정과 AND로 계산되어 OFF다. `reports_enabled=true`만으로 광고가 켜지지 않는다.
+- 운영 edge logs에서 `get_ad_runtime_config`는 401 27건/200 6건. 기록된 JWT 만료 시각 이후 401이 시작된 사실을 확인했다. 원인은 광고 SDK 미연동이나 현재 RPC ACL이 아니라, 광고 설정 RPC가 만료 access token을 그대로 사용하던 앱 경로다.
+- `AdRuntimeConfigApi.refresh/adminUpdate`는 `SupabaseConnection.authorizedRequest`로 연결되어 401 시 refresh token으로 세션을 갱신하고 재시도하도록 수정됐다. 관련 회귀 테스트는 #3264의 447 tests 실행에서 실패 목록에 없었다. #3264 전체 CI는 기존 리포트 테스트 10건 실패.
+- 후속 리포트 수정: OneStage 측정 분포 insight 우선 표시, Draft 제한 근거/맥락/미점수 테스트 기대값 정합화, 사이코패시 중간 신호 fixture 보정. 최신 코드·테스트 변경 후 HEAD `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`의 #3288 / `52038821830`은 마지막 확인 시 in_progress.
+- 다음 행동: #3288의 실제 완료 결과를 확인한다. 특히 `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`의 남은 실패 여부를 확인하고, 실패하면 정확한 route의 일반/전문 본문 차이를 조사한다. 이후 ACTIVE 21개 리포트의 벡터 그래프 설명력·일반/전문 정보 가치 전수 완결로 복귀한다.
+- 운영 DB 변경, APK 패키징, 실기기 UI 검증은 수행하지 않았다.
