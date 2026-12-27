@@ -263,8 +263,8 @@ class DraftAssessmentBankTest {
         )
         assertFalse(relationshipResult.generalText.contains(relationship.contextOptions.first()))
         assertFalse(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
-        assertTrue(relationshipResult.generalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."))
-        assertTrue(relationshipResult.professionalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."))
+        assertTrue(relationshipResult.generalText.contains("생활 맥락은 점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보로 활용합니다."))
+        assertTrue(relationshipResult.professionalText.contains("생활 맥락은 점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보로 활용합니다."))
     }
 
     @Test fun uncertainSafetyResponsesAreNotSilentlyTreatedAsNoConcern() {
@@ -1459,7 +1459,7 @@ class DraftAssessmentBankTest {
             assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
         }
         test.contextOptions.firstOrNull()?.let { selectedContext ->
-            val contextNote = "생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."
+            val contextNote = "생활 맥락은 점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보로 활용합니다."
             assertFalse("${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
             assertFalse("${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
             assertTrue(result.generalText.contains(contextNote))
