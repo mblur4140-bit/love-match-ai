@@ -19157,3 +19157,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 코드 커밋 SHA: 5880397c2ed9e693e473141839074830a7aa1348; 해당 SHA의 #3479 / 52056169810 completed/success (Kotlin compile 및 `:app:testDebugUnitTest` 통과).
 - 문구 보정 커밋 SHA: a3c31db5ba2f363c87f4ace1b74f2edb14550a39. 이 SHA의 CI는 별도 확인 대상이다.
 - 검증 범위: 단위 테스트 및 CI 성공. 실기기 보고서 UI/벡터 시각화 검증은 미수행.
+
+
+## 2026-12-27T13:26:30+09:00 KST — 공감 회복 영역을 검사별 읽기 프레임에 반영
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 문항 및 결과(11)·내 리포트 보관함(11).
+- 대형 기능 모듈: 공감 검사 일반·전문 리포트의 검사별 읽기 프레임.
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame, EMPATHY_TEST 일반/전문 안내 문구.
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt.
+- 사용자 요청/이유: 공감 검사에 EMP-21~23 공감 후 정서 회복 영역이 추가됐으므로, 리포트 첫 읽기 안내도 실제 측정 구조를 빠짐없이 설명하도록 정합성을 맞춘다.
+- 변경 내용: 전문 안내에 공감 후 정서 회복을 독립 영역으로 추가하고, 감정 구분·대처 자원을 감정 구분·도움 범위 판단으로 명확히 했다. 일반 안내에는 내 감정과 상대 감정 구분, 도움 범위 판단, 공감 후 정서 회복 시간 확보를 서로 다른 과정으로 소개했다. 기존 점수·문항·척도·본문 생성 로직은 변경하지 않았다.
+- 기준 HEAD SHA: a4e2ea48f760b7c396a8272c5dfdd3b59e8933df.
+- 소스 커밋 SHA: 2f5fb117897c5caf63735ec833e397d1830c8ab5.
+- 검증: 변경 반영 확인. 해당 SHA의 push CI 및 회귀 테스트는 아직 실행/완료 확인 전이다. APK·실기기 검증 미수행.
