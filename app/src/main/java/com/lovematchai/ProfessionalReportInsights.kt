@@ -400,8 +400,8 @@ internal object ProfessionalReportQuestionCatalog {
             setOf("BPD-25")
         ),
         133 to listOf(
-            ids("EMO-", 1..8, 13..16),
-            ids("EMO-", 9..12, 17..20),
+            ids("EMO-", 1..20),
+            ids("EMO-", 1..20),
             ids("EMO-", 1..20)
         ),
         134 to listOf(
