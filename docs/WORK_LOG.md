@@ -23855,3 +23855,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `588c13067a6125878f4c9a1af685754b38ed5ed3`.
 - 결과 소스 커밋 SHA: `049401f6afd65b8a5b7301595eb5bac02286b2f9`.
 - 검증 상태: 소스 저장 및 WORK_LOG append-only 기록 완료. 전체 CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:36:31 KST — OneStage 9개 질문의 완전 영역 매핑 회귀 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → NBTI·ADHD·사이코패스 검사 → 전문 리포트
+- 대형 기능 모듈: OneStage 3개 검사 × 3개 질문의 section-level 측정 카드
+- 작은 세부 모듈: `oneStageQuestionMappingsUseCompleteDomainsForSectionLevelMeasures`, `psychopathyQuestionThreeUsesOnlyCompleteRelevantDomains`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: OneStage 보관 기록은 문항별 응답 대신 영역별 평균 section으로 구성될 수 있어, 질문 매핑이 영역의 일부 문항만 포함하면 매핑 밖 응답이 전체 영역 평균에 섞일 수 있다.
+- 변경 내용: NBTI·ADHD·사이코패시 9개 질문이 각 질문에서 선택한 영역의 전체 문항 ID를 포함하는지 검증한다. 사이코패시 Q3에서는 보상 지향·냉담성·충동성 3개 완전 영역만 카드에 표시되고 자기중심성은 제외되는지 실제 section fixture로 확인한다.
+- 기준 커밋 SHA: `82bdfe4a0f7c0ab24188db0f1daa2c0657928f9f`.
+- 결과 테스트 커밋 SHA: `28f14e2cefe32094591e801a90090ef764626a83`.
+- 검증 상태: OneStage 매핑 회귀 테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
