@@ -20914,3 +20914,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 1차 원인 분류: 새 fixture 2개가 MOOD-13 안전 문항을 일반 점수 선택지로 처리해 NoSuchElementException을 발생시킨다. 나머지 실패는 118/119의 중앙값·순서형 분포로 바뀐 결과를 기존 평균 기반 테스트가 기대하는 문제일 가능성이 있어, 각 실패의 assertion과 실제 출력 차이를 개별 대조해야 한다. 구현 결함과 오래된 테스트 기대값을 아직 구분하지 않았다.
 - 변경 범위: 질문은행·응답 저장 구조·사용자 개인 보관 스냅샷은 변경하지 않았다. CI 실패를 확인했으므로 추가 코드 변경과 다른 검사로의 확장은 중단하고 사용자에게 상태를 보고한다.
 - 검증 상태: 실패 원인별 후속 대조 및 재검증 미완료. CI 성공으로 표시하지 않는다.
+
+### 2026-12-27 19:29:35 KST — BPD-25 맥락 카드의 점수 척도 오표시 방지 및 CI 컴파일 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 경계선 성격 특성(132) → 리포트 카드.
+- 사용자 요청/이유: BPD-25 추가 후 일반·전문 서술뿐 아니라 카드의 측정 지표·범례·그래프 연결도 기존 점수와 혼동되지 않는지 확인한다.
+- 발견: 첫 BPD-25 구현 CI run `3848`은 `DraftAssessmentScoring.kt`의 Kotlin 문자열 보간에서 `$summary예요`가 변수명으로 해석되어 컴파일 실패했다. 또한 `DraftAssessmentScreen.kt`의 카드 metadata가 route 132 전체를 5단계 동의 범주로 표시해, 새 CONTEXT_ONLY 영역도 점수화된 동의 범주처럼 설명할 수 있었다.
+- 변경: 문자열을 `${summary}예요`로 교정했다. `draftMetricDisplayLabel`이 CONTEXT_ONLY/SAFETY_CHECK에 각각 맥락 정보/안전 확인을 반환하도록 했고, `archivedDraftReportSection` 순수 함수로 카드 metadata를 분리해 맥락·안전 항목에는 순서형 척도 설명이나 5단계 동의 설명을 붙이지 않도록 수정했다. 해당 맥락 항목의 signal/ordinalSignal도 null로 유지한다.
+- 회귀 테스트: `bpdRecoveryContextArchiveSectionIsNotMislabelledAsOrdinalAgreement`를 추가해 카드 제목·일반/전문 설명·공통 라벨이 비점수 맥락으로 표시되고 평균/중앙값 signal이 없음을 검증한다.
+- 실패 기록: 최초 구현 CI run `3848`과 WORK_LOG 반영 run `3849`는 동일 Kotlin 컴파일 오류로 실패했다. 실패를 숨기지 않고 원인을 수정했다.
+- 기준 SHA: `f30d8580bdaa482ccda9f84f7575866b5f79ac99`.
+- 결과 커밋: `6ab79ac3d328d7aee0791b9da9ce5db730ca4bfc`.
+- 검증 상태: 수정 커밋의 Theme 2 validation run `3851`은 queued이며 성공 여부 미확인. 실제 회원 데이터·APK 패키징·Android 기기 QA는 미실시.
