@@ -17597,3 +17597,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `a592da0d371ea284c5467e022161abc81efbe08c`.
 - 결과 커밋 SHA: 문서 append 변경은 현재 기록 중이며, 본 항목은 정확한 변경 내용과 SHA별 CI 상태를 기록한다.
 - 검증 상태: CI job 로그에서 `AdRuntimeConfig.kt:84` 오류를 확인하고 수정 커밋 후 새 CI 실행을 확인했다. #3264 성공 여부는 대기 중이다.
+
+
+## 2026-12-27 10:26:04.543 KST — 광고 RPC 수정 CI 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: 광고 정책 RPC 인증 세션 갱신
+- 작은 세부 모듈: docs/RESUME.md, CURRENT_WORK_STATE 14-19/14-20
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 다음 세션에서 광고 RPC 수정과 CI 컴파일 실패·보정 상태를 즉시 재개한다.
+- 변경 내용: #3249/#3252/#3254의 동일 구문 실패와 수정 SHA #3264 in_progress 상태, 다음 확인 순서를 재개 포인터에 추가했다.
+- 기준 HEAD SHA: `fa33f9854a6cdbe97483f5d5bef28d9a41cd0166`.
+- 결과 커밋 SHA: `fa33f9854a6cdbe97483f5d5bef28d9a41cd0166`.
+- 검증 상태: RESUME에 실제 CI 스냅샷을 반영했다. #3264는 아직 실행 중이며 성공 미확정.
