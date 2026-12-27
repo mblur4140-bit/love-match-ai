@@ -500,7 +500,11 @@ internal object ProfessionalReportInsightBuilder {
                 question = spec.question,
                 personalAnswer = if (record.route == 122 && !insufficientEvidence) {
                     listOfNotNull(attachmentPersonalInsight(index, scoredItems), answer).joinToString(" ")
-                } else answer,
+                } else listOfNotNull(
+                    questionPersonalInsight(record.route, index, scoredItems, answeredItems,
+                        expectedIds, insufficientEvidence),
+                    answer
+                ).joinToString(" "),
                 comparison = if (index == 1) {
                     if (insufficientEvidence && hasItemEvidence) {
                         limitedEvidenceComparison(scoredItems.size, contextCount, safetyCount)
@@ -595,6 +599,386 @@ internal object ProfessionalReportInsightBuilder {
         }
         return "나의 관계 불안 ${formatMeasure(anxiety)}/4, 친밀감 회피 ${formatMeasure(avoidance)}/4. " +
             pattern[index] + " 자체 응답 강도에 따른 해석이며 인구 규준이나 애착 유형 판정은 아닙니다."
+    }
+
+    // Each question has its own interpretation for repeated high, low and mixed evidence.
+    // These are descriptive response bands, never clinical cutoffs or population norms.
+    private data class QuestionVoice(val high: String, val low: String, val mixed: String)
+
+    private val questionVoices = mapOf(
+        115 to listOf(
+            QuestionVoice("주의가 자주 끊기는 조건과 과제 자체에 대한 흥미를 구분해서 살펴볼 필요가 있습니다.",
+                "주의 유지의 어려움이 두드러지지 않는 조건은 현재 집중을 지탱하는 단서가 될 수 있습니다.",
+                "집중이 유지되는 때와 끊기는 때의 과제·환경을 나누어 관찰해 보세요."),
+            QuestionVoice("부담이 반복되는 실행 단계에서 과제가 멈추는 이유를 찾아보세요. 시작과 마무리는 별개의 과정입니다.",
+                "이 단계에서 부담이 적다면 실제로 잘 작동하는 작업 순서를 발견해 볼 수 있습니다.",
+                "실행 단계별로 어려운 때와 쉬운 때를 따로 찾는 것이 병목을 이해하는 출발점입니다."),
+            QuestionVoice("부담이 반복되는 단계에 한해 과제를 작은 단위로 나누거나 외부 단서를 시험해 볼 수 있습니다.",
+                "이미 부담이 적은 단계의 루틴을 유지하고 필요한 곳에만 도구를 추가해 보세요.",
+                "모든 단계에 같은 도구를 적용하기보다 부담이 나타나는 단계에만 맞춰 조정해 보세요.")
+        ),
+        116 to listOf(
+            QuestionVoice("반복되는 행동 주제가 무엇인지 구분하는 것이 자기 목표와 타인 고려를 함께 이해하는 출발점입니다.",
+                "낮게 나타난 행동 주제를 다른 긍정적 능력이 높다는 뜻으로 바꾸어 읽지는 않습니다.",
+                "서로 다른 방향의 행동 단서가 공존할 수 있습니다. 실제 선택에서 무엇을 우선하는지 살펴보세요."),
+            QuestionVoice("반복적으로 높게 나타난 목표·보상 또는 냉담성 단서는 실제 상대에게 미치는 영향을 점검할 질문이 될 수 있습니다.",
+                "관련 행동 경험이 적게 나타났더라도 공감 능력 전체를 판단할 수는 없습니다.",
+                "목표를 이루는 방식과 상대의 감정을 고려하는 방식은 별도로 관찰할 가치가 있습니다."),
+            QuestionVoice("즉각적 선택이 반복되는 상황에서는 결과를 한 번 더 검토하고 상대의 동의를 확인하는 기준을 마련해 볼 수 있습니다.",
+                "평소 작동하는 선택 기준을 유지하되 새로운 갈등 상황에서도 작동하는지 살펴보세요.",
+                "상황마다 보상의 매력과 행동 조절이 달라질 수 있으니 실제 갈등 장면별로 선택 기준을 점검해 보세요.")
+        ),
+        118 to listOf(
+            QuestionVoice("반복적으로 보고된 기분·생활 부담은 지금 돌볼 부분을 구체화하는 단서입니다. 지속되거나 생활이 힘들면 전문 도움을 고려하세요.",
+                "이 영역에서 부담이 적게 나타났다고 다른 영역의 어려움이나 안전 우려까지 없다고 판단할 수는 없습니다.",
+                "마음의 변화와 생활 기능의 부담이 균일하지 않을 수 있습니다. 각 영역을 별도로 읽어야 합니다."),
+            QuestionVoice("여러 영역에 높은 응답이 함께 있더라도 어떤 영역이 다른 영역을 일으켰다고 해석할 수 없습니다.",
+                "낮은 응답 영역은 현재 덜 부담스럽게 경험하는 부분일 수 있습니다. 다른 증상이나 기간까지 설명하지는 않습니다.",
+                "기분과 몸의 리듬, 생각, 기능의 차이를 살펴보되 발생 순서는 별도로 확인해야 합니다."),
+            QuestionVoice("부담이 반복된 영역의 일상 기능을 우선 살피고 혼자 해결하기 어렵다면 전문가와 상의하는 편이 좋습니다.",
+                "부담이 적은 영역에서 유지하고 싶은 일상 활동을 확인해 볼 수 있습니다.",
+                "기능에 실제로 영향을 주는 영역과 유지 가능한 일상을 구분해 회복 계획을 생각해 보세요.")
+        ),
+        119 to listOf(
+            QuestionVoice("걱정의 반복, 신체 긴장, 생활 차질 가운데 반복되는 영역부터 살펴볼 가치가 있습니다.",
+                "현재 낮은 응답은 이 기간에 해당 경험이 적었다는 단서이지 앞으로의 불안 여부를 예측하지 않습니다.",
+                "걱정과 몸의 긴장, 행동이 같은 강도로 나타나는 것은 아닙니다."),
+            QuestionVoice("확인·미루기·긴장이 반복되는 영역에서 실제 불확실성에 반응하는 방식을 관찰해 볼 수 있습니다.",
+                "불확실한 상황에서 부담을 덜 느끼는 조건이 무엇인지는 별도 생활 관찰이 필요합니다.",
+                "걱정이 있어도 행동은 다를 수 있고 그 반대도 가능합니다. 어떤 일이 먼저였는지는 판단하지 않습니다."),
+            QuestionVoice("반복적인 확인이나 회피로 일상이 제한되는지 살펴보고 부담이 크다면 전문 도움을 고려하세요.",
+                "현재 이 질문의 생활 부담이 적다면 일상을 유지하는 조건을 확인해 보세요.",
+                "시간과 집중에 실제 차질이 있는 상황과 도움이 되는 행동을 나누어 살펴보세요.")
+        ),
+        120 to listOf(
+            QuestionVoice("반복 사고·행동의 주제마다 생활 영향이 다를 수 있습니다. 높게 반복된 주제의 불편을 우선 살펴볼 수 있습니다.",
+                "생활 영향이 낮은 주제가 있다고 해서 모든 반복 사고가 부담 없다고 볼 수는 없습니다.",
+                "정돈·확인·다른 주제의 생활 영향을 하나의 강박 정도로 합치지 않습니다."),
+            QuestionVoice("겉으로 비슷한 행동이라도 반복적으로 높은 영향 범주가 나타난 주제의 불편을 따로 살펴보세요.",
+                "영향 응답이 낮은 주제는 현재 덜 부담스러울 수 있지만 행동의 배경 생각을 입증하지는 않습니다.",
+                "주제별 불편의 차이가 있다면 꼼꼼함과 생활 차질을 구분하여 이해하는 데 도움이 됩니다."),
+            QuestionVoice("생활 영향이 반복되는 경우에는 하루 시간과 활동 차질을 분리해 정리하고 전문 평가를 고려할 수 있습니다.",
+                "낮은 생활 영향과 하루 시간은 별개입니다. 시간 기록을 함께 보아야 합니다.",
+                "소요 시간과 주제별 부담이 서로 다를 수 있으므로 실제 일상 기능을 기준으로 확인하세요.")
+        ),
+        121 to listOf(
+            QuestionVoice("부담이 반복되는 사회적 장면에 주목하세요. 그것이 교류를 원하지 않는 성향이라는 뜻은 아닙니다.",
+                "낮은 부담을 보이는 장면은 현재 비교적 편안하게 참여할 수 있는 환경의 단서입니다.",
+                "상황마다 긴장이 다르게 나타날 수 있습니다. 내향성과 평가 부담을 구분해 읽으세요."),
+            QuestionVoice("긴장이 반복되는 장면에서 참여·표현에 실제 어려움이 있었는지 별도로 살펴보세요.",
+                "긴장 응답이 낮다고 참여 능력이나 상대 평가까지 확인된 것은 아닙니다.",
+                "불편해도 참여할 수 있는 장면과 참여가 어려운 장면을 구분해 보세요."),
+            QuestionVoice("부담이 큰 장면은 억지로 견디기보다 안전한 범위의 참여와 필요한 지원을 검토해 보세요.",
+                "이미 편안한 교류 조건을 유지하면서 필요할 때만 작은 변화를 시도해 보세요.",
+                "부담이 다른 장면에 동일한 참여 목표를 적용할 필요는 없습니다.")
+        ),
+        123 to listOf(
+            QuestionVoice("높게 반복된 자기지지 자원은 자신을 존중하는 방식의 구체적인 출발점입니다.",
+                "자기지지 응답이 적은 영역은 결함이 아니라 자신에게 필요한 지원을 찾을 단서입니다.",
+                "자신을 믿는 힘과 실수 이후의 자기 대우가 다르게 나타날 수 있습니다."),
+            QuestionVoice("긍정적 자원이 반복되는 영역을 자신의 가치 전체에 대한 결론으로 확대하지 않습니다.",
+                "자기평가가 흔들리기 쉬운 조건이 무엇인지는 실제 경험을 살펴보아야 합니다.",
+                "자신을 지지하는 방식과 외부 평가에 반응하는 방식은 서로 다를 수 있습니다."),
+            QuestionVoice("반복적으로 확인되는 자기 신뢰를 작은 실패 이후에도 활용할 수 있는 구체적인 행동으로 옮겨 보세요.",
+                "자신에게 지나치게 엄격해지는 순간에 어떤 말과 지원이 필요한지 살펴보세요.",
+                "이미 가진 자기지지 자원과 도움이 필요한 장면을 구분해 활용해 보세요.")
+        ),
+        124 to listOf(
+            QuestionVoice("높은 범주의 부담과 회복 자원이 있다면 별개로 읽어야 합니다. 자원이 부담을 없애지는 않습니다.",
+                "낮은 부담과 낮은 회복 자원은 서로 같은 뜻이 아닙니다. 각 측정 영역을 따로 확인하세요.",
+                "부담과 통제감, 회복 여지가 같은 방향으로 움직인다고 가정하지 않습니다."),
+            QuestionVoice("부담 신호와 회복 자원이 함께 높을 경우에도 서로 상쇄하지 않습니다. 각각의 의미를 확인하세요.",
+                "낮은 회복 자원은 지원 필요를 살펴볼 단서이며 낮은 부담과 같은 의미가 아닙니다.",
+                "부담과 자원의 조합을 살펴보되 무엇이 무엇을 일으켰는지는 결론 내리지 않습니다."),
+            QuestionVoice("대처 자원의 높은 응답은 활용할 방법을 찾는 단서이며 부담이 높을 때는 지원받을 조건도 검토하세요.",
+                "자원이 낮은 경우 혼자 해결하라는 의미가 아닙니다. 접근할 수 있는 지원을 확인해 보세요.",
+                "당장 조절할 수 있는 요구와 주변 도움이 필요한 조건을 나누어 보세요.")
+        ),
+        125 to listOf(
+            QuestionVoice("높게 반복된 소진 경험은 피로와 참여, 집중, 감정 조절을 구분해 돌볼 단서입니다.",
+                "부담이 적은 영역은 현재 유지되는 생활 기능의 단서이며 다른 건강 문제를 배제하지 않습니다.",
+                "피로와 거리감, 집중 부담은 서로 다른 속도로 변할 수 있습니다."),
+            QuestionVoice("회복 지연과 참여 저하가 함께 보고되더라도 원인이나 시간 순서를 정할 수 없습니다.",
+                "어떤 영역이 낮다면 그 영역에서 작동하는 회복 조건이 있는지 관찰해 볼 수 있습니다.",
+                "회복감과 참여·집중의 차이는 쉬는 시간만으로 설명하지 말고 각각 살펴보세요."),
+            QuestionVoice("반복되는 부담에 맞춰 과제 구조와 휴식 경계, 주변 지원을 검토해 보세요.",
+                "현재 유지되는 회복 조건을 확인하고 필요하지 않은 변화까지 강요하지 마세요.",
+                "회복과 역할 부담에 도움이 될 조정은 실제 환경별로 달라질 수 있습니다.")
+        ),
+        126 to listOf(
+            QuestionVoice("수면 과정과 낮 기능 중 반복적으로 어려움이 나타나는 영역을 구분할 필요가 있습니다.",
+                "낮은 수면 관련 부담은 현재 경험의 일부이며 객관적 수면 상태를 보장하지 않습니다.",
+                "잠드는 경험, 회복감과 낮 기능은 같은 수면 지표가 아닙니다."),
+            QuestionVoice("잠들기·유지의 어려움과 회복 저하가 함께 있어도 수면 단계나 원인을 추정할 수 없습니다.",
+                "낮은 응답 영역과 달리 다른 영역에 어려움이 남아 있는지 살펴보세요.",
+                "수면 리듬과 낮 시간 기능을 따로 기록하면 어떤 차이가 있는지 살펴볼 수 있습니다."),
+            QuestionVoice("반복되는 수면 부담이 생활에 영향을 준다면 의료 전문가와 상의하고 환경 조건을 점검할 수 있습니다.",
+                "이미 편안하게 느끼는 수면 환경을 보존하면서 필요한 조건만 조정해 보세요.",
+                "잠드는 조건과 회복을 돕는 조건이 다를 수 있으므로 한 번에 하나씩 관찰하세요.")
+        ),
+        127 to listOf(
+            QuestionVoice("반복적으로 높게 나타난 빈도·동기 신호는 실제 상황과 별개로 읽습니다. 안전한 음주량을 의미하지 않습니다.",
+                "낮은 응답만으로 음주가 안전하다거나 의존이 없다고 판단하지 않습니다.",
+                "빈도와 동기, 양은 서로 다른 단위이며 낮고 높은 신호를 하나로 합치지 않습니다."),
+            QuestionVoice("높게 반복되는 음주 관련 경험은 생활 차질 기록과 별개로 살펴볼 필요가 있습니다.",
+                "빈도나 동기 응답이 낮더라도 생활 차질이나 안전 확인을 대신하지 않습니다.",
+                "빈도와 조절 경험이 다르게 나타나는지 보되 발생 횟수는 별도 기록으로 읽습니다."),
+            QuestionVoice("다음 날 영향이나 차질이 나타난 항목은 실제 일상 안전과 기능을 확인할 단서입니다.",
+                "현재 보고된 차질이 적더라도 안전한 음주라는 결론을 만들지 않습니다.",
+                "다음 날 몸 상태와 생활 차질은 서로 다른 경험이므로 개별적으로 확인하세요.")
+        ),
+        128 to listOf(
+            QuestionVoice("반복적으로 나타나는 식사 관련 경험은 몸의 신호 및 환경과 관련된 실제 상황을 살펴볼 단서입니다.",
+                "낮은 응답만으로 건강 상태나 식사 균형을 확정하지 않습니다.",
+                "몸의 신호와 생활 리듬에서 서로 다른 경험이 나타날 수 있습니다."),
+            QuestionVoice("감정이나 주변 단서의 높은 응답은 선택 상황을 이해할 단서일 뿐 인과관계는 아닙니다.",
+                "이 영역의 빈도가 적다고 다른 식사 관련 부담이 없다고 판단하지 않습니다.",
+                "감정과 주변 환경의 영향은 각각 확인하며 몸의 신호를 존중하는 경험과 섞지 않습니다."),
+            QuestionVoice("자주 활용되는 자원이 있다면 몸의 신호를 존중하는 일상의 출발점으로 삼아 보세요.",
+                "자원 응답이 낮다면 비판보다 필요한 돌봄과 전문가 지원을 고려하세요.",
+                "자원마다 활용되는 조건이 다를 수 있습니다. 몸의 신호·감정·환경을 각각 존중하는 방향으로 살펴보세요.")
+        ),
+        129 to listOf(
+            QuestionVoice("반복된 신체·정서 반응은 현재 부담의 단서입니다. 새로운 신체 증상의 원인을 이 결과로 판단하지 않습니다.",
+                "보고된 반응 강도가 낮아도 의학적 원인 여부를 배제하지 않습니다.",
+                "갑작스러운 반응과 재발 걱정, 일상 차질을 하나의 경험으로 묶지 않습니다."),
+            QuestionVoice("감각 해석과 재발 걱정, 회피의 높은 응답이 함께 있더라도 촉발 원인은 확인되지 않습니다.",
+                "낮은 응답 영역은 현재 덜 나타난 경험으로만 읽습니다.",
+                "몸의 느낌과 그 뒤의 걱정, 참여에 미치는 영향은 별도로 확인해 보세요."),
+            QuestionVoice("반복되는 회복 부담과 일정 차질을 정리하고 생활 유지가 어렵다면 전문가의 도움을 고려하세요.",
+                "회복 부담이 적게 나타난 조건도 신체 증상에 대한 의료 평가를 대신하지 않습니다.",
+                "반응이 지나간 뒤의 피로와 일정 변화는 다른 도움을 필요로 할 수 있습니다.")
+        ),
+        130 to listOf(
+            QuestionVoice("현재 반복되는 반응을 안전과 생활 기능의 관점에서 살피되 경험의 사건 내용은 추정하지 않습니다.",
+                "낮은 반응 기록을 외상 경험이 없거나 지원이 필요 없다는 결론으로 읽지 않습니다.",
+                "기억·회피·경계 반응은 서로 다르게 나타날 수 있으며 사건의 내용을 설명하지 않습니다."),
+            QuestionVoice("현재 반복되는 반응의 부담을 살펴보되 선택한 맥락 밖의 경험을 가정하지 않습니다.",
+                "반응이 낮게 나타난 영역이 다른 영역의 부담을 지워 주지는 않습니다.",
+                "현재 반응의 차이와 경험 맥락을 분리한 채 살펴보세요."),
+            QuestionVoice("기능이나 안전감에 영향을 주는 부담부터 살피고 필요하다면 전문가 지원을 연결하세요.",
+                "현재 안전감을 지탱하는 조건을 확인해 볼 수 있으나 이 결과로 사건이나 안전 상태를 판단하지 않습니다.",
+                "회복에 도움이 될 조건은 현재 부담과 상황에 따라 다릅니다. 안전이 우선입니다.")
+        ),
+        131 to listOf(
+            QuestionVoice("높게 반복된 기분·활동 변화가 있더라도 지속 기간과 기능 자료 없이 같은 시기의 변화라고 판단하지 않습니다.",
+                "낮은 응답이 진단을 배제하지는 않습니다. 관찰된 기간과 생활 영향을 별도로 확인해야 합니다.",
+                "기분·활동·수면 욕구가 서로 다른 방향일 수 있습니다. 시기 관계는 별도 정보입니다."),
+            QuestionVoice("변화가 반복된 영역을 확인하되 시점·기간·주변 관찰은 각각의 기록을 봅니다.",
+                "반복 신호가 낮더라도 정확한 시기와 기간은 응답 강도만으로 알 수 없습니다.",
+                "같은 시기에 함께 나타났는지 여부와 각 변화의 반복 경험을 분리해 읽습니다."),
+            QuestionVoice("생활 영향과 지속 기간에 우려가 있다면 기록을 정리하고 정신건강 전문가의 평가를 고려하세요.",
+                "낮은 응답은 현재 확인된 범주에 한하며 진단 가능성을 판단하지 않습니다.",
+                "기간·수면 욕구·생활 변화의 빈칸을 기록하고 확인되지 않은 시점은 추정하지 마세요.")
+        ),
+        132 to listOf(
+            QuestionVoice("반복되는 정서·관계 경험은 지금 필요한 이해와 지원의 단서이지 인격 평가가 아닙니다.",
+                "낮은 응답 영역을 다른 관계 능력이나 진단 여부에 대한 결론으로 확대하지 않습니다.",
+                "감정 회복과 관계 안정감, 자기 이미지, 행동 조절은 서로 다를 수 있습니다."),
+            QuestionVoice("높은 반복 신호가 있는 세부 장면의 의미를 살펴보되 실제 사건이나 인과를 추정하지 않습니다.",
+                "낮게 나타난 장면은 그 범위의 응답을 보여줄 뿐 모든 상황을 설명하지 않습니다.",
+                "한 영역 안에서도 반대 또는 중간 응답이 있어 단일 특성으로 부르기 어려울 수 있습니다."),
+            QuestionVoice("현재 도움이 된다고 느낀 방법을 자신의 안전과 상황에 맞추어 선택하세요.",
+                "도움이 되는 방법을 아직 발견하지 못했다면 전문가나 신뢰할 수 있는 사람의 지원을 고려할 수 있습니다.",
+                "방법별로 도움이 된다고 느끼는 상황이 다를 수 있습니다. 실제 효과는 별도로 관찰해야 합니다.")
+        ),
+        133 to listOf(
+            QuestionVoice("반복되는 기술 자원은 실제 대화에서 활용할 출발점입니다. 알아차림과 표현을 같은 능력으로 보지는 않습니다.",
+                "낮은 기술 응답은 감정이 부족하다는 뜻이 아니라 도움이 필요한 단계를 살필 단서입니다.",
+                "감정을 알아차리는 일과 전달하는 일에서 서로 다른 편안함을 느낄 수 있습니다."),
+            QuestionVoice("높게 반복된 기술이 다른 기술까지 보장하지 않으므로 명명과 표현을 별도로 읽으세요.",
+                "어느 단계의 낮은 응답만으로 표현을 미루는 이유나 실제 상대 반응을 알 수 없습니다.",
+                "기술 간 차이가 뚜렷하다면 감정 이해와 직접 표현을 구분해 연습할 단서를 찾을 수 있습니다."),
+            QuestionVoice("반복적으로 확인된 기술을 이용하여 자신의 감정과 요청을 구체적으로 말하는 방식을 시도해 볼 수 있습니다.",
+                "말로 옮기기 어려운 단계라면 안전한 상황에서 감정 단어를 먼저 찾는 것부터 시작할 수 있습니다.",
+                "잘 되는 단계에서 도움을 받아 어려운 단계를 연습하되 상대의 경계를 존중하세요.")
+        ),
+        134 to listOf(
+            QuestionVoice("반복되는 공감 자원은 관점 이해·감정 공유·도움 행동 중 어느 측면인지 구분해 활용하세요.",
+                "낮은 응답이 타인을 배려하지 않는 사람이라는 뜻은 아닙니다.",
+                "상대를 이해하는 것과 함께 느끼는 것, 실제 도움을 주는 방식은 독립적으로 읽습니다."),
+            QuestionVoice("높은 공감 자원과 불편감은 같은 의미가 아닙니다. 경계와 회복 자원도 따로 확인하세요.",
+                "불편감이 낮거나 경계 자원이 낮은 것은 서로 반대되는 평가가 아닙니다. 각 의미를 봅니다.",
+                "감정 공유와 경계 유지가 서로 다르게 나타나는 상황을 살펴볼 수 있습니다."),
+            QuestionVoice("확인된 도움 행동과 회복 자원을 활용할 때 필요한 도움을 묻고 자신의 한계도 표현해 보세요.",
+                "도움이나 회복 자원 응답이 낮다면 모든 부담을 혼자 감당하지 않아도 됩니다.",
+                "상대에게 필요한 도움과 자신에게 필요한 휴식은 별도로 결정해 보세요.")
+        ),
+        135 to listOf(
+            QuestionVoice("높게 반복된 특성은 정보 처리나 환경 경험의 차이를 살펴볼 단서이며 능력 순위가 아닙니다.",
+                "낮은 특성 응답만으로 발달 특성이나 지원 필요를 배제하지 않습니다.",
+                "소통·예측·관심·감각의 조합은 사람마다 다르며 결함 목록으로 바꾸어 읽지 않습니다."),
+            QuestionVoice("발달 맥락과 현재 기능 영향이 함께 나타나더라도 하나가 다른 하나를 증명하지 않습니다.",
+                "낮은 현재 기능 영향과 발달 맥락은 별도의 자기보고이며 진단 여부를 말하지 않습니다.",
+                "어린 시절과 여러 환경의 기록, 현재 생활 기능은 각각 구분해 읽어야 합니다."),
+            QuestionVoice("반복적으로 확인된 환경 경험에 맞춰 명확한 안내, 예측 가능성 또는 감각 부담 조정을 검토해 보세요.",
+                "현재 편안한 환경의 조건을 유지하고 불필요한 변화는 강요하지 마세요.",
+                "소통·계획·감각 조건 중 실제 불편을 느끼는 부분에 맞춰 개별적으로 조정하세요.")
+        )
+    )
+
+    private enum class EvidenceBand { HIGH, LOW, MIXED }
+
+    private data class RepeatedEvidence(
+        val title: String, val high: Int, val low: Int, val middle: Int, val band: EvidenceBand
+    )
+
+    private fun questionPersonalInsight(
+        route: Int,
+        index: Int,
+        scoredItems: List<ArchivedAnswerEvidence>,
+        answeredItems: List<ArchivedAnswerEvidence>,
+        expectedIds: Set<String>,
+        insufficientEvidence: Boolean
+    ): String? {
+        if (route == 122 || answeredItems.isEmpty()) return null
+        // Only unique, valid direct items; ambiguous or contradictory copies cannot
+        // create extra evidence. No context/safety item is ever scored here.
+        val direct = scoredItems.filter { it.questionId in expectedIds }
+            .groupBy { it.questionId }.values.mapNotNull { copies ->
+                copies.singleOrNull()?.takeIf { item ->
+                    val score = item.interpretedScore ?: return@takeIf false
+                    score.isFinite() && score in (if (route == 114) -2.0..2.0 else 0.0..4.0)
+                }
+            }
+        if (route == 114) return if (insufficientEvidence) null
+            else preferencePersonalInsight(index, direct, expectedIds)
+        val voice = questionVoices[route]?.getOrNull(index) ?: return null
+
+        // These report questions explicitly ask about separate single-item measurements
+        // or a non-scored context. Do not turn them into a repeated facet or an average.
+        if (route == 132 && index == 2) {
+            val context = answeredItems.singleOrNull {
+                it.questionId == "BPD-25" && it.meaning == DraftSignalMeaning.CONTEXT_ONLY.name
+            } ?: return null
+            val choices = context.selectedTexts.filter(String::isNotBlank).distinct()
+            return when {
+                choices.isEmpty() -> null
+                choices.any { it.contains("판단하기 어렵") } -> voice.mixed
+                choices.any { it.contains("방법은 없다") } -> voice.low
+                else -> voice.high
+            }
+        }
+        val independentIds = when (route to index) {
+            127 to 2 -> setOf("ALC-10", "ALC-11", "ALC-19", "ALC-20")
+            128 to 2 -> setOf("ATE-17", "ATE-18", "ATE-19")
+            135 to 1 -> setOf("AUT-15", "AUT-16")
+            131 to 2 -> setOf("BIP-13", "BIP-14", "BIP-15", "BIP-24")
+            else -> emptySet()
+        }
+        val independent = direct.filter { it.questionId in independentIds }
+        val repeated = direct.filter { it.questionId !in independentIds }
+            .groupBy { listOf(it.domain, it.facetId, it.metric.orEmpty(), it.meaning.orEmpty(), it.timeframe) }
+            .values.mapNotNull { group ->
+                if (group.size < 3) return@mapNotNull null
+                val high = group.count { it.interpretedScore!! >= 3.0 }
+                val low = group.count { it.interpretedScore!! <= 1.0 }
+                val middle = group.size - high - low
+                val band = when {
+                    high == group.size -> EvidenceBand.HIGH
+                    low == group.size -> EvidenceBand.LOW
+                    else -> EvidenceBand.MIXED
+                }
+                val first = group.first()
+                val label = first.facetLabel.ifBlank { first.domain }
+                RepeatedEvidence(label, high, low, middle, band)
+            }
+        if (repeated.isEmpty() && independent.isEmpty()) {
+            // Enough direct items overall, but too few per like-kind facet to
+            // claim a repeated pattern. Give only the observed separate categories.
+            if (direct.size < 3) return null
+            val observed = direct.groupBy {
+                listOf(it.domain, it.facetId, it.metric.orEmpty(), it.meaning.orEmpty(), it.timeframe)
+            }.values.joinToString(" · ") { group ->
+                val first = group.first()
+                val label = first.facetLabel.ifBlank { first.domain }
+                "$label: ${group.joinToString("/") { formatMeasure(it.interpretedScore!!) }}"
+            }
+            return "개별 범주: $observed. 같은 기준의 반복 근거가 부족하여 이 질문의 개인적 패턴은 판단하지 않습니다."
+        }
+        // Legacy and sparse records have no new broad interpretation. Existing
+        // direct-item context answers remain available independently.
+        if (insufficientEvidence && independent.isEmpty()) return null
+        val repeatedText = repeated.joinToString(" · ") { evidence ->
+            val label = when (evidence.band) {
+                EvidenceBand.HIGH -> "높은 범주 반복"
+                EvidenceBand.LOW -> "낮은 범주 반복"
+                EvidenceBand.MIXED -> "중간·혼합 범주"
+            }
+            "${evidence.title}($label: 높음 ${evidence.high}, 중간 ${evidence.middle}, 낮음 ${evidence.low})"
+        }
+        // Single items retain their own units: only name the recorded item and its
+        // category, without comparing or aggregating the numeric values.
+        val independentText = independent.joinToString(" · ") { item ->
+            val label = when (item.questionId) {
+                "ALC-10" -> "다음 날 피로·집중"
+                "ALC-11" -> "약속·업무·관계 차질"
+                "ALC-19" -> "다음 날 회복"
+                "ALC-20" -> "맡은 일·약속 차질"
+                "ATE-17" -> "몸의 신호 인식"
+                "ATE-18" -> "음식 외 감정 대처"
+                "ATE-19" -> "몸의 신호 존중"
+                "AUT-15" -> "어린 시절 특성"
+                "AUT-16" -> "여러 환경의 특성"
+                "BIP-13" -> "지속 기간"
+                "BIP-14" -> "주변 관찰 횟수"
+                "BIP-15" -> "생활 영향"
+                "BIP-24" -> "주변 관찰 기간"
+                else -> item.facetLabel.ifBlank { item.domain }
+            }
+            "$label(기록 범주 ${formatMeasure(item.interpretedScore!!)})"
+        }
+        // Distinct ordinal units never vote on a shared band; their existing exact
+        // category explanations are retained. Only repeated like-kind groups do.
+        val interpretation = when {
+            repeated.isEmpty() || independent.isNotEmpty() -> voice.mixed
+            repeated.all { it.band == EvidenceBand.HIGH } -> voice.high
+            repeated.all { it.band == EvidenceBand.LOW } -> voice.low
+            else -> voice.mixed
+        }
+        val partial = if (direct.size < expectedIds.size)
+            " 모든 연결 문항의 점수화 자료가 확인된 것은 아닙니다." else ""
+        return listOfNotNull(
+            repeatedText.takeIf { it.isNotBlank() }?.let { "확인된 반복 신호: $it." },
+            independentText.takeIf { it.isNotBlank() }?.let { "개별 범주: $it. 서로 합산하지 않습니다." },
+            interpretation + partial
+        ).joinToString(" ")
+    }
+
+    private fun preferencePersonalInsight(
+        index: Int,
+        items: List<ArchivedAnswerEvidence>,
+        expectedIds: Set<String>
+    ): String? {
+        val axes = items.filter { it.meaning == "PREFERENCE" }
+            .groupBy { it.domain }.toSortedMap()
+        val summaries = axes.mapNotNull { (axis, values) ->
+            if (values.size < 3) return@mapNotNull null
+            val positive = values.count { it.interpretedScore!! > 0.0 }
+            val negative = values.count { it.interpretedScore!! < 0.0 }
+            val neutral = values.size - positive - negative
+            val direction = when {
+                positive == values.size -> "한쪽(+) 방향 반복"
+                negative == values.size -> "반대(-) 방향 반복"
+                else -> "중간·양방향 선택 포함"
+            }
+            "$axis: $direction($positive / $neutral / $negative)"
+        }
+        if (summaries.isEmpty()) return null
+        val mixed = axes.values.any { values ->
+            values.size >= 3 && (values.any { it.interpretedScore == 0.0 } ||
+                values.any { it.interpretedScore!! > 0.0 } && values.any { it.interpretedScore!! < 0.0 })
+        }
+        val interpretation = when (index) {
+            0 -> if (mixed) "한 방향으로만 설명하기 어려운 축이 있습니다. 네 축의 조합을 함께 읽는 것이 중요합니다."
+                else "확인된 축에서 선택 방향이 반복됩니다. 각 축은 별개의 선호로 읽습니다."
+            1 -> if (mixed) "같은 축 안에도 다른 방향 또는 중간 선택이 있습니다. 실제 상황이 선택을 바꿨는지는 이 분포로 확정할 수 없습니다."
+                else "확인된 축의 방향은 일치하지만 다른 환경에서도 성향이 고정된다는 뜻은 아닙니다."
+            else -> if (mixed) "양방향 선택이 있는 축에서는 상대와 상황에 따라 어떤 방식이 편안한지 구체적으로 살펴보세요."
+                else "반복된 선택 방향이 잘 작동하는 대화·계획 조건을 찾아보되 상대에게 같은 선호를 요구하지 마세요."
+        }
+        val coverage = if (items.size < expectedIds.size) " 확인된 문항 범위에 한정합니다." else ""
+        return "축별 선택 방향(+ / 중간 / -): ${summaries.joinToString(" · ")}. $interpretation$coverage"
     }
 
     private fun personalProfile(
