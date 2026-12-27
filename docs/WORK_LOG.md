@@ -21372,3 +21372,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `d3ea39c15a0c05a5a476611eb5e26ebb43664845`.
 - 결과 커밋: `2be26564a2347b972c15a62edb8058a495498074`.
 - 검증 상태: production text fix 저장 완료. 후속 Theme 2 validation CI 미확인. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-27 21:58:31 KST — 서술 polisher의 오래된 저근거 문구 재삽입 결함 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 검사 결과 → 내 리포트(11), ACTIVE 21개 공통 서술 후처리.
+- 대형 모듈: AssessmentNarrativeStylePolisher.
+- 작은 세부 모듈: 저근거 symptom/resource/pattern의 메타 제거 후 문장 치환.
+- 이유: 3926 CI에서 545개 테스트 중 `empathyDiscomfortAndCopingDomainsRetainDistinctScenesAndMeanings` 1개 실패. DraftAssessmentScoring의 저근거 문구를 장면별 표현으로 개선했지만, 공통 polisher가 과거의 “일부 장면에서만 뚜렷합니다” 템플릿으로 다시 치환해 수정 문장을 덮어쓰는 원인을 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/AssessmentNarrativeStylePolisher.kt`, `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`.
+- 기준 SHA: `3a27f3175b4a33c2d8275dbf48c068d7c8ee77e1`.
+- 변경: 3개 오래된 치환 결과를 장면·세부 주제에 한정한 일반화 경계 문장으로 교체해 저근거 설명을 더 이상 획일적인 문구로 되돌리지 않도록 했다. 3가지 원문을 polisher에 넣었을 때 새 문장만 남고 오래된 템플릿이 재생성되지 않는 회귀 테스트를 추가했다.
+- 소스 커밋: `bb18d29d2c76b8aabd4e5302b51bc10ede39d510`; 테스트 커밋: `b2a7a24f14c454f78f47046638e6a6df9390c7d2`.
+- 검증 상태: run 3926 (`52111429883`)는 545개 테스트 중 1개 실패. 원인은 polisher의 오래된 치환 규칙으로 특정했고 수정·회귀 테스트 저장 완료. 최신 HEAD CI 대기. APK 패키징 및 화면 QA 미실시.
