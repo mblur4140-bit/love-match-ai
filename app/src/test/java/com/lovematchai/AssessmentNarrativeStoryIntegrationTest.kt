@@ -239,6 +239,69 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(polarizedResult.professionalText.contains("주된 역할 맥락 내 빈도 범주 대비"))
     }
 
+    @Test fun reviewedSleepReportComparesOrdinalExperienceFrequencyCategories() {
+        val test = DraftAssessmentBank.byRoute(126)!!
+        val answers = frequencyContrastAnswers(
+            test,
+            higherDomain = "수면 리듬과 환경",
+            lowerDomain = "잠들기와 수면 유지"
+        )
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("세부 수면 경험의 빈도 대비"))
+        assertTrue(result.generalText.contains("수면 리듬과 환경"))
+        assertTrue(result.generalText.contains("잠들기와 수면 유지"))
+        assertTrue(result.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(result.professionalText.contains("외부 여건"))
+        assertTrue(result.professionalText.contains("표준화된 하위척도"))
+    }
+
+    @Test fun reviewedSleepFrequencyContrastRequiresFourValidFacetsAndUniqueEndpoints() {
+        val test = DraftAssessmentBank.byRoute(126)!!
+        val equalAnswers = frequencyContrastAnswers(test, null, null)
+        val equalResult = DraftAssessmentEngine.analyze(test, equalAnswers)
+        assertFalse(equalResult.generalText.contains("세부 수면 경험의 빈도 대비"))
+
+        val partialAnswers = frequencyContrastAnswers(
+            test, "수면 리듬과 환경", "잠들기와 수면 유지"
+        ).toMutableList()
+        test.questions.filter { it.domain == "잠들기와 수면 유지" }.take(3).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertFalse(partialResult.generalText.contains("세부 수면 경험의 빈도 대비"))
+        assertFalse(partialResult.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
+
+        val tiedAnswers = frequencyContrastAnswers(
+            test, "수면 리듬과 환경", "잠들기와 수면 유지"
+        ).toMutableList()
+        val daytimeHigh = frequencyContrastAnswers(test, "낮 시간 기능과 졸림", null)
+        test.questions.filter { it.domain == "낮 시간 기능과 졸림" }.forEach { question ->
+            val index = test.questions.indexOf(question)
+            tiedAnswers[index] = daytimeHigh[index]
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
+        assertFalse(tiedResult.generalText.contains("세부 수면 경험의 빈도 대비"))
+        assertFalse(tiedResult.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
+    }
+
+    @Test fun reviewedSleepFrequencyContrastRejectsPolarizedFacetAverages() {
+        val test = DraftAssessmentBank.byRoute(126)!!
+        val answers = frequencyContrastAnswers(
+            test, "수면 리듬과 환경", "잠들기와 수면 유지"
+        ).toMutableList()
+        val firstEnvironmentQuestion = test.questions.indexOfFirst {
+            it.domain == "수면 리듬과 환경"
+        }
+        answers[firstEnvironmentQuestion] = frequencyContrastAnswers(
+            test, "잠들기와 수면 유지", "수면 리듬과 환경"
+        )[firstEnvironmentQuestion]
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertFalse(result.generalText.contains("세부 수면 경험의 빈도 대비"))
+        assertFalse(result.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
+    }
+
     @Test fun reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
