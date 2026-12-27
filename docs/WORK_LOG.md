@@ -24497,3 +24497,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: NBTI 중앙 평균을 실제 양방향 선호 또는 조율 능력으로 단정하지 않고, 전문판에 실제 중립/양방향/한 방향+중간/일치 분포를 구별. 일반판의 네 축 문장을 짧은 독립 문장으로 개선. 사이코패시 전문판은 자신의 목적·감정 반응, 보상·충동의 서로 반대인 수준 조합에 구체적 독립 해석을 추가. 원인·진단·범죄성·위험도 단정 금지 및 근거량 게이트 유지. 일반판 문장 명료화, 점수·질문·저장 변경 없음. 동일 평균 반사실 및 대비 반전 fixture 추가.
 - 기준 HEAD: 2f8453d51a00d04bda1dea639b8a5e38054a25d4; 결과 source/test 커밋: b51fcdd34e91fc5a2e70e3781125fead35552d24.
 - 검증: 기존 질문 의미/분기/테스트 정적 대조. 신규 push CI 대기. APK 없음.
+
+
+### 2026-12-28 08:05:38 KST — 전문 Q&A 중간 범주와 실제 혼합 분포 구별
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 전문 리포트 Q&A
+- 대형 모듈: 개인 해석; 작은 세부 모듈: EvidenceBand, questionPersonalInsight, preferencePersonalInsight, professionalQuestionsSeparateUniformMiddleFromMixedEvidenceAtEqualMean, nbtiProfessionalQuestionsDistinguishNeutralOpposedAndOneDirectionPlusNeutral
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/WORK_LOG.md
+- 이유/변경: 동일 평균의 중간값 반복과 실제 저·고 혼합을 별개로 서술. 순서형 별도 지표/안전/맥락 및 애착 전용 분기 보존. NBTI Q&A는 모든 중립, 반대 방향 공존, 한쪽 방향+중립, 동일 방향 반복을 명시적으로 구별. 양방향 없는 기록에 양방향이라고 설명하지 않음. 기존 근거 수·측정 카드·점수·저장 로직 변경 없음. 스트레스 동일 평균과 NBTI 세 가지 실제 문항 ID fixture 검증 추가.
+- 기준 HEAD: 826974f3ef03a38a9bb11e655d861de91435ff77; 결과 source/test 커밋: 709f0fbeec29664b26db7897b2bd84bb9305b472.
+- 검증: 기존 60개 반사실 테스트 계약 및 분기 정적 대조, CI 대기. 중간 APK 없음.
