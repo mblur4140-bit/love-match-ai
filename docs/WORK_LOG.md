@@ -18508,3 +18508,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `e1c5790f13095183bd0ef99d14d70cd3790566ca`.
 - 결과 커밋 SHA: `1d4532b2bf541d41e37c53f37ac66bbaeb31a6d6`.
 - 검증 상태: GitHub 저장 성공. 최신 HEAD CI 및 기기 화면 검증 대기.
+
+
+## 2026-12-27T11:57:01+09:00 KST — 시그니처 카드 CI 실행 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 공통 리포트 시그니처 히어로 카드
+- 작은 세부 모듈: NeonReportOverview 글꼴 배율 대응
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 레이아웃의 큰 글꼴 대응과 최신 CI 상태를 정확히 이어간다.
+- 변경 내용: adaptive height 소스 SHA 및 run #3390 진행 상태, 다음 검증과 미수행 항목을 추가했다.
+- 기준 HEAD SHA: `1d4532b2bf541d41e37c53f37ac66bbaeb31a6d6`.
+- 결과 커밋 SHA: `38e394ab05b32e4bd4e15cf00d4e5dec4892d3fd`.
+- 검증 상태: 상태 문서 저장 성공. run #3390 in_progress.
