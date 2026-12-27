@@ -523,7 +523,7 @@ class DraftAssessmentBankTest {
             assertFalse(report.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
             assertFalse(report.contains("활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."))
         }
-        assertTrue(result.generalText.contains("이 장면의 경험만으로 영역 전체의 반복 양상이라고 볼 수는 없어요."))
+        assertTrue(result.generalText.contains("아직 근거가 적어 이 영역 전체를 대표한다고 볼 수 없고"))
         assertTrue(result.professionalText.contains("이 세부 장면의 경험만으로 영역 전체의 반복 양상을 판단하지 않습니다."))
         assertTrue(result.generalText.contains("이 장면에서 확인되는 자원 신호이며"))
         assertTrue(result.professionalText.contains("이 자원 신호는 해당 세부 주제에 한정해 해석하며"))
