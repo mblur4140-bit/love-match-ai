@@ -4,16 +4,14 @@ package com.lovematchai
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
@@ -1601,7 +1599,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
     val insights = ProfessionalReportInsightBuilder.build(record)
     if (insights.isEmpty()) return
     NeonPanel(accent = accent) {
-        Text("궁금했던 3가지, 내 결과로 답하기", color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text("궁금했던 3가지, 내 결과로 답하기", color = n.ink, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold)
         Text("검사별 대중 기대 질문을 실제 응답 근거와 연결했습니다. 현재 동일 도구·버전·채점법에 적용할 검증된 일반 인구 규준이 등록되지 않아 인구 평균·백분위는 표시하지 않습니다. 0–4 비율은 자체 척도 범위 대비이며 인구 백분위가 아닙니다.",
             color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
@@ -1609,18 +1607,32 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
         val vectorGroups = professionalQuestionVectorGroups(insight.measures)
         Column(
             Modifier.fillMaxWidth()
-                .background(Color(0xFF101F39), RoundedCornerShape(18.dp))
-                .border(1.dp, accent.copy(alpha = .34f), RoundedCornerShape(18.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+                .background(Brush.verticalGradient(listOf(Color(0xFF17314D), Color(0xFF0C1C34))), RoundedCornerShape(22.dp))
+                .border(1.dp, accent.copy(alpha = .42f), RoundedCornerShape(22.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(13.dp)
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("0${insight.questionNumber}", color = accent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                Text(insight.question, color = n.ink, fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(11.dp),
+                verticalAlignment = Alignment.Top) {
+                Box(Modifier.size(38.dp).background(accent.copy(alpha = .14f), RoundedCornerShape(12.dp))
+                    .border(1.dp, accent.copy(alpha = .55f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                    Text("0${insight.questionNumber}", color = accent, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                Text(insight.question, color = n.ink, fontSize = 17.sp, lineHeight = 25.sp,
+                    fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
             }
-            Text("나의 검사 데이터로 읽는 심리적 특징", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(insight.personalAnswer, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp)
-            Text(insight.evidenceNote, color = n.muted, fontSize = 10.sp, lineHeight = 15.sp)
+            Column(
+                Modifier.fillMaxWidth()
+                    .background(n.background.copy(alpha = .54f), RoundedCornerShape(16.dp))
+                    .border(1.dp, accent.copy(alpha = .20f), RoundedCornerShape(16.dp)).padding(13.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text("나의 검사 데이터로 읽는 심리적 특징", color = n.cyan, fontSize = 13.sp,
+                    lineHeight = 19.sp, fontWeight = FontWeight.Bold)
+                Text(insight.personalAnswer, color = n.ink, fontSize = 15.sp, lineHeight = 25.sp)
+                HorizontalDivider(color = n.outline.copy(alpha = .5f))
+                Text(insight.evidenceNote, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+            }
             if (insight.measures.isNotEmpty()) {
                 vectorGroups.forEachIndexed { groupIndex, group -> NeonQuestionVectorGraph(group, accent, groupIndex + 1) }
                 insight.measures.forEachIndexed { index, measure ->
@@ -1632,9 +1644,9 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                                 if (axisIndex >= 0) "${groupIndex + 1}.${axisIndex + 1}" else null
                             }.firstOrNull()
                             Text(vectorPosition?.let { "$it · ${measure.title}" } ?: measure.title,
-                                color = n.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                color = n.ink, fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f))
-                            Text(measure.value, color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text(measure.value, color = accent, fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
                         }
                         if (vectorGroups.none { measure in it }) {
                             when (measure.kind) {
@@ -1643,16 +1655,23 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                                 ProfessionalMeasureKind.SPECTRUM -> measure.preferenceAxis?.let { PreferenceSpectrum(it) }
                             }
                         }
-                        Text(measure.detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
+                        Text(measure.detail, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
                     }
                 }
             }
             if (insight.comparison.isNotBlank()) {
-                Text("본인 내부 비교", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(insight.comparison, color = n.ink, fontSize = 12.sp, lineHeight = 18.sp)
+                HorizontalDivider(color = n.outline.copy(alpha = .55f))
+                Text("본인 내부 비교", color = n.cyan, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(insight.comparison, color = n.ink, fontSize = 14.sp, lineHeight = 23.sp)
             }
-            Text("연구·전문 자료에 기반한 해설", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(insight.expertNote, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+            Column(
+                Modifier.fillMaxWidth().background(n.violet.copy(alpha = .07f), RoundedCornerShape(14.dp))
+                    .border(1.dp, n.violet.copy(alpha = .20f), RoundedCornerShape(14.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text("연구·전문 자료에 기반한 해설", color = n.violet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(insight.expertNote, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+            }
         }
     }
     val uriHandler = LocalUriHandler.current

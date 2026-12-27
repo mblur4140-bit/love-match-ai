@@ -334,83 +334,59 @@ internal fun isRawAssessmentEvidenceLine(line: String): Boolean {
 
 @Composable
 private fun NeonReportSectionFrame(
-    index: Int,
     accent: Color,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val n = NeonAssessmentDesign
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(19.dp)
     Column(
-        Modifier.fillMaxWidth()
-            .clip(shape)
-            .background(
-                Brush.linearGradient(listOf(Color(0xFF152E4D), Color(0xFF0A1A33), Color(0xFF121F3B)))
-            )
-            .border(
-                1.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = .72f), n.blue.copy(alpha = .28f), n.violet.copy(alpha = .42f))),
-                shape
-            )
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(
-                Modifier.size(25.dp)
-                    .background(Brush.radialGradient(listOf(accent.copy(alpha = .42f), accent.copy(alpha = .08f))), RoundedCornerShape(9.dp))
-                    .border(1.dp, accent.copy(alpha = .65f), RoundedCornerShape(9.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text((index + 1).toString().padStart(2, '0'), color = n.ink, fontSize = 9.sp,
-                    fontWeight = FontWeight.ExtraBold)
-            }
-            Box(Modifier.weight(1f).height(2.dp)
-                .background(Brush.horizontalGradient(listOf(accent.copy(alpha = .85f), n.blue.copy(alpha = .30f), Color.Transparent))))
-        }
-        content()
-    }
+        Modifier.fillMaxWidth().clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xFF142A47), Color(0xFF0B1B33))))
+            .border(1.dp, accent.copy(alpha = .26f), shape)
+            .padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+        content = content
+    )
+}
+
+/** Only an actual short heading gets heading typography. Preserve every character of body text. */
+internal fun reportNarrativeParts(paragraph: String): Pair<String?, String> {
+    val newline = paragraph.indexOf('\n')
+    if (newline <= 0) return null to paragraph
+    val first = paragraph.substring(0, newline)
+    val body = paragraph.substring(newline + 1)
+    val isHeading = first.length <= 42 && first.isNotBlank() && body.isNotBlank() &&
+        first.none { it in ".!?。！？:" } && !first.endsWith("니다") && !first.endsWith("요")
+    return if (isHeading) first to body else null to paragraph
 }
 
 @Composable
 private fun NeonReportNarrativeCard(index: Int, paragraph: String, accent: Color) {
     val n = NeonAssessmentDesign
-    val shape = RoundedCornerShape(18.dp)
-    val parts = paragraph.split("\n", limit = 2)
-    Column(
-        Modifier.fillMaxWidth()
+    val lead = index == 0
+    val shape = RoundedCornerShape(22.dp)
+    val (heading, body) = reportNarrativeParts(paragraph)
+    Row(
+        Modifier.fillMaxWidth().clip(shape)
             .background(
-                Brush.linearGradient(listOf(Color(0xFF172F50), Color(0xFF0B1B35), Color(0xFF111F3D))),
-                shape
+                if (lead) Brush.linearGradient(listOf(Color(0xFF1C3553), Color(0xFF102543), Color(0xFF181F41)))
+                else Brush.verticalGradient(listOf(Color(0xFF122640), Color(0xFF0D1E37)))
             )
-            .border(
-                1.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = .78f), n.blue.copy(alpha = .30f), n.violet.copy(alpha = .48f))),
-                shape
-            )
-            .padding(15.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+            .border(1.dp, if (lead) accent.copy(alpha = .58f) else n.outline.copy(alpha = .72f), shape)
+            .padding(if (lead) 18.dp else 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(
-                Modifier.width(4.dp).height(24.dp)
-                    .background(Brush.verticalGradient(listOf(accent, n.violet)), RoundedCornerShape(4.dp))
-            )
-            Text(
-                "해석 ${(index + 1).toString().padStart(2, '0')}",
-                color = accent,
-                fontSize = 10.sp,
-                letterSpacing = 1.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Spacer(Modifier.weight(1f))
-            Box(Modifier.size(6.dp).background(accent.copy(alpha = .78f), RoundedCornerShape(50)))
-        }
-        if (parts.size == 2 && parts.first().isNotBlank() && parts.last().isNotBlank()) {
-            Text(parts.first(), color = n.ink, fontSize = 17.sp, lineHeight = 24.sp,
-                fontWeight = FontWeight.ExtraBold)
-            Text(parts.last(), color = n.ink, fontSize = 14.sp, lineHeight = 24.sp)
-        } else {
-            Text(paragraph, color = n.ink, fontSize = 14.sp, lineHeight = 24.sp)
+        Box(Modifier.padding(top = 3.dp).width(4.dp).height(if (lead) 42.dp else 24.dp)
+            .background(Brush.verticalGradient(listOf(accent, if (lead) n.violet else accent.copy(alpha = .12f))),
+                RoundedCornerShape(4.dp)))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (heading != null) {
+                Text(heading, color = if (lead) accent else n.ink, fontSize = if (lead) 20.sp else 17.sp,
+                    lineHeight = if (lead) 28.sp else 24.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Text(body, color = n.ink, fontSize = 15.sp, lineHeight = 26.sp,
+                fontWeight = FontWeight.Normal)
         }
     }
 }
@@ -441,8 +417,8 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     if (professional) NeonReportProfessionalQuestions(record, accent)
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
         color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-    record.sections.forEachIndexed { index, section ->
-        NeonReportSectionFrame(index, accent) {
+    record.sections.forEach { section ->
+        NeonReportSectionFrame(accent) {
             NeonResponseMeter(section.title, section.answered, section.total, accent)
             section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
             val ordinalSignal = reportOrdinalSectionSignal(record, section)
@@ -458,7 +434,7 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             } else section.generalLines
             reportLines.forEach { line ->
                 if (record.preview && professional) HorizontalDivider(color = n.outline)
-                Text(line, color = if (record.preview && professional) n.ink else n.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                Text(line, color = if (record.preview && professional) n.ink else n.muted, fontSize = 14.sp, lineHeight = 22.sp)
             }
         }
     }

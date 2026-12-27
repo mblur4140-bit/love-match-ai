@@ -556,10 +556,10 @@ private fun NeonReportIndexLabel(title: String, mean: Double, detail: String) {
     }
 }
 
-/** Individual report metric card: decorative hierarchy around the original measured value. */
+/** Measured values keep their graph legend number only when a radar axis uses it. */
 @Composable
 private fun NeonReportMetricTile(
-    index: Int,
+    index: Int? = null,
     title: String,
     value: String,
     detail: String,
@@ -567,53 +567,50 @@ private fun NeonReportMetricTile(
     accent: Color
 ) {
     val n = NeonAssessmentDesign
-    val shape = RoundedCornerShape(17.dp)
-    Row(
+    val shape = RoundedCornerShape(16.dp)
+    Column(
         Modifier.fillMaxWidth()
-            .background(
-                Brush.linearGradient(listOf(Color(0xFF172F50), Color(0xFF0B1C37), Color(0xFF182344))),
-                shape
-            )
-            .border(
-                1.dp,
-                Brush.linearGradient(listOf(accent.copy(alpha = .82f), n.blue.copy(alpha = .38f), n.violet.copy(alpha = .58f))),
-                shape
-            )
-            .padding(horizontal = 11.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+            .background(Brush.verticalGradient(listOf(Color(0xFF142D49), Color(0xFF0C1C34))), shape)
+            .border(1.dp, accent.copy(alpha = .30f), shape)
+            .padding(horizontal = 13.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        Box(
-            Modifier.size(34.dp)
-                .background(
-                    Brush.radialGradient(listOf(accent.copy(alpha = .42f), accent.copy(alpha = .10f))),
-                    CircleShape
-                )
-                .border(1.dp, accent.copy(alpha = .72f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                (index + 1).toString().padStart(2, '0'),
-                color = n.ink,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    title, color = n.ink, fontSize = 13.sp, lineHeight = 18.sp,
-                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
-                )
-                Text(value, color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val stacked = reportUsesStackedLayout(maxWidth.value,
+                androidx.compose.ui.platform.LocalDensity.current.fontScale)
+            if (stacked) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    NeonReportMetricLabel(index, title, accent)
+                    Text(value, color = accent, fontSize = 19.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold)
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.weight(1f)) { NeonReportMetricLabel(index, title, accent) }
+                    Text(value, color = accent, fontSize = 19.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold)
+                }
             }
-            NeonVectorMeter(fraction.coerceIn(0f, 1f), accent)
-            Text(detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
         }
+        NeonVectorMeter(fraction.coerceIn(0f, 1f), accent)
+        Text(detail, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+    }
+}
+
+@Composable
+private fun NeonReportMetricLabel(index: Int?, title: String, accent: Color) {
+    val n = NeonAssessmentDesign
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (index != null) {
+            Box(Modifier.size(27.dp).background(accent.copy(alpha = .13f), CircleShape)
+                .border(1.dp, accent.copy(alpha = .65f), CircleShape), contentAlignment = Alignment.Center) {
+                Text((index + 1).toString().padStart(2, '0'), color = n.ink,
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+        } else {
+            Box(Modifier.width(3.dp).height(18.dp).background(accent, RoundedCornerShape(2.dp)))
+        }
+        Text(title, color = n.ink, fontSize = 14.sp, lineHeight = 20.sp,
+            fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
     }
 }
 
@@ -653,7 +650,6 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             )
             signals.forEachIndexed { index, signal ->
                 NeonReportMetricTile(
-                    index = index,
                     title = signal.title,
                     value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
                     detail = "점수화 항목 ${signal.answered}개 · 자기보고 평균",
@@ -664,6 +660,8 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             Text("0–4 값은 자체 문항의 자기보고 평균이며 임상적 중증도나 사람의 가치를 뜻하지 않습니다.",
                 color=n.muted,fontSize=11.sp,lineHeight=16.sp)
         }
+        // The same independent values would otherwise be drawn again in the common panel.
+        if (ordinalSignals.isEmpty() && axes.isEmpty()) return
     } else if (professional && draftGroups.isNotEmpty()) {
         NeonPanel(accent=accent) {
             Text("전체 측정 지수",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
@@ -723,7 +721,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             }
             axes.isNotEmpty() -> {
                 Text(if(axes.size==4) "네 가지 선호 스펙트럼" else "선호 스펙트럼 · ${axes.size}/4개 축",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-                Text("가운데는 두 방식을 함께 선택한 응답에 해당합니다. 우열이나 성격 확률이 아닙니다.",
+                Text("가운데는 평균 선호가 중앙에 가까운 위치입니다. 중간 선택과 반대 방향이 섞인 경우 모두 가능하며, 우열이나 성격 확률이 아닙니다.",
                     color=n.muted,fontSize=12.sp,lineHeight=18.sp)
                 axes.forEachIndexed { i,axis ->
                     if(i>0) HorizontalDivider(color=n.outline.copy(alpha=.6f))
@@ -735,7 +733,6 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 Text("자체 문항 선택값의 평균(0–4)이며 임상 점수나 진단 기준이 아닙니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
                 signals.forEachIndexed { i, signal ->
                     NeonReportMetricTile(
-                        index = i,
                         title = signal.title,
                         value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
                         detail = "점수화 항목 ${signal.answered}개 · 자기보고 평균",
@@ -777,7 +774,6 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     } else {
                         group.signals.forEachIndexed { signalIndex, signal ->
                             NeonReportMetricTile(
-                                index = signalIndex,
                                 title = signal.title,
                                 value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
                                 detail = "점수화 항목 ${signal.answered}개 · ${group.metric}",

@@ -29,6 +29,30 @@ class NeonAssessmentDesignTest {
         )
     }
 
+    @Test fun reportCardsUseStackedLayoutForCompactWidthsAndLargeText() {
+        assertTrue(reportUsesStackedLayout(280f, 1f))
+        assertFalse(reportUsesStackedLayout(360f, 1f))
+        assertTrue(reportUsesStackedLayout(360f, 1.30f))
+        assertTrue(reportUsesStackedLayout(600f, 2f))
+    }
+
+    @Test fun reportHeadingsDoNotPromoteLongProseOrDiscardBodyText() {
+        val heading = "기분과 흥미에서는\n마음의 리듬이 달라질 수 있습니다.\n측정 요약: 4개"
+        val parts = reportNarrativeParts(heading)
+        assertEquals("기분과 흥미에서는", parts.first)
+        assertEquals("마음의 리듬이 달라질 수 있습니다.\n측정 요약: 4개", parts.second)
+        assertEquals(heading, parts.first + "\n" + parts.second)
+        val prose = "실수한 뒤 자신에게 어떤 말을 건네는지 이해할 수 있습니다.\n도움이 되는 조건도 따로 확인합니다."
+        assertNull(reportNarrativeParts(prose).first)
+        assertEquals(prose, reportNarrativeParts(prose).second)
+        val measurement = "측정 요약: 3개\n안전 정보는 별도로 안내합니다."
+        assertNull(reportNarrativeParts(measurement).first)
+        assertEquals(measurement, reportNarrativeParts(measurement).second)
+        val longLine = "가".repeat(45) + "\n본문"
+        assertNull(reportNarrativeParts(longLine).first)
+        assertEquals(longLine, reportNarrativeParts(longLine).second)
+    }
+
     @Test fun everyAssessmentHasADistinctArtworkKey() {
         val ids = Theme2Routes.assessmentRoutes
         assertEquals(21, ids.size)
