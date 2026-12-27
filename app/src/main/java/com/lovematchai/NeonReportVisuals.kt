@@ -367,10 +367,21 @@ internal fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
     val n=NeonAssessmentDesign
     val pos by animateFloatAsState(axis.position,animationSpec=tween(380),label="preference")
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text(axis.title,color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-            Text(axis.direction,color=n.cyan,fontSize=12.sp,textAlign=TextAlign.End)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val stacked = reportUsesStackedLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
+            if (stacked) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(axis.title, color=n.ink, fontSize=15.sp, lineHeight=21.sp, fontWeight=FontWeight.Bold)
+                    Text(axis.direction, color=n.cyan, fontSize=13.sp, lineHeight=19.sp)
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(axis.title,color=n.ink,fontSize=15.sp,lineHeight=21.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                    Text(axis.direction,color=n.cyan,fontSize=13.sp,lineHeight=19.sp,
+                        textAlign=TextAlign.End,modifier=Modifier.weight(1f))
+                }
+            }
         }
         Canvas(Modifier.fillMaxWidth().height(26.dp)) {
             val inset=10.dp.toPx()
@@ -614,6 +625,18 @@ private fun NeonReportMetricLabel(index: Int?, title: String, accent: Color) {
     }
 }
 
+@Composable
+private fun NeonPreferenceHighlight(axis: ReportPreferenceAxis, index: Int, modifier: Modifier) {
+    val n = NeonAssessmentDesign
+    Column(modifier.background(Brush.verticalGradient(listOf(Color(0xFF1A3654), Color(0xFF0F233D))),
+        RoundedCornerShape(16.dp)).border(1.dp,n.cyan.copy(alpha=.27f),RoundedCornerShape(16.dp)).padding(13.dp),
+        verticalArrangement=Arrangement.spacedBy(5.dp)) {
+        Text("${index+1}위 · ${axis.key}",color=n.cyan,fontSize=12.sp,fontWeight=FontWeight.Bold)
+        Text(axis.direction,color=n.ink,fontSize=17.sp,lineHeight=24.sp,fontWeight=FontWeight.ExtraBold)
+        Text(axis.title,color=n.muted,fontSize=12.sp,lineHeight=18.sp)
+    }
+}
+
 /** No score is synthesized for draft assessments, psychopathy, or absent legacy data. */
 @Composable
 internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional: Boolean) {
@@ -627,13 +650,18 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
     if (professional && topPreferenceAxes.isNotEmpty()) {
         NeonPanel(accent=accent) {
             Text("뚜렷한 선호 성향",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                topPreferenceAxes.forEachIndexed { index, axis ->
-                    Column(Modifier.weight(1f).background(n.surfaceSoft.copy(alpha=.72f),RoundedCornerShape(16.dp)).padding(12.dp),
-                        verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("${index+1}위 · ${axis.key}",color=n.cyan,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                        Text(axis.direction,color=n.ink,fontSize=16.sp,fontWeight=FontWeight.ExtraBold)
-                        Text(axis.title,color=n.muted,fontSize=11.sp)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (reportUsesStackedLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        topPreferenceAxes.forEachIndexed { index, axis ->
+                            NeonPreferenceHighlight(axis, index, Modifier.fillMaxWidth())
+                        }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        topPreferenceAxes.forEachIndexed { index, axis ->
+                            NeonPreferenceHighlight(axis, index, Modifier.weight(1f))
+                        }
                     }
                 }
             }

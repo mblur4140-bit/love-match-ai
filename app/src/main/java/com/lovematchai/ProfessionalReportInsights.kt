@@ -1638,15 +1638,29 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                 insight.measures.forEachIndexed { index, measure ->
                     if (index > 0) HorizontalDivider(color = n.outline.copy(alpha = .55f))
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val vectorPosition = vectorGroups.mapIndexedNotNull { groupIndex, group ->
-                                val axisIndex = group.indexOf(measure)
-                                if (axisIndex >= 0) "${groupIndex + 1}.${axisIndex + 1}" else null
-                            }.firstOrNull()
-                            Text(vectorPosition?.let { "$it · ${measure.title}" } ?: measure.title,
-                                color = n.ink, fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f))
-                            Text(measure.value, color = accent, fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
+                        val vectorPosition = vectorGroups.mapIndexedNotNull { groupIndex, group ->
+                            val axisIndex = group.indexOf(measure)
+                            if (axisIndex >= 0) "${groupIndex + 1}.${axisIndex + 1}" else null
+                        }.firstOrNull()
+                        val measureTitle = vectorPosition?.let { "$it · ${measure.title}" } ?: measure.title
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val stacked = reportUsesStackedLayout(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
+                            if (stacked) {
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(measureTitle, color = n.ink, fontSize = 14.sp,
+                                        lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(measure.value, color = accent, fontSize = 16.sp, lineHeight = 22.sp,
+                                        fontWeight = FontWeight.Bold)
+                                }
+                            } else {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(measureTitle, color = n.ink, fontSize = 14.sp, lineHeight = 20.sp,
+                                        fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                                    Text(measure.value, color = accent, fontSize = 15.sp, lineHeight = 21.sp,
+                                        fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                                }
+                            }
                         }
                         if (vectorGroups.none { measure in it }) {
                             when (measure.kind) {
