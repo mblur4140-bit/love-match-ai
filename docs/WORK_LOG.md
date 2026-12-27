@@ -18327,3 +18327,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `edcbf94b55414bd27edfb8f5cb808bac173609b2`.
 - 결과 커밋 SHA: `324be49b3833cdeb2033213e618e28e7ac369625`.
 - 검증 상태: 테스트 이름 변경 저장 확인. CI 대기.
+
+
+## 2026-12-27T11:27:22+09:00 KST — 검사별 OneStage 분석·벡터 그래프 모듈 맵 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과 및 내 리포트 보관함
+- 대형 기능 모듈: 검사별 분석 프레임과 전문 벡터 시각화
+- 작은 세부 모듈: OneStageScoring.oneStageSpecializedSynthesis, NeonReportDataVisual, reportOneStageDomainsAreIndependent
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 세 검사 신규 설계의 실제 코드 연결과 벡터 그래프 해석 경계를 다음 작업에서도 추적 가능하게 기록한다.
+- 변경 내용: ACTIVE 21개 리포트 행에 NBTI 축 조합, ADHD 실행 단계 연결, 사이코패시 독립 렌즈를 명시했다. 그래프 행에는 ADHD·사이코패시의 독립 미터와 종합 지수·레이더 합산 금지, NBTI의 기존 선호 축 스펙트럼 및 Draft의 동일 의미·척도 레이더를 구분해 기록했다.
+- 기준 HEAD SHA: `d190daf397e511889444e8e6fe5b8aa97851c951`.
+- 결과 커밋 SHA: `178098013052845bec3230c9a8d1d1ddf00f5b03`.
+- 검증 상태: 모듈 맵 저장 확인. 코드/테스트 CI 진행 중.
