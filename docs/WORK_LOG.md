@@ -22456,3 +22456,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 문장별 숫자 차이를 다양성으로 세지 않고 metric-first/evidence-first/item-first/coverage-first 네 구조를 식별해 네 가지가 모두 실제 18개 검사 출력에 나타나야 통과하도록 강화했다.
 - 결과 커밋: `03aee134a27ef8b18e12972c66ba29d4278edc9e`.
 - 검증 상태: GitHub Actions 후속 실행 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:05:05 KST — 전문 측정 요약 4종의 조사·주제어 문법 다듬기
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트 및 보관 리포트(11).
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalDomainEvidenceSummary` 4개 요약 구조.
+- 사용자 요청/이유: 문장 다양화 후 각 변형에서 주제어와 조사 연결이 자연스러운지 재검수한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `14134add28531da4c479f83030a7d7e29ccbf4b2`.
+- 변경: metric-first/coverage-first 구조는 “경험 빈도의 중앙 응답 범주”, “생활 영향의 평균”처럼 주제어를 소유격으로 연결하고, evidence-first 구조는 주제어에 맞는 은/는 조사를 유지해 이중 주제 조사 문장을 방지했다.
+- 결과 커밋: `f2f3af7238b0c97f68cecdca43ee67e8df4cd65a`.
+- 검증 상태: 최신 코드 CI 실행 대기. 앞선 테스트 구조 검증 run 4122는 별도 상태 확인 대상. APK 패키징 없음.
