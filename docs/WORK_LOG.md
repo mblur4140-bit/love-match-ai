@@ -23253,3 +23253,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 2c7ca6c83460404d820455cdf9cfa6a0dff56bd1.
 - 결과 커밋 SHA: eef5223833783764df6aef72831e3286692fc739.
 - 검증 상태: 소스 변경 저장 성공. 최신 CI #4223은 581개 중 해당 테스트 1개 실패(ProfessionalReportInsightsTest.kt:70), Kotlin 컴파일 성공. 수정 후 전체 단위 테스트/CI 재검증 대기. APK 패키징 및 실기기 QA 미수행.
+
+
+### 2026-12-28 05:02:37 KST — 순서형 본인 비교 회귀의 실제 원인 수정 및 신형 기록 필터 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 Q&A의 동일 metric·meaning 본인 비교.
+- 작은 세부 모듈: `ProfessionalReportInsightBuilder.personalContrast` 비교 문장 생성 및 `ProfessionalReportInsightsTest.ordinalComparisonFiltersNewSnapshotsToQuestionMappedEvidence`.
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`.
+- 변경 이유: CI #4225에서 `ordinalComparisonUsesOnlySectionsWithTheSameMetricAndMeaning`가 다시 실패한 원인을 테스트의 정확한 assertion과 실제 출력 문자열까지 대조해 재분석했다. 직전 수정은 구형 기록의 evidenceIds 필터 회귀만 다뤘고, 해당 테스트가 요구하는 문장 계약은 충족하지 못했다. 비교 그룹은 정상 생성되지만 실제 문구가 `'$metric' 기준에서`로 시작해 테스트가 요구하는 `같은 '$metric' 기준` 표현과 불일치했다.
+- 변경 내용: 비교 수치·그룹화·응답 수 게이트는 유지하고, 본문 문구를 "같은 '$metric' 기준에서"로 명확히 수정했다. 기존 구형 기록 fixture는 유지했으며, 신규 스냅샷 fixture를 추가해 질문별 expectedIds에 포함된 OCD-01/OCD-02만 비교되고 제외 대상 OCD-13(대칭/정돈)은 비교 문장과 측정 카드에서 빠지는지 확인하도록 했다. 동일 metric·meaning 및 최소 3개 응답 조건은 그대로 유지한다.
+- 기준 커밋 SHA: `0bd0539d26d859c00581b0f280a5eead2b7a80a7`.
+- 소스 결과 커밋 SHA: `d8ba4cafbac00988b51e1d6fddfa651ac3d4ddca`.
+- 테스트 결과 커밋 SHA: `ba4e1ac809788b69d580e870a7f64d169f8ba820`.
+- 작업 로그 변경: 본 항목 전체를 `docs/WORK_LOG.md` 끝에 append-only로 추가(정확한 diff).
+- 검증 상태: 소스·테스트 변경 저장 성공. 새 HEAD의 CI 및 전체 581개 이상 단위 테스트 재실행 대기. 실제 CI 통과 전 수정 완료로 단정하지 않는다. APK 패키징·실기기 QA 미수행.
