@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `f397980e6f3afb296410e3a60e588f841757c2e2` (2026-12-28 00:36 KST; CURRENT_WORK_STATE 14-102, REPORT_21_EXECUTION_PLAN, WORK_LOG 갱신 포함). 최신 코드·테스트 SHA `b42e12b74435b5b17aea85d40eeb192c37bf4312`의 Theme 2 validation run 4090 / `52130869326`은 in_progress이며 Kotlin compile/unit tests 단계 실행 중이다. run 4080 / `52130203731`은 555 tests 중 4개의 오래된 장면 기대값 assertion 실패로 종료됐고, NBTI/EMPATHY/route119 기대값을 실제 생성 문장에 맞춰 수정했다. 성공으로 간주하지 않는다. APK 패키징 없음. 상세는 CURRENT_WORK_STATE 14-102 및 WORK_LOG 최신 항목.
+- 마지막 확인 live HEAD: `ffa8584fed148452c17558313d4029addeb6c6f0` (2026-12-28 00:38 KST; CURRENT_WORK_STATE 14-102, REPORT_21_EXECUTION_PLAN, WORK_LOG 갱신 포함). 최신 코드·테스트 SHA `b42e12b74435b5b17aea85d40eeb192c37bf4312`의 Theme 2 validation run 4090 / `52130869326` completed/success; canonical source 및 `:app:testDebugUnitTest` 성공, `BUILD SUCCESSFUL in 1m 36s`. 문서 HEAD `ffa8584`의 run 4101 / `52131514873`은 queued이며 별도 확인 대상이다. 이전 run 4080/4084의 4개 오래된 장면 기대값 실패는 실제 생성 문장으로 정합화해 run 4090에서 통과했다. APK 패키징 없음. 상세는 CURRENT_WORK_STATE 14-102 및 WORK_LOG 최신 항목.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-ACTIVE 21개 검사(OneStage 114–116, Draft 118–135)의 일반·전문 리포트 완결을 계속 진행한다. Draft 일반판 18개 첫 문장 고유성을 확인했고, route123–126/128의 부정 교정형 도입 반복을 다섯 가지 서로 다른 장면·대비·시간대 진입으로 분산했다. 전문 영역 장면 52개 facet의 단일 ‘때의 경험을 살펴봅니다’ 종결을 4개 결정적 문장 구조로 분산하고 회귀 테스트를 추가했다. run 4080은 오래된 기대값 4건으로 실패했으며, 이를 실제 생성 문장과 맞춘 코드·테스트 SHA b42e12b의 run 4090을 재검증 중이다. 실제 42개 본문 전체의 문단 전개·문장 호흡·전문 추가 가치 사람 검수, OneStage 3개 포함 전체 최종 승인, 그래프/화면 QA는 미완료다. 상세 CURRENT_WORK_STATE 14-102 및 REPORT_21_EXECUTION_PLAN.md.
+ACTIVE 21개 검사(OneStage 114–116, Draft 118–135)의 일반·전문 리포트 완결을 계속 진행한다. Draft 일반판 18개 첫 문장 고유성을 확인했고, route123–126/128의 부정 교정형 도입 반복을 다섯 가지 서로 다른 장면·대비·시간대 진입으로 분산했다. 전문 영역 장면 52개 facet의 단일 ‘때의 경험을 살펴봅니다’ 종결을 4개 결정적 문장 구조로 분산하고 회귀 테스트를 추가했다. 코드·테스트 SHA b42e12b의 run 4090은 completed/success로 전체 `:app:testDebugUnitTest`가 통과했다. 최신 문서 HEAD ffa8584의 run 4101은 queued다. 실제 42개 본문 전체의 문단 전개·문장 호흡·전문 추가 가치 사람 검수, OneStage 3개 포함 전체 최종 승인, 그래프/화면 QA는 미완료다. 상세 CURRENT_WORK_STATE 14-102 및 REPORT_21_EXECUTION_PLAN.md.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -51,8 +51,8 @@ ACTIVE 21개 검사(OneStage 114–116, Draft 118–135)의 일반·전문 리�
 
 1. live `theme2-current` HEAD와 해당 SHA의 push CI를 다시 확인한다. 기록된 마지막 성공은 `cdd8cdc0d0fee28077cce9dff316012d36f323d5`의 run 4014 / `52120476598`; 최신 HEAD `182c4cb7976e3dab9776a5c7f8845360c4cb20a8`는 다음 조회에서 확인한다.
 2. `docs/CURRENT_WORK_STATE.md` 14-101, `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D, `docs/WORK_LOG.md` 최신 기록을 확인한다.
-3. 최신 코드·테스트 SHA `b42e12b74435b5b17aea85d40eeb192c37bf4312`의 CI run 4090 / `52130869326` 결과를 확인한다. run 4080의 오래된 기대값 실패를 재발시키지 않도록 실제 생성 문장과 route별 facet 이름을 기준으로 판단한다.
-4. CI 성공 후 21개 검사별 일반·전문 42개 본문을 다시 검수해 두 번째 문장 이후의 해석 전개·문장 길이/호흡·구체적 장면·검사별 어조·전문판 추가 정보 가치를 비교한다. ‘지표 설명→의미→주의사항’ 고정 전개와 ‘나누어 살펴봐요’ 종결 반복을 찾는다.
+3. 코드·테스트 SHA `b42e12b74435b5b17aea85d40eeb192c37bf4312`의 run 4090 / `52130869326`은 completed/success를 확인했다. 현재 문서 HEAD `ffa8584fed148452c17558313d4029addeb6c6f0`의 run 4101 / `52131514873` queued 결과를 확인한다.
+4. 최신 문서 HEAD CI가 완료되면 21개 검사별 일반·전문 42개 본문을 다시 검수해 두 번째 문장 이후의 해석 전개·문장 길이/호흡·구체적 장면·검사별 어조·전문판 추가 정보 가치를 비교한다. ‘지표 설명→의미→주의사항’ 고정 전개와 ‘나누어 살펴봐요’ 종결 반복을 찾는다.
 5. 전문판의 추가 정보 가치, 특별 발견의 구체성, 제목·본문·요약·그래프의 정합성, 응답 근거량·측정 단위·안전 경계를 함께 검수한다.
 5. 실제 데이터가 부족한 검사만 기존 태그·문항이 충분한지 판정하고, 필요한 경우에만 주제별 추가 질문을 설계한다. 질문·선택지·점수 체계는 근거 없이 변경하지 않는다.
 6. 재현 가능한 문장 결함은 최소 수정·회귀 테스트로 닫고, 3개 독립 작업 단위 후 CI/브랜치/로그를 통합 확인한다.
