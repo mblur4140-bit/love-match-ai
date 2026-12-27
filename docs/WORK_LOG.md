@@ -24090,3 +24090,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 소스 커밋 SHA: 5d6b643a12043ea9d4f2ec05512aaa9b9fd192bd.
 - 결과 테스트 커밋 SHA: cda3e7bce00ac80e8c8216b1b13bdd2bf3b91abd.
 - 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI #4352 / 52176689565 진행 중. 테스트 삭제·약화 없음. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:50:35 KST — 우울감 Q2 공개 근거 명세 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전문 리포트 질문별 공개 근거 명세
+- 대형 기능 모듈: ACTIVE 21개 검사 × 3개 독자 질문의 실제 측정 매핑
+- 작은 세부 모듈: REPORT_21_PUBLIC_QUESTIONS.md route 118 Q2
+- 변경 파일: docs/REPORT_21_PUBLIC_QUESTIONS.md, docs/WORK_LOG.md
+- 변경 이유: 소스의 우울감 Q2 근거를 네 증상 영역 전체로 확장했으므로 공개 근거 명세도 정확한 문항 범위와 안전 문항 제외 조건을 밝혀야 한다.
+- 변경 내용: Q2 근거를 MOOD-01~12 및 MOOD-14~19로 명시하고 MOOD-13 안전 확인은 별도 처리함을 기록했다. 동반 양상을 인과로 해석하지 않는 경계를 유지한다.
+- 기준 문서 blob SHA: efc9379dfc66ba1d984ad3788a24871431a7d62b.
+- 결과 문서 커밋 SHA: 8ba7225394c88edc82437a7020ff78845e115e90.
+- 검증 상태: 공개 근거 명세 저장 및 WORK_LOG append-only 기록 완료. 최신 제품 코드 CI 대기. APK·Android 화면/실기기 QA 미실시.
