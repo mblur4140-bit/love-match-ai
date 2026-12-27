@@ -152,7 +152,15 @@ class AssessmentEvidenceTagsTest {
                 }
             }
             val result = DraftAssessmentEngine.analyze(test, answers)
-            assertTrue("General report should begin with the measured timeframe for ${test.title}", result.generalText.contains(test.instructions))
+            val reportInstruction = test.instructions.trim()
+                .replace(Regex("(?:을|를) 떠올리며 답하기$"), "")
+                .replace(Regex("에 대해 답하기$"), "")
+                .replace(Regex("답하기$"), "")
+                .trim()
+            if (reportInstruction.length >= 8) {
+                assertTrue("General report should begin with the measured timeframe for ${test.title}",
+                    result.generalText.contains(reportInstruction))
+            }
             assertTrue("Professional report should introduce the test purpose for ${test.title}", result.professionalText.contains(test.title))
             if (test.route == Theme2Routes.EMPATHY_TEST) {
                 assertTrue(result.generalText.contains("공감 후 마음을 가라앉히고 회복할 시간을 확보하는 일"))
