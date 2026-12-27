@@ -19471,3 +19471,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋 SHA: e731d287272d8829a570f706bfbdc7e88b67bec2.
 - 테스트 커밋 SHA: 422da12201fda439ec7a1ec934433e63fdeaa9b6.
 - 검증 상태: 직전 동률 억제 구현의 #3537 CI는 이 문장 축약 전 기준이므로 최종 HEAD CI 확인 필요. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T14:07:54.978+09:00 KST — 검사별 특별 발견 구현 상태·재개 포인터 문서화
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: N/A — ACTIVE 검사 리포트 구현 상태 및 세션 재개 문서.
+- 대형 기능 모듈: route 118/119 상대 빈도 프로필 발견 및 검사별 특별 발견 매트릭스.
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14-58, docs/RESUME.md 최신 재개 포인터.
+- 변경 이유: 새 대화에서도 구현 상태·제한·테스트 결과·다음 작업을 정확히 복원하도록 한다.
+- 변경 요약: route118/119 승인형 프로필 비교의 척도·근거·임계값·안전 제외·일반/전문 출력, 공통 cross-domain 비활성 유지, 기존 CI와 최신 pending CI를 문서화했다. 다음 후보 검사와 42개 출력 감사 순서를 기록했다.
+- 기준 커밋 SHA: 9bd4079fd3290d8efbe39597e1c3f49f3612df7f.
+- 상태 문서 커밋 SHA: 27b5233314ca694ebeb2abdaa18f230d8e8eac85.
+- 재개 문서 커밋 SHA: dd99090b7e42d32e328c36d3fe86617b055fecb2.
+- 검증 상태: 문서 내용과 이전 코드/테스트 커밋 SHA 대조 완료. 최종 코드/테스트 CI 및 문서 포함 HEAD CI 결과 확인 필요. 소스·점수·질문은 이 문서 묶음에서 변경하지 않았다.
