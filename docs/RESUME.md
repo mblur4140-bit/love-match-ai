@@ -874,3 +874,12 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 최종 출력 polisher가 `개 응답은`을 `개 지표는`으로 바꾸는 데 맞춰 테스트를 수정했고, nullable finding 접근은 `requireNotNull`로 해결했다. 생산 코드 변경 없음.
 - run `3863`은 당시 SHA `0161df32c74e6568677a7a4d0f5f7e983dacd241`에 대한 중복 검증으로 마지막 확인 시 진행 중. source run 3862 성공은 이미 확인됨.
 - 다음: run 3863 상태를 확인해 로그에 닫은 뒤 ACTIVE 21개 일반·전문 42개 출력의 실제 문장별 발견·근거·중복·제목/본문·그래프 정합성 검수로 복귀. APK/실기기 QA는 미실시.
+
+
+## 최신 재개 상태 — 2026-12-27 21:15:08 KST
+
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-98.
+- 순서형 분포 assertion 수정 후 Theme 2 validation run `3862` (source SHA `a7ffadd6c75be7bb92f82bb2361058b8270241e5`) 및 run `3863` (SHA `0161df32c74e6568677a7a4d0f5f7e983dacd241`) 모두 completed/success. canonical source 확인과 `:app:testDebugUnitTest`가 성공했다.
+- 실제 실패 원인: 최종 서술 polisher가 `개 응답은`을 `개 지표는`으로 치환하는데 테스트가 이전 문구를 기대했다. 후속으로 최종 문구 및 profile 근거 수를 검증하고 nullable finding을 `requireNotNull`로 처리했다. 생산 코드 변경은 없다.
+- 다음: ACTIVE 21개 일반·전문 42개 실제 생성 문장의 특별 발견·근거·전문판 추가 가치·안전 경계·그래프 본문 연결을 문장 단위로 검수한다. 자동 테스트 통과만으로 문장/화면 QA를 완료 처리하지 않는다.
+- APK/실기기 UI QA는 미실시.
