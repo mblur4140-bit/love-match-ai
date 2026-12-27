@@ -1937,6 +1937,33 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun sixthDraftReportGroupDistinguishesEmotionEmpathyAndAutismConstructs() {
+        val cases = listOf(
+            Triple(Theme2Routes.EMOTION_TEST, "마음을 이해하는 과정은 감정을 알아차리는 데서 끝나지 않아요", "감정 알아차림, 감정에 이름 붙이기"),
+            Triple(Theme2Routes.EMPATHY_TEST, "상대의 입장을 이해하는 일", "관점 수용, 정서적 공감"),
+            Triple(Theme2Routes.AUTISM_TEST, "사람과 소통하는 방식", "사회적 의사소통, 변화와 예측 가능성")
+        )
+        cases.forEach { (route, generalFocus, professionalFocus) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
+            assertTrue("${assessment.title} professional measurement frame",
+                result.professionalText.contains("측정 구조와 해석 범위") &&
+                    result.professionalText.contains(professionalFocus))
+            assertNotEquals(result.generalText, result.professionalText)
+        }
+    }
+
     @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
         val forbidden = listOf(
             "이번 응답", "이번 검사", "이번 문항", "이번 응답은", "보고하지 않았다는 응답", "응답을 살펴보면",
