@@ -23339,3 +23339,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: a8e455bab461c5048d4d49c81a2b877332c75adf.
 - 결과 커밋 SHA: atomic source/test/docs/log commit (아래 GitHub commit SHA).
 - 검증 상태: 외부 출처 링크·범위의 1차 확인 완료. CI 실행 및 화면 링크 동작 확인 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 05:42:30 KST — 참고자료 범위 테스트의 문구 독립성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전문 참고자료 메타데이터 회귀 테스트
+- 대형 기능 모듈: 21개 검사 전문가 참고자료 레지스트리
+- 작은 세부 모듈: `expertSourcesCoverAllTwentyOneRoutesAndStateTheirLimits`의 scopeNote 검증
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 참고자료 범위 설명이 모두 동일한 단어를 포함해야 한다고 가정하지 않고, 각 자료별로 실제 설명이 비어 있지 않은지 검증한다.
+- 변경 내용: 특정 한국어 단어 포함 assertion을 비어 있지 않은 범위 설명 검증으로 교체했다. HTTPS·21개 route coverage 검증은 유지한다.
+- 기준 커밋 SHA: `b5da1a8bb5eb6109e31e6a981f5d1e019f6fb9ad`.
+- 결과 커밋 SHA: atomic test/log commit (아래 GitHub commit SHA).
+- 검증 상태: CI 대기. APK·실기기 QA 미실시.
