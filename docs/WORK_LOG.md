@@ -23591,3 +23591,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `333e8f0b40cd854d52d7263939812cdbd35d86ce`.
 - 결과 테스트 커밋 SHA: `027d029eaaa4dec4062b673edda6a3f288905b99`.
 - 검증 상태: fixture ID 수정 저장 완료. 새 CI 실행 및 결과 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:16:44 KST — 회복 질문의 안전 문항 분리 및 실제 자원·선택 맥락 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 우울감·기분 변화 / 음주 습관·생활 영향 / 식습관·섭식 / 경계선 성격 특성 검사 → 전문 리포트
+- 대형 기능 모듈: 63개 전문 질문별 근거 매핑 및 개인 답변
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[118/127/128]`, `eatingResourceAnswer`, `recoveryMethodAnswer`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 63개 질문의 실제 문항 내용과 질문 의도를 대조해 답변을 수정한다. 회복·생활 적용 질문에 안전 확인 문항이 섞이거나, 실제 회복 자원·선택 맥락을 답변이 사용하지 않는 문제를 바로잡는다.
+- 변경 내용:
+  1. 우울 Q3에서 안전 확인 전용 MOOD-13, 음주 Q3에서 안전 확인 전용 ALC-12를 질문별 점수/근거 매핑에서 제외했다. 안전 응답은 기존 별도 안전 경로에 남긴다.
+  2. 섭식 Q3를 제한·안전 문항(ATE-13~16, ATE-20)이 아니라 실제 자원 응답인 ATE-17~19(배고픔·포만감 신호, 음식 외 감정 조절, 주변 단서와 무관한 몸의 신호 존중)에 연결했다.
+  3. 섭식 Q3는 서로 다른 세 자원 측면의 단일 문항 응답을 각각 보여주되 평균·순위·하나의 자원 점수로 합치지 않는다.
+  4. 경계선 성격 특성 Q3는 비점수화 맥락 문항 BPD-25에서 사용자가 선택한 회복 방법을 답변에 반영한다. 선택은 현재 도움이 된다고 느끼는 방법의 자기보고로만 설명하고 실제 효과를 입증한다고 표현하지 않는다.
+- 기준 커밋 SHA: `027d029eaaa4dec4062b673edda6a3f288905b99` (직전 확인된 코드·테스트 CI 성공 기준).
+- 결과 소스 커밋 SHA: `6c6637c1746d0cc5d53ee52ba116e86cc956fad4`.
+- 결과 테스트 커밋 SHA: `c4609abeee85ae17c253e5f6e055a791ad1fae6e`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. 새 CI 실행 및 전체 63개 질문 매핑 검증 대기. APK 패키징·Android 화면/실기기 QA 미실시.
