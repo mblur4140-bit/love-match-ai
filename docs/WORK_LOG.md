@@ -24163,3 +24163,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 소스 커밋 SHA: d10c0ef94405730a5f9fc185b77b644d1d3b4f4b.
 - 결과 테스트 커밋 SHA: 76f98c012c4308df877f0a21fe6203a6a196d153.
 - 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 대기. 테스트 삭제·약화 없음. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:56:02 KST — 자폐 Q2에서 단일 현재 기능 facet 숨김 방지
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 자폐 스펙트럼 특성 체크 → 전문 리포트
+- 대형 기능 모듈: Q2 발달 맥락과 현재 기능 영향의 동시 표시
+- 작은 세부 모듈: `comparisonMeasures` route 135
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: run 52176947960에서 AUT-15/16 발달 맥락 카드는 표시되지만 AUT-17/22/23 현재 기능 영향 facet이 단일 그룹이라는 이유로 Q2 비교 카드 필터에서 사라지는 테스트 실패를 확인했다.
+- 변경 내용: route135 Q2는 동일 기준 비교 그룹의 개수와 무관하게 질문별 관련 측정값 전체를 표시한다. 발달 맥락(AUT-15/16)과 현재 기능 영향(AUT-17/22/23)은 서로 다른 evidence 유형으로 유지하고 합산·순위화하지 않는다.
+- 기준 커밋 SHA: `e4e42a50325ac04c712aa516fb3f5d6b5c00305e`.
+- 결과 소스 커밋 SHA: `ef0bd34d8fc64153f49468cb294a323fd1a3a9e7`.
+- 검증 상태: 소스 수정 저장 완료. 회귀 테스트 및 CI 재검증 대기. 이전 run 52176947960은 autismQuestionTwoShowsDevelopmentalContextSeparatelyFromCurrentFunction에서 생활 기능 영향 카드 1건 누락으로 실패. APK·실기기 QA 미실시.
