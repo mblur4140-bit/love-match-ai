@@ -1577,13 +1577,41 @@ internal object DraftAssessmentEngine {
         }
     }
 
+    private fun ordinalNarrativeMedian(domain: DraftDomainResult): Double? {
+        val isOrdinalReportFacet = domain.evidence.any { evidence ->
+            evidence.questionId.startsWith("SOC-") ||
+                evidence.questionId.startsWith("TR-") ||
+                evidence.questionId.startsWith("BPD-")
+        }
+        if (!isOrdinalReportFacet) return null
+        val sorted = domain.evidence.asSequence()
+            .filter {
+                it.meaning == domain.meaning &&
+                    it.metric == domain.metric &&
+                    it.interpretedScore != null &&
+                    !it.safetyConcern &&
+                    it.meaning != DraftSignalMeaning.CONTEXT_ONLY &&
+                    it.meaning != DraftSignalMeaning.SAFETY_CHECK
+            }
+            .distinctBy { it.questionId }
+            .mapNotNull { it.interpretedScore }
+            .filter { it in 0.0..4.0 && it % 1.0 == 0.0 }
+            .sorted()
+            .toList()
+        if (sorted.isEmpty()) return null
+        // All three report families use ordered categories; an even count takes the lower median.
+        return sorted[(sorted.size - 1) / 2]
+    }
+
     private fun domainNarrative(
         domain: DraftDomainResult, professional: Boolean
     ): String {
         if (domain.evidence.any { it.questionId == "AUT-15" || it.questionId == "AUT-16" }) {
             return autismDevelopmentalHistoryNarrative(domain, professional)
         }
-        val mean = domain.meanScore ?: return when (domain.meaning) {
+        val ordinalMedian = ordinalNarrativeMedian(domain)
+        val usesOrdinalMedian = ordinalMedian != null
+        val mean = ordinalMedian ?: domain.meanScore ?: return when (domain.meaning) {
             DraftSignalMeaning.CONTEXT_ONLY -> contextOnlyNarrative(domain, professional)
             DraftSignalMeaning.SAFETY_CHECK -> "일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다."
             else -> "점수화할 근거가 없어 이 영역은 설명에서 제외했습니다."
@@ -1600,7 +1628,7 @@ internal object DraftAssessmentEngine {
             // facet's actual life scene instead of repeating one generic opener.
             return listOfNotNull(
                 storyScene(domain.domain),
-                limitedEvidenceNarrative(domain, mean, professional),
+                limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian),
                 unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
@@ -1617,7 +1645,11 @@ internal object DraftAssessmentEngine {
             it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
         }
         val detail = if (uncertaintyCount > 0) {
-            "점수화되지 않은 ${uncertaintyCount}개 항목은 평균에서 제외했습니다. 이 영역은 점수화된 근거가 뒷받침하는 범위 안에서 해석합니다."
+            if (usesOrdinalMedian) {
+                "점수화되지 않은 ${uncertaintyCount}개 항목은 중앙 응답 범주 산출에서 제외했습니다. 범주 간 간격을 같다고 가정하지 않으며, 확인 가능한 응답 범위 안에서만 해석합니다."
+            } else {
+                "점수화되지 않은 ${uncertaintyCount}개 항목은 평균에서 제외했습니다. 이 영역은 점수화된 근거가 뒷받침하는 범위 안에서 해석합니다."
+            }
         } else null
         return listOfNotNull(opening, detail).joinToString(" ")
     }
@@ -1693,16 +1725,25 @@ internal object DraftAssessmentEngine {
     }
 
     private fun limitedEvidenceNarrative(
-        domain: DraftDomainResult, mean: Double, professional: Boolean
+        domain: DraftDomainResult,
+        mean: Double,
+        professional: Boolean,
+        ordinal: Boolean = false
     ): String {
-        // One or two responses are not evidence of a repeated daily habit.
-        // Describe their measured level instead of inserting a complete story sentence.
+        // One or two responses are limited evidence. Ordinal routes use a median category, not a mean.
         val level = when {
             mean < 0.8 -> "매우 낮은"
             mean < 1.6 -> "낮은"
             mean < 2.4 -> "중간"
             mean < 3.2 -> "높은"
             else -> "매우 높은"
+        }
+        if (ordinal) {
+            return if (professional) {
+                "확인 가능한 ${domain.scoredCount}개 응답의 중앙 범주는 $level 범위입니다. 응답이 적어 영역 전체를 대표하지 않으며 범주 간 간격이 같다고 가정하지 않습니다."
+            } else {
+                "확인 가능한 응답의 중앙 범주는 $level 범위예요. 아직 근거가 적어 이 영역 전체를 대표한다고 볼 수 없고, 범주 간 간격이 같다는 뜻도 아니에요."
+            }
         }
         val metric = metricLabel(domain.metric)
         val meaningNote = when (domain.meaning) {
