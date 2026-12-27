@@ -577,3 +577,13 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 일반·전문 리포트는 복합 불편·일상 영향의 상대 범주만 설명하고 외상 사건 기준·PTSD 진단·임상 심각도·원인·인과를 단정하지 않는다.
 - 최종 코드·테스트 HEAD `aa58ac5613ecbff18033fe6e1a3e9426b19c7b9d`, CI run `52063590168` completed/success. APK packaging 없음.
 - 상세: CURRENT_WORK_STATE 14-64 및 WORK_LOG 최신 항목. 다음은 route132 자기보고 동의 프로필의 비교 타당성 감사.
+
+
+## route 132 경계선 성격 특성 자기서술 동의 프로필 완료
+
+- route132는 최근 3개월, 네 facet(7/7/5/5문항), 동일 AGREEMENT/PATTERN_ENDORSEMENT 5단계 척도다.
+- 중간 응답은 중립 동의가 아니라 상황·맥락에 따른 차이를 뜻하므로 평균 대신 순서형 중앙 범주를 비교한다. 짝수 응답은 낮은 쪽 중앙 범주를 사용한다.
+- 각 facet 3개 이상 근거, opposing 응답 없음, unique high/low median, 최소 1범주 차이를 요구한다.
+- 출력은 자기서술 동의의 상대 프로필에 한정하며 고정된 성격 유형·진단·임상적 심각도·대인관계 결과를 단정하지 않는다.
+- 최종 코드·테스트 HEAD `03d276e6b91a9562112f27c0091a34406e9f2c82`, CI run `52064019270` completed/success. APK packaging 없음.
+- 상세: CURRENT_WORK_STATE 14-65 및 WORK_LOG 최신 항목. 다음은 21개 ACTIVE 검사 일반·전문 42개 출력의 통합 감사.
