@@ -21848,3 +21848,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 마지막 확인 HEAD, CI run 4014 success, CURRENT_WORK_STATE 14-101, 다섯 문장력 기준, 42개 실제 출력 재수집·검수 중심의 NEXT ACTION으로 갱신했다. 이전 Supabase/비리포트 재개 안내를 다음 행동으로 두지 않는다.
 - 결과 커밋: `159de09a4893a67be723891cafbdba05e745d08e`.
 - 검증 상태: RESUME 저장 완료. 새 HEAD CI와 포인터는 후속 확인한다.
+
+
+### 2026-12-27 23:16:25 KST — MASTER_WORK_PLAN 현재 위치와 다음 재개 순서 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 저장소 전체 마스터 계획.
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 완결 단계 관리.
+- 작은 세부 모듈: `docs/MASTER_WORK_PLAN.md` 4절 기준 스냅샷 및 5절 NEXT ACTION.
+- 사용자 요청/이유: 다섯 문장력 기준과 Draft 18개 도입 목소리 1차 반영, SHA별 CI 결과를 마스터 계획의 현재 위치·다음 순서에 일치시킨다.
+- 수정 파일: `docs/MASTER_WORK_PLAN.md`.
+- 기준 SHA: `535fe6b0d4c1ccc89bd6b3826cd35f6603febddd`.
+- 변경: 기준 HEAD, 직전 CI 성공, Draft 18개 고유 도입 제목 완료 범위, 42개 출력의 실제 문장 검수 미완료 상태 및 다음 작업 순서를 갱신했다. ACTIVE 21개 리포트 우선순위와 후속 단계 순서는 유지했다.
+- 결과 커밋: `30f5d3796ad62cb1c34bcaec2f7b521c3ceb67a1`.
+- 검증 상태: 계획서 저장 완료. 최신 HEAD CI 재확인 필요.
