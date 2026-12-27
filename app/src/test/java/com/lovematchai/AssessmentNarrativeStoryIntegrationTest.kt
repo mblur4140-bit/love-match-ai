@@ -74,9 +74,10 @@ class AssessmentNarrativeStoryIntegrationTest {
         val boundary = matches.first { it.storyId == "empathy-boundary" }
 
         assertEquals(setOf("EMP-11", "EMP-12", "EMP-19", "EMP-20"), boundary.evidenceQuestionIds.toSet())
-        assertTrue(result.generalText.contains("내가 지속해서 맡을 수 있는 시간과 에너지의 범위"))
-        assertTrue(result.professionalText.contains("점수화된 자원 항목 4개"))
-        assertTrue(result.professionalText.contains("실제 도움 행동의 빈도나 상대의 만족도를 측정하지는 않는다"))
+        val boundarySection = AssessmentNarrativeStoryComposer.compose(profile, listOf(boundary)).single()
+        assertTrue(boundarySection.generalText.contains("내가 지속해서 맡을 수 있는 시간과 에너지의 범위"))
+        assertTrue(boundarySection.professionalText.contains("점수화된 자원 항목 4개"))
+        assertTrue(boundarySection.professionalText.contains("실제 도움 행동의 빈도나 상대의 만족도를 측정하지는 않는다"))
 
         val mixed = answers.toMutableList()
         val weakBoundaryIndex = test.questions.indexOfFirst { it.id == "EMP-20" }
