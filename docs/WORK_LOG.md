@@ -18014,3 +18014,32 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `18252fd2ec04d513956bd928ab6464f11232b593`.
 - 결과 커밋 SHA: `ebd3e26d0978c069502a0436bab516da8c55cf71`.
 - 검증 상태: 테스트 구조 변경 반영. 새 CI 결과를 통해 실패 문항을 특정할 예정이다.
+
+
+## 2026-12-27T11:04:15+09:00 KST — 다섯 번째 검사군별 읽기 프레임 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 공황·양극성 기분 변화·경계선 성격 특성 검사의 측정 구조와 해석 한계를 각기 구분해 전달한다.
+- 변경 내용: route 129 공황은 빈도/생활 영향과 촉발 요인/최고조 시간 맥락을 분리, route 131 양극성 기분 변화는 증상 차원·반복 횟수·지속 기간·시간 관계를 구분, BPD 특성은 감정 회복·관계 안정감·자기 이미지·충동 조절을 나누어 해석하도록 일반/전문 프레임을 추가했다. 모두 자기보고 경향을 진단으로 단정하지 않는 경계를 포함한다.
+- 기준 HEAD SHA: `82b2913bb32f8e7e24d2e8b083cf178b8f273440`.
+- 결과 커밋 SHA: `c598ffe11789f26342134363d8a5144e1fb652b9`.
+- 검증 상태: 소스 반영. CI 확인 전.
+
+## 2026-12-27T11:04:15+09:00 KST — 다섯 번째 검사군 리포트 설계 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentBankTest.fifthDraftReportGroupSeparatesPanicBipolarAndRelationshipTraits
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: route 129/131/BPD의 검사별 구성과 전문 측정 경계가 생성 결과에 반영되는지 검증한다.
+- 변경 내용: 공황·양극성 기분 변화·경계선 성격 특성의 일반 읽기 초점, 전문 측정 설명 및 일반/전문 구분 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `c598ffe11789f26342134363d8a5144e1fb652b9`.
+- 결과 커밋 SHA: `863d2fd36381649edfea7c827639684c0c20ffdb`.
+- 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
