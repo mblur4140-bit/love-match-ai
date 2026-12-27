@@ -1245,6 +1245,7 @@ class DraftAssessmentBankTest {
 
         representatives.forEach { (test, questions, rule) ->
             val metricLabel = metricLabels.getValue(rule.metric)
+            val professionalMetric = professionalMetricLabel(rule)
             for (count in 1..minOf(2, questions.size)) {
                 val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
                 questions.take(count).forEach { question ->
