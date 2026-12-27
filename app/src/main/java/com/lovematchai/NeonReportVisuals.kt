@@ -29,8 +29,6 @@ import androidx.compose.ui.graphics.nativeCanvas
 import android.graphics.Paint
 import android.text.TextPaint
 import android.graphics.Typeface
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -302,7 +300,7 @@ private fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
             Text(axis.title,color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
             Text(axis.direction,color=n.cyan,fontSize=12.sp,textAlign=TextAlign.End)
         }
-        Canvas(Modifier.fillMaxWidth().height(26.dp).semantics { contentDescription = axis.title+" · "+axis.direction }) {
+        Canvas(Modifier.fillMaxWidth().height(26.dp)) {
             val inset=10.dp.toPx()
             val y=center.y
             val w=(size.width-2*inset).coerceAtLeast(0f)
