@@ -20822,3 +20822,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 80d6138f0f22f2ac84f152a523bc84a546d21281.
 - 결과 커밋: b4f7ef1b49b1777696a2966df42a695ac36c1b77.
 - 검증 상태: 소스 저장 성공. 관련 회귀 테스트 수정 및 CI 검증은 다음 단계.
+
+### 2026-12-27 19:20:41 — 우울·불안 영역 본문도 순서형 중앙 범주로 통일
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 리포트 생성·통계 해석 공통 모듈 수정, UI 미변경.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 분석·서술.
+- 세부 모듈: DraftAssessmentEngine.ordinalNarrativeMedian 및 domainNarrative.
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt.
+- 사용자 요청/이유: route 118/119의 응답 선택지는 0일, 1–2일, 3–6일, 7–11일, 12–14일의 비등간격 빈도 범주다. 앞선 교정에서 영역 간 비교를 중앙값으로 바꿨지만 각 영역 본문과 일반/전문 분포 서술에도 평균 기반 밴드가 남지 않도록 확인했다.
+- 변경 요약: MOOD-/ANX- 문항을 순서형 보고 facet으로 분류해 영역 본문이 평균 대신 중앙 응답 범주를 사용하도록 했다. 기존 ordinal facet의 낮은 중앙값 선택 및 범주 간격 비동일 안내를 재사용한다.
+- 기준 커밋: fcbfa1526226fa1a041938910dd62e724ade41b5.
+- 결과 커밋: 64c7d6ad34ada0f2fc91541df9332e7c2d304d83.
+- 검증 상태: 소스 저장 성공. 회귀 테스트 수정 및 CI 검증은 다음 단계.
