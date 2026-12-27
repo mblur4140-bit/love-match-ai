@@ -22175,3 +22175,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 감사 실행: CI run `52128356330` 성공, 42개 섹션 출력 확인. 합성 fixture 기반의 대표 출력이며 실제 회원 데이터의 개인화 성능을 입증하지 않는다.
 - 결과 commits: harness 삭제 `${dw.result.commit_sha}`, Gradle 설정 복원 `${gw.result.commit_sha}`.
 - 검증 상태: 임시 코드 제거 및 WORK_LOG append-only 기록 완료. clean HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:19:25 KST — 42개 출력 감사 후 평균 문법·OneStage 문장 완결 개선
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI 유형 검사(114), ADHD 검사(115), 사이코패시 검사(116), Draft 18개 검사(118–135) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage 3개 검사 서술 생성과 Draft 전문 metric 요약.
+- 작은 세부 모듈: `professionalDomainEvidenceSummary`, `oneStageStoryScene`, `oneStageProfessionalEvidenceLine`.
+- 요청/이유: 42개 대표 본문 출력 감사에서 평균 지표의 조사 오류, ADHD 전문판 활동 조절 문장 미완결, NBTI EI 장면-해석 반복, SN 방향 문구의 `방식 쪽` 중복을 확인했다.
+- 수정 파일: `${draftPath}`, `${onePath}`, `${draftTestPath}`, `${oneTestPath}`.
+- 기준 SHA: `${head}`.
+- 변경: Draft 평균 문장을 `평균 N.NN입니다`로 바로잡고, 빈도 경계 문장에서 측정 대상의 중복 설명을 제거했다. NBTI 일반판 EI 장면을 혼자 집중/함께 활동의 대비로 바꾸어 본문과의 반복을 줄였고, 사이코패시 냉담성 장면도 감정 신호 표현의 중복을 피하도록 조정했다. NBTI SN 전문판은 방향을 직접 선택하는 문장으로 정리했다. ADHD 활동 조절 전문 근거 문장은 완결형 두 문장으로 바꾸었다. 점수·응답·metric·meaning 계산은 변경하지 않았다.
+- 회귀 테스트: Draft 평균 구문과 빈도 경계 중복, NBTI EI/SN 표현, Psychopathy 냉담성 장면, ADHD 활동 조절 전문 문장의 완결성을 검증한다.
+- 결과 커밋: Draft 코드 `${dw.result.commit_sha}`, OneStage 코드 `${ow.result.commit_sha}`, Draft 테스트 `${dtw.result.commit_sha}`, OneStage 테스트 `${otw.result.commit_sha}`.
+- 검증 상태: 코드·테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK 패키징 없음.
