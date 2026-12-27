@@ -1432,12 +1432,28 @@ class DraftAssessmentBankTest {
                     ) &&
                     !(test.route == Theme2Routes.BPD_TEST &&
                         facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name &&
-                        facet.metric == EvidenceMetric.AGREEMENT)
+                        facet.metric == EvidenceMetric.AGREEMENT) &&
+                    !(
+                        test.route in setOf(125, 126, 129) &&
+                            facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                            facet.metric == EvidenceMetric.FREQUENCY
+                    )
             }
             val actualDistributions = Regex("같은 기준으로 산출한 \\d+개 지표는")
                 .findAll(result.professionalText).count()
-            assertEquals("${test.title} should report one distribution per sufficiently answered domain",
+            assertEquals("${test.title} should report one distribution per sufficiently answered interval-scale domain",
                 expectedDistributions, actualDistributions)
+            val expectedOrdinalFrequencyDistributions = if (test.route in setOf(125, 126, 129)) {
+                evidenceProfile.facets.count { facet ->
+                    facet.scoredResponses >= 3 &&
+                        facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                        facet.metric == EvidenceMetric.FREQUENCY
+                }
+            } else 0
+            val actualOrdinalFrequencyDistributions = Regex("동일한 5단계 경험 빈도 범주에서 \\d+개 응답은")
+                .findAll(result.professionalText).count()
+            assertEquals("${test.title} should report one ordinal distribution per sufficiently answered frequency facet",
+                expectedOrdinalFrequencyDistributions, actualOrdinalFrequencyDistributions)
             assertFalse("${test.title} should not repeat the same min/max range in a reflection paragraph",
                 result.professionalText.contains("같은 영역 안에서도"))
         }
