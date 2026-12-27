@@ -1809,7 +1809,7 @@ internal object DraftAssessmentEngine {
         val metricSummary = if (usesOrdinalMedian) {
             val category = value.toInt()
             when (summaryVariant) {
-                0 -> "$metric의 중앙 응답 범주는 ${category}입니다. 점수화된 항목은 $countPhrase입니다."
+                0 -> "$metric의 중앙 응답 범주는 ${category}입니다. 점수화된 항목은 ${countPhrase}입니다."
                 1 -> "점수화된 $countPhrase 항목에서 $metricSubject 중앙 범주가 ${category}로 나타났습니다."
                 2 -> "$countPhrase 항목의 $metric 응답을 보면, 중앙 범주는 ${category}입니다."
                 else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, $metric의 중앙 응답 범주는 ${category}입니다."
@@ -1817,10 +1817,10 @@ internal object DraftAssessmentEngine {
         } else {
             val mean = String.format(Locale.US, "%.2f", value)
             when (summaryVariant) {
-                0 -> "$metric의 평균은 $mean입니다. 점수화된 항목은 $countPhrase입니다."
-                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 평균이 $mean로 나타났습니다."
-                2 -> "$countPhrase 항목의 $metric 값을 종합하면 평균은 $mean입니다."
-                else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, $metric의 평균은 $mean입니다."
+                0 -> "$metric의 평균은 ${mean}입니다. 점수화된 항목은 ${countPhrase}입니다."
+                1 -> "점수화된 $countPhrase 항목에서 $metricSubject 평균이 ${mean}로 나타났습니다."
+                2 -> "$countPhrase 항목의 $metric 값을 종합하면 평균은 ${mean}입니다."
+                else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, $metric의 평균은 ${mean}입니다."
             }
         }
         val boundary = when {
