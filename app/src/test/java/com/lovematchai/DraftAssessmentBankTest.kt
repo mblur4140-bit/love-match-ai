@@ -286,7 +286,7 @@ class DraftAssessmentBankTest {
     @Test fun eatingSafetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
         assertSafetyGuidanceStates(
             128, "ATE-16",
-            "최근 12개월 동안 몸을 해칠 수 있는 섭식 행동을 보고하지 않았다는 응답",
+            "최근 4주 동안 몸을 해칠 수 있는 섭식 행동을 보고하지 않았다는 응답",
             "섭식 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
             "구토 유도·하제 사용·장시간 금식·몸을 해칠 정도의 운동이 있었다면"
         )
