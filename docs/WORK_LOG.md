@@ -23172,3 +23172,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: d001e6101296f2cc6c20f0d1df64ac2bb81e307a.
 - 결과 커밋: c560b0d8b85844b6c2f8119d970c6d936a0082bf.
 - 검증 상태: 소스 저장 성공. 실제 question-to-evidence 63개 매핑은 다음 단계이며, 새/구형 보관 기록 테스트 및 CI는 확인 전. APK 미수행.
+
+### 2026-12-28 04:37:22 KST — 63개 질문별 실제 문항 ID·응답 coverage 매핑 및 비교 범위 세분화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 질문별 개인 답변 근거 범위 및 동일 척도 본인 비교.
+- 작은 세부 모듈: ProfessionalReportQuestionCatalog.evidenceIdsByRoute, ProfessionalReportInsightBuilder.build/personalContrast/comparisonMeasures.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: 세 질문에 공통 영역을 반복 표시하는 대신 REPORT_21_PUBLIC_QUESTIONS.md에 적힌 실제 문항 ID 범위에 맞춰 질문별 측정 영역·근거량·비교 대상을 제한한다.
+- 변경 내용: 21개 검사 × 3개 질문의 63개 항목에 실제 OneStage/Draft 질문 ID 범위를 매핑했다. 보관된 ID와 대조해 질문별 coverage 및 실제 ID 일부를 표시하고, 직접 근거가 3개 미만이면 개인 해석을 억제한다. 각 질문에 연결된 영역만 시각화하며, 동일 metric·meaning 및 영역별 최소 3응답 조건을 만족하는 모든 비교 그룹만 나란히 표시한다. 서로 다른 metric은 분리한다.
+- 기준 커밋: 49a6e69b6039346bfea5920c184ed537cd5d2882.
+- 결과 커밋: 398e5f2f98a39cae0ae8d56d9799ec3708428435.
+- 검증 상태: 코드 저장 성공. 실제 질문 ID 존재성·NBTI axis ID 연결, 보관 round-trip, 저근거/혼합 metric fixture 및 CI는 확인 전. APK 미수행.
