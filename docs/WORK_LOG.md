@@ -24365,3 +24365,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 기존 검사별 핵심 문구 검증을 유지하면서 실제 생성된 18개 도입 첫 문장 고유성 및 문장 길이 차이 가드 추가. 검사 주제별 독립 문체를 지키기 위한 최소 회귀이며 문학적 품질 전체를 수치로 보장하지는 않음.
 - 기준 HEAD: f065dfe1ee4ae71e4bdda138c654c21eea4cb3ac; 결과 테스트 커밋: 6d92c2bd3479d14be6d58f8ba422abb7ace21380.
 - 검증: 신규 CI 대기. APK 미실시.
+
+
+### 2026-12-28 07:42:41 KST — 의도된 도입부 개편에 따른 기존 문구 회귀 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 18개 Draft 일반·전문 리포트
+- 대형 모듈: 도입부 문장 회귀; 작은 세부 모듈: firstDraftReportGroupUsesAssessmentSpecificReadingFrames 및 6개 주제별 그룹 테스트
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 이유/변경: 기존 테스트 중 수정 전 도입 문장을 정확히 요구하는 기대값을 새 문장과 일치시킴. 검사별 기대 문자열, 검사 고유성, 전문 측정 범위, 실제 출력 검증은 그대로 유지. 테스트 우회·삭제 없음.
+- 기준 HEAD: c893f151352264ddea0612409c28e273d07f8836; 결과 테스트 커밋: 94e4c88450eb6443db6202425fc24341e114968e.
+- 검증: 정적 대조, 신규 CI 대기. APK 미실시.
