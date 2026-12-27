@@ -152,6 +152,9 @@ internal object AssessmentEvidenceTagger {
         "EMP-16" -> setOf("empathy.response_adjustment")
         "EMP-17" -> setOf("empathy.self_other_differentiation")
         "EMP-18" -> setOf("empathy.help_scope_judgment")
+        "EMP-21" -> setOf("empathy.post_empathy_emotion_awareness")
+        "EMP-22" -> setOf("empathy.emotion_regulation")
+        "EMP-23" -> setOf("empathy.recovery_time_protection")
         else -> emptySet()
     }
 

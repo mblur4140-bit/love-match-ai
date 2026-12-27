@@ -24,7 +24,7 @@ class AssessmentEvidenceTagsTest {
         val questions = DraftAssessmentBank.tests.flatMap { test ->
             test.questions.map { test to it }
         }
-        assertEquals(381, questions.size)
+        assertEquals(384, questions.size)
         questions.forEach { (test, question) ->
             val tags = AssessmentEvidenceTagger.forDraft(test, question)
             assertEquals("assessment-route-${test.route}", tags.assessmentId)
@@ -83,7 +83,10 @@ class AssessmentEvidenceTagsTest {
             "EMP-17" to setOf("empathy.self_other_differentiation"),
             "EMP-18" to setOf("empathy.help_scope_judgment"),
             "EMP-19" to setOf("empathy.support_preference_check"),
-            "EMP-20" to setOf("empathy.boundary_resource")
+            "EMP-20" to setOf("empathy.boundary_resource"),
+            "EMP-21" to setOf("empathy.post_empathy_emotion_awareness"),
+            "EMP-22" to setOf("empathy.emotion_regulation"),
+            "EMP-23" to setOf("empathy.recovery_time_protection")
         )
         assertEquals(20, expected.size)
         expected.forEach { (questionId, semanticTags) ->

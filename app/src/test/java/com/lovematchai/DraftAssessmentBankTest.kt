@@ -5,9 +5,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DraftAssessmentBankTest {
+    @Test fun savedDraftAnswerListsGrowWithoutChangingExistingAnswersOrDiscardingOverflow() {
+        val oldAnswers = listOf(4, 1, DraftAssessmentEngine.SKIPPED_ANSWER, 2)
+        assertEquals(oldAnswers + listOf(-1, -1, -1), normalizeDraftAnswerList(oldAnswers, 7))
+        assertEquals(oldAnswers, normalizeDraftAnswerList(oldAnswers, oldAnswers.size))
+        assertEquals(oldAnswers, normalizeDraftAnswerList(oldAnswers, 2))
+    }
+
     @Test fun allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions() {
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(381, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(384, DraftAssessmentBank.tests.sumOf { it.questions.size })
         assertEquals((118..135).toSet(), DraftAssessmentBank.tests.map { it.route }.toSet())
         val ids = DraftAssessmentBank.tests.flatMap { it.questions }.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
@@ -1585,7 +1592,7 @@ class DraftAssessmentBankTest {
     @Test fun engineAlignedQuestionCountsCoverEveryMeasurementFacet() {
         val expectedDraftCounts = mapOf(
             118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
-            123 to 20, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
+            123 to 23, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
             128 to 20, 129 to 24, 130 to 24, 131 to 24,
             Theme2Routes.BPD_TEST to 24, Theme2Routes.EMOTION_TEST to 20,
             Theme2Routes.EMPATHY_TEST to 20, Theme2Routes.AUTISM_TEST to 23
@@ -1608,7 +1615,7 @@ class DraftAssessmentBankTest {
 
         val expectedTotal = DraftAssessmentBank.tests.sumOf { it.questions.size } +
             adhd.size + psychopathy.size + nbti.size
-        assertEquals(526, expectedTotal)
+        assertEquals(529, expectedTotal)
 
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         listOf("ALC-11", "ALC-13", "ALC-20").forEach { id ->
@@ -1658,12 +1665,21 @@ class DraftAssessmentBankTest {
         assertEquals(EvidenceMetric.AGREEMENT, emp08.metric)
         assertEquals(DraftScorePolarity.FORWARD, emp08.polarity)
         assertTrue(emp08.interpretation.contains("반복되는 경험이나 선호 패턴"))
-        listOf("EMP-17", "EMP-18").forEach { id ->
+        listOf("EMP-17", "EMP-18", "EMP-21", "EMP-22", "EMP-23").forEach { id ->
             val rule = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == id })
             assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, rule.meaning)
             assertEquals(EvidenceMetric.AGREEMENT, rule.metric)
             assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
         }
+        listOf("EMP-21", "EMP-22", "EMP-23").forEach { id ->
+            val question = empathy.questions.single { it.id == id }
+            assertEquals("공감 후 정서 회복", question.domain)
+            val rule = DraftAssessmentEngine.ruleFor(empathy, question)
+            assertEquals(DraftSignalMeaning.PERSONAL_RESOURCE, rule.meaning)
+            assertEquals(EvidenceMetric.AGREEMENT, rule.metric)
+            assertEquals(DraftScorePolarity.FORWARD, rule.polarity)
+        }
+        assertEquals(3, empathy.questions.count { it.domain == "공감 후 정서 회복" })
         val emp09 = DraftAssessmentEngine.ruleFor(empathy, empathy.questions.first { it.id == "EMP-09" })
         assertEquals(DraftSignalMeaning.SYMPTOM_EXPERIENCE, emp09.meaning)
         assertEquals(EvidenceMetric.AGREEMENT, emp09.metric)

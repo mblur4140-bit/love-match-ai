@@ -3,7 +3,8 @@ package com.lovematchai
 
 internal enum class AssessmentStoryContrastKind {
     HIGHER_BURDEN_SIGNAL,
-    LESS_ESTABLISHED_RESOURCE
+    LESS_ESTABLISHED_RESOURCE,
+    EMPATHY_DISTRESS_WITH_RECOVERY
 }
 
 internal data class AssessmentNarrativeStoryMatch(
@@ -59,6 +60,12 @@ internal object AssessmentNarrativeStoryMatcher {
         Rule("EMO-", "감정에-이름-붙이기", "emotion-labeling",
             setOf("emotion.labeling", "communication.named_feelings", "strength.clear_expression"),
             setOf("emotion_labeling_resource_evidence")),
+        Rule("EMP-", "공감-후-정서-회복", "empathy-recovery",
+            setOf("empathy.post_empathy_recovery", "recovery.emotional_regulation", "strength.recovery_resource"),
+            setOf("empathy_recovery_resource_evidence"),
+            minimumEvidence = 3,
+            requiredItemTags = setOf("empathy.post_empathy_emotion_awareness", "empathy.emotion_regulation", "empathy.recovery_time_protection"),
+            requiredQuestionIds = setOf("EMP-21", "EMP-22", "EMP-23")),
         Rule("EMP-", "공감-행동과-경계", "empathy-boundary",
             setOf("empathy.support_preference_check", "empathy.boundary_resource", "relationship.autonomy", "strength.respectful_support"),
             setOf("empathy_support_choice_evidence", "empathy_boundary_resource_evidence"),
@@ -98,7 +105,7 @@ internal object AssessmentNarrativeStoryMatcher {
                             !item.isContextOnly &&
                             !item.isSafetySignal &&
                             (rule.requiredItemTags.isEmpty() || item.semanticTags.any(rule.requiredItemTags::contains)) &&
-                            (rule.storyId != "empathy-boundary" || item.interpretedSignal >= 3.0)
+                            (rule.storyId !in setOf("empathy-boundary", "empathy-recovery") || item.interpretedSignal >= 3.0)
                     }.distinctBy { it.questionId }
                     val evidenceIds = evidence.map { it.questionId }
                     val matchingInsight = eligibleInsights.singleOrNull { insight ->
@@ -171,6 +178,25 @@ internal object AssessmentNarrativeStoryMatcher {
         resourceMetric: EvidenceMetric,
         patterns: Map<Triple<String, String, EvidenceMetric>, AssessmentFacetPattern>
     ): RelatedContrast {
+        // Empathy recovery is paired with the separately measured discomfort facet
+        // only when both discomfort items carry higher signals.
+        if (rule.storyId == "empathy-recovery") {
+            val distressId = "공감-상황의-불편감"
+            val distress = profile.facets.singleOrNull {
+                it.facetId == distressId && it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                    it.metric == EvidenceMetric.AGREEMENT
+            }
+            val pattern = distress?.let { patterns[Triple(it.facetId, it.meaning, it.metric)] }
+            val supported = distress != null && pattern != null &&
+                pattern.scoredEvidenceCount >= 2 && pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL
+            return RelatedContrast(
+                facetIds = listOf(distressId).takeIf { supported }.orEmpty(),
+                kind = AssessmentStoryContrastKind.EMPATHY_DISTRESS_WITH_RECOVERY.takeIf { supported },
+                meaning = DraftSignalMeaning.SYMPTOM_EXPERIENCE.name.takeIf { supported },
+                metric = EvidenceMetric.AGREEMENT.takeIf { supported }
+            )
+        }
+
         // Stress recovery is paired only with repeated, higher-burden evidence.
         if (rule.storyId == "recovery-rhythm") {
             val burdenIds = listOf("요구와-부담의-누적", "일상-기능과-긴장의-영향")

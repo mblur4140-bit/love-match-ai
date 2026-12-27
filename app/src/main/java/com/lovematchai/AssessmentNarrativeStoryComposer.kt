@@ -54,6 +54,10 @@ internal object AssessmentNarrativeStoryComposer {
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
                         "${it.joinToString("·")}에서는 ${resourceContrastGeneral(match.contrastMetric ?: match.metric)}"
                     }
+                AssessmentStoryContrastKind.EMPATHY_DISTRESS_WITH_RECOVERY ->
+                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
+                        "${it.joinToString("·")}에서 감정적 부담 신호도 함께 나타났어요. 부담을 느끼는 것과 대화 뒤 회복 자원을 활용하는 것은 서로 다른 특성이어서 함께 나타날 수 있어요."
+                    }
                 null -> null
             }
             val professionalChallenge = when (match.contrastKind) {
@@ -64,6 +68,10 @@ internal object AssessmentNarrativeStoryComposer {
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
                         "영역별 차이: ${it.joinToString("·")}에서 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역에서 자원을 활용하는 정도의 차이이며, 능력이나 개인의 가치를 판정하지 않습니다."
+                    }
+                AssessmentStoryContrastKind.EMPATHY_DISTRESS_WITH_RECOVERY ->
+                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
+                        "${it.joinToString("·")}에서는 높은 동의 수준의 정서적 부담 신호 2개가 함께 확인됩니다. 이는 공감 후 정서 회복 자원과는 다른 측정 영역이며, 두 신호의 공존만으로 회복 자원이 부담을 줄였거나 객관적 회복 속도가 빠르다고 단정할 수 없습니다."
                     }
                 null -> null
             }
@@ -153,6 +161,7 @@ EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 상대적으로 낮았습�
         "emotion-labeling" -> "말로 표현하기 어려운 순간에는 '지금 느끼는 감정'과 '상대에게 전하고 싶은 요청'을 나누어 짧게 메모해 보세요. 막연한 불편함을 상대에게 전달할 수 있는 구체적인 말로 바꾸는 데 도움이 될 수 있어요."
         "perspective-taking" -> "의견이 엇갈린 대화에서는 상대의 이유를 먼저 물어보고 내 생각도 설명한 다음, 서로 동의할 수 있는 부분을 찾아보세요. 대립을 줄이고 함께 선택할 수 있는 방법을 넓힐 수 있어요."
         "attuned-support" -> "힘들어하는 사람이 있다면 바로 해결책을 말하기 전에 지금은 이야기를 들어주는 편이 좋은지, 함께 해결책을 찾고 싶은지 물어볼 수 있어요. 상대에게 맞는 지원을 골라 성급한 해결책보다 필요한 도움을 건넬 수 있어요."
+        "empathy-recovery" -> "감정적으로 무거운 대화가 끝난 뒤 잠시 자신의 상태를 확인하고, 기록·휴식·산책처럼 자신에게 맞는 회복 방법을 선택해 보세요. 감정을 외면하지 않으면서도 다음 일상으로 돌아갈 여지를 만드는 데 도움이 될 수 있어요."
         "empathy-boundary" -> "상대가 원하는 도움을 먼저 확인하고, 내가 지속해서 맡을 수 있는 시간과 에너지의 범위도 함께 전해 보세요. 상대의 선택을 존중하면서도 지원을 무리 없이 이어갈 여지를 만들 수 있어요."
         else -> "${story.reference}${objectParticle(story.reference)} 떠올려 볼 수 있어요."
     }

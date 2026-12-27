@@ -18,6 +18,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+internal fun normalizeDraftAnswerList(answers: List<Int>, requiredSize: Int): List<Int> {
+    require(requiredSize >= 0)
+    return if (answers.size >= requiredSize) answers
+    else answers + List(requiredSize - answers.size) { -1 }
+}
+
 /** Public self-understanding assessments; synthetic sample reports remain admin/debug-only. */
 @Composable
 internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,
@@ -37,6 +43,26 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
     var reportId by rememberSaveable(test?.route) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var reportCreatedAt by rememberSaveable(test?.route) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(test?.route, test?.questions?.size, archive.loading) {
+        val expectedCount = test?.questions?.size ?: 0
+        if (test != null && !archive.loading && answers.size < expectedCount) {
+            val wasFinished = finished
+            val wasSample = sample
+            val archivedSnapshotExists = archive.records.any { it.id == reportId }
+            answers = normalizeDraftAnswerList(answers, expectedCount)
+            if (wasFinished) {
+                // Keep an archived report as an immutable snapshot. A completed old
+                // session becomes a new attempt with a fresh record ID.
+                if (archivedSnapshotExists || wasSample) answers = List(expectedCount) { -1 }
+                finished = false
+                index = -1
+                showProgress = false
+                sample = false
+                reportId = java.util.UUID.randomUUID().toString()
+                reportCreatedAt = System.currentTimeMillis()
+            }
+        }
+    }
     val currentQuestion = test?.questions?.getOrNull(index)
     val currentRule = if (test != null && currentQuestion != null)
         DraftAssessmentEngine.ruleFor(test, currentQuestion) else null

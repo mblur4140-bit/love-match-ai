@@ -132,6 +132,12 @@ internal object AssessmentNarrativeStoryCatalog {
             "복잡한 마음에 알맞은 이름을 붙여 설명하는 사람", "서두르지 않고 감정을 구분해 말할 시간과 안전한 대화 상대가 있는 상황",
             "막연한 불편함을 구체적인 필요와 요청으로 바꾸어 오해를 줄이고 대화를 이어가기 쉬워진다.",
             setOf("emotion_labeling_resource_evidence"), "감정을 잘 설명한다는 응답만으로 갈등 해결 능력을 단정하지 않는다."),
+        story("empathy-recovery", setOf("empathy.post_empathy_recovery", "recovery.emotional_regulation", "strength.recovery_resource"),
+            "감정적으로 무거운 대화 뒤 자신의 상태를 살피고 회복 방법을 선택하는 사람", "상대의 감정을 존중하면서도 대화 이후 자신의 마음을 돌볼 수 있는 시간과 선택지가 있는 환경",
+            "감정을 억누르거나 상대를 외면하지 않으면서도 다음 일상에 필요한 에너지를 회복할 여지를 만든다.",
+            setOf("empathy_recovery_resource_evidence"),
+            "자기보고상 회복 자원 활용 가능성을 나타내며, 실제 회복 속도나 스트레스 회복력 또는 타인의 감정을 정확히 이해하는 능력을 직접 측정하지 않는다.",
+            AssessmentStoryReferenceKind.SCENE),
         story("empathy-boundary", setOf("empathy.support_preference_check", "empathy.boundary_resource", "relationship.autonomy", "strength.respectful_support"),
             "상대가 원하는 도움과 자신이 맡을 수 있는 범위를 함께 살피는 사람", "상대의 감정과 필요를 존중하면서도 자신의 시간과 에너지를 고려할 수 있는 대화",
             "상대에게 필요한 지원을 확인하고 가능한 범위를 분명히 해, 도움의 적합성과 지속 가능성을 함께 높인다.",
@@ -186,6 +192,7 @@ internal object AssessmentNarrativeStoryCatalog {
         "perspective-taking" -> "서로 다른 입장이 맞서 상대의 이유를 확인하기 전에 결론부터 내리기 쉬운 대화"
         "attuned-support" -> "상대가 힘들어하지만 원하는 도움이 공감인지 조언인지 분명하지 않은 순간"
         "empathy-boundary" -> "상대의 필요를 확인하는 일과 자신의 시간·에너지 한계를 함께 고려해야 하는 대화"
+        "empathy-recovery" -> "감정적으로 무거운 대화가 끝난 뒤에도 상대의 감정이 마음에 남아 자신의 일상으로 돌아갈 여지가 필요한 순간"
         else -> "관련 특성이 부담으로 나타날 수 있는 상황"
     }
 

@@ -90,6 +90,43 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(AssessmentNarrativeStoryMatcher.match(partialProfile).any { it.storyId == "empathy-boundary" })
     }
 
+    @Test fun empathyRecoveryDiscoverySeparatesEmotionalBurdenFromRecoveryResource() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        val highAnswers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            rule.options.indices.filter { rule.options[it].score != null }.maxByOrNull { index ->
+                val raw = rule.options[index].score!!
+                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            } ?: -1
+        }
+        val result = DraftAssessmentEngine.analyze(test, highAnswers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val matches = AssessmentNarrativeStoryMatcher.match(profile)
+        val recovery = matches.single { it.storyId == "empathy-recovery" }
+
+        assertEquals(setOf("EMP-21", "EMP-22", "EMP-23"), recovery.evidenceQuestionIds.toSet())
+        assertEquals(AssessmentStoryContrastKind.EMPATHY_DISTRESS_WITH_RECOVERY, recovery.contrastKind)
+        assertEquals(listOf("공감-상황의-불편감"), recovery.contrastFacetIds)
+        assertTrue(result.generalText.contains("공감 상황의 불편감에서 감정적 부담 신호도 함께 나타났어요."))
+        assertTrue(result.generalText.contains("다음 일상으로 돌아갈 여지"))
+        assertTrue(result.professionalText.contains("점수화된 자원 항목 3개"))
+        assertTrue(result.professionalText.contains("높은 동의 수준의 정서적 부담 신호 2개"))
+        assertTrue(result.professionalText.contains("회복 자원이 부담을 줄였거나 객관적 회복 속도가 빠르다고 단정할 수 없습니다."))
+
+        val lowerDistress = highAnswers.toMutableList()
+        listOf("EMP-09", "EMP-10").forEach { id ->
+            lowerDistress[test.questions.indexOfFirst { it.id == id }] = 0
+        }
+        val lowerResult = DraftAssessmentEngine.analyze(test, lowerDistress)
+        assertTrue(lowerResult.generalText.contains("감정적으로 무거운 대화가 끝난 뒤 잠시 자신의 상태를 확인하고"))
+        assertFalse(lowerResult.generalText.contains("공감 상황의 불편감에서 감정적 부담 신호도 함께 나타났어요."))
+
+        val partial = highAnswers.toMutableList()
+        partial[test.questions.indexOfFirst { it.id == "EMP-23" }] = -1
+        val partialProfile = AssessmentEvidenceProfileBuilder.fromDraft(test, DraftAssessmentEngine.analyze(test, partial))
+        assertFalse(AssessmentNarrativeStoryMatcher.match(partialProfile).any { it.storyId == "empathy-recovery" })
+    }
+
     @Test fun supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections() {
         val test = DraftAssessmentBank.byRoute(123)!!
         val answers = test.questions.map { question ->
