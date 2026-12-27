@@ -102,7 +102,8 @@ internal fun archivedDraftReportSection(route: Int, domain: DraftDomainResult): 
         ordinalSignal = if (ordinal && domain.meaning !in setOf(
                 DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK
             )
-        ) ordinalDraftDomainMedian(domain) else null
+        ) ordinalDraftDomainMedian(domain) else null,
+        evidenceIds = domain.evidence.map { it.questionId }.distinct()
     )
 }
 
