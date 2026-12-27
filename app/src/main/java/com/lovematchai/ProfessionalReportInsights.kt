@@ -911,7 +911,7 @@ internal object ProfessionalReportInsightBuilder {
         measures: List<ProfessionalReportMeasure>,
         expectedIds: Set<String>
     ): List<ProfessionalReportMeasure> {
-        if (record.route in setOf(114, 115, 116, 122, 124)) return measures
+        if (record.route in setOf(114, 115, 116, 122, 124, 135)) return measures
         if (record.answerEvidence.isNotEmpty()) {
             val comparableKeys = measures.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }.keys
