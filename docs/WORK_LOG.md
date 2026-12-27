@@ -20211,3 +20211,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `da902d85733958eb7078c72f46febb857ca3a0a7`.
 - 테스트 변경 커밋: `c610a9fbdd4c8a2a1651d280e9f6d173a2b870cf`.
 - 검증 상태: 브랜치 반영 완료. 새 CI 결과 대기이며 성공으로 간주하지 않는다. APK 패키징 및 실제 Android 화면 렌더링 미실시.
+
+
+## 2026-12-27 17:21:26 KST — 혼합 응답 발견 테스트의 자원 중심 검사 범위 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)의 일반·전문 리포트.
+- 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.kt`의 `draftAssessmentsWithRepeatedCoreFacetsDescribeWithinFacetResponseContrasts`.
+- 변경 이유: Draft 18개 중 자기 수용(route 123)·감정 기술(EMOTION_TEST)은 전 문항이 PERSONAL_RESOURCE이며, 공감(EMPATHY_TEST)은 핵심 반복 패턴 후보가 3개 이상인 동일 비자원 facet으로 구성되지 않는다. 이 세 검사는 공통 CORE_PATTERN 서술기가 아니라 별도의 자원·이야기 매칭 경로로 해석하므로, 해당 검사를 CORE_PATTERN 대비 테스트에 억지로 포함하면 테스트 목적과 생성 규칙이 어긋난다.
+- 변경: 혼합 저·고 응답 테스트를 반복 비자원 facet이 존재하는 15개 Draft 검사에 적용하고, 제외되는 3개 라우트가 정확히 `123`, `EMOTION_TEST`, `EMPATHY_TEST`인지 명시적으로 검증한다. 세 검사의 전용 자원·이야기 테스트는 별도 품질 경로로 유지한다.
+- 기준 커밋: `d72208acdcd0edac583c883b55f779f685105a19`.
+- 결과 테스트 커밋: `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f`.
+- 검증 상태: 브랜치 반영 완료. 신규 CI 대기. 앞선 테스트 커밋 `c610a9fbdd4c8a2a1651d280e9f6d173a2b870cf`의 18개 고정 기대값은 범위 정합화 전이므로 최종 검증으로 인정하지 않는다.
