@@ -18688,3 +18688,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7712d159a8a1cdb51d84d1fa5935e3e1c2ef9ba5`.
 - 결과 커밋 SHA: state `9db72c42fd899577c7c3f601dbd3def51f9afa4c`; resume `9a859d89538fbf0e35465218687b2d13d330c572`.
 - 검증 상태: 두 문서 저장 성공.
+
+
+## 2026-12-27T12:00:00+09:00 KST — 시그니처 히어로 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 시그니처 히어로 카드 Compose 렌더링
+- 작은 세부 모듈: `NeonReportOverview` 원형 장식 점
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`
+- 사용자 요청/이유: 신규 카드 컴파일을 통과시키고 실제 앱 반영 가능한 상태로 만든다.
+- 변경 내용: CI #3406 / `52047887065`의 Kotlin 컴파일 로그에서 확인된 `CircleShape` unresolved reference를 해결하기 위해 누락된 Compose import를 추가했다. 디자인 및 렌더링 로직은 변경하지 않았다.
+- 기준 HEAD SHA: `64d3cce76872339fb8be70628d1d3df24244514e`.
+- 결과 커밋 SHA: `131cbdc05708e67234c7360ebe8a0e151cb4d2fd`.
+- 검증 상태: 소스 저장 성공. 수정 HEAD CI 재검증 대기.
