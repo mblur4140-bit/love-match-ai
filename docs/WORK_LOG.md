@@ -23813,3 +23813,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `3d5dcfb2a2d97f18b491a3e70c10a0c6eccc89c4`.
 - 결과 테스트 커밋 SHA: `33472661da3c83c4831f052017899c16ace57745`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:33:54 KST — 스트레스 Q1~Q3 공개 근거 문서 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전문 리포트 질문별 근거 명세
+- 대형 기능 모듈: 21개 검사 × 3개 질문의 공개 근거 정의
+- 작은 세부 모듈: `REPORT_21_PUBLIC_QUESTIONS.md` route 124
+- 변경 파일: `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 스트레스 질문의 코드 매핑을 실제 측정 문항에 맞춘 뒤, 공개 근거 문서도 질문별 정확한 문항 범위와 의미 분리 원칙을 반영한다.
+- 변경 내용: Q1 전체 20개 문항, Q2 STR-01~12/17~19, Q3 STR-05~12/18~19를 명시했다. Q2의 SYMPTOM_EXPERIENCE와 PERSONAL_RESOURCE는 함께 보여주되 직접 비교·합산하지 않는다는 원칙을 문서화했다.
+- 기준 커밋 SHA: `fcfe9ea4dffdcba56cf964054e6a4c88491e406d`.
+- 결과 문서 커밋 SHA: `93b4272e86b4587110b31acbda145dd01ce24af3`.
+- 검증 상태: 공개 근거 명세 동기화 완료. 코드·회귀 테스트 CI 대기. APK·실기기 QA 미실시.
