@@ -17474,3 +17474,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 커밋: e529a98951aa6b6827dce88bbe63862a3836f56a, 64974e7a7188f704f973267b1e733fdc478f680c, 38e28c17b0ad4d92891b2c7ef0fc19520993a283, 9c2c58c4411b6916c494061da2785e02a35fe386, f26612571fdc577564dcca794dc83b816c2acaa5, d658e3949dbf017046c8fcb7433bcd4238875afe, 2f46f5b0640f3c589b1690ee8d696739da094340, 3833f71ee19ce04218d2bba7cdd28919329ff0a0, d3ff232f59ba5ed829dcb9fbf919fd4871b959ce, 61cadfee27e24da7d2bcbf2b192619da552dfe68.
 - 검증 경과: #3188 / 52034745167은 441 tests 중 21 assertion failures로 종료됐다. 실패는 이전 문장 기대값과 새 직접 서술 사이의 불일치였다. 해당 실패 라인과 source 문장을 대조해 원문 및 테스트를 수정했다. 이번 변경 커밋의 통합 CI는 아직 확인 전이며 성공으로 간주하지 않는다.
 - Android APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 10:15:11.116 KST — Planner·Draft·OneStage 전반의 검사 과정 재언급 제거 3차
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 21개 리포트 공통 분포/근거/맥락/성향 문장
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: AssessmentNarrativePlanner, DraftAssessmentScoring, OneStageAssessment, AssessmentEvidenceTags, Planner/Evidence/Story/Draft/OneStage 회귀 테스트
+- 변경 내용:
+  - Planner의 분포·편중·중간 집중·영역 간 대비 문장을 응답 빈도나 질문/문항 언급이 아닌 경험의 양상·측정값·세부 주제의 차이로 직접 다시 작성했다. 전문 리포트의 분포 범위는 “같은 기준으로 산출한 N개 지표”로 표현한다.
+  - Draft의 story level, 근거 부족, 비점수화 맥락, 안전 미확정, 발달 이력, 기간·촉발 요인·음주 맥락 설명을 응답 기록을 가리키지 않는 정보·경험·근거 중심 문장으로 바꿨다. 안전 경계와 해석 한계는 유지했다.
+  - OneStage의 행동·선호·집중·실행 분포, 영역 간 대비, 대표 유형 근거 안내를 직접 서술로 바꿨다. 대표 유형은 네 축 각각에서 충분한 근거가 확보될 때만 제시하며, 일부 축만 확인되는 경우 이를 별도로 설명한다.
+  - Evidence/StoryComposer의 영역 간 신호, 자원 활용 정도, 인과관계 제한, 그래프·분포 문구를 직접 해석 중심으로 정리했다.
+  - 관련 Planner/Evidence/Story/Draft/OneStage 테스트 기대값과 메타 서술 금지 가드를 갱신했다. “응답 신호”, “전체 답변을 함께 보면”, “이번 응답에서”, “문항별” 등 이전 기록을 가리키는 표현은 금지/부재 검증으로 남겼다.
+- 변경 커밋: aa3534e02c2221aebf5e3f98bc6340b8ec722f19, 92e547e2a84dcdff8eb62ca88741266a1217f892, b0cf8798563fe021e80037dc132095e2217ca8e2, f19766e246b2fa96d271f88b75c4a770ae5e122a, 0c4eb9378cc7de25f1e94ec927bd42064241c017, 424be6ef46a3c1eccd65a7e0b1f99d2147aab8ae, 78a4bfe77e7df0310cf87bded8adaa91ec767bec, 8fd84a4d45b76854536cf8396d3995bd29f8d1ac, 042d9980808d34a43fd1130e467ac87d4c966f65, 8971cae5780d056a7c3149a37b5823e4314f55d6, f4095768670e56b63913ac4fd7e4ee336ad32ad9, 9dac30f8797c1f44070db9b81d0d1baa7e9bfb49.
+- 검증 경과: 직전 통합 CI #3218 / 52035741329는 해당 시점 소스·테스트 SHA에 대한 실행 대기/진행 상태였으며, 최종 결과는 아직 확인하지 않았다. 이번 3차 커밋 이후에는 더 최신 SHA의 CI가 필요하다. 테스트 성공을 미리 주장하지 않는다.
+- Android APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
