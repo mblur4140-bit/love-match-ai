@@ -1729,11 +1729,20 @@ class DraftAssessmentBankTest {
         assertEquals(529, expectedTotal)
 
         val alcohol = DraftAssessmentBank.byRoute(127)!!
-        listOf("ALC-11", "ALC-13", "ALC-20").forEach { id ->
+        listOf("ALC-13").forEach { id ->
             val question = alcohol.questions.first { it.id == id }
             assertTrue("$id explicitly asks for occurrence frequency", question.prompt.contains("얼마나 자주"))
-            assertEquals("$id counts occurrence frequency, not impact severity",
+            assertEquals("$id uses the shared three-month frequency categories",
                 EvidenceMetric.FREQUENCY, DraftAssessmentEngine.ruleFor(alcohol, question).metric)
+        }
+        listOf("ALC-11", "ALC-20").forEach { id ->
+            val question = alcohol.questions.first { it.id == id }
+            assertTrue("$id explicitly asks for occurrence frequency", question.prompt.contains("얼마나 자주"))
+            val rule = DraftAssessmentEngine.ruleFor(alcohol, question)
+            assertEquals("$id uses event-count options, not the monthly-frequency scale",
+                EvidenceMetric.OCCURRENCE_COUNT, rule.metric)
+            assertTrue("$id interpretation must name the counted alcohol-related event",
+                rule.interpretation.contains("발생 횟수") || rule.interpretation.contains("발생한 횟수"))
         }
         val panic = DraftAssessmentBank.byRoute(129)!!
         assertEquals(EvidenceMetric.FREQUENCY,
