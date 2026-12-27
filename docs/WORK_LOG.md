@@ -20513,3 +20513,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `91a607243a4d3fce824acfa0bd50cecb7962df0c`.
 - 결과 테스트 커밋: `20a9b7e5f6b520173205720261a91c3264597267`.
 - 검증 상태: 테스트 소스 저장 성공. Kotlin 컴파일·전체 단위 테스트·최신 HEAD CI는 아직 실행/확인 전이다. APK 패키징·실기기 QA는 수행하지 않았다.
+
+
+### 2026-12-27 18:32:34 KST — 무응답 안내 문장의 Kotlin 개행 이스케이프 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — OneStage 리포트 생성 도메인 로직.
+- 대형 기능 모듈: NBTI·ADHD·사이코패시 단일검사 결과 생성.
+- 세부 모듈: `app/src/main/java/com/lovematchai/OneStageAssessment.kt` — 일반·전문 무응답 안내 문자열.
+- 요청/이유: 무응답 분기 추가 후 정적 재검토에서 줄바꿈 이스케이프가 중복되어 실제 개행이 아닌 문자로 출력될 가능성을 확인했다.
+- 변경: 두 안내 문자열의 중복 백슬래시를 Kotlin 개행 이스케이프 한 겹으로 교정했다. 문장 의미와 분기 조건은 바꾸지 않았다.
+- 기준 커밋: `cb51d6052ad85eef5da0daf00c5ef51d2b16597c`.
+- 결과 코드 커밋: `3b430f006c59585118412636df4f415900d82f4f`.
+- 검증 상태: 저장 후 해당 두 문자열의 이스케이프를 재조회해 교정 확인. 최신 HEAD CI는 교정 커밋 이후 별도 확인한다.
