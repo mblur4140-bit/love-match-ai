@@ -54,6 +54,19 @@ class AssessmentNarrativePlannerTest {
         assertFalse(polished.contains("점수화 근거이"))
     }
 
+    @Test fun limitedEvidencePolisherDoesNotRestoreGenericRepeatedDisclaimers() {
+        val polished = AssessmentNarrativeStylePolisher.polish(
+            "이번 응답은 해당 경험의 보고 수준을 보여주는 단서예요. " +
+                "이번 응답은 활용 가능한 자원이나 기술에 관한 단서예요. " +
+                "이번 응답은 특정 경험이나 선호 패턴에 관한 단서예요."
+        )
+        assertTrue(polished.contains("이 세부 장면의 경험은 영역 전체의 반복 양상으로 일반화하지 않습니다."))
+        assertTrue(polished.contains("자원 신호는 해당 세부 주제에 한정해 해석하며"))
+        assertTrue(polished.contains("이 세부 장면의 패턴은 안정된 선호"))
+        assertFalse(polished.contains("아직 일부 장면에서만 뚜렷합니다"))
+        assertFalse(polished.contains("활용 가능한 자원과 기술은 아직 일부 장면에서만"))
+    }
+
     @Test fun attachmentAnxietyAndAvoidanceProduceFourDistinctGroundedCombinations() {
         val test = DraftAssessmentBank.byRoute(122)!!
         fun report(anxietySignal: Int, avoidanceSignal: Int, answeredPerAxis: Int = 12): Pair<String, String> {
