@@ -17177,3 +17177,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `8bd204fb7b546603a9a5efb5bda93d688d648381`.
 - 결과 커밋 SHA: `2c37d3b3c766f15737443b4290fb7cca46ad6267`.
 - 검증 상태: 테스트 기대값 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 선행 회귀 #3158 / `52031445335`는 440 tests 중 MOOD-13 concern expectation 1건 실패로 확인했다. 안전 섹션 순서 fixture 및 중복 domain-order assertion 문제는 동일 run에서 해결됐다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:30:35.687+09:00 KST — ATE-16 안전 미우려 안내의 관찰 기간을 실제 문항과 일치
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 식습관·섭식 패턴 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.safetyGuidance ATE-16 no-concern branch / DraftAssessmentBankTest.eatingSafetyGuidanceDistinguishesNoConcernFromUncertainResponse
+- 사용자 요청/이유: 안전 안내의 기간 표현은 질문이 실제로 묻는 관찰 기간과 일치해야 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: ATE-16 문항은 최근 4주 동안의 섭식 관련 안전 행동을 묻지만, 미우려 응답 안내는 최근 12개월로 잘못 표기했다. 이를 실제 문항 관찰 기간인 최근 4주로 수정하고, 회귀 테스트 기대값도 갱신했다. ALC-12의 12개월 및 MOOD-13의 2주 기간은 각 문항에 맞게 유지한다.
+- 기준 HEAD SHA: `a8ed67f68f4a716457fc02c6c68241f46fdeb26a`.
+- 결과 커밋 SHA: `f1b4ac5c8fcab698dae923e73182e72786ebf549`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 직전 safety 회귀 #3160 / `52031667224`는 마지막 확인 시 in_progress였다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
