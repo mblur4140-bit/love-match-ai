@@ -21064,3 +21064,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `3ca39c0e14ff41c22056f28d7ffa5779ba72f172`.
 - 결과 커밋: CURRENT_WORK_STATE `d98f409f34750837b514030361615c3dc5383232`, RESUME `d72f189e937fadefe3d9144d8163fc0d6e2d39a9`, WORK_LOG `(본 커밋)`.
 - 검증 상태: 상태/재개 문서 저장 완료. APK 패키징 및 Android 화면 QA 미실시.
+
+
+### 2026-12-27 21:20:26 KST — 21개 검사 실제 생성 문장 감사용 임시 출력 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 전용 진단 harness, 사용자 UI 미변경.
+- 세부 모듈: `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt`.
+- 사용자 요청/이유: 기존 테스트 통과만으로 실제 42개 일반·전문 문장을 승인하지 않고, CI에서 대표적인 synthetic fixture를 통해 실제 생성 결과를 수집해 문장·특별 발견·전문판 추가 가치·측정 경계를 직접 검수한다.
+- 변경: OneStage 3개와 Draft 18개를 대상으로 점수화 선택을 구성하고, 생성된 일반/전문 본문을 CI 로그에 출력하는 임시 테스트 harness를 추가했다. 테스트 본문만 변경하며 앱·생산 코드는 변경하지 않는다. 출력 검수 완료 후 이 임시 테스트 파일을 삭제할 계획이다.
+- 기준 SHA: `cc187a99e0560052d36691567c45fe3268f65e3a`.
+- 결과 커밋: `25be2042faec15aa6067fc226c98a53405886f82`.
+- 검증 상태: 임시 테스트 저장 완료, CI 컴파일/실행 결과 미확인. 출력 harness의 첫 실행에서 오류가 발생하면 테스트 코드만 수정하고 생산 코드는 변경하지 않는다.
