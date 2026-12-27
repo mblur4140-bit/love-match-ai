@@ -330,7 +330,7 @@ class DraftAssessmentBankTest {
             assertEquals(count, domain.scoredCount)
             assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서"))
             assertTrue(result.generalText.contains("이 영역에서 두드러지는 특징"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
+            assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표 ${count}개의 측정값은"))
             assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
             assertFalse(result.professionalText.contains("해석을 유보합니다"))
@@ -579,7 +579,7 @@ class DraftAssessmentBankTest {
         }
 
         val noEpisode = resultFor("갑작스러운 불안 경험이 없었다")
-        assertTrue(noEpisode.generalText.contains("반응이 없었다는 맥락 응답"))
+        assertTrue(noEpisode.generalText.contains("해당 기간에 갑작스러운 불안 반응이 없었던 경우는 빈도 점수와 분리해 다뤄요."))
         assertTrue(noEpisode.professionalText.contains("최고조까지 걸리는 시간을 산출하거나 해석하지 않으며"))
         assertFalse(noEpisode.generalText.contains("반응이 가장 강해지기까지 걸린 시간은"))
 
@@ -599,19 +599,19 @@ class DraftAssessmentBankTest {
             val general: String, val professional: String
         )
         val cases = listOf(
-            Case(130, "TR-00", "아니오", "해당 경험을 보고하지 않았어요", "외상 사건을 추정하지 않으며"),
-            Case(130, "TR-00", "판단하기 어렵다", "사건 맥락 여부는 미확정", "사건 맥락 여부는 미확정"),
-            Case(129, "PAN-16", "해당 없음", "특정 촉발 요인을 확인하지 않은", "특정 촉발 요인을 확인하지 않은"),
-            Case(129, "PAN-16", "판단하기 어려움", "촉발 요인은 미확정", "촉발 요인은 미확정"),
-            Case(127, "ALC-04", "해당 없음", "음주 여부나 빈도를 추정하지 않아요", "음주 여부나 빈도를 추정하지 않습니다"),
-            Case(127, "ALC-04", "판단하기 어려움", "음주 상황은 미확정", "음주 상황은 미확정"),
-            Case(127, "ALC-07", "줄이거나 쉬려고 시도한 적이 없다", "조절의 어려움이나 실패를 뜻하지는 않아요", "조절 실패나 통제 곤란으로 해석하지 않으며"),
-            Case(127, "ALC-07", "생각만 해보았다", "실제 실행 시도는 확인되지 않았어요", "실제 실행 시도는 보고되지 않았습니다"),
+            Case(130, "TR-00", "아니오", "사건 맥락은 증상 점수와 분리해 이해합니다", "사건 맥락은 증상 점수와 분리해 해석합니다"),
+            Case(130, "TR-00", "판단하기 어렵다", "사건 맥락 여부는 미확정으로 남겨 두었어요", "사건 맥락은 미확정 상태로 남아 있습니다"),
+            Case(129, "PAN-16", "해당 없음", "특정 촉발 요인에 관한 정보는 점수에 더하지 않는 맥락 정보", "특정 촉발 요인에 관한 정보는 비점수화 맥락 정보"),
+            Case(129, "PAN-16", "판단하기 어려움", "촉발 요인은 미확정으로 남겨 두었어요", "촉발 요인은 미확정 정보로 남겨 두었습니다"),
+            Case(127, "ALC-04", "해당 없음", "특정 음주 상황에 관한 맥락 정보는 점수에 더하지 않아요", "특정 음주 상황에 관한 맥락 정보는 점수화하지 않습니다"),
+            Case(127, "ALC-04", "판단하기 어려움", "음주 상황은 미확정으로 남겨 두었어요", "음주 상황은 미확정 정보로 남겨 두었습니다"),
+            Case(127, "ALC-07", "줄이거나 쉬려고 시도한 적이 없다", "줄이거나 쉬려는 실행은 확인되지 않았어요", "줄이거나 쉬려는 실행 시도는 확인되지 않았습니다"),
+            Case(127, "ALC-07", "생각만 해보았다", "조절을 고려한 단계와 실제 실행은 구분됩니다", "조절을 고려한 단계와 실제 실행은 구분됩니다"),
             Case(127, "ALC-07", "시도했지만 계획한 기간보다 일찍 중단했다", "계획한 기간을 채우지 못한 경험", "계획한 기간을 채우지 못한 경험"),
-            Case(127, "ALC-07", "계획한 기간 동안 줄이거나 쉬는 것을 이어갔다", "조절을 이어간 경험이 있었어요", "조절을 이어간 경험이 보고되었습니다"),
+            Case(127, "ALC-07", "계획한 기간 동안 줄이거나 쉬는 것을 이어갔다", "계획한 기간 동안 조절을 이어간 경험은", "계획한 기간 동안 조절을 이어간 경험은"),
             Case(127, "ALC-07", "판단하기 어렵다", "미확정으로 남겨 두었어요", "미확정 정보로 남겨 두었습니다"),
-            Case(131, "BIP-16", "별도의 기분·에너지 저하 시기는 없었다", "저하 시기를 보고하지 않은 응답", "저하 시기를 보고하지 않은 응답"),
-            Case(131, "BIP-16", "그런 시기가 있었다", "저하 시기가 있었다는 응답", "저하 시기가 있었다는 응답"),
+            Case(131, "BIP-16", "별도의 기분·에너지 저하 시기는 없었다", "별도의 기분·에너지 저하 시기에 관한 정보는 점수에 더하지 않는 시간 맥락", "별도의 기분·에너지 저하 시기에 관한 정보는 점수에 합산하지 않는 시간 맥락"),
+            Case(131, "BIP-16", "그런 시기가 있었다", "별도의 기분·에너지 저하 시기는 점수에 더하지 않는 시간 맥락", "별도의 기분·에너지 저하 시기는 점수에 합산하지 않는 시간 맥락"),
             Case(131, "BIP-16", "잘 모르겠다", "저하 시기 여부는 미확정", "저하 시기 여부는 미확정"),
             Case(131, "BIP-17", "여러 변화가 같은 시기에 함께 나타났다", "한 시기에 함께 나타났다는 시간 관계", "한 시기에 함께 나타났다는 시간 관계"),
             Case(131, "BIP-17", "각 변화가 서로 다른 시기에 나타났다", "서로 다른 시기로 나뉘었다는 시간 관계", "서로 다른 시기로 나뉘었다는 시간 관계"),
@@ -939,8 +939,8 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
             assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
-            assertTrue(result.professionalText.contains("해당 문항 응답으로 해석할 수 있는 범위만 설명"))
+            assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표 ${count}개의 측정값은"))
+            assertTrue(result.professionalText.contains("이 범위는 해당 세부 주제에서 해석할 수 있는 근거만 설명"))
             assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
             assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
             assertFalse(result.professionalText.contains("하루의 흐름에 자주 끼어들 만큼"))
@@ -1068,7 +1068,7 @@ class DraftAssessmentBankTest {
             assertEquals(1.0, result.coverage, 0.0)
             assertTrue(result.generalText.isNotBlank())
             assertTrue(result.professionalText.isNotBlank())
-            assertNotEquals("${test.title}: general and professional reports must remain distinct", result.generalText, result.professionalText)
+            assertNotEquals("${test.title}: general and professional reports must remain distinct. GENERAL=${result.generalText} PROFESSIONAL=${result.professionalText}", result.generalText, result.professionalText)
             assertFalse("${test.title}: general report contains an unresolved template", result.generalText.contains("\${"))
             assertFalse("${test.title}: professional report contains an unresolved template", result.professionalText.contains("\${"))
             result.domains.flatMap { it.evidence }.flatMap { it.selectedTexts }.filter { it.length >= 16 }.forEach { selected ->
