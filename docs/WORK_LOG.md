@@ -21155,3 +21155,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `c5963feabf46b83159135930de098baa3ae3b92c`.
 - 결과 커밋: `54ed00e5c218a099cce311711c71ba6995c9fa22`.
 - 검증 상태: 소스 저장 완료. 회귀 테스트 및 이 커밋의 CI는 아직 확인 전. APK 패키징 없음.
+
+
+### 2026-12-27 21:35:33 KST — 애착·감정 표현 서술 조사 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 검사별 planner 통합 회귀 테스트, UI 미변경.
+- 대형 모듈: ACTIVE 21개 검사 일반·전문 리포트 서술 검증.
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest.emotionUnderstandingAndInterpersonalExpressionGapIsGroundedAndThresholded`, `attachmentAnxietyAndAvoidanceProduceFourDistinctGroundedCombinations`.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`.
+- 사용자 요청/이유: 122 애착과 133 감정 표현 전문 출력에서 조사 결합 오탈자를 재현한 실제 경로에 회귀 가드를 추가한다.
+- 변경: 전문 문장에 `점수화 근거가 있을 때만`이 생성되고 잘못된 `점수화 근거이`가 나타나지 않는지 두 기존 검사에 assertion을 추가했다. 기존 측정 근거/threshold 테스트를 재사용했다.
+- 기준 커밋: `541563c5d51203043a760cc2c2cf687fd2677c5a`.
+- 결과 커밋: `5eaffe51ae5da7b6d5f013216c03fd75e2be7694`.
+- 검증 상태: 테스트 저장 완료. 전체 CI는 아직 확인 전.
