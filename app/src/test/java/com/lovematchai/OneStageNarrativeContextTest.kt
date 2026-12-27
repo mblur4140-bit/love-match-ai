@@ -50,10 +50,31 @@ class OneStageNarrativeContextTest {
             OneStageTestId.NBTI, questions, questions.map { 0 }
         )
 
-        assertTrue(result.generalText.contains("사람들과 에너지를 주고받는 장면을 따라가 보면,"))
+        assertTrue(result.generalText.contains("혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름을 살펴보면,"))
         assertFalse(result.professionalText.contains("사람들과 에너지를 주고받는 장면을 따라가 보면,"))
         assertTrue(result.professionalText.contains("에너지와 교류 방식의 선호 방향은"))
         assertTrue(Regex("\\d+개 항목").findAll(result.professionalText).count() >= 4)
+    }
+
+    @Test
+    fun oneStageProfessionalEvidenceLinesAreCompleteAndAxisPhrasingIsDirect() {
+        val nbtiQuestions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val nbtiAnswers = nbtiQuestions.map { question ->
+            question.choices.indices.maxByOrNull { index -> question.choices[index].signal } ?: -1
+        }
+        val nbtiResult = OneStageScoring.analyze(OneStageTestId.NBTI, nbtiQuestions, nbtiAnswers)
+        assertTrue(nbtiResult.professionalText.contains("정보를 받아들이는 관점에서는"))
+        assertTrue(nbtiResult.professionalText.contains("더 편안하게 선택합니다."))
+        assertFalse(nbtiResult.professionalText.contains("방식 쪽입니다."))
+
+        val adhdQuestions = OneStageQuestionBank.questions(OneStageTestId.ADHD)
+        val adhdAnswers = adhdQuestions.map { question ->
+            question.choices.indices.maxByOrNull { index -> question.choices[index].signal } ?: -1
+        }
+        val adhdResult = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers)
+        assertTrue(Regex("활동 조절 영역의 평균은 \\d+\\.\\d+/4입니다\\. \\d+개 자기보고 항목을 기준으로 산출했습니다\\.")
+            .containsMatchIn(adhdResult.professionalText))
+        assertFalse(adhdResult.professionalText.contains("활동 조절: 평균"))
     }
 
     @Test
@@ -390,7 +411,7 @@ class OneStageNarrativeContextTest {
     @Test fun everyOneStageReportHeadingMatchesItsAssessmentSpecificScene() {
         val expected = mapOf(
             OneStageTestId.NBTI to mapOf(
-                "EI" to ("에너지와 교류 방식" to "사람들과 에너지를 주고받는 장면을 따라가 보면,"),
+                "EI" to ("에너지와 교류 방식" to "혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름을 살펴보면,"),
                 "SN" to ("정보를 받아들이는 방식" to "새로운 정보 앞에서 무엇을 먼저 살피는지 보면,"),
                 "TF" to ("판단할 때 중요하게 보는 기준" to "의견이 부딪히고 결정을 내려야 하는 순간에는,"),
                 "JP" to ("일정과 선택을 다루는 방식" to "하루의 일정과 예상 밖의 변화를 마주할 때는,")
@@ -406,7 +427,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.PSYCHOPATHY to mapOf(
                 "자기중심성" to ("자기중심성" to "내 계획과 상대의 사정이 마주치는 순간에는,"),
                 "물질·보상 지향" to ("물질·보상 지향" to "눈앞의 보상과 나중에 감당할 몫을 저울질할 때는,"),
-                "냉담성" to ("냉담성" to "상대의 표정과 말투에 담긴 감정 신호를 마주할 때는,"),
+                "냉담성" to ("냉담성" to "상대의 표정과 말투에서 마음의 변화를 알아차려야 할 때는,"),
                 "충동성" to ("충동성" to "바로 행동하고 싶은 마음과 결과를 생각하는 마음이 맞설 때는,")
             )
         )
