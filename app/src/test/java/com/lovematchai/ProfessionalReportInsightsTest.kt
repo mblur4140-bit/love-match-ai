@@ -835,6 +835,38 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun moodQuestionTwoCoversAllFourCooccurringSymptomFacetsWithoutSafetyItem() {
+        val expected = ((1..12) + (14..19))
+            .map { "MOOD-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(118, 1))
+        assertFalse(
+            "MOOD-13 safety check must remain outside symptom evidence",
+            "MOOD-13" in ProfessionalReportQuestionCatalog.evidenceIds(118, 1)
+        )
+
+        val test = DraftAssessmentBank.tests.first { it.route == 118 }
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            itemEvidence(
+                question.id,
+                question.domain,
+                2.0,
+                metric = "FREQUENCY",
+                timeframe = "최근 2주"
+            )
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(118, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+        assertEquals(4, insight.measures.size)
+        assertEquals(
+            setOf("기분과 흥미", "몸과 생활 리듬", "생각과 자기평가", "관계와 일상 기능"),
+            insight.measures.map { it.title }.toSet()
+        )
+        assertEquals(expected, insight.evidenceIds.toSet())
+        assertTrue(insight.evidenceNote.contains("점수화 근거 18개"))
+    }
+
+    @Test
     fun anxietyQuestionTwoComparesAllFourWorryAndAvoidanceFacets() {
         val expected = (1..19).map { "ANX-${it.toString().padStart(2, '0')}" }.toSet()
         assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(119, 0))
