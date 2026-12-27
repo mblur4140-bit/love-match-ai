@@ -33,6 +33,36 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("같은 기준으로 산출한"))
     }
 
+    @Test fun anxietyFrequencyPolarizationDescribesSubtopicDifferencesNotTimeVariation() {
+        val test = DraftAssessmentBank.byRoute(119)!!
+        val seenByDomain = mutableMapOf<String, Int>()
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val scored = rule.options.indices.filter { rule.options[it].score != null }
+            val ordinal = seenByDomain.getOrDefault(question.domain, 0)
+            seenByDomain[question.domain] = ordinal + 1
+            val targetHigh = ordinal % 2 == 1
+            if (targetHigh) {
+                scored.maxByOrNull { index ->
+                    val raw = rule.options[index].score!!
+                    if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                } ?: -1
+            } else {
+                scored.minByOrNull { index ->
+                    val raw = rule.options[index].score!!
+                    if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                } ?: -1
+            }
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("세부 주제에 따라 경험 빈도 차이가 뚜렷해요."))
+        assertFalse(result.generalText.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
+        assertTrue(result.professionalText.contains("같은 기준으로 산출한"))
+        assertTrue(result.professionalText.contains("양끝 집중형"))
+    }
+
     @Test fun opposingResponsesAreDistinguishedFromOrdinaryVariation() {
         val evidence = listOf(0.0, 2.0, 4.0).mapIndexed { index, score ->
             AssessmentNarrativeEvidence(
