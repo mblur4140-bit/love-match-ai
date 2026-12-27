@@ -22428,3 +22428,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 4종 문장 구조 다양성 assertion 외에 route125 `날에는,` 변환의 정확한 문장과 범용 fallback 부재를 추가 검증한다.
 - 결과 커밋: `4cd6737d22080bdf5f3d535ab4c35ad74d87d4d7`.
 - 검증 상태: 테스트 저장 확인. 최신 CI 대기. 임시 42개 출력 harness/Gradle stdout 설정은 아직 수집 후 정리 전이다.
+
+
+### 2026-12-28 01:03:21 KST — 전문 리포트 측정 요약 문장 구조 4종 분산
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 검사 전문 리포트 및 보관 리포트(11).
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalDomainEvidenceSummary`.
+- 사용자 요청/이유: 42개 대표 출력 감사에서 전문 리포트의 동일한 “측정 요약: 경험 빈도는 중앙 응답 범주가 …” 문형이 여러 검사에서 반복되는 것을 확인했다. 수치·근거 수·측정 의미를 유지하면서 읽는 흐름을 다양화한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준: 소스 변경 전 파일 blob `36a24f682aa76a716e8f3238cef95e5ef70eda15`; 테스트 변경 전 blob `94c62db99ee10d3987e389720071877a9bc11d45`.
+- 변경: 각 facet의 안정적 domain hash를 이용해 전문 측정 요약의 순서형 중앙 범주 및 평균 서술을 각각 4가지 문장 구조로 분산했다. 점수화 근거 수와 metric label, 중앙 범주/평균, 지표 경계 문장은 유지한다. 테스트는 특정 고정 문형 대신 실제 근거 수·측정 지표·중앙 범주/평균을 검증하고, 전체 18개 Draft의 요약 첫 문장에서 최소 4개 구조가 쓰이는지 확인한다.
+- 결과 커밋: 소스 `a563a29e50719f9b792deb495b5ac1cd7ec5ad42`; 테스트 `902320ec635ae2d79b632a5e7e11c5a01b0af490`.
+- 검증 상태: GitHub Actions run 4120 / `52134520886` queued. 성공으로 간주하지 않는다. APK 패키징 없음.
