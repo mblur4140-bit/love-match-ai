@@ -23699,3 +23699,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `4ac83add10bce9472d414410be6b91e5e4d46e6a`.
 - 결과 테스트 커밋 SHA: `895c4a121a9076ca96a275f653e6158fa230183b`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:26:06 KST — Q2 문구 회귀 및 Kotlin 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A 답변 요약·내부 비교
+- 작은 세부 모듈: `personalQuestionSummary` 문구 및 `personalContrast` 발생 횟수 요약 문자열
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Q2 중복 제거 후 ADHD 테스트가 기존 의미 계약과 다른 문구를 기대했고, 음주 생활 차질 요약에서 Kotlin 문자열 보간이 한글 조사와 결합되어 컴파일되지 않았다.
+- 변경 내용: Q2 안내 문구를 기존 회귀 계약인 “종합 점수로 환산하지 않습니다”와 일치시키고, 발생 횟수 요약 문자열에서 `$it로`를 `${it}로`로 교정했다. 점수·매핑·비교 기준은 변경하지 않았다.
+- 기준 커밋 SHA: `895c4a121a9076ca96a275f653e6158fa230183b`.
+- 결과 소스 커밋 SHA: `ae68e17f58e62133331abd077e59ef3451313ce6`.
+- 검증 상태: 소스 수정 저장 완료. 재실행 CI 대기. 이전 run 52173440281은 Q2 문구 assertion 1건 실패, run 52173578857은 Kotlin 보간 컴파일 실패로 종료. APK·실기기 QA 미실시.
