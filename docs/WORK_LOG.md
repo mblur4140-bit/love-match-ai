@@ -23625,3 +23625,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `4e56e5e715a46f1e6f3ceb06b355f71ffd2df76a`.
 - 결과 테스트 커밋 SHA: `d838bedac86642aa15f15d892dce6aca79dff212`.
 - 검증 상태: 매핑·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:18:52 KST — 음주·섭식 Q&A 공개 근거 명세 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 전문 리포트 질문의 근거 명세 문서
+- 대형 기능 모듈: 21개 검사 × 3개 전문 질문의 측정 근거 문서
+- 작은 세부 모듈: `REPORT_21_PUBLIC_QUESTIONS.md` route 127·128
+- 변경 파일: `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 코드에서 확인한 음주 상황·동기·조절 근거 및 섭식 회복 자원 문항의 실제 매핑을 질문 명세에도 동일하게 반영한다.
+- 변경 내용: 음주 Q1/Q2/Q3의 FREQUENCY·QUANTITY·OCCURRENCE_COUNT 및 ALC-04/07 context-only, ALC-12 safety 경계를 구체 ID로 명시했다. 섭식 Q3는 ATE-17~19의 서로 다른 자원 단일 문항이며 ATE-16 안전 문항과 평균·순위에서 분리함을 명시했다.
+- 기준 커밋 SHA: `d838bedac86642aa15f15d892dce6aca79dff212`.
+- 결과 문서 커밋 SHA: `e5645ba412c62beb419e8caca557c732e019a06a`.
+- 검증 상태: 코드와 공개 근거 명세 동기화 저장 완료. CI 대기. APK·Android 화면/실기기 QA 미실시.
