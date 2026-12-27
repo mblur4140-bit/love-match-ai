@@ -21776,3 +21776,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 다섯 기준 각각의 검수 원칙과 21개 42출력 완료 조건을 추가했다. Draft 18개 도입 제목/테스트 반영은 CI 대기 상태로 표시하고, OneStage 3개를 포함한 실제 생성 결과의 사람 검수는 미완료로 유지했다.
 - 결과 커밋: `4da00162802e9588db3c07b38f67dfc09b9ec289`.
 - 검증 상태: 문서 저장 확인. 문서 변경 HEAD CI와 코드/테스트 CI는 별도 확인 대기.
+
+
+### 2026-12-27 23:08:19 KST — 검사별 도입 제목 변경에 따른 Draft 회귀 기대값 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — Draft 18개 검사 리포트 회귀 테스트.
+- 대형 기능 모듈: 검사별 도입 프레임과 기존 측정/구성 회귀 가드.
+- 작은 세부 모듈: `DraftAssessmentBankTest` 내 도입 제목 기대값 및 자폐 발달 저근거 문구.
+- 이유: run `52119764853` 및 `52119814680`에서 Kotlin main/test 컴파일은 통과했으나, 기존 테스트 8개가 전문판의 공통 제목 `측정 구조와 해석 범위`를 고정 기대하고 있어 검사별 제목 변경 후 실패했다. 새 고유성 테스트의 관계 도입 문구 assertion도 실제 제목의 표현과 불일치했다. 자폐 저근거 기대 문구는 현재 생성기의 실제 문장과 오래된 형태가 달랐다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `49063d7e64bea57acccd938f50138d2bacde623a`.
+- 변경: 6개 검사군 테스트가 해당 route의 `reportVoiceHeading`을 확인하도록 변경했다. 관계 도입 테스트는 실제 제목의 핵심 표현 `가까워지고`를 확인하고, 자폐 저근거 전문 문구는 생성기와 일치하는 `하나의 근거만으로`를 확인한다. 제품 코드·측정 로직 변경 없음.
+- 결과 커밋: `6521aa5cd3343834d50a1a7eb5f05966814cd4a5`.
+- 검증 상태: 테스트 기대값 정합화 저장 완료. 후속 CI 대기.
