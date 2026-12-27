@@ -114,6 +114,11 @@ tasks.register("verifyReleaseAdMobConfiguration") {
     }
 }
 
+// Temporary report-text audit output: expose test println output in the CI log.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    testLogging { showStandardStreams = true }
+}
+
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     dependsOn("verifyReleaseAdMobConfiguration")
 }
