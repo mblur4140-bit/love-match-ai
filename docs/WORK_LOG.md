@@ -17657,3 +17657,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `ba41b48ffb24388977d220b70679b9c68893062d`.
 - 결과 커밋 SHA: `91da753be4d1ccc50a659a0bc98f8c41c902a511`.
 - 검증 상태: 소스 diff를 검토했다. CI 재실행 전이며 테스트 통과를 주장하지 않는다.
+
+
+## 2026-12-27T10:34:26.805+09:00 KST — Draft 리포트 회귀 기대값 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: Draft 18종 일반·전문 리포트 문장 및 비점수화 근거 안내
+- 작은 세부 모듈: DraftAssessmentBankTest의 제한 근거·맥락 전용·미확정 점수 제외 기대값
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 최신 CI의 실제 실패 문구를 현재 생성기 구현과 대조하고, 이전 문구를 기대하는 테스트를 현행 서술과 맞춘다.
+- 변경 내용: 불안 검사 제한 근거 문구를 현재 의미별 문장으로 수정했다. ALC-04/ALC-07의 맥락 설명 기대값을 실제 생성 문구와 맞췄다. 완전 미점수 영역의 안내는 “영역 점수에서 제외”, 부분 점수 영역의 전문 안내는 “평균에서 제외”로 각각 구분했다. 생성 로직은 변경하지 않았다.
+- 기준 HEAD SHA: `aaf0265bdb19cb22d5f36f5e3d53fdc517aa158b`.
+- 결과 커밋 SHA: `c024ce36626984f2c987c440c01270b6119fafd5`.
+- 검증 상태: 생성 코드의 실제 문자열과 테스트 기대값을 대조했다. CI 재실행 전이며 통과를 주장하지 않는다.
