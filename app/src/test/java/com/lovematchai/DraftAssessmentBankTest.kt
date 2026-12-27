@@ -5,6 +5,32 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DraftAssessmentBankTest {
+    @Test fun everyDraftAssessmentHasItsOwnGeneralAndProfessionalReadingFrameVoice() {
+        val routes = DraftAssessmentBank.tests.map { it.route }
+        assertEquals(18, routes.size)
+
+        val generalHeadings = routes.map { route ->
+            DraftAssessmentEngine.reportVoiceHeading(route, professional = false)
+                ?: error("Missing general reading-frame heading for route=$route")
+        }
+        val professionalHeadings = routes.map { route ->
+            DraftAssessmentEngine.reportVoiceHeading(route, professional = true)
+                ?: error("Missing professional reading-frame heading for route=$route")
+        }
+
+        assertEquals("Each Draft test needs a topic-specific general opening",
+            routes.size, generalHeadings.distinct().size)
+        assertEquals("Each Draft test needs a topic-specific professional opening",
+            routes.size, professionalHeadings.distinct().size)
+        assertTrue(generalHeadings.none { it == "읽을 핵심" })
+        assertTrue(professionalHeadings.none { it == "측정 구조와 해석 범위" })
+        assertTrue(generalHeadings[routes.indexOf(122)].contains("관계"))
+        assertTrue(generalHeadings[routes.indexOf(133)].contains("감정"))
+        assertTrue(generalHeadings[routes.indexOf(135)].contains("발달"))
+        assertTrue(professionalHeadings[routes.indexOf(127)].contains("음주"))
+        assertTrue(professionalHeadings[routes.indexOf(131)].contains("시간"))
+    }
+
     @Test fun savedDraftAnswerListsGrowWithoutChangingExistingAnswersOrDiscardingOverflow() {
         val oldAnswers = listOf(4, 1, DraftAssessmentEngine.SKIPPED_ANSWER, 2)
         assertEquals(oldAnswers + listOf(-1, -1, -1), normalizeDraftAnswerList(oldAnswers, 7))
