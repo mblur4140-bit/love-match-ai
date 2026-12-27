@@ -652,6 +652,7 @@ class NeonAssessmentDesignTest {
         assertEquals(expectedMetrics, alcoholGroups.map { it.metric }.distinct().sorted())
         assertTrue(alcoholGroups.any { it.metric == "음주량" })
         assertTrue(alcoholGroups.any { it.metric == "빈도" })
+        assertTrue("event counts must remain separate from monthly frequency", alcoholGroups.any { it.metric == "발생 횟수" })
 
         val contextDomain = alcohol.result.domains.single { domain ->
             domain.evidence.any { it.questionId == "ALC-04" }
