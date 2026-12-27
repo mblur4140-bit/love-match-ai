@@ -223,3 +223,12 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - `AdRuntimeConfigApi.refresh/adminUpdate`를 `SupabaseConnection.authorizedRequest`로 연결했고 만료 토큰 갱신·재시도 테스트 2개를 추가했다.
 - 최초 #3249/#3252/#3254는 동일한 `AdRuntimeConfig.kt:84` 중복 중괄호로 컴파일 실패. 수정 SHA `a1fada91b49082100c4b7e7320ab7f6002f6f18e`의 #3264 / `52037680745`는 마지막 확인 시 in_progress.
 - 다음 세션은 live `theme2-current` HEAD와 그 SHA의 push CI를 먼저 확인한다. #3264의 성공 여부와 후속 HEAD CI를 분리해 판정한다. 운영 DB는 변경하지 않았고 APK·실기기 검증은 미수행.
+
+
+## 2026-12-27 광고 OFF 전문 리포트 접근 수정 — 최신 CI 결과 포인터
+
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-19~14-21.
+- 광고 RPC는 공통 세션 갱신 경로를 사용하도록 수정됐고, 만료 토큰 재시도 테스트 2개가 추가됐다. 수정 소스는 Kotlin main/test compile까지 통과했다.
+- #3264 / `52037680745`: 447 tests 중 10개 기존 리포트 서술 테스트 실패. 실패 목록에 `AssessmentReportAdGateTest`는 없으나 전체 CI는 failure다.
+- 최신 문서 HEAD `78d54ebbcc58a5ae3d9867dafcd6ab574ee9fabb`의 #3265 / `52037888022`는 마지막 확인 시 queued.
+- 다음 세션: live HEAD와 #3265 결과를 확인하고, ACTIVE 21개 리포트 실패 10건은 기존 리포트 완결 작업의 범위에서 이어서 처리한다. 운영 DB 변경 및 APK/실기기 검증은 하지 않았다.
