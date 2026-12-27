@@ -16995,3 +16995,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `2b32feee85bb7cfffec2d40d16a385f5f5e2c205`.
 - 결과 커밋 SHA: `8a7f879be701509e936a4459f4ec74e66d4b5982`.
 - 검증 상태: 문서 갱신 완료. 코드 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success. 직전 문서 SHA #3134 / `52029764053`와 기준 live HEAD #3135 / `52029785997`는 마지막 확인 시 in_progress였다. 최신 live HEAD CI를 재조회한다.
+
+
+## 2026-12-27 09:15:19.126+09:00 KST — ALC-04 맥락 응답 수를 같은 영역의 점수화 응답과 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 음주 습관 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.contextOnlyNarrative ALC-04 context evidence count / DraftAssessmentBankTest.multiSelectContextNarrativeCountsAnsweredQuestionsNotSelectedOptions
+- 사용자 요청/이유: 맥락 응답 수는 실제 맥락 문항 응답 수만 세고, 같은 영역에 속한 점수화 문항을 맥락 응답으로 잘못 집계하지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: ALC-04는 ALC-05/06과 같은 “음주 동기와 상황” 영역에 속한다. 기존 안내의 `domain.answered`는 영역 전체 답변 수이므로 ALC-04 하나와 ALC-05/06 두 문항을 함께 답하면 맥락 응답을 3건으로 잘못 표시할 수 있었다. 이제 ALC-04의 evidence 수만 계산한다. 회귀 테스트도 ALC-04 다중 선택 2개와 ALC-05/06 점수화 응답을 함께 설정해 맥락 응답은 1건으로 유지되고 3건으로 부풀지 않는지 확인한다.
+- 기준 HEAD SHA: `dd2c7ee96e194704b6286ca20d45edee9768f4ab`.
+- 결과 커밋 SHA: `a9b11007e4c636b9f3bcf2a5a5482a9e380c7300`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. context-only 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 completed/success이며, 최신 변경은 별도 CI 확인이 필요하다.
