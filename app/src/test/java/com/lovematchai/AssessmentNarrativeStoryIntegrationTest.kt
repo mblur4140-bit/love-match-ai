@@ -436,6 +436,9 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("7/7개"))
         assertTrue(result.professionalText.contains("5/5개"))
         assertTrue(result.professionalText.contains("중립 동의가 아니라"))
+        assertTrue(result.professionalText.contains("중앙 응답 범주는"))
+        assertFalse(result.professionalText.contains("평균은"))
+        assertFalse(result.professionalText.contains("평균만으로"))
         assertTrue(result.professionalText.contains("성격 유형 확정"))
     }
 
