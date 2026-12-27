@@ -18568,3 +18568,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `da84309029eff4a994d66c41314cf98c87e408f2`.
 - 결과 커밋 SHA: `3c03607dc98725f82fe9731e4036fe33d368495c`.
 - 검증 상태: 소스 저장 성공. CI 대기.
+
+
+## 2026-12-27T11:58:00+09:00 KST — Draft 검사 결과를 시그니처 배경에 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 추가 18개 검사 결과 리포트(118–135)
+- 대형 기능 모듈: Draft 일반·전문 리포트 시그니처 생성
+- 작은 세부 모듈: `DraftAssessmentScreen`의 `NeonReportOverview` 호출
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`
+- 사용자 요청/이유: 각 Draft 검사 결과가 실제 영역 측정 패턴을 반영하는 고유한 배경을 갖도록 한다.
+- 변경 내용: 기록의 영역별 측정값·응답량으로 계산한 시그니처 시드를 공통 히어로에 전달한다.
+- 기준 HEAD SHA: `3c03607dc98725f82fe9731e4036fe33d368495c`.
+- 결과 커밋 SHA: `0e32b575084d2a42fd08cb625eeb983d7d0e7115`.
+- 검증 상태: 소스 저장 성공. CI 대기.
