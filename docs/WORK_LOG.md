@@ -24552,3 +24552,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 좁은 폭·큰 글자에서 NBTI 축 제목과 방향, 상위 선호 축 카드, Q&A 측정 제목과 숫자/방향 문자열이 서로 공간을 빼앗지 않도록 세로 배치. 넓은 화면은 균형 있는 좌우 배치. 실제 축 위치·양끝·순위 및 측정 데이터, 비교 카드의 그래프 번호·근거 설명 그대로 유지. 기존 색상과 그라데이션 활용. 다른 화면과 분석/저장 로직 미변경.
 - 기준 HEAD: c2a2bba4ac5fe39bf64e8003c4f56dce008dd91e; 결과 소스 커밋: 3a07493396210ebababfc9a469fcda0c7235c547.
 - 검증: 공통 폭/글꼴 판정 사용, 기존 단위 테스트 및 신규 push CI 대기. 실제 기기 미검수. 중간 APK 없음.
+
+
+### 2026-12-28 08:17:29 KST — 리포트 디자인 추적 지도 및 재개 문서 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 디자인 상태·페이지 지도
+- 대형 모듈: ACTIVE 리포트 디자인; 작은 세부 모듈: CURRENT_WORK_STATE 14-127, RESUME, APP_PAGE_MODULE_MAP 최신 리포트 시각 체계
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/APP_PAGE_MODULE_MAP.md, docs/WORK_LOG.md
+- 이유/변경: 사용자 디자인 요청, 실제 변경 컴포넌트·적응형 레이아웃·측정 보존·최초 CI #4435 success 및 후속 #4437 in_progress, 남은 실기기 렌더와 42개 서술 검수 명시.
+- 기준 HEAD: c2f55ac68f5713e7c22e226fa70208c86a31fd73; 결과 문서 커밋: 2fd652bf54204bbf19271c7fd420ef206a7551a3.
+- 검증: 첫 source/test CI 성공, 최신 통합 source CI 별도 확인. APK 없음.
