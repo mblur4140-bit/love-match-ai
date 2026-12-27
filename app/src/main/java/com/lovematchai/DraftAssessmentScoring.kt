@@ -904,12 +904,38 @@ internal object DraftAssessmentEngine {
         }
     }
 
+    /**
+     * Assessment-specific reading frame for the first report-design batch.
+     * The existing narrative voice and domain paragraphs remain intact; this adds
+     * the construct-specific lens and, in professional reports, the actual scale boundary.
+     */
+    private fun assessmentSpecificReadingFrame(test: DraftTest, professional: Boolean): String? =
+        when (test.route) {
+            118 -> if (professional) {
+                "측정 구조와 해석 범위\n최근 2주 동안 각 경험이 나타난 날의 빈도를 0~4 범주로 정리합니다. 이 값은 경험 빈도의 범주이며, 감정의 강도나 임상적 진단을 직접 나타내지는 않습니다."
+            } else {
+                "읽을 핵심\n기분과 흥미의 변화는 몸의 리듬, 생각, 관계와 일상에서도 서로 다른 모습으로 드러날 수 있어요. 한 영역의 점수만으로 하루 전체의 상태를 설명하지 않고, 각 장면의 차이를 함께 살펴봐요."
+            }
+            119 -> if (professional) {
+                "측정 구조와 해석 범위\n최근 2주 동안 걱정·긴장·초조·회피 경험이 나타난 빈도를 0~4 범주로 정리합니다. 빈도 범주는 경험이 나타난 날의 구간을 뜻하며, 반응의 원인이나 불안장애 진단을 의미하지 않습니다."
+            } else {
+                "읽을 핵심\n걱정이 생각에 머무는 모습, 몸의 긴장, 기다림 속 초조함, 일상을 미루게 되는 부담은 서로 다른 장면이에요. 어느 한 장면을 다른 장면의 원인으로 단정하지 않고 각각의 특징을 살펴봐요."
+            }
+            130 -> if (professional) {
+                "측정 구조와 해석 범위\n최근 한 달의 각 영역은 불편감과 일상 영향의 정도를 0~4 범주로 정리합니다. 이는 발생 빈도와 다른 지표이며, 사건 맥락 정보는 점수에 합산하지 않습니다. 이 결과만으로 외상 사건 기준이나 PTSD 진단을 확정할 수 없습니다."
+            } else {
+                "읽을 핵심\n기억의 재등장, 회피, 감정과 관계의 변화, 경계와 각성은 서로 다른 층위의 반응이에요. 어느 한 영역만으로 전체 경험을 단정하지 않고, 각 반응이 일상에 남기는 영향을 나누어 이해해요."
+            }
+            else -> null
+        }
+
     private fun generalNarrative(
         test: DraftTest, domains: List<DraftDomainResult>, coverage: Double,
         safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
         patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        assessmentSpecificReadingFrame(test, professional = false)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
             append(safetyGuidance(safety))
@@ -1019,6 +1045,7 @@ internal object DraftAssessmentEngine {
         patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        assessmentSpecificReadingFrame(test, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
             append(safetyGuidance(safety))
