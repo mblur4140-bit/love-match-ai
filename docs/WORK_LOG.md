@@ -21750,3 +21750,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: ACTIVE Draft 18개 route 각각에 일반판/전문판 도입 제목이 존재하고 각 집합 내 18개가 모두 고유한지 검증한다. 관계·감정·발달·음주·시간 관련 검사에서 주제에 맞는 제목이 연결되는지도 확인한다.
 - 결과 커밋: `59f929b3137b6459463728ee9a6fd0a00d21e3ca`.
 - 검증 상태: 테스트 소스 저장 완료. CI 미실행/미확인; 성공으로 간주하지 않는다.
+
+
+### 2026-12-27 23:04:41 KST — 도입 프레임 1차 CI 컴파일 실패 원인 추적
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — DraftAssessmentScoring 도입 프레임.
+- 대형 기능 모듈: Kotlin 컴파일 및 도입 프레임 렌더링.
+- 작은 세부 모듈: `reportReadingFrame`의 줄바꿈 구분자.
+- 기준/실패 SHA: `b28c0f616dbc09ed6af2b51a34571d1bde0a6a5b`; CI run `52119696396` failed.
+- 확인: run `52119696396`의 validate job log에서 `DraftAssessmentScoring.kt:1028:47 Unsupported escape sequence`를 확인했다. 원인은 Kotlin char literal에 잘못된 escape를 전달한 것이었다.
+- 후속 수정 SHA: `30d58dd7e5f3966875eec56c21610f00762f4338`에서 문자열 구분자를 `"\\n"`로 교정했다. 이 수정 SHA의 CI run `52119764853` 및 후속 테스트 SHA `59f929b3137b6459463728ee9a6fd0a00d21e3ca`의 run `52119814680`은 확인 시점에 in_progress였다.
+- 검증 상태: 최초 실패는 정확히 기록했다. 후속 CI 완료 전까지 컴파일·테스트 성공으로 간주하지 않는다.
