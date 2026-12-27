@@ -19112,3 +19112,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 2ae90bee571538e891b6d41c0ce2bbca262eab89.
 - 수정 커밋 SHA: 8c201be4b409cffc47cc52312e9a8d55dff36e0a.
 - 검증: 이전 #3469 / 52054526528에서 확인한 기존 단일 매치 assertion 실패는 e89d4dcbcee13404ef52be95f754fa62d1a06447에서 수정했다. #3471 / 52054727217 및 #3472 / 52054803889는 마지막 확인 시 in_progress. 새 수정 SHA의 CI는 별도 확인 대상이다.
+
+
+## 2026-12-27T13:11:34+09:00 KST — 다중 서사 보고서에서 경계 서사 단독 렌더 테스트 분리
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 결과 및 내 리포트 보관함(11).
+- 대형 기능 모듈: 공감 검사 다중 이야기 출력 회귀 검증.
+- 작은 세부 모듈: AssessmentNarrativeStoryIntegrationTest.empathyBoundaryStoryRequiresAllFourSpecificHighResourceItems.
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt.
+- 사용자 요청/이유: 공감 후 정서 회복 서사가 먼저 노출되는 다중 매치 상황에서, 경계 서사의 일반/전문 문구를 전체 보고서에서 잘못된 위치 가정 없이 검증한다.
+- 변경 내용: 통합 보고서의 첫 서사만 일반 적용 문장을 받는 composer 규칙을 고려해, 경계 서사의 독립 렌더 결과를 직접 생성한 뒤 일반 적용 문장·전문 근거 4개·측정 한계를 검증하도록 바꿨다. 다중 서사 통합 보고서의 매치 존재 확인은 별도 유지한다.
+- 기준 HEAD SHA: 8d54ff398dbc8a7e6e59b92005710d2672d279ef.
+- 수정 커밋 SHA: ba07039e8c2e822e5bf5074c47de6ff9796f2ea0.
+- 검증: #3471 / 52054727217은 경계 서사 일반 적용 문장을 통합 보고서에서 찾던 assertion 1건 실패를 확인했다. 이를 독립 섹션 렌더 테스트로 바로잡았다. #3472/#3473/#3474의 최종 결과 및 새 HEAD CI는 별도 확인 대상이다.
