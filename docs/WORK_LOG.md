@@ -22623,3 +22623,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 두 군데의 “생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다”를 “생활 맥락은 점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보로 활용합니다”로 통일했다.
 - 결과 커밋: `1067233abca475a4098381f0da3ca37fb2477267`.
 - 검증 상태: 통합 CI 대기.
+
+
+### 2026-12-28 01:16:50 KST — 중앙 범주 variant 1 통합 테스트 누락 보완
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·순서형 빈도/영향 Draft 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 일반/전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.reviewedOcdAlcoholAndEatingFacetsUseOrdinalMedianInProfessionalSummaries`.
+- 사용자 요청/이유: CI에서 문장 variant 1의 “중앙 범주가 0” 표현이 기존 OR assertion에 빠진 것을 확인했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 blob: `7c6ac29a4788345420e55b32da84f41df48e032d`.
+- 변경: “중앙 범주가 0”을 허용 표현에 추가해 네 가지 구조를 모두 검증하도록 했다.
+- 결과 커밋: `9169a1dcdd49d9a2689565498ac91b561e6a92e5`.
+- 검증 상태: 최신 통합 CI 대기. APK 패키징 없음.
