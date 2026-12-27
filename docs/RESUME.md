@@ -865,3 +865,12 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 최신 테스트 소스 커밋: `a7ffadd6c75be7bb92f82bb2361058b8270241e5`; 그 직후 로그 커밋: `0161df32c74e6568677a7a4d0f5f7e983dacd241`.
 - CI: run 3862 (source SHA a7ffadd)와 run 3863 (HEAD SHA 0161df3)는 마지막 확인 시 `in_progress`. 성공으로 간주하지 않는다. 이전 run 3856–3858은 assertion 실패, 3859는 nullable compile 오류.
 - 다음 행동: run 3863 완료·로그 확인 → 결과를 WORK_LOG/CURRENT_WORK_STATE에 반영 → 성공 시 21개 검사 일반·전문 42개 실제 출력 문장 검수 재개. APK/실기기 QA는 미실시.
+
+
+## 최신 CI 결과 — 2026-12-27 21:13:56 KST
+
+- 상태 상세: `docs/CURRENT_WORK_STATE.md` 14-97.
+- 순서형 분포 회귀 테스트의 최종 수정 source SHA `a7ffadd6c75be7bb92f82bb2361058b8270241e5`에 대한 Theme 2 validation run `3862` completed/success. `:app:testDebugUnitTest`와 canonical source 검증 성공. APK 패키징은 하지 않았다.
+- 최종 출력 polisher가 `개 응답은`을 `개 지표는`으로 바꾸는 데 맞춰 테스트를 수정했고, nullable finding 접근은 `requireNotNull`로 해결했다. 생산 코드 변경 없음.
+- run `3863`은 당시 SHA `0161df32c74e6568677a7a4d0f5f7e983dacd241`에 대한 중복 검증으로 마지막 확인 시 진행 중. source run 3862 성공은 이미 확인됨.
+- 다음: run 3863 상태를 확인해 로그에 닫은 뒤 ACTIVE 21개 일반·전문 42개 출력의 실제 문장별 발견·근거·중복·제목/본문·그래프 정합성 검수로 복귀. APK/실기기 QA는 미실시.
