@@ -469,7 +469,7 @@ internal object AssessmentNarrativeInsightComposer {
         )
         if (profile.assessmentId != "assessment-route-125" ||
             profile.timeframe != "지난 한 달 동안 선택한 주된 역할" ||
-            profile.selectedContext !in validRoles
+            profile.selectedContext?.let { it in validRoles } != true
         ) return null
 
         val specs = listOf(
