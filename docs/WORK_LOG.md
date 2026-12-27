@@ -19294,3 +19294,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: 1677040679a4a467c827e1e91c764aacef8c4572.
 - 상태 문서 커밋: 54def8bd38e516a829b81f66f524632c93bd64f9; 재개 문서 커밋: 89038f12c79e1da710ec9f56fe8743378823c796.
 - 검증: GitHub 소스 정적 확인 및 해당 SHA CI 상태 확인. 21개 검사 42개 출력 전수 콘텐츠 판정, OneStage 전체 본문 감사, 실기기·APK 검증은 미수행.
+
+
+## 2026-12-27T13:45:00+09:00 KST — 검사 인벤토리 수량 재대조 및 재개 상태 갱신
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 문항/결과·보관함.
+- 대형 기능 모듈: ACTIVE 검사 인벤토리 및 일반/전문 리포트 감사 범위.
+- 작은 세부 모듈: DraftAssessmentBank top-level DraftTest, OneStageAssessment, CURRENT_WORK_STATE/RESUME.
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md.
+- 조사 결과: 괄호 균형 파싱으로 DraftAssessmentBank의 top-level DraftTest 14개(route 118~131)와 OneStage 3개를 직접 확인했다. 이전 로그의 Draft 18 + OneStage 3 = 21개와 4개 차이가 난다. 나머지 4개가 별도 bank/route인지, 이전 인벤토리가 오래된 것인지 확인 전 미확정으로 남긴다. route 131의 문항 수는 24개이며 regex 오탐 114개는 파서 경계 오류였다.
+- CI 상태: #3498 success, #3499/#3501 success. #3500/#3502 마지막 확인 in_progress.
+- 기준 HEAD: 6876fc02c0c116029eebd66d0c67eb9e88d53180.
+- 상태 문서 커밋: 7a17b29bc6a316dd4ac3e3c08c9733adcc7f0877; 재개 문서 커밋: 12bf26072233b5a7cfbf0b3604de385f82b7f446.
+- 검증: 정적 소스 인벤토리. 앱 실행·APK·실기기 검증 미수행. 21개/42개 전수 감사 완료를 주장하지 않는다.
