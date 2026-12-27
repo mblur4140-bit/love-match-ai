@@ -18613,3 +18613,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `0999aa40a4fd647a8dc1420009b39fce8dcc57eb`.
 - 결과 커밋 SHA: `17c81b1010cd85ab6c9825dfe6b422ec357c5a85`.
 - 검증 상태: 소스 저장 성공. CI 대기.
+
+
+## 2026-12-27T11:58:01+09:00 KST — 개인별 시그니처 시드 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 시각 시드 결정성 단위 테스트
+- 대형 기능 모듈: 개인별 시그니처 패턴 파생
+- 작은 세부 모듈: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues`
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+- 사용자 요청/이유: 동일 측정 패턴은 보관 기록 ID/시간이 달라도 동일한 배경을 재현하고, 측정값이 바뀌면 배경 시드도 바뀌는지 검증한다.
+- 변경 내용: 같은 결과의 다른 기록 ID·생성 시각은 시드가 같고 영역 평균 변경은 시드가 달라지는 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `da09f3ed45702b9410d61b3b8339a92b341397bd`.
+- 결과 커밋 SHA: `64d3cce76872339fb8be70628d1d3df24244514e`.
+- 검증 상태: 테스트 저장 성공. 최신 통합 CI 대기.
