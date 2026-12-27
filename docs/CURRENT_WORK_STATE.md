@@ -1599,3 +1599,20 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 완료로 간주하지 않는 항목: 도입 제목 자동 고유성만 검증됐다. 실제 42개 본문의 첫 문장/문단 구조, 문장 길이 분포, 문장 호흡, 구체적 일상 장면, 검사별 어조 및 전문판 정보 가치에 대한 사람 검수는 미완료다. OneStage 3개도 이번 Draft 도입 제목 변경 범위에 포함되지 않았다.
 - NEXT ACTION: (1) 현재 HEAD CI 확인, (2) 21개 일반·전문 42개 본문을 실제 생성 경로로 다시 수집, (3) 검사별 첫 문장·문단 시작·문장 길이·비유/일상 장면·해석 전개 반복을 비교, (4) 근거가 확인된 문장만 최소 수정하고 회귀 테스트 추가, (5) 3개 독립 작업 단위마다 통합 테스트/CI/log 확인. 일반/전문 차별성과 기존 안전·측정 경계는 유지한다.
 - 미검증: Android 화면 렌더링, 카드/그래프 시각적 호흡·줄바꿈·가독성, 실기기 QA, APK 패키징.
+
+
+### 14-102. 2026-12-28 00:35:09 KST — 검사별 도입 문장 구조 다양화 및 전문 장면 반복 완화
+
+- 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`.
+- 작업 묶음: `2026-12-27-active-report-completion-01`; ACTIVE 21개 일반·전문 42개 리포트의 문장력 완결이 최우선이다.
+- 시작 기준 스냅샷: `182c4cb7976e3dab9776a5c7f8845360c4cb20a8`; 그 시점의 마지막 코드 검증 run 4014 / `52120476598` completed/success. 당시 도입 제목 고유화는 반영됐지만 문장 구조와 본문 전개 사람 검수는 미완료였다.
+- Draft 전문 영역 장면 도입에서 확인한 반복: `professionalStoryScene`이 “때는,”으로 끝나는 52개 facet 장면을 동일한 “때의 경험을 살펴봅니다” 구조로 변환하고 있었다. 질문은행의 고유 facet 77개 중 실제 해당 장면은 52개이며, 이 중 hash variant 분포는 14/18/6/14다.
+- 수정: `DraftAssessmentScoring.kt`의 전문 장면 도입을 facet 이름 기반의 안정적 4개 문장 구조(경험을 영역별로 구분 / 반응 확인 / 특징 정리 / 생활에 남는 양상)로 분산했다. 랜덤이 아닌 Kotlin String.hashCode 기반이라 동일 facet의 보관·재열람 문장이 바뀌지 않는다. 점수·문항·metric·meaning·안전 분기는 변경하지 않았다.
+- 회귀 테스트: `DraftAssessmentBankTest.professionalDraftSceneOpeningsUseDistinctSentenceStructures`가 Draft 18개 질문은행의 고유 facet 전체를 확인해 최소 3종 구조가 존재하고 기존 단일 종결형이 남지 않는지 검증한다. 기존 route 119/120 및 EMPATHY 장면 기대값도 실제 facet 이름의 variant에 맞춘다.
+- 일반 도입 구조 감사: route 123–126/128의 첫 문장이 “X는 Y만으로 설명되지 않는다/결정되지 않는다”는 동일한 부정 교정형으로 반복됐다. 이를 자기 대우·외부 평가 장면(route123), 같은 부담 속 조정 여지·회복 자원 대비(route124), 회복되지 않는 날의 역할 거리·집중 변화(route125), 밤/기상 후/낮 시간대(route126), 몸·마음·환경이 만나는 식사 장면(route128)으로 각각 재작성했다. 점수·질문·측정 의미는 변경하지 않았다.
+- 정적 비교: 현재 18개 Draft 일반 읽기 프레임의 첫 문장은 18/18 고유하다. 위 5개 부정 교정형 도입은 제거됐다. 이 비교는 도입 프레임에 한정되며 42개 전체 본문의 최종 사람 검수는 아니다.
+- CI 이력: 전문 장면 변경 초기 SHA `da15582e2c4c1bd5b800f2b4012f32d25edc1f41`의 run 4080 / `52130203731`은 555 tests 중 4건 실패로 종료됐다. 실패는 NBTI/EMPATHY의 이전 장면 기대값 2건과 route119 전문 장면의 facet hash variant 기대값 2건이었다. NBTI/EMPATHY는 생성기 현행 문장과 테스트가 어긋난 오래된 assertion으로, route119는 축약 facet명이 아니라 실제 `걱정의 확장과 지속` 전체 이름의 hash variant를 테스트가 잘못 가정한 문제였다. 생산 점수·태그 로직 실패로 해석하지 않는다.
+- 후속 테스트 기대값 수정: `AssessmentEvidenceTagsTest.kt`의 NBTI 장면, `AssessmentNarrativeStoryIntegrationTest.kt`의 EMPATHY 전문 장면, `DraftAssessmentBankTest.kt`의 route119 장면 2건을 실제 생성 문장과 일치시켰다. route123–126/128 새 도입 focus도 검사별 테스트에 반영했다.
+- 최신 코드/테스트 SHA: `b42e12b74435b5b17aea85d40eeb192c37bf4312`; Theme 2 validation run 4090 / `52130869326`은 마지막 확인 시 in_progress이며 Kotlin compile/unit tests 단계 실행 중이다. 최신 WORK_LOG HEAD `86d0293b53f218185d47806cf89c298823bc6e4a`. 성공으로 간주하지 않는다.
+- 다음 행동: run 4090의 정확한 SHA별 결과를 확인한다. 실패하면 최초 실제 assertion부터 원인을 분리해 최소 수정한다. 통과하면 18개 전문 장면의 새 구조와 5개 일반 도입의 실제 문장을 재검토하고, 이어 21개 일반·전문 42개 본문 전체에서 두 번째 문장 이후의 해석 전개·문장 길이·구체 장면·전문 추가 정보 가치를 비교한다. 특히 “지표 설명→의미→주의사항” 고정 전개와 “나누어 살펴봐요” 종결 반복을 찾는다.
+- 제한: 실제 회원 응답이 아닌 합성 fixture 및 소스/테스트 대조만 사용했다. APK 패키징·Android 화면 렌더링·실기기 QA는 수행하지 않았다.
