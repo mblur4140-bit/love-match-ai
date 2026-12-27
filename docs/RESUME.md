@@ -772,3 +772,11 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 
 - 축 범위 설명이 전문 분기만 변경되고 일반 분기에는 남아 있던 것을 발견해 두 분기를 동일 문구로 통일했다.
 - 공통 레이더 번호 마커 스타일은 일반·전문 모두 적용된다. 상세: `docs/CURRENT_WORK_STATE.md` 14-86.
+
+
+## 2026-12-27 Draft 18개 응답 수준 회귀 검증 최신 포인터
+
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-87.
+- 기존 18개 Draft route별 품질 fixture가 단일 0번 응답 중심이었던 점을 보완해, 모든 검사에서 역채점 반영 최소/최대 해석 응답을 비교하는 통합 테스트를 추가했다.
+- 테스트 `everyDraftAssessmentProducesResponseSpecificGeneralAndProfessionalNarratives`: run `52079973766` completed/success. WORK_LOG 반영 커밋의 CI run `52079998920`도 completed/success.
+- 다음: Draft 18개 검사별 혼합 응답의 특별 발견·근거량·반대 신호 분기와 질문/태그 충분성을 전수 점검하고, 21개 검사 특별 발견 매트릭스를 완성한다. APK 패키징과 실기기 화면 검수는 사용자가 별도 요청하기 전 수행하지 않는다.
