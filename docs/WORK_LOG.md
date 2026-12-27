@@ -18583,3 +18583,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `3c03607dc98725f82fe9731e4036fe33d368495c`.
 - 결과 커밋 SHA: `0e32b575084d2a42fd08cb625eeb983d7d0e7115`.
 - 검증 상태: 소스 저장 성공. CI 대기.
+
+
+## 2026-12-27T11:58:00+09:00 KST — OneStage 검사 결과를 시그니처 배경에 연결
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패시 결과 리포트(114–116)
+- 대형 기능 모듈: OneStage 일반·전문 리포트 시그니처 생성
+- 작은 세부 모듈: `OneStageAssessmentScreen`의 `NeonReportOverview` 호출
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 세 단일검사 결과도 실제 영역별 선호/행동 측정 패턴을 배경에 반영한다.
+- 변경 내용: 기록의 실제 공통/영역별 측정값에서 계산한 시그니처 시드를 공통 히어로에 전달한다. 서로 다른 영역을 합산하거나 단일 지수화하지 않는다.
+- 기준 HEAD SHA: `0e32b575084d2a42fd08cb625eeb983d7d0e7115`.
+- 결과 커밋 SHA: `0999aa40a4fd647a8dc1420009b39fce8dcc57eb`.
+- 검증 상태: 소스 저장 성공. CI 대기.
