@@ -360,9 +360,9 @@ internal object ProfessionalReportQuestionCatalog {
             ids("STR-", 5..12, 18..19)
         ),
         125 to listOf(
-            ids("BO-", 1..8, 17..18),
-            ids("BO-", 2..2, 4..4, 17..17),
-            ids("BO-", 9..16, 19..20)
+            ids("BO-", 1..20),
+            ids("BO-", 2..12, 17..19),
+            ids("BO-", 1..20)
         ),
         126 to listOf(
             ids("SL-", 1..20),
