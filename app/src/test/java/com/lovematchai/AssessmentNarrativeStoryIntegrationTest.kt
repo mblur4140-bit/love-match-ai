@@ -59,6 +59,41 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+
+    @Test fun allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards() {
+        OneStageTestId.values().forEach { assessment ->
+            val questions = OneStageQuestionBank.questions(assessment)
+            val result = OneStageScoring.analyze(assessment, questions, questions.map { 0 })
+            val route = when (assessment) {
+                OneStageTestId.NBTI -> Theme2Routes.NBTI_TEST
+                OneStageTestId.ADHD -> Theme2Routes.ADHD_TEST
+                OneStageTestId.PSYCHOPATHY -> Theme2Routes.PSYCHOPATHY_TEST
+            }
+            listOf(result.generalText, result.professionalText).forEachIndexed { index, narrative ->
+                val cards = reportDisplayParagraphs(route, assessment.title, narrative)
+                assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
+                assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
+            }
+        }
+
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0))
+                } else {
+                    rule.options.indices.firstOrNull { rule.options[it].score != null } ?: 0
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            listOf(result.generalText, result.professionalText).forEachIndexed { index, narrative ->
+                val cards = reportDisplayParagraphs(assessment.route, assessment.title, narrative)
+                assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
+                assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
+            }
+        }
+    }
+
     @Test fun draftAssessmentReportsUsePlannerPatternsFromActualItemResponses() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val seenByDomain = mutableMapOf<String, Int>()

@@ -20120,3 +20120,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 보존: 수치, 꼭짓점 순서, 색상 순서, 아래 metric tile과의 번호 연결은 그대로다.
 - 문서: `docs/CURRENT_WORK_STATE.md` 14-81 및 `docs/RESUME.md`.
 - 기준 HEAD: `53270b83a402451bacfd80af8ffc3f82e44cabad`. 실제 기기 캡처 미실시. CI 결과 대기.
+
+
+## 2026-12-27 16:59:52 KST — 42개 일반·전문 리포트 출력의 narrative card 분할 테스트
+
+- 범위: OneStage 3개 검사와 Draft 18개 검사에 대해 각각 일반·전문 리포트를 생성하고 `reportDisplayParagraphs` 결과가 비어 있지 않으며 빈 카드가 없는지 확인한다.
+- 테스트: `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards`.
+- 검증 한계: Compose 화면 렌더링·모바일 글자 잘림·실기기 스크롤은 검증하지 않는다.
+- 기준 HEAD: `bebd11f8361af6f65e9cc7d1b4f958951c51157d`. CI는 신규 커밋 반영 후 확인.
