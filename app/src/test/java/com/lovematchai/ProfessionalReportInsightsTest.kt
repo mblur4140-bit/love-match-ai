@@ -187,6 +187,57 @@ class ProfessionalReportInsightsTest {
 
 
     @Test
+    fun oneStageQuestionMappingsUseCompleteDomainsForSectionLevelMeasures() {
+        val routes = listOf(
+            114 to "NBTI-",
+            115 to "ADHD-",
+            116 to "PSY-"
+        )
+        routes.forEach { (route, prefix) ->
+            val questions = OneStageQuestionBank.all.filter { it.id.startsWith(prefix) }
+            repeat(3) { questionIndex ->
+                val expected = ProfessionalReportQuestionCatalog.evidenceIds(route, questionIndex)
+                val includedDomains = questions.filter { it.id in expected }.map { it.domain }.toSet()
+                val completeDomainIds = questions.filter { it.domain in includedDomains }.map { it.id }.toSet()
+                assertTrue(
+                    "$route Q${questionIndex + 1} must map complete domains when reports store domain aggregates",
+                    expected == completeDomainIds
+                )
+            }
+        }
+    }
+
+    @Test
+    fun psychopathyQuestionThreeUsesOnlyCompleteRelevantDomains() {
+        val groups = listOf(
+            "자기중심성" to ((1..7).toList() + (28..29).toList()),
+            "물질·보상 지향" to ((8..14).toList() + (30..31).toList()),
+            "냉담성" to ((15..21).toList() + (32..33).toList()),
+            "충동성" to ((22..27).toList() + (34..35).toList())
+        )
+        val sections = groups.mapIndexed { index, (title, numbers) ->
+            ArchivedReportSection(
+                title = title,
+                answered = numbers.size,
+                total = numbers.size,
+                signal = listOf(3.2, 2.4, 1.6, 2.8)[index],
+                evidenceIds = numbers.map { "PSY-${it.toString().padStart(2, '0')}" }
+            )
+        }
+        val insight = ProfessionalReportInsightBuilder.build(record(116, sections))[2]
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(116, 2)
+
+        assertEquals(26, expected.size)
+        assertEquals(expected, insight.evidenceIds.toSet())
+        assertEquals(
+            setOf("물질·보상 지향", "냉담성", "충동성"),
+            insight.measures.map { it.title }.toSet()
+        )
+        assertTrue(insight.measures.flatMap { it.evidenceIds }.all { it in expected })
+        assertFalse(insight.measures.any { it.title == "자기중심성" })
+    }
+
+    @Test
     fun allSixtyThreeEvidenceMappingsReferenceRealQuestionBankIds() {
         val bankIds = OneStageQuestionBank.all.map { it.id }.toSet() +
             DraftAssessmentBank.tests.flatMap { test -> test.questions.map { it.id } }
