@@ -776,6 +776,79 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun burnoutQuestionMappingsCoverTheFacetsNamedByEachQuestion() {
+        assertEquals(
+            (1..20).map { "BO-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(125, 0)
+        )
+        assertEquals(
+            ((2..12) + (17..19)).map { "BO-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(125, 1)
+        )
+        assertEquals(
+            (1..20).map { "BO-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(125, 2)
+        )
+    }
+
+    @Test
+    fun burnoutQuestionTwoComparesRecoveryParticipationAndConcentrationFacets() {
+        val evidence = buildList {
+            (2..12).forEach { number ->
+                val facet = when (number) {
+                    in 2..4 -> "에너지 고갈과 회복 지연"
+                    in 5..8 -> "심리적 거리와 참여 저하"
+                    else -> "집중과 사고 조절의 어려움"
+                }
+                add(itemEvidence("BO-${number.toString().padStart(2, '0')}", facet, (number % 4).toDouble()))
+            }
+            (17..19).forEach { number ->
+                val facet = when (number) {
+                    17 -> "에너지 고갈과 회복 지연"
+                    18 -> "심리적 거리와 참여 저하"
+                    else -> "집중과 사고 조절의 어려움"
+                }
+                add(itemEvidence("BO-$number", facet, (number % 4).toDouble()))
+            }
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(125, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "에너지 고갈과 회복 지연",
+            "심리적 거리와 참여 저하",
+            "집중과 사고 조절의 어려움"
+        )))
+        assertTrue(insight.comparison.contains("같은"))
+        assertTrue(insight.evidenceNote.contains("점수화 근거 14개"))
+    }
+
+    @Test
+    fun burnoutQuestionThreeUsesAllFourAdjustmentDomains() {
+        val evidence = (1..20).map { number ->
+            val facet = when (number) {
+                in 1..4, 17 -> "에너지 고갈과 회복 지연"
+                in 5..8, 18 -> "심리적 거리와 참여 저하"
+                in 9..12, 19 -> "집중과 사고 조절의 어려움"
+                else -> "정서 조절의 어려움"
+            }
+            itemEvidence("BO-${number.toString().padStart(2, '0')}", facet, (number % 4).toDouble())
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(125, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "에너지 고갈과 회복 지연",
+            "심리적 거리와 참여 저하",
+            "집중과 사고 조절의 어려움",
+            "정서 조절의 어려움"
+        )))
+        assertEquals(4, insight.measures.size)
+    }
+
+    @Test
     fun stressQuestionMappingsCoverBurdenResourcesAndAdjustableConditions() {
         assertEquals(
             (1..20).map { "STR-${it.toString().padStart(2, '0')}" }.toSet(),
