@@ -1,0 +1,57 @@
+// App page: 검사 허브·내 리포트 보관 스냅샷 회귀 테스트
+package com.lovematchai
+
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class AssessmentArchiveEvidenceTest {
+    private fun report() = ArchivedAssessmentReport(
+        id = "00000000-0000-0000-0000-000000000002",
+        route = 116,
+        title = "사이코패시 성향",
+        art = "psych",
+        createdAt = 10L,
+        answered = 2,
+        total = 2,
+        preview = false,
+        sample = false,
+        generalHeading = "일반 리포트",
+        generalText = "일반 본문",
+        professionalHeading = "전문 리포트",
+        professionalText = "전문 본문",
+        sections = listOf(
+            ArchivedReportSection(
+                title = "냉담성",
+                answered = 2,
+                total = 2,
+                signal = 2.5,
+                evidenceIds = listOf("PSY-15", "PSY-16")
+            )
+        ),
+        disclaimer = "참고용"
+    )
+
+    @Test
+    fun archiveJsonRoundTripPreservesQuestionEvidenceIds() {
+        val restored = report().toJson().toArchivedReport()
+        assertEquals(listOf("PSY-15", "PSY-16"), restored.sections.single().evidenceIds)
+    }
+
+    @Test
+    fun legacyVersionOneSnapshotWithoutEvidenceIdsRemainsReadable() {
+        val json = report().toJson()
+        json.getJSONArray("sections").getJSONObject(0).remove("evidenceIds")
+
+        val restored = json.toArchivedReport()
+        assertTrue(restored.sections.single().evidenceIds.isEmpty())
+        assertEquals("냉담성", restored.sections.single().title)
+    }
+
+    @Test
+    fun sectionsWithoutEvidenceIdsDefaultToAnEmptyList() {
+        val section = ArchivedReportSection("영역", 1, 1)
+        assertTrue(section.evidenceIds.isEmpty())
+    }
+}
