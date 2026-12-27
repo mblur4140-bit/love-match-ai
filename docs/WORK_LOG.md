@@ -17101,3 +17101,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `90cd967dabb11c50a5e661111ec02e8c9332f9be`.
 - 결과 커밋 SHA: `907fe2eb0b5853a42a6bbaa945f9d92b44121c10`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 앞선 safety response 분기 SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146 및 당시 HEAD #3147은 마지막 확인 시 in_progress였다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:23:44.232+09:00 KST — ACTIVE Draft 리포트 섹션 순서를 검사 설계 흐름에 맞춤
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE Draft 18개 검사 결과·내 리포트 본문 및 섹션
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentEngine.analyze domain ordering / DraftAssessmentBankTest.reportDomainSectionsFollowAssessmentAuthoredQuestionOrder
+- 사용자 요청/이유: 리포트의 도입·핵심 발견·영역별 설명 흐름이 검사 주제와 독자의 이해 순서에 맞아야 하며, 알파벳순 정렬로 문맥이 뒤섞이지 않아야 한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: DraftAssessmentEngine은 domain·meaning·metric으로 묶은 결과를 domain 문자열 알파벳순으로 정렬했고, report text와 archived section은 그 순서를 그대로 사용했다. route127은 그 결과 “다음 날 영향”이 “음주 빈도와 양”보다 먼저 나오는 등 검사 설계의 흐름이 뒤섞였다. 이제 각 domain·meaning·metric 조합이 문항 은행에서 처음 등장하는 순서로 정렬한다. 점수·매핑·그래프 값은 변경하지 않고 본문·섹션·그래프 표시 순서만 검사 작성 순서에 맞춘다.
+- 테스트: ACTIVE Draft publicRoutes 18개 전체에서 비안전 섹션의 도메인 순서가 문항 은행의 설계 순서와 일치하는지 검증하고, route127의 명시적 순서를 음주 빈도·양 → 음주 동기·상황 → 조절 경험·반복 패턴 → 다음 날 영향·생활 결과로 확인한다.
+- 기준 HEAD SHA: `3d189c58d65c741be47dc204ccc6b94081aee375`.
+- 결과 커밋 SHA: `0bfe05e048676ef449b27b67a96aed08de0b7c86`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. all-route graph invariant test SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 completed/success; safety response SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146은 마지막 확인 시 in_progress였다.
