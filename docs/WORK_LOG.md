@@ -19028,3 +19028,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스·테스트 커밋 SHA: ad88c7f9059036e9f3a0f4f0e14637a3eddf9521.
 - 검증 상태: push CI #3463 / 52053205619는 마지막 확인 시 Kotlin compile 및 :app:testDebugUnitTest 단계 실행 중이며 최종 결과 미확정. 성공으로 간주하지 않는다. APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
 - 출시 전 데이터 운영 원칙: 다수 회원의 구버전 응답 호환성은 출시 후보다 낮은 우선순위로 둔다. 단, 현재 사용자 보유 기록은 별도 백업·마이그레이션·회귀 테스트 없이 파괴하거나 조용히 재해석하지 않는다.
+
+
+## 2026-12-27T12:57:09+09:00 KST — 출시 전 데이터 보존 원칙 및 공감 검사 재개 상태 갱신
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: N/A — 공통 작업 규칙·재개 계획 문서.
+- 대형 기능 모듈: 검사 질문/태그 개편의 데이터 수명주기 및 ACTIVE 21개 리포트 전수 완결 계획.
+- 작은 세부 모듈: AI_WORK_RULES.md 출시 전 보유 데이터 보존 원칙, docs/CURRENT_WORK_STATE.md 14-45, docs/RESUME.md 최신 재개 포인터, docs/MASTER_WORK_PLAN.md 2단계 다음 행동.
+- 변경 파일: AI_WORK_RULES.md, docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/MASTER_WORK_PLAN.md.
+- 사용자 요청/이유: 현재 공개 출시 전이고 과거 데이터는 사용자 본인만 보유한다는 조건을 작업 규칙에 반영하고, 질문·태그 개편을 이어갈 정확한 재개 지점을 보존한다.
+- 변경 내용: 공개 회원의 하위 호환성은 현재 절대 제약이 아니지만 사용자 본인의 기록과 암호화 보관함 스냅샷은 백업·명시적 마이그레이션·롤백·회귀 테스트로 보호하도록 AI_WORK_RULES.md에 추가했다. 현재 상태/재개 문서에 공감 semantic tag 및 행동·경계 발견 구현과 SHA별 CI 결과를 반영했다. 마스터 계획의 다음 행동을 공감 후 정서 회복 구성개념 설계, 저장 답변 상태 전환, 보관함 스냅샷 보호, ACTIVE 21개 발견 품질 매트릭스 확장으로 갱신했다.
+- 기준 HEAD SHA: b4be627850d1e2e53756d1a8839085514eaf4398.
+- 문서 커밋 SHA: 114cb23d0f0e93456a178347dfa536229cc37c7f.
+- 검증: 문서 내용 및 변경 커밋 반영 확인. 소스 커밋 ad88c7f9059036e9f3a0f4f0e14637a3eddf9521의 #3463 / 52053205619 completed/success. 직전 WORK_LOG HEAD b4be627850d1e2e53756d1a8839085514eaf4398의 #3464 / 52053343687은 문서 HEAD 기준 검증으로 마지막 확인 시 in_progress; 새 문서 커밋의 CI도 별도 확인 대상. APK·실기기 검증 미수행.
