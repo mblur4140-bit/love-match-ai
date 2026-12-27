@@ -87,7 +87,9 @@ internal data class ArchivedAssessmentReport(
     // Retained for compatibility with existing encrypted records; never authorizes report viewing.
     val unlocked: Boolean = false,
     // Optional in version 1 so historical encrypted snapshots remain readable.
-    val answerEvidence: List<ArchivedAnswerEvidence> = emptyList()
+    val answerEvidence: List<ArchivedAnswerEvidence> = emptyList(),
+    // Optional context selection; older encrypted snapshots decode as null.
+    val selectedContext: String? = null
 )
 
 /** Stable visual seed derived only from measured report structure, not record ID or time. */
@@ -124,6 +126,7 @@ internal fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
     .put("generalHeading", generalHeading).put("generalText", generalText)
     .put("professionalHeading", professionalHeading).put("professionalText", professionalText)
     .put("disclaimer", disclaimer).put("unlocked", unlocked)
+    .put("selectedContext", selectedContext ?: JSONObject.NULL)
     .put("sections", JSONArray().apply {
         sections.forEach { s -> put(JSONObject().put("title", s.title).put("answered", s.answered)
             .put("total", s.total).put("generalLines", jsonStrings(s.generalLines))
@@ -182,7 +185,8 @@ internal fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
                 evidenceWeight = e.optDouble("evidenceWeight", 1.0),
                 safetyConcern = e.optBoolean("safetyConcern", false)
             )
-        }
+        },
+        if (!has("selectedContext") || isNull("selectedContext")) null else getString("selectedContext")
     )
 }
 
