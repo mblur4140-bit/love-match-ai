@@ -21511,3 +21511,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: OCD의 SYMPTOM_EXPERIENCE IMPACT/DURATION, ALC·ATE의 SYMPTOM_EXPERIENCE FREQUENCY facet을 ordinal median family에 추가했다. 기존 route 118/119/121/123/125/126/129/130/132 처리와 비순서형 metric은 그대로 둔다.
 - 결과 커밋: `4499cecba228e0f8cd7cd30323d8e5be0e272a16`.
 - 검증 상태: 코드 저장 완료. 3967 CI는 수정 전 임시 감사 harness HEAD에서 success. 수정 후 회귀 테스트 추가 및 CI 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:32:53 KST — OCD·음주·섭식 전문 요약의 순서형 중앙값 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), Draft 검사 120·127·128 전문 리포트.
+- 대형 모듈: ACTIVE Draft 전문 서술 통합 회귀.
+- 작은 세부 모듈: `reviewedOcdAlcoholAndEatingFacetsUseOrdinalMedianInProfessionalSummaries`.
+- 사용자 요청/이유: route 120/127/128의 distribution profile은 순서형 중앙 범주를 사용하는데 영역별 전문 요약이 평균을 표시하던 누락을 재현 가능한 응답 조합으로 보호한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `632f372a3960ce0bcdcf3ab15c69763a29f08c59`.
+- 변경: 강박(IMPACT), 음주(FREQUENCY), 섭식(FREQUENCY)에서 반복 근거를 낮은 범주와 높은 범주로 섞어 하위 중앙값이 0이 되도록 구성하고, 전문 영역 요약에 `중앙 응답 범주 0`이 표시되며 평균 표기가 없음을 검증한다.
+- 결과 커밋: `a15bedaa6cc5ef35184ef1f2b5ab766dc3a56ac3`.
+- 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 예정. APK 패키징 미실시.
