@@ -231,6 +231,7 @@ internal object AssessmentNarrativeInsightComposer {
             reviewedBurnoutFrequencyFacetContrast(profile, professional),
             reviewedSleepFrequencyFacetContrast(profile, professional),
             reviewedSocialAnxietyImpactFacetContrast(profile, professional),
+            reviewedSelfEsteemResourceFacetContrast(profile, professional),
             reviewedTraumaImpactFacetContrast(profile, professional),
             reviewedBorderlineAgreementFacetContrast(profile, professional)
         )
@@ -634,6 +635,72 @@ internal object AssessmentNarrativeInsightComposer {
      * It requires both the assessment context gate and an affirmative trauma-context
      * item; it never separates discomfort from functional impact.
      */
+    /**
+     * Route 123 compares four related self-regard resources using normalized,
+     * ordered agreement categories. It does not infer a global worth score.
+     */
+    private fun reviewedSelfEsteemResourceFacetContrast(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        if (profile.assessmentId != "assessment-route-123" ||
+            profile.timeframe != "평소 자신을 떠올리며 답하기"
+        ) return null
+
+        val specs = listOf(
+            "자기 수용과 기본 가치감" to 5,
+            "자기 신뢰와 유능감 인식" to 5,
+            "실수 후 자기 대우" to 5,
+            "비교와 외부 평가의 영향" to 5
+        )
+        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets
+        data class OrdinalFacet(
+            val facet: AssessmentFacetProfile,
+            val signals: List<Double>,
+            val median: Double
+        )
+        val summaries = specs.map { (label, expectedQuestions) ->
+            val facet = profile.facets.singleOrNull {
+                it.facetLabel == label &&
+                    it.meaning == DraftSignalMeaning.PERSONAL_RESOURCE.name &&
+                    it.metric == EvidenceMetric.AGREEMENT &&
+                    it.totalQuestions == expectedQuestions
+            } ?: return null
+            val signals = facet.evidence.asSequence()
+                .filter {
+                    it.meaning == facet.meaning &&
+                        it.metric == facet.metric &&
+                        it.interpretedSignal != null &&
+                        !it.isContextOnly &&
+                        !it.isSafetySignal
+                }
+                .distinctBy { it.questionId }
+                .mapNotNull { it.interpretedSignal }
+                .toList()
+            if (signals.size < 3 || signals.any { it !in 0.0..4.0 || it % 1.0 != 0.0 }) return null
+            val pattern = patterns.singleOrNull {
+                it.facetId == facet.facetId &&
+                    it.meaning == facet.meaning &&
+                    it.metric == facet.metric
+            } ?: return null
+            if (pattern.hasOpposingResponses) return null
+            val sorted = signals.sorted()
+            OrdinalFacet(facet, signals, sorted[(sorted.size - 1) / 2])
+        }
+
+        val higher = summaries.maxByOrNull { it.median } ?: return null
+        val lower = summaries.minByOrNull { it.median } ?: return null
+        if (summaries.count { it.median == higher.median } != 1 ||
+            summaries.count { it.median == lower.median } != 1
+        ) return null
+        if (higher.median - lower.median < 1.0) return null
+
+        if (!professional) {
+            return "자기존중 자원 영역의 상대 차이: ${higher.facet.facetLabel}의 중앙 동의 범주가 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 서로 다른 자기존중 자원에 대한 자기서술의 상대적 가까움을 보여줄 뿐, 사람의 전체 가치나 고정된 성격을 평가하지 않아요."
+        }
+        return "자기존중 자원 프로필: ${higher.facet.facetLabel}의 중앙 동의 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개입니다. 네 영역은 동일한 5단계 AGREEMENT/PERSONAL_RESOURCE 범주를 사용하며, 각 영역에 3개 이상의 유효 응답이 있을 때만 비교합니다. 역문항은 자기존중 자원 방향으로 환산하고, 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용합니다. 중간 응답은 중립 동의가 아니라 상황·맥락에 따라 달라짐을 뜻하며 범주 간 간격을 같다고 가정하지 않습니다. 이는 네 가지 자기존중 자원에 관한 검사 내부의 상대적 자기보고 프로필이며 전체 자존감의 단일 점수·임상적 판단·개인의 가치 평가가 아닙니다."
+    }
+
     /**
      * Route 121 uses the same ordered composite impact categories across four
      * social-situation facets. Compare only the ordinal category profile.
