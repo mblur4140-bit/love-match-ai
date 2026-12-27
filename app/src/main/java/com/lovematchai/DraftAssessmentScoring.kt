@@ -1663,8 +1663,7 @@ internal object DraftAssessmentEngine {
             // facet's actual life scene instead of repeating one generic opener.
             return listOfNotNull(
                 storyScene(domain.domain),
-                limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian),
-                unscoredResponseNote(domain, professional)
+                limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian)
             ).joinToString(" ")
         }
         val scene = storyScene(domain.domain)
