@@ -776,6 +776,41 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun socialAnxietyQ2AndQ3CoverAllFourSituationFacets() {
+        val allIds = (1..20).map { "SOC-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(121, 0))
+        assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(121, 1))
+        assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(121, 2))
+
+        val evidence = (1..20).map { number ->
+            val facet = when (number) {
+                in 1..3, in 13..14 -> "부정적 평가와 시선에 대한 걱정"
+                in 4..6, in 15..16 -> "대화와 관계 상황의 긴장"
+                in 7..9, in 17..18 -> "발표·주목 상황의 부담"
+                else -> "회피와 신체 반응"
+            }
+            itemEvidence(
+                "SOC-${number.toString().padStart(2, '0')}",
+                facet,
+                (number % 4).toDouble(),
+                metric = "IMPACT",
+                timeframe = "최근 한 달"
+            )
+        }
+        val insights = ProfessionalReportInsightBuilder.build(
+            record(121, emptyList()).copy(answerEvidence = evidence)
+        )
+        val expectedFacets = setOf(
+            "부정적 평가와 시선에 대한 걱정",
+            "대화와 관계 상황의 긴장",
+            "발표·주목 상황의 부담",
+            "회피와 신체 반응"
+        )
+        assertEquals(expectedFacets, insights[1].measures.map { it.title }.toSet())
+        assertEquals(expectedFacets, insights[2].measures.map { it.title }.toSet())
+    }
+
+    @Test
     fun selfEsteemQuestionsUseAllPositiveAndVulnerableSelfWorthFacets() {
         val allIds = (1..20).map { "SE-${it.toString().padStart(2, '0')}" }.toSet()
         assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(123, 0))
