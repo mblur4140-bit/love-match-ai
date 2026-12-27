@@ -2359,9 +2359,9 @@ class DraftAssessmentBankTest {
 
     @Test fun thirdDraftReportGroupUsesDistinctSelfStressAndBurnoutPerspectives() {
         val cases = listOf(
-            Triple(123, "자신을 존중하는 마음", "자기 수용, 판단에 대한 신뢰"),
-            Triple(124, "스트레스는 해야 할 일이 많다는 느낌", "부담의 누적, 통제감과 예측 가능성"),
-            Triple(125, "소진은 단순히 피곤한 상태", "에너지 고갈, 심리적 거리")
+            Triple(123, "실수한 뒤 자신에게 건네는 말", "자기 수용, 판단에 대한 신뢰"),
+            Triple(124, "같은 부담 앞에서도 상황을 조정할 여지", "부담의 누적, 통제감과 예측 가능성"),
+            Triple(125, "쉬어도 에너지가 돌아오지 않는 날에는", "에너지 고갈, 심리적 거리")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
@@ -2386,9 +2386,9 @@ class DraftAssessmentBankTest {
 
     @Test fun fourthDraftReportGroupDistinguishesSleepAlcoholAndEatingPatterns() {
         val cases = listOf(
-            Triple(126, "수면은 잠드는 과정만으로 결정되지 않아요", "지난 한 달의 수면 관련 경험은 발생 빈도 범주"),
+            Triple(126, "밤중에 잠이 끊기는 횟수", "지난 한 달의 수면 관련 경험은 발생 빈도 범주"),
             Triple(127, "술을 마시는 빈도와 한 번에 마시는 양", "음주 빈도와 음주량은 서로 다른 지표"),
-            Triple(128, "식사 패턴은 먹는 양만으로 설명되지 않아요", "최근 4주의 식사 관련 경험")
+            Triple(128, "식사 시간은 몸의 신호와 마음의 상태", "최근 4주의 식사 관련 경험")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
