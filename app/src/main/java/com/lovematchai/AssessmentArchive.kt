@@ -67,6 +67,17 @@ internal data class ArchivedAssessmentReport(
     val unlocked: Boolean = false
 )
 
+/** Stable visual seed derived only from measured report structure, not record ID or time. */
+internal fun assessmentReportSignatureSeed(record: ArchivedAssessmentReport): Int =
+    buildString {
+        append(record.route).append('|').append(record.answered).append('/').append(record.total)
+        record.sections.forEach { section ->
+            append('|').append(section.title).append(':').append(section.answered).append('/').append(section.total)
+            append(':').append(section.signal?.let { String.format(java.util.Locale.US, "%.3f", it) } ?: "—")
+            append(':').append(section.commonLines.joinToString("|"))
+        }
+    }.hashCode()
+
 internal enum class ArchiveReportKind(val label: String) { GENERAL("일반 리포트"), PROFESSIONAL("전문 리포트") }
 internal data class AssessmentArchiveCard(val report: ArchivedAssessmentReport, val kind: ArchiveReportKind) {
     val key: String get() = "${report.id}:${kind.name}"
