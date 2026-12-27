@@ -22260,3 +22260,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 오래된 “사람들과 에너지를 주고받는 장면” 기대 문구 2건을 실제 `oneStageStoryScene`의 “혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름”으로 갱신했다. 생산 코드와 점수·태그는 변경하지 않았다.
 - 결과 커밋: `34fd0fc9684913c17134f3585dbe108e977f6d5b`.
 - 검증 상태: 테스트 저장 확인. CI 대기.
+
+
+### 2026-12-28 00:33:00 KST — 공감 전문판 장면 회귀 기대값 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·공감 검사 상세/전문 리포트(134) 및 내 리포트 보관함(11).
+- 대형 기능 모듈: Draft 공감 상황의 감정 구분·대처 자원 전문 서술.
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.empathyEmotionBoundaryTitleMatchesItsNarrativeSceneInBothReports`.
+- 사용자 요청/이유: CI에서 기존 전문 장면 assertion이 새로 다양화된 문장과 불일치하는 것을 확인해 실제 생성 문장에 맞춘다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `6d6dee19a7595e65c59212c45d252a2efb0b0e9d`.
+- 변경: 기존 “때의 경험을 살펴봅니다” 기대값을 “때 생활에 남는 양상을 살펴봅니다”로 갱신했다. 일반 장면, 측정·점수·태그·의미 로직은 변경하지 않았다.
+- 결과 커밋: `f32a2e213fb5a39c3711030fd19cd5b2dbf3e33d`.
+- 검증 상태: 테스트 저장 확인. CI 대기.
