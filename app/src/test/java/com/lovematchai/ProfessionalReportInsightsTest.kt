@@ -95,6 +95,26 @@ class ProfessionalReportInsightsTest {
 
 
     @Test
+    fun ordinalComparisonFiltersNewSnapshotsToQuestionMappedEvidence() {
+        val sections = listOf(
+            ArchivedReportSection("오염", 4, 4, commonLines = listOf("영향 · 생활 부담 범주"),
+                ordinalSignal = 4, evidenceIds = listOf("OCD-01")),
+            ArchivedReportSection("확인", 4, 4, commonLines = listOf("영향 · 생활 부담 범주"),
+                ordinalSignal = 2, evidenceIds = listOf("OCD-02")),
+            ArchivedReportSection("대칭/정돈", 4, 4, commonLines = listOf("영향 · 생활 부담 범주"),
+                ordinalSignal = 3, evidenceIds = listOf("OCD-13"))
+        )
+        val insight = ProfessionalReportInsightBuilder.build(record(120, sections))[1]
+
+        assertTrue(insight.comparison.contains("같은 '영향 · 생활 부담 범주' 기준"))
+        assertTrue(insight.comparison.contains("오염"))
+        assertTrue(insight.comparison.contains("확인"))
+        assertFalse(insight.comparison.contains("대칭/정돈"))
+        assertEquals(setOf("오염", "확인"), insight.measures.map { it.title }.toSet())
+        assertTrue(insight.measures.all { it.kind == ProfessionalMeasureKind.ORDINAL })
+    }
+
+    @Test
     fun draftComparisonsRequireThreeResponsesPerFacetAndNeverMixDifferentMetrics() {
         val lowEvidence = listOf(
             ArchivedReportSection("오염", 2, 4, commonLines = listOf("영향 · 생활 부담 범주"), ordinalSignal = 4),
