@@ -21862,3 +21862,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기준 HEAD, 직전 CI 성공, Draft 18개 고유 도입 제목 완료 범위, 42개 출력의 실제 문장 검수 미완료 상태 및 다음 작업 순서를 갱신했다. ACTIVE 21개 리포트 우선순위와 후속 단계 순서는 유지했다.
 - 결과 커밋: `30f5d3796ad62cb1c34bcaec2f7b521c3ceb67a1`.
 - 검증 상태: 계획서 저장 완료. 최신 HEAD CI 재확인 필요.
+
+
+### 2026-12-27 23:20:00 KST — OneStage 3개 검사 전문 영역 근거 문장 구조 다양화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·진행률·일반/전문 리포트(114–116) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage NBTI·ADHD·사이코패시 전문 리포트 생성.
+- 작은 세부 모듈: `OneStageScoring.oneStageDomainNarrative`, `oneStageProfessionalEvidenceLine`.
+- 사용자 요청/이유: 42개 기존 출력 감사에서 OneStage 전문 리포트의 모든 영역이 동일한 `영역명 + 점수화된 항목 수 + 평균` 문장 패턴으로 시작하는 반복을 확인했다. NBTI 4축, ADHD 6영역, 사이코패시 4영역의 고유한 서술 리듬을 만든다.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`.
+- 기준 SHA: `edbc721c6b4a23a94c5ce5e84c7099bc86c786ef`.
+- 변경: NBTI의 독립 선호 척도(-2~+2)는 축별로 다른 측정 문장 구조를 사용하고, ADHD/사이코패시는 각 영역의 주제에 맞게 점수·근거 수를 문장 앞/중간/뒤에 다르게 배치했다. 수치, 응답 근거 수, 척도, 점수 계산, 일반판 장면 문장, 전문판 분포 섹션은 유지했다.
+- 결과 커밋: `98a8a361fcc02373d3449a76ba3d0619e75fb60c`.
+- 검증 상태: 소스 저장 완료. 단위 테스트·CI 대기. APK 패키징 없음.
