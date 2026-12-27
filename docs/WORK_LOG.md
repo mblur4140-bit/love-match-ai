@@ -18763,3 +18763,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `3c852e576ad21dcf56ff0af98dd6d079d92eccd5`.
 - 결과 소스 커밋 SHA: `27864b2d23014b225c8149920d4fe8d7438184ba`.
 - 검증 상태: GitHub 소스 쓰기 성공. Kotlin 컴파일·단위 테스트·최신 HEAD CI는 후속 확인 대기. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27T12:09:40+09:00 KST — 일반·전문 리포트 본문 문단 카드 분리 디자인
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)
+- 대형 기능 모듈: 일반·전문 리포트 본문 서술 표시
+- 작은 세부 모듈: `AssessmentReportContent`, `NeonReportNarrativeCard`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 본문이 하나의 긴 패널에 갇히지 않도록 카드 디자인을 독립적으로 풍부하게 구성해 읽기 흐름과 공유 화면의 완성도를 높인다.
+- 변경 내용: 기존 일반·전문 리포트의 문단 순서와 문장 데이터는 유지하고, 각 문단을 별도 카드로 분리했다. 검사별 강조색 그라데이션 테두리, 딥 네이비 레이어, 문단 인덱스 마크, 제목·본문 타이포그래피 계층을 적용했다. 기존 본문 내용, 일반/전문 구분, 근거·안전 안내는 변경하지 않았다.
+- 기준 HEAD SHA: `792739c30e3debf48385853b1f2842117da0687c`.
+- 결과 소스 커밋 SHA: `0d1cb0798573ec837d528b6097bf2b9bfd028dbb`.
+- 검증 상태: GitHub 소스 쓰기 성공. Kotlin 컴파일·단위 테스트·최신 HEAD CI는 후속 확인 대기. APK 패키징·실기기 UI 검증은 수행하지 않았다.
