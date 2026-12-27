@@ -369,7 +369,7 @@ internal object ProfessionalReportQuestionCatalog {
             ids("PAN-", 5..12, 20..23)
         ),
         130 to listOf(
-            ids("TR-", 1..24),
+            ids("TR-", 1..16, 18..24),
             setOf("TR-00", "TR-03", "TR-07"),
             ids("TR-", 13..16, 24..24)
         ),
@@ -546,11 +546,12 @@ internal object ProfessionalReportInsightBuilder {
             return "관계 불안과 친밀감 회피는 독립된 두 축으로 나란히 확인합니다. 한 축을 다른 축에서 빼거나 합산하지 않으며, 두 결과만으로 실제 관계에서의 사건이나 상대 반응을 추정하지 않습니다."
         }
         if (record.route == 115 || record.route == 116) {
-            return "각 영역은 같은 0–4 자체 응답 척도로 나란히 볼 수 있지만 서로 다른 실행 과정 또는 대인 행동 주제를 측정합니다. 상대적인 응답 위치만 확인하고, 가장 큰 문제·능력 순위·하나의 종합 점수로 환산하지 않습니다."
+            return "각 영역은 같은 0–4 자체 응답 척도로 나란히 볼 수 있지만 서로 다른 행동 주제와 실행 과정을 측정합니다. 상대적인 응답 위치만 확인하고, 가장 큰 문제·능력 순위·하나의 종합 점수로 환산하지 않습니다."
         }
+        val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
             if (section.answered < 3) return@mapNotNull null
-            if (expectedIds.isNotEmpty() && section.evidenceIds.none { it in expectedIds }) return@mapNotNull null
+            if (hasStoredIds && expectedIds.isNotEmpty() && section.evidenceIds.none { it in expectedIds }) return@mapNotNull null
             val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
                 ?.takeIf { it.size == 2 } ?: return@mapNotNull null
             val continuous = reportSectionSignal(record, section)
