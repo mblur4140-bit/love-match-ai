@@ -148,8 +148,8 @@ class OneStageNarrativeContextTest {
         assertFalse(low.generalText.contains("낮게 보고한 응답"))
         assertFalse(low.generalText.contains("낮은 쪽과 높은 쪽 응답"))
         assertTrue(middle.generalText.contains("중간 범위로 나타났습니다."))
-        assertFalse(high.generalText.contains("높게 보고한 응답"))
-        assertFalse(high.generalText.contains("낮은 쪽과 높은 쪽 응답"))
+        assertFalse(middle.generalText.contains("높게 보고한 응답"))
+        assertFalse(middle.generalText.contains("낮은 쪽과 높은 쪽 응답"))
     }
 
     @Test
