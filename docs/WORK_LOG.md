@@ -24519,3 +24519,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: NBTI·사이코패시 #4427/52185312279 성공, job 161372130267 전체 단위 테스트 BUILD SUCCESSFUL 확인. 전문 Q&A 통합 #4429/52185525110 in_progress, 미완료 검수 및 NEXT ACTION 기록.
 - 기준 HEAD: 9dda5202f6a21e986627effea02b424652ffaf44; 결과 문서 커밋: ef8f3a0423801d09445bd4af2bec8e670101b970.
 - 검증: 본문 source CI 성공; 통합 CI 및 문서 HEAD 별도 확인. APK 없음.
+
+
+### 2026-12-28 08:08:59 KST — NBTI·사이코패시 및 전문 Q&A 통합 테스트 성공 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 검증 및 재개 문서
+- 대형 모듈: ACTIVE 리포트 완결; 작은 세부 모듈: CURRENT_WORK_STATE 14-126, RESUME 최신 CI
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/WORK_LOG.md
+- 이유/변경: 최종 source/test 709f0fbeec29664b26db7897b2bd84bb9305b472 #4429/52185525110 completed/success, job 161372788890 :app:testDebugUnitTest BUILD SUCCESSFUL (2m 13s) 직접 확인. 이전 #4427 역시 성공. 42개 전수 실제 출력 및 전문 중복 검수 미완료 명시.
+- 기준 HEAD: 87f199daa00181313e6f25a40aa03b536f0d8a63; 결과 문서 커밋: 30b300d49065915bdeded769b6cfad88a22721b8.
+- 검증: 제품 source/test 전체 단위 테스트 성공, 최종 문서 HEAD의 별도 CI는 대기. APK 미실시.
