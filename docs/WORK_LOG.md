@@ -20874,3 +20874,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: d4990b18c22436b0cda442db58d26fc6e8fa9aae.
 - 결과 커밋: f5e4c1aca2e90317696599176fe4766dfbecd7c9.
 - 검증 상태: 시각화 소스 저장 성공. 그래프 회귀 테스트 갱신 및 CI 확인 전.
+
+### 2026-12-27 19:24:31 — 우울·불안 그래프의 순서형 지표 회귀 테스트 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 보관 리포트 그래프·지표 데이터 계약 단위 테스트, UI 미변경.
+- 대형 기능 모듈: ACTIVE Draft 18개 리포트 시각화 회귀.
+- 세부 모듈: NeonAssessmentDesignTest.ordinalCompositeRoutesNeverRenderStoredMeanSignalsInArchivedSections 및 everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean.
+- 변경 파일: app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt.
+- 사용자 요청/이유: route 118/119의 평균 신호를 차단하고 중앙 범주를 표시하도록 바꾼 보관 리포트·그래프 연결을 기존 ordinal route 회귀에 포함한다.
+- 변경 요약: route 118/119를 순서형 보관 신호 테스트와 Draft 그래프 mean-group 제외 경로에 포함했다. 기존 그래프 데이터 계약 테스트가 두 라우트에서도 평균 인덱스가 생성되지 않는지 검증하도록 확장했다.
+- 기준 커밋: 1603da211cb37a70f32c69c0dd76b4587412b0aa.
+- 결과 커밋: e1c1b96b96472801d5b5edb53b6126045967e9e3.
+- 검증 상태: 테스트 저장 성공. 최신 브랜치 CI 실행 및 결과 확인 전.
