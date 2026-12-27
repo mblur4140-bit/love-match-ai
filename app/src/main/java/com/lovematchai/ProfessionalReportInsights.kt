@@ -796,6 +796,29 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         } else emptyList()
+        val separateAlcoholNextDayItems = if (record.route == 127 &&
+            expectedIds.containsAll(setOf("ALC-10", "ALC-19"))
+        ) {
+            val labels = mapOf(
+                "ALC-10" to "다음 날 피로·몸 상태·집중 영향",
+                "ALC-19" to "다음 날 회복에 더 시간이 필요했던 경험"
+            )
+            direct.filter { it.questionId in labels.keys && it.questionId in expectedIds }.mapNotNull { item ->
+                val score = item.interpretedScore ?: return@mapNotNull null
+                val title = labels[item.questionId] ?: return@mapNotNull null
+                val selected = item.selectedTexts.firstOrNull()?.takeIf(String::isNotBlank)
+                ProfessionalReportMeasure(
+                    title = title,
+                    value = selected?.let { "응답 범주: $it" } ?: "응답 범주 ${score.toInt()} / 4",
+                    detail = "${item.metric} · ${item.meaning} · ${item.timeframe} · 단일 문항의 다음 날 경험 빈도이며 다른 생활 영향 지표와 합산하지 않음",
+                    kind = ProfessionalMeasureKind.ORDINAL,
+                    ordinal = score.toInt(),
+                    evidenceIds = listOf(item.questionId),
+                    comparisonKey = null,
+                    numericValue = null
+                )
+            }
+        } else emptyList()
         val separateBipolarItems = if (record.route == 131) {
             val labels = mapOf(
                 "BIP-13" to "가장 긴 변화 지속 기간",
@@ -819,7 +842,7 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         } else emptyList()
-        return aggregated + separateAlcoholCounts + separateBipolarItems
+        return aggregated + separateAlcoholCounts + separateAlcoholNextDayItems + separateBipolarItems
     }
 
     private fun comparisonMeasures(
@@ -963,6 +986,9 @@ internal object ProfessionalReportInsightBuilder {
             122 -> measures.joinToString(" · ") { "${it.title}: ${it.value}" }
                 .ifBlank { "관계 불안과 친밀감 회피" } +
                 " — 두 축은 독립적으로 읽고 하나의 유형이나 점수로 합치지 않습니다."
+            127 -> measures.joinToString(" · ") { "${it.title}: ${it.value}" }
+                .ifBlank { "다음 날 회복과 생활 영향에 관한 개별 응답을 확인하지 못했습니다." } +
+                " — 다음 날 경험 빈도와 생활 차질 발생 횟수는 서로 다른 단위이므로 합산하지 않습니다."
             else -> responseDistributionSummary(scoredItems)
                 ?: measures.map { it.title }.distinct().joinToString(" · ")
                     .ifBlank { "현재 확인 가능한 응답 근거" }
