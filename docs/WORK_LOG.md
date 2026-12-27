@@ -19485,3 +19485,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 상태 문서 커밋 SHA: 27b5233314ca694ebeb2abdaa18f230d8e8eac85.
 - 재개 문서 커밋 SHA: dd99090b7e42d32e328c36d3fe86617b055fecb2.
 - 검증 상태: 문서 내용과 이전 코드/테스트 커밋 SHA 대조 완료. 최종 코드/테스트 CI 및 문서 포함 HEAD CI 결과 확인 필요. 소스·점수·질문은 이 문서 묶음에서 변경하지 않았다.
+
+
+## 2026-12-27T14:12:00+09:00 KST — route 121 사회적 상황 긴장·회피 비교 가능성 감사
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route 121 사회적 상황 긴장·회피 체크 및 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 비교 가능성 감사.
+- 작은 세부 모듈: DraftAssessmentBank.route 121 SOC-01~20, DraftAssessmentScoring.domainSpecificRule, assessmentSpecificReadingFrame.
+- 조사 결과: 20문항은 최근 한 달의 네 상황 영역에 각 5문항이며 모두 동일 5단계 0~4 점수 범주를 사용한다. 모든 문항의 meaning/metric은 SYMPTOM_EXPERIENCE/IMPACT로 일치한다. 그러나 각 문항과 응답 선택지는 긴장·불편감과 행동·참여 영향을 하나의 점수로 결합하므로 두 구성개념을 독립 비교할 수 없다. 일반/전문 읽기 프레임은 상황별 복합 부담이라는 해석 범위를 이미 설명한다.
+- 결정: 현재 점수 평균의 영역 간 대비를 추가하지 않는다. 영역 평균 차이를 긴장 강도 또는 행동 회피만의 차이로 말하면 측정하지 않은 구성개념을 분리해 추론하게 된다. 질문·점수·리포트 코드는 변경하지 않았다. 향후 발견을 강화하려면 긴장·불편감과 실제 행동/참여 영향을 별도 질문·태그로 독립 수집해야 한다.
+- 기준 HEAD SHA: 74b7b55da3cc341dc637c4ae7b47184fdcfb140d.
+- 상태 문서 커밋 SHA: 577b49cc3d5162209beee44f3f8e1e168b749375.
+- 재개 문서 커밋 SHA: 16e70495b4d18826663dbbdf23cfc46c4a417e80.
+- 검증: #3543 / 52060779784 completed/success. 분석은 저장소의 질문·점수 규칙·서술 프레임에 대한 정적 감사이며 실제 사용자 응답/리포트 효과는 미검증. APK·실기기 UI 검증 미수행.
