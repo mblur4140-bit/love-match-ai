@@ -18958,3 +18958,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `ff06a42cdd06a50975b7846d8f6e7fa6e7efea25`.
 - 결과 문서 커밋 SHA: 이 원자적 문서 묶음 커밋 자체.
 - 검증 상태: 세 문서의 갱신을 단일 Git tree/commit으로 원자적으로 저장한다. 앱 소스·테스트는 변경하지 않았다.
+
+
+## 2026-12-27T12:34:00+09:00 KST — ACTIVE 21개 리포트 제목·서술 연결 감사 및 공감 영역 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)
+- 대형 기능 모듈: 검사별 일반·전문 서술 제목과 실제 첫 장면/본문의 의미 정합성
+- 작은 세부 모듈: DraftAssessmentScoring.storyScene, AssessmentNarrativeStoryIntegrationTest, AssessmentEvidenceTagsTest, OneStageNarrativeContextTest
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt, app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt, app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt, docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/WORK_LOG.md.
+- 사용자 요청/이유: 바뀐 서술형 제목에 실제 서술이 정확히 대응하는지 확인한다.
+- 감사 범위: ACTIVE 21개 검사, 일반·전문 42개 생성 경로. Draft 18개에서 75개 고유 영역 제목을 추출해 점수화 영역의 장면 연결을 대조하고, 안전 확인·외상 경험 맥락은 별도 안전/맥락 처리로 구분했다. OneStage는 NBTI 4축·ADHD 6영역·사이코패시 4영역의 제목과 장면 문구를 대조했다.
+- 발견 및 수정: 공감 능력 검사의 새 영역명 '공감 상황의 감정 구분·대처 자원'(EMP-17/18)이 감정 경계 구분과 도움 범위 판단을 의미하지만, 종전 장면은 일반적인 도움·회복 자원으로 서술했다. DraftAssessmentScoring.storyScene에 해당 제목 전용 장면을 추가해 본문 첫 문장이 실제 측정 주제를 직접 설명하도록 변경했다. 점수·응답·척도·측정 의미는 변경하지 않았다.
+- 회귀 테스트: 공감 검사 일반·전문 모두에서 새 제목-장면 연결과 이전 장면 미노출을 검증. Draft 18개 전체 점수화 영역에 일반·전문 제목이 존재하고 범용 장면 fallback이 없음을 검사. OneStage 3개 검사 14개 영역의 일반·전문 제목-장면 대응을 검사. 기존 공감 영역 장면 기대값도 새 제목에 맞게 갱신했다.
+- 기준 HEAD: 6e5aaadd0a71fddf2d42d52705c475d6484dc310; 코드 수정 SHA: dff1a7c54c56b188c7563f4002f71e8a10942a86; 테스트·기대값 수정 포함 현재 소스 HEAD: 6e5aaadd0a71fddf2d42d52705c475d6484dc310.
+- 검증 상태: #3452 / 52050568334와 #3454 / 52050692705는 테스트 기대값 갱신 전의 공감 장면 assertion 2건 실패. 기대값과 문자열 개행을 보정한 최신 HEAD #3456 / 52050835087은 마지막 확인 시 in_progress. 아직 통과로 기록하지 않는다. APK/실기기 UI 검증은 수행하지 않았다.
