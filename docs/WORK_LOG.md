@@ -19126,3 +19126,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 8d54ff398dbc8a7e6e59b92005710d2672d279ef.
 - 수정 커밋 SHA: ba07039e8c2e822e5bf5074c47de6ff9796f2ea0.
 - 검증: #3471 / 52054727217은 경계 서사 일반 적용 문장을 통합 보고서에서 찾던 assertion 1건 실패를 확인했다. 이를 독립 섹션 렌더 테스트로 바로잡았다. #3472/#3473/#3474의 최종 결과 및 새 HEAD CI는 별도 확인 대상이다.
+
+
+## 2026-12-27T13:16:46+09:00 KST — 공감 회복 문항·데이터 전환 재개 문서화
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: N/A — 작업 재개·모듈 지도·마스터 계획.
+- 대형 기능 모듈: ACTIVE 21개 리포트 특별 발견 품질 개선 및 출시 전 데이터 보존.
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-46, RESUME latest pointer/next steps, MASTER_WORK_PLAN current plan, APP_PAGE_MODULE_MAP 검사·리포트·보관함 연결.
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/MASTER_WORK_PLAN.md, docs/APP_PAGE_MODULE_MAP.md.
+- 사용자 요청/이유: 공감 검사 문항 확장·특별 발견·기존 답변 세션 전환을 정확한 재개 지점과 구현 모듈 지도에 남기고, 향후 ACTIVE 21개 전수 리포트 품질 작업으로 이어간다.
+- 변경 내용: EMP-21~23 공감 후 정서 회복 문항, EMP-09/10 부담과의 비인과적 공존 발견, EMP-11/12/19/20 행동·경계 발견, 저장 답변 패딩 및 완료 리포트 스냅샷 분리 전환, 384 Draft / 529 ACTIVE 전체 질문 수를 반영했다. 최신 코드 SHA ba07039e8c2e822e5bf5074c47de6ff9796f2ea0의 #3475 / 52055092098 success 및 문서화 전 HEAD e3a275b84380553f037df8104fcc4b9137794b3d의 #3476 / 52055134304 success를 기록했다. 다음 작업은 공감 23문항 실제 일반/전문 생성 검토 후 ACTIVE 21개 특별 발견 매트릭스와 42개 리포트 경로 전수 검증이다.
+- 기준 HEAD SHA: e3a275b84380553f037df8104fcc4b9137794b3d.
+- 문서 커밋 SHA: 7e03a0e9ad1209c0a15e7e617e0de63104200eaf.
+- 검증: 문서 4개 변경 커밋 반영 확인. 새 문서 HEAD의 push CI는 별도 확인 대상. APK 패키징·실기기 검증 미수행.
