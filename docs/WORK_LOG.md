@@ -23727,3 +23727,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `895c4a121a9076ca96a275f653e6158fa230183b`.
 - 결과 문서 커밋 SHA: `1a5badd08a61b7de57dbc99bf62e26c74ea6a13e`.
 - 검증 상태: 공개 근거 명세 갱신 완료. 관련 코드·테스트 CI 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:28:14 KST — 양극성 Q3의 별도 저하 시기 맥락 선택 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 → 전문 리포트
+- 대형 기능 모듈: Q3 생활 적용·전문 평가 안내
+- 작은 세부 모듈: `personalApplication`, `selectedContextDetail[131,2]`의 BIP-16 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Q3 근거 명세에 포함된 BIP-16은 별도 기분·에너지 저하 시기를 묻는 비점수화 맥락 문항인데, 선택 내용이 답변에 나타나지 않았다.
+- 변경 내용: 사용자가 선택한 별도 저하 시기 유무/불확실성을 Q3 답변에 반영한다. 이 맥락은 상승 변화와의 원인·순서·진단으로 확대하지 않고 점수화 및 측정 카드에서 분리한다. 회귀 테스트는 실제 생성 문장과 일치하도록 확인한다.
+- 기준 커밋 SHA: `1a5badd08a61b7de57dbc99bf62e26c74ea6a13e`.
+- 결과 소스 커밋 SHA: `5862bc70714df46707a8f3626234192a2a517312`.
+- 결과 테스트 커밋 SHA: `828ae6f14240238b0bfa33b9bdb9568a0075f785`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
