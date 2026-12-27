@@ -1834,6 +1834,9 @@ internal object OneStageScoring {
                 OneStageTestId.ADHD -> "집중과 실행은 흥미, 주변 자극, 과제의 복잡도, 전환 조건에 따라 다르게 작동합니다.\n\n"
                 OneStageTestId.PSYCHOPATHY -> "관계에서의 판단에는 자신의 목표, 보상의 가치, 타인의 감정, 행동의 결과를 다루는 기준이 담깁니다.\n\n"
             })
+            if (domains.isEmpty()) {
+                append("응답 근거가 없어 개인별 특성이나 영역 간 차이를 해석할 수 없습니다. 충분한 응답이 확보된 뒤 결과를 확인해 주세요.\\n\\n")
+            }
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
                 append("${heading}에서는\n")
@@ -1895,6 +1898,9 @@ internal object OneStageScoring {
                 OneStageTestId.ADHD -> "집중과 실행 조절을 생활 장면별로 나누어, 흐름이 이어지는 조건과 부담이 커지는 조건을 구체적으로 살펴봅니다.\n\n"
                 OneStageTestId.PSYCHOPATHY -> "관계와 정서·행동 선택에 관한 네 가지 주제를 나누어 살펴봅니다. 각 영역은 특정 행동 경험을 설명하며 사람의 가치나 도덕성을 평가하지 않습니다.\n\n"
             })
+            if (domains.isEmpty()) {
+                append("응답 근거가 없어 개인별 특성이나 영역 간 차이를 분석할 수 없습니다. 충분한 응답이 확보된 뒤 결과를 확인해 주세요.\\n\\n")
+            }
             domains.forEachIndexed { index, d ->
                 append("${(if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain)}에서는\n")
                 append(oneStageDomainNarrative(test, d, professional = true))
