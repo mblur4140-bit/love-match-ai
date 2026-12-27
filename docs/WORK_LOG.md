@@ -21210,3 +21210,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: PERSONAL_RESOURCE 저근거 안내를 일반판에서는 “자원 신호는 이 장면에 한정해 읽는 편이 정확해요. 다른 상황에서도 늘 활용된다고 단정할 근거는 아직 적어요.”로, 전문판에서는 해당 세부 주제에 한정된 근거이며 다른 상황으로 일반화할 근거가 제한적이라는 문장으로 분리했다. 점수·질문·선택지·facet·metric·meaning은 변경하지 않았다. 기존 공감 테스트를 활용해 일반/전문 각각의 문구와 이전 모호한 문구 미노출을 검증하도록 갱신했다.
 - 소스 커밋: `cc6931dce7137330401ff73cbdb89cd37f493486`; 테스트 커밋: `e239d753030319044aad16659a053fc8aa04f916`, 후속 assertion 정합 커밋: `10af276564aaf91f3d8062ee009024d43886d3c2`.
 - 검증 상태: 소스 및 테스트 저장 확인. 최신 HEAD CI는 후속 실행 대기. 기존 CI run 3898은 이 변경 이전 SHA `5b483b3`를 검증 중이며 이 변경의 검증으로 간주하지 않는다. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-27 21:40:19 KST — 조사 오탈자 회귀 테스트의 계층 경계 보정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — planner/polisher 계층 테스트 정합성.
+- 세부 모듈: `AssessmentNarrativePlannerTest.evidenceWordingPolisherPreservesTheKoreanSubjectParticle`.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`.
+- 이유: run 3898에서 544개 테스트 중 1개 실패. 실패한 애착 planner 테스트는 최종 리포트의 후처리기 이전 텍스트를 직접 조립하므로 `점수화 근거가`를 기대한 테스트가 계층 경계를 잘못 가정했다. 실제 공개 리포트는 Draft 엔진의 최종 polish 경로를 통과한다.
+- 변경: raw planner 테스트의 후처리 이후 문자열 assertion을 제거하고, 동일 테스트 파일에 polisher 자체를 직접 호출해 `점수화 응답이 → 점수화 근거가`와 잘못된 `근거이` 부재를 검증하는 단위 테스트를 추가했다. 최종 리포트 경로 assertion은 emotion/panic 통합 테스트에 유지했다.
+- 기준 SHA: `5b483b34717fbfb9db67c6273153610d0ee05d56`.
+- 결과 커밋: `107c5a799cc5eebe651371502fba846e8f306b9b`.
+- 검증 상태: 테스트 계층 보정 저장 완료. 신규 CI는 아직 확인 전. run 3898은 544개 중 이 잘못 배치된 assertion 하나로 실패했다.
