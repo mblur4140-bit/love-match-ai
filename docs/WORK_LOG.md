@@ -24332,3 +24332,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 사용자 지적에 따라 반복 신호·수치가 첫 문장을 차지하는 구조를 제거하고 검사별 실제 해석을 먼저 전달. 근거와 기존 설명은 별도 문단으로 보존. 부족한 근거와 개별 범주 처리, 기존 문항·점수·저장·안전 경로 불변.
 - 기준 HEAD: 8c5ab3c2103bc1fe23b5fa2073b5f45854883452; 결과 소스 커밋: be3a50103769dbc12cd3861252daa9b8bd416820.
 - 검증: 문자열 교체 및 범위 정적 확인, CI 대기. 중간 APK 없음.
+
+
+### 2026-12-28 07:40:42 KST — Draft 18개 일반 리포트 도입부 문체 고도화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 18개 Draft 검사 일반 리포트
+- 대형 모듈: 검사별 서술; 작은 세부 모듈: assessmentSpecificReadingFrame
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, docs/WORK_LOG.md
+- 이유/변경: 18종 도입부를 검사별로 직접 작성. 기분의 하루 장면, 걱정의 짧은 단문, 외상 안전과 존중, 사회 상황 대비, 애착의 관계적 장면, 자기존중의 성찰 질문, 수면의 시점 흐름 등 구조와 호흡을 달리함. 확인된 기존 핵심 구절 및 검사별 제목 유지. 전문 측정 경계, 실제 개인 해석, 채점·저장·안전 분기 그대로.
+- 기준 HEAD: 9b1eded71afe14165c30b1aefde2c3ab9d796ce7; 결과 소스 커밋: 16af2e71cb6543143d30115742ffd27b21d721da.
+- 검증: 18개 정확한 도입부 교체 수 확인, CI 대기. APK 미실시.
