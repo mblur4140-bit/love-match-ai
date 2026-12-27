@@ -21483,3 +21483,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 테스트 태스크에서 표준 출력을 표시하는 임시 설정을 추가했다. 본문 수집 직후 제거할 예정이다. APK task를 실행하지 않는다.
 - 결과 커밋: `294e885f05958be346899a8c92d4d52acb5e067c`.
 - 검증 상태: 설정 저장 완료. 해당 HEAD의 Theme 2 validation CI 실행 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:30:18 KST — refactor 후 42개 본문 재수집에서 저근거 metric 조사·전문 근거량 결함 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), ACTIVE 21개 일반·전문 생성 본문.
+- 대형 모듈: DraftAssessmentScoring 제한 근거 서술 및 전문 metric label.
+- 작은 세부 모듈: 1~2개 근거 facet의 metric 명사구 조사, 전문판 meaning별 metric label, 점수화 근거 수/전체 수.
+- 사용자 요청/이유: 전문판 refactor 이후 임시 감사 harness로 최신 42개 본문을 다시 수집(run 3966, SHA `294e885f05958be346899a8c92d4d52acb5e067c`). 본문 검수에서 일반판의 `경험 빈도은`, `동의 정도은`, `발생 횟수은` 등 명사구 조사 오류를 확인했고, 저근거 전문판에서 자원/패턴 metric을 일반 `경험 빈도`로 뭉뚱그리며 근거량 분모도 표시하지 않는 문제를 발견했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `294e885f05958be346899a8c92d4d52acb5e067c`.
+- 변경: 일반판 저근거 metric 문장을 `이 장면의 [metric] 값은 ...` 형태로 바꿔 조사 오류를 없앴다. 전문판은 `professionalMetricLabel`을 공통 사용해 자원 활용 빈도·자원 설명 동의·패턴 빈도·특성/패턴 동의를 구분한다. 저근거 전문판도 점수화 근거 수/전체 수를 명시하고 순서형 metric은 중앙 응답 범주를 표시한다. 기존 점수·질문·metric·meaning 정의는 변경하지 않았다.
+- 소스 커밋: `38b1d2e25e8053cd3c17109f2db58f1f79567099`; 테스트 커밋: `6a252938351f4e93bf39d2c4abe7a7df36292cae`.
+- 검증 상태: run 3966 (`52115301067`)에서 최신 refactor 후 42개 출력 harness 및 전체 unit tests 성공. 이 수정 후 최신 HEAD CI 대기. 임시 audit test와 Gradle stdout 설정은 42개 본문 2차 검수 후 제거할 예정. APK 패키징 미실시.
