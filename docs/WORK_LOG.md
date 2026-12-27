@@ -24046,3 +24046,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `6861101a00a9744d6432ec6dcd0cf566353f56be`.
 - 결과 테스트 커밋 SHA: `c09fd7a1544288fa00c230427e79b47759ec340b`.
 - 검증 상태: 코드·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:49:31 KST — 우울감 Q2 네 증상 영역 근거 연결 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 우울감·기분 변화 체크 → 전문 리포트
+- 대형 기능 모듈: 전문 리포트 질문별 개인 근거 및 본인 비교
+- 작은 세부 모듈: ProfessionalReportQuestionCatalog.evidenceIdsByRoute[118][1]
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 변경 이유: Q2는 기분 변화와 수면·식사·에너지·집중·일상 기능의 동반 양상을 묻지만, 기존 근거 연결은 MOOD-01~03 및 MOOD-10~12/14~15/19만 포함해 몸·생활 리듬과 생각·자기평가 영역을 빠뜨렸다.
+- 변경 내용: Q2 근거를 MOOD-01~12 및 MOOD-14~19로 확장해 네 측정 영역 전체를 동일 최근 2주 빈도 척도로 살펴본다. MOOD-13 안전 확인은 제외한다. 동반 패턴은 인과로 해석하지 않는다. Q1과 Q3의 초점은 변경하지 않았다.
+- 기준 브랜치 HEAD: df59bd5f80aef14a9f254fbc098015fdfcaa17db.
+- 결과 소스 커밋 SHA: 5d6b643a12043ea9d4f2ec05512aaa9b9fd192bd.
+- 검증 상태: 소스 변경 저장 및 WORK_LOG append-only 기록 완료. 신규 회귀 테스트와 공개 명세 동기화 후 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
