@@ -18072,3 +18072,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `30afcfc95c5306b0de697dff10ccbbf71d720313`.
 - 결과 커밋 SHA: `701e2b603222394927d45ea0c493592fcd3ddcb9`.
 - 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
+
+
+## 2026-12-27T11:06:29+09:00 KST — PAN-17 맥락 서술의 미응답 항목 우선순위 결함 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: Draft 공황 검사 맥락 전용 시간 정보
+- 작은 세부 모듈: DraftAssessmentEngine.contextOnlyNarrative
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 문항별로 분리한 회귀 테스트에서 PAN-17만 답한 경우에도 기대한 최고조 시간 설명이 나타나지 않는 원인을 수정한다.
+- 변경 내용: 맥락 전용 영역이 같은 도메인에 속한 미응답 문항 ID까지 근거로 사용해 PAN-16 분기가 PAN-17의 실제 선택 정보를 가리는 결함을 확인했다. 서술 분기 선택 및 관련 맥락 조회를 실제 선택된 근거(`selectedTexts`가 존재하는 evidence)로 제한했다. 미응답 문항이 다른 맥락 설명을 덮어쓰지 않게 했다.
+- 기준 HEAD SHA: `863d2fd36381649edfea7c827639684c0c20ffdb`.
+- 결과 커밋 SHA: `fa857c646fc4ef4ca7335e18fb8e273d625f180d`.
+- 검증 상태: CI #3326의 문항별 실패 테스트로 PAN-17을 특정하고 코드 원인을 수정했다. 수정 후 CI 재실행 대기.
