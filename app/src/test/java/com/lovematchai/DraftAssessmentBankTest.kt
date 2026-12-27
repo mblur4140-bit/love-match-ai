@@ -463,8 +463,8 @@ class DraftAssessmentBankTest {
             ContextCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
             ContextCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
             ContextCase(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
-            ContextCase(127, "ALC-04", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도"),
-            ContextCase(127, "ALC-07", "음주가 일어나는 상황과 조절을 시도한 경험", "음주가 일어나는 상황과 조절 시도")
+            ContextCase(127, "ALC-04", "음주 상황은 점수에 더하지 않는 맥락 정보", "선택한 음주 상황은 점수화하지 않는 맥락 정보"),
+            ContextCase(127, "ALC-07", "줄이거나 쉬려는 시도는 보고되지 않았어요", "줄이거나 쉬려는 실행 시도는 보고되지 않았습니다")
         )
         cases.forEach { case ->
             val test = DraftAssessmentBank.byRoute(case.route)!!
@@ -507,6 +507,49 @@ class DraftAssessmentBankTest {
         val timed = resultFor("시작한 뒤 몇 분 안에 가장 강해졌다")
         assertTrue(timed.generalText.contains("반응이 가장 강해지기까지 걸린 시간"))
         assertTrue(timed.professionalText.contains("빈도·생활 영향 점수와 분리한 시간 맥락"))
+    }
+
+    @Test fun contextOnlyNarrativesRespectNoEventAndUncertainResponses() {
+        data class Case(
+            val route: Int, val questionId: String, val answer: String,
+            val general: String, val professional: String
+        )
+        val cases = listOf(
+            Case(130, "TR-00", "아니오", "해당 경험을 보고하지 않았어요", "외상 사건을 추정하지 않으며"),
+            Case(130, "TR-00", "판단하기 어렵다", "사건 맥락 여부는 미확정", "사건 맥락 여부는 미확정"),
+            Case(129, "PAN-16", "해당 없음", "특정 촉발 요인을 확인하지 않은", "특정 촉발 요인을 확인하지 않은"),
+            Case(129, "PAN-16", "판단하기 어려움", "촉발 요인은 미확정", "촉발 요인은 미확정"),
+            Case(127, "ALC-04", "해당 없음", "음주 여부나 빈도를 추정하지 않아요", "음주 여부나 빈도를 추정하지 않습니다"),
+            Case(127, "ALC-04", "판단하기 어려움", "음주 상황은 미확정", "음주 상황은 미확정"),
+            Case(127, "ALC-07", "줄이거나 쉬려고 시도한 적이 없다", "조절의 어려움이나 실패를 뜻하지는 않아요", "조절 실패나 통제 곤란으로 해석하지 않으며"),
+            Case(127, "ALC-07", "생각만 해보았다", "실제 실행 시도는 확인되지 않았어요", "실제 실행 시도는 보고되지 않았습니다"),
+            Case(127, "ALC-07", "시도했지만 계획한 기간보다 일찍 중단했다", "계획한 기간을 채우지 못한 경험", "계획한 기간을 채우지 못한 경험"),
+            Case(127, "ALC-07", "계획한 기간 동안 줄이거나 쉬는 것을 이어갔다", "조절을 이어간 경험이 있었어요", "조절을 이어간 경험이 보고되었습니다"),
+            Case(127, "ALC-07", "판단하기 어렵다", "미확정으로 남겨 두었어요", "미확정 정보로 남겨 두었습니다"),
+            Case(131, "BIP-16", "별도의 기분·에너지 저하 시기는 없었다", "저하 시기를 보고하지 않은 응답", "저하 시기를 보고하지 않은 응답"),
+            Case(131, "BIP-16", "그런 시기가 있었다", "저하 시기가 있었다는 응답", "저하 시기가 있었다는 응답"),
+            Case(131, "BIP-16", "잘 모르겠다", "저하 시기 여부는 미확정", "저하 시기 여부는 미확정"),
+            Case(131, "BIP-17", "여러 변화가 같은 시기에 함께 나타났다", "같은 시기에 함께 나타났다는 시간 관계", "같은 시기에 함께 나타났다는 시간 관계"),
+            Case(131, "BIP-17", "각 변화가 서로 다른 시기에 나타났다", "서로 다른 시기에 나타났다는 시간 관계", "서로 다른 시기에 나타났다는 시간 관계"),
+            Case(131, "BIP-17", "기억하기 어렵다", "시기 관계는 미확정", "시기 관계는 미확정")
+        )
+        cases.forEach { case ->
+            val assessment = DraftAssessmentBank.byRoute(case.route)!!
+            val question = assessment.questions.single { it.id == case.questionId }
+            val options = DraftAssessmentEngine.optionsFor(assessment, question)
+            val selected = options.indexOfFirst { it.text == case.answer }
+            assertTrue("${case.questionId} option exists: ${case.answer}", selected >= 0)
+            val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            answers[assessment.questions.indexOf(question)] =
+                DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selected))
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            assertTrue("${case.questionId} general: ${case.answer}", result.generalText.contains(case.general))
+            assertTrue("${case.questionId} professional: ${case.answer}", result.professionalText.contains(case.professional))
+            if (case.answer.length >= 16) {
+                assertFalse("${case.questionId} must not repeat selected choice", result.generalText.contains(case.answer))
+                assertFalse("${case.questionId} professional must not repeat selected choice", result.professionalText.contains(case.answer))
+            }
+        }
     }
 
     @Test fun autismOverviewSeparatesNeutralTraitsFromFunctionalImpact() {
