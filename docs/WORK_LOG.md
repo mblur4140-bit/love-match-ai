@@ -17055,3 +17055,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `b8f8517a14c2ebd74ca405081bb81d7ba8634714`.
 - 결과 커밋 SHA: `089a26ff0aedbb2171cfec97d223f8e8c21c971e`.
 - 검증 상태: 전수 그래프 회귀 테스트 추가 완료. 결과 SHA의 push CI는 아직 확인 전이다. route120/127 개별 그래프 테스트 SHA `f5b7db863374bccf640a1269a5b5781d43ab9ac0`의 #3140은 마지막 확인 시 in_progress였다.
+
+
+## 2026-12-27 09:20:53.672+09:00 KST — 세 가지 안전 확인 문항에서 미우려·우려·미확정 응답 분리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·자살 사고 안전 확인 / 음주 안전 확인 / 섭식 관련 안전 확인
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.safetyGuidance / DraftAssessmentBankTest.safetyGuidanceDistinguishesNoConcernFromUncertainResponse
+- 사용자 요청/이유: 안전 확인 응답을 정확히 구분해, 위험을 보고하지 않은 응답에 불확실성 경고를 잘못 붙이거나 미확정 응답을 안전하다고 오해하게 하지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: MOOD-13, ALC-12, ATE-16의 기존 safetyGuidance는 `safetyConcern=true` 여부만 확인해 “없었다”와 “답하기 어렵다”를 같은 불확실성 문구로 처리했다. 이제 실제 선택 응답을 읽어 ① 우려가 보고되지 않음, ② 우려가 보고됨, ③ 판단 미확정의 세 경로로 나눈다. 우려 미보고는 해당 기간의 자기보고로 한정하고 점수에 합산하지 않으며, 이후 상태가 달라질 경우의 도움 요청 안내만 제공한다. 우려 있음은 기존 문항별 즉시 안전 조치, 미확정은 기존 불확실성 안내를 유지한다.
+- 테스트: 세 안전 문항 각각에서 세 응답 상태를 일반·전문 리포트 모두 검증하고, 미우려 응답이 미확정 문구로 분류되지 않으며 미확정 응답이 미우려로 분류되지 않는지 확인한다.
+- 기준 HEAD SHA: `e108726c83630e461665ecab398f271c0dfdc525`.
+- 결과 커밋 SHA: `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 그래프 metric 분리 테스트 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 completed/success; all-route graph invariant test SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144는 마지막 확인 시 in_progress였다.
