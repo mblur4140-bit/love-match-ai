@@ -1025,7 +1025,7 @@ internal object DraftAssessmentEngine {
     private fun reportReadingFrame(test: DraftTest, professional: Boolean): String? =
         assessmentSpecificReadingFrame(test, professional)?.let { frame ->
             val heading = reportVoiceHeading(test.route, professional) ?: return@let frame
-            "$heading\n${frame.substringAfter('\\n')}"
+            "$heading\n${frame.substringAfter("\n")}"
         }
 
     internal fun reportVoiceHeading(route: Int, professional: Boolean): String? =
@@ -1042,7 +1042,7 @@ internal object DraftAssessmentEngine {
                 126 -> "수면 경험과 낮 기능의 측정 범위"
                 127 -> "음주 빈도·양·맥락·안전의 분리"
                 128 -> "식사 경험·자원·안전의 측정 구분"
-                129 -> "발생 빈도와 반응时间 맥락의 구분"
+                129 -> "발생 빈도와 반응 시간 맥락의 구분"
                 130 -> "불편감·생활 영향과 사건 맥락"
                 131 -> "발생·관찰·지속·영향의 시간 지표"
                 Theme2Routes.BPD_TEST -> "감정·관계·자기 이미지의 독립 영역"
