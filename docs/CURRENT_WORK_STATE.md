@@ -528,3 +528,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 통합 CI: 문서/코드 HEAD `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`의 #3288 / `52038821830`은 마지막 확인 시 in_progress이며 Gradle compile/unit test 단계 실행 중이다. 성공으로 간주하지 않는다.
 - 남은 확인: #3288 완료 후 실패 목록을 대조한다. #3278의 9건 중 현재 명확한 문구/fixture/분포 회귀는 수정했으며, `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`의 report distinctness assertion은 남아 있을 수 있어 실제 결과를 확인한 뒤 route별 원인을 조사한다.
 - 배포 후 실제 회원 세션으로 전문 리포트 재진입을 확인해야 한다. 현재 운영 앱 설치본 반영, 실제 기기 UI, APK 패키징은 미검증이며 운영 DB 변경은 하지 않았다.
+
+
+### 14-24. 2026-12-27 최신 CI #3288 분석 및 잔여 회귀 재수정
+
+- 코드/테스트 HEAD `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`의 #3288 / `52038821830`은 Kotlin compile을 통과했고 447 tests 중 5건 실패로 종료됐다. 이전 #3278의 9건에서 4건 감소했다.
+- #3288 잔여 실패: `DraftAssessmentBankTest.everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`(일반/전문 본문 구분), `generalAndProfessionalReportsDiscloseExcludedUncertainResponses`(양극성 기간 미확정 분기), `contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices`(PAN-17/ALC-04 문구), `OneStageNarrativeContextTest.oneStageReportsConnectRepeatedDifferencesToTheNarrativeLayer`(일반 인사이트 보존), `psychopathyDistributionUsesChoiceLanguageInsteadOfAdhdExecutionLanguage`(분포 문구 기대값).
+- 추가 수정: OneStage 일반 리포트에서 일반 insight와 측정 분포가 같은 영역에 함께 있으면 하나의 영역 라벨 안에 두 문장을 병합한다. 기존 생활 장면 insight를 보존하면서 실제 선택 분포도 추가한다. 양극성 기간 특수 분기 테스트는 해당 분기가 실제 추가하는 “점수 산출에서 제외했습니다”를 기대하도록 맞췄다. PAN-17은 미발생 조건의 “최고조까지 걸리는 시간”, ALC-04는 “음주 상황을 이해하는 보조 정보” 문구로 기대값을 정합화했다. 사이코패시 분포 기대값은 실제 생성기의 “선호가 낮은 쪽과 높은 쪽으로 뚜렷하게 나뉘며” 표현으로 수정했다.
+- 관련 변경 커밋: OneStage 인사이트 병합 `a4f9671ec6f1b9754cb3dca6c3959328696dcdc1`; Draft 맥락·양극성 기대값 `aa404ecdbdbae302e17d23b747f13f33db6806fa`; 사이코패시 분포 기대값 `68e9f9e55b35338f3ba590474a5f9d6bbd926882`. 각 변경은 WORK_LOG에 즉시 append했다.
+- 최신 코드/테스트 HEAD `25dba8a29cadaf34983f84c8c627937f18f58ded`의 #3298 / `52039231031`은 마지막 확인 시 in_progress이며 Gradle compile/unit test 단계 실행 중이다. 이전 문서 HEAD #3292 / `52039051335`도 in_progress. 어느 것도 성공으로 간주하지 않는다.
+- 남은 미확인 원인: `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`의 일반/전문 본문 동일성 assertion은 아직 해결되지 않았다. #3298 결과에서 이 테스트가 계속 실패하면, 테스트 루프에 임시 route 진단 출력을 추가해 동일 본문이 발생하는 검사 ID를 확인하고 실제 전문 리포트 정보 차별성을 보완한다. 진단용 출력은 원인 확인 후 제거한다.
+- 광고 OFF 원인과 수정은 14-23 근거를 따른다. 운영 DB는 읽기 전용 조회만 수행했고 migration·설정 변경 없음. 앱 업데이트 배포·실기기 전문 리포트 재진입은 아직 검증하지 않았다.
