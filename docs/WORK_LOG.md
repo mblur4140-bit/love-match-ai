@@ -17642,3 +17642,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `c23ae33bceddb51912a04dfabb5154a85dc9067f`.
 - 결과 커밋 SHA: `ba41b48ffb24388977d220b70679b9c68893062d`.
 - 검증 상태: 문서 append 및 작업 로그 저장 확인. 전체 CI는 실패 상태이며 최신 HEAD CI는 대기 중.
+
+
+## 2026-12-27T10:33:51.352+09:00 KST — OneStage 분포 해석의 우선순위 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 서술 및 근거 분포
+- 작은 세부 모듈: app/src/main/java/com/lovematchai/OneStageAssessment.kt
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 광고 OFF 전문 리포트 수정 검증 뒤 ACTIVE 21개 리포트 회귀 실패를 원인에 맞게 정리한다.
+- 변경 내용: 동일 영역에 일반 패턴 요약과 측정 분포가 함께 있을 때 기존 로직은 일반 요약이 존재한다는 이유만으로 실제 분포 해석을 버렸다. 측정 분포를 우선 노출하고 중복되는 일반 요약만 제외하도록 조정했다.
+- 기준 HEAD SHA: `ba41b48ffb24388977d220b70679b9c68893062d`.
+- 결과 커밋 SHA: `91da753be4d1ccc50a659a0bc98f8c41c902a511`.
+- 검증 상태: 소스 diff를 검토했다. CI 재실행 전이며 테스트 통과를 주장하지 않는다.
