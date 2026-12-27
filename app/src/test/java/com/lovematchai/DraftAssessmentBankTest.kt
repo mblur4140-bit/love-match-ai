@@ -867,11 +867,11 @@ class DraftAssessmentBankTest {
 
     @Test fun symptomBehaviorStoryLevelKeepsTheSelfReportBoundaryAcrossAllBands() {
         val expected = listOf(
-            0.0 to "이번 응답에서는 이 행동 경험이 거의 나타나지 않았어요.",
-            1.0 to "이번 응답에서는 이 행동 경험이 드물게 나타났어요.",
-            2.0 to "이번 응답에서 이 행동 경험은 중간 수준으로 나타났어요.",
-            3.0 to "이번 응답에서는 이 행동 경험이 비교적 자주 나타났어요.",
-            4.0 to "이번 응답에서는 이 행동 경험이 여러 생활 장면에서 자주 나타났어요."
+            0.0 to "이 행동 경험은 거의 나타나지 않는 편이에요.",
+            1.0 to "이 행동 경험은 드물게 나타나는 편이에요.",
+            2.0 to "이 행동 경험은 중간 수준으로 나타나요.",
+            3.0 to "이 행동 경험은 비교적 자주 나타나는 편이에요.",
+            4.0 to "이 행동 경험은 여러 생활 장면에서 자주 나타나는 편이에요."
         )
         expected.forEach { (signal, sentence) ->
             assertEquals(
@@ -887,7 +887,7 @@ class DraftAssessmentBankTest {
         val text = DraftAssessmentEngine.storyLevel(
             1.0, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.ENDORSED_BEHAVIOR
         )
-        assertTrue(text.contains("이번 응답에서는 이 행동 경험이 드물게 나타났어요."))
+        assertTrue(text.contains("이 행동 경험은 드물게 나타나는 편이에요."))
         assertFalse(text.contains("보고한 정도"))
         assertFalse(text.contains("응답은 적은 편"))
         for (meaning in listOf(
@@ -1091,7 +1091,7 @@ class DraftAssessmentBankTest {
             assertFalse("${test.title}: professional report must not expose internal signal jargon",
                 result.professionalText.contains("응답 신호"))
             assertFalse("${test.title}: reports must not describe the item-analysis process",
-                result.generalText.contains("문항에 따라 차이가 크게 나타나요") ||
+                result.generalText.contains("세부 주제에 따라 차이가 크게 나타나요") ||
                     result.generalText.contains("여러 문항에서 비슷한 수준으로 모여 있어요"))
             assertFalse(result.professionalText.contains("질문 태그:"))
             assertFalse(result.professionalText.contains("선택 응답:"))
