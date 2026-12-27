@@ -17117,3 +17117,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `3d189c58d65c741be47dc204ccc6b94081aee375`.
 - 결과 커밋 SHA: `0bfe05e048676ef449b27b67a96aed08de0b7c86`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. all-route graph invariant test SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 completed/success; safety response SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146은 마지막 확인 시 in_progress였다.
+
+
+## 2026-12-27 09:24:38.507+09:00 KST — 미우려 안전 응답도 리포트에 반영하고 최근 자해 사고 지원 안내 강화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·기분 변화 검사 / 음주 습관 검사 / 식습관·섭식 패턴 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentEngine.analyze safetyContext selection / DraftAssessmentScoring.safetyGuidance MOOD-13 / DraftAssessmentBankTest.safetyGuidanceDistinguishesNoConcernFromUncertainResponse
+- 사용자 요청/이유: 세 안전 문항에서 미우려·우려·미확정 응답을 구분하고, 답변 상태와 맞는 안내를 실제 결과에 표시한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 안전 응답을 리포트에 전달하는 `safetyContext`가 우려 있음 또는 미확정만 포함해, 미우려 답변은 새로 작성한 안내 분기에 도달하지 못하던 결함을 수정했다. 답변된 모든 SAFETY_CHECK 항목을 일반·전문 리포트에 전달하되, 실제 우려가 보고된 항목만 기존 `safetyFlags`로 유지한다. 따라서 미우려 안내는 보고된 기간에 한정해 표시되고 위험 신호로 오인되지 않는다. MOOD-13 우려 응답은 최근 2주 내 생각이 있었다면 현재는 괜찮더라도 가능한 한 빨리 의료진/정신건강 전문가와 안전 계획을 상의하도록 안내하고, 현재 지속/즉각 위험 시의 긴급 지원 경로도 함께 제시한다. 세 안전 문항의 미우려·우려·미확정 분기 테스트를 유지하고 MOOD-13의 최근 보고 후속 지원 문구를 검증한다.
+- 기준 HEAD SHA: `587909850b068a78d67bc5ef11dabfbec5888aeb`.
+- 결과 커밋 SHA: `80d85851e7b454d3db33495bd5df6b73bec67dad`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 선행 안전 분기 SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442` #3146 및 후속 HEAD #3147은 safety no-concern assertion 1건 실패로 확인했다. 원인은 no-concern 응답이 safetyContext에서 제외되던 것이며, 본 수정에서 실제 전달 경로를 보완한다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
