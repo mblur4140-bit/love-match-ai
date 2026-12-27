@@ -18403,3 +18403,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `08259f0f5aa7f779f5d0897739882488ebed15df`.
 - 수정 커밋 SHA: `b2da35c4b93a7f8185a74202178f14820e772791`.
 - 검증 상태: 원인 수정 저장 확인. 수정 HEAD CI 재실행 대기.
+
+
+## 2026-12-27T11:27:26+09:00 KST — OneStage CI 실패 원인 및 재검증 포인터 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패시 결과 리포트
+- 대형 기능 모듈: OneStage 검사별 분석·전문 그래프·회귀 검증
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-31, RESUME 재개 포인터
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 실제 CI 실패와 수정, 아직 대기 중인 재검증 상태를 다음 세션에서 혼동 없이 이어간다.
+- 변경 내용: 첫 CI의 10개 Kotlin interpolation 오류 원인과 수정 SHA, 중립 fixture 변경, 최신 CI 진행 상태, 기존 동일 평균·분포 차이 테스트 및 다음 검증 순서를 기록했다.
+- 기준 HEAD SHA: `35e9069c6364735fce796f7c50fc32871cef7e21`.
+- 결과 커밋 SHA: `c0fd7392a155cb61789e4250af3ada307370b784`.
+- 검증 상태: 상태 문서 저장 확인. 코드/테스트 최신 CI `52045019878`은 마지막 조회 시 in_progress.
