@@ -473,7 +473,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
     if (insights.isEmpty()) return
     NeonPanel(accent = accent) {
         Text("궁금했던 3가지, 내 결과로 답하기", color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-        Text("검사별 대중 기대 질문을 실제 응답 근거와 연결했습니다. 일반 인구 규준이 확인되지 않은 수치는 자체 척도 안의 위치이며, 인구 백분위가 아닙니다.",
+        Text("검사별 대중 기대 질문을 실제 응답 근거와 연결했습니다. 현재 동일 도구·버전·채점법에 적용할 검증된 일반 인구 규준이 등록되지 않아 인구 평균·백분위는 표시하지 않습니다. 0–4 비율은 자체 척도 범위 대비이며 인구 백분위가 아닙니다.",
             color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
     insights.forEach { insight ->
