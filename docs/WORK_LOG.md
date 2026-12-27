@@ -23395,3 +23395,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `14c138b2d0180a38f48ac6abdaa66ba91a0e3c1c`.
 - 결과 소스 커밋 SHA: `9b945e91e7807bf6ccbf99a93ebe93efd99dbeb9`.
 - 검증 상태: 소스 변경 저장 완료. 테스트 fixture 추가 및 최신 SHA CI 검증은 아직 수행 전. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:03:18 KST — 63개 Q&A 개인화·제한 근거 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 전문 리포트 질문별 응답 근거·생활 적용
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.applicationQuestionUsesItsOwnAnswersAndShowsQuestionScopedMeasures`, `applicationNarrativeChangesWhenTheSelectedResponsePatternChanges`, `panicAndTraumaQuestionTwoRetainLimitedEvidenceWithoutInventingPatterns`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Q3 답변이 실제 선택 범주 변화에 반응하는지, Q3에 질문별 측정값이 제공되는지, 공황·외상 Q2의 1~2개 점수화 응답과 맥락 문항을 과장 없이 다루는지 검증한다.
+- 변경 내용: 스트레스 회복 자원 Q3의 높은/낮은 선택 분포에 따라 답변이 달라지고 해당 질문의 직접 측정 카드가 표시되는 테스트를 추가했다. 공황·외상 Q2는 점수화 응답과 점수 제외 맥락 기록이 분리되며, 근거가 부족할 때 비교·패턴·측정 카드를 만들지 않는지 확인한다.
+- 기준 커밋 SHA: `9b945e91e7807bf6ccbf99a93ebe93efd99dbeb9`.
+- 결과 테스트 커밋 SHA: `fe8c51a11e2e029e2f90efb62fdef4cb49f6544a`.
+- 검증 상태: 테스트 소스 저장 완료. CI 및 전체 테스트 실행 전. APK·실기기 QA 미실시.
