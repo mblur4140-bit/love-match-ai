@@ -320,6 +320,11 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("정보 사이의 관계와 가능성을 먼저 연결하는 시선"))
         assertTrue(result.professionalText.contains("네 축 조합과 해석 범위"))
         assertTrue(result.professionalText.contains("독립적인 선호 차원"))
+        assertTrue(result.generalText.contains("방식을 편안하게 여기고"))
+        assertTrue(result.generalText.contains("시선을 우선하는 경향"))
+        assertTrue(result.professionalText.contains("방식을 선호하는 경향"))
+        assertFalse(result.generalText.contains("시선가"))
+        assertFalse(result.generalText.contains("방식가"))
         assertFalse(result.professionalText.contains("하나의 합산 점수"))
     }
 
@@ -345,6 +350,12 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("주의 유지와 정보 정리는 서로 다른 단계"))
         assertTrue(result.professionalText.contains("실행 단계별 연결과 측정 경계"))
         assertTrue(result.professionalText.contains("하나의 총점이나 우열 순위로 합산하지 않습니다."))
+        assertTrue(result.generalText.contains("범위입니다."))
+        assertTrue(result.professionalText.contains("범위입니다."))
+        assertFalse(result.generalText.contains("범위 입니다"))
+        assertFalse(result.professionalText.contains("범위 입니다"))
+        assertFalse(result.generalText.contains("범위, 반응 전 멈춤"))
+        assertFalse(result.professionalText.contains("범위, 반응 전 멈춤"))
         assertFalse(result.generalText.contains("영역 간 비교"))
     }
 
