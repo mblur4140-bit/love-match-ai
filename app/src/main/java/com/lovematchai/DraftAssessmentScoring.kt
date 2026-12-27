@@ -1597,7 +1597,9 @@ internal object DraftAssessmentEngine {
 
     private fun ordinalNarrativeMedian(domain: DraftDomainResult): Double? {
         val isOrdinalReportFacet = domain.evidence.any { evidence ->
-            evidence.questionId.startsWith("SOC-") ||
+            evidence.questionId.startsWith("MOOD-") ||
+                evidence.questionId.startsWith("ANX-") ||
+                evidence.questionId.startsWith("SOC-") ||
                 evidence.questionId.startsWith("SE-") ||
                 evidence.questionId.startsWith("TR-") ||
                 evidence.questionId.startsWith("BO-") ||
@@ -1621,7 +1623,7 @@ internal object DraftAssessmentEngine {
             .sorted()
             .toList()
         if (sorted.isEmpty()) return null
-        // All three report families use ordered categories; an even count takes the lower median.
+        // These report families use ordered categories; an even count takes the lower median.
         return sorted[(sorted.size - 1) / 2]
     }
 
