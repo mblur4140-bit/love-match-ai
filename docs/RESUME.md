@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `ffa8584fed148452c17558313d4029addeb6c6f0` (2026-12-28 00:38 KST; CURRENT_WORK_STATE 14-102, REPORT_21_EXECUTION_PLAN, WORK_LOG 갱신 포함). 최신 코드·테스트 SHA `b42e12b74435b5b17aea85d40eeb192c37bf4312`의 Theme 2 validation run 4090 / `52130869326` completed/success; canonical source 및 `:app:testDebugUnitTest` 성공, `BUILD SUCCESSFUL in 1m 36s`. 문서 HEAD `ffa8584`의 run 4101 / `52131514873`은 queued이며 별도 확인 대상이다. 이전 run 4080/4084의 4개 오래된 장면 기대값 실패는 실제 생성 문장으로 정합화해 run 4090에서 통과했다. APK 패키징 없음. 상세는 CURRENT_WORK_STATE 14-102 및 WORK_LOG 최신 항목.
+- 마지막 확인 live HEAD: `999abe3ba1f564387db4fe5b1808678329cf938c` (2026-12-28 01:41:55 KST; 코드/테스트 변경). Theme 2 validation #4153 / `52139352320` queued. 직전 live HEAD `6efe92ca42606d8495aad7fa6dd2b81795f998b2`의 #4152 / `52137387706` completed/success. 현재 문서 업데이트 후 HEAD는 live 조회한다. APK 패키징 없음. 상세 CURRENT_WORK_STATE 14-103.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-ACTIVE 21개 검사(OneStage 114–116, Draft 118–135)의 일반·전문 리포트 완결을 계속 진행한다. Draft 일반판 18개 첫 문장 고유성을 확인했고, route123–126/128의 부정 교정형 도입 반복을 다섯 가지 서로 다른 장면·대비·시간대 진입으로 분산했다. 전문 영역 장면 52개 facet의 단일 ‘때의 경험을 살펴봅니다’ 종결을 4개 결정적 문장 구조로 분산하고 회귀 테스트를 추가했다. 코드·테스트 SHA b42e12b의 run 4090은 completed/success로 전체 `:app:testDebugUnitTest`가 통과했다. 최신 문서 HEAD ffa8584의 run 4101은 queued다. 실제 42개 본문 전체의 문단 전개·문장 호흡·전문 추가 가치 사람 검수, OneStage 3개 포함 전체 최종 승인, 그래프/화면 QA는 미완료다. 상세 CURRENT_WORK_STATE 14-102 및 REPORT_21_EXECUTION_PLAN.md.
+사용자가 다시 명시한 다섯 문장력 기준(도입, 해석 전개, 호흡, 구체적 장면, 검사별 목소리)을 ACTIVE 21개 일반·전문 리포트에 적용한다. Draft 18개 일반 프레임의 반복 마무리를 재작성하고 전문 측정 경계의 중복을 줄였다. 감정 표현(133) 4개 영역×5단계의 근거 조건부 고유 서술과 3개 회귀 테스트를 추가했다. 최신 코드/테스트 SHA `999abe3ba1f564387db4fe5b1808678329cf938c`의 #4153은 대기 상태다. 전체 42개 본문 사람 검수, OneStage 3종 및 그래프/실기기 QA는 미완료다.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -49,14 +49,11 @@ ACTIVE 21개 검사(OneStage 114–116, Draft 118–135)의 일반·전문 리�
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD와 해당 SHA의 push CI를 다시 확인한다. 기록된 마지막 성공은 `cdd8cdc0d0fee28077cce9dff316012d36f323d5`의 run 4014 / `52120476598`; 최신 HEAD `182c4cb7976e3dab9776a5c7f8845360c4cb20a8`는 다음 조회에서 확인한다.
-2. `docs/CURRENT_WORK_STATE.md` 14-101, `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D, `docs/WORK_LOG.md` 최신 기록을 확인한다.
-3. 코드·테스트 SHA `b42e12b74435b5b17aea85d40eeb192c37bf4312`의 run 4090 / `52130869326`은 completed/success를 확인했다. 현재 문서 HEAD `ffa8584fed148452c17558313d4029addeb6c6f0`의 run 4101 / `52131514873` queued 결과를 확인한다.
-4. 최신 문서 HEAD CI가 완료되면 21개 검사별 일반·전문 42개 본문을 다시 검수해 두 번째 문장 이후의 해석 전개·문장 길이/호흡·구체적 장면·검사별 어조·전문판 추가 정보 가치를 비교한다. ‘지표 설명→의미→주의사항’ 고정 전개와 ‘나누어 살펴봐요’ 종결 반복을 찾는다.
-5. 전문판의 추가 정보 가치, 특별 발견의 구체성, 제목·본문·요약·그래프의 정합성, 응답 근거량·측정 단위·안전 경계를 함께 검수한다.
-5. 실제 데이터가 부족한 검사만 기존 태그·문항이 충분한지 판정하고, 필요한 경우에만 주제별 추가 질문을 설계한다. 질문·선택지·점수 체계는 근거 없이 변경하지 않는다.
-6. 재현 가능한 문장 결함은 최소 수정·회귀 테스트로 닫고, 3개 독립 작업 단위 후 CI/브랜치/로그를 통합 확인한다.
-7. `docs/CURRENT_WORK_STATE.md`, 이 문서, 실행계획을 최신 상태로 갱신한다. APK 패키징·실기기 QA는 별도 요청 전 수행하지 않는다.
+1. live `theme2-current` HEAD와 해당 SHA의 push CI를 재확인한다. 직전 HEAD `6efe92ca42606d8495aad7fa6dd2b81795f998b2` #4152 success; 최신 소스 SHA `999abe3ba1f564387db4fe5b1808678329cf938c` #4153 / `52139352320` queued는 완료 여부를 확인한다.
+2. `docs/CURRENT_WORK_STATE.md` 14-103과 `docs/WORK_LOG.md` 최신 항목 및 `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D를 읽는다.
+3. CI 실패가 있으면 실패 step/artifact 및 assertion을 확인해 원인을 수정한다. 최신 21개 일반·전문 42개 합성 fixture 출력을 다시 수집해 도입·전개·호흡·구체성·주제별 목소리와 전문판 정보 가치를 검수한다.
+4. 감정 표현의 조건부 facet 서술(충분하고 일관된 근거에서만)을 다른 ACTIVE 검사에 맞게 확장할 필요성을 평가한다. 근거 없는 설명·동일한 템플릿 변형·진단적 해석은 금지한다. 기존 태그로 부족한 발견만 질문/태그 보완 여부를 판단한다.
+5. 그래프·본문·측정 의미·안전 정합성 및 실제 출력 품질을 확인하고 회귀 테스트와 WORK_LOG, CURRENT_WORK_STATE, RESUME 정보를 갱신한다. APK/실기기 QA는 별도 요청 전 미수행.
 
 ## 최신 감사 추가 사항
 

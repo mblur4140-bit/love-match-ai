@@ -22678,3 +22678,30 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 두 문장 구조의 `$metric입니다`를 `\${metric}입니다`로 변경해 metric 변수 보간을 명확히 했다. 문장 내용과 측정값은 바꾸지 않았다.
 - 결과 커밋: `b3cb82050b22670d63ae6af4abe2077f443e0908`.
 - 검증 상태: CI run 4149는 컴파일 단계 실패(조사 보간 오류). 수정 커밋 후 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:41:55 KST — 18개 Draft 읽기 흐름·전문 경계 중복·감정 표현 영역 고유 서술
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 중 Draft 18개 일반/전문 리포트(118–135), 특히 감정 표현(133), 내 리포트(11)의 새 결과.
+- 대형 기능 모듈: 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `assessmentSpecificReadingFrame`, `domainNarratives`, `professionalNarrative`, `domainNarrative`, `professionalDomainEvidenceSummary`, `emotionResourceVoice`, DraftAssessmentBankTest의 세 신규 회귀 테스트.
+- 사용자 요청/이유: 첫 문장 및 해석 반복, 문장 호흡, 비유·구체성, 검사 고유 목소리의 부족을 개선한다. 실제 소스의 동일 마무리/측정 경계 반복과 감정 표현 영역 공통 서술 확인.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경: 18개 일반판 도입 후속 문장에 주제별 상호 관계·생활 장면·호흡 적용; 동일 전문 측정 경계 1회 출력, 계산·근거 수 보존; 메타 서술 2종 제거; EMO 4 facet×5단계 고유 서술과 3개 실제 생성 경로 회귀 테스트 추가. EMO 특화는 3개 이상, 근거 75% 이상, 값 범위 1 이하에만 적용. 기존 질문·점수·안전·저장 데이터는 수정하지 않음.
+- 기준 커밋: `6efe92ca42606d8495aad7fa6dd2b81795f998b2`. 결과 커밋: `999abe3ba1f564387db4fe5b1808678329cf938c`.
+- 검증 상태: 기준 SHA #4152 completed/success, 이전 보간 수정 #4151 completed/success. 신규 소스/test #4153 / 52139352320 queued. 정적 대조와 브랜치 반영 확인; 실행 성공은 미확인. APK 패키징 없음.
+
+### 2026-12-28 01:41:55 KST — 리포트 묶음 재개 문서 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 현재 작업 묶음 및 계획 추적 문서.
+- 대형 기능 모듈: 세션 재개, 리포트 우선 완결.
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-103, RESUME 상단 포인터/마지막 작업/다음 단계, REPORT_21_EXECUTION_PLAN 마지막 NEXT ACTION.
+- 사용자 요청/이유: 위 코드 변경·CI 상태 및 남은 42개 실제 출력 검수의 정확한 재개 지점 보존.
+- 기준 커밋: `999abe3ba1f564387db4fe5b1808678329cf938c`. 정확한 변경 blob 쌍(기준→결과):
+  - `docs/CURRENT_WORK_STATE.md`: `bd3210f990c86bd76ec55b0eec6ff3dfdaa44a28` → `8e1c689b58c01456c7e1b604d769e7dbe3753125`.
+  - `docs/RESUME.md`: `93dd56c562625e9fa64d82cb0fa0be96e58090da` → `9c70b36db9f518ebcebf24b720ca1a265d8f178d`.
+  - `docs/REPORT_21_EXECUTION_PLAN.md`: `49ecf83c19dbdf452116217d3a002b3fda7b0475` → `19c98408a0fc01e511966bf7154db6966b59bfea`.
+  - `docs/WORK_LOG.md`: 현재 두 항목만 append; 기존 원장 보존.
+- 검증: 상태 문서 내 source SHA/run 일치 확인, 문서 포함 최종 HEAD CI 추후 확인. 42개 전체 검수·실기기·APK 미수행.
