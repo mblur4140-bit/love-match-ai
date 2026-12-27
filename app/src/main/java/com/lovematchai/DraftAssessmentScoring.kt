@@ -457,8 +457,8 @@ internal object DraftAssessmentEngine {
                 DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "경험의 빈도·불편·생활 영향에 관한 자기보고"
                 DraftSignalMeaning.PERSONAL_RESOURCE -> "개인이 활용하거나 경험하는 심리적 자원·기술에 관한 자기보고"
                 DraftSignalMeaning.PATTERN_ENDORSEMENT -> "특정 경험·선호 패턴에 대한 동의 정도이며 좋고 나쁨의 점수가 아님"
-                DraftSignalMeaning.CONTEXT_ONLY -> "개별 맥락을 설명하기 위한 응답이며 점수에 합산하지 않음"
-                DraftSignalMeaning.SAFETY_CHECK -> "안전 확인 응답이며 점수에 합산하지 않음"
+                DraftSignalMeaning.CONTEXT_ONLY -> "개별 맥락을 설명하기 위한 정보이며 점수에 합산하지 않음"
+                DraftSignalMeaning.SAFETY_CHECK -> "안전 확인 정보이며 점수에 합산하지 않음"
             }
         ))
     }
@@ -758,7 +758,7 @@ internal object DraftAssessmentEngine {
         120 -> "강박 관련 경험을 살펴본 결과로, 강박장애 여부는 전문가 평가가 필요합니다."
         121 -> "사회적 긴장과 회피 경험을 정리한 결과이며, 진단을 대신하지 않습니다."
         122 -> "관계 경험은 상대와 관계의 맥락에 따라 달라질 수 있습니다."
-        123 -> "자기평가에 관한 현재 응답을 반영하며, 고정된 성격을 뜻하지 않습니다."
+        123 -> "자기평가 방식은 상황과 경험에 따라 달라질 수 있으며, 고정된 성격을 뜻하지 않습니다."
         124 -> "최근 부담에 관한 자기보고 결과로, 스트레스의 원인을 진단하지 않습니다."
         125 -> "선택한 역할에서의 경험을 반영하며, 다른 역할이나 시기에는 다를 수 있습니다."
         126 -> "수면 경험을 정리한 결과입니다. 문제가 이어지면 의료진과 상의하세요."
@@ -771,7 +771,7 @@ internal object DraftAssessmentEngine {
         Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 표현하는 방식에 관한 자기이해 결과입니다."
         Theme2Routes.EMPATHY_TEST -> "공감 방식은 관계와 상황에 따라 달라질 수 있습니다."
         Theme2Routes.AUTISM_TEST -> "발달 특성에 관한 자기보고 결과로, 진단은 발달력과 전문가 평가를 통해 확인해야 합니다."
-        else -> "자기보고 응답을 정리한 결과이며, 전문적인 진단을 대신하지 않습니다."
+        else -> "이 결과는 자기이해를 위한 참고 자료이며, 전문적인 진단을 대신하지 않습니다."
     }
 
     fun analyze(test: DraftTest, answers: List<Int>, selectedContext: String? = null): DraftAssessmentResult {
@@ -955,7 +955,7 @@ internal object DraftAssessmentEngine {
                     "없었다" ->
                         "최근 2주 동안 해당 생각이 없었다는 점은 현재의 안전 확인 정보로만 다룹니다. 이는 이후의 안전을 보장하지 않으며, 걱정이 생기면 신뢰하는 사람이나 전문가에게 알려 주세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청해요."
                     else ->
-                        "현재 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다. 스스로를 다치게 할 생각이 이어지거나 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 알리세요. 즉각적인 위험이 있으면 112·119, 가까운 응급실 또는 자살예방상담전화 109(24시간)에 도움을 요청하세요."
+                        "현재 안전 여부가 불확실한 경우는 위험이 없다는 뜻이 아닙니다. 스스로를 다치게 할 생각이 이어지거나 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 알리세요. 즉각적인 위험이 있으면 112·119, 가까운 응급실 또는 자살예방상담전화 109(24시간)에 도움을 요청하세요."
                 })
             }
             if ("ALC-12" in questionIds) {
@@ -966,7 +966,7 @@ internal object DraftAssessmentEngine {
                     "없었다" ->
                         "최근 12개월 동안 음주와 관련한 안전 우려는 일반 점수와 분리해 안전 정보로만 다룹니다. 음주 후 운전이나 기계 조작을 피하는 기본 안전 원칙은 유지해 주세요."
                     else ->
-                        "음주 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다. 음주 후 운전이나 기계 조작은 피하고, 사고·부상 또는 음주 조절에 관한 걱정이 있다면 의료진이나 중독 관련 전문기관과 상의하세요."
+                        "음주 관련 안전 여부가 불확실한 경우는 위험이 없다는 뜻이 아닙니다. 음주 후 운전이나 기계 조작은 피하고, 사고·부상 또는 음주 조절에 관한 걱정이 있다면 의료진이나 중독 관련 전문기관과 상의하세요."
                 })
             }
             if ("ATE-16" in questionIds) {
@@ -977,12 +977,12 @@ internal object DraftAssessmentEngine {
                     "없었다" ->
                         "최근 4주 동안 몸을 해칠 수 있는 섭식 행동은 확인되지 않았으며, 이 정보는 안전 확인에만 활용합니다. 건강이 걱정되거나 관련 행동이 새로 나타나면 의료·정신건강 전문가와 상의해 주세요."
                     else ->
-                        "섭식 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다. 구토 유도·하제 사용·장시간 금식·과도한 운동이 있었거나 건강이 걱정된다면 의료·정신건강 전문가와 상의하세요. 응급 증상이 있으면 즉시 진료를 받으세요."
+                        "섭식 관련 안전 여부가 불확실한 경우는 위험이 없다는 뜻이 아닙니다. 구토 유도·하제 사용·장시간 금식·과도한 운동이 있었거나 건강이 걱정된다면 의료·정신건강 전문가와 상의하세요. 응급 증상이 있으면 즉시 진료를 받으세요."
                 })
             }
         }
         return guidance.ifEmpty {
-            listOf("일부 응답은 일반 영역 점수와 분리해 안전 확인 정보로 살펴봤습니다. 현재 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
+            listOf("일부 안전 정보는 일반 영역 점수와 분리해 다룹니다. 현재 안전이 걱정된다면 의료·정신건강 전문가 또는 지역 지원기관에 도움을 요청해 주세요.")
         }.joinToString("\n")
     }
 
@@ -1007,9 +1007,9 @@ internal object DraftAssessmentEngine {
             }
         if (uncertainCount == 0) return null
         return if (professional) {
-            "점수화되지 않은 ${uncertainCount}개 응답은 영역 점수에서 제외했습니다."
+            "점수화되지 않은 ${uncertainCount}개 항목은 영역 점수에서 제외했습니다."
         } else {
-            "점수화되지 않은 ${uncertainCount}개 응답은 영역 점수에서 제외했어요."
+            "점수화되지 않은 ${uncertainCount}개 항목은 영역 점수에서 제외했어요."
         }
     }
 
@@ -1036,7 +1036,7 @@ internal object DraftAssessmentEngine {
                 append("\n\n")
             }
         } else {
-            append("점수화할 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.\n\n")
+            append("점수화할 근거가 충분하지 않아 영역별 특징을 정리하기 어렵습니다.\n\n")
         }
 
         if (patternText.isNotEmpty()) {
@@ -1155,7 +1155,7 @@ internal object DraftAssessmentEngine {
         Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 이름 붙이는 과정, 타인에게 표현하는 방식, 표현을 조절하는 방식을 구분합니다."
         Theme2Routes.EMPATHY_TEST -> "타인의 관점을 이해하는 과정, 정서적 공감, 공감 상황의 부담, 행동과 경계를 나누어 살펴봅니다."
         Theme2Routes.AUTISM_TEST -> "사회적 의사소통의 부담, 변화 적응과 감각 경험을 살펴보되, 구조화된 안내 선호·깊은 관심·반복 활동처럼 그 자체로 장애를 뜻하지 않는 특성과 실제 생활 영향은 구분합니다. 발달 시기와 여러 환경에서의 기능 영향도 별도로 고려합니다."
-        else -> "각 영역의 응답을 측정 주제와 기준 기간에 맞춰 종합합니다."
+        else -> "각 영역은 측정 주제와 기준 기간에 맞춰 해석합니다."
     }
 
     private fun domainFocus(domain: String): String = when {
@@ -1451,7 +1451,7 @@ internal object DraftAssessmentEngine {
                 EvidenceMetric.DIRECTIONAL_PREFERENCE -> listOf(
                     "이런 선택 방향이 자신과 맞는 순간은 많지 않았어요.",
                     "이 선택 방향에 대한 선호는 낮은 편이었어요.",
-                    "선호에 관한 응답은 중간 범위로 나타났어요.",
+                    "선호는 중간 범위로 나타났어요.",
                     "대체로 이 선택 방향이 자신과 잘 맞았어요.",
                     "여러 상황에서 이 선택 방향이 자연스럽게 드러났어요."
                 )[band]
@@ -1605,22 +1605,22 @@ internal object DraftAssessmentEngine {
             DraftSignalMeaning.SYMPTOM_EXPERIENCE -> if (professional) {
                 "해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."
             } else {
-                "이번 응답은 해당 경험의 보고 수준을 보여주는 단서예요."
+                "해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."
             }
             DraftSignalMeaning.PERSONAL_RESOURCE -> if (professional) {
                 "활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."
             } else {
-                "이번 응답은 활용 가능한 자원이나 기술에 관한 단서예요."
+                "활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."
             }
             DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (professional) {
                 "특정 경험이나 선호 패턴은 아직 일부 장면에서만 뚜렷합니다."
             } else {
-                "이번 응답은 특정 경험이나 선호 패턴에 관한 단서예요."
+                "특정 경험이나 선호 패턴은 아직 일부 장면에서만 뚜렷합니다."
             }
             else -> if (professional) {
                 "이 영역의 특징을 판단하기에는 근거가 제한적입니다."
             } else {
-                "이번 응답에서 확인된 단서예요."
+                "이 영역의 특징을 판단하기에는 근거가 제한적이에요."
             }
         }
         return if (professional) {
@@ -1644,9 +1644,9 @@ internal object DraftAssessmentEngine {
         }
         if (domain.meanScore == null) {
             return if (professional) {
-                "${focus}에 관한 응답은 확인됐지만 점수화 가능한 동의 수준을 산출할 수 없습니다. 미확정 응답은 낮은 동의나 특성의 부재를 뜻하지 않습니다. 구체적인 발달 이력·주변 관찰·기능 영향을 별도로 확인해야 합니다."
+                "${focus}에 관한 정보만으로는 점수화 가능한 동의 수준을 산출할 수 없습니다. 미확정 정보는 낮은 동의나 특성의 부재를 뜻하지 않습니다. 구체적인 발달 이력·주변 관찰·기능 영향을 별도로 확인해야 합니다."
             } else {
-                "${focus}에 관한 응답은 확인됐지만 동의 수준을 판단할 수 있는 점수는 없어요. 미확정 응답을 동의가 낮거나 그런 특성이 없다는 뜻으로 해석하지 않아요. 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+                "${focus}에 관한 정보만으로는 동의 수준을 판단할 수 있는 점수가 부족해요. 미확정 정보를 동의가 낮거나 그런 특성이 없다는 뜻으로 해석하지 않아요. 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
             }
         }
         val mean = domain.meanScore
@@ -1669,13 +1669,13 @@ internal object DraftAssessmentEngine {
             else -> "모든 생활 환경에서의 일관성을 확정할 수는"
         }
         val excludedNote = (domain.answered - domain.scoredCount).takeIf { it > 0 }?.let {
-            if (professional) " 점수화되지 않은 ${it}개 응답은 평균에서 제외했습니다."
-            else " 점수화되지 않은 ${it}개 응답은 평균에 넣지 않았어요."
+            if (professional) " 점수화되지 않은 ${it}개 항목은 평균에서 제외했습니다."
+            else " 점수화되지 않은 ${it}개 항목은 평균에 넣지 않았어요."
         }.orEmpty()
         return if (professional) {
             "${focus}에 관한 동의 수준은 $level 나타났습니다.$excludedNote 이는 중립적 특성의 발달 맥락을 살펴보는 자기보고이며, 생활 기능의 어려움이나 진단을 뜻하지 않습니다. $evidenceScope $limitation 없으므로 구체적인 발달 이력·주변 관찰·기능 영향을 함께 검토해야 합니다."
         } else {
-            "${focus}에 관한 동의는 $level 나타났어요.$excludedNote 이 응답은 중립적 특성을 이해하는 발달 맥락의 단서이지, 생활 기능의 어려움이나 장애를 뜻하지는 않아요. $evidenceScope $limitation 없으므로 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
+            "${focus}에 관한 동의는 $level 나타났어요.$excludedNote 이는 중립적 특성을 이해하는 발달 맥락의 단서이지, 생활 기능의 어려움이나 장애를 뜻하지는 않아요. $evidenceScope $limitation 없으므로 주변 관찰과 실제 생활 영향을 함께 살펴야 해요."
         }
     }
     private fun contextOnlyNarrative(domain: DraftDomainResult, professional: Boolean): String {
@@ -1714,7 +1714,7 @@ internal object DraftAssessmentEngine {
                         else
                             "별도의 기분·에너지 저하 시기에 관한 정보는 점수에 더하지 않는 시간 맥락이에요. 이를 기분 변화의 부재나 진단의 근거로 확대하지 않아요."
                         "그런 시기가 있었다" -> if (professional)
-                            "별도의 기분·에너지 저하 시기가 있었다는 응답은 점수에 합산하지 않는 시간 맥락입니다. 해당 시기의 지속 기간과 생활 영향은 별도 근거로 검토해야 합니다."
+                            "별도의 기분·에너지 저하 시기는 점수에 합산하지 않는 시간 맥락입니다. 해당 시기의 지속 기간과 생활 영향은 별도 근거로 검토해야 합니다."
                         else
                             "별도의 기분·에너지 저하 시기가 있었다는 응답은 점수에 더하지 않는 시간 맥락이에요. 그 시기의 지속 기간과 생활 영향은 따로 살펴봐요."
                         "잘 모르겠다" -> if (professional)
@@ -1749,7 +1749,7 @@ internal object DraftAssessmentEngine {
                 val selected = domain.evidence.filter { it.questionId == "PAN-16" }.flatMap { it.selectedTexts }
                 when {
                     "해당 없음" in selected -> if (professional) {
-                        "특정 촉발 요인을 확인하지 않은 응답은 비점수화 맥락 정보입니다. 이를 반응의 원인이 없었다는 확정이나 다른 요인의 증거로 확대하지 않습니다."
+                        "특정 촉발 요인에 관한 정보는 비점수화 맥락 정보입니다. 이를 반응의 원인이 없었다는 확정이나 다른 요인의 증거로 확대하지 않습니다."
                     } else {
                         "특정 촉발 요인을 확인하지 않은 응답은 점수에 더하지 않는 맥락 정보예요. 다른 원인이 있었다고 추정하지 않아요."
                     }
@@ -1771,7 +1771,7 @@ internal object DraftAssessmentEngine {
                     .flatMap { it.selectedTexts }
                 when {
                     selectedTexts.any { it == "갑작스러운 불안 경험이 없었다" } -> if (professional) {
-                        "해당 기간에 갑작스러운 불안 반응이 없었다는 응답은 비점수화 맥락 정보입니다. 반응이 없었다는 조건에서는 최고조까지 걸리는 시간을 산출하거나 해석하지 않으며, 반응 속도·강도 지표로 간주하지 않습니다."
+                        "해당 기간에 갑작스러운 불안 반응이 없었던 경우는 비점수화 맥락 정보입니다. 반응이 없었다는 조건에서는 최고조까지 걸리는 시간을 산출하거나 해석하지 않으며, 반응 속도·강도 지표로 간주하지 않습니다."
                     } else {
                         "해당 기간에 갑작스러운 불안 반응이 없었다는 맥락 응답은 빈도 점수에 더하지 않아요. 이런 경우 최고조까지 걸리는 시간은 해석하지 않으며, 반응 속도나 강도의 근거로 보지 않아요."
                     }
@@ -1958,7 +1958,7 @@ internal object DraftAssessmentEngine {
                     "이 패턴에 높은 동의를 보였어요."
                 )[band]
             }
-            else -> "이 응답은 점수에 합산하지 않았어요."
+            else -> "이 맥락 정보는 점수에 합산하지 않았어요."
         }
     }
 
