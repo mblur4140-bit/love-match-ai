@@ -94,6 +94,16 @@ class AssessmentNarrativeStoryIntegrationTest {
         val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
         assertFalse(partialResult.generalText.contains("영역별 빈도 대비"))
         assertFalse(partialResult.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
+
+        val tiedAnswers = frequencyContrastAnswers(test, "기분과 흥미", "관계와 일상 기능").toMutableList()
+        val bodyHighAnswers = frequencyContrastAnswers(test, "몸과 생활 리듬", null)
+        test.questions.filter { it.domain == "몸과 생활 리듬" }.forEach { question ->
+            val index = test.questions.indexOf(question)
+            tiedAnswers[index] = bodyHighAnswers[index]
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
+        assertFalse(tiedResult.generalText.contains("영역별 빈도 대비"))
+        assertFalse(tiedResult.professionalText.contains("영역별 빈도 프로필(탐색적 비교)"))
     }
 
     @Test fun reviewedFrequencyProfileContrastRejectsPolarizedFacetAverages() {
