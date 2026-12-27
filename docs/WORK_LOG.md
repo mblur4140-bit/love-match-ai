@@ -19644,3 +19644,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 관련 커밋: e0767e281847091dc9e7f99a097eb67dd5978f71; 10ac25f973996a0b5a798a6db507fe95a5ce7c82; f11053e8c0318e83291b053e85dcadc7e0284b4e; 0301abc87323dc21933fa827f8f7261af85b8fe5; d232750f60ea5fd338034bcaa0783a871deae17d; 2a012be27f9e9fc671732d4a329917a4b62b85ac.
 - 질문은행·채점 로직 변경 없음. 실제 이용자 데이터 미사용. APK packaging 없음.
 - 다음 필수 단계: GitHub Actions > Theme 2 validation > Run workflow, branch theme2-current. 최신 HEAD가 검증되기 전에는 성공으로 보고하지 않는다.
+
+
+## 2026-12-27 — route 125/126/129 순서형 빈도 그래프 정합성 CI 통과
+
+- 검증 HEAD(코드·테스트): 2a012be27f9e9fc671732d4a329917a4b62b85ac; CI 시점 문서 HEAD: 86f54de6b1da1c5939ff7ac28f64443dd1426498.
+- Theme 2 validation run: 52069569520 (#3636), completed/success.
+- Job: 161001032395, `Compile and run unit tests (no APK packaging)` 성공, `BUILD SUCCESSFUL in 1m 35s`.
+- 포함된 수정: 125/126/129 보관 데이터와 그래프를 순서형 중앙 범주로 통일, mean radar/index 억제, 구형 기록의 중앙값 역산 금지, 그래프 계약 테스트 갱신, 18개 Draft 일반·전문 출력 통합 감사 추가.
+- 앞선 구버전 run 52068766029의 실패는 구버전 테스트 기대 route set 불일치였고 후속 커밋에서 수정. 최신 검증 run 성공으로 정리.
+- APK packaging 없음. 실제 이용자 데이터 미사용. 질문은행·채점 규칙 변경 없음.
+- 다음: 21개 ACTIVE 검사 42개 일반·전문 출력의 실제 기기 UI 레이아웃, 카드 디자인, 벡터 그래프의 가독성·본문 연결을 시각 검수.
