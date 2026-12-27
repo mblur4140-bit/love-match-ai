@@ -692,7 +692,7 @@ class ProfessionalReportInsightsTest {
             repeat(3) { questionIndex ->
                 val expected = ProfessionalReportQuestionCatalog.evidenceIds(test.route, questionIndex)
                 val mapped = test.questions.filter { it.id in expected }.map { question ->
-                    val rule = DraftAssessmentScoring.ruleFor(test, question)
+                    val rule = DraftAssessmentEngine.ruleFor(test, question)
                     val unscored = rule.meaning in setOf(
                         DraftSignalMeaning.CONTEXT_ONLY,
                         DraftSignalMeaning.SAFETY_CHECK
@@ -745,7 +745,7 @@ class ProfessionalReportInsightsTest {
         val test = DraftAssessmentBank.tests.first { it.route == 124 }
         val expected = ProfessionalReportQuestionCatalog.evidenceIds(124, 1)
         val evidence = test.questions.filter { it.id in expected }.map { question ->
-            val rule = DraftAssessmentScoring.ruleFor(test, question)
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
             itemEvidence(
                 question.id, question.domain, 3.0,
                 meaning = rule.meaning.name,
@@ -771,7 +771,7 @@ class ProfessionalReportInsightsTest {
         val test = DraftAssessmentBank.tests.first { it.route == 124 }
         val expected = ProfessionalReportQuestionCatalog.evidenceIds(124, 2)
         val evidence = test.questions.filter { it.id in expected }.map { question ->
-            val rule = DraftAssessmentScoring.ruleFor(test, question)
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
             itemEvidence(
                 question.id, question.domain, 3.0,
                 meaning = rule.meaning.name,
