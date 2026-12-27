@@ -36,19 +36,22 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 검증: 63개 수용 기준 전수, 42개 대표 실제 출력 재수집, 고/저/혼합/누락/상충/안전 fixture, 일반판 비노출 및 전문판 노출, 그래프-본문 수치 일치, 기존 기록 회귀, CI. 실기기와 APK는 별도이며 중간 APK 패키징 금지.
 - 실행 방식: 추가 승인 질문 없이 독립 작업 묶음으로 실제 코드 수정·테스트·커밋을 진행한다. 작업로그 append-only, 최신 HEAD/CI 및 동시 작업 충돌 확인. 이 지시는 설계 인계이며 신규 기능 구현 완료를 의미하지 않는다.
 
-## 최신 작업 요약 — 2026-12-28 04:27 KST
+## 최신 작업 요약 — 2026-12-28 06:43 KST
 
-- ACTIVE 21개 검사 전문판에 21×3=63개 독자 질문 카탈로그, 개인 결과 요약, 본인 비교, 검사별 전문 해설, 수치/범주 시각 카드를 1차 연결했다. 일반판은 변경하지 않았다.
-- NBTI는 기존 중앙 기준점 스펙트럼을 사용한다. ADHD·사이코패시 영역은 독립값으로 유지한다. Draft 비교는 영역당 3개 이상 응답과 동일 metric·meaning 조건을 만족할 때만 노출한다.
-- 0–4 비율은 자체 척도 범위 대비이며 일반 인구 백분위가 아니다. 현재 동일 도구·버전·채점법에 적용할 검증된 일반 인구 규준은 등록되지 않았다.
-- 소스·테스트 SHA `d5fb6ceb7cb69d406a04528038011c504dc0d2da` #4196 success; 작업 로그 문서 HEAD `f52d95c469acd3c392e5285c557ec49c18e28370` #4197 success. 최신 문서·로그 HEAD #4200 queued.
-- 미완료: 질문별 exact 문항/facet/tag/coverage 매핑, 전문가 해설의 출처·연도·적용 범위 레지스트리, 63개 전체 고/저/혼합/미응답/상충 fixture, 42개 실제 본문·그래프 전수 QA, Android 화면 QA. 이 1차 구현만으로 63개 완성을 선언하지 않는다.
-- 바로 다음: 63개 각 질문의 근거 ID·facet·metric·meaning·근거량을 실제 질문은행과 대조하고, 질문별 답변 생성 및 전문가 출처를 보강한다.
+- ACTIVE 21개 검사 전문판에 21×3=63개 독자 질문을 연결한 1차 구현을 실제 질문은행과 대조하며 보강 중이다. 일반판·기존 점수·암호화 보관 구조는 변경하지 않는다.
+- Draft 18개 × 3개 질문의 54개 fixture로 질문별 매핑 밖 응답이 evidenceIds와 측정 카드에 섞이지 않는지 검증하는 회귀를 추가했다. 테스트는 실제 DraftAssessmentEngine 채점 규칙을 사용한다.
+- OneStage NBTI·ADHD·사이코패시 9개 질문의 매핑이 영역 단위 저장 평균에 대해 완전한 영역 집합인지 검증한다. PSY Q3는 보상 지향·냉담성·충동성 전체 문항(PSY-08~27, PSY-30~35)으로 정렬했다.
+- 음주 Q3는 ALC-10/19 다음 날 회복 빈도와 ALC-11/20 생활 차질 발생 횟수를 네 개의 독립 카드로 보존하고 실제 응답 범주를 개인 답변에 표시한다.
+- 스트레스 Q2는 회복 자원(PERSONAL_RESOURCE)을 부담 비교에서 제외하되 카드와 개인 답변에는 유지한다. 동률 점수에서는 같은 기준으로 비교되는 모든 영역명을 표시한다.
+- 이전 CI에서 확인된 Kotlin 문자열 문법 오류, DraftAssessmentScoring 잘못된 테스트 심볼, 스트레스 Q2 동률 출력 누락을 각각 수정했다. 테스트 삭제·약화는 하지 않았다.
+- 최신 제품 코드 SHA `d66d548ec6a42b7a6eb96f176e490c1329e59ac0`; Theme 2 validation #4332 / 52175830099는 `:app:testDebugUnitTest` 실행 중이다. 최신 live HEAD는 WORK_LOG 갱신 커밋 `1f4c4db32e0d406f81d42bb3ce515988f9eac2a3`.
+- 미완료: 최신 CI 성공 확인, 63개 각 질문의 facet/tag/coverage/상충/미응답 기준 전수 검증, 전문가 해설의 출처·연도·표본·적용 범위 레지스트리, 42개 실제 본문·Q&A·그래프 전수 QA, 작은 화면 Android QA. APK 패키징 없음.
+- 바로 다음: #4332 결과와 live HEAD를 확인한다. 성공하면 63개 매핑의 남은 검사 영역을 계속 대조하고, 42개 실제 일반·전문 출력을 재수집해 문장·특별 발견·그래프 수치·카드 간격을 검수한다.
 
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `70b68fac9f7bc6eb8bd6211281296554a23d55ad` (2026-12-28 04:27:49 KST; WORK_LOG 갱신 커밋, Theme 2 validation #4200 / 52159754406 queued). 최신 코드·테스트 SHA `d5fb6ceb7cb69d406a04528038011c504dc0d2da`의 #4196 / 52159299571 completed/success (`:app:testDebugUnitTest`, BUILD SUCCESSFUL); 최신 상태·실행계획 문서 갱신 #4197 / 52159338447 completed/success. CURRENT_WORK_STATE 14-117, REPORT_21_EXECUTION_PLAN 7절. APK 패키징 없음.
+- 마지막 확인 live HEAD: `1f4c4db32e0d406f81d42bb3ce515988f9eac2a3` (2026-12-28 06:43:52 KST; WORK_LOG append-only 갱신 커밋). 최신 제품 코드 SHA `d66d548ec6a42b7a6eb96f176e490c1329e59ac0`의 #4332 / 52175830099 in_progress. #4320 / 52175333059는 610개 테스트 중 스트레스 Q2 동률 영역명 누락 1건 실패였으며, 이를 수정한 SHA의 새 검증이 진행 중이다. CURRENT_WORK_STATE 14-119, REPORT_21_EXECUTION_PLAN 7절. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -60,7 +63,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-사용자 다섯 문장력 우려 재확인 후 Draft 18개 일반 도입 후속 문장·전문 경계 중복·감정 표현 4영역×5단계, OneStage 3종 일반/전문 도입 및 근거 없는 상황 추정을 개선했다. 최신 코드 SHA `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` #4159 completed/success. 42개 최신 전체 본문 사람 검수, 다양한 응답 조합 및 실제 그래프/카드 렌더링은 미완료. 현재 리포트 우선 단계 유지.
+63개 전문 Q&A의 실제 근거 ID·영역·metric·meaning 정합성을 검사은행과 대조했다. Draft 54개 질문 근거 격리, OneStage 9개 질문 완전 영역 매핑, PSY Q3 전체 영역 보완, 음주 Q3 개별 회복·생활 영향 표시, 스트레스 Q2 자원 비교 분리 및 동률 표기를 수정했다. 최신 제품 코드 SHA `d66d548ec6a42b7a6eb96f176e490c1329e59ac0`의 #4332가 진행 중이다. 42개 실제 본문·그래프 전수 QA와 Android 화면 검수는 미완료다.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -71,10 +74,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live HEAD 및 SHA별 CI 확인. 대중 기대 63개 문서 #4167 및 6개 실제 소스 #4168 completed/success; 마지막 문서 HEAD 별도 확인.
-2. CURRENT_WORK_STATE 14-116, REPORT_21_PUBLIC_QUESTIONS 마지막 절 및 최신 WORK_LOG; 14-110의 21개 매트릭스 기준 유지.
-3. 118/120/121/124/127/128/129/130/132 2차 소스 CI 확인 → 1·2차 15개 검사 신규 문단 실제 대표 출력과 나머지 63개 기대의 충족 여부 검수 → 근거 부족 C 후보의 기존 질문/태그/기록 보존 영향 감사 → 118–121/124–130/132/135 일반 세부 문장·전문 근거·안전 경계·그래프 검수 및 42개 전체 최신 대표 본문 재수집.
-4. APK, Android 실기기 QA 별도.
+1. live HEAD `1f4c4db32e0d406f81d42bb3ce515988f9eac2a3`와 제품 코드 CI #4332 / 52175830099 결과를 확인한다. 실패하면 실제 assertion·컴파일 원인만 최소 수정하고 테스트를 약화하지 않는다.
+2. 63개 질문 각각의 실제 문항 ID·facet·metric·meaning·semantic tag·근거량·미응답/상충 조건을 나머지 검사까지 대조한다. Draft는 동일 metric·meaning, OneStage 영역 평균은 완전한 영역 매핑 원칙을 유지한다.
+3. 고/저/혼합/누락/상충/안전 fixture를 보강하고 63개 개인 답변·전문 해설·본인 비교의 중복 및 근거 적합성을 검증한다.
+4. 42개 최신 일반·전문 리포트 실제 출력을 재수집해 특별 발견, 본문 순서, 그래프와 본문 수치, 카드 디자인·간격·가독성을 대조한다. 출처 레지스트리에는 출처·연도·표본·적용 범위를 기록한다.
+5. APK 패키징과 Android 실기기 QA는 별도 승인/완료 조건 전까지 하지 않는다. 비리포트 기능은 계속 보류한다.
 
 ## 최신 감사 추가 사항
 
