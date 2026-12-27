@@ -18282,3 +18282,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `aa7e9f7f2a11714398326c1916d3f49189e7ecec`.
 - 결과 커밋 SHA: `0924edc324e2a6ca8505526a9aef75a5bbdc1ee6`.
 - 검증 상태: 테스트 소스 저장 확인. CI 실행 전.
+
+
+## 2026-12-27T11:27:19+09:00 KST — OneStage 신규 종합 해석의 Kotlin 구문·문장 정합성 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패스 단일검사 결과 리포트
+- 대형 기능 모듈: OneStage 검사별 종합 해석 생성
+- 작은 세부 모듈: OneStageScoring.oneStageSpecializedSynthesis
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 신규 분석 구조의 실제 빌드 전 정적 검토에서 발견한 조건식 타입 문제와 조사·띄어쓰기 어색함을 바로잡는다.
+- 변경 내용: 근거 수 확인식에 명시적 괄호를 적용해 Boolean 조건을 올바르게 평가하도록 수정하고, NBTI 축 조합·ADHD 실행 단계·사이코패시 독립 렌즈의 조사 및 연결 표현을 정돈했다. 점수·분석 범위는 변경하지 않았다.
+- 기준 HEAD SHA: `0924edc324e2a6ca8505526a9aef75a5bbdc1ee6`.
+- 결과 커밋 SHA: `0235616c87b9d130a79fd81c6d7004525661f2f5`.
+- 검증 상태: 소스 정적 검토 및 저장 반영 확인. 컴파일·단위 테스트 CI 대기.
