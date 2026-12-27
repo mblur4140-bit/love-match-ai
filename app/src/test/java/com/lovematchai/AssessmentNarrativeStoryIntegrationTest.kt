@@ -1972,4 +1972,52 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+
+    @Test fun oneAnsweredItemDoesNotCreateCrossDomainOrRepeatedPatternDiscoveries() {
+        OneStageTestId.values().forEach { assessment ->
+            val questions = OneStageQuestionBank.questions(assessment)
+            val answers = MutableList(questions.size) { -1 }
+            answers[0] = 0
+            val result = OneStageScoring.analyze(assessment, questions, answers)
+
+            assertEquals("${assessment.title}: exactly one measured domain", 1, result.domains.size)
+            listOf(result.generalText, result.professionalText).forEach { narrative ->
+                assertFalse("${assessment.title}: one answer cannot support cross-domain comparison",
+                    narrative.contains("영역 간 비교"))
+                assertFalse("${assessment.title}: one answer cannot support repeated-pattern discovery",
+                    narrative.contains("세부 경험의 차이"))
+            }
+        }
+
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            val selected = assessment.questions.indices.firstOrNull { index ->
+                val question = assessment.questions[index]
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                rule.meaning !in setOf(DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK) &&
+                    rule.options.any { it.score != null }
+            } ?: error("${assessment.title}: expected at least one scoreable item")
+            val question = assessment.questions[selected]
+            val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+            val option = rule.options.indices.first { rule.options[it].score != null }
+            answers[selected] = if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                DraftAssessmentEngine.encodeSelection(assessment, question, setOf(option))
+            } else option
+
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+
+            assertEquals("${assessment.title}: exactly one answered item", 1, result.answered)
+            assertTrue("${assessment.title}: one item cannot form a repeated pattern",
+                result.patternFindings.isEmpty())
+            assertTrue("${assessment.title}: general report must disclose omitted answers",
+                result.generalText.contains("답하지 않은 문항은 결과에 반영하지 않았습니다."))
+            assertTrue("${assessment.title}: professional report must disclose omitted answers",
+                result.professionalText.contains("답하지 않은 문항은 분석에 포함하지 않았습니다."))
+            assertFalse("${assessment.title}: one item cannot produce a multi-item pattern story",
+                result.generalText.contains("전환 조건:"))
+            assertFalse("${assessment.title}: one item cannot produce a professional distribution profile",
+                result.professionalText.contains("영역 내 분포와 편차"))
+        }
+    }
+
 }
