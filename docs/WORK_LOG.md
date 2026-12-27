@@ -21249,3 +21249,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `54ed00e5c218a099cce311711c71ba6995c9fa22`.
 - 결과 커밋: `f805c57efc12c1ddcfa67c4132354832570df11f`.
 - 검증 상태: 진단 assertion 저장 완료. 다음 CI 로그에서 실제 문구를 확인한 뒤 원인을 확정한다. 42개 report dump는 run 3897에서 이미 생성·수집됐다.
+
+
+### 2026-12-27 21:43:52 KST — NBTI·ADHD 종합 서술의 이중 주어·조사 표현 정리
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — OneStage NBTI(114) 및 ADHD(115) 리포트 본문, 카드 레이아웃 미변경.
+- 대형 모듈: OneStage 검사별 종합 서술 생성기.
+- 작은 세부 모듈: 네 축 조합 문장과 ADHD 실행 단계 종합 문장.
+- 이유: 42개 실제 생성 문장 감사에서 “시선을 우선하는 경향”의 중복 의미와 “속도와 전환에서는 활동 조절은”의 이중 주어 연결을 발견했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 기준 SHA: `098ef34090ced9a7e38cd030175971f9138cc8fc`.
+- 변경: NBTI 조합을 “편안하게 여기며 … 시선이 함께 나타납니다”로 정리하고, 판단·실행도 동사 연결을 단순화했다. ADHD는 “활동 조절 단계가”로 주어를 명확히 했다. 점수·응답·측정 로직은 변경하지 않았으며 두 문구의 회귀 assertion을 추가했다.
+- 소스 커밋: `120484f8f3f8410058d78c0f3f9cc2febd9c2a87`; 테스트 커밋: `16bfaa22441d523176dbae7dafd93576e754e6e8`.
+- 검증 상태: 기준 코드 SHA `107c5a7`의 CI run 3903 (`52109921778`) success, 전체 544 tests completed. 이 후속 문구 수정 SHA의 CI는 아직 실행/완료 확인 전. APK 패키징·실기기 QA 미실시.
