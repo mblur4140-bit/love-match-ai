@@ -23239,3 +23239,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 0bd6afc4a91a972919f0b1366f85b09bfd3d686d.
 - 결과 커밋 SHA: 2c7ca6c83460404d820455cdf9cfa6a0dff56bd1.
 - 검증 상태: Gradle 설정 변경 저장. 실제 archive round-trip 및 전체 단위 테스트/CI 재실행 대기. APK 패키징 및 실기기 QA 미수행.
+
+
+### 2026-12-28 04:50:42 KST — 구형 보관 기록의 순서형 본인 비교 호환 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 Q&A의 동일 metric·meaning 본인 비교 및 구형 보관 기록 호환.
+- 작은 세부 모듈: ProfessionalReportInsightBuilder.comparisonMeasures의 evidenceIds 필터.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: 최신 CI #4223 / 52161879190에서 ProfessionalReportInsightsTest.ordinalComparisonUsesOnlySectionsWithTheSameMetricAndMeaning가 실패했다. 신규 스냅샷의 질문별 근거 ID 필터를 구형 스냅샷에도 무조건 적용해, ID가 없는 과거 기록의 비교 영역이 모두 제외되는 회귀였다.
+- 변경 내용: 보관 기록에 실제 evidenceIds가 존재하는 경우에만 expectedIds 필터를 적용하도록 comparisonMeasures를 수정했다. 신규 기록의 질문별 근거 제한은 유지하고, 구형 기록은 기존 metric·meaning·응답 수 기준 비교를 보존한다. 질문·채점·점수·일반 리포트·안전 안내·보관 스키마는 변경하지 않았다.
+- 기준 커밋 SHA: 2c7ca6c83460404d820455cdf9cfa6a0dff56bd1.
+- 결과 커밋 SHA: eef5223833783764df6aef72831e3286692fc739.
+- 검증 상태: 소스 변경 저장 성공. 최신 CI #4223은 581개 중 해당 테스트 1개 실패(ProfessionalReportInsightsTest.kt:70), Kotlin 컴파일 성공. 수정 후 전체 단위 테스트/CI 재검증 대기. APK 패키징 및 실기기 QA 미수행.
