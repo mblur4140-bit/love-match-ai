@@ -23563,3 +23563,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `dd479d9c5a12e19bc0e79917b4696598b2b15f39`.
 - 결과 문서 커밋 SHA: `0801375311169532416254d578dc820917fc9bf4`.
 - 검증 상태: 문서·코드 명세 동기화 저장 완료. CI 최신 결과 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:15:08 KST — 외상 Q2 세 영역 측정 검증을 비교 극값과 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 외상 후 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 외상 Q2 동일 척도 세 영역 비교
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.panicAndTraumaQuestionTwoUseQuestionAlignedSameScaleFacets`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 내부 비교 문장은 최댓값·최솟값만 요약하므로 세 번째 facet까지 모두 비교 문장에 등장한다고 요구하면 안 된다. 세 영역 전체의 표시 여부는 측정 카드로 확인해야 한다.
+- 변경 내용: 외상 Q2의 세 facet은 측정 카드 목록에서 모두 검증하고, 비교 문장은 극값 요약에 포함되는 두 facet만 검증하도록 테스트 책임을 분리했다.
+- 기준 커밋 SHA: `f84b97b93a2fb0fa604ef1e051be81ed63d54bcc`.
+- 결과 테스트 커밋 SHA: `629566d2b6cfbc9115bf0a7ad1144262b5a90ce0`.
+- 검증 상태: 테스트 수정 저장 완료. 최신 CI 재검증 대기. APK·실기기 QA 미실시.
