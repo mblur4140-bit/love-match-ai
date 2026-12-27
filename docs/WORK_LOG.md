@@ -17567,3 +17567,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `adf73033ad67a7f93b626d0b2bcf811b6643e5e5`.
 - 결과 커밋 SHA: `adf73033ad67a7f93b626d0b2bcf811b6643e5e5`.
 - 검증 상태: 문서 상태 및 실제 저장 확인. 코드 CI 결과는 별도 확인 대기. 운영 DB 설정은 변경하지 않았고 실기기 검증은 미수행.
+
+
+## 2026-12-27 10:24:18.156 KST — 광고 런타임 RPC 수정의 컴파일 오류 보정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11)의 전문 리포트; 관리자페이지(7) 광고 설정
+- 대형 기능 모듈: 광고 런타임 RPC 인증 세션 갱신
+- 작은 세부 모듈: AdRuntimeConfigApi object scope
+- 변경 파일: `app/src/main/java/com/lovematchai/AdRuntimeConfig.kt`
+- 사용자 요청/이유: 최초 수정 커밋 CI #3249에서 확인된 Kotlin 구문 오류를 바로잡는다.
+- 변경 내용: API object 종료부에 남은 중복 닫는 중괄호 1개를 제거했다.
+- 기준 HEAD SHA: `f2073ca14c3f6852ab7dc5299794b04fda87afe7`.
+- 결과 커밋 SHA: `a1fada91b49082100c4b7e7320ab7f6002f6f18e`.
+- 검증 상태: #3249 로그에서 line 84의 구문 오류를 특정하고 수정 저장했다. 후속 CI 결과 대기 중.
