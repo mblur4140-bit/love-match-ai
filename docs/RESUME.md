@@ -605,3 +605,11 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - route121/123/130/132의 영역 서술·전문 분포는 중앙 응답 범주를 사용하며 평균 기반 그래프와 legacy mean meter를 숨긴다. 응답 수 벡터는 유지한다.
 - CI run `52067635606` completed/success on HEAD `817c7d70d3a7c9335b4f14774356cc62dc0f49ce`; APK packaging 없음.
 - 상세: CURRENT_WORK_STATE 14-67 및 WORK_LOG 최신 항목. 다음은 21개 ACTIVE 검사 일반·전문 42개 출력 통합 감사.
+
+
+## route 125/126/129 순서형 빈도 그래프 정합성 수정 — CI 대기
+
+- 125/126/129는 중앙 응답 범주 기반 본문 비교와 달리 보관 데이터/그래프가 평균 경로를 사용하던 불일치를 수정했다. 저장 시 낮은 쪽 중앙 범주를 `ordinalSignal`로 보존하고, 일반·전문 그래프에서 평균 레이더/지수 경로를 억제한다.
+- 회귀 테스트는 세 route의 mean signal/index 차단과 ordinal signal 표시를 확인한다. 18개 Draft 검사 일반·전문 리포트의 기본 품질 통합 테스트도 추가했다.
+- 현재 HEAD `2a012be27f9e9fc671732d4a329917a4b62b85ac`. 이전 CI run `52068766029`는 구버전 SHA `f11053e...`에서 그래프 계약 기대 목록 불일치로 실패했고, 기대 목록을 `d232750...`에서 수정했다. 최신 HEAD CI는 아직 실행되지 않아 미검증이다.
+- GitHub Actions `Theme 2 validation`을 브랜치 `theme2-current`에서 수동 실행한 뒤 로그를 확인해야 한다. 상세: CURRENT_WORK_STATE 14-66 및 WORK_LOG 최신 항목. APK packaging 없음.
