@@ -918,6 +918,32 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun moodQ2AndQ3UseAllScoredDomainsButNeverTheSeparateSafetyItem() {
+        val expected = ((1..12) + (14..19))
+            .map { "MOOD-${it.toString().padStart(2, '0')}" }.toSet()
+        repeat(3) { index ->
+            assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(118, index))
+            assertFalse("MOOD-13" in ProfessionalReportQuestionCatalog.evidenceIds(118, index))
+        }
+        val test = DraftAssessmentBank.tests.first { it.route == 118 }
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            itemEvidence(
+                question.id, question.domain, 2.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "최근 2주"
+            )
+        }
+        val insights = ProfessionalReportInsightBuilder.build(
+            record(118, emptyList()).copy(answerEvidence = evidence)
+        )
+        assertEquals(4, insights[1].measures.size)
+        assertEquals(4, insights[2].measures.size)
+        assertFalse("MOOD-13" in insights[2].evidenceIds)
+    }
+
+    @Test
     fun anxietyQuestionTwoComparesAllFourWorryAndAvoidanceFacets() {
         val expected = (1..19).map { "ANX-${it.toString().padStart(2, '0')}" }.toSet()
         assertEquals(expected, ProfessionalReportQuestionCatalog.evidenceIds(119, 0))
