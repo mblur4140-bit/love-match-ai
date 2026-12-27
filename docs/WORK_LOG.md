@@ -23507,3 +23507,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `b55c61f150967243a6d7724cc8d258fd0d23a73d`.
 - 결과 소스 커밋 SHA: `a978786f9a40e84b99fe2ea30a49b86be85b85ec`.
 - 검증 상태: 소스 변경 저장 완료. 신규 Q2 fixture 및 CI 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:11:02 KST — ADHD Q2 영역별 실제 수치 출력 회귀 테스트
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → ADHD 검사 결과 → 전문 리포트
+- 대형 기능 모듈: Q2 실행 과정의 개인별 영역 결과
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.adhdQuestionTwoStatesActualDomainValuesWithoutCreatingARank`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: Q2 개인 답변이 정적 안내가 아니라 질문별 문항의 실제 응답값을 사용하고, 실행 과정의 서로 다른 영역을 종합 점수·순위로 오해하게 만들지 않는지 확인한다.
+- 변경 내용: ADHD Q2에 매핑된 작업기억 문항 3개의 실제 평균이 개인 답변과 측정 카드에 표시되며, 다른 실행 영역과 합산·순위화하지 않는 테스트를 추가했다.
+- 기준 커밋 SHA: `ba8fd15374bb54cc7b00c928562fcdbbf1acea3a`.
+- 결과 테스트 커밋 SHA: `73854022ff6cd6a336ff009a7a2509c616e3ad12`.
+- 검증 상태: 테스트 변경 저장 완료. CI 확인 전. APK·실기기 QA 미실시.
