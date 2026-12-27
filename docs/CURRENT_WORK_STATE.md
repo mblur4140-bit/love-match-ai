@@ -1503,3 +1503,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 판정: 그래프의 metric·meaning·weighted mean·축 분리·본문 대비 중복 억제는 자동 회귀 테스트로 보호된다. 다만 이는 Compose/Android 실제 렌더링, 축 라벨의 시각적 가독성, 카드 간격·스크롤·잘림 검증이 아니다.
 - 기준 소스/CI: NeonAssessmentDesignTest.kt SHA 159bf499a2a11a1a536cb0dae5fadfb74c70e23c; 전체 테스트는 기준 HEAD 57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a의 CI run 52091272264에서 success.
 - 다음: 기존 자동 테스트가 보호하는 범위를 중복 구현하지 않는다. 42개 일반·전문 실제 생성 문장을 검사별로 읽어 특별 발견이 충분히 구체적인지, 전문판이 추가 정보 가치를 주는지, 그래프가 본문 설명을 보완하는지 검수한다. 실제 모바일 화면 QA는 별도 미검증 상태로 유지한다.
+
+
+## 14-96. 2026-12-27 21:12:07 KST — 118/119 순서형 분포 assertion 및 CI 재개 상태
+
+- 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`.
+- 최신 확인 HEAD: `0161df32c74e6568677a7a4d0f5f7e983dacd241` (WORK_LOG append 커밋). 테스트 소스 수정 커밋: `a7ffadd6c75be7bb92f82bb2361058b8270241e5`.
+- 실패 원인 확정: `AssessmentNarrativeStylePolisher`가 `개 응답은`을 최종 문구 `개 지표는`으로 치환하는데, 테스트가 가공 전 문구를 기대했다. domain finding과 report facet 근거 수 차이는 첫 추정이었으며 직접 실패 원인으로 확정되지 않았다.
+- 후속 수정: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`에서 profile의 `scoredResponses`로 출력 개수를 정합화하고 최종 문구 `개 지표는`을 검증한다. nullable finding은 `requireNotNull`로 확정해 Kotlin 컴파일 오류를 방지했다. 생산 코드·UI·채점은 변경하지 않았다.
+- 검증 이력: run 3856은 최초 assertion 실패, run 3857/3858은 동일 테스트 assertion 실패, run 3859는 `assertNotNull` 이후 nullable 접근으로 unit-test Kotlin compile 실패. 후속 source SHA `a7ffadd6c75be7bb92f82bb2361058b8270241e5`의 run 3862와 latest HEAD `0161df32c74e6568677a7a4d0f5f7e983dacd241`의 run 3863은 마지막 확인 시 `in_progress`; 성공으로 간주하지 않는다.
+- APK 패키징·실기기 테스트는 수행하지 않았다.
+- 다음 행동: run 3863의 전체 테스트 결과와 해당 assertion을 확인한다. 성공하면 CI/로그 상태를 닫고 ACTIVE 21개 일반·전문 42개 출력의 실제 문장별 특별 발견·근거·중복·제목/본문·그래프 정합성 검수로 돌아간다. 실패하면 해당 CI 로그의 최초 원인만 최소 수정한다.
