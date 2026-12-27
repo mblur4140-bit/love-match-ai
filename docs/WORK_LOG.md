@@ -24288,3 +24288,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 사용자의 나머지 60개 전문 질문 개인화 요청. NBTI 3개 축별 방향 분포, 그 외 19개 검사 57개 질문별 고·저·혼합 해석을 추가. 직접 연결된 유효하고 고유한 문항의 동일 facet·metric·meaning·기간 반복만 해석하며, 불충분/결측 및 독립 순서형·비점수화 맥락은 따로 처리. 기존 애착 3개 분기·일반판·채점·저장·안전 분기 변경 없음. 외부 인구 규준을 추가하지 않음.
 - 기준 커밋: ab017c7b94b91a87bf4a4d1d6d40782b9474465e; 결과 소스 커밋: 7ea7e671671433119855339495ebc1d26d18225d.
 - 검증: 로컬 정적 구조(57개 QuestionVoice + NBTI 3개) 확인; Android/Gradle 환경 부재로 Kotlin 컴파일·단위 테스트는 push CI에서 확인 예정. APK 미실시. 60개 반사실 회귀 테스트 별도 커밋 예정.
+
+
+### 2026-12-28 07:31:14 KST — 나머지 60개 전문 Q&A 반사실 회귀 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 전문 리포트
+- 대형 기능 모듈: 전문 Q&A 개인화 회귀; 작은 세부 모듈: additionalSixtyQuestionsUseQuestionSpecificHighLowMixedAndMissingEvidence
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/WORK_LOG.md
+- 이유/변경: 공식 질문은행·질문별 매핑을 사용해 애착 제외 20개 검사 × 3 질문의 저·고·혼합 응답과 결측을 비교하는 단일 전수 회귀 추가. 기존 테스트 유지. APK 미실시.
+- 기준 커밋: 3105c24b4715336b01093dd1fa9425ff751e437b; 결과 테스트 커밋: 251dc7047ceda4cb0cc7c808339451bcd8c12194.
+- 검증: 테스트 소스 저장 완료, push CI 대기. 로컬 Gradle/Kotlin 도구 없음. 실제 테스트 성공으로 간주하지 않음.
