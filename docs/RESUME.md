@@ -373,3 +373,7 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 테스트: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues`.
 - 최신 코드/테스트 SHA `64d3cce76872339fb8be70628d1d3df24244514e`, CI #3406 / `52047887065`는 마지막 확인 시 in_progress.
 - 다음: CI 결과 확인 후 필요시 수정. 실제 기기 카드 렌더링·큰 글꼴·공유 캡처 확인은 APK 빌드와 별도로 수행한다.
+
+
+#### 개인별 시그니처 재개 포인터 SHA 보완
+- WORK_LOG의 RESUME 갱신 항목에서 base HEAD 문자열이 잘못 남았다. 실제 기준 HEAD는 `fc8f1e1180e466efc367d5db3dea82102b67e050`, 재개 문서 결과 커밋은 `0f15b6074b843b45c6e2f3bac851817fab76d533`이다. 최신 live HEAD는 `7712d159a8a1cdb51d84d1fa5935e3e1c2ef9ba5`이다.
