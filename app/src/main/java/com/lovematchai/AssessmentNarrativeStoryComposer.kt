@@ -59,11 +59,11 @@ internal object AssessmentNarrativeStoryComposer {
             val professionalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")}에서는 부담 누적과 일상 기능의 제약이 상대적으로 두드러집니다. 회복 자원이 이러한 부담을 일으키거나 줄였다고 단정할 근거는 없으므로 두 영역은 별개의 특성으로 이해해야 합니다."
+                        "${it.joinToString("·")}에서는 부담 누적과 일상 기능의 제약이 상대적으로 두드러집니다. 회복 자원이 이러한 부담을 일으키거나 줄였다는 인과관계를 단정할 근거는 없으므로 두 영역은 별개의 특성으로 이해해야 합니다."
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "영역별 차이: ${it.joinToString("·")}에서 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역의 응답 차이이며 능력이나 개인의 가치를 판정하지 않습니다."
+                        "영역별 차이: ${it.joinToString("·")}에서 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역에서 자원을 활용하는 정도의 차이이며, 능력이나 개인의 가치를 판정하지 않습니다."
                     }
                 null -> null
             }
@@ -79,9 +79,9 @@ internal object AssessmentNarrativeStoryComposer {
             val professional = buildString {
                 if (index == 0) {
                     professionalChallenge?.let { append("$it ") }
-                    append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 응답 ${evidence.size}개가 확인됐습니다. 이 조건에서 기대해 볼 수 있는 추가 긍정적 변화의 예시는 다음과 같습니다. $benefit")
+                    append("전환 조건: $activation. 근거: ${facet.facetLabel}에서 점수화된 자원 항목 ${evidence.size}개가 이 해석을 뒷받침합니다. 이 조건에서 기대해 볼 수 있는 추가 긍정적 변화의 예시는 다음과 같습니다. $benefit")
                 } else {
-                    append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 응답 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대해 볼 수 있는 추가 긍정적 변화의 예시는 다음과 같습니다. $benefit")
+                    append("다른 적용 장면: $activation. 이때 활용할 수 있는 자원은 ${facet.facetLabel}이며, 점수화된 항목 ${evidence.size}개가 이를 뒷받침합니다. 이 조건에서 기대해 볼 수 있는 추가 긍정적 변화의 예시는 다음과 같습니다. $benefit")
                 }
                 val referenceLabel = when (story.referenceKind) {
                     AssessmentStoryReferenceKind.PERSON -> "인물 예시로는"
@@ -99,7 +99,7 @@ internal object AssessmentNarrativeStoryComposer {
                 analogyCaveat?.let { append(" $it") }
                 append(" ${story.caution}")
                 if (!benefitDisclaimerAdded) {
-                    append(" 이는 관찰된 성과가 아니라, 해당 자원을 활용할 때 기대할 수 있는 가능성의 예시입니다.")
+                    append(" 이는 직접 측정된 결과가 아니라, 해당 자원을 활용할 때 기대할 수 있는 가능성의 예시입니다.")
                     benefitDisclaimerAdded = true
                 }
             }
@@ -112,16 +112,16 @@ internal object AssessmentNarrativeStoryComposer {
     }
 
     private fun resourceContrastGeneral(metric: EvidenceMetric): String = when (metric) {
-                EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기의 발생 횟수 신호는 이번 응답에서 상대적으로 낮게 나타났어요."
-        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차렸다는 보고 횟수는 이번 응답에서 상대적으로 낮게 나타났어요."
-EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 이번 응답에서 상대적으로 낮게 나타났어요."
-        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도가 이번 검사에서 상대적으로 낮았어요."
-        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 된 정도가 이번 검사에서 상대적으로 낮았어요."
-        EvidenceMetric.DURATION -> "자원 활용 기간이 이번 검사에서 상대적으로 짧았어요."
-        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된 체감 강도가 이번 검사에서 상대적으로 낮았어요."
-        EvidenceMetric.QUANTITY -> "자원 활용량은 이번 응답에서 상대적으로 낮게 나타났어요."
-        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호가 이번 검사에서 상대적으로 약했어요."
-        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮긴 정도는 이번 응답에서 상대적으로 낮게 나타났어요."
+                EvidenceMetric.OCCURRENCE_COUNT -> "변화가 나타나는 횟수는 상대적으로 적은 편이에요."
+        EvidenceMetric.OBSERVATION_COUNT -> "주변에서 변화를 알아차리는 일은 상대적으로 드문 편이에요."
+EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 상대적으로 낮은 편이에요."
+        EvidenceMetric.AGREEMENT -> "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮아요."
+        EvidenceMetric.IMPACT -> "자원이 일상에 보탬이 되는 정도는 상대적으로 낮아요."
+        EvidenceMetric.DURATION -> "자원을 활용하는 기간은 상대적으로 짧은 편이에요."
+        EvidenceMetric.EXPERIENCE_INTENSITY -> "자원이 도움이 된다고 체감하는 정도는 상대적으로 낮아요."
+        EvidenceMetric.QUANTITY -> "자원 활용량은 상대적으로 적은 편이에요."
+        EvidenceMetric.DIRECTIONAL_PREFERENCE -> "해당 방식에 대한 선호는 상대적으로 약해요."
+        EvidenceMetric.ENDORSED_BEHAVIOR -> "자원을 행동으로 옮기는 정도는 상대적으로 낮아요."
     }
 
     private fun resourceContrastProfessional(metric: EvidenceMetric): String = when (metric) {
