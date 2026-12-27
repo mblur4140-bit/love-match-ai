@@ -22664,3 +22664,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: “점수화된 n개 항목에서 [metric] 중앙 범주가…” 구조를 “점수화된 n개 항목에서 중앙 응답 범주는 …이며, 측정 기준은 [metric]입니다”로, 평균 문장도 같은 근거 우선 방식으로 정리했다. metric label과 값·근거 수는 유지한다.
 - 결과 커밋: `38cb2e599fd1bcdcc789f9626fa6f475f011827b`.
 - 검증 상태: CI run 4149 queued. APK 패키징 없음.
+
+
+### 2026-12-28 01:25:40 KST — evidence-first 요약의 Kotlin 조사 보간 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트.
+- 대형 기능 모듈: ACTIVE 전문 측정 요약 4종 문장 구조.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalDomainEvidenceSummary`의 metric label interpolation.
+- 사용자 요청/이유: 최신 CI run 4149에서 Kotlin이 `$metric입니다`를 변수명으로 해석해 컴파일 오류를 보고했다. 한국어 조사 앞의 보간 경계를 명시해 해결한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `8824b35d3f1d30673c373e05ea3fc036166dd77e`.
+- 변경: 두 문장 구조의 `$metric입니다`를 `\${metric}입니다`로 변경해 metric 변수 보간을 명확히 했다. 문장 내용과 측정값은 바꾸지 않았다.
+- 결과 커밋: `b3cb82050b22670d63ae6af4abe2077f443e0908`.
+- 검증 상태: CI run 4149는 컴파일 단계 실패(조사 보간 오류). 수정 커밋 후 재검증 대기. APK 패키징 없음.
