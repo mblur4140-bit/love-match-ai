@@ -24508,3 +24508,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 동일 평균의 중간값 반복과 실제 저·고 혼합을 별개로 서술. 순서형 별도 지표/안전/맥락 및 애착 전용 분기 보존. NBTI Q&A는 모든 중립, 반대 방향 공존, 한쪽 방향+중립, 동일 방향 반복을 명시적으로 구별. 양방향 없는 기록에 양방향이라고 설명하지 않음. 기존 근거 수·측정 카드·점수·저장 로직 변경 없음. 스트레스 동일 평균과 NBTI 세 가지 실제 문항 ID fixture 검증 추가.
 - 기준 HEAD: 826974f3ef03a38a9bb11e655d861de91435ff77; 결과 source/test 커밋: 709f0fbeec29664b26db7897b2bd84bb9305b472.
 - 검증: 기존 60개 반사실 테스트 계약 및 분기 정적 대조, CI 대기. 중간 APK 없음.
+
+
+### 2026-12-28 08:08:18 KST — 개인화 정밀화 상태 및 재개 지점 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 상태 및 재개 문서
+- 대형 모듈: ACTIVE 리포트 완결; 작은 세부 모듈: CURRENT_WORK_STATE 14-125, RESUME 최신 포인터
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/WORK_LOG.md
+- 이유/변경: NBTI·사이코패시 #4427/52185312279 성공, job 161372130267 전체 단위 테스트 BUILD SUCCESSFUL 확인. 전문 Q&A 통합 #4429/52185525110 in_progress, 미완료 검수 및 NEXT ACTION 기록.
+- 기준 HEAD: 9dda5202f6a21e986627effea02b424652ffaf44; 결과 문서 커밋: ef8f3a0423801d09445bd4af2bec8e670101b970.
+- 검증: 본문 source CI 성공; 통합 CI 및 문서 HEAD 별도 확인. APK 없음.
