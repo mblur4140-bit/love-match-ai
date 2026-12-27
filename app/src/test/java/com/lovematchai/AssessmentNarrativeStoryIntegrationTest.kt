@@ -98,7 +98,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("4/4개"))
         assertTrue(result.professionalText.contains("PAN-16·PAN-17은 비교에서 제외"))
         assertTrue(result.professionalText.contains("순서형 구간"))
-        assertFalse(result.professionalText.contains("표준화된 하위척도 점수"))
+        assertTrue(result.professionalText.contains("표준화된 하위척도 점수"))
     }
 
     @Test fun reviewedPanicFrequencyContrastRequiresEvidenceAndUniqueEndpoints() {
