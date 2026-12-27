@@ -17071,3 +17071,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `e108726c83630e461665ecab398f271c0dfdc525`.
 - 결과 커밋 SHA: `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 그래프 metric 분리 테스트 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 completed/success; all-route graph invariant test SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144는 마지막 확인 시 in_progress였다.
+
+
+## 2026-12-27 09:22:00.965+09:00 KST — Draft 18종 그래프 전수 검증 성공 및 안전 응답 단계 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스 및 현재 작업 상태
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: docs/RESUME.md / docs/CURRENT_WORK_STATE.md 14-13
+- 사용자 요청/이유: 그래프 전수 검증의 실제 CI 성공과 다음 안전·본문 감사를 정확히 이어갈 수 있어야 한다.
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: route120/127 그래프 특화 테스트 #3142와 ACTIVE Draft 18종 전체 metric·meaning·weight·weighted mean 테스트 #3144 completed/success를 기록했다. 안전 확인 3종의 미우려·우려·미확정 분기 source/test #3146 pending 및 최신 HEAD #3147 pending을 별도로 기록하고 다음 작업을 route118–128 본문 감사로 연결했다.
+- 기준 HEAD SHA: `a09294c54e94f22d7ba7961255223ebb1fc08f68`.
+- 결과 커밋 SHA: `3786a45dab76370ebd1247d7899a77250f2cf594`.
+- 검증 상태: 문서 갱신 완료. graph SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 completed/success, safety SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146 in_progress. 문서 커밋 이후 live HEAD CI를 재조회한다.
