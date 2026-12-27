@@ -17852,3 +17852,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `1b7c91e0dc69924fbe601a3901830398aab034af`.
 - 결과 커밋 SHA: `e2adc1a5dcc56ef64f0d0ad59b557fe4853ded4d`.
 - 검증 상태: 상태 문서 반영 확인. 신규 소스/테스트 CI는 미확인.
+
+
+## 2026-12-27T10:57:21+09:00 KST — 검사별 리포트 구성 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: docs/RESUME.md 검사별 리포트 재개 포인터
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 새 세션에서도 기존 문체 유지와 검사별 개별 설계 원칙, 첫 적용 검사군, CI blocker, 다음 검사군을 즉시 이어간다.
+- 변경 내용: route 118/119/130 1차 적용, 관련 코드·테스트 커밋, #3298의 2개 미해결 테스트, 다음 행동을 재개 포인터에 추가했다.
+- 기준 HEAD SHA: `e2adc1a5dcc56ef64f0d0ad59b557fe4853ded4d`.
+- 결과 커밋 SHA: `70222a42656afe4f5914084e66d4ff6d1879d48c`.
+- 검증 상태: 재개 문서 반영 확인. 새 CI는 아직 미확인.
