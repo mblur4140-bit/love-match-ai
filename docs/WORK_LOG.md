@@ -22232,3 +22232,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 자기존중감은 실수 뒤 자기 대우·외부 평가 장면, 스트레스는 같은 부담에서 조정 여지·회복 자원 대비, 소진은 회복되지 않는 날의 역할 거리·집중 변화, 수면은 밤/기상 후/낮의 시간대, 식사는 몸·마음·환경이 만나는 장면으로 도입을 바꿨다. 반복되던 “X는 Y만으로 설명되지 않는다/결정되지 않는다” 부정 교정형 첫 문장을 분산했다. 점수·문항·metric·meaning·안전 분기는 변경하지 않았다.
 - 결과 커밋: `efa4cd2b1440852150de5a9391e722574838fd21`.
 - 검증 상태: 소스 저장 확인. 해당 route 기대값 갱신 및 CI 후속 진행.
+
+
+### 2026-12-28 00:31:22 KST — 도입 문장 구조 변경 회귀 기대값 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135) 및 내 리포트 보관함(11).
+- 대형 기능 모듈: ACTIVE Draft 18개 검사별 일반/전문 서술 회귀.
+- 작은 세부 모듈: `DraftAssessmentBankTest.thirdDraftReportGroupUsesDistinctSelfStressAndBurnoutPerspectives`, `fourthDraftReportGroupDistinguishesSleepAlcoholAndEatingPatterns`.
+- 사용자 요청/이유: route 123–126/128의 도입 문장 구조를 다양화한 실제 생성 결과를 검사별 테스트가 정확히 확인하도록 한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `83bbd168e0c06181d5d1a940fb1d341735f9857f`.
+- 변경: 자기존중감·스트레스·소진·수면·섭식의 기존 일반판 도입 focus를 새 장면 중심 첫 문장으로 갱신했다. 전문 측정 해석 기대값과 점수/측정 경계 테스트는 유지했다.
+- 결과 커밋: `2493f4f02d688cdda72c6c3cb42b24fe7af8c4d5`.
+- 검증 상태: 테스트 저장 확인. CI 실행 결과 대기.
