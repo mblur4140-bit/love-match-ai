@@ -5,6 +5,32 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AssessmentNarrativeStoryIntegrationTest {
+    @Test fun allOneStageReportsKeepGeneralAndProfessionalNarrativesDistinct() {
+        OneStageTestId.values().forEach { test ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.map { 0 }
+            val result = OneStageScoring.analyze(test, questions, answers)
+
+            assertTrue("${test.title}: general report must not be empty", result.generalText.isNotBlank())
+            assertTrue("${test.title}: professional report must not be empty", result.professionalText.isNotBlank())
+            assertNotEquals("${test.title}: general and professional reports must remain distinct",
+                result.generalText, result.professionalText)
+            assertTrue("${test.title}: report must contain a readable domain narrative",
+                result.generalText.contains("에서는") && result.professionalText.contains("에서는"))
+            assertEquals(
+                questions.map { it.domain }.distinct().sorted(),
+                result.domains.map { it.domain }
+            )
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                assertFalse(report.contains("질문 태그:"))
+                assertFalse(report.contains("선택 응답:"))
+                assertFalse(report.contains("응답 근거"))
+            }
+            assertTrue("${test.title}: assessment-specific notice must be present",
+                OneStageScoring.disclaimerFor(test).isNotBlank())
+        }
+    }
+
     @Test fun draftAssessmentReportsUsePlannerPatternsFromActualItemResponses() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val seenByDomain = mutableMapOf<String, Int>()
