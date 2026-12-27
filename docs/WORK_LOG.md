@@ -22358,3 +22358,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: run 4080/4084의 이전 장면 기대값 실패가 route별 실제 생성 문장으로 정합화됐음을 기록하고, 코드·테스트 SHA b42e12b의 run 4090 completed/success를 반영했다. 즉시 작업을 42개 본문의 두 번째 문장 이후 반복·호흡·일상 장면·전문판 추가 가치 검수로 갱신했다.
 - 결과 커밋: `4761a51c88ef1de042059ac77278b70967b5e981`.
 - 검증 상태: 실행계획 저장 확인. 후속 문서 HEAD CI는 별도 확인.
+
+
+### 2026-12-28 00:39:11 KST — RESUME 코드·테스트 성공 및 최신 문서 CI 포인터 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스.
+- 대형 기능 모듈: ACTIVE 21개 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `docs/RESUME.md` live HEAD·CI·다음 실행 순서.
+- 사용자 요청/이유: 새 세션이 중간 실패 run이나 오래된 HEAD를 최신 검증으로 오인하지 않도록 성공 코드 SHA와 문서 HEAD CI를 구분한다.
+- 수정 파일: `docs/RESUME.md`.
+- 기준 SHA: `ffa8584fed148452c17558313d4029addeb6c6f0`.
+- 변경: 코드·테스트 SHA b42e12b의 run 4090 success 및 최신 문서 HEAD ffa8584의 run 4101 queued를 구분해 기록했다. 다음 순서를 문서 HEAD CI 확인 후 42개 본문 두 번째 문장 이후 검수로 갱신했다.
+- 결과 커밋: `5dc471bde39350a2ba7766735fca2cdd762bb273`.
+- 검증 상태: RESUME 저장 확인. 최신 문서 HEAD run 4101은 queued.
