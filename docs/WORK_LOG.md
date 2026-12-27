@@ -24000,3 +24000,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 1f4c4db32e0d406f81d42bb3ce515988f9eac2a3.
 - 결과 RESUME 커밋 SHA: bc7d1206c5ebc825619f70e93a63cb8d50ec06b8.
 - 검증 상태: 재개 인덱스 저장 완료. 제품 코드 CI #4332 / 52175830099 진행 중.
+
+
+### 2026-12-28 06:45:20 KST — 불안 Q2의 걱정·긴장·초조·회피 네 facet 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 불안·걱정 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 동일 빈도 척도 facet 비교
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[119][1]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 불안 Q2는 걱정·긴장·확인/미루기·회피의 조합을 묻지만, 기존 매핑은 걱정 facet 5문항만 포함해 나머지 세 영역을 답변에서 누락했다.
+- 변경 내용: Q2를 ANX-01~19 전체로 확장해 걱정의 확장과 지속, 긴장과 경계, 초조와 감정 반응, 회피와 일상 영향 네 영역을 동일 최근 2주 빈도 척도로 나란히 비교한다. Q1 전체 프로필과 Q3 ANX-10/11/12/19의 확인·미루기·집중·취소 영향 초점은 유지한다. 인과 순서는 추정하지 않는다.
+- 기준 커밋 SHA: `69f859626f65bc38ffc17e25c3c1a3a5f9f03a73`.
+- 결과 소스 커밋 SHA: `ca1d9cc81f9b1b7e11e2b2ab7a215da03395e8e2`.
+- 결과 테스트 커밋 SHA: `c886271584803d5f2b034a3c8844be4d4be468e6`.
+- 결과 문서 커밋 SHA: `3ae2322df876156962a7bf331dbe8d129ecb7cd0`.
+- 검증 상태: 코드·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
