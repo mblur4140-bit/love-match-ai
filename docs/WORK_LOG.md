@@ -20748,3 +20748,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a.
 - 결과 커밋: 1d802d88b6dcc32148fc1a171ac4b0f98e94b8b9.
 - 검증 상태: 상태 문서 저장 성공. 최신 HEAD CI 52091272264 completed/success 확인.
+
+
+### 2026-12-27 19:00:10 KST — RESUME에 최신 21개 출력 테스트 인벤토리와 CI baseline 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 세션 재개 인덱스.
+- 세부 모듈: docs/RESUME.md 최신 21개 출력 테스트 인벤토리·CI 확인.
+- 사용자 요청/이유: 후속 작업에서 기존 route-specific 품질 테스트와 근거량 회귀를 재사용하고, 자동 테스트와 사람의 문장/화면 승인을 혼동하지 않도록 한다.
+- 변경: CURRENT_WORK_STATE 14-93, 최신 source baseline/CI, Draft 18개 route quality·공통 서사/패턴/안전 테스트 인벤토리, 21개 무응답/단일/두 응답과 42개 메타 문구 CI 결과, 실제 문장 검수·Android QA 미완료를 연결했다.
+- 기준 커밋: 8122882f89f6a16259b9bc8bbcaff4b87dddd239.
+- 결과 커밋: 0bc62301db253cbf5031642a8927a18e908bbe30.
+- 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
