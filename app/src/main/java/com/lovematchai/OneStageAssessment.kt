@@ -1687,9 +1687,9 @@ internal object OneStageScoring {
                 append("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다. 현재는 유형을 확정하지 않고, 근거가 충분한 축만 개별적으로 설명합니다.\n\n")
             }
             append(when (test) {
-                OneStageTestId.NBTI -> "당신이 편안함을 느끼는 방식은 네 가지 선택의 조합에서 드러납니다.\n\n"
-                OneStageTestId.ADHD -> "일상의 흐름을 따라가며 집중과 실행이 어떻게 이어지는지 살펴봅니다.\n\n"
-                OneStageTestId.PSYCHOPATHY -> "관계에서 마주하는 선택과 그 안에 담긴 기준을 살펴봅니다.\n\n"
+                OneStageTestId.NBTI -> "에너지를 얻는 방식, 정보를 받아들이는 관점, 판단의 기준, 일정을 다루는 습관은 서로 다른 조합으로 나타납니다.\n\n"
+                OneStageTestId.ADHD -> "집중과 실행은 흥미, 주변 자극, 과제의 복잡도, 전환 조건에 따라 다르게 작동합니다.\n\n"
+                OneStageTestId.PSYCHOPATHY -> "관계에서의 판단에는 자신의 목표, 보상의 가치, 타인의 감정, 행동의 결과를 다루는 기준이 담깁니다.\n\n"
             })
             domains.forEachIndexed { index, d ->
                 val heading = if (test == OneStageTestId.NBTI) axisName(d.domain) else d.domain
@@ -1705,7 +1705,7 @@ internal object OneStageScoring {
                 .mapNotNull { oneStageDistributionNarrative(test, it) }
             val generalInsights = generalPatternInsights + distributionInsights
             if (generalInsights.isNotEmpty()) {
-                append("문항 사이에서 드러난 차이\n")
+                append("세부 경험의 차이\n")
                 append(generalInsights.joinToString("\n\n"))
                 append("\n\n")
             }
@@ -1745,7 +1745,7 @@ internal object OneStageScoring {
             }
             val professionalInsights = professionalPatternInsights
             if (professionalInsights.isNotEmpty()) {
-                append("문항 간 응답 구조\n")
+                append("영역 내 분포와 편차\n")
                 append(professionalInsights.joinToString("\n\n"))
                 append("\n\n")
             }
