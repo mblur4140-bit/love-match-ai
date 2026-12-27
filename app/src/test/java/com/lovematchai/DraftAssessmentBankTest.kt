@@ -12,6 +12,43 @@ class DraftAssessmentBankTest {
         assertEquals(oldAnswers, normalizeDraftAnswerList(oldAnswers, 2))
     }
 
+    @Test fun ordinalBorderlineAgreementReportDoesNotExposeMeanBasedVisualIndex() {
+        val record = ArchivedAssessmentReport(
+            id = "ordinal-report",
+            route = Theme2Routes.BPD_TEST,
+            title = "경계선 성격 특성",
+            art = "bpd",
+            createdAt = 1L,
+            answered = 24,
+            total = 24,
+            preview = false,
+            sample = false,
+            generalHeading = "결과 요약",
+            generalText = "영역별 자기서술 동의 범주 대비",
+            professionalHeading = "심층 해석",
+            professionalText = "영역 간 자기서술 동의 프로필",
+            sections = listOf(
+                ArchivedReportSection(
+                    title = "감정의 강도와 회복 · 동의",
+                    answered = 7,
+                    total = 7,
+                    commonLines = listOf("동의 · 경험 패턴 동의"),
+                    signal = 3.4
+                ),
+                ArchivedReportSection(
+                    title = "관계의 안정감과 거리 · 동의",
+                    answered = 7,
+                    total = 7,
+                    commonLines = listOf("동의 · 경험 패턴 동의"),
+                    signal = 1.2
+                )
+            ),
+            disclaimer = "자기이해를 위한 결과입니다."
+        )
+
+        assertTrue(reportDraftIndexGroups(record).isEmpty())
+    }
+
     @Test fun allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions() {
         assertEquals(18, DraftAssessmentBank.tests.size)
         assertEquals(384, DraftAssessmentBank.tests.sumOf { it.questions.size })
