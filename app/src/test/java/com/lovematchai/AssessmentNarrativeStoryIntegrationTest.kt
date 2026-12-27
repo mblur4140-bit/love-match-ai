@@ -341,6 +341,12 @@ class AssessmentNarrativeStoryIntegrationTest {
             rule.options.indices.firstOrNull { rule.options[it].score == rawTarget } ?: -1
         }
         val result = DraftAssessmentEngine.analyze(test, answers)
+        assertEquals(4, ordinalDraftDomainMedian(result.domains.single {
+            it.domain == "자기 수용과 기본 가치감"
+        }))
+        assertEquals(0, ordinalDraftDomainMedian(result.domains.single {
+            it.domain == "비교와 외부 평가의 영향"
+        }))
 
         assertTrue(result.generalText.contains("자기존중 자원 영역의 상대 차이"))
         assertTrue(result.generalText.contains("자기 수용과 기본 가치감"))
