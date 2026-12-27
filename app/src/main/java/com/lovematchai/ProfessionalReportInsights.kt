@@ -671,7 +671,8 @@ internal object ProfessionalReportInsightBuilder {
                     val low = group.minByOrNull { it.numericValue!! }!!
                     val gap = high.numericValue!! - low.numericValue!!
                     if (gap < 0.000001) {
-                        "같은 '$key' 기준에서 ${high.title}과 ${low.title}은 같은 값입니다"
+                        val tiedTitles = group.map { it.title }.distinct()
+                        "같은 '$key' 기준에서 ${tiedTitles.joinToString(" · ")}은 모두 같은 값입니다"
                     } else {
                         "같은 '$key' 기준에서 ${high.title} ${formatMeasure(high.numericValue!!)}, ${low.title} ${formatMeasure(low.numericValue!!)} (차이 ${formatMeasure(gap)})"
                     }
