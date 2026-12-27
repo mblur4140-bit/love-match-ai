@@ -1763,6 +1763,7 @@ internal object DraftAssessmentEngine {
             }
             questionIds.any { it == "ALC-04" || it == "ALC-07" } -> {
                 val alc04 = domain.evidence.firstOrNull { it.questionId == "ALC-04" }?.selectedTexts.orEmpty()
+                val alc04Answered = domain.evidence.count { it.questionId == "ALC-04" }
                 val alc07 = domain.evidence.firstOrNull { it.questionId == "ALC-07" }?.selectedTexts?.firstOrNull()
                 when {
                     "ALC-04" in questionIds && "해당 없음" in alc04 -> if (professional) {
@@ -1808,9 +1809,9 @@ internal object DraftAssessmentEngine {
                         }
                     }
                     else -> if (professional) {
-                        "맥락 확인 응답 ${domain.answered}건은 점수나 종합지수에 더하지 않고, 선택한 음주 상황을 이해하는 보조 정보로 사용합니다. 음주량·빈도와는 별개입니다."
+                        "맥락 확인 응답 ${alc04Answered}건은 점수나 종합지수에 더하지 않고, 선택한 음주 상황을 이해하는 보조 정보로 사용합니다. 음주량·빈도와는 별개입니다."
                     } else {
-                        "맥락 확인 응답 ${domain.answered}건은 점수나 종합지수에 더하지 않고, 선택한 음주 상황을 이해하는 보조 정보로 살펴봐요. 음주량·빈도와는 별개예요."
+                        "맥락 확인 응답 ${alc04Answered}건은 점수나 종합지수에 더하지 않고, 선택한 음주 상황을 이해하는 보조 정보로 살펴봐요. 음주량·빈도와는 별개예요."
                     }
                 }
             }

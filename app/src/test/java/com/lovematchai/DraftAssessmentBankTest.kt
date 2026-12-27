@@ -1292,14 +1292,24 @@ class DraftAssessmentBankTest {
     @Test fun multiSelectContextNarrativeCountsAnsweredQuestionsNotSelectedOptions() {
         val test = DraftAssessmentBank.byRoute(127)!!
         val question = test.questions.first { it.id == "ALC-04" }
-        val answers = MutableList(test.questions.size) { -1 }
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
         val index = test.questions.indexOf(question)
         answers[index] = DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
+        listOf("ALC-05", "ALC-06").forEach { id ->
+            val scoredQuestion = test.questions.single { it.id == id }
+            val options = DraftAssessmentEngine.optionsFor(test, scoredQuestion)
+            val scoredIndex = options.indexOfFirst { it.score == 4 }
+            assertTrue("$id must have a scored high-agreement option", scoredIndex >= 0)
+            answers[test.questions.indexOf(scoredQuestion)] =
+                DraftAssessmentEngine.encodeSelection(test, scoredQuestion, setOf(scoredIndex))
+        }
 
         val result = DraftAssessmentEngine.analyze(test, answers)
 
         assertTrue(result.generalText.contains("맥락 확인 응답 1건"))
         assertTrue(result.professionalText.contains("맥락 확인 응답 1건"))
+        assertFalse(result.generalText.contains("맥락 확인 응답 3건"))
+        assertFalse(result.professionalText.contains("맥락 확인 응답 3건"))
         assertFalse(result.generalText.contains("관련 생활 맥락 2개"))
         assertFalse(result.professionalText.contains("관련 생활 맥락 2개"))
     }
