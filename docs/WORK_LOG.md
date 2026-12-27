@@ -22274,3 +22274,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 “때의 경험을 살펴봅니다” 기대값을 “때 생활에 남는 양상을 살펴봅니다”로 갱신했다. 일반 장면, 측정·점수·태그·의미 로직은 변경하지 않았다.
 - 결과 커밋: `f32a2e213fb5a39c3711030fd19cd5b2dbf3e33d`.
 - 검증 상태: 테스트 저장 확인. CI 대기.
+
+
+### 2026-12-28 00:33:24 KST — 불안 전문판 장면 기대값의 실제 facet명 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·불안 검사 상세/전문 리포트(119) 및 내 리포트 보관함(11).
+- 대형 기능 모듈: Draft 불안·걱정 반응 전문 영역 서술.
+- 작은 세부 모듈: `DraftAssessmentBankTest.sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern`, `professionalDraftNarrativesCompleteTheSceneBeforeTheMetricSummary`.
+- 사용자 요청/이유: CI에서 route 119 전문 장면 기대값이 축약 별칭이 아닌 실제 facet 전체명 기반의 결정적 문장 변형과 다르다는 점을 확인했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `ea797e32f1d0252ea2f6b1f9fd2b1d83feafc3b2`.
+- 변경: 실제 facet명 `걱정의 확장과 지속`의 안정적 hash variant 1에 맞춰 두 assertion을 “때 나타나는 반응을 확인합니다”로 갱신했다. 생산 코드·점수·측정 의미는 변경하지 않았다.
+- 결과 커밋: `b42e12b74435b5b17aea85d40eeb192c37bf4312`.
+- 검증 상태: 테스트 저장 확인. CI 대기.
