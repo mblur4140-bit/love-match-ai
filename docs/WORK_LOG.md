@@ -22977,3 +22977,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `c0ee4605cc13cd23742b1787705cb3fcdf75d4b8`.
 - 결과 커밋: `21b985a8a617a0ca23447125284e70da3c37fd3d`.
 - 검증 상태: 중복 호출 제거 저장 및 해당 위치 재조회로 단일 호출 확인. CI/테스트 결과는 별도 확인 중. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:16:50 KST — 전문 리포트 안내 문구 Kotlin 문자열 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 리포트 Q&A 개인화 문장 생성.
+- 작은 세부 모듈: ProfessionalReportInsightBuilder.personalApplication 문자열 보간.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: CI #4175 (52158070405)에서 Kotlin 컴파일러가 조사와 결합된 변수명을 별도 식별자로 해석하는 오류를 확인했다.
+- 변경 내용: 조사와 결합되는 변수 참조를 중괄호로 감싸 문자열 보간을 수정했다. 테스트나 검증 기준은 완화하지 않았다.
+- 기준 커밋: 6ee5eaeea99089a83614c9ab2dd9cba5f8bfcff8.
+- 결과 커밋: 9d6b23a052f7ec2242fd5c862c821120a9aba481.
+- 검증 상태: 수정 저장 성공. 수정 SHA의 CI 결과 대기 중. 앞선 #4175는 컴파일 실패이며 성공으로 간주하지 않는다. APK 패키징 및 실기기 QA 미수행.
