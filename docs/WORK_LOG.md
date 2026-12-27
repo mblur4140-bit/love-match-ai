@@ -23146,3 +23146,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 36d484a7eb4a90c6edd7babf5c3a6f88a7822bc9.
 - 결과 커밋: d40f7475b3d885fbd3247fbdbe1d77d075a6dfed.
 - 검증 상태: 접근 범위 변경 저장 성공. 테스트 및 CI 미수행. APK 미수행.
+
+### 2026-12-28 04:32:59 KST — 근거 문항 ID 보관 round-trip 및 구형 스냅샷 호환 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 내 리포트 보관 스냅샷.
+- 대형 기능 모듈: encrypted archive JSON evidence ID 호환성 회귀.
+- 작은 세부 모듈: AssessmentArchiveEvidenceTest의 새 스냅샷 round-trip, 기존 version 1 누락 필드 fallback, 기본 빈 목록.
+- 변경 파일: app/src/test/java/com/lovematchai/AssessmentArchiveEvidenceTest.kt.
+- 변경 이유: 신규 evidenceIds 필드가 새 기록에 보존되고, 필드가 없는 기존 기록이 손상 없이 열리는지 보호한다.
+- 변경 내용: 새 PSY 영역의 문항 ID 두 개가 JSON round-trip 후 유지되는지, 기존 JSON에서 evidenceIds를 제거해도 빈 목록으로 정상 역직렬화되는지, 기본 생성 시 빈 목록인지 검증하는 테스트를 추가했다.
+- 기준 커밋: 48b8fa38362c5d1bd3a9029ea9c3aa5e68a2f1c0.
+- 결과 커밋: 87fbd9dfba15d55ab7f013a0359e1b7d8a65d4f4.
+- 검증 상태: 테스트 파일 저장 성공. 전체 CI 및 실제 archive test 실행은 대기 중. APK 미수행.
