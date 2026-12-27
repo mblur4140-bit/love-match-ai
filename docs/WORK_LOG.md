@@ -20963,3 +20963,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `b1a10c07a5e7d4be1170ff325b3707c7f5dbab53`.
 - 결과 커밋: `88c942b39d1286977d98b897eedde5cd2263f11a`.
 - 검증 상태: GitHub `theme2-current`에 테스트 변경 저장 완료. 이 커밋의 CI는 아직 실행/확인 전이며, 테스트 통과를 주장하지 않는다.
+
+
+### 2026-12-27 21:07:39 KST — 순서형 분포 assertion 실패의 실제 원인 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 리포트 서술 회귀 테스트, UI 미변경.
+- 세부 모듈: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`, `AssessmentNarrativeStylePolisher.polish`.
+- 사용자 요청/이유: 앞선 테스트 수정 커밋의 CI run 3857에서 동일 테스트가 다시 실패해 로그와 최종 문장 가공 경로를 추가 추적했다.
+- 원인 정정: 직전 기록에서 domain finding 근거 수와 report facet 근거 수의 불일치를 실패 원인으로 추정했으나, CI 실패 위치와 실제 코드 대조 결과 직접 원인은 assertion이 최종 가공 전 문구 `개 응답은`을 기대한 점이다. `AssessmentNarrativeStylePolisher`는 `개 응답은`을 `개 지표는`으로 바꾼다. 따라서 이전 추정은 확정 원인이 아니며, 실제 실패 원인은 이 문구 차이다.
+- 변경: 전문 리포트의 최종 출력 표현인 `개 지표는`을 기대하도록 수정했다. profile에서 계산한 scoredResponses는 출력 개수와 assertion을 정합화하는 데 사용하며, 기존 분포 범위·중앙 범주·반대 응답 검증은 유지했다. 불필요한 Kotlin non-null assertion 경고도 제거했다. 생산 코드 변경은 없다.
+- 기준 SHA: `f4f70c644b2604af19da1f4157fc680b78e41793`.
+- 결과 커밋: `be93f14eb11481040c71a658875c6dd9509dc845`.
+- 검증 상태: 테스트 변경 저장 완료. 이 커밋의 CI는 아직 실행/확인 전이다. 직전 run 3857은 실패, 후속 run 3858은 당시 진행 중이었으며 결과를 별도 확인한다.
