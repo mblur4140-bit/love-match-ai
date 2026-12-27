@@ -22386,3 +22386,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 성공 harness를 복원해 OneStage 3개와 Draft 18개에서 일반·전문 본문 각 1개씩 총 42개 대표 합성 출력을 수집한다. context-only·safety 응답은 점수 합산되지 않도록 기존 harness의 SKIPPED 처리와 context 선택을 유지한다. 출력 수집 후 반드시 삭제한다.
 - 결과 커밋: `0de5f3b55accf2a9b9c184b3ecd5a611b36b666d`.
 - 검증 상태: 임시 harness 저장 확인. Gradle stdout 설정 및 CI 실행 후 출력 검수 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:41:47 KST — 42개 본문 임시 CI 표준출력 활성화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 전용 Gradle 로깅 설정, 사용자 UI/생산 기능 변경 없음.
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 실제 생성 본문 감사.
+- 작은 세부 모듈: `app/build.gradle.kts`의 Test `testLogging.showStandardStreams`.
+- 사용자 요청/이유: 최신 42개 대표 본문을 CI 로그에서 직접 읽고 문장 전개·반복을 검수한다.
+- 수정 파일: `app/build.gradle.kts`.
+- 기준 SHA: `46b49bec867f753490e94401f3571b8fdcb9a9be`.
+- 변경: 임시 감사 테스트 출력만 CI 로그에 표시하도록 `showStandardStreams = true` 블록을 추가했다. 수집 직후 반드시 제거하며 제품 동작·빌드 산출물은 변경하지 않는다.
+- 결과 커밋: `fef6f3ef404e592d876a70b534c76293721ad7ba`.
+- 검증 상태: 설정 저장 확인. 최신 HEAD CI 실행 후 출력 수집 대기. APK 패키징 없음.
