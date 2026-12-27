@@ -328,6 +328,81 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(result.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
     }
 
+    @Test fun reviewedSocialAnxietyReportComparesOrdinalCompositeImpactCategories() {
+        val test = DraftAssessmentBank.byRoute(121)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "부정적 평가와 시선에 대한 걱정" -> 4
+                "대화와 관계 상황의 긴장" -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: -1
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("사회적 상황별 복합 불편·참여 영향 대비"))
+        assertTrue(result.generalText.contains("부정적 평가와 시선에 대한 걱정"))
+        assertTrue(result.generalText.contains("대화와 관계 상황의 긴장"))
+        assertTrue(result.professionalText.contains("사회적 상황의 복합 영향 프로필"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(result.professionalText.contains("긴장·불편과 행동·참여 영향이 결합된 값"))
+        assertTrue(result.professionalText.contains("범주 간 간격이 같다고 가정하지 않습니다"))
+        assertTrue(result.professionalText.contains("사회불안장애 진단"))
+    }
+
+    @Test fun reviewedSocialAnxietyImpactContrastRequiresEvidenceAndUniqueEndpoints() {
+        val test = DraftAssessmentBank.byRoute(121)!!
+        fun fixture(higher: String?, lower: String?): List<Int> = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                higher -> 4
+                lower -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: -1
+        }
+
+        val equalResult = DraftAssessmentEngine.analyze(test, fixture(null, null))
+        assertFalse(equalResult.generalText.contains("사회적 상황별 복합 불편·참여 영향 대비"))
+
+        val partialAnswers = fixture(
+            "부정적 평가와 시선에 대한 걱정",
+            "대화와 관계 상황의 긴장"
+        ).toMutableList()
+        test.questions.filter { it.domain == "대화와 관계 상황의 긴장" }.take(3).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertFalse(partialResult.generalText.contains("사회적 상황별 복합 불편·참여 영향 대비"))
+        assertFalse(partialResult.professionalText.contains("사회적 상황의 복합 영향 프로필"))
+
+        val tiedAnswers = fixture(
+            "부정적 평가와 시선에 대한 걱정",
+            "대화와 관계 상황의 긴장"
+        ).toMutableList()
+        test.questions.filter { it.domain == "발표·주목 상황의 부담" }.forEach { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            tiedAnswers[test.questions.indexOf(question)] =
+                rule.options.indexOfFirst { it.score == 4 }
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
+        assertFalse(tiedResult.generalText.contains("사회적 상황별 복합 불편·참여 영향 대비"))
+        assertFalse(tiedResult.professionalText.contains("사회적 상황의 복합 영향 프로필"))
+
+        val polarizedAnswers = fixture(
+            "부정적 평가와 시선에 대한 걱정",
+            "대화와 관계 상황의 긴장"
+        ).toMutableList()
+        val firstHighFacetItem = test.questions.indexOfFirst {
+            it.domain == "부정적 평가와 시선에 대한 걱정"
+        }
+        polarizedAnswers[firstHighFacetItem] = 0
+        val polarizedResult = DraftAssessmentEngine.analyze(test, polarizedAnswers)
+        assertFalse(polarizedResult.generalText.contains("사회적 상황별 복합 불편·참여 영향 대비"))
+        assertFalse(polarizedResult.professionalText.contains("사회적 상황의 복합 영향 프로필"))
+    }
+
     @Test fun reviewedTraumaReportComparesOnlyCompositeDiscomfortAndImpactCategories() {
         val test = DraftAssessmentBank.byRoute(130)!!
         val answers = test.questions.map { question ->
