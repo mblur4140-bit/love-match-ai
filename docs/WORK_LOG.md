@@ -20612,3 +20612,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 00483ba06bedfdf4e9d19cbcc55741a6688410dc.
 - 결과 커밋: 24b551f11ff6370dc17ce1e4cbbb136de3c773e2.
 - 검증 상태: 상태 문서 저장 성공. 테스트 CI run 52089649439 및 최신 WORK_LOG HEAD CI run 52089680138 성공을 확인했다.
+
+
+### 2026-12-27 18:45:38 KST — 실행계획 단계 C에 단일 응답 근거 부족 회귀 완료 반영
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 21개 검사 리포트 실행 체크리스트.
+- 세부 모듈: docs/REPORT_21_EXECUTION_PLAN.md 단계 C.
+- 사용자 요청/이유: 한 개 응답만 있을 때의 근거 부족 처리 검증을 완료 항목으로 분리해 기록한다.
+- 변경: OneStage 3개·Draft 18개 단일 응답 fixture 검증을 [x]로 추가했다. Draft 단일 finding은 삭제하지 않고 INSUFFICIENT/evidenceCount=1로 보존한다는 구현 계약과 CI 성공을 명시했다.
+- 기준 커밋: 6e595f1d1da3cb1692c542a912550437ddb952c5.
+- 결과 커밋: 8f2e4e9db87201ae9935e75abdcba7518e201442.
+- 검증 상태: 체크리스트 저장 성공. 테스트 CI run 52089649439 성공을 재확인했다. 최신 문서 커밋 CI는 별도 확인한다.
