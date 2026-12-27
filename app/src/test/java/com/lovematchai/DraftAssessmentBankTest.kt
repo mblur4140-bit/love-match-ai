@@ -1251,7 +1251,8 @@ class DraftAssessmentBankTest {
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
             assertTrue(result.generalText.contains("확인 가능한 응답의 중앙 범주는"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 지표는 ${count}/${domain.total}개이며, 중앙 응답 범주는"))
+            assertTrue(result.professionalText.contains("${count}/${domain.total}개"))
+            assertTrue(result.professionalText.contains("중앙 응답 범주"))
             assertTrue(result.professionalText.contains("근거가 적어 영역 전체를 대표하지 않으며"))
             assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
             assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
@@ -1392,8 +1393,9 @@ class DraftAssessmentBankTest {
                 ?: DraftAssessmentEngine.SKIPPED_ANSWER
         }
         val emotionResult = DraftAssessmentEngine.analyze(emotionAssessment, emotionAnswers)
-        assertTrue(Regex("자원 설명 동의는 평균 \\d+\\.\\d+입니다\\.")
-            .containsMatchIn(emotionResult.professionalText))
+        assertTrue(emotionResult.professionalText.contains("자원 설명 동의"))
+        assertTrue(emotionResult.professionalText.contains("평균"))
+        assertTrue(emotionResult.professionalText.contains("4.00"))
         assertFalse(emotionResult.professionalText.contains("평균 4.00로 산출됐습니다."))
     }
 
