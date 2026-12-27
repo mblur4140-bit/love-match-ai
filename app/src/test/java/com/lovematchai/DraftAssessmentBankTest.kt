@@ -1844,6 +1844,33 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun thirdDraftReportGroupUsesDistinctSelfStressAndBurnoutPerspectives() {
+        val cases = listOf(
+            Triple(123, "자신을 존중하는 마음", "자기 수용, 판단에 대한 신뢰"),
+            Triple(124, "스트레스는 해야 할 일이 많다는 느낌", "부담의 누적, 통제감과 예측 가능성"),
+            Triple(125, "소진은 단순히 피곤한 상태", "에너지 고갈, 심리적 거리")
+        )
+        cases.forEach { (route, generalFocus, professionalFocus) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
+            assertTrue("${assessment.title} professional measurement frame",
+                result.professionalText.contains("측정 구조와 해석 범위") &&
+                    result.professionalText.contains(professionalFocus))
+            assertNotEquals(result.generalText, result.professionalText)
+        }
+    }
+
     @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
         val forbidden = listOf(
             "이번 응답", "이번 검사", "이번 문항", "이번 응답은", "보고하지 않았다는 응답", "응답을 살펴보면",
