@@ -17552,3 +17552,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `cdc38002a6ebb5ea03e78eecd17a11c909edd608`.
 - 결과 커밋 SHA: `cdc38002a6ebb5ea03e78eecd17a11c909edd608`.
 - 검증 상태: 문서 상태 및 실제 저장 확인. 코드 CI 결과는 별도 확인 대기. 운영 DB 설정은 변경하지 않았고 실기기 검증은 미수행.
+
+
+## 2026-12-27 10:23:33.491 KST — 광고 정책 RPC 인증 세션 연결을 페이지 모듈 지도에 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 탭; 관리자페이지(7)
+- 대형 기능 모듈: 광고 런타임 정책 조회·설정 저장
+- 작은 세부 모듈: AdRuntimeConfigApi.post 및 SupabaseConnection.authorizedRequest
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 광고 OFF 전문 리포트 접근 오류의 수정·검증 상태를 다음 세션에서도 정확히 이어간다.
+- 변경 내용: 광고 RPC가 공통 refresh-token 세션 갱신 경로를 사용하도록 변경한 파일·테스트·화면 연결 관계를 추가했다.
+- 기준 HEAD SHA: `adf73033ad67a7f93b626d0b2bcf811b6643e5e5`.
+- 결과 커밋 SHA: `adf73033ad67a7f93b626d0b2bcf811b6643e5e5`.
+- 검증 상태: 문서 상태 및 실제 저장 확인. 코드 CI 결과는 별도 확인 대기. 운영 DB 설정은 변경하지 않았고 실기기 검증은 미수행.
