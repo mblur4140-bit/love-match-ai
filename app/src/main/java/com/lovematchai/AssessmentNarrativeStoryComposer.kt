@@ -59,7 +59,7 @@ internal object AssessmentNarrativeStoryComposer {
             val professionalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "동시에 확인된 응답: ${it.joinToString("·")}에서 부담 누적 또는 일상 기능 영향에 해당하는 응답이 높은 빈도로 확인됐습니다. 회복 자원이 부담을 일으켰거나 줄였다는 인과관계는 이 응답만으로 확인할 수 없습니다."
+                        "${it.joinToString("·")}에서는 부담 누적과 일상 기능의 제약이 상대적으로 두드러집니다. 회복 자원이 이러한 부담을 일으키거나 줄였다고 단정할 근거는 없으므로 두 영역은 별개의 특성으로 이해해야 합니다."
                     }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
@@ -99,7 +99,7 @@ internal object AssessmentNarrativeStoryComposer {
                 analogyCaveat?.let { append(" $it") }
                 append(" ${story.caution}")
                 if (!benefitDisclaimerAdded) {
-                    append(" 이 긍정적 변화는 이번 응답에서 직접 측정된 결과가 아니라, 해당 자원을 활용했을 때의 가능성을 설명한 예시입니다.")
+                    append(" 이는 관찰된 성과가 아니라, 해당 자원을 활용할 때 기대할 수 있는 가능성의 예시입니다.")
                     benefitDisclaimerAdded = true
                 }
             }

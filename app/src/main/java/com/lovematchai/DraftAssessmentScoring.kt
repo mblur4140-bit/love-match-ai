@@ -911,11 +911,11 @@ internal object DraftAssessmentEngine {
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         if (safety.isNotEmpty()) {
-            append("건강과 안전에 관한 응답\n")
+            append("건강과 안전을 위한 안내\n")
             append(safetyGuidance(safety))
             append("\n\n")
         }
-        selectedContext?.let { append("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다.\n\n") }
+        selectedContext?.let { append("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다.\n\n") }
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
         }
@@ -924,13 +924,13 @@ internal object DraftAssessmentEngine {
                 "${name}에서는\n${domainNarratives(entries, professional = false)}"
             })
         } else if (domains.any { it.meaning == DraftSignalMeaning.SAFETY_CHECK }) {
-            append("일부 응답은 일반 영역 점수와 분리해 안전 확인 정보로 살펴봤어요.")
+            append("일부 안전 정보는 일반 영역 점수와 분리해 별도로 안내합니다.")
         } else {
-            append("점수로 살펴볼 수 있는 응답이 충분하지 않아 영역별 특징을 정리하기 어렵습니다.")
+            append("점수화할 근거가 충분하지 않아 영역별 특징을 설명하기 어렵습니다.")
         }
 
         if (patternText.isNotEmpty()) {
-            append("\n\n문항 사이에서 드러난 차이\n")
+            append("\n\n세부 경험의 차이\n")
             append(patternText.joinToString("\n\n"))
         }
         bipolarUnquantifiedRecurrenceNarrative(domains, professional = false)?.let { append("\n\n$it") }
@@ -1020,11 +1020,11 @@ internal object DraftAssessmentEngine {
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
         if (safety.isNotEmpty()) {
-            append("건강과 안전에 관한 응답\n")
+            append("건강과 안전을 위한 안내\n")
             append(safetyGuidance(safety))
             append("\n\n")
         }
-        selectedContext?.let { append("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다.\n\n") }
+        selectedContext?.let { append("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다.\n\n") }
 
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
@@ -1040,7 +1040,7 @@ internal object DraftAssessmentEngine {
         }
 
         if (patternText.isNotEmpty()) {
-            append("문항 간 응답 구조\n")
+            append("영역 내 분포와 편차\n")
             append(patternText.joinToString("\n\n"))
             append("\n\n")
         }

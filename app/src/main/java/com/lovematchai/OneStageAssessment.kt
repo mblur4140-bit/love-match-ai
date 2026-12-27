@@ -1541,7 +1541,7 @@ internal object OneStageScoring {
     ): String {
         val evidenceCount = domain.evidence.size
         if (evidenceCount < MIN_DOMAIN_EVIDENCE) {
-            return "현재 확인된 응답은 ${evidenceCount}개로, 이 영역의 반복되는 선택 방향을 읽기에는 근거가 충분하지 않습니다. 응답이 더 쌓이면 해석의 범위를 넓힐 수 있습니다."
+            return "이 영역은 반복되는 선택 방향을 판단하기에 근거가 충분하지 않습니다. 근거가 더 확보되면 해석 범위를 넓힐 수 있습니다."
         }
         val variable = (responseSignalRange(domain) ?: 0.0) >= 2.0
         if (test == OneStageTestId.NBTI) {
@@ -1626,9 +1626,9 @@ internal object OneStageScoring {
     }
 
     fun disclaimerFor(test: OneStageTestId): String = when (test) {
-        OneStageTestId.NBTI -> "응답에서 나타난 선호를 정리한 결과이며, 실제 선택은 환경과 경험에 따라 달라질 수 있습니다."
+        OneStageTestId.NBTI -> "선호는 환경과 경험에 따라 달라질 수 있으며, 고정된 성격이나 능력의 한계를 뜻하지 않습니다."
         OneStageTestId.ADHD -> "이 결과만으로 ADHD를 진단할 수 없습니다. 어려움이 지속되면 전문가 평가를 받아보세요."
-        OneStageTestId.PSYCHOPATHY -> "특정 행동 경험을 살펴본 결과로, 사람의 가치나 성격 전체를 판단하지 않습니다."
+        OneStageTestId.PSYCHOPATHY -> "특정 행동 경향만으로 사람의 가치나 성격 전체를 판단할 수 없습니다."
     }
 
     fun analyze(test: OneStageTestId, questions: List<OneStageQuestion>, answers: List<Int>): OneStageResult {
