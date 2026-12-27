@@ -24277,3 +24277,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/내용: 질문별 직접 응답 ATT-A/V 각 9개 이상, 0–4 범위에서 두 축 독립 평균 및 5개 조합별 3개 질문 전용 해석 추가. 기존 답변과 맥락 유지. 인구 규준/유형 판정 아님.
 - 기준 blob 2440043c702cd33a93050cc5afbcefa45a14c223; 결과 커밋 a023345db29f926f8c7128841aee1d6bbb4a347a.
 - 검증: 소스 교체 확인, CI 및 반사실 회귀 미확인. 다음: 실제 채점 의미/축 평균 일치 및 5조합 테스트, ADHD/NBTI 확장. APK 미실시.
+
+
+### 2026-12-28 07:30:53 KST — 나머지 60개 전문 Q&A 질문별 응답 분기
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 전문 결과·내 리포트
+- 대형 기능 모듈: 전문 Q&A 개인화; 작은 세부 모듈: questionPersonalInsight, questionVoices, preferencePersonalInsight
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 이유/변경: 사용자의 나머지 60개 전문 질문 개인화 요청. NBTI 3개 축별 방향 분포, 그 외 19개 검사 57개 질문별 고·저·혼합 해석을 추가. 직접 연결된 유효하고 고유한 문항의 동일 facet·metric·meaning·기간 반복만 해석하며, 불충분/결측 및 독립 순서형·비점수화 맥락은 따로 처리. 기존 애착 3개 분기·일반판·채점·저장·안전 분기 변경 없음. 외부 인구 규준을 추가하지 않음.
+- 기준 커밋: ab017c7b94b91a87bf4a4d1d6d40782b9474465e; 결과 소스 커밋: 7ea7e671671433119855339495ebc1d26d18225d.
+- 검증: 로컬 정적 구조(57개 QuestionVoice + NBTI 3개) 확인; Android/Gradle 환경 부재로 Kotlin 컴파일·단위 테스트는 push CI에서 확인 예정. APK 미실시. 60개 반사실 회귀 테스트 별도 커밋 예정.
