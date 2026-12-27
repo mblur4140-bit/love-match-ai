@@ -375,7 +375,6 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     }
     NeonReportDataVisual(record, professional)
     if (professional) NeonReportProfessionalQuestions(record, accent)
-    if (professional) NeonReportProfessionalQuestions(record, accent)
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
         color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
     record.sections.forEachIndexed { index, section ->
