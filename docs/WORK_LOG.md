@@ -22102,3 +22102,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: route 119 sparse fixture에서 전문 장면 문장 다음 줄에 제한 근거 안내가 이어지고, 기존 쉼표형 장면+측정 설명 연결이 재발하지 않는지 확인한다.
 - 결과 코드 커밋: `${tw.result.commit_sha}` (테스트 커밋; 생산 코드 커밋 `${sw.result.commit_sha}`).
 - 검증 상태: 소스·테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:07:24 KST — 전문판 순서형 범주 문장과 검사별 장면 테스트 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 전문 리포트(118–135) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 전문 metric 문장 및 검사별 생활 장면 서술.
+- 작은 세부 모듈: `professionalDomainEvidenceSummary`, `AssessmentNarrativeStoryIntegrationTest`, `DraftAssessmentBankTest.eatingRestrictionAndAlcoholControlUseTheirOwnNarrativeScenes`.
+- 요청/이유: 전문판 문장 구조 개선 후 CI run `52127309931`에서 기존 네 assertion이 이전 문장 템플릿과의 불일치로 실패했다. 그 과정에서 순서형 범주에 붙는 조사도 실제 한국어 문법에 맞게 명료화한다.
+- 수정 파일: `${sourcePath}`, `${narrativeTestPath}`, `${draftTestPath}`.
+- 기준 SHA: `${head}`.
+- 변경: 순서형 중앙 범주를 `중앙 응답 범주가 N으로/로 나타났습니다` 형태로 바꿔 수치 뒤 조사를 올바르게 처리한다. 통합 테스트는 새 metric 문장과 범주 표현을 검증하도록 갱신했다. 검사별 장면 테스트는 일반판의 기존 쉼표형 장면과 전문판의 완결형 장면을 각각 확인하도록 분리했다. 점수·측정값·척도·문항 매핑은 변경하지 않았다.
+- 결과 코드 커밋: `${dw.result.commit_sha}` (테스트 커밋; 생산 코드 커밋 `${sw.result.commit_sha}`, 통합 테스트 커밋 `${nw.result.commit_sha}`).
+- 검증 상태: 생산 코드·테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
