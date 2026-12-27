@@ -61,6 +61,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
 
     @Test fun allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards() {
+        var outputCount = 0
         OneStageTestId.values().forEach { assessment ->
             val questions = OneStageQuestionBank.questions(assessment)
             val result = OneStageScoring.analyze(assessment, questions, questions.map { 0 })
@@ -70,9 +71,12 @@ class AssessmentNarrativeStoryIntegrationTest {
                 OneStageTestId.PSYCHOPATHY -> Theme2Routes.PSYCHOPATHY_TEST
             }
             listOf(result.generalText, result.professionalText).forEachIndexed { index, narrative ->
+                val firstParagraph = narrative.split("\\n\\n").first { it.isNotBlank() }
                 val cards = reportDisplayParagraphs(route, assessment.title, narrative)
+                outputCount++
                 assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
                 assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
+                assertEquals("${assessment.title} output=$index must retain its opening discovery", firstParagraph, cards.first())
             }
         }
 
@@ -88,12 +92,15 @@ class AssessmentNarrativeStoryIntegrationTest {
             val result = DraftAssessmentEngine.analyze(assessment, answers)
             listOf(result.generalText, result.professionalText).forEachIndexed { index, narrative ->
                 val cards = reportDisplayParagraphs(assessment.route, assessment.title, narrative)
+                outputCount++
                 assertTrue("${assessment.title} output=$index must produce narrative cards", cards.isNotEmpty())
                 assertTrue("${assessment.title} output=$index must not produce blank cards", cards.all { it.isNotBlank() })
+                assertFalse("${assessment.title} output=$index must not repeat its title header",
+                    cards.first().startsWith("${assessment.title}\\n"))
             }
         }
+        assertEquals("3 OneStage + 18 Draft, each with general and professional output", 42, outputCount)
     }
-
     @Test fun draftAssessmentReportsUsePlannerPatternsFromActualItemResponses() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val seenByDomain = mutableMapOf<String, Int>()

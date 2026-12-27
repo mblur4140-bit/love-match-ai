@@ -20138,3 +20138,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 관련 후속 검증 run `52077827578`, `52078141802`, `52078258872`도 성공했다.
 - APK 패키징 및 실제 Android 화면 렌더링은 CI에 포함되지 않았고 미실시다.
 - 다음: 42개 출력의 본문/그래프/상세 카드가 중복 없이 특별한 발견을 전달하는지 fixture 중심으로 계속 검토한다.
+
+
+## 2026-12-27 17:04:33 KST — 42개 카드 분할 테스트의 수량·제목 계약 강화
+
+- 테스트: `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards`.
+- 명시적 출력 카운터를 추가해 OneStage 3 + Draft 18의 일반·전문 합계가 정확히 42인지 assert한다.
+- OneStage는 첫 발견 문단 보존, Draft는 반복 제목 헤더 제거를 모든 일반·전문 출력에서 검증한다.
+- 기준 HEAD: `59071df6a8cb623eea3c1d69768e11f5f378745f`. 신규 CI 확인 예정. 실기기 렌더링은 미실시.
