@@ -819,9 +819,10 @@ internal object DraftAssessmentEngine {
             )
         }.sortedBy { domainOrder[Triple(it.domain, it.meaning, it.metric)] ?: Int.MAX_VALUE }
         val safetyFlags = evidence.filter { it.safetyConcern }
+        // Keep every answered safety item in the report, including a no-concern response.
+        // The selected answer controls the guidance; only a positive concern sets safetyFlags.
         val safetyContext = evidence.filter { item ->
-            item.meaning == DraftSignalMeaning.SAFETY_CHECK &&
-                (item.safetyConcern || item.selectedTexts.any { it == "답하기 어렵다" })
+            item.meaning == DraftSignalMeaning.SAFETY_CHECK
         }
         val patterns = analyzePatterns(evidence)
         val crossDomain = analyzeCrossDomain(domains)
@@ -947,7 +948,7 @@ internal object DraftAssessmentEngine {
                 val answer = safety.firstOrNull { it.questionId == "MOOD-13" }?.selectedTexts?.firstOrNull()
                 add(when (answer) {
                     "있었다" ->
-                        "죽고 싶거나 스스로를 다치게 할 생각이 지금도 이어지거나 스스로 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 바로 알리세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청하세요. 대한민국에서는 자살예방상담전화 109를 24시간 이용할 수 있습니다."
+                        "최근 2주 동안 죽고 싶거나 스스로를 다치게 할 생각이 있었다면, 지금은 괜찮더라도 가능한 한 빨리 의료진이나 정신건강 전문가에게 알려 함께 안전 계획을 세우세요. 그런 생각이 지금도 이어지거나 스스로 안전을 지키기 어렵다면 혼자 있지 말고 신뢰하는 사람에게 바로 알리세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청하고, 대한민국에서는 자살예방상담전화 109를 24시간 이용할 수 있습니다."
                     "없었다" ->
                         "최근 2주 동안 스스로를 해칠 생각을 보고하지 않았다는 응답은 안전 확인 정보로만 반영했어요. 이 문항은 일반 점수에 더하지 않으며, 이후 안전에 대한 걱정이 생기면 신뢰하는 사람이나 전문가에게 알려 주세요. 즉각적인 위험이 있으면 112·119 또는 가까운 응급실에 도움을 요청해요."
                     else ->
