@@ -18177,3 +18177,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `3fd4a2a1370cc5e5c476a33b758ef0f7f871e250`.
 - 결과 커밋 SHA: `debeff6831552a812f431f9ab58acc38f67042ca`.
 - 검증 상태: RESUME 반영 확인. 최신 CI는 미확인.
+
+
+## 2026-12-27T11:14:13+09:00 KST — 검사별 리포트 프레임 및 벡터 그래프 모듈 맵 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: 검사별 해석 프레임, 동일 측정 척도 벡터 그래프
+- 작은 세부 모듈: assessmentSpecificReadingFrame, NeonReportDataVisual, reportDraftIndexGroups, ResponseRadar
+- 변경 파일: `docs/APP_PAGE_MODULE_MAP.md`
+- 사용자 요청/이유: 검사별 리포트 구성의 실제 코드 위치와 기존 벡터 그래프의 활용/해석 경계를 다음 작업에서도 빠르게 파악한다.
+- 변경 내용: 검사 상세·리포트 행에 assessmentSpecificReadingFrame을 추가하고, Draft 18개 검사별 일반 읽기 초점 및 전문 측정 경계, NeonReportDataVisual의 동일 측정 의미·척도별 벡터 레이더, 서로 다른 척도 비합산 원칙, OneStage 3개 고유 흐름을 명시했다.
+- 기준 HEAD SHA: `d574355a22e579bd784454395cb4ebce47e226b1`.
+- 결과 커밋 SHA: `da36c9118d96d891d38d5ec39197028d21063f13`.
+- 검증 상태: 모듈 맵 수정 반영 확인. 소스/테스트 CI #3342 성공(컴파일 및 단위 테스트); 문서 변경 후 별도 CI는 아직 확인하지 않았다.
