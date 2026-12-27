@@ -163,9 +163,9 @@ class AssessmentNarrativeStoryIntegrationTest {
         val sections = AssessmentNarrativeStoryComposer.compose(profile, matches)
         assertEquals(2, sections.size)
         val generalContrast =
-            "비교와 외부 평가의 영향에서는 자원에 관한 설명과 자신의 모습이 맞닿는 정도가 상대적으로 낮았어요."
+            "비교와 외부 평가의 영향에서는 자원에 관한 설명과 자신의 모습이 맞닿는 정도가 상대적으로 낮아요."
         val professionalContrast =
-            "영역별 차이: 비교와 외부 평가의 영향에서 자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮은 편이었습니다."
+            "영역별 차이: 비교와 외부 평가의 영향에서 자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮았습니다."
 
         assertEquals(1, Regex(Regex.escape(generalContrast)).findAll(result.generalText).count())
         assertEquals(1, Regex(Regex.escape(professionalContrast)).findAll(result.professionalText).count())
@@ -427,7 +427,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
     @Test fun lessEstablishedResourceChallengeUsesItsActualMeasurementMetric() {
         val expected = mapOf(
-            EvidenceMetric.FREQUENCY to ("자원 활용 빈도가 상대적으로 낮아요." to "자원 활용 빈도는"),
+            EvidenceMetric.FREQUENCY to ("자원 활용 빈도가 상대적으로 낮아요." to "자원 활용 빈도는 상대적으로 낮았습니다."),
             EvidenceMetric.AGREEMENT to ("자원에 관한 설명과 자신의 모습이 맞닿는 정도가 상대적으로 낮아요." to "자원에 관한 설명과 자신의 모습이 맞닿는 정도는 상대적으로 낮았습니다."),
             EvidenceMetric.IMPACT to ("자원이 일상에 보탬이 되는 정도가 상대적으로 낮아요." to "자원이 일상에 보탬이 되는 정도는 상대적으로 낮았습니다."),
             EvidenceMetric.DURATION to ("자원을 활용하는 기간이 상대적으로 짧아요." to "자원을 활용하는 기간은 상대적으로 짧았습니다."),
