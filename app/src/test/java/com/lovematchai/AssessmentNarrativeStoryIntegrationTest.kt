@@ -458,6 +458,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("순서형 구간"))
         assertTrue(result.professionalText.contains("표준화된 하위척도 점수"))
         assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
+        assertTrue(result.professionalText.contains("각 영역에 3개 이상의 점수화 근거가 있고"))
+        assertFalse(result.professionalText.contains("점수화 근거이"))
         assertFalse(result.professionalText.contains("평균은"))
     }
 
