@@ -21804,3 +21804,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 실제 리포트에 남겨야 하는 기간·맥락 핵심만 instruction에서 정제해 확인하고, 의미 있는 길이의 부제에 대해서만 본문 포함을 검증한다. 검사/문항/답변 과정 메타 문구를 다시 노출하도록 요구하지 않는다.
 - 결과 커밋: `29d39238c9b7b2b873c6567a35c6afbcb743b9f4`.
 - 검증 상태: 테스트 기대값 수정 저장 완료. 후속 CI 대기.
+
+
+### 2026-12-27 23:13:12 KST — 검사별 도입 목소리 변경 CI 통합 검증 성공 및 페이지 연결 정정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·진행률·일반/전문 리포트(114–116, 118–135) 및 내 리포트(11).
+- 대형 기능 모듈: ACTIVE 21개 검사 리포트 공통 생성기와 검사별 도입 프레임.
+- 작은 세부 모듈: `DraftAssessmentEngine.reportReadingFrame`, `reportVoiceHeading`, `generalNarrative`, `professionalNarrative`; Draft report voice 회귀 테스트.
+- 요청/이유: 도입 반복 및 검사별 목소리 부족을 개선하고, 다섯 문장력 기준을 전수 검수 단계에 포함한다.
+- 페이지 연결 정정: 앞선 세부 로그의 `N/A` 표기는 공통 생성 계층을 뜻한 것이지만, 실제 사용자 노출은 검사 상세 결과와 내 리포트 보관함 양쪽이다. 이 항목에서 정확한 페이지 연결을 보완한다.
+- 기준 HEAD: `0fd5de18ff42c3b53fabffcd363337de8e927a30`.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`, `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`, `docs/REPORT_21_EXECUTION_PLAN.md`.
+- 변경 요약: Draft 18개 각 검사에 일반판/전문판 고유 도입 제목을 연결하고 18개씩 고유성을 검사한다. 기존 검사군 테스트를 고유 제목에 맞춰 갱신하고, 자폐 발달 저근거 및 독자용 기간 부제 기대값을 현재 생성 문구와 정합화했다. 실행계획에는 도입·전개·문장 호흡·구체적 장면·검사별 목소리 다섯 게이트와 42개 출력의 사람 검수 완료 조건을 추가했다. 점수·질문·응답·metric·meaning·안전 규칙은 변경하지 않았다.
+- CI 이력: run `52119696396`은 최초 도입 구현의 잘못된 Kotlin 줄바꿈 escape로 컴파일 실패. run `52119764853`, `52119814680`, `52120075683`, `52120124373`, `52120364602`는 기존 generic heading/부제 기대값을 새 생성 방식에 맞춰 갱신하는 과정의 테스트 실패였다. 해당 실패 원인과 후속 테스트 조정은 각각 앞선 로그에 기록했다.
+- 최종 검증: 코드·테스트 SHA `29d39238c9b7b2b873c6567a35c6afbcb743b9f4`의 run `52120446484` completed/success. 최신 로그 HEAD `cdd8cdc0d0fee28077cce9dff316012d36f323d5`의 run `52120476598` (run #4014) completed/success; canonical source 확인 및 `:app:testDebugUnitTest` 성공. APK 패키징 없음.
+- 미완료: 도입 제목 고유성은 자동 검증됐지만 문장 첫 문장·문단 전개·길이/호흡·비유·일상 장면의 실제 42개 출력 검수는 아직 진행해야 한다. OneStage 3개와 Draft 18개 전체의 최종 문장 승인으로 간주하지 않는다.
