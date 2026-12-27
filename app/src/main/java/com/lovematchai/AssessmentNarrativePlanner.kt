@@ -233,6 +233,7 @@ internal object AssessmentNarrativeInsightComposer {
         return narratives + listOfNotNull(
             attachmentAxisNarrative(profile, professional),
             emotionSkillGapNarrative(profile, professional),
+            autismTraitImpactDivergence(profile, professional),
             reviewedSymptomFrequencyFacetContrast(profile, professional),
             reviewedPanicFrequencyFacetContrast(profile, professional),
             reviewedBurnoutFrequencyFacetContrast(profile, professional),
@@ -477,6 +478,75 @@ internal object AssessmentNarrativeInsightComposer {
         val inner = String.format(java.util.Locale.US, "%.2f", innerUnderstanding)
         val outer = String.format(java.util.Locale.US, "%.2f", interpersonalExpression)
         return "감정 기술 단계의 분리 해석: 내면 이해(감정 알아차림 ${awareness.answered}/6, 감정에 이름 붙이기 ${labeling.answered}/6)의 두 영역 평균은 ${inner}, 대인 전달(타인에게 표현하기 ${expression.answered}/4, 표현 조절 ${regulation.answered}/4)의 두 영역 평균은 ${outer}입니다. 각 영역에 3개 이상의 점수화 응답이 있을 때만 비교하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. 두 합성값은 동일한 자기보고 척도의 영역 평균을 동일 가중으로 묶은 탐색적 해석이며, 정서 지능이나 고정된 능력을 측정하지 않습니다."
+    }
+
+    /**
+     * Autism-related self-reported traits and current functional impact are separate constructs.
+     * Highlight a high-endorsement/low-impact split only when both facets have repeated,
+     * non-polarized ordinal evidence; never compare or combine their numeric categories.
+     */
+    private fun autismTraitImpactDivergence(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        if (profile.assessmentId != "assessment-route-" + Theme2Routes.AUTISM_TEST ||
+            profile.timeframe != "어린 시절부터 현재까지 여러 환경에서 반복된 경험을 떠올리며 답하기"
+        ) return null
+
+        fun facetSignals(
+            label: String,
+            meaning: DraftSignalMeaning,
+            metric: EvidenceMetric,
+            expectedQuestions: Int
+        ): Pair<AssessmentFacetProfile, List<Double>>? {
+            val facet = profile.facets.singleOrNull {
+                it.facetLabel == label &&
+                    it.meaning == meaning.name &&
+                    it.metric == metric &&
+                    it.totalQuestions == expectedQuestions
+            } ?: return null
+            val signals = facet.evidence.asSequence()
+                .filter {
+                    it.interpretedSignal != null &&
+                        it.meaning == facet.meaning &&
+                        it.metric == facet.metric &&
+                        !it.isContextOnly &&
+                        !it.isSafetySignal
+                }
+                .distinctBy { it.questionId }
+                .mapNotNull { it.interpretedSignal }
+                .toList()
+            if (signals.size < 3 || signals.any { it !in 0.0..4.0 || it % 1.0 != 0.0 }) return null
+            val pattern = AssessmentPatternAnalyzer.analyze(profile).facets.singleOrNull {
+                it.facetId == facet.facetId &&
+                    it.meaning == facet.meaning &&
+                    it.metric == facet.metric
+            } ?: return null
+            if (pattern.hasOpposingResponses) return null
+            return facet to signals
+        }
+
+        val trait = facetSignals(
+            "사회적 의사소통",
+            DraftSignalMeaning.PATTERN_ENDORSEMENT,
+            EvidenceMetric.AGREEMENT,
+            5
+        ) ?: return null
+        val impact = facetSignals(
+            "생활 기능 영향",
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE,
+            EvidenceMetric.IMPACT,
+            3
+        ) ?: return null
+        val traitMedian = trait.second.sorted()[(trait.second.size - 1) / 2]
+        val impactMedian = impact.second.sorted()[(impact.second.size - 1) / 2]
+        if (traitMedian < 3.0 || impactMedian > 1.0) return null
+
+        return if (professional) {
+            "특성 자기보고와 기능 영향의 분리: 사회적 의사소통 특성은 높은 동의 범주(${trait.second.size}/${trait.first.totalQuestions}개 점수화 근거), 생활 기능 영향은 낮은 영향 범주(${impact.second.size}/${impact.first.totalQuestions}개 점수화 근거)로 나타났습니다. 두 지표는 서로 다른 구성개념과 응답 기준을 사용하므로 수치 차이를 직접 비교하거나 합산하지 않습니다. 특성에 대한 자기보고와 현재 기능 영향은 별도 정보이며, 이 차이만으로 진단 여부나 지원 필요성을 단정하지 않습니다."
+        } else {
+            "특성과 생활 영향의 간격: 사회적 의사소통 특성에 대한 동의는 높은 편이지만, 현재 생활 기능에 미치는 영향은 낮은 편으로 나타났어요. 특성을 느끼는 정도와 일상에서 필요한 조정은 서로 다른 측면이므로, 두 결과를 하나의 점수처럼 합쳐 읽지 않는 편이 정확해요."
+        }
     }
 
     /**
