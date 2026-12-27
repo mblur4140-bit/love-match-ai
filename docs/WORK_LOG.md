@@ -17010,3 +17010,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `dd2c7ee96e194704b6286ca20d45edee9768f4ab`.
 - 결과 커밋 SHA: `a9b11007e4c636b9f3bcf2a5a5482a9e380c7300`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. context-only 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 completed/success이며, 최신 변경은 별도 CI 확인이 필요하다.
+
+
+## 2026-12-27 09:16:07.316+09:00 KST — OCD·음주 리포트 그래프 metric 분리 및 맥락 가중치 회귀 테스트
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 강박사고·행동 검사 및 음주 습관 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonAssessmentDesignTest.ocdAndAlcoholGraphsKeepDifferentMetricsSeparateAndExcludeContextFromWeights
+- 사용자 요청/이유: 벡터 그래프에서 서로 다른 측정 metric을 섞지 않고, 비점수화 맥락 응답이 그래프 가중치·응답 수를 부풀리지 않도록 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용: 실제 DraftAssessmentEngine 결과를 ArchivedAssessmentReport 섹션으로 변환해 route120/127 그래프 그룹을 구성하는 회귀 테스트를 추가했다. OCD-13의 하루 시간 부담(DURATION)이 일상 영향(IMPACT)과 별도 그룹으로 표시되는지, 음주량(QUANTITY)과 빈도(FREQUENCY)가 분리되는지 확인한다. ALC-04 맥락 문항과 ALC-05/06 점수화 문항이 같은 영역에 있을 때 그래프 신호 가중치는 점수화 응답 수만 반영하고 맥락 응답을 포함하지 않는지 검증한다.
+- 기준 HEAD SHA: `cc8a4994690d8175c9b5e1c03377dbbe29e316c4`.
+- 결과 커밋 SHA: `f5b7db863374bccf640a1269a5b5781d43ab9ac0`.
+- 검증 상태: 그래프 회귀 테스트 추가 완료. 결과 SHA의 push CI는 아직 확인 전이다. ALC-04 context count 수정 SHA `a9b11007e4c636b9f3bcf2a5a5482a9e380c7300`의 run #3138은 마지막 확인 시 in_progress였다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
