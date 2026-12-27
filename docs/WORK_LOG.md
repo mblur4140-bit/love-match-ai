@@ -19513,3 +19513,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 상태 문서 커밋 SHA: c86a317c5a10e0c6424382134a7a88c452979f80.
 - 재개 문서 커밋 SHA: 0ce3e1507e9d54809ae7d55f15618ace3d4cb726.
 - 검증: 저장소 질문은행·점수 규칙·StoryMatcher·통합 테스트를 정적으로 대조했다. 기준 HEAD CI #3543 / 52060779784 success. 새 문서 커밋의 CI는 아직 확인하지 않았다. 합성 fixture 및 실제 데이터 검증 미수행. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27 — route 129 공황 반응 월간 빈도 범주 특별 발견 구현 및 검증
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route129 공황 반응 체크 및 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 / 측정 척도와 응답 근거의 비교 타당성.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer, reviewedPanicFrequencyFacetContrast, AssessmentEvidenceProfileBuilder, AssessmentNarrativeStoryIntegrationTest.
+- 구현: route129 전용 비교 함수를 추가했다. 정확한 assessmentId/instructions, 4개 facet의 facetLabel, 점수화 질문 수 6/6/6/4, SYMPTOM_EXPERIENCE/FREQUENCY를 확인한다. 각 facet은 3개 이상 점수화 응답, 0~4 유효 점수, unique question ID, opposing response guard를 통과해야 한다. 최고·최저 중앙 범주가 각각 유일하고 차이가 한 범주 이상일 때만 출력한다.
+- 측정상 주의: monthlyFrequency는 0~4 순서형 범주이며 각 범주의 실제 횟수 폭이 같지 않다. 평균을 계산하지 않고 중앙 범주만 사용한다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용한다. PAN-16 동반 맥락과 PAN-17 최고조까지의 시간은 context-only로 점수화 facet에서 제외한다.
+- 일반 리포트는 상대적 월간 빈도 범주 순서 차이만 말하고, 실제 발생 횟수·원인·임상적 심각도를 추론하지 않는다. 전문 리포트는 6/6, 4/4 근거 수와 context-only 제외, 순서형 구간의 비등간격, 낮은 쪽 중앙 범주 선택 규칙, 비표준화/비진단 경계를 설명한다.
+- 테스트: 합성 응답으로 정상 대비 출력, 동률 억제, 근거 부족 억제, 반대 양끝 분포 억제를 추가했다. 중간 실행에서 첫 테스트는 domain 문항 수와 점수화 facet 문항 수를 혼동한 기대값(7/5)을 실패시켜 6/4로 수정했다. 이어 전문 문구의 비표준화 한계를 확인하는 assertion 방향을 바로잡았다. 최종 최신 코드·테스트 HEAD에서 497 tests passed.
+- 최종 코드·테스트 HEAD: 3d52e74b4ec909bbe64739663e91ddbe56b3d9b3.
+- CI: Theme 2 validation #3555 / 52062282550 completed/success. APK packaging 없음.
+- 질문은행 및 scoring rules는 수정하지 않았다. 실제 이용자 과거 데이터 미사용, 합성 fixture만 사용. 임상적/표준화 타당성을 주장하지 않는다.
+- 다음 후보: route125 역할 맥락과 facet 간 비교 가능성 감사. route126/130/132는 각 척도 의미에 맞춰 별도 심사.
