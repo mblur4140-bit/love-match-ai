@@ -21360,3 +21360,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `7c66acc6bef432f8883774b446ea54a80d5ac19d`.
 - 결과 커밋: `fb970af73171667a9f9491804a742ce512564a94`.
 - 검증 상태: 매트릭스 저장 완료. 최신 HEAD는 `fb970af73171667a9f9491804a742ce512564a94`; 이 문서 변경의 CI는 아직 확인 전.
+
+
+### 2026-12-27 21:56:34 KST — 소근거 facet의 일반 미응답 안내 중복 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), ACTIVE Draft 검사 일반·전문 본문.
+- 세부 모듈: `DraftAssessmentScoring.domainNarrative`의 `domain.scoredCount < 3` 경로.
+- 사용자 요청/이유: Theme 2 validation run 3924에서 `empathyDiscomfortAndCopingDomainsRetainDistinctScenesAndMeanings`가 실패했다. 새 제한 근거 문장 뒤에 `unscoredResponseNote`가 다시 붙어 polisher가 “해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다” 및 자원 일반화 경고를 재삽입하고 있었다.
+- 변경: 소근거 facet에서는 장면별 `limitedEvidenceNarrative`만 사용하고, 같은 facet에 대한 `unscoredResponseNote`를 제거했다. 답하지 않은 항목의 전체 요약은 report 마지막의 `omittedUnscoredResponseNote`가 계속 담당한다. 따라서 근거 수치·미응답 정보는 유지하면서 의미별 경계 문장의 중복만 제거한다.
+- 기준 SHA: `d3ea39c15a0c05a5a476611eb5e26ebb43664845`.
+- 결과 커밋: `2be26564a2347b972c15a62edb8058a495498074`.
+- 검증 상태: production text fix 저장 완료. 후속 Theme 2 validation CI 미확인. APK 패키징 및 실기기 QA 미실시.
