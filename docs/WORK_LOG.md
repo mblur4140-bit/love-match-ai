@@ -21595,3 +21595,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 전문 저근거 기대 문구를 `점수화된 경험 빈도 지표는 N/전체개이며, 중앙 응답 범주는` 및 `근거가 적어 영역 전체를 대표하지 않으며`로 갱신하고, ordinal route 집합에 120/127/128을 추가했다. 제품 코드·측정·점수 변경 없음.
 - 결과 커밋: `c0da04ad80e79dbef612be7407a6263a18db1054`.
 - 검증 상태: 테스트 저장 완료. run 3981은 아래 추가 실패 확인 중이며 최신 HEAD CI 대기. APK 패키징 미실시.
+
+
+### 2026-12-27 22:42:43 KST — 사회불안 저근거 전문 문구 회귀 기대값 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — AssessmentNarrativeStoryIntegrationTest 회귀 테스트만 수정.
+- 대형 모듈: Draft 사회불안(121) 전문 리포트의 순서형 저근거 경계 검증.
+- 작은 세부 모듈: `reviewedSocialAnxietyImpactContrastRequiresEvidenceAndUniqueEndpoints`.
+- 이유: run 3981 (`52116750252`)에서 저근거 전문 문구가 metric별 근거 수/전체 수와 중앙 범주를 표시하도록 변경된 뒤 기존 테스트가 이전 `확인 가능한 2개 응답` 템플릿을 기대해 실패했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `74c7834826af24ccf7807cda5304553c0b18dca2`.
+- 변경: 해당 facet의 실제 total/scoredCount를 이용해 `불편·생활 영향` metric label과 근거량을 확인하고, 새 저근거 경계 문구를 검증하도록 갱신했다. 생산 코드 변경 없음.
+- 결과 커밋: `35ba89c946412d3aa95b23f815cbc4a62bc1fe94`.
+- 검증 상태: 테스트 저장 완료. 최신 HEAD CI 대기. APK 패키징 미실시.
