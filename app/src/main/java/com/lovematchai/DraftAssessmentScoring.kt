@@ -1479,11 +1479,11 @@ internal object DraftAssessmentEngine {
                 )[band]
                 EvidenceMetric.OCCURRENCE_COUNT -> if (questionIds.any { it == "ALC-11" || it == "ALC-20" }) {
                     listOf(
-                        "음주와 관련한 생활 차질은 거의 보고되지 않았어요.",
-                        "음주와 관련한 생활 차질은 드물게 보고됐어요.",
+                        "음주와 관련한 생활 차질은 거의 나타나지 않았어요.",
+                        "음주와 관련한 생활 차질은 드물게 나타났어요.",
                         "음주와 관련한 생활 차질의 발생 횟수는 중간 수준이었어요.",
-                        "음주와 관련한 생활 차질이 여러 차례 보고됐어요.",
-                        "음주와 관련한 생활 차질이 반복해서 보고됐어요."
+                        "음주와 관련한 생활 차질이 여러 차례 나타났어요.",
+                        "음주와 관련한 생활 차질이 반복해서 나타났어요."
                     )[band]
                 } else listOf(
                     "변화가 나타난 시기는 거의 없었어요.", "변화가 나타난 시기는 드물었어요.",
@@ -1726,7 +1726,7 @@ internal object DraftAssessmentEngine {
             domain.metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
                 "선호 방향이며, 실제 행동 빈도와는 구분합니다."
             domain.metric == EvidenceMetric.ENDORSED_BEHAVIOR ->
-                "자기보고된 행동 경험 정도이며, 진단적 심각도를 뜻하지 않습니다."
+                "행동 경험의 정도이며, 진단적 심각도를 뜻하지 않습니다."
             else -> "이 지표는 해당 세부 주제의 근거 범위 안에서 해석합니다."
         }
         return "측정 요약: ${metric} 지표의 점수화 근거는 ${domain.scoredCount}/${domain.total}개이며, ${valueLabel}입니다. $boundary"
