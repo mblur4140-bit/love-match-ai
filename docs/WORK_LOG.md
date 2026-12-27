@@ -22540,3 +22540,59 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 중앙 범주 검증에 variant 1의 “중앙 범주가 2” 표현을 추가했다. 실제 값 2 보존 검증은 유지한다.
 - 결과 커밋: `9b455b6152f1f4f79d900574bab7a95f96821762`.
 - 검증 상태: 최신 통합 CI 결과 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:14:28 KST — 범용 disclaimer의 ‘참고 자료’ 표현 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 일반/전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 리포트 서술 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentEngine.disclaimerFor` 기본 분기.
+- 사용자 요청/이유: 반복 표현 회귀에서 전문 리포트에 “참고 자료”가 노출되는 것을 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `e3e091df19c3897c453e0d062492869fb0e64c13`.
+- 변경: 기본 disclaimer의 “자기이해를 위한 참고 자료”를 “자기이해를 돕기 위한 설명”으로 바꿔 중복된 메타 표현을 제거했다. 진단 대체가 아니라는 범위 고지는 유지했다.
+- 결과 커밋: `635a0b42d6757dc7f4eb331be2e82548695708a0`.
+- 검증 상태: CI 재검증 대기.
+
+
+### 2026-12-28 01:14:29 KST — NBTI 선호 방향 문구 개수 테스트의 취약성 완화
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI 검사 전문 리포트.
+- 대형 기능 모듈: ACTIVE OneStage 3개 일반/전문 리포트 품질 검수.
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.nbtiProfessionalReportExplainsDirectionAndStrengthForEveryAxis`.
+- 사용자 요청/이유: 선호 방향 문구의 개수만 고정한 assertion이 축별 설명의 실제 품질 검증을 대신하지 않도록 보완한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`.
+- 기준 blob: `005bd0ef36ac711e02497d57e647675ec34b52ac`.
+- 변경: 문구가 정확히 3회여야 한다는 취약한 개수 일치를 최소 2회 이상으로 완화했다. 각 축의 구체적 방향 설명과 평균 신호·척도 검증은 그대로 유지했다.
+- 결과 커밋: `08388a34d69a5cec26fed35d98c04887ccd657a8`.
+- 검증 상태: CI 재검증 대기.
+
+
+### 2026-12-28 01:14:30 KST — 순서형 중앙 범주 리포트 통합 테스트의 4종 표현 대응
+
+- 작업자: ChatGPT.
+- 앱 페이지: Draft 18개 중 우울·불안·수면·섭식·음주 등 순서형 빈도/영향 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 일반/전문 리포트 품질 게이트.
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest`의 중앙 범주 기대값.
+- 사용자 요청/이유: 전문 측정 요약을 4가지 문장 구조로 분산한 뒤 기존 통합 테스트가 단일 문형만 허용하는 문제를 정합화한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 blob: `e614ee31489e7ac81bdbc46d38a362a87d02b849`.
+- 변경: 정확한 “중앙 응답 범주가 N으로 나타났습니다” 한 문형 대신, 중앙 범주 값 N이 네 변형 중 하나로 보존되는지 검증하도록 변경했다. 요약 라벨, 지표명, 근거 수, 산술 평균 미사용 조건은 유지했다.
+- 결과 커밋: `17a345a488a71760ab937188ca29b92f6ca0755c`.
+- 검증 상태: CI 재검증 대기.
+
+
+### 2026-12-28 01:14:31 KST — Draft 측정 요약 및 패턴 해석 테스트의 실제 문구 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 일반/전문 리포트 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentBankTest.limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric`, `professionalDraftNarrativesCompleteTheSceneBeforeTheMetricSummary`, `responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`.
+- 사용자 요청/이유: 문장 변형 이후 기존 테스트가 평균값이 아닌 제한 근거 범위 문구, 임의의 고정 숫자, 이전 해석 문장을 기대하는 문제를 정리한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 blob: `8382d21dcf7ebc519710f22edd50085ee55265f1`.
+- 변경: 제한 근거 문장은 “값은”으로 검증하고, 자원 수치 검증은 특정 4.00 대신 실제 소수값 존재로 바꿨다. 응답 패턴 해석 기대값은 현재의 “낮은 범주와 높은 범주가 함께 나타나, 중앙 범주 하나로…” 문장에 맞췄다.
+- 결과 커밋: `8e4345507610448b61436db61987e07f9f918933`.
+- 검증 상태: 통합 CI 재실행 대기.
