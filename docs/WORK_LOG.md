@@ -16935,3 +16935,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `83345fc12787d5c5f1a4f00be18234f99f984ea3`.
 - 결과 커밋 SHA: `f6a32fa61e839df745adf30c201abee49a439018`.
 - 검증 상태: 문서 갱신 완료. #3124 / `52029015001`, #3126 / `52029125436`, 문서 기준 live HEAD #3127(재조회 필요)는 마지막 확인 시 pending/in_progress였다. 코드 검증 성공을 주장하지 않는다.
+
+
+## 2026-12-27 09:08:50.981+09:00 KST — BIP-17 일반 문구의 선택지 재인용 방지 및 미확정 비합산 안내 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.contextOnlyNarrative BIP-17 general branch
+- 사용자 요청/이유: 일반·전문 리포트 모두 선택지 원문을 그대로 반복하지 않고, 미확정 응답도 점수 비합산 맥락임을 정확히 설명한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 변경 내용: BIP-17의 professional 문구는 비반복 표현으로 바뀌었지만 general 문구 두 곳은 선택지 원문과 겹치는 표현이 남아 있었다. general도 “한 시기”, “서로 다른 시기로 나뉨”으로 바꿨다. 또한 미확정 응답에도 점수 비합산 맥락 안내를 넣어 기존의 전체 context-only 원칙을 유지했다.
+- 기준 HEAD SHA: `c7cfebe6b61762f4c67593270e78833da0abf232`.
+- 결과 커밋 SHA: `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`.
+- 검증 상태: source 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 직전 source/test SHA `48e8fe7c4d00f979f2eec0c332fdb71395b2cf4d`의 #3124는 433 tests 중 BIP-17 문구/미확정 안내와 ALC-04 기대값 3건이 실패했으며, ALC-04 기대값은 후속 `cb2567f834b2df361dc0ea7f91ee13961e89cba2`에서 수정했다.
