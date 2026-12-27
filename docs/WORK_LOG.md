@@ -24621,3 +24621,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 작업자: ChatGPT; 앱 페이지: N/A (검증/재개 기록); 대형 모듈: CI와 작업 재개; 작은 세부 모듈: CURRENT_WORK_STATE 14-133, RESUME 최신 포인터.
 - 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md, docs/WORK_LOG.md. 기준 HEAD 4829da0c068839cb4221779afa8e166644ccf11e. 정확 diff: 상태/로그 끝에 본 CI 성공 항목 추가, RESUME의 최신 포인터 앞에 본 성공 포인터 삽입. 결과는 이 원자적 문서 커밋.
 - 검증: source/test 4829da0c068839cb4221779afa8e166644ccf11e, #4450/52189042294 completed/success; job 161384132227 canonical source와 compile and run unit tests (no APK packaging) 성공. 실제 화면·성능 검증은 미실시. 중간 APK 없음. 최종 문서 SHA CI 별도 확인. 원래 서술 우선 단계로 복귀.
+
+
+### 2026-12-28 08:44:22 KST — 검사 허브 검색·탭 작업 범위 선언
+
+- 작업자: ChatGPT; 앱 페이지: N/A (작업 상태); 대형 모듈: 검사 허브; 작은 세부 모듈: CURRENT_WORK_STATE 14-134.
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/WORK_LOG.md. 기준 HEAD 4f0e1f06ab703b9b0286e60e7d47d188e47deca0. 정확 diff: 두 파일에 본 착수 항목 append. 사용자 요청에 따라 ACTIVE 허브만 수정, 카드/노출/기록 불변. 기준 CI #4451 성공; 문서 커밋 CI 별도. APK 없음.

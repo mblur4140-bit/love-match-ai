@@ -1870,3 +1870,9 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 - source/test SHA 4829da0c068839cb4221779afa8e166644ccf11e, Theme 2 validation #4450 / 52189042294 completed/success, job 161384132227: canonical Theme 2 source, compile and unit tests (no APK packaging) 단계 success. 실제 사용자 화면과 저사양 성능, 폰트 배율 검수는 미실시. 결과/진척도 원래 수치·저장·광고·권한 유지. 중간 APK 없음.
 - NEXT ACTION: 원래 42개 실제 일반·전문 출력 및 Q&A 중복 검수 재개. 고급 UI의 실제 기기 렌더링 검증은 최종 APK 요청 이후 수행. 다음 세션에서 최신 live HEAD와 해당 SHA CI 확인.
+
+
+### 14-134. 2026-12-28 08:44:22 KST — 검사 허브 기본 전체 보기 및 검색/탭 디자인 개선 착수 (2026-12-28-hub-tabs-01)
+
+- 사용자 지시: 검사 진입 시 전체 검사 탭 기본 선택, 메뉴 카드는 보존하고 검색창과 탭의 밋밋함·강한 대비 개선. ACTIVE 검사 허브(117) 한정, 대표 검사 설정·분류·검색/완료 필터·카드·기록·기존 다른 페이지 공유 UI 불변. 기준 HEAD 4f0e1f06ab703b9b0286e60e7d47d188e47deca0, CI #4451/52189350420 completed/success.
+- 조사 완료: Theme2TestHubScreen 초기 all=false 및 공용 NeonReportTabs의 밝은 선택 배경 확인. 구현/검증 미착수. 별도 허브 전용 컴포넌트와 기본 목록 함수 및 회귀 테스트 계획. 기존 42개 출력 감사 보류 지점 보존. 중간 APK 금지.
