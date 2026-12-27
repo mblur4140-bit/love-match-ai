@@ -631,7 +631,7 @@ class ProfessionalReportInsightsTest {
         )))
         assertTrue(insight.measures.all { it.kind == ProfessionalMeasureKind.ORDINAL })
         assertTrue(insight.measures.none { it.comparisonKey != null })
-        assertTrue(insight.personalAnswer.contains("별도의 기분·에너지가 낮아진 시기가 있었다고 선택했습니다"))
+        assertTrue(insight.personalAnswer.contains("상승 변화와는 별도로 기분·에너지가 낮아진 시기가 있었다고 선택했습니다"))
         assertTrue(insight.personalAnswer.contains("두 변화의 순서·원인·진단을 이 선택만으로 추정하지 않습니다"))
         assertTrue(insight.evidenceNote.contains("점수화 근거 4개"))
         assertTrue(insight.evidenceNote.contains("맥락 2개"))
