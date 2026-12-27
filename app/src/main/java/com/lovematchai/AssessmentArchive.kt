@@ -351,6 +351,13 @@ private fun NeonReportNarrativeCard(index: Int, paragraph: String, accent: Color
     }
 }
 
+internal fun reportDisplayParagraphs(route: Int, title: String, narrative: String): List<String> {
+    val paragraphs = narrative.split("\n\n").filter { it.isNotBlank() }
+    if (route !in 118..135) return paragraphs
+    val leadingHeader = paragraphs.firstOrNull() ?: return paragraphs
+    return if (leadingHeader.startsWith("$title\n")) paragraphs.drop(1) else paragraphs
+}
+
 @Composable
 internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
     val n = NeonAssessmentDesign
@@ -363,7 +370,7 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
         }
     }
     val narrative = if(professional) record.professionalText else record.generalText
-    narrative.split("\n\n").forEachIndexed { index, paragraph ->
+    reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->
         NeonReportNarrativeCard(index, paragraph, accent)
     }
     NeonReportDataVisual(record, professional)
