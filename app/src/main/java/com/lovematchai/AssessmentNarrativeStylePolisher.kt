@@ -58,7 +58,6 @@ internal object AssessmentNarrativeStylePolisher {
         "응답을 중심으로 읽는 것이 정확합니다." to "근거가 확보된 범위 안에서 해석하는 것이 정확합니다.",
         "이번 해석은 점수화된 응답을 중심으로 살펴봐 주세요." to "이 영역은 점수화된 정보가 뒷받침하는 범위 안에서 이해해 주세요.",
         "응답은 안전 확인 정보로만 반영했어요." to "이 내용은 안전 확인에만 활용합니다.",
-        "보고하지 않았다는 응답은 안전 확인 정보로만 반영했어요. 이 문항은 일반 점수에 더하지 않으며," to "해당 경험은 확인되지 않았으며, 일반 점수에는 합산하지 않습니다.",
         "현재 안전 여부를 확인하기 어려운 응답은" to "현재 안전 여부가 불확실한 경우는",
         "음주 관련 안전 여부를 확인하기 어려운 응답은" to "음주 관련 안전 여부가 불확실한 경우는",
         "섭식 관련 안전 여부를 확인하기 어려운 응답은" to "섭식 관련 안전 여부가 불확실한 경우는",
@@ -78,7 +77,7 @@ internal object AssessmentNarrativeStylePolisher {
 
     fun polish(text: String): String {
         var result = text
-        replacements.forEach { (source, replacement) ->
+        replacements.sortedByDescending { it.first.length }.forEach { (source, replacement) ->
             result = result.replace(source, replacement)
         }
         return result
