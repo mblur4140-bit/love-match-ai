@@ -61,6 +61,46 @@ class AssessmentEvidenceTagsTest {
         }
     }
 
+    @Test fun empathyItemsHaveDistinctConstructTagsAndResponseDirectionTags() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        val expected = mapOf(
+            "EMP-01" to setOf("empathy.cognitive_perspective"),
+            "EMP-02" to setOf("empathy.cognitive_perspective", "empathy.context_inquiry"),
+            "EMP-03" to setOf("empathy.cognitive_perspective"),
+            "EMP-04" to setOf("empathy.cognitive_perspective", "empathy.perspective_gap"),
+            "EMP-05" to setOf("empathy.emotional_resonance"),
+            "EMP-06" to setOf("empathy.compassion_motivation"),
+            "EMP-07" to setOf("empathy.emotion_cue_detection"),
+            "EMP-08" to setOf("empathy.solution_first_preference"),
+            "EMP-09" to setOf("empathy.emotional_distress"),
+            "EMP-10" to setOf("empathy.emotional_distress"),
+            "EMP-11" to setOf("empathy.support_preference_check"),
+            "EMP-12" to setOf("empathy.boundary_resource"),
+            "EMP-13" to setOf("empathy.cognitive_perspective"),
+            "EMP-14" to setOf("empathy.cognitive_perspective", "empathy.context_inquiry"),
+            "EMP-15" to setOf("empathy.emotional_resonance"),
+            "EMP-16" to setOf("empathy.response_adjustment"),
+            "EMP-17" to setOf("empathy.self_other_differentiation"),
+            "EMP-18" to setOf("empathy.help_scope_judgment"),
+            "EMP-19" to setOf("empathy.support_preference_check"),
+            "EMP-20" to setOf("empathy.boundary_resource")
+        )
+        assertEquals(20, expected.size)
+        expected.forEach { (questionId, semanticTags) ->
+            val question = test.questions.single { it.id == questionId }
+            assertEquals(questionId, semanticTags, AssessmentEvidenceTagger.forDraft(test, question).semanticTags)
+            val low = AssessmentEvidenceTagger.forDraftChoice(test, question, 0)
+            val high = AssessmentEvidenceTagger.forDraftChoice(test, question, 4)
+            assertTrue(questionId, low.semanticTags.containsAll(semanticTags))
+            assertTrue(questionId, high.semanticTags.containsAll(semanticTags))
+            assertTrue(questionId, low.semanticTags.any { it.startsWith("response.") })
+            assertTrue(questionId, high.semanticTags.any { it.startsWith("response.") })
+        }
+        val reverse = test.questions.single { it.id == "EMP-04" }
+        assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, reverse, 0).semanticTags.contains("response.high_endorsement"))
+        assertTrue(AssessmentEvidenceTagger.forDraftChoice(test, reverse, 4).semanticTags.contains("response.low_endorsement"))
+    }
+
     @Test fun allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples() {
         DraftAssessmentBank.tests.forEach { test ->
             val answers = test.questions.map { question ->

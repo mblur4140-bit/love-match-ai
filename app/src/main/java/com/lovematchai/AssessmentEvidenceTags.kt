@@ -15,7 +15,8 @@ internal data class AssessmentQuestionTags(
     val polarity: EvidencePolarity,
     val timeframe: String,
     val reportSection: String,
-    val evidenceWeight: Double = 1.0
+    val evidenceWeight: Double = 1.0,
+    val semanticTags: Set<String> = emptySet()
 )
 
 internal data class AssessmentChoiceTags(
@@ -23,7 +24,8 @@ internal data class AssessmentChoiceTags(
     val scalePosition: Int?,
     val rawSignal: Int?,
     val signalDirection: String,
-    val interpretationNote: String
+    val interpretationNote: String,
+    val semanticTags: Set<String> = emptySet()
 )
 
 /**
@@ -44,7 +46,7 @@ internal object AssessmentEvidenceTagger {
             domain = question.domain,
             prompt = question.prompt,
             timeframe = test.instructions
-        ).copy(polarity = polarity)
+        ).copy(polarity = polarity, semanticTags = empathySemanticTags(question.id))
     }
 
     fun forOneStage(test: OneStageTestId, question: OneStageQuestion): AssessmentQuestionTags =
@@ -111,7 +113,8 @@ internal object AssessmentEvidenceTagger {
             scalePosition = choiceIndex.takeIf { choice != null },
             rawSignal = choice?.score?.takeIf { rule.polarity != DraftScorePolarity.NONE },
             signalDirection = signalDirection,
-            interpretationNote = note
+            interpretationNote = note,
+            semanticTags = forDraft(test, question).semanticTags + responseSemanticTags(rule, choice)
         )
     }
 
@@ -133,6 +136,36 @@ internal object AssessmentEvidenceTagger {
             else
                 "기존 문항의 자기보고 신호입니다. 진단, 위험도 또는 임상적 중증도로 해석하지 않습니다."
         )
+    }
+
+    private fun empathySemanticTags(questionId: String): Set<String> = when (questionId) {
+        "EMP-01", "EMP-03", "EMP-13" -> setOf("empathy.cognitive_perspective")
+        "EMP-02", "EMP-14" -> setOf("empathy.cognitive_perspective", "empathy.context_inquiry")
+        "EMP-04" -> setOf("empathy.cognitive_perspective", "empathy.perspective_gap")
+        "EMP-05", "EMP-15" -> setOf("empathy.emotional_resonance")
+        "EMP-06" -> setOf("empathy.compassion_motivation")
+        "EMP-07" -> setOf("empathy.emotion_cue_detection")
+        "EMP-08" -> setOf("empathy.solution_first_preference")
+        "EMP-09", "EMP-10" -> setOf("empathy.emotional_distress")
+        "EMP-11", "EMP-19" -> setOf("empathy.support_preference_check")
+        "EMP-12", "EMP-20" -> setOf("empathy.boundary_resource")
+        "EMP-16" -> setOf("empathy.response_adjustment")
+        "EMP-17" -> setOf("empathy.self_other_differentiation")
+        "EMP-18" -> setOf("empathy.help_scope_judgment")
+        else -> emptySet()
+    }
+
+    private fun responseSemanticTags(rule: DraftQuestionRule, choice: DraftAnswerOption?): Set<String> {
+        val score = choice?.score ?: return setOf("response.not_scored")
+        if (rule.meaning in setOf(DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK) ||
+            rule.polarity == DraftScorePolarity.NONE
+        ) return setOf("response.not_scored")
+        val interpreted = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - score else score
+        return setOf(when {
+            interpreted <= 1 -> "response.low_endorsement"
+            interpreted >= 3 -> "response.high_endorsement"
+            else -> "response.middle_endorsement"
+        })
     }
 
     private fun questionTags(

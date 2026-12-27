@@ -21,7 +21,8 @@ internal data class AssessmentEvidenceUnit(
     val contextTags: Set<String>,
     val signalDirections: List<String>,
     val isContextOnly: Boolean,
-    val isSafetySignal: Boolean
+    val isSafetySignal: Boolean,
+    val semanticTags: Set<String> = emptySet()
 )
 
 internal data class AssessmentFacetProfile(
@@ -94,7 +95,8 @@ internal object AssessmentEvidenceProfileBuilder {
                     contextTags = item.questionTags.contextTags,
                     signalDirections = listOf(item.choiceTags.signalDirection),
                     isContextOnly = false,
-                    isSafetySignal = false
+                    isSafetySignal = false,
+                    semanticTags = item.questionTags.semanticTags + item.choiceTags.semanticTags
                 )
             }
         }
@@ -159,7 +161,8 @@ internal object AssessmentEvidenceProfileBuilder {
                     contextTags = item.contextTags,
                     signalDirections = item.choiceTags.map { it.signalDirection },
                     isContextOnly = item.meaning == DraftSignalMeaning.CONTEXT_ONLY,
-                    isSafetySignal = item.safetyConcern || item.meaning == DraftSignalMeaning.SAFETY_CHECK
+                    isSafetySignal = item.safetyConcern || item.meaning == DraftSignalMeaning.SAFETY_CHECK,
+                    semanticTags = item.questionTags.semanticTags + item.choiceTags.flatMap { it.semanticTags }
                 )
             }
         }

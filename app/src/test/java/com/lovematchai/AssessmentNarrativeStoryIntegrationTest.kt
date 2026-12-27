@@ -58,6 +58,38 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(professional.contains("평균만으로 하나의 양상으로 묶기 어렵습니다"))
     }
 
+    @Test fun empathyBoundaryStoryRequiresAllFourSpecificHighResourceItems() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        fun highestAnswers(): List<Int> = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            rule.options.indices.filter { rule.options[it].score != null }.maxByOrNull { index ->
+                val raw = rule.options[index].score!!
+                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            } ?: -1
+        }
+        val answers = highestAnswers()
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
+        val matches = AssessmentNarrativeStoryMatcher.match(profile)
+        val boundary = matches.single { it.storyId == "empathy-boundary" }
+
+        assertEquals(setOf("EMP-11", "EMP-12", "EMP-19", "EMP-20"), boundary.evidenceQuestionIds.toSet())
+        assertTrue(result.generalText.contains("내가 지속해서 맡을 수 있는 시간과 에너지의 범위"))
+        assertTrue(result.professionalText.contains("점수화된 자원 항목 4개"))
+        assertTrue(result.professionalText.contains("실제 도움 행동의 빈도나 상대의 만족도를 측정하지는 않는다"))
+
+        val mixed = answers.toMutableList()
+        val weakBoundaryIndex = test.questions.indexOfFirst { it.id == "EMP-20" }
+        mixed[weakBoundaryIndex] = 0
+        val mixedProfile = AssessmentEvidenceProfileBuilder.fromDraft(test, DraftAssessmentEngine.analyze(test, mixed))
+        assertFalse(AssessmentNarrativeStoryMatcher.match(mixedProfile).any { it.storyId == "empathy-boundary" })
+
+        val partial = answers.toMutableList()
+        partial[test.questions.indexOfFirst { it.id == "EMP-20" }] = -1
+        val partialProfile = AssessmentEvidenceProfileBuilder.fromDraft(test, DraftAssessmentEngine.analyze(test, partial))
+        assertFalse(AssessmentNarrativeStoryMatcher.match(partialProfile).any { it.storyId == "empathy-boundary" })
+    }
+
     @Test fun supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections() {
         val test = DraftAssessmentBank.byRoute(123)!!
         val answers = test.questions.map { question ->

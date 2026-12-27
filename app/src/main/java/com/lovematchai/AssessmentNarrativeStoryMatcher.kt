@@ -32,7 +32,9 @@ internal object AssessmentNarrativeStoryMatcher {
         val storyId: String,
         val semanticTags: Set<String>,
         val requiredEvidenceRequirements: Set<String>,
-        val minimumEvidence: Int = 3
+        val minimumEvidence: Int = 3,
+        val requiredItemTags: Set<String> = emptySet(),
+        val requiredQuestionIds: Set<String> = emptySet()
     )
 
     private val rules = listOf(
@@ -57,6 +59,12 @@ internal object AssessmentNarrativeStoryMatcher {
         Rule("EMO-", "감정에-이름-붙이기", "emotion-labeling",
             setOf("emotion.labeling", "communication.named_feelings", "strength.clear_expression"),
             setOf("emotion_labeling_resource_evidence")),
+        Rule("EMP-", "공감-행동과-경계", "empathy-boundary",
+            setOf("empathy.support_preference_check", "empathy.boundary_resource", "relationship.autonomy", "strength.respectful_support"),
+            setOf("empathy_support_choice_evidence", "empathy_boundary_resource_evidence"),
+            minimumEvidence = 4,
+            requiredItemTags = setOf("empathy.support_preference_check", "empathy.boundary_resource"),
+            requiredQuestionIds = setOf("EMP-11", "EMP-12", "EMP-19", "EMP-20")),
         Rule("EMP-", "관점-수용", "perspective-taking",
             setOf("empathy.perspective_taking", "relationship.listening", "strength.synthesis"),
             setOf("perspective_taking_resource_evidence")),
@@ -88,7 +96,9 @@ internal object AssessmentNarrativeStoryMatcher {
                             item.metric == facet.metric &&
                             item.interpretedSignal != null &&
                             !item.isContextOnly &&
-                            !item.isSafetySignal
+                            !item.isSafetySignal &&
+                            (rule.requiredItemTags.isEmpty() || item.semanticTags.any(rule.requiredItemTags::contains)) &&
+                            (rule.storyId != "empathy-boundary" || item.interpretedSignal >= 3.0)
                     }.distinctBy { it.questionId }
                     val evidenceIds = evidence.map { it.questionId }
                     val matchingInsight = eligibleInsights.singleOrNull { insight ->
@@ -98,7 +108,10 @@ internal object AssessmentNarrativeStoryMatcher {
                     val finding = strengths.resourceFindings.singleOrNull {
                         it.facetId == rule.facetId && it.metric == facet.metric
                     }
+                    val evidenceTags = evidence.flatMap { it.semanticTags }.toSet()
                     if (evidence.size < rule.minimumEvidence ||
+                        !evidenceTags.containsAll(rule.requiredItemTags) ||
+                        !evidenceIds.containsAll(rule.requiredQuestionIds) ||
                         matchingInsight == null ||
                         finding == null ||
                         finding.state !in setOf(

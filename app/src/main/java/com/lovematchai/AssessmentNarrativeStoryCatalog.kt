@@ -132,6 +132,12 @@ internal object AssessmentNarrativeStoryCatalog {
             "복잡한 마음에 알맞은 이름을 붙여 설명하는 사람", "서두르지 않고 감정을 구분해 말할 시간과 안전한 대화 상대가 있는 상황",
             "막연한 불편함을 구체적인 필요와 요청으로 바꾸어 오해를 줄이고 대화를 이어가기 쉬워진다.",
             setOf("emotion_labeling_resource_evidence"), "감정을 잘 설명한다는 응답만으로 갈등 해결 능력을 단정하지 않는다."),
+        story("empathy-boundary", setOf("empathy.support_preference_check", "empathy.boundary_resource", "relationship.autonomy", "strength.respectful_support"),
+            "상대가 원하는 도움과 자신이 맡을 수 있는 범위를 함께 살피는 사람", "상대의 감정과 필요를 존중하면서도 자신의 시간과 에너지를 고려할 수 있는 대화",
+            "상대에게 필요한 지원을 확인하고 가능한 범위를 분명히 해, 도움의 적합성과 지속 가능성을 함께 높인다.",
+            setOf("empathy_support_choice_evidence", "empathy_boundary_resource_evidence"),
+            "자기보고상 지원 방식과 경계 활용 가능성을 나타내며, 실제 도움 행동의 빈도나 상대의 만족도를 측정하지는 않는다.",
+            AssessmentStoryReferenceKind.SCENE),
         story("perspective-taking", setOf("empathy.perspective_taking", "relationship.listening", "strength.synthesis"),
             "의견이 다른 사람의 이유를 먼저 확인한 뒤 핵심 쟁점을 정리하는 사람", "상대의 관점을 충분히 듣고 자신의 생각도 함께 표현할 수 있는 대화",
             "성급한 오해를 줄이고 서로 다른 의견에서 합의 가능한 부분과 남은 쟁점을 찾아낸다.",
@@ -179,6 +185,7 @@ internal object AssessmentNarrativeStoryCatalog {
         "emotion-labeling" -> "여러 감정이 한꺼번에 올라와 무엇이 필요한지 말로 구분하기 어려운 순간"
         "perspective-taking" -> "서로 다른 입장이 맞서 상대의 이유를 확인하기 전에 결론부터 내리기 쉬운 대화"
         "attuned-support" -> "상대가 힘들어하지만 원하는 도움이 공감인지 조언인지 분명하지 않은 순간"
+        "empathy-boundary" -> "상대의 필요를 확인하는 일과 자신의 시간·에너지 한계를 함께 고려해야 하는 대화"
         else -> "관련 특성이 부담으로 나타날 수 있는 상황"
     }
 
