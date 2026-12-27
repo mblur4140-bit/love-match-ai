@@ -23521,3 +23521,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `ba8fd15374bb54cc7b00c928562fcdbbf1acea3a`.
 - 결과 테스트 커밋 SHA: `73854022ff6cd6a336ff009a7a2509c616e3ad12`.
 - 검증 상태: 테스트 변경 저장 완료. CI 확인 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:12:14 KST — 응답 분포의 높음·중간·낮음 표기 일관화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: Q1/Q3 응답 분포 기반 개인 서술
+- 작은 세부 모듈: `responseDistributionSummary` 응답 범주 문장
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 응답 분포에서 높은 범주와 낮은 범주의 표기 구조가 달라 독자가 분포를 빠르게 비교하기 어렵고 신규 회귀 테스트 기대 문구와도 일치하지 않았다.
+- 변경 내용: 높은·중간·낮은 응답 범주를 동일한 문장 형식으로 표시한다. 실제 점수·범주 판정은 변경하지 않았다.
+- 기준 커밋 SHA: `158394ac84104fdbad13d204ca9748cd4a89b881`.
+- 결과 소스 커밋 SHA: `e1175edf36212316ed5bf7cb0b2c8e1c6139c112`.
+- 검증 상태: 문구 수정 저장 완료. 최신 CI 재검증 대기. APK·실기기 QA 미실시.
