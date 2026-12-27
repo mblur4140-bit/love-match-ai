@@ -23827,3 +23827,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `fcfe9ea4dffdcba56cf964054e6a4c88491e406d`.
 - 결과 문서 커밋 SHA: `93b4272e86b4587110b31acbda145dd01ce24af3`.
 - 검증 상태: 공개 근거 명세 동기화 완료. 코드·회귀 테스트 CI 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:34:16 KST — Draft 질문 근거 격리 테스트의 채점기 심볼 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: Draft 18개 검사 × 3개 질문의 근거 격리 통합 회귀
+- 작은 세부 모듈: `draftQuestionCardsNeverUseAnswersOutsideTheirMappedQuestionEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: run #4300의 unit-test Kotlin 컴파일에서 테스트가 존재하지 않는 `DraftAssessmentScoring` 심볼을 참조한 오류를 확인했다. 실제 채점 엔진 객체명은 `DraftAssessmentEngine`이다.
+- 변경 내용: 테스트 안의 잘못된 참조 3곳을 실제 객체 `DraftAssessmentEngine.ruleFor`로 교체했다. 테스트 범위·검증 조건·제품 코드 동작은 변경하지 않았다.
+- 기준 커밋 SHA: `93b4272e86b4587110b31acbda145dd01ce24af3`.
+- 결과 테스트 커밋 SHA: `a65b1ed9208603562a254e37f7b1201113a432c7`.
+- 검증 상태: 테스트 심볼 수정 저장 및 WORK_LOG append-only 기록 완료. 새 HEAD CI 대기. 이전 run #4300은 테스트 컴파일 오류로 실패. APK·Android 화면/실기기 QA 미실시.
