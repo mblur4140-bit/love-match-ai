@@ -93,7 +93,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.PSYCHOPATHY, questions("냉담성", "PSY-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 두드러지지 않았습니다."))
+        assertTrue(result.generalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 뚜렷하지 않았습니다."))
         assertTrue(result.generalText.contains("상대의 감정 신호를 알아차리고 반응하는 과정이 비교적 자연스럽게 나타납니다."))
         assertTrue(result.generalText.contains("대화의 오해를 줄이는 데 보탬"))
         assertFalse(result.generalText.contains("잠시 확인하고 묻는 행동이 관계를 이해하는 데 도움이 될 수 있습니다."))
@@ -144,10 +144,10 @@ class OneStageNarrativeContextTest {
         val low = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(0, 0, 1))
         val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(1, 2, 2))
 
-        assertTrue(low.generalText.contains("해당 행동이나 선택 경향은 낮은 편이에요."))
+        assertTrue(low.generalText.contains("뚜렷하지 않았습니다."))
         assertFalse(low.generalText.contains("낮게 보고한 응답"))
         assertFalse(low.generalText.contains("낮은 쪽과 높은 쪽 응답"))
-        assertTrue(high.generalText.contains("해당 행동이나 선택 경향은 높은 편이에요."))
+        assertTrue(high.generalText.contains("중간 범위로 나타났습니다."))
         assertFalse(high.generalText.contains("높게 보고한 응답"))
         assertFalse(high.generalText.contains("낮은 쪽과 높은 쪽 응답"))
     }
@@ -171,7 +171,7 @@ class OneStageNarrativeContextTest {
         }
         val result = OneStageScoring.analyze(test, questions, answers)
 
-        assertTrue(result.generalText.contains("낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 응답은 드물어요."))
+        assertTrue(result.generalText.contains("낮은 선택 경향과 높은 선택 경향이 함께 나타나며, 중간 수준은 드물어요."))
         assertFalse(result.generalText.contains("실행이 수월한 응답"))
         assertFalse(result.generalText.contains("실행이 쉽지 않은 응답"))
     }
