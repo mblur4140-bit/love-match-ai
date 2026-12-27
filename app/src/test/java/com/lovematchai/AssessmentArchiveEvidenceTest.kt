@@ -40,7 +40,8 @@ class AssessmentArchiveEvidenceTest {
                 contextTags = listOf("interpersonal"), semanticTags = listOf("emotional-cue"),
                 polarity = "POSITIVE", evidenceWeight = 1.0, safetyConcern = false
             )
-        )
+        ),
+        selectedContext = "가상의 상황"
     )
 
     @Test
@@ -50,6 +51,7 @@ class AssessmentArchiveEvidenceTest {
         assertEquals(listOf("상황에 따라 다르다."), restored.answerEvidence.single().selectedTexts)
         assertEquals(2.0, restored.answerEvidence.single().interpretedScore!!, 0.0)
         assertEquals(listOf("emotional-cue"), restored.answerEvidence.single().semanticTags)
+        assertEquals("가상의 상황", restored.selectedContext)
     }
 
     @Test
@@ -57,10 +59,12 @@ class AssessmentArchiveEvidenceTest {
         val json = report().toJson()
         json.getJSONArray("sections").getJSONObject(0).remove("evidenceIds")
         json.remove("answerEvidence")
+        json.remove("selectedContext")
 
         val restored = json.toArchivedReport()
         assertTrue(restored.sections.single().evidenceIds.isEmpty())
         assertTrue(restored.answerEvidence.isEmpty())
+        assertEquals(null, restored.selectedContext)
         assertEquals("냉담성", restored.sections.single().title)
     }
 
