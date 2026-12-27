@@ -245,7 +245,7 @@ internal object AssessmentNarrativeInsightComposer {
                     ordinalAgreement ->
                         "${candidate.insight.title}의 동의 차이는 진술에 대한 반응을 보여 줄 뿐, 실제 행동이나 성격을 확정하지 않습니다."
                     ordinalCompositeImpact ->
-                        "${candidate.insight.title}의 영향 차이는 보고된 생활 부담을 나타내며, 원인이나 임상적 심각도를 판정하지 않습니다."
+                        "${candidate.insight.title}의 영향 차이는 생활에서 느끼는 부담의 상대적 차이를 보여 주며, 원인이나 임상적 심각도를 판정하지 않습니다."
                     ordinalFrequency ->
                         "${candidate.insight.title}의 빈도 차이는 경험이 나타난 정도를 보여 줄 뿐, 그 원인이나 진단을 설명하지 않습니다."
                     metric == EvidenceMetric.DIRECTIONAL_PREFERENCE ->
@@ -1122,7 +1122,7 @@ internal object AssessmentNarrativeInsightComposer {
             get() {
                 val (higherDescription, lowerDescription) = when (metric) {
                     EvidenceMetric.OCCURRENCE_COUNT ->
-                        "서로 구분되는 변화 시기가 더 많이 보고됐고" to "보고된 변화 시기는 상대적으로 적었어요"
+                        "서로 구분되는 변화 시기가 더 자주 나타났고" to "변화 시기는 상대적으로 적었어요"
                     EvidenceMetric.OBSERVATION_COUNT ->
                         "주변에서 변화를 알아차렸다고 언급한 횟수가 더 많았고" to "그런 언급은 상대적으로 적었어요"
                     EvidenceMetric.FREQUENCY ->
