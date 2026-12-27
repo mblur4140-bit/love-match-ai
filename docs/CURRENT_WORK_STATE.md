@@ -539,3 +539,21 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 코드/테스트 HEAD `25dba8a29cadaf34983f84c8c627937f18f58ded`의 #3298 / `52039231031`은 마지막 확인 시 in_progress이며 Gradle compile/unit test 단계 실행 중이다. 이전 문서 HEAD #3292 / `52039051335`도 in_progress. 어느 것도 성공으로 간주하지 않는다.
 - 남은 미확인 원인: `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`의 일반/전문 본문 동일성 assertion은 아직 해결되지 않았다. #3298 결과에서 이 테스트가 계속 실패하면, 테스트 루프에 임시 route 진단 출력을 추가해 동일 본문이 발생하는 검사 ID를 확인하고 실제 전문 리포트 정보 차별성을 보완한다. 진단용 출력은 원인 확인 후 제거한다.
 - 광고 OFF 원인과 수정은 14-23 근거를 따른다. 운영 DB는 읽기 전용 조회만 수행했고 migration·설정 변경 없음. 앱 업데이트 배포·실기기 전문 리포트 재진입은 아직 검증하지 않았다.
+
+
+### 14-25. 2026-12-27 검사별 일반 리포트 구성 1차 — 우울감·불안·외상 반응
+
+- 사용자 결정: 기존 서술방식과 문장 흐름은 유지한다. 공통 문체를 전면 교체하지 않고 검사별 목적·측정 구조·영역 관계에 맞춘 구성을 단계적으로 추가한다.
+- 첫 적용 검사군:
+  - route 118 우울감·기분 변화: 기분·흥미, 몸의 리듬, 생각, 관계·일상의 여러 층위를 연결해 읽도록 일반 리포트의 해석 프레임을 추가했다. 전문 리포트에는 최근 2주 빈도 척도(0~4 범주)와 해석 한계를 명시했다.
+  - route 119 불안·걱정: 걱정의 확장, 긴장, 초조, 회피·일상 영향의 서로 다른 장면을 분리해 이해하도록 일반 프레임을 추가했다. 전문 리포트에는 최근 2주 빈도 범주와 진단 비동일성을 명시했다.
+  - route 130 외상 후 스트레스 반응: 재경험, 회피, 감정·관계 변화, 경계·각성의 층위를 구분해 읽도록 일반 프레임을 추가했다. 전문 리포트에는 최근 한 달 불편감·일상 영향 척도, 비점수 사건 맥락, 진단 한계를 명시했다.
+- 변경 파일: `DraftAssessmentScoring.kt`, `DraftAssessmentBankTest.kt`.
+- 결과 커밋: 소스 `a8279ebf4c822dda2b48e6504c3bca1aea3db121`; 회귀 테스트 `1db26cfee5c2ec22148366e2f268c508748d46cb`; WORK_LOG `1b7c91e0dc69924fbe601a3901830398aab034af`.
+- 기존 서술방식 보존: 제목·검사 안내·영역별 문단·story composer·그래프 렌더링 및 기존 general/professional voice는 유지했다. 세 검사만 읽기 프레임과 전문 측정 해석을 추가했다.
+- 검증 상태: 새 회귀 테스트를 추가했으나 아직 실행 결과 없음. 선행 코드 HEAD `25dba8a29cadaf34983f84c8c627937f18f58ded`의 #3298 / `52039231031`은 completed/failure, 447 tests 중 2 failures(`everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`, `contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices`). 문서 HEAD `232c94e9fcd30f35b46b3bc6010d403d2877d1c1`의 #3301 / `52039367713`도 동일 코드 계열에서 completed/failure다. 새 HEAD의 CI 결과는 미확인.
+- 다음 행동:
+  1. 새 프레임의 문구가 검사 범위·측정 단위와 일치하는지 재검토하고 테스트/컴파일 CI 확인.
+  2. #3298의 남은 두 실패를 고친다. 특히 일반·전문 본문 동일성 실패는 검사별 route를 특정한 뒤 해당 검사에 실질적 전문 정보를 추가한다. context-only 실패는 해당 질문 ID와 실제 생성 본문을 진단해 기대값 또는 생성 분기를 정확히 수정한다.
+  3. 다음 검사군은 route 120 OCD, route 121 사회불안, route 122 애착을 각기 다른 구조로 설계한다. 공통 문단 템플릿으로 평준화하지 않는다.
+- 운영 DB 변경, APK 패키징, 실기기 UI 검증은 수행하지 않았다.
