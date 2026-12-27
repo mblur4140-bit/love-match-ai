@@ -1700,13 +1700,16 @@ internal object OneStageScoring {
                 append(oneStageDomainNarrative(test, d, professional = false))
                 append("\n\n")
             }
-            val distributionInsights = domains
-                .filter { domain ->
+            val distributionInsights = domains.mapNotNull { domain ->
+                oneStageDistributionNarrative(test, domain)?.let { narrative ->
                     val label = if (test == OneStageTestId.NBTI) axisName(domain.domain) else domain.domain
-                    generalPatternInsights.none { it.startsWith("$label: ") }
+                    label to narrative
                 }
-                .mapNotNull { oneStageDistributionNarrative(test, it) }
-            val generalInsights = generalPatternInsights + distributionInsights
+            }
+            val distributionLabels = distributionInsights.map { it.first }.toSet()
+            val generalInsights = generalPatternInsights.filterNot { insight ->
+                distributionLabels.any { label -> insight.startsWith("$label: ") }
+            } + distributionInsights.map { it.second }
             if (generalInsights.isNotEmpty()) {
                 append("세부 경험의 차이\n")
                 append(generalInsights.joinToString("\n\n"))
