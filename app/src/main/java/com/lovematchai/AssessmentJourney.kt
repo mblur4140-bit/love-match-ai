@@ -91,12 +91,13 @@ internal fun AssessmentHomeJourney(
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             if(loading) Box(Modifier.size(84.dp),contentAlignment=Alignment.Center) {
                 CircularProgressIndicator(Modifier.size(44.dp),color=n.cyan,strokeWidth=3.dp)
-            } else NeonCompletionRing(progress.completed,progress.total,Modifier.size(92.dp),n.cyan,"검사")
+            } else NeonCategoryOrbit(progress,Modifier.size(92.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Text("나의 검사 여정",color=n.ink,fontSize=17.sp,fontWeight=FontWeight.ExtraBold)
                 if(loading) Text("검사 기록 확인 중",color=n.muted,fontSize=12.sp)
                 else {
                     Text("${progress.completed} / ${progress.total}개 완료",color=n.cyan,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                    Text("궤도별 분야 진척도 · 내 기록에서 확인",color=n.muted,fontSize=11.sp,lineHeight=15.sp)
                     if(progress.testCompleted>0) Text("테스트 완료 ${progress.testCompleted}개 포함",color=n.muted,fontSize=11.sp)
                     if(nextRoute!=null) Text("다음 검사 · ${AssessmentMenuCatalog.entry(nextRoute).featuredTitle}",color=n.muted,fontSize=12.sp,lineHeight=17.sp)
                     else Text(if(progress.completed==progress.total) "공개 검사 완료" else "현재 진행 가능한 미완료 검사 없음",color=n.muted,fontSize=12.sp)

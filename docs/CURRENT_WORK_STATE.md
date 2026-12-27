@@ -1857,3 +1857,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 목표: 기존 B안 유지, 실제 공개 검사 완료 기반 다중 궤도·선택 강조와 결과 시드 기반 절차적 곡선 문양 및 렌더 캐시 적용. ACTIVE 홈(0), 보관함(11), 21개 일반·전문 리포트 표지만. 기존 채점·문장·저장·광고·관리·HOLD/RETIRED 불변. 임의 규준/상관/진단 도표 없음.
 - 기준 HEAD 4fb9236269e4f94cb92c82ab7fea09aba77f903a, push CI #4448/52188128932 completed/success. 진행: 최신 렌더 코드 확인 완료; 구현/회귀·CI 미착수. 중간 APK 금지; 이전 42개 실제 출력 및 Q&A 감사 보류 지점 보존.
 - NEXT ACTION: 절차적 도형·공개 분야별 궤도 모델/화면 연결/회귀를 하나의 소스 묶음으로 작성, 코드 정적 검토와 해당 SHA CI 확인. 실제 기기 UI QA 별도.
+
+
+### 14-132. 2026-12-28 08:35:49 KST — 고급 벡터 UI 소스 및 회귀 반영
+
+- 실제 변경: 홈 여정 기존 완료 링을 공개 분야 다중 궤도로 교체. 내 리포트 차트 기존 전체/분야/검사 셀 집계 보존, 분야 선택·해제 시 해당 궤도 강조, 외곽 전체 완료율·범례 및 날짜/카드 유지. 일반·전문 공통 리포트 표지에 기존 결과 시드 기반 12×120 정규화 절차적 폐곡선+기존 검사별 시그니처를 결합. drawWithCache 캐시·유한 애니메이션, 데이터/진단이 아닌 문양임을 표시. 신규 2개 단위 테스트(결정성·다른 시드·반경 순서·범위·분야별 분모/숨김/빈 상태).
+- 소스/테스트 파일: app/src/main/java/com/lovematchai/NeonProceduralGraphics.kt, app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt, app/src/main/java/com/lovematchai/AssessmentJourney.kt, app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt, app/src/test/java/com/lovematchai/NeonProceduralGraphicsTest.kt. 기준 HEAD 2a1e32fe11e0675392ea65f8936db00500f1df66; 결과는 이 원자적 커밋. JS 독립 산술 검산 512개 시드 외곽 좌표 범위 0.0095~0.9905; Kotlin 컴파일/전체 단위 테스트는 push CI 결과 대기. 실제 화면 QA 미실시. 중간 APK 없음.
+- NEXT ACTION: 이 source/test commit의 push CI 확인(실패 시 원인 수정). 이후 기존 42개 실제 출력 및 전문 Q&A 중복 검수를 재개. 저사양 성능과 작은 화면 실기기 검수는 최종 APK 단계. 정규분포·인구백분위·상관행렬은 적격 데이터 없어 미구현. 새 질문·채점·서술·기록·광고 변경 없음.

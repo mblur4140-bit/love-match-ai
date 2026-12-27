@@ -8,6 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.progressSemantics
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -26,12 +31,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
 internal data class AssessmentCategoryProgress(val title: String, val completed: Int, val total: Int) {
     val fraction: Float get() = neonCompletionFraction(completed, total)
@@ -112,84 +114,6 @@ internal fun archiveDialCells(categories:List<AssessmentCategoryProgress>):List<
     }
 }
 
-/** Cached three-layer dial. Outer arc = total completion; inner cell colors = category counts. */
-@Composable
-private fun ArchiveProgressDial(progress:AssessmentArchiveProgress,modifier:Modifier=Modifier) {
-    val n=NeonAssessmentDesign
-    val animated=animateFloatAsState(progress.fraction,animationSpec=tween(650),label="archiveProgress")
-    val dialScale=LocalDensity.current.fontScale.coerceAtLeast(1f)
-    val cells=archiveDialCells(progress.categories)
-    Box(modifier.aspectRatio(1f).progressSemantics(progress.fraction),contentAlignment=Alignment.Center) {
-        Box(Modifier.matchParentSize().drawWithCache {
-            val u=size.minDimension
-            if(u<=0f) return@drawWithCache onDrawBehind {}
-            val c=Offset(size.width*.5f,size.height*.5f)
-            fun polar(r:Float,degrees:Float):Offset {
-                val angle=Math.toRadians(degrees.toDouble())
-                return c+Offset((cos(angle)*r).toFloat(),(sin(angle)*r).toFloat())
-            }
-            val outer=u*.465f
-            val radius=u*.374f
-            val thickness=u*.072f
-            val origin=c-Offset(radius,radius)
-            val bounds=Size(radius*2,radius*2)
-            val ambient=Brush.radialGradient(listOf(n.blue.copy(alpha=.12f),n.violet.copy(alpha=.07f),Color.Transparent),c,outer)
-            val interior=Brush.radialGradient(listOf(Color(0xFF142F4C),Color(0xFF0B1A35)),c,radius)
-            val sweepBrush=Brush.sweepGradient(listOf(n.blue,n.violet,n.cyan,n.blue),c)
-            val ticks=(0 until 60).map{i->
-                val angle=-90f+i*6f
-                polar(u*(if(i%5==0) .427f else .443f),angle) to polar(u*.455f,angle)
-            }
-            val cellRadius=u*.292f
-            val cellOrigin=c-Offset(cellRadius,cellRadius)
-            val cellBounds=Size(cellRadius*2,cellRadius*2)
-            val cellColors=cells.map{categoryVector(it.category).accent}
-            val cellStroke=Stroke(u*.022f,cap=StrokeCap.Butt)
-            val cellHalo=Stroke(u*.038f,cap=StrokeCap.Butt)
-            val majorArc=Stroke(thickness,cap=StrokeCap.Round)
-            val arcHalo=Stroke(thickness*1.75f,cap=StrokeCap.Round)
-            val arcMidHalo=Stroke(thickness*1.26f,cap=StrokeCap.Round)
-            val highlightR=radius+thickness*.22f
-            val highlightOrigin=c-Offset(highlightR,highlightR)
-            val highlightBounds=Size(highlightR*2,highlightR*2)
-            val highlight=Stroke(u*.007f,cap=StrokeCap.Round)
-            onDrawBehind {
-                val fraction=animated.value.coerceIn(0f,1f)
-                drawCircle(ambient,outer,c)
-                drawCircle(n.blue.copy(alpha=.16f),outer,c,style=Stroke(u*.007f))
-                drawCircle(n.outline.copy(alpha=.65f),u*.419f,c,style=Stroke(u*.004f))
-                ticks.forEachIndexed{i,(a,b)->
-                    val major=i%5==0
-                    drawLine(if(major)n.blue.copy(alpha=.58f) else n.outline.copy(alpha=.75f),a,b,
-                        strokeWidth=u*(if(major) .011f else .005f),cap=StrokeCap.Round)
-                }
-                drawCircle(interior,radius-thickness*.57f,c)
-                drawArc(n.outline.copy(alpha=.65f),-90f,360f,false,origin,bounds,style=majorArc)
-                if(fraction>0f) {
-                    val sweep=360f*fraction
-                    drawArc(n.cyan.copy(alpha=.14f),-90f,sweep,false,origin,bounds,style=arcHalo)
-                    drawArc(n.blue.copy(alpha=.24f),-90f,sweep,false,origin,bounds,style=arcMidHalo)
-                    drawArc(sweepBrush,-90f,sweep,false,origin,bounds,style=majorArc)
-                    drawArc(Color.White.copy(alpha=.38f),-90f,sweep,false,highlightOrigin,highlightBounds,style=highlight)
-                    val endpoint=polar(radius,-90f+sweep)
-                    drawCircle(n.cyan.copy(alpha=.27f),thickness*.78f,endpoint)
-                    drawCircle(Color(0xFFE0FFFC),thickness*.30f,endpoint)
-                }
-                cells.forEachIndexed{i,cell->
-                    val color=cellColors[i]
-                    if(cell.filled) drawArc(color.copy(alpha=.14f),cell.start,cell.sweep,false,cellOrigin,cellBounds,style=cellHalo)
-                    drawArc(if(cell.filled)color else color.copy(alpha=.25f),cell.start,cell.sweep,false,cellOrigin,cellBounds,style=cellStroke)
-                }
-            }
-        })
-        Column(Modifier.padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)) {
-            Text(if(progress.total==0) "—" else "${(progress.fraction*100).roundToInt()}%",
-                color=n.ink,fontSize=(28f/dialScale).sp,fontWeight=FontWeight.ExtraBold,textAlign=TextAlign.Center)
-            Text("검사 완료율",color=n.muted,fontSize=(10f/dialScale).sp,textAlign=TextAlign.Center)
-        }
-    }
-}
-
 /** Cached beveled cells; each category is still based on the exact visible-test denominator. */
 @Composable
 private fun ArchiveCategoryBar(category:AssessmentCategoryProgress,vector:CategoryVector) {
@@ -226,10 +150,15 @@ private fun ArchiveCategoryBar(category:AssessmentCategoryProgress,vector:Catego
 }
 
 @Composable
-private fun ArchiveCategoryRow(category: AssessmentCategoryProgress) {
+private fun ArchiveCategoryRow(category: AssessmentCategoryProgress, selected: Boolean, onSelect: () -> Unit) {
     val n = NeonAssessmentDesign
     val vector = categoryVector(category.title)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+    val shape=RoundedCornerShape(12.dp)
+    Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clip(shape)
+        .background(if(selected) vector.accent.copy(alpha=.10f) else Color.Transparent)
+        .border(1.dp,if(selected) vector.accent.copy(alpha=.70f) else Color.Transparent,shape)
+        .selectable(selected=selected,role=Role.Button,onClick=onSelect).padding(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NeonVectorMedallion(vector.art,Modifier.size(36.dp),vector.accent)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -252,6 +181,7 @@ private fun ArchiveProgressSummary(progress: AssessmentArchiveProgress, modifier
         Text("현재 노출 검사", color = n.muted, fontSize = 12.sp)
         Text("${progress.completed} / ${progress.total}", color = n.ink, fontSize = 26.sp,
             lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
+        if(progress.total>0) Text("전체 완료율 ${(progress.fraction*100).roundToInt()}%",color=n.cyan,fontSize=13.sp,fontWeight=FontWeight.Bold)
         Text("완료 ${progress.completed}개 · 미완료 ${progress.remaining}개", color = n.cyan,
             fontSize = 12.sp, lineHeight = 17.sp)
     }
@@ -261,6 +191,8 @@ private fun ArchiveProgressSummary(progress: AssessmentArchiveProgress, modifier
 internal fun AssessmentArchiveDashboard(progress: AssessmentArchiveProgress, loading: Boolean) {
     val n = NeonAssessmentDesign
     val shape = RoundedCornerShape(22.dp)
+    var selectedCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    val activeCategory=selectedCategory?.takeIf { title -> progress.categories.any { it.title==title } }
     Box(Modifier.fillMaxWidth().clip(shape)
         .background(Brush.linearGradient(listOf(Color(0xFF112C49), Color(0xFF0B1C36), Color(0xFF1A1F45))))
         .border(1.dp, Brush.linearGradient(listOf(n.cyan.copy(alpha=.65f), n.outline,
@@ -296,13 +228,13 @@ internal fun AssessmentArchiveDashboard(progress: AssessmentArchiveProgress, loa
                     if (maxWidth < 260.dp || largeText) {
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ArchiveProgressDial(progress, Modifier.widthIn(max = 184.dp).fillMaxWidth())
+                            NeonCategoryOrbit(progress, Modifier.widthIn(max = 184.dp).fillMaxWidth().aspectRatio(1f), activeCategory)
                             ArchiveProgressSummary(progress, Modifier.fillMaxWidth())
                         }
                     } else {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ArchiveProgressDial(progress, Modifier.size(142.dp))
+                            NeonCategoryOrbit(progress, Modifier.size(142.dp), activeCategory)
                             ArchiveProgressSummary(progress, Modifier.weight(1f))
                         }
                     }
@@ -325,8 +257,12 @@ internal fun AssessmentArchiveDashboard(progress: AssessmentArchiveProgress, loa
                         }
                     }
                     Text("분야별 검사 진척도",color=n.ink,fontSize=15.sp,fontWeight=FontWeight.Bold)
-                    Text("안쪽 원의 색상은 아래 분야와 연결되며 밝은 칸이 완료 수입니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
-                    progress.categories.forEach { ArchiveCategoryRow(it) }
+                    Text("바깥 궤도는 전체 완료율, 가장자리 칸은 공개 검사 수(밝은 칸은 완료), 안쪽 궤도는 분야별 완료율입니다. 분야를 누르면 해당 궤도가 강조됩니다.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
+                    progress.categories.forEach { category ->
+                        ArchiveCategoryRow(category, activeCategory==category.title) {
+                            selectedCategory=if(activeCategory==category.title) null else category.title
+                        }
+                    }
                     if (progress.testMode) Text("테스트 APK · 검증 전 검사 완료 ${progress.testCompleted}개 포함 · 자동 샘플 제외",
                         color = n.muted, fontSize = 11.sp, lineHeight = 16.sp)
                     else if (progress.draftCount > 0) Text("노출된 준비 중 검사 ${progress.draftCount}개 포함 · 실제 완료만 집계",

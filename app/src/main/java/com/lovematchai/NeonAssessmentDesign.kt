@@ -495,8 +495,7 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
                     .joinToString(" · ")
                 if (stacked) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        NeonSignatureArtwork(art, Modifier.align(Alignment.CenterHorizontally).size(142.dp),
-                            accent = accent, compact = false)
+                        NeonResultContour(art, signatureSeed, accent, Modifier.align(Alignment.CenterHorizontally).size(142.dp))
                         Text(kind, color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         Text(title, color = n.ink, fontSize = 23.sp, lineHeight = 31.sp,
                             fontWeight = FontWeight.ExtraBold)
@@ -514,10 +513,11 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
                             Text(title, color = n.ink, fontSize = 23.sp, lineHeight = 31.sp,
                                 fontWeight = FontWeight.ExtraBold)
                         }
-                        NeonSignatureArtwork(art, Modifier.size(136.dp), accent = accent, compact = false)
+                        NeonResultContour(art, signatureSeed, accent, Modifier.size(136.dp))
                     }
                 }
             }
+            Text("결과 문양 · 시각적 표현이며 측정 지표가 아닙니다.", color=n.muted, fontSize=11.sp, lineHeight=16.sp)
             Column(
                 Modifier.fillMaxWidth().background(n.background.copy(alpha = .76f), RoundedCornerShape(20.dp))
                     .border(1.dp, accent.copy(alpha = .24f), RoundedCornerShape(20.dp)).padding(14.dp),

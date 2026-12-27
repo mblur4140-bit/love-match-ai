@@ -754,3 +754,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 공지/고객센터 | 서비스 UI | AnnouncementScreen, CustomerSupportScreen | app/src/main/java/com/lovematchai/AnnouncementCenter.kt, app/src/main/java/com/lovematchai/CustomerSupport.kt | 벡터/제목/여백, API·카테고리 유지 |
 
 - source/test 88e17deface9a3abdbdfb71bd375eb5575e450b9; CI #4443 in_progress; 실제 기기 미검증. 관리자 디자인과 비활성 메뉴 별도. APK 미생성.
+
+
+### 2026-12-28 08:35:49 KST — ACTIVE 데이터 기반 절차적 벡터 UI
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 실제 파일 | 근거 및 경계 |
+|---|---|---|---|---|
+| 홈(0) 및 내 리포트(11) | 공개 검사 진행도 | NeonCategoryOrbit, categoryOrbitBands, ArchiveCategoryRow, ArchiveProgressSummary, AssessmentHomeJourney | app/src/main/java/com/lovematchai/NeonProceduralGraphics.kt, app/src/main/java/com/lovematchai/AssessmentArchiveDashboard.kt, app/src/main/java/com/lovematchai/AssessmentJourney.kt | 실제 공개 분야별 완료/전체 수, 외곽 검사 셀, 선택 강조 및 전체 완료율. 기존 집계/노출 설정 유지 |
+| ACTIVE 21개 일반·전문 결과 및 내 리포트 상세(11) | 표지 시그니처 | reportContourPaths, NeonResultContour, NeonReportOverview | app/src/main/java/com/lovematchai/NeonProceduralGraphics.kt, app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt | 기존 assessmentReportSignatureSeed를 재사용한 캐시된 장식 문양, 기존 21개 벡터 및 측정/서술 보존. 진단·비교 척도 아님 |
