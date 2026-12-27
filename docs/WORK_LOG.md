@@ -23958,3 +23958,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 테스트 커밋 SHA: `99d2851991bf1348c52ff850f071f0b0bc1b14d5`.
 - 결과 문서 커밋 SHA: `690a9a8e8630f0e5bfe0864d41656eb1996391b9`.
 - 검증 상태: 소스·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:42:35 KST — 동일 점수 비교에서 동률인 모든 영역명 보존
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 동일 metric·meaning 안의 본인 내부 비교 문장
+- 작은 세부 모듈: personalContrast의 gap < 0.000001 동률 분기
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 변경 이유: run #4320에서 스트레스 Q2 테스트가 한 건 실패했다. 회복 자원을 부담 비교에서 제외한 뒤, 동일 점수 fixture의 max/min이 같은 첫 영역 객체를 선택해 두 번째 동률 영역명(통제감과 예측 가능성)을 문장에서 누락했다.
+- 변경 내용: 동일 기준에서 모든 비교 영역 값이 같으면 high/low 두 객체만 출력하지 않고, 해당 그룹의 고유 영역명을 모두 나열한다. route 124 Q2의 PERSONAL_RESOURCE 제외 경계는 유지한다.
+- 기준 커밋 SHA: e4dfcf7f6a64b988e023511a0950026eec73edf4.
+- 결과 소스 커밋 SHA: d66d548ec6a42b7a6eb96f176e490c1329e59ac0.
+- 검증 상태: 동률 출력 수정 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
