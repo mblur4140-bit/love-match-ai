@@ -23068,3 +23068,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 4a46f5f9f9c2fb258f3de7bddf0c51dda7dcf9f4.
 - 결과 커밋: d5fb6ceb7cb69d406a04528038011c504dc0d2da.
 - 검증 상태: 테스트 저장 성공. 최신 SHA의 CI 대기 중. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:27:49 KST — 63개 전문 Q&A 1차 구현 상태를 실행계획·재개 상태에 반영
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 리포트 완결 작업의 계획·재개 문서.
+- 대형 기능 모듈: ACTIVE 21개 검사 전문 리포트 63개 질문 구현·검증 상태.
+- 작은 세부 모듈: REPORT_21_EXECUTION_PLAN 7절, CURRENT_WORK_STATE 14-117.
+- 사용자 요청/변경 이유: 시각디자인·전문 해설·본인 비교를 포함한 63개 질문 완성을 실제 구현과 검증 증거에 맞춰 추적한다.
+- 변경 파일: docs/REPORT_21_EXECUTION_PLAN.md, docs/CURRENT_WORK_STATE.md.
+- 변경 내용: Q&A 1차 구현 범위, 전문판 전용 노출, NBTI 스펙트럼, 독립 영역 수치, 동일 척도 비교 게이트, 규준 미등록 상태, CI #4196/#4197 성공을 기록했다. 동시에 질문별 실제 문항/태그/coverage 매핑, 전문가 출처 레지스트리, 42개 실제 본문·그래프 전수 검수, Android 화면 QA가 미완료임을 분명히 했다.
+- 실행계획 기준 blob: 44685b64b71bbf541e28d0f5c354ab53354c304d; 결과 커밋: 9f446e18504ce8249a350f122ffa56a94bd1a71d (blob a4f89ec9cefb06769f3e1600aebece3b9d5f2bbb).
+- 현재 상태 기준 blob: 3f2ad32753ea24bf95e6a6406da3a32e6b7b1265; 결과 커밋: 5f8ac5217f67cbb61fa6710c401ba589764ad34b (blob d7ddbae4b5f68bbbd0df1acfc2a66fec3a3b5a61).
+- 검증 상태: 문서 저장 성공. 기준 소스·테스트 SHA d5fb6ceb7cb69d406a04528038011c504dc0d2da의 #4196 성공 및 최신 작업로그 HEAD f52d95c469acd3c392e5285c557ec49c18e28370의 #4197 성공 확인. 새 문서 커밋의 CI는 별도 확인 예정. APK·실기기 QA 미수행.
