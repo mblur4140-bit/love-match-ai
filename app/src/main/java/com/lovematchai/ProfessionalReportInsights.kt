@@ -327,7 +327,7 @@ internal object ProfessionalReportQuestionCatalog {
         118 to listOf(
             ids("MOOD-", 1..12, 14..19),
             ids("MOOD-", 1..12, 14..19),
-            ids("MOOD-", 10..12, 19..19)
+            ids("MOOD-", 1..12, 14..19)
         ),
         119 to listOf(
             ids("ANX-", 1..19),
