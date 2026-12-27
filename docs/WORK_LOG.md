@@ -17582,3 +17582,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `f2073ca14c3f6852ab7dc5299794b04fda87afe7`.
 - 결과 커밋 SHA: `a1fada91b49082100c4b7e7320ab7f6002f6f18e`.
 - 검증 상태: #3249 로그에서 line 84의 구문 오류를 특정하고 수정 저장했다. 후속 CI 결과 대기 중.
+
+
+## 2026-12-27 10:25:26.795 KST — 광고 런타임 RPC CI 구문 오류와 수정 실행 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과 및 내 리포트(11) 전문 리포트; 관리자페이지(7) 광고 설정
+- 대형 기능 모듈: 광고 런타임 RPC 인증 세션 갱신 및 CI 검증
+- 작은 세부 모듈: AdRuntimeConfigApi, AssessmentReportAdGateTest
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: CI에서 확인된 컴파일 오류와 수정 후 재검증 상태를 정확히 보존한다.
+- 변경 내용: #3249/#3252/#3254가 모두 동일한 중복 중괄호 구문 오류로 실패했음을 기록하고, 수정 SHA `a1fada91b49082100c4b7e7320ab7f6002f6f18e`의 #3264가 in_progress임을 기록했다.
+- 기준 HEAD SHA: `a592da0d371ea284c5467e022161abc81efbe08c`.
+- 결과 커밋 SHA: 문서 append 변경은 현재 기록 중이며, 본 항목은 정확한 변경 내용과 SHA별 CI 상태를 기록한다.
+- 검증 상태: CI job 로그에서 `AdRuntimeConfig.kt:84` 오류를 확인하고 수정 커밋 후 새 CI 실행을 확인했다. #3264 성공 여부는 대기 중이다.
