@@ -20007,3 +20007,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `bb2f17c596debd514ab2d3e926bd5369763c2b19`.
 - 결과 테스트 커밋: `6b7f253c5ffb7df848584c037b862d527604fcdb`.
 - 검증 상태: 브랜치 반영 확인. 최신 통합 CI 결과 대기.
+
+
+
+
+## 2026-12-27 16:24:00 KST — CURRENT_WORK_STATE 14-73 및 RESUME 재개 포인터 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 21개 ACTIVE 검사 일반·전문 42개 리포트 감사 재개 문서.
+- 대형 기능 모듈: 순서형 본문 통계 정합성 및 시각 카드 중복 제거.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-73, `docs/RESUME.md`.
+- 사용자 요청/이유: 중단 후에도 최신 소스 수정, 실패한 테스트 기대값 보정, 현재 CI 상태와 다음 감사 항목을 즉시 재개한다.
+- 변경: route125/126/129 중앙값 본문·전문 분포 수정, 순서형 7개 상세 카드 중복 meter 제거, planner 후보 기반 회귀 기대값과 수면 중앙값 테스트를 문서화했다.
+- 기준 HEAD: `d97f28de7597b19147cfab204f502305e44a2366`.
+- 검증 상태: 최신 CI run `52075129682` 실행 중. 실제 기기 렌더링 미실시.
