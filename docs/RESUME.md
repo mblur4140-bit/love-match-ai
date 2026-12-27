@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `a439ed26155f92f61240b0151e7f56ad304d1701` (2026-12-28 02:23:14 KST; #4165 / 52144118733 completed/success, BUILD SUCCESSFUL in 1m 41s). 문서 갱신 후 HEAD CI 별도. CURRENT_WORK_STATE 14-112. APK 패키징 없음.
+- 마지막 확인 live HEAD: `cf984ca03240262e9ef621c9dbfaae46e834cfd2` (2026-12-28 02:42:13 KST; #4168 / 52146432153 completed/success, canonical source 및 전체 단위 테스트 성공). 문서 갱신 후 HEAD CI 별도. CURRENT_WORK_STATE 14-115. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -49,9 +49,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live HEAD 및 SHA별 CI 확인. 기준 문서 HEAD #4166 / 52144525234 completed/success; 대중 기대 63개 및 E/A/C/L 기준 기록 후 새 HEAD 별도 확인.
-2. CURRENT_WORK_STATE 14-114, REPORT_21_PUBLIC_QUESTIONS 마지막 절 및 최신 WORK_LOG; 14-110의 21개 매트릭스 기준 유지.
-3. 114/115/119/125/126/135 대중 기대 1차 소스 CI 확인 → 실제 기존 근거·고/저·누락/혼합 결과 검수 → 나머지 63개 기대와 118–121/124–130/132/135 일반 세부 문장·전문 근거·안전 경계·그래프 검수, 수정 후 42개 전체 대표 본문 재수집.
+1. live HEAD 및 SHA별 CI 확인. 대중 기대 63개 문서 #4167 및 6개 실제 소스 #4168 completed/success; 마지막 문서 HEAD 별도 확인.
+2. CURRENT_WORK_STATE 14-115, REPORT_21_PUBLIC_QUESTIONS 마지막 절 및 최신 WORK_LOG; 14-110의 21개 매트릭스 기준 유지.
+3. 114/115/119/125/126/135 신규 문단의 실제 대표 출력과 나머지 63개 기대의 충족 여부 검수 → 근거 부족 C 후보의 기존 질문/태그/기록 보존 영향 감사 → 118–121/124–130/132/135 일반 세부 문장·전문 근거·안전 경계·그래프 검수 및 42개 전체 최신 대표 본문 재수집.
 4. APK, Android 실기기 QA 별도.
 
 ## 최신 감사 추가 사항
