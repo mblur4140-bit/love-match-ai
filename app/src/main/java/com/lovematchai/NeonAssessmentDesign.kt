@@ -427,8 +427,10 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
     val n = NeonAssessmentDesign
     val accent = n.accent(art)
     val shape = RoundedCornerShape(26.dp)
+    val fontScale = LocalDensity.current.fontScale
+    val heroHeight = (326f + (fontScale - 1f).coerceAtLeast(0f) * 180f).dp
     Box(
-        Modifier.fillMaxWidth().heightIn(min = 326.dp).clip(shape)
+        Modifier.fillMaxWidth().height(heroHeight).clip(shape)
             .background(Brush.linearGradient(listOf(Color(0xFF101C3A), Color(0xFF09152D), Color(0xFF17183D))))
             .border(1.2.dp, Brush.linearGradient(listOf(accent.copy(alpha=.95f), n.blue.copy(alpha=.48f),
                 n.violet.copy(alpha=.76f), n.outline)), shape)
@@ -463,7 +465,7 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
         }
         NeonSignatureArtwork(art, Modifier.align(Alignment.TopEnd).size(246.dp).alpha(.78f),
             accent = accent, compact = false)
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Box(Modifier.size(7.dp).background(accent, CircleShape))
                 Text("PERSONAL PATTERN SIGNATURE", color = accent, fontSize = 10.sp,
@@ -473,7 +475,7 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
                 color = n.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Text(title, color = n.ink, fontSize = 23.sp, lineHeight = 30.sp,
                 fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(.72f))
-            Spacer(Modifier.height(34.dp))
+            Spacer(Modifier.weight(1f))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 NeonCompletionRing(completed, total, Modifier.size(100.dp), accent, "응답 기록")
