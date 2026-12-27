@@ -23669,3 +23669,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `7d6518f4ef15c321a964b104f16177793cedee97`.
 - 결과 테스트 커밋 SHA: `eebaceb0886e95ec1e0d4501e7d6e05b30c32cb9`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:23:28 KST — 음주 Q2 생활 차질 발생 횟수의 개별 표시
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 음주 습관·생활 영향 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 측정 카드 및 본인 내부 비교
+- 작은 세부 모듈: `questionScopedMeasures`, `comparisonMeasures`, `personalContrast`의 ALC-11/20 처리
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 음주 Q2가 생활 차질 발생 횟수를 별도 지표로 설명하도록 설계되어 있으나, 두 문항만 있다는 이유로 기존 3개 반복 근거 기준에서 카드와 답변이 사라지는 문제를 해결한다.
+- 변경 내용: ALC-11(약속·업무·관계 차질)과 ALC-20(맡은 일·약속 수행 차질)은 각각 단일 문항의 실제 응답 범주로 별도 표시한다. 두 항목을 평균·순위화하지 않고, 음주 빈도·수량과 합산하지 않는다. 동일 FREQUENCY 기준으로 충분한 동기·조절 facet 비교는 기존 3개 근거 조건을 그대로 유지한다.
+- 기준 커밋 SHA: `eebaceb0886e95ec1e0d4501e7d6e05b30c32cb9`.
+- 결과 소스 커밋 SHA: `e9432acbb66a83468604692c955cfe0804c47729`.
+- 결과 테스트 커밋 SHA: `08ff3b3227a0b2a33aa0162f9b8278fcc71b5fba`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
