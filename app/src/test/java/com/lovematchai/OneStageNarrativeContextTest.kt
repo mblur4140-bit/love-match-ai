@@ -35,7 +35,7 @@ class OneStageNarrativeContextTest {
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
         assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
         assertTrue(result.professionalText.contains("주의 유지: 같은 기준으로 산출한 3개 지표는 0.00~4.00 범위"))
-        assertEquals(1, Regex("주의 유지: 동일한 측정 기준의").findAll(result.professionalText).count())
+        assertEquals(1, Regex("주의 유지: 같은 기준으로 산출한").findAll(result.professionalText).count())
         assertFalse(result.professionalText.contains("주의 유지: 3개 응답은"))
         assertFalse(result.professionalText.contains("\${domain.domain}"))
     }
@@ -212,11 +212,11 @@ class OneStageNarrativeContextTest {
             val middle = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, middleAnswers)
             val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, highAnswers)
 
-            assertTrue(low.generalText.contains("${meaning}은 이번 응답에서 두드러지지 않았습니다."))
+            assertTrue(low.generalText.contains("${meaning}은 두드러지지 않았습니다."))
             assertTrue(middle.generalText.contains("${meaning}은 중간 범위로 나타났습니다."))
             assertFalse(middle.generalText.contains("달라질 수 있습니다"))
             assertFalse(middle.generalText.contains("상황에 따라 다르게 나타날 수 있습니다"))
-            assertTrue(high.generalText.contains("${meaning}은 이번 응답에서 비교적 뚜렷하게 나타났습니다."))
+            assertTrue(high.generalText.contains("${meaning}은 비교적 뚜렷하게 나타났습니다."))
             assertFalse(low.generalText.contains("부담 신호"))
             assertFalse(middle.generalText.contains("부담 신호"))
             assertFalse(high.generalText.contains("부담 신호"))
