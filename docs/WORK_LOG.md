@@ -22372,3 +22372,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 코드·테스트 SHA b42e12b의 run 4090 success 및 최신 문서 HEAD ffa8584의 run 4101 queued를 구분해 기록했다. 다음 순서를 문서 HEAD CI 확인 후 42개 본문 두 번째 문장 이후 검수로 갱신했다.
 - 결과 커밋: `5dc471bde39350a2ba7766735fca2cdd762bb273`.
 - 검증 상태: RESUME 저장 확인. 최신 문서 HEAD run 4101은 queued.
+
+
+### 2026-12-28 00:41:22 KST — 최신 문장력 수정 후 42개 대표 본문 재수집 harness 복원
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 임시 CI 전용 텍스트 추출 테스트, 사용자 UI/제품 기능 변경 없음.
+- 대형 기능 모듈: ACTIVE OneStage 3개 + Draft 18개 일반·전문 리포트 생성 경로 감사.
+- 작은 세부 모듈: `ReportTextAuditDumpTest.dumpRepresentativeReportsForAllTwentyOneAssessments`.
+- 사용자 요청/이유: 00:12–00:17에 전문판 refactor 후 42개 본문을 재수집한 뒤, 00:27–00:33에 전문 장면과 Draft 도입 문장을 다시 변경했으므로 최신 실제 생성 문장을 재확인한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt` (임시).
+- 기준 SHA: 현재 브랜치에서 파일 경로가 없는 상태; 이전 성공 harness blob `766769dfbfd71626aad005a7419456c34f5ae123`를 재사용했다.
+- 변경: 기존 성공 harness를 복원해 OneStage 3개와 Draft 18개에서 일반·전문 본문 각 1개씩 총 42개 대표 합성 출력을 수집한다. context-only·safety 응답은 점수 합산되지 않도록 기존 harness의 SKIPPED 처리와 context 선택을 유지한다. 출력 수집 후 반드시 삭제한다.
+- 결과 커밋: `0de5f3b55accf2a9b9c184b3ecd5a611b36b666d`.
+- 검증 상태: 임시 harness 저장 확인. Gradle stdout 설정 및 CI 실행 후 출력 검수 대기. APK 패키징 없음.
