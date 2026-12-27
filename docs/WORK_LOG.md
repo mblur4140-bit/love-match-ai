@@ -24119,3 +24119,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `bba9b8bc850e426a40a882087fa7cd15ff925740`.
 - 결과 테스트 커밋 SHA: `e4e42a50325ac04c712aa516fb3f5d6b5c00305e`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:54:23 KST — 우울 Q3 회복 우선순위에 전체 scored facet 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 우울감·기분 변화 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 전체 부담 프로필과 생활 적용
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[118][2]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: Q3는 일상에서 먼저 살펴볼 회복 지점을 묻지만 기존에는 관계·일상 기능 문항 4개만 연결되어 기분·흥미·몸의 리듬·생각 영역을 고려하지 못했다.
+- 변경 내용: Q3를 MOOD-01~12 및 MOOD-14~19 전체 scored facet으로 확장했다. Q1/Q2와 동일한 비안전 근거 범위를 사용하되, 질문 목적은 회복 우선순위로 유지한다. MOOD-13 안전 확인은 모든 Q&A 점수·그래프·발견과 분리한다.
+- 기준 커밋 SHA: `264ec7dc19cddfd9c30147077e34cf219a84a9e8`.
+- 결과 소스 커밋 SHA: `36ca75008584543a2c85fe914f15fec56c9c5413`.
+- 결과 테스트 커밋 SHA: `ac3826f6b3bfe1fe62c02db5d7e18aeabd4a8f60`.
+- 결과 문서 커밋 SHA: `9a2e9bf8adaf328caec4cfe96ecd87bec2b099a3`.
+- 검증 상태: 코드·회귀 테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
