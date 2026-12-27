@@ -17732,3 +17732,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `e1bc6e4b56de0d3eabf0325c62712ba2f7c4c8b1`.
 - 결과 커밋 SHA: `a832a44091b4c3f0ad9c7dc32a837cd514c5bade`.
 - 검증 상태: RESUME에 CURRENT_WORK_STATE 14-23 상세 참조와 최신 다음 행동을 기록했다. #3288 결과는 아직 미확정.
+
+
+## 2026-12-27T10:38:22.911+09:00 KST — OneStage 분포·일반 인사이트 병합
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패시 결과 및 전문 리포트
+- 대형 기능 모듈: OneStage 일반 리포트 세부 분포 및 서술 인사이트
+- 작은 세부 모듈: `oneStageDistributionNarrative`, `generalPatternInsights`
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 분포 정보를 보강하면서 기존의 생활 맥락 인사이트와 중복·소실이 생기지 않도록 조정한다.
+- 변경 내용: 동일 영역에 일반 인사이트와 측정 분포가 모두 있으면 라벨을 중복 생성하지 않고 한 영역 문장 안에 두 정보를 병합한다. 일반 인사이트가 없는 영역은 분포 문장을 별도로 추가한다. 기존 생활 장면 해석을 보존하면서 실제 분포도 전달한다.
+- 기준 HEAD SHA: `46a6b636750968eb278aa7aa2b0522d88120600f`.
+- 결과 커밋 SHA: `a4f9671ec6f1b9754cb3dca6c3959328696dcdc1`.
+- 검증 상태: 소스 블록과 라벨 병합 로직을 재조회했다. CI 재실행 전.
