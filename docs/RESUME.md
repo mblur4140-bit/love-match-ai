@@ -836,3 +836,11 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 기존 테스트 재사용: DraftAssessmentBankTest.kt의 18개 검사별 route quality test, AssessmentNarrativePlannerTest.kt 26개 공통 서사 테스트, AssessmentPatternAnalyzerTest.kt 6개 패턴 상태 테스트, 안전·맥락·미응답 테스트. OneStage 3개는 AssessmentNarrativeStoryIntegrationTest.kt의 전체 출력/응답 변화/근거 부족 회귀에 포함된다.
 - 자동 테스트 성공은 42개 문장에 대한 사람의 최종 문장 검수나 Android 화면 QA 완료를 뜻하지 않는다.
 - 다음: 기존 route-specific 테스트가 실제로 검증하는 문장을 검사별로 대조하고, 일반·전문 42개 출력의 특별 발견·근거·중복·제목/본문·그래프 정합성을 문장 단위로 검수한다. 누락된 측정 조합만 최소 수정한다.
+
+
+## OneStage 검사별 서술 테스트 위치 확인 — 2026-12-27 19:04:16 KST
+
+- 상세 상태: docs/CURRENT_WORK_STATE.md 14-94.
+- OneStage 3개 검사별 특화 회귀는 app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt의 17개 테스트에 있다. NBTI 4축 조합·합산 금지, ADHD 6단계 연결·신호 밴드, 사이코패시 4개 독립 렌즈·분포 폭·비정체성 언어, 제목/장면 정합성과 일반/전문 중복 방지를 검증한다.
+- 기준 HEAD 57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a의 CI 52091272264 completed/success. 중복 OneStage 테스트를 새로 만들지 않는다.
+- 다음: Draft 18개 route quality helper와 각 검사별 특별 발견 테스트를 대조하고, 42개 출력 중 실제 문장·그래프 정합성의 검증 공백만 보완한다.
