@@ -20900,3 +20900,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `21e024224affafd97928f4841f330bfc49e3fbdd`.
 - 결과 커밋: `f0d96b600bd6aaa9d77a0143db3f7d5ab37f78d4`.
 - 검증 상태: 저장소 변경 및 브랜치 HEAD 반영 확인. Theme 2 validation CI run `3848`은 queued이며 성공 여부 미확인. 실제 회원 데이터·APK·Android 화면 QA는 사용하지 않았다.
+
+
+### 2026-12-27 19:28:37 — 118·119 순서형 빈도 회귀 검증 실패 기록 및 작업 일시 정지
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 리포트 Kotlin 단위 테스트.
+- 세부 모듈: AssessmentNarrativeStoryIntegrationTest, DraftAssessmentBankTest, NeonAssessmentDesignTest.
+- 사용자 요청/이유: 118·119의 비등간격 2주 빈도 범주를 중앙값으로 일관되게 처리하고 본문·보관 카드·벡터 그래프를 정합시키는 변경을 검증한다.
+- 검증 커밋: 21e024224affafd97928f4841f330bfc49e3fbdd.
+- CI: Theme 2 validation run 52094546897 completed/failure. Kotlin compile 단계 이후 전체 단위 테스트 539개 중 10개 실패.
+- 실패 테스트: AssessmentNarrativeStoryIntegrationTest의 draftAssessmentReportsUsePlannerPatternsFromActualItemResponses, moodAndAnxietyFacetNarrativesUseMedianCategoriesNotMeanBands, reviewedMoodAndAnxietyContrastsUseOrdinalMediansForUnequalDayBands, anxietyFrequencyPolarizationDescribesSubtopicDifferencesNotTimeVariation; DraftAssessmentBankTest의 limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric, sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern, responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation, lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory, sameScoreResponsesBecomeStableNarrativeWithoutRepeatingSelectedAnswers, professionalDomainRangeIsReportedOnlyOnce.
+- 1차 원인 분류: 새 fixture 2개가 MOOD-13 안전 문항을 일반 점수 선택지로 처리해 NoSuchElementException을 발생시킨다. 나머지 실패는 118/119의 중앙값·순서형 분포로 바뀐 결과를 기존 평균 기반 테스트가 기대하는 문제일 가능성이 있어, 각 실패의 assertion과 실제 출력 차이를 개별 대조해야 한다. 구현 결함과 오래된 테스트 기대값을 아직 구분하지 않았다.
+- 변경 범위: 질문은행·응답 저장 구조·사용자 개인 보관 스냅샷은 변경하지 않았다. CI 실패를 확인했으므로 추가 코드 변경과 다른 검사로의 확장은 중단하고 사용자에게 상태를 보고한다.
+- 검증 상태: 실패 원인별 후속 대조 및 재검증 미완료. CI 성공으로 표시하지 않는다.
