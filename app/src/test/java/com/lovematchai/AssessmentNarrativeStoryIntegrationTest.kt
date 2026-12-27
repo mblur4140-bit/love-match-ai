@@ -117,6 +117,91 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+    @Test fun allDraftAssessmentsDescribeRepeatedWithinFacetResponseContrasts() {
+        var reviewedAssessments = 0
+
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val eligible = assessment.questions.filter { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                rule.mode == DraftAnswerMode.SINGLE_CHOICE &&
+                    rule.meaning !in setOf(
+                        DraftSignalMeaning.PERSONAL_RESOURCE,
+                        DraftSignalMeaning.CONTEXT_ONLY,
+                        DraftSignalMeaning.SAFETY_CHECK
+                    ) &&
+                    DraftAssessmentEngine.optionsFor(assessment, question).count { it.score != null } >= 2
+            }
+            val targetGroup = eligible.groupBy { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val tags = AssessmentEvidenceTagger.forDraft(assessment, question)
+                Triple(tags.facetId, rule.meaning, rule.metric)
+            }.values.firstOrNull { it.size >= 3 } ?: return@forEach
+            val targetQuestions = targetGroup.take(3)
+            val targetPositions = targetQuestions.mapIndexed { index, question -> question.id to index }.toMap()
+            val targetFacet = AssessmentEvidenceTagger.forDraft(assessment, targetQuestions.first())
+
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val scoreable = options.indices.filter { options[it].score != null }
+                val selectedIndex = when {
+                    rule.meaning == DraftSignalMeaning.CONTEXT_ONLY -> 0
+                    rule.meaning == DraftSignalMeaning.SAFETY_CHECK ->
+                        options.indexOfFirst { !it.safetyConcern }.coerceAtLeast(0)
+                    question.id in targetPositions -> {
+                        val position = targetPositions.getValue(question.id)
+                        val preferHigh = position == 1
+                        val chosen = if (preferHigh) {
+                            scoreable.maxByOrNull { index ->
+                                val score = options[index].score!!
+                                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - score else score
+                            }
+                        } else {
+                            scoreable.minByOrNull { index ->
+                                val score = options[index].score!!
+                                if (rule.polarity == DraftScorePolarity.REVERSE) 4 - score else score
+                            }
+                        }
+                        chosen ?: 0
+                    }
+                    else -> scoreable.minByOrNull { index ->
+                        val score = options[index].score!!
+                        kotlin.math.abs(
+                            (if (rule.polarity == DraftScorePolarity.REVERSE) 4 - score else score) - 2
+                        )
+                    } ?: 0
+                }
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selectedIndex))
+                } else selectedIndex
+            }
+
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            val profile = AssessmentEvidenceProfileBuilder.fromDraft(assessment, result)
+            val finding = AssessmentPatternAnalyzer.analyze(profile).facets.single {
+                it.facetId == targetFacet.facetId &&
+                    it.meaning == DraftAssessmentEngine.ruleFor(assessment, targetQuestions.first()).meaning.name &&
+                    it.metric == DraftAssessmentEngine.ruleFor(assessment, targetQuestions.first()).metric
+            }
+
+            assertEquals("${assessment.title}: three target items create repeated evidence", 3,
+                targetQuestions.size)
+            assertTrue("${assessment.title}: mixed low/high responses must be recognized",
+                finding.state == AssessmentFacetPatternState.OPPOSING_RESPONSES ||
+                    finding.state == AssessmentFacetPatternState.VARIABLE_RESPONSES)
+            assertTrue("${assessment.title}: general report must surface the facet-specific discovery",
+                result.generalText.contains(finding.facetLabel))
+            assertTrue("${assessment.title}: professional report must expose the same measured facet",
+                result.professionalText.contains(finding.facetLabel))
+            assertTrue("${assessment.title}: professional report must describe both ends of the distribution",
+                result.professionalText.contains("낮은") && result.professionalText.contains("높은"))
+            reviewedAssessments++
+        }
+
+        assertEquals("all ACTIVE Draft assessments need a repeated-response contrast fixture", 18,
+            reviewedAssessments)
+    }
+
     @Test fun allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards() {
         var outputCount = 0
         OneStageTestId.values().forEach { assessment ->
