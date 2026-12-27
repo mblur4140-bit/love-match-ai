@@ -1009,7 +1009,7 @@ internal object DraftAssessmentEngine {
         safety: List<DraftAnswerEvidence>, selectedContext: String?, storyText: String? = null,
         patternText: List<String> = emptyList()
     ): String = buildString {
-        append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        append("${test.title}\n${test.instructions}\n\n")
         assessmentSpecificReadingFrame(test, professional = false)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
