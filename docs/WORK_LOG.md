@@ -21567,3 +21567,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: substring extraction의 제목 접두사를 `${targetDomain}에서는`으로 명시해 변수 보간 범위를 바로잡았다. 제품 코드 변경 없음.
 - 결과 커밋: `e8ff6d496652564d7f733a505cd0287d2d96a545`.
 - 검증 상태: 소스 저장 완료. run 3978은 위 compile 오류로 실패; 후속 최신 HEAD CI 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:37:54 KST — report facet test heading interpolation compile 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — AssessmentNarrativeStoryIntegrationTest 테스트 코드만 수정.
+- 대형 모듈: Draft report narrative integration tests.
+- 작은 세부 모듈: professionalText의 domain heading을 동적으로 찾는 Kotlin string interpolation.
+- 이유: run 3978 (`52116414020`)에서 `targetDomain에서는`을 독립 식별자로 파싱하는 Kotlin compile error가 발생했다. 이전 수정은 `$`를 escape해 literal `${targetDomain}`를 찾도록 하여 의도한 interpolation이 아니었다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `71c82293960b0c0e7f35780fa0a7e430c167ba42`.
+- 변경: `.substringAfter("${targetDomain}에서는")`로 바꿔 `${targetDomain}`가 실제 Kotlin 문자열 보간으로 처리되게 했다. 제품 코드 변경 없음.
+- 결과 커밋: `8d11dd5b62d8e89041beaefc92522c8fd204d779`.
+- 검증 상태: run 3978은 compile error로 실패. 수정 후 최신 HEAD CI 대기. APK 패키징 미실시.
