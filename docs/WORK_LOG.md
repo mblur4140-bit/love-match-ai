@@ -18102,3 +18102,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `e85cc73600f1c9844627b7a86a0a47bf5488ff2e`.
 - 결과 커밋 SHA: `9b605d0e19f615e0dda35901f90a2edfa5deef7e`.
 - 검증 상태: 테스트 분리 반영. CI 실행 결과 대기.
+
+
+## 2026-12-27T11:09:27+09:00 KST — ACTIVE Draft 18개 검사별 리포트 구성 전수 반영 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 묶음 재개 상태
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 구성 고도화
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14-27
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 기존 서술방식을 유지하면서 21개 검사별 구성을 개별 설계하고 단계적으로 수정한 실제 반영 범위와 검증 상태를 보존한다.
+- 변경 내용: ACTIVE Draft 18개 검사에 추가된 검사별 해석 초점·전문 측정 경계, 기존 OneStage 3개 검사 고유 서술 경로, PAN-17 맥락 결함 수정, route별 회귀 테스트 분리 및 미완료 CI 상태를 기록했다.
+- 기준 HEAD SHA: `8e30260ca7a892493459de765ea7c40b0afefd4b`.
+- 결과 커밋 SHA: `0d6ec836eb4221a03eb022e71fd24f927a1104b0`.
+- 검증 상태: 상태 문서 반영. #3334/#3336 CI 결과 대기.
