@@ -1318,6 +1318,7 @@ internal object DraftAssessmentEngine {
         domain.contains("비교와 외부 평가") -> "다른 사람의 성과나 평가를 접했을 때는,"
         domain.contains("요구와 부담") -> "여러 부탁과 해야 할 일이 한꺼번에 밀려올 때는,"
         domain.contains("통제감과 예측") -> "앞으로의 상황을 얼마나 예상하고 조정할 수 있는지 불분명할 때는,"
+        domain.contains("공감 상황의 감정 구분·대처 자원") -> "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
         domain.contains("대처 자원") -> "잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"
         domain.contains("일상 기능과 긴장") -> "쌓인 부담이 수면과 일상 활동에까지 번질 때는,"
         domain.contains("에너지 고갈") -> "쉬고 난 뒤에도 기운이 돌아오지 않는 날에는,"

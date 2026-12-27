@@ -702,4 +702,25 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(result.generalText.contains("전환 조건:"))
         assertFalse(result.professionalText.contains("자원 항목"))
     }
+
+    @Test fun empathyEmotionBoundaryTitleMatchesItsNarrativeSceneInBothReports() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.EMPATHY_TEST)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            rule.options.indices.maxByOrNull { index ->
+                val raw = rule.options[index].score ?: Int.MIN_VALUE
+                if (raw == Int.MIN_VALUE) raw
+                else if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+            } ?: -1
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val expectedScene = "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
+
+        assertTrue(result.generalText.contains("공감 상황의 감정 구분·대처 자원에서는\\n$expectedScene"))
+        assertTrue(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는\\n$expectedScene"))
+        assertFalse(result.generalText.contains("공감 상황의 감정 구분·대처 자원에서는\\n잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"))
+        assertFalse(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는\\n잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"))
+    }
+
 }
