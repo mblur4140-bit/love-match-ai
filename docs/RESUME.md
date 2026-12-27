@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `fc1cb24fed34d9ae23349adb82e157461493aba3` (공감 읽기 프레임 보정·회귀 테스트 성공 확인, 28개 스토리 중 11개 matcher 연결 현황과 EMP-17/18 구성개념 분리 필요성 감사, #3488 success 기록); 소스 #3482 / `52056671708` success, 테스트 #3484 / `52056702182` success. 최신 상태 문서 14-49절. HEAD 이전 #3490/#3491 in_progress, 현재 문서 HEAD 후속 #3492 queued로 마지막 확인.
+- 마지막 확인 live HEAD: `7e5224943dacbadcd9ebe550b5d9a685f1af1f9d` (공감 읽기 프레임/회귀 테스트 #3482/#3484 success, story 28개 중 11개 matcher 연결 및 EMP-17/18 구성개념 분리 감사, 감정 이해-표현 간격 테스트의 잘못된 ID 기반 순번 계산을 domain별 순번으로 보정한 상태 기록); #3489/#3490/#3492는 해당 테스트의 이전 실패, 수정 소스 #3498 / `52057233229`는 마지막 확인 in_progress, 최신 상태 문서 커밋 #3499 / `52057282679`도 in_progress. 상세는 CURRENT_WORK_STATE 14-48~14-50절.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
