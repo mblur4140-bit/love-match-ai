@@ -1415,3 +1415,23 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
   2. 실제 테스트 fixture 또는 명시적 합성 응답으로 검사별 일반·전문 생성 결과를 확인한다. 질문·응답을 되풀이하는 문장, 일반/전문 중복, 근거 부족·반대 신호·미응답에서 과장되는 문장을 기록한다.
   3. 현재 데이터로 답할 수 없는 질문만 context-only 태그 또는 최소 추가 질문 후보로 제안한다. 질문은행 변경 전 사용자 개인 기록·암호화 보관 스냅샷 보호와 회귀 계획을 마련한다.
   4. 실제 문장 검수가 끝난 뒤 벡터 그래프와 카드/본문의 연결, 42개 화면의 모바일 간격·가독성 QA를 이어간다.
+
+
+### 14-90. 2026-12-27 18:38:22 KST — 21개 리포트 무응답 억제·검사 메타 문구 42개 출력 회귀 검증
+
+- 작업 묶음: `2026-12-27-active-report-completion-01`.
+- 앱 페이지: N/A — OneStage/Draft 결과 생성 및 통합 서술 단위 테스트.
+- 기준 브랜치: `theme2-current`.
+- 발견한 결함: OneStage는 모든 답변 인덱스가 유효하지 않아도 공통 소개·활용 문장이 생성되어, 개인별 분석 근거가 없다는 사실이 분명하지 않았다. Draft는 이미 근거 부족 문장을 제공했으나 이를 18개 전체에서 공통 회귀로 확인하는 검사가 부족했다.
+- 코드 변경: `app/src/main/java/com/lovematchai/OneStageAssessment.kt` — NBTI/ADHD/사이코패시의 일반·전문 서술에서 유효 도메인이 없을 때 “응답 근거가 없어 개인별 특성이나 영역 간 차이를 해석할 수 없다”는 안내를 추가했다. 기존 유효 응답 경로는 유지했다.
+- 회귀 테스트: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+  - `allTwentyOneAssessmentsSuppressPersonalizedFindingsWithoutAnsweredEvidence`: OneStage 3개는 모든 답변을 invalid index(-1)로, Draft 18개는 `SKIPPED_ANSWER`로 구성한다. 측정 도메인이 비어 있고, 개인화 발견·영역 간 비교·세부 패턴 서사가 생성되지 않으며, 일반·전문 모두 근거 부족 안내가 유지되는지 확인한다.
+  - `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards`에 검사 과정 메타 표현 8종 금지 가드를 추가했다. OneStage 3 + Draft 18의 일반·전문 총 42개 출력에 대해 “앞서 답한 내용”, “선택한 응답”, “질문에서 드러난”, “응답에서 드러난” 등의 표현이 포함되지 않는지 검사한다.
+- 변경 커밋: OneStage 무응답 가드 `73e90f536056ddc937b725e8635fd73cea5a1f06`; 개행 이스케이프 교정 `3b430f006c59585118412636df4f415900d82f4f`; 무응답 회귀 테스트 `20a9b7e5f6b520173205720261a91c3264597267`; 42개 메타 문구 가드 `5c0442b61ff8732dcb6b57ac6454f242240f9659`; 최신 로그 커밋 `6ee36d223e75735053ef7fda28863d9a2884a9b5`.
+- CI: no-answer test SHA run `52088522454` completed/success; newline-corrected source SHA run `52088625298` completed/success; 42-output meta guard latest HEAD SHA run `52088924825` completed/success. 최신 run에서 canonical source 확인 및 Kotlin compile + 전체 unit test task 성공, 로그 `BUILD SUCCESSFUL in 2m 6s`.
+- 제한: CI는 Kotlin 컴파일 및 단위 테스트다. APK 패키징·실제 Android 화면 렌더링·모바일 간격 QA는 수행하지 않았다. 실제 회원 데이터는 사용하지 않았다.
+- 다음 단계:
+  1. 21개 검사별 부분 미응답·근거 1~2개·반대/상충 신호에서 개인화 발견이 억제되는지 추가 확인한다. 검사별 전용 대비 경로는 기존 최소 근거 기준을 유지한다.
+  2. 안전 확인 문항의 우려 없음·우려·미응답이 일반/전문 리포트에서 분리되는지 3상태 회귀를 재검토한다.
+  3. 42개 일반·전문 출력의 실제 문장 의미, 일반/전문 추가 정보 가치, 제목-본문 정합성, 응답 문장 재진술 여부를 검사별로 검수한다.
+  4. 본문과 벡터 그래프의 축·단위·범례·발견 설명 정합성을 검사별로 연결해 확인하고, 이후 실제 화면 QA를 진행한다.
