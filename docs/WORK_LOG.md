@@ -22344,3 +22344,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 코드·테스트 SHA `b42e12b`의 run 4090 / `52130869326`을 completed/success, canonical source 및 `:app:testDebugUnitTest` 성공, Gradle BUILD SUCCESSFUL로 기록했다. APK 미패키징을 유지하고, 문서 HEAD `79887a3`의 run 4097은 별도 진행 중으로 분리했다. 다음 작업을 42개 본문 두 번째 문장 이후의 반복·호흡·전문 추가 가치 검수로 확정했다.
 - 결과 커밋: `4e82fe7208ec72cd63fcc4573a07af2a926073e7`.
 - 검증 상태: 상태 문서 저장 확인. 문서 HEAD run 4097 결과 대기.
+
+
+### 2026-12-28 00:38:23 KST — 실행계획에 문장력 CI 성공 및 다음 본문 검수 반영
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사별 리포트 실행·완료 체크리스트.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 42개 출력 문장력 품질 단계 D.
+- 작은 세부 모듈: `docs/REPORT_21_EXECUTION_PLAN.md` 6절.
+- 사용자 요청/이유: 테스트 기대값 정합화 후 CI 성공을 실행계획에 반영하고 다음 검수 단계를 명확히 한다.
+- 수정 파일: `docs/REPORT_21_EXECUTION_PLAN.md`.
+- 기준 SHA: `e0d15c19e59906dcff5ad7c7ba7a9458ea3f52e8`.
+- 변경: run 4080/4084의 이전 장면 기대값 실패가 route별 실제 생성 문장으로 정합화됐음을 기록하고, 코드·테스트 SHA b42e12b의 run 4090 completed/success를 반영했다. 즉시 작업을 42개 본문의 두 번째 문장 이후 반복·호흡·일상 장면·전문판 추가 가치 검수로 갱신했다.
+- 결과 커밋: `4761a51c88ef1de042059ac77278b70967b5e981`.
+- 검증 상태: 실행계획 저장 확인. 후속 문서 HEAD CI는 별도 확인.
