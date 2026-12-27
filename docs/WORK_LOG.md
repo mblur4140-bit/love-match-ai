@@ -16844,3 +16844,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `24434c1b37d4a50673e36f8ffc5fff91826734be`.
 - 결과 커밋 SHA: `86de68799c658a786c9dbd5974656036f952a2ca`.
 - 검증 상태: 문서 갱신 완료. PAN-17 코드 SHA `753fe3a29b552413344a3e58526b2f7130eae345`의 #3114와 자폐 테스트 SHA `9b538a9a76432d7c04b688dec233357e02d61a97`의 #3112는 마지막 확인 시 in_progress. 문서 커밋 이후 live HEAD CI를 재조회한다.
+
+
+## 2026-12-27 09:02:11.016+09:00 KST — 맥락 전용 리포트의 미발생·미확정·조절 시도 응답별 서술 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 외상 관련 반응·공황 반응·음주 습관·양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.contextOnlyNarrative / DraftAssessmentBankTest.contextOnlyNarrativesRespectNoEventAndUncertainResponses
+- 사용자 요청/이유: 답변 조합을 실제로 반영해 맥락을 해석하고, 미발생·미확정·시도하지 않음·시도 중단·지속을 하나의 일반 문장으로 뭉뚱그리지 않는다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 기존 context-only 설명이 질문 ID만 보고 동일 문장을 출력해 응답 상태를 구분하지 못하는 부분을 보완했다. TR-00은 경험 미보고/미확정/경험 맥락을 분리하고, PAN-16은 촉발 요인 없음/미확정을 구분한다. ALC-04는 해당 없음/판단 어려움/상황 선택을 구분하고, ALC-07은 시도하지 않음/생각만 함/시도 후 조기 중단/계획 기간 유지/미확정을 각각 서술하며 시도하지 않았음을 실패로 해석하지 않는다. BIP-16 별도 저하 시기 유무와 BIP-17 변화 시기의 동시성/분리/미확정을 각각 구분한다. 선택지 원문은 본문에 복사하지 않으며 점수·종합지수에는 계속 합산하지 않는다.
+- 변경 파일 테스트: 기존 context-only 문장 기대값을 실제 응답 의미에 맞게 갱신하고, 17개 미발생·미확정·조절 시도·변화 시기 조합을 일반/전문 리포트에서 검증하는 표 기반 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `71a618bf46958444f567a9c7a0b3045c162472fb`.
+- 결과 커밋 SHA: `881b40480041e44e1ffb00c0a201f1e3cc37df84`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
