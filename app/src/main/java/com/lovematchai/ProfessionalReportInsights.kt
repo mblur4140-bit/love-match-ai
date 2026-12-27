@@ -51,7 +51,8 @@ internal fun professionalQuestionVectorGroups(
     measures: List<ProfessionalReportMeasure>
 ): List<List<ProfessionalReportMeasure>> =
     measures.filter {
-        it.comparisonKey != null && it.numericValue?.isFinite() == true && it.numericValue in 0.0..4.0
+        it.kind == ProfessionalMeasureKind.SCALE &&
+            it.comparisonKey != null && it.numericValue?.isFinite() == true && it.numericValue in 0.0..4.0
     }.groupBy { it.comparisonKey }.values
         .filter { it.size >= 3 }
         .sortedBy { it.first().comparisonKey.orEmpty() }
