@@ -1813,3 +1813,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - source/test b51fcdd34e91fc5a2e70e3781125fead35552d24: NBTI 중앙 평균의 중립/반대방향 혼합/한방향+중립/일치 분포 구분. 사이코패시 자기목적·감정 거리 및 보상·충동의 반대 수준 조합에 독립적인 해석. #4427/52185312279 completed/success, job 161372130267 :app:testDebugUnitTest BUILD SUCCESSFUL (2m 15s).
 - source/test 709f0fbeec29664b26db7897b2bd84bb9305b472: 전문 Q&A MIDDLE 별도 분기, NBTI 방향 분포를 구체화. 스트레스 같은 평균의 서로 다른 분포, NBTI 중립·양방향·한 방향+중립 회귀. 통합 CI #4429/52185525110 in_progress. 로그 HEAD 9dda5202f6a21e986627effea02b424652ffaf44.
 - NEXT ACTION: #4429 통합 CI 결과 확인 및 실패 시 실제 원인 최소 수정. 전문 Q&A 측정 수치·본문 반복의 안전한 중복 제거, 실제 42개 본문·그래프·근거/안전의 전수 비교를 계속한다. 실기기 QA 및 APK 없음.
+
+
+### 14-126. 2026-12-28 08:08:44 KST — NBTI·사이코패시·Q&A 개인화 통합 CI 성공
+
+- 최종 source/test 709f0fbeec29664b26db7897b2bd84bb9305b472, #4429/52185525110 completed/success. job 161372788890 :app:testDebugUnitTest BUILD SUCCESSFUL (2m 13s), 기존 #4427도 success. 4개 신규 counterfactual 회귀 포함. 확인 문서 HEAD 87f199daa00181313e6f25a40aa03b536f0d8a63 #4432/52185874251 queued.
+- 미완료: 전문 Q&A와 다른 본문의 동일 근거 수치의 중복을 안전하게 제거하는 작업, 42개 실제 본문 전체의 사람 수준 재검수 및 그래프·실기기. 신규 질문·채점·저장 변경 없음. APK 없음.
+- NEXT ACTION: 전문 Q&A 본문과 비교 카드의 실제 중복 여부를 검사별로 대조해 필요한 정보는 보존하며 문장을 개선한다. 실제 출력 fixture의 저·중·고·혼합 및 결측 안전 경계를 유지한다.
