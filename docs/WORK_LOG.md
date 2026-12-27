@@ -22073,3 +22073,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: route 119/120에서 전문 장면이 완결된 문장으로 측정 요약 앞에 배치되는지, metric별 측정 표현이 나타나는지, 쉼표 뒤 불완전한 `측정 요약:` 연결이 없는지 검증한다. 기존 18개 검사 전문 측정 요약·근거량 검증에도 불완전 연결 금지 assertion을 추가했다.
 - 결과 코드 커밋: `${testWrite.result.commit_sha}` (테스트 커밋; 생산 코드 커밋 `${sourceWrite.result.commit_sha}`).
 - 검증 상태: 소스·테스트 저장 및 WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:05:17 KST — 전문 영향 지표 테스트의 실제 독자용 라벨 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 전문 리포트(120) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 전문판 metric 요약 문장 회귀.
+- 작은 세부 모듈: `DraftAssessmentBankTest.professionalDraftNarrativesCompleteTheSceneBeforeTheMetricSummary`.
+- 요청/이유: 전문판 지표 문장 개선 후 테스트 기대 문구를 실제 `metricLabel(IMPACT)` 정의와 대조했다. 영향 지표의 사용자 노출 라벨은 `불편·생활 영향`이므로 `생활 영향`만을 기대하던 테스트 문구를 정합화한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `978e8f9eae9bba771aa116369fa4bf96c9b0fcc6`.
+- 변경: route 120 전문 요약 assertion을 실제 표시 라벨 `불편·생활 영향은 중앙 응답 범주`로 수정했다. 생산 코드·측정 로직은 변경하지 않았다.
+- 결과 커밋: `${tw.result.commit_sha}`.
+- 검증 상태: 테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
