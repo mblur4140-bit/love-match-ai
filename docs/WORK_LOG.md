@@ -22442,3 +22442,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 각 facet의 안정적 domain hash를 이용해 전문 측정 요약의 순서형 중앙 범주 및 평균 서술을 각각 4가지 문장 구조로 분산했다. 점수화 근거 수와 metric label, 중앙 범주/평균, 지표 경계 문장은 유지한다. 테스트는 특정 고정 문형 대신 실제 근거 수·측정 지표·중앙 범주/평균을 검증하고, 전체 18개 Draft의 요약 첫 문장에서 최소 4개 구조가 쓰이는지 확인한다.
 - 결과 커밋: 소스 `a563a29e50719f9b792deb495b5ac1cd7ec5ad42`; 테스트 `902320ec635ae2d79b632a5e7e11c5a01b0af490`.
 - 검증 상태: GitHub Actions run 4120 / `52134520886` queued. 성공으로 간주하지 않는다. APK 패키징 없음.
+
+
+### 2026-12-28 01:04:08 KST — 측정 요약 다양성 테스트의 구조 판정 강화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트(테스트 전용).
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentBankTest.professionalMetricSummaryUsesMultipleStableSentenceStructures`.
+- 사용자 요청/이유: 수치가 다른 것만으로 문장 구조가 다르다고 오판하지 않도록, 문장 첫 구조 자체를 구분해 회귀 검증한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 blob: `5e22f86895b37b745e5157b2f52f7f9d1c25522e`.
+- 변경: 문장별 숫자 차이를 다양성으로 세지 않고 metric-first/evidence-first/item-first/coverage-first 네 구조를 식별해 네 가지가 모두 실제 18개 검사 출력에 나타나야 통과하도록 강화했다.
+- 결과 커밋: `03aee134a27ef8b18e12972c66ba29d4278edc9e`.
+- 검증 상태: GitHub Actions 후속 실행 대기. APK 패키징 없음.
