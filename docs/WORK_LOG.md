@@ -22857,3 +22857,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md` → `a6ed40365e961b747ecfa80d409030ccffb45b55`
   - `docs/WORK_LOG.md` 본 항목 append-only.
 - 검증: 기준 HEAD #4166 / 52144525234 completed/success. 매트릭스 21행×3 열=63건, 실제 질문은행/기존 설계 정적 대조. 신규 문서 SHA CI 별도, 코드·문항·점수·저장·APK 변경 없음.
+
+
+### 2026-12-28 02:38:46 KST — 대중 기대 6개 검사 1차 직접 근거 기반 리포트 보완
+
+- 작업자: ChatGPT. 앱 페이지: 검사 허브 → 일반/전문 검사 결과(114,115,119,125,126,135) → 내 리포트(11). 대형 모듈: ACTIVE 리포트 서술·개인화. 작은 세부 모듈: OneStageScoring.nbtiRetestSensitivity, adhdStartAttentionContrast, DraftAssessmentEngine.audienceFacetVoice/domainNarrative, 신규 실제 은행 회귀 3개 및 상태/재개 문서.
+- 요청/이유: 대중 기대 63개 중 기존 근거로 답할 수 있는 구체 해석 우선 구현. NBTI 현재 분류 경계와 단일 실제 허용 선택 변경 민감도, ADHD 주의 유지/착수 직접 근거의 엄격한 공존, 불안 반복 걱정·번아웃 회복 지연·수면 주관적 회복감·자폐 관련 의식적 소통 노력의 3개 특정 문항 고신호와 충분한 facet coverage 조건. 일반/전문 역할 분리, 측정되지 않은 임상·인과·시간 경과·겉모습·동기 추정 억제. 기존 질문·점수·metric·안전·그래프·기록·HOLD/RETIRED 미변경.
+- 기준 SHA `b9984dc24a30bc1da90e1b57bd2ca30cdb4b9d3b`. 정확한 변경 경로 및 결과 blob:
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt` → `f3553df30a83868f2abf1e37572d2e6c70ae0b18`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt` → `85139eb43e5817e0c9f4e68044c1bd46f19ae338`
+  - `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt` → `82f3607be6194c6e79f52ccee06e10e2ab9a9cf7`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt` → `fdca969b572af1ddc03acbcdb954dba7682050a7`
+  - `docs/CURRENT_WORK_STATE.md` → `bf1e4ec0e8d6f6a9bb0052548ddf4bda03d3cf0b`
+  - `docs/RESUME.md` → `0e9f45450cd5f29def78a95462d5db17b922d128`
+  - `docs/WORK_LOG.md` 본 항목 append-only.
+- 검증: 기준 #4166 성공, 1차 매트릭스 문서 HEAD CI 별도. 실제 질문 ID/scale/metric 및 신규 고근거·누락·반대·극단/저신호 회귀 정적 검토, 신규 source SHA의 Gradle CI 대기. APK/Android 실기기 QA 미실시.

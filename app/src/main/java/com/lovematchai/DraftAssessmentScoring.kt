@@ -1736,6 +1736,58 @@ internal object DraftAssessmentEngine {
         return sorted[(sorted.size - 1) / 2]
     }
 
+    /**
+     * Audience-facing discoveries from authored, directly relevant item groups.
+     * General text replaces a generic frequency/agreement paragraph only when
+     * the whole scored facet supports it; professional text adds the narrower
+     * meaning to the existing accurate metric summary. Missing, contrary or
+     * mixed evidence uses the existing measured narrative, not a causal story.
+     */
+    private fun audienceFacetVoice(domain: DraftDomainResult, professional: Boolean): String? {
+        if (domain.scoredCount < 3 || domain.scoredCoverage < 0.75 ||
+            domain.evidence.mapNotNull { it.interpretedScore }.any { it < 3.0 }
+        ) return null
+        fun supported(ids: Set<String>, metric: EvidenceMetric, meaning: DraftSignalMeaning): Boolean {
+            if (domain.metric != metric || domain.meaning != meaning) return false
+            val selected = domain.evidence.filter { it.questionId in ids }
+            return selected.map { it.questionId }.toSet() == ids &&
+                selected.all { it.metric == metric && it.meaning == meaning &&
+                    (it.interpretedScore ?: -1.0) >= 3.0 }
+        }
+
+        return when (domain.domain) {
+            "걱정의 확장과 지속" -> if (supported(setOf("ANX-02", "ANX-03", "ANX-14"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "반복된 걱정, 주의 전환의 어려움, 쉬는 중 생각의 재개를 직접 다루는 세 지표가 모두 높은 빈도 범주에 속합니다. 걱정의 주제나 발생 원인은 특정되지 않으며, 각 경험이 같은 날 일어났는지도 알 수 없습니다."
+                else
+                    "이미 생각을 마친 일인데도 마음이 그 자리로 되돌아오는 경험이 자주 나타나요. 다른 일에 몰두하거나 쉬려 할 때까지 걱정이 다시 문을 두드리는 모습이에요. 걱정의 이유를 단정하기보다는 생각이 계속 이어지는 부담 자체에 주목할 필요가 있어요."
+            } else null
+            "에너지 고갈과 회복 지연" -> if (supported(setOf("BO-02", "BO-04", "BO-17"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "휴식 뒤의 에너지, 평소 상태로 돌아오는 데 걸리는 체감, 다음 역할에 필요한 기운을 다루는 세 지표가 모두 높은 빈도 범주입니다. 휴식의 양·질이나 회복이 늦어진 원인을 측정한 것은 아닙니다."
+                else
+                    "쉬는 시간이 있어도 다음 일을 감당할 기운이 좀처럼 돌아오지 않는 경험이 반복되는 편이에요. 단순히 피곤한 순간뿐 아니라 회복의 속도까지 살펴볼 필요가 있는 모습입니다. 휴식이 부족해서라고 단정할 수는 없어요."
+            } else null
+            "주관적 수면의 질과 회복감" -> if (supported(setOf("SL-09", "SL-10", "SL-19"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "기상 후 회복감, 전반적 수면 만족도, 충분히 잤다고 느껴도 남는 피로를 다루는 세 지표가 모두 높은 빈도 범주입니다. 주관적 수면 시간이 충분하다는 느낌과 실제 수면 길이·의학적 원인은 구별해야 합니다."
+                else
+                    "잠을 충분히 잤다고 느낀 날에도 몸과 마음이 개운하지 않은 경험이 자주 나타나요. 침대에 머문 시간과 아침에 느끼는 회복감은 서로 다른 이야기예요. 실제 수면 시간이나 개운하지 않은 원인은 여기에서 알 수 없어요."
+            } else null
+            "사회적 의사소통" -> if (supported(setOf("AUT-03", "AUT-04", "AUT-18"),
+                    EvidenceMetric.AGREEMENT, DraftSignalMeaning.PATTERN_ENDORSEMENT)) {
+                if (professional)
+                    "비언어적 신호의 처리, 말투·표정을 의식적으로 조정하는 경험, 암묵적인 기대를 함께 이해할 때 필요한 추가 시간에 관한 세 지표에서 높은 동의 범주입니다. 소통 과정에 들이는 주관적 노력이며 실제 외부에 보이는 모습이나 위장 행동의 동기·빈도는 확인되지 않습니다."
+                else
+                    "말의 뜻뿐 아니라 표정과 말투, 직접 말하지 않은 기대까지 헤아리는 일에 의식적인 노력을 들이는 편이라고 느끼고 있어요. 대화에 들이는 이러한 노력과 다른 사람이 보는 모습은 구별할 필요가 있어요. 겉으로 얼마나 자연스럽게 보이는지는 알 수 없습니다."
+            } else null
+            else -> null
+        }
+    }
+
     private fun domainNarrative(
         domain: DraftDomainResult, professional: Boolean,
         statedMeasurementBoundaries: MutableSet<String>? = null
@@ -1770,7 +1822,7 @@ internal object DraftAssessmentEngine {
             ).joinToString(" ")
         }
         if (!professional) {
-            (emotionResourceVoice(domain, mean) ?: relationalSelfAssessmentVoice(domain, mean))?.let { voice ->
+            (emotionResourceVoice(domain, mean) ?: relationalSelfAssessmentVoice(domain, mean) ?: audienceFacetVoice(domain, professional = false))?.let { voice ->
                 return listOfNotNull(voice, unscoredResponseNote(domain, professional = false)).joinToString(" ")
             }
             val scene = storyScene(domain.domain)
@@ -1793,7 +1845,7 @@ internal object DraftAssessmentEngine {
                 "점수화되지 않은 ${uncertaintyCount}개 항목은 평균에서 제외했습니다. 이 영역은 점수화된 근거가 뒷받침하는 범위 안에서 해석합니다."
             }
         } else null
-        return listOfNotNull(opening, detail).joinToString(" ")
+        return listOfNotNull(opening, audienceFacetVoice(domain, professional = true), detail).joinToString(" ")
     }
 
     // These four facets measure perceived emotion skills, not independently

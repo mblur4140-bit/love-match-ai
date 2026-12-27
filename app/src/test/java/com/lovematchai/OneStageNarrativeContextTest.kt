@@ -485,6 +485,72 @@ class OneStageNarrativeContextTest {
     }
 
 
+    @Test
+    fun nbtiRetestSensitivityUsesActualAlternativeChoicesAndCompleteAxisEvidence() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val ei = questions.filter { it.domain == "EI" }
+        assertEquals(20, ei.size)
+        fun report(sign: Int, missing: Boolean = false, strong: Boolean = false): OneStageResult {
+            val nearIds = ei.take(7).map { it.id }.toSet()
+            val answers = questions.map { question ->
+                if (missing && question.id == ei.first().id) -1
+                else {
+                    val value = when {
+                        question.domain != "EI" -> 2
+                        strong -> 2 * sign
+                        question.id in nearIds -> sign
+                        else -> 0
+                    }
+                    question.choices.indexOfFirst { it.signal == value }.also { assertTrue(question.id, it >= 0) }
+                }
+            }
+            return OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+        }
+        for (sign in listOf(1, -1)) {
+            val result = report(sign)
+            assertTrue(result.generalText.contains("다시 검사할 때 달라질 수 있는 축"))
+            assertTrue(result.generalText.contains("EI 축은 한 가지 선택만 달라져도"))
+            assertTrue(result.professionalText.contains("유형 표시의 경계 민감도"))
+            assertTrue(result.professionalText.contains("EI 평균 " + if (sign == 1) "0.35" else "-0.35"))
+            assertTrue(result.professionalText.contains("20/20개 항목"))
+            assertTrue(result.professionalText.contains("가정 계산"))
+            assertFalse(result.generalText.contains("SN 축은 한 가지 선택만 달라져도"))
+            assertFalse(report(sign, missing = true).generalText.contains("다시 검사할 때 달라질 수 있는 축"))
+            assertFalse(report(sign, strong = true).professionalText.contains("유형 표시의 경계 민감도"))
+        }
+    }
+
+    @Test
+    fun adhdStartAndAttentionContrastRequiresAllDirectEvidenceWithoutDiagnosingMotivation() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.ADHD)
+        val startIds = setOf("ADHD-07", "ADHD-09", "ADHD-23")
+        fun report(override: Map<String, Int> = emptyMap()): OneStageResult {
+            val answers = questions.map { question ->
+                val value = override[question.id] ?: when {
+                    question.id in startIds -> 4
+                    question.domain == "주의 유지" -> 0
+                    else -> 2
+                }
+                if (value == -1) -1
+                else question.choices.indexOfFirst { it.signal == value }.also { assertTrue(question.id, it >= 0) }
+            }
+            return OneStageScoring.analyze(OneStageTestId.ADHD, questions, answers)
+        }
+        val result = report()
+        assertTrue(result.generalText.contains("집중을 이어 가는 힘과 일을 시작하는 힘"))
+        assertTrue(result.generalText.contains("의지나 성실함의 평가가 아니라"))
+        assertTrue(result.professionalText.contains("착수와 주의 유지의 독립된 양상"))
+        assertTrue(result.professionalText.contains("주의 유지 5/5개 지표"))
+        assertTrue(result.professionalText.contains("착수에 직접 해당하는 3개 지표"))
+        assertTrue(result.professionalText.contains("진단으로 해석하지 않습니다"))
+        for (override in listOf(mapOf("ADHD-07" to -1), mapOf("ADHD-09" to 0),
+                mapOf("ADHD-01" to -1), mapOf("ADHD-02" to 4))) {
+            val excluded = report(override)
+            assertFalse(excluded.generalText.contains("집중을 이어 가는 힘과 일을 시작하는 힘"))
+            assertFalse(excluded.professionalText.contains("착수와 주의 유지의 독립된 양상"))
+        }
+    }
+
     @Test fun everyOneStageReportHeadingMatchesItsAssessmentSpecificScene() {
         val expected = mapOf(
             OneStageTestId.NBTI to mapOf(

@@ -5,6 +5,57 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DraftAssessmentBankTest {
+    @Test fun audienceFacetDiscoveriesRequireRepeatedDirectHighSignalsAndAdequateCoverage() {
+        data class Case(val route: Int, val anchor: String, val general: String, val professional: String,
+                        val metric: EvidenceMetric, val meaning: DraftSignalMeaning)
+        val cases = listOf(
+            Case(119, "ANX-02", "마음이 그 자리로 되돌아오는 경험", "쉬는 중 생각의 재개",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(125, "BO-02", "다음 일을 감당할 기운이 좀처럼 돌아오지 않는 경험", "회복이 늦어진 원인을 측정한 것은 아닙니다",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(126, "SL-19", "침대에 머문 시간과 아침에 느끼는 회복감", "주관적 수면 시간이 충분하다는 느낌",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(135, "AUT-04", "대화에 들이는 이러한 노력과 다른 사람이 보는 모습", "실제 외부에 보이는 모습이나 위장 행동의 동기",
+                EvidenceMetric.AGREEMENT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
+        )
+        cases.forEach { case ->
+            val test = DraftAssessmentBank.byRoute(case.route)!!
+            val question = test.questions.single { it.id == case.anchor }
+            val facet = question.domain
+            fun report(overrides: Map<String, Int> = emptyMap(), signal: Int = 4): DraftAssessmentResult {
+                val answers = test.questions.map { q ->
+                    val value = overrides[q.id] ?: if (q.domain == facet) signal else DraftAssessmentEngine.SKIPPED_ANSWER
+                    if (value == DraftAssessmentEngine.SKIPPED_ANSWER) value
+                    else {
+                        val rule = DraftAssessmentEngine.ruleFor(test, q)
+                        val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - value else value
+                        rule.options.indexOfFirst { it.score == raw }.also { assertTrue(q.id, it >= 0) }
+                    }
+                }
+                return DraftAssessmentEngine.analyze(test, answers)
+            }
+            val high = report()
+            val measured = high.domains.single { it.domain == facet && it.metric == case.metric }
+            assertEquals(case.meaning, measured.meaning)
+            assertEquals(4.0, measured.meanScore!!, 0.0)
+            assertTrue("general route ${case.route}: ${high.generalText}", high.generalText.contains(case.general))
+            assertTrue("professional route ${case.route}: ${high.professionalText}", high.professionalText.contains(case.professional))
+            assertTrue(high.professionalText.contains("측정 요약:"))
+            assertFalse(high.generalText.contains(case.professional))
+            assertFalse(high.professionalText.contains(case.general))
+            val alternatives = listOf(
+                report(mapOf(case.anchor to DraftAssessmentEngine.SKIPPED_ANSWER)),
+                report(mapOf(case.anchor to 0)),
+                report(signal = 1),
+                report(signal = DraftAssessmentEngine.SKIPPED_ANSWER)
+            )
+            alternatives.forEach { limited ->
+                assertFalse("route ${case.route}: unsupported general discovery", limited.generalText.contains(case.general))
+                assertFalse("route ${case.route}: unsupported professional discovery", limited.professionalText.contains(case.professional))
+            }
+        }
+    }
+
     @Test fun everyDraftAssessmentHasItsOwnGeneralAndProfessionalReadingFrameVoice() {
         val routes = DraftAssessmentBank.tests.map { it.route }
         assertEquals(18, routes.size)

@@ -1334,6 +1334,73 @@ internal object OneStageScoring {
         else -> domain
     }
 
+    // A sensitivity check on the actual classification rule, not a prediction
+    // of the next result. Only a complete directional axis can be checked.
+    private fun nbtiRetestSensitivity(
+        questions: List<OneStageQuestion>, domains: List<OneStageDomainResult>, professional: Boolean
+    ): String? {
+        if (nbtiType(domains) == null) return null
+        val sensitive = listOf("EI", "SN", "TF", "JP").mapNotNull { axis ->
+            val domain = domains.firstOrNull { it.domain == axis } ?: return@mapNotNull null
+            if (kotlin.math.abs(domain.meanSignal) <= 0.25) return@mapNotNull null
+            val axisQuestions = questions.filter { it.domain == axis }
+            val byId = domain.evidence.associateBy { it.questionId }
+            if (axisQuestions.size < MIN_DOMAIN_EVIDENCE ||
+                axisQuestions.size != byId.size ||
+                axisQuestions.map { it.id }.toSet() != byId.keys ||
+                byId.values.any { it.choiceTags.metric != EvidenceMetric.DIRECTIONAL_PREFERENCE ||
+                    it.choiceTags.rawSignal == null }
+            ) return@mapNotNull null
+            val sum = byId.values.sumOf { it.choiceTags.rawSignal!!.toDouble() }
+            val changes = axisQuestions.count { question ->
+                val old = byId.getValue(question.id).choiceTags.rawSignal!!
+                question.choices.any { alternative ->
+                    val newMean = (sum - old + alternative.signal) / axisQuestions.size
+                    kotlin.math.abs(newMean) <= 0.25
+                }
+            }
+            if (changes == 0) null else Triple(domain, changes, axisQuestions.size)
+        }
+        if (sensitive.isEmpty()) return null
+        val axes = sensitive.joinToString("·") { it.first.domain }
+        return if (professional) {
+            val details = sensitive.joinToString("; ") { (domain, count, total) ->
+                val mean = String.format(java.util.Locale.US, "%.2f", domain.meanSignal)
+                "${domain.domain} 평균 $mean: ${count}/${total}개 항목에서 허용된 다른 선택 하나로 중앙 범주에 도달 가능"
+            }
+            "유형 표시의 경계 민감도\n$details. 중앙 범주는 −0.25~0.25로 표시 기준상 ?에 해당합니다. 이는 한 항목만 바꾼 가정 계산이며 실제 다음 검사 결과나 과거 유형이 달라진 이유를 알려주지는 않습니다."
+        } else {
+            "다시 검사할 때 달라질 수 있는 축\n$axes 축은 한 가지 선택만 달라져도 한쪽 글자 대신 균형에 가까운 표시로 바뀔 수 있어요. 유형의 글자가 달라지는 것과 성격이 크게 달라지는 것은 같은 이야기가 아니에요. 과거 결과가 달랐다면 당시 기록과 비교할 필요가 있어요."
+        }
+    }
+
+    // Independent, directly measured patterns: the start items explicitly
+    // concern initiating a task; the attention items concern sustaining it.
+    // No cross-domain rank, diagnosis or motivation attribution.
+    private fun adhdStartAttentionContrast(
+        questions: List<OneStageQuestion>, domains: List<OneStageDomainResult>, professional: Boolean
+    ): String? {
+        val focusIds = questions.filter { it.domain == "주의 유지" }.map { it.id }.toSet()
+        if (focusIds.size < MIN_DOMAIN_EVIDENCE) return null
+        val focus = domains.firstOrNull { it.domain == "주의 유지" }?.evidence ?: return null
+        if (focus.map { it.questionId }.toSet() != focusIds ||
+            focus.any { it.choiceTags.metric != EvidenceMetric.ENDORSED_BEHAVIOR ||
+                (it.choiceTags.rawSignal ?: 5) !in 0..1 }
+        ) return null
+        val startIds = setOf("ADHD-07", "ADHD-09", "ADHD-23")
+        val start = domains.firstOrNull { it.domain == "시작·마무리" }?.evidence
+            ?.filter { it.questionId in startIds } ?: return null
+        if (start.map { it.questionId }.toSet() != startIds ||
+            start.any { it.choiceTags.metric != EvidenceMetric.ENDORSED_BEHAVIOR ||
+                (it.choiceTags.rawSignal ?: -1) !in 3..4 }
+        ) return null
+        return if (professional) {
+            "착수와 주의 유지의 독립된 양상\n주의 유지 ${focus.size}/${focusIds.size}개 지표는 모두 0~1 범주, 착수에 직접 해당하는 ${start.size}개 지표는 모두 3~4 범주입니다. 서로 다른 실행 과정의 자기보고 양상이므로 총점으로 비교하거나 동기 부족 또는 ADHD 진단으로 해석하지 않습니다."
+        } else {
+            "집중을 이어 가는 힘과 일을 시작하는 힘\n시작한 뒤 주의를 이어 가는 경험은 비교적 수월하지만, 중요해도 흥미가 적은 일이나 여유 있게 마감해야 하는 일에 첫발을 떼는 경험은 반복해서 부담스러운 쪽이에요. 의지나 성실함의 평가가 아니라, 일의 시작과 지속을 구분해 이해할 단서입니다. 작은 첫 단계나 시작 시간을 정해 보는 방법을 선택할 수 있어요."
+        }
+    }
+
     private fun responseSignalRange(domain: OneStageDomainResult): Double? {
         val signals = domain.evidence.mapNotNull { it.choiceTags.rawSignal }
         return if (signals.size < 3) null else
@@ -1864,6 +1931,11 @@ internal object OneStageScoring {
                 append(body)
                 append("\n\n")
             }
+            when (test) {
+                OneStageTestId.NBTI -> nbtiRetestSensitivity(questions, domains, professional = false)
+                OneStageTestId.ADHD -> adhdStartAttentionContrast(questions, domains, professional = false)
+                else -> null
+            }?.let { append("$it\n\n") }
             val distributionInsights = domains.mapNotNull { domain ->
                 oneStageDistributionNarrative(test, domain)
             }
@@ -1927,6 +1999,11 @@ internal object OneStageScoring {
                 append(body)
                 append("\n\n")
             }
+            when (test) {
+                OneStageTestId.NBTI -> nbtiRetestSensitivity(questions, domains, professional = true)
+                OneStageTestId.ADHD -> adhdStartAttentionContrast(questions, domains, professional = true)
+                else -> null
+            }?.let { append("$it\n\n") }
             val professionalInsights = professionalPatternInsights
             if (professionalInsights.isNotEmpty()) {
                 append("영역 내 분포와 편차\n")
