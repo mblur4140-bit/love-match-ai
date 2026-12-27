@@ -153,6 +153,24 @@ internal fun reportSectionSignal(record: ArchivedAssessmentReport, section: Arch
     return section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }
 }
 
+internal data class ReportOrdinalSignal(val title: String, val median: Int, val answered: Int)
+
+internal fun reportOrdinalSectionSignal(
+    record: ArchivedAssessmentReport,
+    section: ArchivedReportSection
+): Int? {
+    if (record.route !in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) return null
+    return section.ordinalSignal?.takeIf { section.answered > 0 && it in 0..4 }
+}
+
+internal fun reportOrdinalSignals(record: ArchivedAssessmentReport): List<ReportOrdinalSignal> =
+    if (record.preview || record.route !in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) emptyList()
+    else record.sections.mapNotNull { section ->
+        reportOrdinalSectionSignal(record, section)?.let {
+            ReportOrdinalSignal(section.title.substringBefore(" · "), it, section.answered)
+        }
+    }
+
 internal fun reportOneStageDomainsAreIndependent(route: Int): Boolean =
     route == Theme2Routes.ADHD_TEST || route == Theme2Routes.PSYCHOPATHY_TEST
 
@@ -311,6 +329,46 @@ private fun PreferenceSpectrum(axis: ReportPreferenceAxis) {
 private val signalColors get() = listOf(NeonAssessmentDesign.cyan,NeonAssessmentDesign.blue,
     NeonAssessmentDesign.violet,NeonAssessmentDesign.pink,Color(0xFFFFD291),Color(0xFF90E9B7))
 
+@Composable
+internal fun NeonOrdinalCategoryMeter(value: Int, accent: Color) {
+    val n = NeonAssessmentDesign
+    if (value !in 0..4) return
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        (0..4).forEach { category ->
+            val selected = category == value
+            Column(
+                Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().height(11.dp)
+                        .background(
+                            if (selected) Brush.linearGradient(listOf(accent, n.violet, n.blue))
+                            else Brush.verticalGradient(listOf(n.surfaceSoft, n.background)),
+                            RoundedCornerShape(7.dp)
+                        )
+                        .border(
+                            1.dp,
+                            if (selected) accent.copy(alpha = .95f) else n.outline,
+                            RoundedCornerShape(7.dp)
+                        )
+                )
+                Text(
+                    category.toString(),
+                    color = if (selected) accent else n.muted,
+                    fontSize = 10.sp,
+                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Normal
+                )
+            }
+        }
+    }
+}
+
 /** Actual self-report domain signals; displayed as response-scale values, never clinical cutoffs. */
 @Composable
 private fun ResponseRadar(signals: List<ReportResponseSignal>) {
@@ -466,6 +524,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
     val axes=reportPreferenceAxes(record)
     val signals=reportResponseSignals(record)
     val draftGroups=reportDraftIndexGroups(record)
+    val ordinalSignals=reportOrdinalSignals(record)
     val topPreferenceAxes = reportTopPreferenceAxes(axes)
     if (professional && topPreferenceAxes.isNotEmpty()) {
         NeonPanel(accent=accent) {
@@ -541,6 +600,19 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
     }
     NeonPanel(accent=accent) {
         when {
+            ordinalSignals.isNotEmpty() -> {
+                Text(if (professional) "영역별 중앙 응답 범주" else "영역별 응답 범주",
+                    color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Text("각 영역의 중앙 응답 범주를 0~4 순서로 표시합니다. 범주 간 간격이 같거나 백분위·중증도 점수라는 뜻은 아닙니다.",
+                    color=n.muted,fontSize=12.sp,lineHeight=18.sp)
+                ordinalSignals.forEachIndexed { index, signal ->
+                    if (index > 0) HorizontalDivider(color=n.outline.copy(alpha=.6f))
+                    Text(signal.title,color=n.ink,fontSize=14.sp,fontWeight=FontWeight.Bold)
+                    Text("중앙 범주 ${signal.median}/4 · 점수화 응답 ${signal.answered}개",
+                        color=n.muted,fontSize=11.sp)
+                    NeonOrdinalCategoryMeter(signal.median,signalColors[index % signalColors.size])
+                }
+            }
             axes.isNotEmpty() -> {
                 Text(if(axes.size==4) "네 가지 선호 스펙트럼" else "선호 스펙트럼 · ${axes.size}/4개 축",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("가운데는 두 방식을 함께 선택한 응답에 해당합니다. 우열이나 성격 확률이 아닙니다.",
