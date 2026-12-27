@@ -407,7 +407,16 @@ class OneStageNarrativeContextTest {
                 val section = "${heading}에서는\n$scene"
                 assertTrue("${test.name}/$domain: general title and scene mismatch",
                     result.generalText.contains(section))
-                assertTrue("${test.name}/$domain: professional title and scene mismatch",
+                assertTrue("${test.name}/$domain: professional section heading missing",
+                    result.professionalText.contains("${heading}에서는\n"))
+                val professionalLead = when (test) {
+                    OneStageTestId.NBTI -> "${heading}의 선호 방향은"
+                    OneStageTestId.PSYCHOPATHY -> "${domain}의 점수화된 선택 항목"
+                    OneStageTestId.ADHD -> "${domain}의 점수화된 자기보고 항목"
+                }
+                assertTrue("${test.name}/$domain: professional evidence opening missing",
+                    result.professionalText.contains(professionalLead))
+                assertFalse("${test.name}/$domain: professional report repeats the general scene",
                     result.professionalText.contains(section))
             }
         }
