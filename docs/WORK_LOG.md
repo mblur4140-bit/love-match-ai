@@ -19722,3 +19722,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `efcadd7462ec9e7fb946c199dff0fa861b813bd3`.
 - 소스 커밋: `92720ac60e021420af96756a24e9573a596af60f`.
 - 검증 상태: 코드 저장 확인. CI 및 실제 화면 렌더링 대기. APK packaging 없음.
+
+
+## 2026-12-27 15:51:42 KST — 리포트 그래프 접근성 정리 후 기존 스펙트럼 의미 설명 import 복구
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 결과 및 내 리포트 → 선호 스펙트럼 그래프.
+- 대형 기능 모듈: 리포트 벡터 시각화.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `PreferenceSpectrum` 및 import.
+- 사용자 요청/이유: 레이더 전용 화면낭독기 변경은 보류하되 기존 선호 스펙트럼의 설명 연결은 유지해야 한다.
+- 문제: 첫 CI run `52071133333`에서 `PreferenceSpectrum`이 사용하는 `semantics` / `contentDescription` import까지 제거되어 컴파일 오류가 발생했다.
+- 변경: 기존 스펙트럼 설명에 필요한 두 import를 복구했다. 레이더 전용 contentDescription helper와 Radar semantics 연결은 복구하지 않았다.
+- 기준 HEAD: `e2c95ee2ffa907c333ed0b9fc5b6b1d00f58fae3`.
+- 수정 커밋: `63b44593443163030627ec1c1749a517fd32c288`.
+- 검증 상태: 컴파일 원인 확인 및 import 복구 저장. 후속 HEAD CI 대기. APK packaging 없음.
