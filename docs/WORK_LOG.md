@@ -23029,3 +23029,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 7badb06027cc8cad34704e75ca54120278d014f3.
 - 결과 커밋: 6c3c5280a0fd4072b6ce014615732022d5da7bae.
 - 검증 상태: 수정 저장 성공. 최신 SHA의 컴파일·단위 테스트 대기 중. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:22:48 KST — 일반 인구 규준 미등록 상태를 전문 Q&A 화면에 명시
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 Q&A의 수치·비교 기준 안내.
+- 작은 세부 모듈: NeonReportProfessionalQuestions 상단 규준 안내 문구.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: 사용자 요구인 일반 인구 비교를 검증되지 않은 수치로 가장하지 않도록 현재 자료의 한계를 화면에서 분명히 알린다.
+- 변경 내용: 동일 도구·버전·채점법에 적용할 검증된 일반 인구 규준이 아직 등록되지 않았으므로 인구 평균·백분위를 표시하지 않는다고 명시했다. 0–4 비율은 자체 척도 범위 대비이며 인구 백분위가 아님을 재확인했다.
+- 기준 커밋: 01006220b046fe5cbe27d7e85d583884dbf20e3f.
+- 결과 커밋: b6bd0ea3f72833fe79fda4f375fe7d459d7e38b7.
+- 검증 상태: 안내 문구 저장 성공. 수정 SHA의 CI 대기 중. APK 패키징 및 실기기 QA 미수행.
