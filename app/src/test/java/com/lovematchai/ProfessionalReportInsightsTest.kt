@@ -1334,6 +1334,14 @@ class ProfessionalReportInsightsTest {
                     ProfessionalReportInsightBuilder.build(fixture(pattern))[index].personalAnswer
                 }
                 assertEquals("$route Q${index + 1} counterfactual outputs", 3, answers.distinct().size)
+                answers.forEach { answer ->
+                    listOf("확인된 반복 신호:", "축별 선택 방향(+ / 중간 / -):").forEach { marker ->
+                        if (answer.contains(marker)) {
+                            assertTrue("$route Q${index + 1}: meaning must precede $marker",
+                                answer.indexOf(marker) > answer.indexOf('\n') && answer.indexOf('\n') > 0)
+                        }
+                    }
+                }
                 val missing = ProfessionalReportInsightBuilder.build(record(route, emptyList()))[index].personalAnswer
                 assertFalse(missing.contains("확인된 반복 신호:"))
                 assertFalse(missing.contains("개별 범주:"))
@@ -1342,6 +1350,30 @@ class ProfessionalReportInsightsTest {
             }
         }
         assertEquals(60, checked)
+    }
+
+    @Test
+    fun attachmentFiveCombinationsLeadWithThreeDistinctInterpretationsBeforeAxisValues() {
+        val combinations = listOf(4.0 to 4.0, 4.0 to 0.0, 0.0 to 4.0, 0.0 to 0.0, 2.0 to 2.0)
+        val leadingLines = combinations.map { (anxiety, avoidance) ->
+            val evidence = (1..12).flatMap { n ->
+                val suffix = n.toString().padStart(2, '0')
+                listOf(
+                    itemEvidence("ATT-A$suffix", "관계 불안", anxiety, meaning = "PATTERN_ENDORSEMENT", metric = "AGREEMENT"),
+                    itemEvidence("ATT-V$suffix", "친밀감 회피", avoidance, meaning = "PATTERN_ENDORSEMENT", metric = "AGREEMENT")
+                )
+            }
+            val answers = ProfessionalReportInsightBuilder.build(record(122, emptyList()).copy(answerEvidence = evidence))
+            assertEquals(3, answers.size)
+            answers.map { insight ->
+                assertTrue(insight.personalAnswer.indexOf("나의 관계 불안") > 0)
+                assertTrue(insight.personalAnswer.contains("인구 규준이나 애착 유형 판정은 아닙니다"))
+                insight.personalAnswer.lineSequence().first()
+            }.also { assertEquals(3, it.distinct().size) }
+        }
+        repeat(3) { index ->
+            assertEquals(5, leadingLines.map { it[index] }.distinct().size)
+        }
     }
 
 }
