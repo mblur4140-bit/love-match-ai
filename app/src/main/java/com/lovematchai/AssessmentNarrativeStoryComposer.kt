@@ -47,9 +47,7 @@ internal object AssessmentNarrativeStoryComposer {
                 .distinct()
             val generalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
-                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")}에서 부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요."
-                    }
+                    contrastLabels.takeIf { it.isNotEmpty() }?.let { higherBurdenGeneralText(it) }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
                         "${it.joinToString("·")}에서는 ${resourceContrastGeneral(match.contrastMetric ?: match.metric)}"
@@ -62,9 +60,7 @@ internal object AssessmentNarrativeStoryComposer {
             }
             val professionalChallenge = when (match.contrastKind) {
                 AssessmentStoryContrastKind.HIGHER_BURDEN_SIGNAL ->
-                    contrastLabels.takeIf { it.isNotEmpty() }?.let {
-                        "${it.joinToString("·")}에서는 부담 누적과 일상 기능의 제약이 상대적으로 두드러집니다. 회복 자원이 이러한 부담을 일으키거나 줄였다는 인과관계를 단정할 근거는 없으므로 두 영역은 별개의 특성으로 이해해야 합니다."
-                    }
+                    contrastLabels.takeIf { it.isNotEmpty() }?.let { higherBurdenProfessionalText(it) }
                 AssessmentStoryContrastKind.LESS_ESTABLISHED_RESOURCE ->
                     contrastLabels.takeIf { it.isNotEmpty() }?.let {
                         "영역별 차이: ${it.joinToString("·")}에서 ${resourceContrastProfessional(match.contrastMetric ?: match.metric)} 이는 해당 영역에서 자원을 활용하는 정도의 차이이며, 능력이나 개인의 가치를 판정하지 않습니다."
@@ -164,6 +160,35 @@ EvidenceMetric.FREQUENCY -> "자원 활용 빈도는 상대적으로 낮았습�
         "empathy-recovery" -> "감정적으로 무거운 대화가 끝난 뒤 잠시 자신의 상태를 확인하고, 기록·휴식·산책처럼 자신에게 맞는 회복 방법을 선택해 보세요. 감정을 외면하지 않으면서도 다음 일상으로 돌아갈 여지를 만드는 데 도움이 될 수 있어요."
         "empathy-boundary" -> "상대가 원하는 도움을 먼저 확인하고, 내가 지속해서 맡을 수 있는 시간과 에너지의 범위도 함께 전해 보세요. 상대의 선택을 존중하면서도 지원을 무리 없이 이어갈 여지를 만들 수 있어요."
         else -> "${story.reference}${objectParticle(story.reference)} 떠올려 볼 수 있어요."
+    }
+
+    private fun higherBurdenGeneralText(labels: List<String>): String {
+        val hasAccumulatedBurden = "요구와 부담의 누적" in labels
+        val hasDailyImpact = "일상 기능과 긴장의 영향" in labels
+        return when {
+            hasAccumulatedBurden && hasDailyImpact ->
+                "${labels.joinToString("·")}에서 부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요."
+            hasAccumulatedBurden ->
+                "요구와 부담의 누적에서 부담이 쌓이는 경험도 자주 나타났어요."
+            hasDailyImpact ->
+                "일상 기능과 긴장의 영향에서 일상에 영향을 받은 경험도 자주 나타났어요."
+            else -> "${labels.joinToString("·")}에서 부담 관련 경험도 자주 나타났어요."
+        }
+    }
+
+    private fun higherBurdenProfessionalText(labels: List<String>): String {
+        val hasAccumulatedBurden = "요구와 부담의 누적" in labels
+        val hasDailyImpact = "일상 기능과 긴장의 영향" in labels
+        val observation = when {
+            hasAccumulatedBurden && hasDailyImpact ->
+                "${labels.joinToString("·")}에서는 부담 누적과 일상 기능의 제약이 상대적으로 두드러집니다."
+            hasAccumulatedBurden ->
+                "요구와 부담의 누적에서는 부담 신호가 상대적으로 두드러집니다."
+            hasDailyImpact ->
+                "일상 기능과 긴장의 영향에서는 일상 기능 영향 신호가 상대적으로 두드러집니다."
+            else -> "${labels.joinToString("·")}에서는 부담 관련 신호가 상대적으로 두드러집니다."
+        }
+        return "$observation 회복 자원이 이러한 부담을 일으키거나 줄였다는 인과관계를 단정할 근거는 없으므로 두 영역은 별개의 특성으로 이해해야 합니다."
     }
 
     private fun objectParticle(phrase: String): String {
