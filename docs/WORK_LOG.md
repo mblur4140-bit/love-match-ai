@@ -20500,3 +20500,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `9190c82b771e80bc4467539c6d1cfbdc2445f4bf`.
 - 결과 코드 커밋: `73e90f536056ddc937b725e8635fd73cea5a1f06`.
 - 검증 상태: 소스 앵커 확인 후 최소 수정 및 저장 성공. 전용 회귀 테스트 추가와 최신 HEAD CI 검증은 다음 단계이며 아직 미검증. APK 패키징·실기기 QA는 수행하지 않았다.
+
+
+### 2026-12-27 18:31:38 KST — ACTIVE 21개 검사 무응답·근거 부족 회귀 가드 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 결과 서술 통합 단위 테스트.
+- 대형 기능 모듈: OneStage 3개 및 Draft 18개 일반·전문 리포트.
+- 세부 모듈: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt` — `allTwentyOneAssessmentsSuppressPersonalizedFindingsWithoutAnsweredEvidence`.
+- 사용자 요청/이유: 근거가 없는 경우 개인화 발견·교차 영역 비교·패턴 서사가 생성되지 않는지 21개 검사 전체에서 검증한다.
+- 변경: OneStage 3개는 모든 답을 유효하지 않은 인덱스로, Draft 18개는 `SKIPPED_ANSWER`로 구성해 일반·전문 결과의 측정 영역 부재와 명시적 근거 부족 안내를 확인한다. Draft는 근거 없는 자원 이야기·전문 패턴 프로필도 금지한다.
+- 기준 커밋: `91a607243a4d3fce824acfa0bd50cecb7962df0c`.
+- 결과 테스트 커밋: `20a9b7e5f6b520173205720261a91c3264597267`.
+- 검증 상태: 테스트 소스 저장 성공. Kotlin 컴파일·전체 단위 테스트·최신 HEAD CI는 아직 실행/확인 전이다. APK 패키징·실기기 QA는 수행하지 않았다.
