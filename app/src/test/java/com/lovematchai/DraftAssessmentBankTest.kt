@@ -1462,13 +1462,14 @@ class DraftAssessmentBankTest {
         }
 
         assertNotNull(finding)
-        assertEquals(3, finding.evidenceCount)
-        assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
-        assertEquals(3, finding.opposingQuestionIds.size)
+        val confirmedFinding = requireNotNull(finding)
+        assertEquals(3, confirmedFinding.evidenceCount)
+        assertTrue((confirmedFinding.scoreRange ?: 0.0) >= 2.0)
+        assertEquals(3, confirmedFinding.opposingQuestionIds.size)
         // The report-level facet aggregates every scored item sharing this tagged facet,
         // while the domain-level finding above is intentionally scoped to the selected domain.
         val reportFacet = AssessmentEvidenceProfileBuilder.fromDraft(test, result).facets.single {
-            it.facetId == finding.facetId &&
+            it.facetId == confirmedFinding.facetId &&
                 it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
                 it.metric == EvidenceMetric.FREQUENCY
         }
@@ -1476,12 +1477,12 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains(
             "동일한 5단계 경험 빈도 범주에서 ${reportFacet.scoredResponses}개 지표는 0~4 범위"
         ))
-        assertTrue(result.professionalText.contains(finding.facetLabel))
+        assertTrue(result.professionalText.contains(confirmedFinding.facetLabel))
         // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
         assertTrue(result.generalText.contains("다만 1개 세부 주제에서는"))
         assertTrue(result.professionalText.contains("낮은 범주와 높은 범주가 함께 있어 하나의 중앙 범주만으로"))
         assertFalse(result.professionalText.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
-        assertTrue(result.generalText.contains(finding.facetLabel))
+        assertTrue(result.generalText.contains(confirmedFinding.facetLabel))
     }
 
 
