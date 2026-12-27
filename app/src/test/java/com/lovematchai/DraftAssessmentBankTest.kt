@@ -520,12 +520,13 @@ class DraftAssessmentBankTest {
                 1, report.split(copingScene).size - 1)
             assertTrue(report.contains("공감 상황의 불편감에서는"))
             assertTrue(report.contains("공감 상황의 감정 구분·대처 자원에서는"))
-            assertTrue("Symptom evidence must retain its meaning-specific explanation",
-                report.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
+            assertFalse(report.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
             assertFalse(report.contains("활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."))
         }
-        assertTrue(result.generalText.contains("자원 신호는 이 장면에 한정해 읽는 편이 정확해요."))
-        assertTrue(result.professionalText.contains("자원 신호는 해당 세부 주제의 근거에 한정해 해석해야 하며"))
+        assertTrue(result.generalText.contains("이 장면의 경험만으로 영역 전체의 반복 양상이라고 볼 수는 없어요."))
+        assertTrue(result.professionalText.contains("이 세부 장면의 경험만으로 영역 전체의 반복 양상을 판단하지 않습니다."))
+        assertTrue(result.generalText.contains("이 장면에서 확인되는 자원 신호이며"))
+        assertTrue(result.professionalText.contains("이 자원 신호는 해당 세부 주제에 한정해 해석하며"))
     }
 
     @Test fun bipolarNarrativeSeparatesSamePeriodFromDifferentPeriods() {
