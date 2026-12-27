@@ -1663,7 +1663,8 @@ internal object DraftAssessmentEngine {
             // facet's actual life scene instead of repeating one generic opener.
             return listOfNotNull(
                 storyScene(domain.domain),
-                limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian)
+                limitedEvidenceNarrative(domain, mean, professional, usesOrdinalMedian),
+                unscoredResponseNote(domain, professional)
             ).joinToString(" ")
         }
         if (!professional) {
@@ -1676,7 +1677,7 @@ internal object DraftAssessmentEngine {
                 unscoredResponseNote(domain, professional = false)
             ).joinToString(" ")
         }
-        val opening = professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian)
+        val opening = "${storyScene(domain.domain)} ${professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian)}"
         val uncertaintyCount = domain.evidence.count {
             it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
         }
@@ -1742,7 +1743,7 @@ internal object DraftAssessmentEngine {
         return if (professional) {
             "점수화되지 않은 ${unscoredCount}개 항목은 점수 산출에서 제외했습니다."
         } else {
-            "점수화되지 않은 ${unscoredCount}개 항목은 점수에서 제외했어요. 이 영역은 점수화된 근거가 뒷받침하는 범위 안에서 이해해 주세요."
+            "점수화되지 않은 ${unscoredCount}개 항목은 점수에서 제외했어요."
         }
     }
 
