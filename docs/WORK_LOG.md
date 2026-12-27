@@ -24191,3 +24191,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 파일 blob SHA: 28e9e7213295a7c6f4a0f3cf234730e3f386aa33.
 - 결과 소스 커밋 SHA: 3329dc90d3a226a20d8ea15fd7e76e812ee1b01f.
 - 검증 상태: 모델·JSON 직렬화/역직렬화 변경 저장 및 WORK_LOG append-only 기록 완료. 구버전 스냅샷 및 신규 선택값 round-trip 회귀 테스트 추가 전. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:59:04 KST — Draft 검사 완료 시 선택 맥락을 보관 기록에 전달
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 Draft 검사 진행·결과 → 내 리포트 보관함
+- 대형 기능 모듈: Draft 검사 결과 생성 및 암호화 보관
+- 작은 세부 모듈: DraftAssessmentScreen의 ArchivedAssessmentReport 생성
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt, docs/WORK_LOG.md
+- 변경 이유: 보관 모델에 선택 맥락 필드를 추가했으므로 검사 진행 중 선택한 실제 상황을 결과 저장 시점에 전달해야 한다.
+- 변경 내용: DraftAssessmentResult.selectedContext를 ArchivedAssessmentReport.selectedContext에 저장한다. 점수·문항 응답·일반/전문 본문 생성 규칙은 변경하지 않는다.
+- 기준 모델 커밋 SHA: 3329dc90d3a226a20d8ea15fd7e76e812ee1b01f.
+- 결과 화면 소스 커밋 SHA: 15d541935e0a4be231a0a34d682a1e5528ea46be.
+- 검증 상태: 선택 맥락 전달 저장 완료. archive round-trip 및 전문 Q&A 사용 회귀 테스트 추가 전. APK·Android 화면/실기기 QA 미실시.
