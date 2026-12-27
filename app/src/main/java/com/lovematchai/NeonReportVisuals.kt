@@ -173,10 +173,11 @@ internal data class ReportDraftIndexGroup(
 
 /** Aggregate only domains with the same metric and interpretation meaning. */
 internal fun reportDraftIndexGroups(record: ArchivedAssessmentReport): List<ReportDraftIndexGroup> {
-    // Route 132 uses ordinal agreement categories with a context-dependent midpoint.
-    // Do not render arithmetic means as a radar/index for this route, including legacy snapshots.
+    // Routes 121/130 use composite ordinal impact categories; route 132 uses context-dependent
+    // ordinal agreement categories. Do not render arithmetic means as radar/index values for them,
+    // including legacy snapshots.
     if (record.route !in Theme2Routes.draftRoutes ||
-        record.route == Theme2Routes.BPD_TEST ||
+        record.route in setOf(121, 130, Theme2Routes.BPD_TEST) ||
         record.preview
     ) return emptyList()
     val valid = record.sections.mapNotNull { section ->
