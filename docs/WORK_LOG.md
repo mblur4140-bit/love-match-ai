@@ -24574,3 +24574,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 최종 제품 source 3a07493396210ebababfc9a469fcda0c7235c547 #4437/52186717212 completed/success, job 161376687286에서 :app:testDebugUnitTest BUILD SUCCESSFUL (1m 40s) 확인. #4435도 성공. 실기기 디자인 검증 및 42개 서술 전수 감사 남음.
 - 기준 HEAD: 45c38d98f2caa49851ef7e62f8123a4ce447e481; 결과 문서 커밋: c4038bb28fb970c392d3ecce9f12aeb4ba465285.
 - 검증: 최종 제품 소스 및 전체 단위 테스트 성공, 최종 문서 HEAD CI 별도. 중간 APK 없음.
+
+
+### 2026-12-28 08:25:14 KST — ACTIVE 사용자 화면 전체 B안 디자인 고도화
+
+- 작업자: ChatGPT
+- 앱 페이지: 로그인·회원가입·비밀번호 찾기, 홈(0), 검사 허브(117), ACTIVE 21개 검사 시작/질문/진행/리포트, 보관함(11), 기록 비교(136), 환경설정(16), 공지(5), 고객센터(4). 관리 기능과 HOLD/RETIRED 라우트는 변경하지 않음.
+- 대형 모듈: Theme 2 공통 표시 계층, 검사 탐색 및 응답, 파일 보관함, 인증·서비스 UI. 작은 세부 모듈: NeonAction/NeonPanel/NeonFeaturedCard/NeonMenuRow/NeonAssessmentIntro/NeonQuestionChoice/NeonQuestionPrompt, neonCardColumns, Theme2HomeScreen/Theme2TestHubScreen/Theme2TestCategoryRow/Theme2BottomBar/Theme2SettingsScreen, AuthGate, AssessmentArchiveScreen, AssessmentComparisonScreen, AnnouncementScreen, CustomerSupportScreen 및 새 레이아웃 경계 단위 테스트.
+- 변경 파일:  `app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/AuthScreen.kt`, `app/src/main/java/com/lovematchai/AssessmentComparison.kt`, `app/src/main/java/com/lovematchai/AnnouncementCenter.kt`, `app/src/main/java/com/lovematchai/CustomerSupport.kt`, `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`, `docs/WORK_LOG.md`.
+- 이유/변경: 사용자의 앱 전반 디자인 고도화 요청에 따라 기존 B안 네이비·청록·보라 및 각 검사 벡터 유지, 공통 카드/버튼 곡률·테두리·여백·글자 크기 정돈, 320dp 미만 및 큰 글자에서 홈 1열과 메뉴 상태 세로 표시, 보관함 큰 글자 1열, 로그인 폼 최대 폭, 비교/공지/고객센터 정보 위계 개선. 메뉴 순서·콜백·문항·채점·일반판 텍스트·전문판 알고리즘·기록/인증/광고 정책 변경 없음. 이미지 생성 없음.
+- 기준 HEAD: 18bdf160c8ff886ffa8a8a49b6e403c9a4320fe1; 결과 source/test 커밋: 88e17deface9a3abdbdfb71bd375eb5575e450b9.
+- 검증: 변경 앵커 및 파일 범위 정적 확인, 레이아웃 경계 단위 테스트 추가. push CI 대기, 실기기 미검증; 중간 APK 빌드/배포 없음.
