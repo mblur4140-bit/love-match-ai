@@ -18523,3 +18523,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `1d4532b2bf541d41e37c53f37ac66bbaeb31a6d6`.
 - 결과 커밋 SHA: `38e394ab05b32e4bd4e15cf00d4e5dec4892d3fd`.
 - 검증 상태: 상태 문서 저장 성공. run #3390 in_progress.
+
+
+## 2026-12-27T11:57:02+09:00 KST — 시그니처 카드 최신 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 작업 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 리포트 디자인 개선
+- 작은 세부 모듈: docs/RESUME.md 시그니처 히어로 CI 포인터
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 다음 세션에서 최신 반응형 소스 SHA와 CI를 정확히 이어간다.
+- 변경 내용: 최신 source SHA, #3390 진행 상태, 상세 상태/로그 위치를 추가했다.
+- 기준 HEAD SHA: `7eb4c5450f3c79adbe875a80f5c68d28fb7d4d85`.
+- 결과 커밋 SHA: `913468aa7d0028be14a9949dac0835a2e5c7c838`.
+- 검증 상태: 재개 포인터 저장 성공. CI 진행 중.
