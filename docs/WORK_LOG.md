@@ -23898,3 +23898,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `65d1f6ba7b746c0361fe9244320352c9df50826a`.
 - 결과 테스트 커밋 SHA: `688ed3157523adb91b4925540d5a9ff25d34544e`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:38:19 KST — 스트레스 Q2에서 회복 자원을 부담 비교와 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 스트레스 반응 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 본인 내부 비교와 회복 자원 표시
+- 작은 세부 모듈: personalContrast[124,Q2]
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt, docs/WORK_LOG.md
+- 변경 이유: run #4309/#4310에서 스트레스 Q2 회귀 1건이 실패했다. SYMPTOM_EXPERIENCE의 부담·통제 영역과 PERSONAL_RESOURCE의 회복 자원이 모두 카드에 나타나는 것은 맞지만, 회복 자원 영역까지 부담 비교 문장에 포함되어 기존 분리 원칙을 위반했다.
+- 변경 내용: route 124 Q2의 비교 후보는 SYMPTOM_EXPERIENCE만 사용한다. PERSONAL_RESOURCE 측정 카드는 개인 답변과 Q2 카드에 계속 표시하되 부담 영역의 비교·순위·차이 문장에는 포함하지 않는다.
+- 기준 커밋 SHA: 3527cbfbb2a76bb80603986e7322b5fe7144ac8a.
+- 결과 소스 커밋 SHA: b0c8022534f3876371c60879f56dae9f1828801d.
+- 검증 상태: 소스 수정 저장 및 WORK_LOG append-only 기록 완료. 기존 실패는 stressQuestionTwoShowsBurdenAndResourcesWithoutCrossMeaningComparison assertion 1건이며, 새 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
