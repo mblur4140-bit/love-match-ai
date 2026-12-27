@@ -1821,7 +1821,7 @@ class DraftAssessmentBankTest {
         val cases = listOf(
             Triple(120, "오염·청결", "반복 사고·행동이 하루를 차지하는 시간"),
             Triple(121, "다른 사람의 평가를 걱정", "긴장·불편과 행동·참여에 미친 영향"),
-            Triple(122, "관계 불안과 친밀감 회피", "각각 별도로 산출하는 두 차원")
+            Triple(122, "가까운 관계를 잃을까 걱정하는 마음", "각각 별도로 산출하는 두 차원")
         )
         cases.forEach { (route, generalFocus, professionalFocus) ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
