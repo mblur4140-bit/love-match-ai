@@ -18387,3 +18387,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `76da5d13ccb9be045e09cd6a549a430a6b736b52`.
 - 결과 커밋 SHA: `8173b8fcc675dced2a982e1d5ba097f9256e7bc7`.
 - 검증 상태: 테스트 fixture 수정 저장 확인. 새 HEAD CI 대기.
+
+
+## 2026-12-27T11:27:25+09:00 KST — OneStage 합성 문구 Kotlin 문자열 보간 CI 오류 수정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 리포트
+- 대형 기능 모듈: OneStage 검사별 일반·전문 서술 생성
+- 작은 세부 모듈: oneStageSpecializedSynthesis 문자열 템플릿
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 첫 통합 CI에서 신규 합성 문구의 문자열 보간 식별자 오류가 발견되어 빌드 실패를 해소한다.
+- 변경 내용: Kotlin 문자열 템플릿에서 한글 조사가 변수 식별자에 붙어 미정의 변수로 처리된 10개 참조를 명시적 `${variable}` 형태로 고쳤다. 문장 내용·분석 임계값·점수 체계는 변경하지 않았다.
+- 실패 증거: CI run `52044799551`, job `160921736398`의 컴파일 로그에서 OneStageAssessment.kt 1480, 1481, 1510, 1552, 1554행의 unresolved reference 10건 확인.
+- 기준 HEAD SHA: `08259f0f5aa7f779f5d0897739882488ebed15df`.
+- 수정 커밋 SHA: `b2da35c4b93a7f8185a74202178f14820e772791`.
+- 검증 상태: 원인 수정 저장 확인. 수정 HEAD CI 재실행 대기.
