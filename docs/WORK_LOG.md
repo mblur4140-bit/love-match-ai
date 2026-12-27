@@ -20021,3 +20021,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: route125/126/129 중앙값 본문·전문 분포 수정, 순서형 7개 상세 카드 중복 meter 제거, planner 후보 기반 회귀 기대값과 수면 중앙값 테스트를 문서화했다.
 - 기준 HEAD: `d97f28de7597b19147cfab204f502305e44a2366`.
 - 검증 상태: 최신 CI run `52075129682` 실행 중. 실제 기기 렌더링 미실시.
+
+
+
+## 2026-12-27 16:27:00 KST — 순서형 전문 분포 테스트를 최종 composer 출력과 직접 대조
+
+- 작업자: ChatGPT.
+- 앱 페이지: Draft 18개 전문 리포트의 개인 패턴 분포 문장.
+- 대형 기능 모듈: planner → composer → 최종 professional narrative 통합 검증.
+- 세부 모듈: `DraftAssessmentBankTest.kt`의 `professionalDomainRangeIsReportedOnlyOnce`.
+- CI 결과: run `52075129682`에서 525개 중 1개 실패. planner 후보 수와 최종 composer가 실제로 서술 가능한 후보 수가 항상 일치한다고 가정한 테스트 기대값이 과도했다.
+- 수정: route 125/126/129의 순서형 분포 기대값을 `AssessmentNarrativeInsightComposer.compose(..., professional=true)`가 실제 생성한 순서형 문단 수로 산출하고, 최종 리포트 본문에 그 문단이 모두 포함되는지 대조한다. 세 route에서 composer가 순서형 발견을 최소 1개 생성해야 한다는 조건은 유지한다. 평균 문구 미노출 테스트도 유지한다.
+- 기준 HEAD: `b5cb7d27c1f18af855051c60ae512fb1b18840e1`.
+- 결과 테스트 커밋: `c14cae4e8532a975072c1c1970e0a6bf784c7c67`.
+- 검증 상태: 브랜치 반영 확인. 최신 CI 결과 대기.
