@@ -19334,3 +19334,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: c57f9f6e19a7e6da8367e52832feccc613d58db7.
 - 재개 문서 커밋: 279913a1059e6f7ce73f58c21e9c41120fc580bd.
 - 검증: 재개 문구 반영 확인. 후속 문서 커밋 CI는 미완료.
+
+
+## 2026-12-27T13:43:25+09:00 KST — ACTIVE 검사 21개 인벤토리 차이 원인 해소 및 재개 문서 정정
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브(117), ACTIVE 21개 검사(114–116, 118–135), 관리자 검사 노출 설정(7), 내 리포트 보관함(11).
+- 대형 기능 모듈: 검사 인벤토리·노출·진입·리포트 저장 경로 교차 감사.
+- 작은 세부 모듈: Theme2Routes.assessmentRoutes/draftRoutes, DraftAssessmentBank.tests/publicRoutes, AssessmentMenuCatalog, AssessmentVisibility.defaults, MainActivity route switch, AssessmentJourney, assessmentArchiveCanPersist, 관련 테스트.
+- 사용자 요청/이유: ACTIVE 검사 수량 17개와 기존 21개 사이의 차이를 실제 화면·은행·보관함 경로로 확정한다.
+- 조사 결과: route 132–135(BPD·감정·공감·자폐)의 DraftTest 4개가 DraftAssessmentBank.kt 후반부에 이미 존재했다. 앞선 14-52의 괄호 균형 파싱 범위가 131번에서 끝나 4개를 누락했다. 공식 정의는 OneStage 114–116 3개 + Draft 118–135 18개 = 21개다. DraftAssessmentBankTest는 tests/publicRoutes 18개, AssessmentVisibilityTest는 기본 노출/메뉴 카탈로그 21개를 검증한다. 관리자 설정, 허브 공개 경로, 보관함 허용 경로도 동일한 route 집합을 사용한다. 별도 4개 검사나 누락 route는 없다.
+- 변경 파일: docs/CURRENT_WORK_STATE.md(14-54 추가), docs/RESUME.md(낡은 포인터 및 잘못된 수량 정정), docs/WORK_LOG.md(본 항목 append).
+- 기준 HEAD SHA: 829b07f38382ec5ef158e1c404b60fad0b04f0fd.
+- 상태 문서 커밋: 6835db1a4b17881dcbb9aa7236b387fdcc1e2506; 재개 문서 커밋: 2a488071fde325c1a8448cf1f4fdc2ab3a4917f8; WORK_LOG 커밋은 이 기록 직후 생성된다.
+- 검증: GitHub 공식 소스·테스트 assertion 정적 대조. 기준 HEAD #3512 / 52057777080 completed/success 확인. 문서 변경 후 새 HEAD CI, APK·실기기 UI 검증은 미확인.
