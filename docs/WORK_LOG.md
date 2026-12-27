@@ -21581,3 +21581,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: `.substringAfter("${targetDomain}에서는")`로 바꿔 `${targetDomain}`가 실제 Kotlin 문자열 보간으로 처리되게 했다. 제품 코드 변경 없음.
 - 결과 커밋: `8d11dd5b62d8e89041beaefc92522c8fd204d779`.
 - 검증 상태: run 3978은 compile error로 실패. 수정 후 최신 HEAD CI 대기. APK 패키징 미실시.
+
+
+### 2026-12-27 22:42:12 KST — 저근거 순서형 metric 테스트 기대값을 전문 근거량 표현에 동기화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — DraftAssessmentBankTest 회귀 테스트만 수정.
+- 대형 모듈: ACTIVE Draft 검사별 저근거 서술 검증.
+- 작은 세부 모듈: `sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern`, `lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory`, `limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric`.
+- 이유: run 3981 (`52116750252`)에서 저근거 ordinal professional 문구가 근거량/분모를 포함하는 metric-specific 요약으로 바뀐 이후 기존 테스트가 과거 `확인 가능한 N개 응답` 및 `응답이 적어` 문구를 기대해 실패했다. route 120/127/128은 이제 ordinal family에 속하므로 해당 metric 테스트 분기도 이를 반영해야 한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `8d11dd5b62d8e89041beaefc92522c8fd204d779`.
+- 변경: 전문 저근거 기대 문구를 `점수화된 경험 빈도 지표는 N/전체개이며, 중앙 응답 범주는` 및 `근거가 적어 영역 전체를 대표하지 않으며`로 갱신하고, ordinal route 집합에 120/127/128을 추가했다. 제품 코드·측정·점수 변경 없음.
+- 결과 커밋: `c0da04ad80e79dbef612be7407a6263a18db1054`.
+- 검증 상태: 테스트 저장 완료. run 3981은 아래 추가 실패 확인 중이며 최신 HEAD CI 대기. APK 패키징 미실시.
