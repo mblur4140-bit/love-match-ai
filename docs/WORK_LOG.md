@@ -22130,3 +22130,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 중앙 범주 검증을 새 독자용 문장 `중앙 응답 범주가 2로 나타났습니다.`에 맞췄다. 중앙값 산출 및 근거 범위 검증은 그대로 유지했다.
 - 결과 커밋: `${tw.result.commit_sha}`.
 - 검증 상태: 테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:10:26 KST — 공감 리포트의 일반·전문 장면 검증 분리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 공감 능력 검사 전문·일반 리포트(134) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 공감 영역의 장면 도입 및 전문판 공유 장면 처리.
+- 작은 세부 모듈: `DraftAssessmentBankTest.empathyDiscomfortAndCopingDomainsRetainDistinctScenesAndMeanings`, `AssessmentNarrativeStoryIntegrationTest.empathyEmotionBoundaryTitleMatchesItsNarrativeSceneInBothReports`.
+- 요청/이유: 전문판 장면을 완결형 문장으로 바꾸면서 기존 테스트가 일반판과 전문판에 동일한 쉼표형 장면이 나타나야 한다고 가정하던 것을 확인했다. 두 보고서의 문장 구조 차이를 반영해 검증을 분리한다.
+- 수정 파일: `${draftPath}`, `${narrativePath}`.
+- 기준 SHA: `${head}`.
+- 변경: 일반판은 기존 장면 도입을 그대로 검증하고, 전문판은 각 장면이 완결형 문장으로 한 번씩만 나타나는지 검증한다. 공감 불편감과 감정 구분·대처 자원 두 영역의 구분 및 제목-본문 정합성은 유지한다.
+- 결과 커밋: `${nw.result.commit_sha}` (통합 테스트 커밋; Draft bank 테스트 커밋 `${dw.result.commit_sha}`).
+- 검증 상태: 테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
