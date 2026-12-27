@@ -686,3 +686,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 서버 변경: `supabase/migrations/20261227020000_fix_public_ad_runtime_config_permissions.sql`. 공개 RPC wrapper를 SECURITY DEFINER로 실행하고 anon/authenticated 실행 권한을 명시해 제한된 private helper 호출이 일반 사용자 정책 조회를 차단하지 않도록 한다.
 - 영향: 광고 OFF일 때 정책 조회가 성공하면 검사 결과 및 보관함의 전문 리포트를 보상 없이 열 수 있다. 광고 ON일 때 기존 매 열람 보상 정책은 유지한다.
 - 검증: Android 접근 게이트 회귀 테스트 추가. CI 및 운영 Supabase migration 적용/실 RPC/실기기 확인은 대기.
+
+
+### 2026-12-27 — 전문 리포트 광고 정책 RPC의 만료 세션 갱신 연결
+
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)의 전문 리포트 탭; 관리자페이지(7)의 광고 설정 저장.
+- 대형 기능 모듈: Supabase 인증 세션을 사용하는 광고 런타임 정책 조회·관리자 설정 저장.
+- 작은 세부 모듈: `AdRuntimeConfigApi.post`, `AdRuntimeConfigApi.refresh`, `AdRuntimeConfigApi.adminUpdate`, `SupabaseConnection.authorizedRequest`.
+- 구현 파일: `app/src/main/java/com/lovematchai/AdRuntimeConfig.kt`; 테스트: `app/src/test/java/com/lovematchai/AssessmentReportAdGateTest.kt`.
+- 연결 근거: 관리자/회원의 `SupabaseConnection`에는 refresh-token callback이 연결되어 있지만 기존 광고 RPC만 직접 access token을 사용했다. 광고 RPC를 공통 인증 재시도 경로로 전환해 만료 401 후 세션 갱신과 1회 재시도를 수행한다.
+- 검증: 401→refresh→200 및 정상 200 무갱신 테스트 2개 추가. CI 대기; 운영 DB 변경 및 실기기 검증 미수행.
