@@ -17970,3 +17970,32 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `dd7ae043d30077b0dfbaebd223b439e672c5df4d`.
 - 결과 커밋 SHA: `211da3255f212050feca52d802fbfc5aa5ab1e52`.
 - 검증 상태: 테스트 기대 문구 수정 반영. 재실행 CI 대기.
+
+
+## 2026-12-27T11:02:44+09:00 KST — 네 번째 검사군별 읽기 프레임 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 수면·음주·섭식 검사에서 서로 다른 측정 개념과 안전/맥락 경계를 검사별 구성에 반영한다.
+- 변경 내용: route 126 수면은 잠들기/유지·리듬·회복감·낮 기능, route 127 음주는 빈도·양·상황·조절·다음 날 영향과 안전 확인 분리, route 128 섭식은 식사 리듬·감정·외부 단서·조절·안전 확인 분리를 강조하는 일반/전문 프레임을 추가했다. 각 검사의 실제 기간·척도와 비진단 한계를 함께 안내한다.
+- 기준 HEAD SHA: `373212df7078774e9afcdc5ee64f12bb38cc21fd`.
+- 결과 커밋 SHA: `5898f0478514201f8d900287617d94238dd00a8f`.
+- 검증 상태: 소스 반영. CI 확인 전.
+
+## 2026-12-27T11:02:44+09:00 KST — 네 번째 검사군 리포트 설계 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentBankTest.fourthDraftReportGroupDistinguishesSleepAlcoholAndEatingPatterns
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: route 126/127/128의 검사별 서술 초점과 전문 측정 설명을 회귀 테스트로 고정한다.
+- 변경 내용: 수면·음주·섭식 세 검사의 일반 읽기 프레임, 전문 측정/안전 해석 및 일반·전문 구분을 확인하는 테스트를 추가했다.
+- 기준 HEAD SHA: `5898f0478514201f8d900287617d94238dd00a8f`.
+- 결과 커밋 SHA: `18252fd2ec04d513956bd928ab6464f11232b593`.
+- 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
