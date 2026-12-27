@@ -24486,3 +24486,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: #4421 / 52184537022 source/test SHA 42e776f4a5aa88305664c81fe780e9726e4fb8da job 161369615748 completed/success, :app:testDebugUnitTest BUILD SUCCESSFUL (1m 46s) 확인. #4419 / 52184463563 역시 #4417과 같은 공감 과거 exact 문구 1건 실패(626개)였으며 최종 CI에서 해소. 미검증 42개 전체 사람 수준 감사, 그래프·실기기 명시.
 - 기준 HEAD: f3dc98d18bb782e76824225576b528b14d769b27; 결과 문서 커밋: 39c32a412923d9e6ae02eea834b00c640a45faf7.
 - 검증: 제품 코드 및 전체 단위 테스트 성공, 문서 전용 HEAD의 CI 별도. APK 미실시.
+
+
+### 2026-12-28 08:03:54 KST — NBTI 및 사이코패시 종합 해석 정밀화
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE NBTI·사이코패시 일반/전문 리포트 및 신규 보관 리포트
+- 대형 모듈: 종합 서술; 작은 세부 모듈: oneStageSpecializedSynthesis, nbtiSynthesisDistinguishesNeutralFromOppositeDirectionsAtTheSameMean, psychopathySynthesisSeparatesOppositeLensesWithoutInferredMotives
+- 변경 파일: app/src/main/java/com/lovematchai/OneStageAssessment.kt, app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt, docs/WORK_LOG.md
+- 이유/변경: NBTI 중앙 평균을 실제 양방향 선호 또는 조율 능력으로 단정하지 않고, 전문판에 실제 중립/양방향/한 방향+중간/일치 분포를 구별. 일반판의 네 축 문장을 짧은 독립 문장으로 개선. 사이코패시 전문판은 자신의 목적·감정 반응, 보상·충동의 서로 반대인 수준 조합에 구체적 독립 해석을 추가. 원인·진단·범죄성·위험도 단정 금지 및 근거량 게이트 유지. 일반판 문장 명료화, 점수·질문·저장 변경 없음. 동일 평균 반사실 및 대비 반전 fixture 추가.
+- 기준 HEAD: 2f8453d51a00d04bda1dea639b8a5e38054a25d4; 결과 source/test 커밋: b51fcdd34e91fc5a2e70e3781125fead35552d24.
+- 검증: 기존 질문 의미/분기/테스트 정적 대조. 신규 push CI 대기. APK 없음.
