@@ -696,3 +696,13 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구현 파일: `app/src/main/java/com/lovematchai/AdRuntimeConfig.kt`; 테스트: `app/src/test/java/com/lovematchai/AssessmentReportAdGateTest.kt`.
 - 연결 근거: 관리자/회원의 `SupabaseConnection`에는 refresh-token callback이 연결되어 있지만 기존 광고 RPC만 직접 access token을 사용했다. 광고 RPC를 공통 인증 재시도 경로로 전환해 만료 401 후 세션 갱신과 1회 재시도를 수행한다.
 - 검증: 401→refresh→200 및 정상 200 무갱신 테스트 2개 추가. CI 대기; 운영 DB 변경 및 실기기 검증 미수행.
+
+
+## 2026-12-27 — 리포트 시그니처 히어로 카드 시각 구조
+
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)의 일반·전문 리포트 상세.
+- 대형 기능 모듈: 공통 리포트 첫 화면 및 개인 패턴 시그니처 아트워크.
+- 작은 세부 모듈: `NeonReportOverview`, `NeonSignatureArtwork`, 네온 배경 Canvas 레이어.
+- 구현: `NeonAssessmentDesign.kt`의 기존 제목+소형 심벌 패널을 검사별 21종 벡터 작품을 크게 배치하는 시그니처 카드로 교체. 다크 네이비 그라데이션, 컬러 글로우, 곡선 궤적, 입자, 빛나는 테두리 및 응답 링을 결합했다. 일반/전문 결과 화면과 보관함 상세가 공유하는 공통 컴포넌트이므로 세 진입 경로에 동일 적용된다.
+- 데이터 경계: 배경 아트는 검사별 시각 언어를 식별하는 작품이며 점수·위험도·개인 수치로 오인되지 않게 한다. 기존 검사별 art 키, 응답 수·완료율·샘플 표시 및 비진단 안내를 그대로 유지한다.
+- 검증: 기존 `NeonSignatureArtworkTest`의 21개 고유 벡터 경로 유효성 테스트가 아트워크 원본을 검증한다. 새 레이아웃 변경의 CI 및 기기 렌더링 검증은 별도 대기.
