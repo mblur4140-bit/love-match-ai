@@ -150,6 +150,95 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(result.professionalText.contains("영역 간 월간 빈도 범주 대비"))
     }
 
+    @Test fun reviewedBurnoutReportUsesRoleGatedOrdinalFacetMedians() {
+        val test = DraftAssessmentBank.byRoute(125)!!
+        val answers = frequencyContrastAnswers(
+            test,
+            higherDomain = "에너지 고갈과 회복 지연",
+            lowerDomain = "심리적 거리와 참여 저하"
+        )
+        val result = DraftAssessmentEngine.analyze(
+            test, answers, selectedContext = "직장·일"
+        )
+
+        assertEquals("직장·일", result.selectedContext)
+        assertTrue(result.generalText.contains("역할 내 경험 빈도 범주 대비"))
+        assertTrue(result.generalText.contains("에너지 고갈과 회복 지연"))
+        assertTrue(result.generalText.contains("심리적 거리와 참여 저하"))
+        assertTrue(result.professionalText.contains("주된 역할 맥락 내 빈도 범주 대비"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(result.professionalText.contains("순서형"))
+        assertTrue(result.professionalText.contains("직업 적합성"))
+        assertFalse(result.generalText.contains("직장·일"))
+    }
+
+    @Test fun reviewedBurnoutFrequencyContrastRequiresValidRoleAndEvidence() {
+        val test = DraftAssessmentBank.byRoute(125)!!
+        val answers = frequencyContrastAnswers(
+            test, "에너지 고갈과 회복 지연", "심리적 거리와 참여 저하"
+        )
+
+        val missingRole = DraftAssessmentEngine.analyze(test, answers)
+        assertFalse(missingRole.generalText.contains("역할 내 경험 빈도 범주 대비"))
+        val invalidRole = DraftAssessmentEngine.analyze(
+            test, answers, selectedContext = "잠깐 맡은 일"
+        )
+        assertFalse(invalidRole.generalText.contains("역할 내 경험 빈도 범주 대비"))
+
+        val equalAnswers = frequencyContrastAnswers(test, null, null)
+        val equalResult = DraftAssessmentEngine.analyze(
+            test, equalAnswers, selectedContext = "학업·훈련"
+        )
+        assertFalse(equalResult.generalText.contains("역할 내 경험 빈도 범주 대비"))
+
+        val partialAnswers = answers.toMutableList()
+        test.questions.filter {
+            it.domain == "심리적 거리와 참여 저하"
+        }.take(3).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(
+            test, partialAnswers, selectedContext = "돌봄·가족 책임"
+        )
+        assertFalse(partialResult.generalText.contains("역할 내 경험 빈도 범주 대비"))
+        assertFalse(partialResult.professionalText.contains("주된 역할 맥락 내 빈도 범주 대비"))
+    }
+
+    @Test fun reviewedBurnoutFrequencyContrastRejectsTiedAndPolarizedFacets() {
+        val test = DraftAssessmentBank.byRoute(125)!!
+        val answers = frequencyContrastAnswers(
+            test, "에너지 고갈과 회복 지연", "심리적 거리와 참여 저하"
+        ).toMutableList()
+        val cognitiveHigh = frequencyContrastAnswers(
+            test, "집중과 사고 조절의 어려움", null
+        )
+        test.questions.filter {
+            it.domain == "집중과 사고 조절의 어려움"
+        }.forEach { question ->
+            val index = test.questions.indexOf(question)
+            answers[index] = cognitiveHigh[index]
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(
+            test, answers, selectedContext = "가사·일상 운영"
+        )
+        assertFalse(tiedResult.generalText.contains("역할 내 경험 빈도 범주 대비"))
+
+        val polarizedAnswers = frequencyContrastAnswers(
+            test, "에너지 고갈과 회복 지연", "심리적 거리와 참여 저하"
+        ).toMutableList()
+        val firstEnergyQuestion = test.questions.indexOfFirst {
+            it.domain == "에너지 고갈과 회복 지연"
+        }
+        polarizedAnswers[firstEnergyQuestion] = frequencyContrastAnswers(
+            test, "심리적 거리와 참여 저하", "에너지 고갈과 회복 지연"
+        )[firstEnergyQuestion]
+        val polarizedResult = DraftAssessmentEngine.analyze(
+            test, polarizedAnswers, selectedContext = "기타 지속적으로 맡고 있는 역할"
+        )
+        assertFalse(polarizedResult.generalText.contains("역할 내 경험 빈도 범주 대비"))
+        assertFalse(polarizedResult.professionalText.contains("주된 역할 맥락 내 빈도 범주 대비"))
+    }
+
     @Test fun reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
