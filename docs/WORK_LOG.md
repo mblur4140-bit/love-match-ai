@@ -23003,3 +23003,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 9d6b23a052f7ec2242fd5c862c821120a9aba481.
 - 결과 커밋: 10e115888de0e1850982e1f0feece3e1f1ec58f3.
 - 검증 상태: 테스트 수정 저장 성공. 수정 SHA의 CI 결과 대기 중. #4184는 테스트 실패이며 성공으로 간주하지 않는다. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:20:11 KST — NBTI 선호축 Q&A에 실제 중앙 기준점 스펙트럼 재사용
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → NBTI 전문 리포트.
+- 대형 기능 모듈: 선호축 시각화 재사용.
+- 작은 세부 모듈: NeonReportVisuals.PreferenceSpectrum 가시성 internal로 조정.
+- 변경 파일: app/src/main/java/com/lovematchai/NeonReportVisuals.kt.
+- 변경 이유: Q&A 카드에서 선호축 위치를 일반 진행 막대로 표시하면 양극 선호의 중앙점과 좌우 방향이 오해될 수 있다.
+- 변경 내용: 기존 결과 화면에서 사용하던 중앙 기준점·좌우 라벨이 있는 PreferenceSpectrum 컴포저블을 전문 Q&A에서도 재사용할 수 있도록 private에서 internal로 변경했다. 시각 계산·점수는 변경하지 않았다.
+- 기준 커밋: f6404f44311e266205e226f8640b2ce12fcb37c4.
+- 결과 커밋: ecc35008b85c761077c631f0750af374ac039fa8.
+- 검증 상태: 접근 범위 변경 저장 성공. 전체 컴파일·단위 테스트는 최신 CI에서 확인 예정. APK 패키징 및 실기기 QA 미수행.
