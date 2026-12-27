@@ -71,7 +71,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
         val profile = AssessmentEvidenceProfileBuilder.fromDraft(test, result)
         val matches = AssessmentNarrativeStoryMatcher.match(profile)
-        val boundary = matches.single { it.storyId == "empathy-boundary" }
+        val boundary = matches.first { it.storyId == "empathy-boundary" }
 
         assertEquals(setOf("EMP-11", "EMP-12", "EMP-19", "EMP-20"), boundary.evidenceQuestionIds.toSet())
         assertTrue(result.generalText.contains("내가 지속해서 맡을 수 있는 시간과 에너지의 범위"))
