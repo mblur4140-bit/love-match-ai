@@ -17492,3 +17492,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 커밋: aa3534e02c2221aebf5e3f98bc6340b8ec722f19, 92e547e2a84dcdff8eb62ca88741266a1217f892, b0cf8798563fe021e80037dc132095e2217ca8e2, f19766e246b2fa96d271f88b75c4a770ae5e122a, 0c4eb9378cc7de25f1e94ec927bd42064241c017, 424be6ef46a3c1eccd65a7e0b1f99d2147aab8ae, 78a4bfe77e7df0310cf87bded8adaa91ec767bec, 8fd84a4d45b76854536cf8396d3995bd29f8d1ac, 042d9980808d34a43fd1130e467ac87d4c966f65, 8971cae5780d056a7c3149a37b5823e4314f55d6, f4095768670e56b63913ac4fd7e4ee336ad32ad9, 9dac30f8797c1f44070db9b81d0d1baa7e9bfb49.
 - 검증 경과: 직전 통합 CI #3218 / 52035741329는 해당 시점 소스·테스트 SHA에 대한 실행 대기/진행 상태였으며, 최종 결과는 아직 확인하지 않았다. 이번 3차 커밋 이후에는 더 최신 SHA의 CI가 필요하다. 테스트 성공을 미리 주장하지 않는다.
 - Android APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 10:22:13.887 KST — 광고 런타임 RPC 세션 자동 갱신 적용
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11)의 전문 리포트 탭; 관리자페이지(7)의 광고 설정 저장
+- 대형 기능 모듈: 광고 런타임 설정 조회·저장 및 인증 세션 갱신
+- 작은 세부 모듈: AdRuntimeConfigApi.post, AdRuntimeConfigApi.refresh, AdRuntimeConfigApi.adminUpdate, SupabaseConnection.authorizedRequest
+- 변경 파일: `app/src/main/java/com/lovematchai/AdRuntimeConfig.kt`
+- 사용자 요청/이유: 운영 로그에서 광고 설정 RPC의 토큰 만료 401/PGRST303 경로가 확인되어, 광고 OFF에서도 정책 확인 실패로 전문 리포트가 차단될 수 있는 세션 만료 처리 결함을 수정한다.
+- 변경 내용: 광고 설정 조회 및 관리자 저장 RPC를 모두 `SupabaseConnection.authorizedRequest` 경로로 통일했다. 401이면 기존 refresh-token 기반 세션 갱신 콜백을 실행하고 새 access token으로 요청을 한 번 재시도한다. HTTP 연결은 성공·실패 모두 disconnect하며 오류 상태 코드와 응답 본문을 보존한다.
+- 기준 HEAD SHA: `aa981943643a687e5e7e7be42541d128c5f8816f`.
+- 결과 커밋 SHA: `f2073ca14c3f6852ab7dc5299794b04fda87afe7`.
+- 검증 상태: GitHub 저장 확인. 단위 테스트 추가 및 해당 결과 CI 검증은 아직 수행 전이다. 운영 DB 변경, APK 빌드 및 실기기 확인은 수행하지 않았다.
