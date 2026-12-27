@@ -428,8 +428,11 @@ class ProfessionalReportInsightsTest {
         assertTrue(panicInsight.evidenceNote.contains("점수화 근거 12개"))
 
         assertEquals(3, traumaInsight.measures.size)
+        assertEquals(
+            setOf("원치 않는 기억과 재경험", "회피와 거리두기", "경계·각성과 일상 영향"),
+            traumaInsight.measures.map { it.title }.toSet()
+        )
         assertTrue(traumaInsight.comparison.contains("원치 않는 기억과 재경험"))
-        assertTrue(traumaInsight.comparison.contains("회피와 거리두기"))
         assertTrue(traumaInsight.comparison.contains("경계·각성과 일상 영향"))
         assertTrue(traumaInsight.evidenceNote.contains("점수화 근거 11개"))
         assertTrue(traumaInsight.evidenceNote.contains("맥락 1개"))
