@@ -21694,3 +21694,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: run 3987/3988 성공, 42개 2차 출력 검수, route 120/127/128 중앙값 정합성 수정, 임시 harness/Gradle stdout 제거를 완료로 기록했다. 다음 작업을 21개 검사별 대중 질문 3개와 기존 facet/metric/meaning/tag의 측정 근거 대조로 갱신했다. 특별 발견 전수 판정과 실제 Android 화면 QA는 미완료로 유지했다.
 - 결과 커밋: 4eb878819dddef5d7e7d99b6160e4551eeb5ef74.
 - 검증 상태: 문서 저장 완료. 최신 HEAD CI 예정. APK 패키징/실기기 QA 미실시.
+
+
+### 2026-12-27 22:57:39 KST — 리포트 부제 정제 코드의 Kotlin 줄바꿈 문법 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), Draft 18개 일반·전문 리포트.
+- 대형 모듈: DraftAssessmentScoring generalNarrative / professionalNarrative.
+- 작은 세부 모듈: buildString 내부 제목·부제 append 구문.
+- 사용자 요청/이유: 문장력·반복성 개선 검토 중 최신 HEAD CI run 3999 (`52118704176`)에서 부제 출력 수정 구문의 Kotlin 컴파일 오류를 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: `37d13bc02bb870a77d0b3c8f973823f6fd567706`.
+- 변경: 문자열 안에 잘못 삽입된 literal `\\n`을 실제 소스 줄바꿈으로 복원하고, `append("\\n$it")` 등 Kotlin 문자열 이스케이프는 유지했다. 의미/문장 내용은 변경하지 않았다.
+- 결과 커밋: `1633f2934dd8523a982ef2452288349ab2ca74a7`.
+- 검증 상태: run 3999는 해당 두 구문의 syntax error로 실패. 수정 후 최신 HEAD CI 재실행 대기. APK 패키징 미실시.
