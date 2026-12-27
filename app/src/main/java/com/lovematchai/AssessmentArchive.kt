@@ -96,7 +96,7 @@ internal fun assessmentArchiveCanPersist(report: ArchivedAssessmentReport): Bool
 
 private fun jsonStrings(values: List<String>) = JSONArray().apply { values.forEach { put(it) } }
 private fun JSONArray.strings(): List<String> = (0 until length()).map { getString(it) }
-private fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
+internal fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
     .put("version", 1).put("id", id).put("route", route).put("title", title).put("art", art)
     .put("createdAt", createdAt).put("answered", answered).put("total", total)
     .put("preview", preview).put("sample", sample)
@@ -111,7 +111,7 @@ private fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
             .put("ordinalSignal", s.ordinalSignal ?: JSONObject.NULL)
             .put("evidenceIds", jsonStrings(s.evidenceIds))) }
     })
-private fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
+internal fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
     require(getInt("version") == 1)
     val rows = getJSONArray("sections")
     return ArchivedAssessmentReport(
