@@ -26,18 +26,19 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `579ddaa7ac913501ca3f406af1c8334831a7f035` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `f1b4ac5c8fcab698dae923e73182e72786ebf549`).
+- 마지막 확인 live HEAD: `1c3f9d9639ebef6c829368c9f9fbafb7b3451a4b` (마스터 계획 갱신 커밋; 최신 앱/테스트 코드 SHA는 `8c8a05a58880aa92e171a7567758225152d9db29`).
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
-- 안전 확인 3종의 미우려·우려·미확정 분리, 미우려 응답 전달, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
-- 최신 리포트 변경: context-only 7문항 응답별 서술, ACTIVE Draft 18종 그래프 데이터 정합성 전수 테스트, 안전 확인 3문항의 3상태 분리, 검사 문항 설계 순서에 따른 본문 섹션 정렬. 세부는 CURRENT_WORK_STATE 14-14 및 WORK_LOG 최신 항목을 따른다.
+- 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
+- 메타 재언급 금지 공통 서술기와 21개 회귀 가드 변경의 최신 코드 SHA `8c8a05a58880aa92e171a7567758225152d9db29`는 #3188 / `52034745167` in_progress, 직전 테스트 문법 보정 SHA `b43d90473225ea5f28069d5519c36095301ee2f4`는 #3187 / `52034715962` in_progress. 둘 다 완료 전 성공으로 간주하지 않는다.
+- 최신 리포트 변경: context-only 7문항 맥락 서술, Draft 18종 그래프 데이터 정합성, 안전 확인 3문항 3상태 분리, 검사 설계 순서에 따른 본문 섹션 정렬, 검사·질문·답변 과정을 재인용하는 메타 서술 제거 1차 반영. 세부는 CURRENT_WORK_STATE 14-17 및 WORK_LOG 최신 항목을 따른다.
 - 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 route 123 및 교차 감사는 재사용하고, 현재 진행·수정·CI 상태는 `docs/CURRENT_WORK_STATE.md` 14절을 기준으로 한다.
+ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 검사를 마친 사실을 알고 있으므로 검사·질문·답변·응답 과정을 다시 언급하지 않고, 분석 결과의 의미를 직접 서술한다. 현재 진행·수정·CI 상태는 `docs/CURRENT_WORK_STATE.md` 14-17절을 기준으로 한다.
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
@@ -47,11 +48,11 @@ ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 rout
 
 ## 다음 실행 순서
 
-1. live branch HEAD와 해당 SHA의 push CI를 확인한다. docs-only 커밋의 CI를 source/test SHA의 CI와 혼동하지 않는다.
+1. live branch HEAD와 해당 SHA의 push CI를 확인한다. #3187/#3188의 고정 SHA별 결과를 확인하고 docs-only 커밋과 source/test SHA를 혼동하지 않는다.
 2. 프로필 생명주기 감사는 완료 상태다. 상세 근거는 `docs/CURRENT_WORK_STATE.md` 11절을 확인한다.
 3. ACTIVE 리포트 다듬기 1차 3단계는 완료 상태다. route 123의 대비 문장 수정과 회귀 테스트, ACTIVE 21 및 연계 리포트 교차 감사의 근거는 `docs/CURRENT_WORK_STATE.md` 12절을 확인한다.
 4. 사용자 확정 우선순위: ACTIVE 21개 검사 전체의 일반·전문 리포트 전수 완결을 먼저 수행한다. 12절의 route 123 및 기존 교차 감사 결과는 재사용하고 이미 완료된 검토를 반복하지 않는다.
-5. 리포트 전수 완료 조건은 CURRENT_WORK_STATE 13절 및 AI_WORK_RULES.md의 “리포트 우선 완결 게이트”를 따른다. 완료 전에는 인증·푸시·프로필 등 공통 기반과 나머지 검사/페이지 감사로 넘어가지 않는다.
+5. 리포트 전수 완료 조건은 CURRENT_WORK_STATE 13절 및 AI_WORK_RULES.md의 “리포트 우선 완결 게이트”를 따른다. 현재는 메타 재언급 금지 적용 후 남은 Planner/Draft/OneStage 원문을 직접 고치고, 일반·전문 정보 깊이와 벡터 그래프의 설명 가치를 강화한다. 완료 전에는 비리포트 감사로 넘어가지 않는다.
 6. 직전 공통 기반 변경: SHA 4803e76f28583c5d88ca91a569776e90ec2cd5b3의 run #2982 success; SHA 76710c5aa391d592fde1cab4ae75d680a3be6324의 run #2984 failure(테스트 async 스코프 컴파일 오류); 수정 SHA 10d5ce74cf62c62c2a8a47f22650e78814912882의 run #2988 / 52019531041은 마지막 확인 시 in_progress. 리포트 우선 단계 중에는 이 CI 결과 확인 외에 비리포트 작업을 보류한다.
 
 ## 최신 감사 추가 사항
