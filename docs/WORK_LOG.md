@@ -22498,3 +22498,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 저근거 테스트의 고정 “점수화된 경험 빈도 지표는…” 문형을 근거 수와 중앙 범주 검증으로 바꾸고, 자원 지표 테스트도 특정 평균 문형 대신 자원 지표명·평균·실제 수치 보존을 확인한다.
 - 결과 커밋: `3a175214827b1a50a47d42479397da9cce7ffaea`.
 - 검증 상태: 최신 CI run 4126은 앞선 보간 오류 수정 이후 실행 중이었으며, 이 테스트 후속 커밋의 CI 재확인이 필요하다. APK 패키징 없음.
+
+
+### 2026-12-28 01:07:24 KST — 전문 측정 요약 주제어 조사 보간 컴파일 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalDomainEvidenceSummary`의 metric-first/coverage-first 구조.
+- 사용자 요청/이유: run 4126에서 한국어 조사 앞의 `$metric의`가 Kotlin 문자열 보간에서 잘못된 식별자로 해석되는 컴파일 오류를 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `fe15bcf738d3d42e0dfda243bf427a2667215d40`.
+- 변경: `$metric의`를 `${metric}의`로 명시해 Kotlin 보간 경계를 고쳤다. 문장 의미·수치 계산은 변경하지 않았다.
+- 결과 커밋: `1fa3ffd1646dc0f93ed1f9c8c3f6f12d6183558e`.
+- 검증 상태: run 4126 / `52134865154`는 해당 컴파일 오류로 failed. 최신 수정 커밋 CI 재실행 대기. APK 패키징 없음.
