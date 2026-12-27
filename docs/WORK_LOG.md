@@ -20848,3 +20848,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 47b0a1f5432e3dc09c272c0e1212984627061987.
 - 결과 커밋: bbf2c02d104a4deb2600ef4f73d95249e7ee2baf.
 - 검증 상태: 테스트 저장 성공. CI 실행 및 결과 확인 전.
+
+### 2026-12-27 19:23:35 — 우울·불안 리포트 카드의 순서형 범주 데이터 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 추가 검사 결과 화면 — DraftAssessmentScreen의 리포트 카드 생성.
+- 대형 기능 모듈: ACTIVE 21개 리포트 결과·보관·시각화 데이터.
+- 세부 모듈: DraftAssessmentScreen의 ArchivedReportSection 구성.
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt.
+- 사용자 요청/이유: route 118/119의 비등간격 빈도 범주를 중앙값으로 해석하도록 교정한 뒤, 보관 리포트 카드가 평균 신호를 계속 노출하거나 순서형 지표임을 누락하지 않도록 데이터 전달을 맞춘다.
+- 변경 요약: route 118/119에서 일반 카드의 평균값 줄과 signal 평균을 제외하고 ordinalDraftDomainMedian을 ordinalSignal로 전달한다. 일반 카드에 순서형 안내를 추가하고 전문 카드도 동일한 5단계 순서형 빈도 범주로 설명한다.
+- 기준 커밋: 8627cfe4192d2fde36742070d31a04308ea1c294.
+- 결과 커밋: 13409aa928663d60cfd273a57692edcf8a27e1ba.
+- 검증 상태: 소스 저장 성공. 시각화 연결 회귀와 CI 확인 전.
