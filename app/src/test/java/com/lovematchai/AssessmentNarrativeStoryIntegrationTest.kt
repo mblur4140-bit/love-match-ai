@@ -351,6 +351,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("사회불안장애 진단"))
         assertFalse(result.professionalText.contains("평균은"))
         assertFalse(result.professionalText.contains("평균만으로"))
+        assertFalse(result.professionalText.contains("평균"))
     }
 
     @Test fun reviewedSocialAnxietyImpactContrastRequiresEvidenceAndUniqueEndpoints() {
@@ -432,6 +433,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("PTSD 진단"))
         assertFalse(result.professionalText.contains("평균은"))
         assertFalse(result.professionalText.contains("평균만으로"))
+        assertFalse(result.professionalText.contains("평균"))
     }
 
     @Test fun reviewedTraumaImpactContrastRequiresBothContextGates() {
@@ -544,6 +546,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("중앙 응답 범주는"))
         assertFalse(result.professionalText.contains("평균은"))
         assertFalse(result.professionalText.contains("평균만으로"))
+        assertFalse(result.professionalText.contains("평균"))
         assertTrue(result.professionalText.contains("성격 유형 확정"))
     }
 
