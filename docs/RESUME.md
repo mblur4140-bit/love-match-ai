@@ -261,3 +261,14 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 후속 코드·테스트 수정 HEAD `25dba8a29cadaf34983f84c8c627937f18f58ded`의 #3298 / `52039231031`은 마지막 확인 시 in_progress. #3292 / `52039051335`도 이전 문서 HEAD에서 in_progress였으므로 최신 코드 판정에 사용하지 않는다.
 - 다음 행동: #3298 완료 로그를 확인한다. 남은 `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`가 실패하면 임시 route 진단 출력을 통해 동일한 일반/전문 본문을 만드는 검사 ID를 특정하고 전문 보고서의 고유 근거·측정 설명을 보완한다. 이후 진단 출력 제거와 회귀 CI 재검증.
 - 광고 OFF 코드가 실제 회원 기기에서 작동하는 최종 확인은 앱 업데이트 배포 후 수행한다. 운영 DB 변경, APK 패키징, 실기기 검증은 하지 않았다.
+
+
+## 2026-12-27 검사별 일반 리포트 구성 개선 재개 포인터
+
+- 최신 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-25.
+- 사용자 기준: 기존 서술방식은 유지하고, 검사별 구성·해석 초점을 설계해 단계적으로 변경한다.
+- 1차 적용: route 118 우울감·기분 변화, route 119 불안·걱정, route 130 외상 후 스트레스 반응에 일반 읽기 프레임과 전문 측정 구조/해석 범위를 추가했다. 기존 영역 문단·서술기·그래프 구조는 유지.
+- 코드 커밋: `a8279ebf4c822dda2b48e6504c3bca1aea3db121`; 회귀 테스트 커밋: `1db26cfee5c2ec22148366e2f268c508748d46cb`.
+- CI blocker: #3298 / `52039231031`은 447 tests 중 2 failures. `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`와 `contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices`를 원인별로 해결한다. 새 코드/테스트 HEAD CI는 아직 확인하지 않았다.
+- 다음 행동: 새 테스트 CI 확인 → 두 실패 route/문구 진단 및 수정 → 다음 route 120 OCD, 121 사회불안, 122 애착을 각기 다른 설계로 개선.
+- 운영 DB 변경·APK 패키징·실기기 UI 검증은 수행하지 않았다.
