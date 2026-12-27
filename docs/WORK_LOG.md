@@ -19918,3 +19918,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 커밋: `6f2b2761a7cf74a4028e4c3f8716297fe36ce121`.
 - 후속 CI: `52073350300` (현재 조회 기준 `in_progress`). 완료 전 성공으로 간주하지 않는다.
 - 검증 상태: 실패 원인과 수정 내용을 코드·테스트에 반영. 최신 CI 결과 대기. APK packaging·실기기 렌더링 없음.
+
+
+
+## 2026-12-27 16:11:11 KST — CURRENT_WORK_STATE 14-72 최신 CI 수정 상태 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 현재 리포트 작업 묶음 상태 문서.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 전수 감사.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-72절.
+- 사용자 요청/이유: 최신 테스트 실패 원인, 후속 수정, 검증 대기 상태를 다음 작업에서 정확히 이어간다.
+- 변경: run `52073039031`의 2개 실패 원인과 route 135 문구 보완, NBTI 근거 수 테스트의 데이터 기반 수정, 최신 CI `52073350300` 대기 상태를 기록했다.
+- 기준 HEAD: `b8c9b1775a54a474323f4302eb7780ea0b83f40a`.
+- 결과 커밋: `249a2dbf66880f2663c532cebd9a0dd783104ed5`.
+- 검증 상태: 문서 저장 확인. 최신 CI 진행 중.
