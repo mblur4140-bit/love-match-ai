@@ -22144,3 +22144,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 일반판은 기존 장면 도입을 그대로 검증하고, 전문판은 각 장면이 완결형 문장으로 한 번씩만 나타나는지 검증한다. 공감 불편감과 감정 구분·대처 자원 두 영역의 구분 및 제목-본문 정합성은 유지한다.
 - 결과 커밋: `${nw.result.commit_sha}` (통합 테스트 커밋; Draft bank 테스트 커밋 `${dw.result.commit_sha}`).
 - 검증 상태: 테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:12:49 KST — 21개 검사 42개 실제 생성 본문 문장력 감사 harness 재실행
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트(114–116, 118–135) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage 3개 + Draft 18개 검사 일반/전문 본문 생성 경로 감사.
+- 작은 세부 모듈: 임시 `ReportTextAuditDumpTest.dumpRepresentativeReportsForAllTwentyOneAssessments`.
+- 요청/이유: 전문판 장면·측정 문장 구조 개선 후 실제 생성 경로의 42개 본문을 다시 읽어 도입·문장 호흡·전문 정보 역할·검사별 목소리를 검수한다. 이전 감사 harness는 전문판 refactor 이전 출력이므로 현재 출력으로 대체 확인한다.
+- 임시 수정 파일: `${auditPath}`, `${gradlePath}`.
+- 기준 SHA: `${head}`.
+- 변경: 대표 합성 fixture로 21개 검사 일반·전문 각 1개씩 총 42개 본문을 생성해 CI stdout에 출력하도록 임시 테스트와 `showStandardStreams` 설정을 추가했다. 제품 코드·문항·점수·데이터는 변경하지 않는다.
+- 검증 범위/한계: 합성 fixture의 대표 출력만 확인하며 모든 응답 조합이나 실제 회원 개인화 품질을 입증하지 않는다. 출력 수집 후 임시 테스트와 Gradle 설정을 반드시 제거하고 clean HEAD CI를 재검증한다. APK 패키징 없음.
+- 결과 commits: harness `${auditCreate.result.commit_sha}`, stdout 설정 `${gradleWrite.result.commit_sha}`.
+- 검증 상태: 임시 감사 harness 저장. 42개 출력 수집 및 문장력 판정 대기.
