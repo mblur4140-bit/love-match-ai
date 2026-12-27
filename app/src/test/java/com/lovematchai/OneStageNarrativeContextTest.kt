@@ -35,9 +35,25 @@ class OneStageNarrativeContextTest {
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
         assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
         assertTrue(result.professionalText.contains("주의 유지: 같은 기준으로 산출한 3개 지표는 0.00~4.00 범위"))
+        assertTrue(result.professionalText.contains("점수화된 자기보고 항목 3개의 평균은 1.33/4입니다."))
+        assertFalse(result.professionalText.contains("실행 부담은 낮은 편이에요."))
+        assertFalse(result.professionalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertEquals(1, Regex("주의 유지: 같은 기준으로 산출한").findAll(result.professionalText).count())
         assertFalse(result.professionalText.contains("주의 유지: 3개 응답은"))
         assertFalse(result.professionalText.contains("\${domain.domain}"))
+    }
+
+    @Test
+    fun nbtiProfessionalDomainsUseMeasurementEvidenceInsteadOfRepeatingGeneralContext() {
+        val questions = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+        val answers = questions.map { question ->
+            question.choices.indexOfFirst { it.signal == question.choices.first().signal }
+        }
+        val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
+
+        assertTrue(result.generalText.contains("사람들과 이야기를 나누는 시간과 혼자 생각을 정리하는 시간은 서로 다른 방식으로 에너지를 채워 줍니다."))
+        assertFalse(result.professionalText.contains("사람들과 이야기를 나누는 시간과 혼자 생각을 정리하는 시간은 서로 다른 방식으로 에너지를 채워 줍니다."))
+        assertTrue(result.professionalText.contains("점수화된 6개 항목을 기준으로 산출했습니다."))
     }
 
     @Test
@@ -97,6 +113,8 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("상대의 감정 신호를 알아차리고 반응하는 과정이 비교적 자연스럽게 나타납니다."))
         assertTrue(result.generalText.contains("대화의 오해를 줄이는 데 보탬"))
         assertFalse(result.generalText.contains("잠시 확인하고 묻는 행동이 관계를 이해하는 데 도움이 될 수 있습니다."))
+        assertTrue(result.professionalText.contains("점수화된 선택 항목 3개의 평균은 0.00/4입니다."))
+        assertFalse(result.professionalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 뚜렷하지 않았습니다."))
     }
 
     @Test
