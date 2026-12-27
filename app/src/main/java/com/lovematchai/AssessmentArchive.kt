@@ -369,7 +369,7 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
         NeonReportSectionFrame(index, accent) {
             NeonResponseMeter(section.title, section.answered, section.total, accent)
             section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
-            section.signal?.takeIf { it.isFinite() && it in 0.0..4.0 }?.let {
+            reportSectionSignal(record, section)?.let {
                 NeonVectorMeter((it/4.0).toFloat(),accent,cells=16)
             }
             val reportLines = if (professional) {
