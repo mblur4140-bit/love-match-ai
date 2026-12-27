@@ -21960,3 +21960,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 일반 근거 문구 하나를 찾던 assertion을 네 축 각각의 근거 항목 수가 출력되는지 확인하도록 바꿨다. 척도 검증은 문장 내 위치·괄호 배치가 아닌 실제 `-2~+2 척도` 단위 표기 존재 여부를 확인하도록 정합화했다. 점수·척도·생산 문장은 변경하지 않았다.
 - 결과 커밋: `5790d8903ada007c451f4b310a52311430198e71`, `8300bee2dd65f5b79e7f3abf754deda615516a1d`.
 - 검증 상태: assertion 정합화 저장 완료. 최신 CI 대기. APK 패키징 없음.
+
+
+### 2026-12-27 23:37:59 KST — Draft 초기 4개 검사 도입부를 생활 장면 중심으로 차별화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트(118–121) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 18개 공통 일반·전문 리포트 서술 생성기.
+- 작은 세부 모듈: `DraftAssessmentScoring.assessmentSpecificReadingFrame`의 route 118–121 일반판 도입부.
+- 사용자 요청/이유: 실제 42개 출력의 일반판 도입 문장을 비교한 결과, 우울·불안·강박·사회불안 4개가 모두 여러 영역을 열거한 뒤 '서로 다른 장면'을 구분하는 유사한 2문장 전개를 사용했다. 첫 문장 반복과 추상적 나열을 줄이고 검사 주제별 생활 진입점을 만든다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `77db8364c625fe4f975dc5f41f4389373b0853e1`.
+- 변경: 118은 하루의 시간 흐름, 119는 머릿속 걱정과 몸의 긴장, 120은 확인·정돈의 구체적 일상 장면, 121은 회의 발언과 여러 사람의 시선이라는 사회적 상황 대비로 도입을 분리했다. 검사 의미·측정 문항·점수·안전 경계는 변경하지 않았다.
+- 회귀 테스트: 기존 route 118 문구 기대값을 새 도입으로 갱신하고, 118–121 네 검사에 서로 다른 생활 장면 진입 문구가 실제 일반 리포트에 생성되는지 테스트를 추가했다.
+- 결과 커밋: `bedd35c13e2f350ba5355402c3e94cf1a8b6517d`, `5d4586ade423c855ab0c78fe3c3d3a6994b8e120`.
+- 검증 상태: 생산 문장·회귀 테스트 저장 완료. CI 대기. APK 패키징 없음.
