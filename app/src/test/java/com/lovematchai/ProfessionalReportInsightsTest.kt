@@ -30,6 +30,35 @@ class ProfessionalReportInsightsTest {
         disclaimer = "자기이해 참고 자료"
     )
 
+    private fun itemEvidence(
+        id: String,
+        facet: String,
+        score: Double?,
+        meaning: String = "SYMPTOM_EXPERIENCE",
+        metric: String = "FREQUENCY",
+        timeframe: String = "최근 한 달",
+        contextTags: List<String> = listOf("self_report", "daily_function"),
+        semanticTags: List<String> = listOf("response.high_endorsement"),
+        safetyConcern: Boolean = false
+    ) = ArchivedAnswerEvidence(
+        questionId = id,
+        domain = facet,
+        prompt = "검증용 응답 문항",
+        selectedTexts = listOf("선택 내용은 서술에 직접 인용하지 않음"),
+        selectedScores = listOfNotNull(score),
+        interpretedScore = score,
+        metric = metric,
+        meaning = meaning,
+        timeframe = timeframe,
+        facetId = facet,
+        facetLabel = facet,
+        contextTags = contextTags,
+        semanticTags = semanticTags,
+        polarity = "UNASSESSED",
+        evidenceWeight = 1.0,
+        safetyConcern = safetyConcern
+    )
+
     @Test
     fun catalogContainsExactlyThreeUniqueQuestionsForEachOfTwentyOneTests() {
         assertEquals(21, ProfessionalReportQuestionCatalog.byRoute.size)
@@ -294,6 +323,78 @@ class ProfessionalReportInsightsTest {
             .single().none { it.title == "범위 밖" })
     }
 
+
+    @Test
+    fun applicationQuestionUsesItsOwnAnswersAndShowsQuestionScopedMeasures() {
+        val evidence = listOf(
+            itemEvidence("STR-09", "대처 자원과 회복 여지", 3.0, meaning = "PERSONAL_RESOURCE"),
+            itemEvidence("STR-10", "대처 자원과 회복 여지", 4.0, meaning = "PERSONAL_RESOURCE"),
+            itemEvidence("STR-11", "대처 자원과 회복 여지", 3.0, meaning = "PERSONAL_RESOURCE")
+        )
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(124, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+
+        assertTrue(insight.personalAnswer.contains("높은 응답 범주 3개"))
+        assertTrue(insight.personalAnswer.contains("대처 자원과 회복 여지"))
+        assertEquals(1, insight.measures.size)
+        assertEquals("대처 자원과 회복 여지", insight.measures.single().title)
+        assertTrue(insight.evidenceNote.contains("점수화 근거 3개"))
+    }
+
+    @Test
+    fun applicationNarrativeChangesWhenTheSelectedResponsePatternChanges() {
+        val high = (9..11).map { number ->
+            itemEvidence("STR-$number", "대처 자원과 회복 여지", 4.0, meaning = "PERSONAL_RESOURCE")
+        }
+        val low = (9..11).map { number ->
+            itemEvidence(
+                "STR-$number", "대처 자원과 회복 여지", 0.0,
+                meaning = "PERSONAL_RESOURCE",
+                semanticTags = listOf("response.low_endorsement")
+            )
+        }
+        val highAnswer = ProfessionalReportInsightBuilder.build(
+            record(124, emptyList()).copy(answerEvidence = high)
+        )[2].personalAnswer
+        val lowAnswer = ProfessionalReportInsightBuilder.build(
+            record(124, emptyList()).copy(answerEvidence = low)
+        )[2].personalAnswer
+
+        assertTrue(highAnswer.contains("높은 응답 범주 3개"))
+        assertTrue(lowAnswer.contains("낮은 응답 범주 3개"))
+        assertFalse(highAnswer == lowAnswer)
+    }
+
+    @Test
+    fun panicAndTraumaQuestionTwoRetainLimitedEvidenceWithoutInventingPatterns() {
+        val panic = listOf(
+            itemEvidence("PAN-01", "갑작스러운 신체·감정 반응", 3.0),
+            itemEvidence("PAN-16", "회복과 일상 영향", null, meaning = "CONTEXT_ONLY",
+                metric = "CONTEXT", semanticTags = listOf("response.not_scored")),
+            itemEvidence("PAN-17", "갑작스러운 신체·감정 반응", 2.0, metric = "DURATION")
+        )
+        val trauma = listOf(
+            itemEvidence("TR-00", "외상 경험 맥락", null, meaning = "CONTEXT_ONLY",
+                metric = "CONTEXT", semanticTags = listOf("response.not_scored")),
+            itemEvidence("TR-03", "원치 않는 기억과 재경험", 3.0),
+            itemEvidence("TR-07", "회피와 거리두기", 3.0)
+        )
+        val panicInsight = ProfessionalReportInsightBuilder.build(
+            record(129, emptyList()).copy(answerEvidence = panic)
+        )[1]
+        val traumaInsight = ProfessionalReportInsightBuilder.build(
+            record(130, emptyList()).copy(answerEvidence = trauma)
+        )[1]
+
+        listOf(panicInsight, traumaInsight).forEach { insight ->
+            assertTrue(insight.personalAnswer.contains("직접 점수화된 응답"))
+            assertTrue(insight.personalAnswer.contains("반복 패턴이나 원인으로 확대 해석하지"))
+            assertTrue(insight.comparison.contains("비교"))
+            assertTrue(insight.measures.isEmpty())
+            assertTrue(insight.evidenceNote.contains("맥락 1개"))
+        }
+    }
 
     @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
