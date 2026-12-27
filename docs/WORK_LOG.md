@@ -16875,3 +16875,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `aa44ee8c03fcf038c78295c765d98e4cf1f45d50`.
 - 결과 커밋 SHA: `92102ce1f68fc4275f5469c451e5eb511d848432`.
 - 검증 상태: 문장 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 앞선 PAN-17 source/test SHA `753fe3a29b552413344a3e58526b2f7130eae345`의 run #3114는 completed/success. 맥락 응답 일괄 수정 SHA `881b40480041e44e1ffb00c0a201f1e3cc37df84`의 #3118은 마지막 확인 시 in_progress였다.
+
+
+## 2026-12-27 09:03:41.492+09:00 KST — BIP-17 응답별 시간 관계 테스트 기대 문구 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.contextOnlyNarrativesRespectNoEventAndUncertainResponses BIP-17 cases
+- 사용자 요청/이유: BIP-17 응답 의미를 유지하면서 선택지 원문을 재인용하지 않는 문장으로 검증한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 선택지 원문과 겹치지 않도록 source 문장을 “한 시기에 함께 나타났다”, “서로 다른 시기로 나뉘었다”로 수정한 데 맞춰 표 기반 테스트의 general/professional 기대 문구를 갱신했다. 미발생·미확정 및 선택지 재인용 방지 assertion은 유지했다.
+- 기준 HEAD SHA: `2741774468bc131672a1c559c24cafb5bf1ab675`.
+- 결과 커밋 SHA: `c6559e41cf1a3493681f164958c849c27ed7504e`.
+- 검증 상태: 테스트 기대 문구 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 관련 source SHA `92102ce1f68fc4275f5469c451e5eb511d848432`의 run #3120은 마지막 확인 시 in_progress였다.
