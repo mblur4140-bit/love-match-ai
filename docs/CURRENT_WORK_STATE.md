@@ -1681,3 +1681,11 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 코드·테스트 SHA `62a957551b179fff94f5c2d0061c5926b82e0417`의 #4163 / 52143478202 completed/success, job 161237616585 canonical source·Gradle :app:testDebugUnitTest 성공, BUILD SUCCESSFUL in 1m 57s. 이전 감사 #4162 / 52142913835 completed/success, 대표 합성 42개 로그 직접 수집. WORK_LOG 완전 append-only 유지, 임시 테스트 404 확인 및 app/build.gradle.kts 기준 blob 복원 일치 확인.
 - `docs/REPORT_DISCOVERY_MATRIX.md` 6절에 21개 모두의 일반/전문 실제 대표 문장 길이, 장면/전문 정보의 차이·반복·측정 경계 및 후속 작업을 명시했다. 테스트 성공은 전체 사람 검수·모든 조합·실제 화면 QA 완료가 아니다. 새 도입 10 facet 및 BIP 교정 후 42개 전량을 재수집하지 않았다.
 - NEXT ACTION: 최신 문서 HEAD CI 확인 → 118–121의 질문·선택지·metric/meaning에 맞춘 구체적 일반 facet 목소리, 124–130/132/135의 반복 및 OneStage 전문판 분포 문장 반복 개선 → 42개 대표 본문 재수집 및 그래프-본문 의미 대조. 질문/태그 보완은 특정 발견의 부족 근거를 입증할 때만. APK, 실제 Android 화면·실기기 QA는 별도 미검증. 비리포트 영역 보류.
+
+
+### 14-111. 2026-12-28 02:20:04 KST — OneStage 세 전문 분포의 반복 구조와 공통 경계 정리
+
+- 기준 HEAD `1a0a92c7d19d534497c6d3c3bde6dbd0079e1d69` #4164 / 52143924807 in_progress, 이전 소스 #4163 / 52143478202 completed/success. 42개 감사 매트릭스 및 이전 작업 로그를 보존했다.
+- #4162 실제 대표 출력 중 NBTI 전문 4개, ADHD 전문 6개, 사이코패스 성향 전문 4개 영역에서 동일값에도 0폭 범위/평균/집중형/일관성/해석 경계를 반복. OneStage 다중 영역 전문 경로의 동일값은 측정값·근거 수를 한 문장으로 표현하고 검사별 공통 해석 경계는 한 번만 표시. 비균일 실제 범위·평균·분포, 맥락 대비 및 기존 단일 영역과 Draft 경로는 유지했다.
+- 변경: AssessmentNarrativeInsightComposer.compose 및 OneStageNarrativeContextTest의 실제 3개 은행 균일·혼합 fixture. 질문, 채점, 안전 안내, 일반판, 기존 기록, 그래프, APK 미변경.
+- NEXT ACTION: 새 HEAD CI 확인 → 이전 14-110의 나머지 Draft 118–121/124–130/132/135 문장 검수 → 42개 전체 최신 대표 본문 및 그래프 의미 검수. APK·실기기 미수행.

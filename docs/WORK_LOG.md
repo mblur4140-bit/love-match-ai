@@ -22820,3 +22820,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_21_EXECUTION_PLAN.md` → `0b6b4db30d2e7944051bd40bf5d39a1be93bb5d0`
   - `docs/WORK_LOG.md` 본 항목 append-only.
 - 검증 상태: 소스 CI 성공, 문서 갱신 HEAD CI는 별도 확인. 수정 후 42개 전량 재수집, 실제 Android 그래프·실기기 QA 및 APK 미실시. 전문/일반 전체 완료를 선언하지 않음.
+
+
+### 2026-12-28 02:20:04 KST — OneStage 다중 영역 전문 분포와 공통 해석 경계 반복 정리
+
+- 작업자: ChatGPT. 앱 페이지: NBTI(114)·ADHD(115)·사이코패스 성향(116) 전문 리포트, 내 리포트(11) 신규 결과. 대형 모듈: 리포트 문장력 게이트; 세부 모듈: AssessmentNarrativeInsightComposer.compose, OneStageNarrativeContextTest.multiDomainProfessionalDistributionDoesNotRepeatZeroWidthRangesAndSharedLimits, CURRENT_WORK_STATE 14-111와 RESUME.
+- 요청/이유: 사용자 다섯 우려 및 #4162의 42개 실제 대표 출력 중 OneStage 3종 전문판에서 0폭 범위/평균/형태/일관성/주의 문구 반복 확인. 측정값·근거 수를 한 문장으로 제공하고 공통 해석 한계는 검사별 한 번만 표시; 비균일 분포, 맥락 대비, 단일 영역, Draft, 일반판, 질문·채점·안전·저장·그래프는 유지. 실제 3개 은행 균일/혼합 회귀 추가.
+- 기준 SHA `1a0a92c7d19d534497c6d3c3bde6dbd0079e1d69`. 정확한 변경 경로·결과 blob:
+  - `app/src/main/java/com/lovematchai/AssessmentNarrativePlanner.kt` → `f1732df4e677d4fe97228b6ca0f42e0b1892df01`
+  - `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt` → `5551f447d64d11c089e56004cebe3d980860fe44`
+  - `docs/CURRENT_WORK_STATE.md` → `0cc20bf87eec28c823abee80b46195edfff3f1d7`
+  - `docs/RESUME.md` → `78531440478838d93a07d299b446a0e7278983f7`
+  - `docs/WORK_LOG.md`: 본 항목 append-only.
+- 검증: 이전 source #4163 success, 문서 #4164 진행 중, 신규 SHA CI 미확인. 3종 변경 전 실제 출력 대조 및 정적 확인; APK·실기기·42개 수정 후 최종 검수 미수행.

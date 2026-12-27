@@ -142,6 +142,18 @@ internal object AssessmentNarrativeInsightComposer {
             Candidate(insight, facet, pattern, signals)
         }.sortedByDescending { it.pattern.signalRange ?: 0.0 }.take(if (professional) profile.facets.size else 3)
 
+        // The three OneStage reports already state each domain's mean separately.
+        // A shared measurement boundary is more useful than repeating the same
+        // qualification after every distribution paragraph.
+        val oneStageSharedBoundary = if (professional && candidates.size > 1) {
+            when (profile.assessmentId) {
+                "assessment-nbti" -> "분포 해석 범위: 각 선호 축의 값은 선택 경향을 보여 줍니다. 실제 선택이 늘 같거나 관계의 결과를 예측한다는 뜻은 아닙니다."
+                "assessment-adhd" -> "분포 해석 범위: 자기보고 실행 경험의 값이 좁게 모여도 실제 행동 전반이 늘 같다는 뜻은 아닙니다. 특정 상황의 원인이나 고정된 특성, 진단을 단정하지 않습니다."
+                "assessment-psychopathy" -> "분포 해석 범위: 행동 선택에 관한 자기보고 값으로 실제 행동 전반을 확정하지 않습니다. 특정 상황의 원인이나 고정된 특성, 위험도를 단정하지 않습니다."
+                else -> null
+            }
+        } else null
+
         val narratives = candidates.map { candidate ->
             val metric = candidate.facet.metric
             val state = candidate.pattern.state
@@ -179,6 +191,18 @@ internal object AssessmentNarrativeInsightComposer {
                 }
                 val sortedSignals = candidate.signals.sorted()
                 val medianCategory = sortedSignals[(sortedSignals.size - 1) / 2].toInt()
+                // Identical values have no width. Report the measured value and
+                // count directly instead of restating a zero-width range, mean,
+                // cluster, and consistency as four nearly identical sentences.
+                if (oneStageSharedBoundary != null && minimum == maximum) {
+                    val concise = when (profile.assessmentId) {
+                        "assessment-nbti" -> "${candidate.signals.size}개 선호 지표가 모두 ${meanText}에 모였습니다."
+                        "assessment-adhd" -> "${candidate.signals.size}개 자기보고 지표가 모두 ${meanText}로 일치합니다."
+                        else -> "${candidate.signals.size}개 행동 선택 지표가 모두 ${meanText}입니다."
+                    }
+                    return@map "${candidate.insight.title}: $concise" +
+                        (contextContrast?.professionalText?.let { " $it" } ?: "")
+                }
                 val distribution = if (ordinalCategories) {
                     "동일한 5단계 ${categoryLabel} 범주에서 ${candidate.signals.size}개 응답은 ${minimum.toInt()}~${maximum.toInt()} 범위에 분포하며, 중앙 응답 범주는 ${medianCategory}입니다."
                 } else {
@@ -253,12 +277,16 @@ internal object AssessmentNarrativeInsightComposer {
                     else ->
                         "${candidate.insight.title}에서 나타난 측정 차이만으로 특정 상황의 원인이나 고정된 특성을 단정할 수 없습니다."
                 }
-                "${candidate.insight.title}: $distribution $shapeText $interpretation" +
+                val facetInterpretation = if (oneStageSharedBoundary != null &&
+                    state == AssessmentFacetPatternState.CONSISTENT_RESPONSES
+                ) interpretation.substringBefore(" 실제 ") else interpretation
+                "${candidate.insight.title}: $distribution $shapeText $facetInterpretation" +
                     (contextContrast?.professionalText?.let { " $it" } ?: "") +
-                    " $interpretationLimit"
+                    (if (oneStageSharedBoundary == null) " $interpretationLimit" else "")
             }
         }
         return narratives + listOfNotNull(
+            oneStageSharedBoundary,
             attachmentAxisNarrative(profile, professional),
             emotionSkillGapNarrative(profile, professional),
             autismTraitImpactDivergence(profile, professional),

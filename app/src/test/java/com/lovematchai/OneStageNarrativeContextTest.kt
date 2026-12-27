@@ -78,6 +78,45 @@ class OneStageNarrativeContextTest {
     }
 
     @Test
+    fun multiDomainProfessionalDistributionDoesNotRepeatZeroWidthRangesAndSharedLimits() {
+        val labels = mapOf(
+            OneStageTestId.NBTI to "개 선호 지표가 모두 ",
+            OneStageTestId.ADHD to "개 자기보고 지표가 모두 ",
+            OneStageTestId.PSYCHOPATHY to "개 행동 선택 지표가 모두 "
+        )
+        labels.forEach { (test, label) ->
+            val questions = OneStageQuestionBank.questions(test)
+            val answers = questions.map { question ->
+                question.choices.indices.maxByOrNull { question.choices[it].signal } ?: -1
+            }
+            val uniform = OneStageScoring.analyze(test, questions, answers)
+            assertTrue(test.name, uniform.domains.size > 1)
+            val distribution = uniform.professionalText.substringAfter("영역 내 분포와 편차\n")
+            assertEquals(test.name, uniform.domains.size,
+                distribution.lineSequence().count { it.contains(label) })
+            assertEquals(test.name, 1, Regex("분포 해석 범위:").findAll(distribution).count())
+            assertFalse(test.name, distribution.contains("범위에 분포하며, 평균은"))
+            uniform.domains.forEach { domain ->
+                val value = String.format(java.util.Locale.US, "%.2f", domain.meanSignal)
+                assertTrue(test.name, distribution.contains("${domain.evidence.size}$label$value"))
+            }
+            assertFalse(test.name, uniform.generalText.contains("분포 해석 범위:"))
+
+            // A nonuniform domain must keep its actual range and spread, rather
+            // than being summarized as though its responses were identical.
+            val varied = answers.toMutableList()
+            val first = questions.indices.first()
+            varied[first] = questions[first].choices.indices.minByOrNull {
+                questions[first].choices[it].signal
+            } ?: -1
+            val mixed = OneStageScoring.analyze(test, questions, varied)
+            val mixedDistribution = mixed.professionalText.substringAfter("영역 내 분포와 편차\n")
+            assertTrue(test.name, mixedDistribution.contains("범위에 분포하며, 평균은"))
+            assertEquals(test.name, 1, Regex("분포 해석 범위:").findAll(mixedDistribution).count())
+        }
+    }
+
+    @Test
     fun lowAdhdSignalsDescribeExistingResourcesInsteadOfPrescribingAccommodations() {
         val result = OneStageScoring.analyze(
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW"), listOf(0, 0, 0)
