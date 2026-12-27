@@ -1,0 +1,519 @@
+// App page: 검사 허브·21개 검사 결과·내 리포트
+package com.lovematchai
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+internal data class PublicReportQuestionSpec(
+    val question: String,
+    val applicationFocus: String,
+    val expertNote: String
+)
+
+internal enum class ProfessionalMeasureKind { SCALE, ORDINAL, SPECTRUM }
+
+internal data class ProfessionalReportMeasure(
+    val title: String,
+    val value: String,
+    val detail: String,
+    val fraction: Float? = null,
+    val kind: ProfessionalMeasureKind = ProfessionalMeasureKind.SCALE,
+    val leftLabel: String? = null,
+    val rightLabel: String? = null,
+    val ordinal: Int? = null
+)
+
+internal data class ProfessionalReportInsight(
+    val questionNumber: Int,
+    val question: String,
+    val personalAnswer: String,
+    val comparison: String,
+    val expertNote: String,
+    val measures: List<ProfessionalReportMeasure>
+)
+
+/** The 63 public expectations are report questions, not new questionnaire items. */
+internal object ProfessionalReportQuestionCatalog {
+    private fun q(question: String, focus: String, expert: String) =
+        PublicReportQuestionSpec(question, focus, expert)
+
+    val byRoute: Map<Int, List<PublicReportQuestionSpec>> = mapOf(
+        114 to listOf(
+            q("내 성향에서 가장 선명하게 드러나는 축은 무엇이고, 네 축이 함께 만들어 내는 나만의 조합은 무엇인가?",
+                "네 축을 한 글자 유형으로만 축약하지 말고 각 선호가 함께 작동하는 장면을 살펴보세요.",
+                "네 축은 서로 다른 선호 차원을 나타냅니다. 한 축의 방향이 다른 축의 강도나 능력을 뜻하지 않으며, 유형은 고정된 정체성보다 현재 응답의 요약으로 읽는 편이 적절합니다."),
+            q("상황에 따라 달라지는 선택과 일관되게 나타나는 선호는 어떻게 구분되는가?",
+                "축 안에서 한쪽 방향이 얼마나 분명한지와 실제 상황에 따라 선택이 달라지는지를 구분해 보세요.",
+                "축별 평균 방향만으로 문항 간 일관성이나 상황별 변화를 확정할 수 없습니다. 항목별 분포가 보존되지 않았다면 안정성·변동성에 관한 결론은 보류해야 합니다."),
+            q("이 선호 조합은 대화, 의사결정, 협업, 계획 방식에서 어떤 장점과 조정 지점을 만들 수 있는가?",
+                "선호를 강점으로 활용할 환경과 다른 방식의 사람과 협력할 때 조정할 지점을 찾아보세요.",
+                "선호는 행동의 가능성을 설명할 뿐 실제 역량이나 관계 성과를 예측하지 않습니다. 환경과 과제 요구에 따라 같은 선호가 장점 또는 조정 과제가 될 수 있습니다.")
+        ),
+        115 to listOf(
+            q("주의력 자체보다, 집중이 잘 이어지는 조건과 끊기는 조건은 어떻게 다른가?",
+                "주의 유지와 흥미·긴급성·환경 단서를 구분해 집중 조건을 조정해 보세요.",
+                "주의 유지의 어려움은 동기 부족이나 게으름과 동일하지 않습니다. 자기보고는 특정 시기의 경험을 요약하며 진단이나 원인 판별을 대신하지 않습니다."),
+            q("일을 시작하고 기억하고 마무리하는 과정에서 가장 큰 병목은 어디에 나타나는가?",
+                "시작·작업기억·정리·전환·마무리 영역을 분리해 실제 부담이 큰 단계를 확인하세요.",
+                "실행 기능은 여러 하위 과정으로 나뉩니다. 서로 다른 과정을 하나의 총점으로 합치기보다 각 단계의 응답 근거와 생활 영향을 따로 읽어야 합니다."),
+            q("일상에서 의지로 버티기보다 어떤 외부 구조·도구·작업 환경이 도움이 될 수 있는가?",
+                "확인된 실행 부담에 맞춰 시각적 단서, 작은 시작 단위, 외부 알림 등 환경 조정을 검토하세요.",
+                "전략은 개인의 실제 생활 조건에 맞게 시험하고 조정해야 합니다. 특정 도구가 효과를 보장한다고 단정할 수 없으며 지속적인 어려움은 전문 평가와 상의할 수 있습니다.")
+        ),
+        116 to listOf(
+            q("대인관계에서 자기 목표·보상 추구·타인 배려·행동 조절 중 어떤 경향이 상대적으로 두드러지는가?",
+                "네 영역을 하나의 위험 점수로 합치지 말고 각각의 응답 강도를 따로 살펴보세요.",
+                "자기중심성, 보상 지향, 냉담성, 충동성은 서로 다른 구성개념입니다. 자체 척도 비율은 문항 범위 안의 위치일 뿐 진단·위험도·일반 인구 백분위가 아닙니다."),
+            q("자기 이익을 추구하는 방식과 타인의 감정을 고려하는 방식은 어떤 조합으로 나타나는가?",
+                "목표 추구와 정서적 고려를 별개의 영역으로 보고 각 결과가 함께 나타나는 방식을 확인하세요.",
+                "한 영역의 높은 응답만으로 공감 능력 전체나 타인을 대하는 실제 행동을 단정할 수 없습니다. 반대 방향의 응답과 구체적인 맥락을 함께 고려해야 합니다."),
+            q("갈등·유혹·즉각적 보상 상황에서 선택을 점검하려면 어떤 기준이 유용한가?",
+                "즉각적 보상과 장기 목표, 상대에게 미치는 영향, 행동 전 멈춤 기준을 함께 점검하세요.",
+                "이 검사는 자기보고 경향을 탐색하는 도구입니다. 범죄성·위험성·타인 위해 가능성이나 미래 행동을 예측하지 않으며 임상적 평가를 대신하지 않습니다.")
+        ),
+        118 to listOf(
+            q("기분 저하와 흥미 감소, 몸의 리듬, 생각, 관계 기능 중 지금 가장 무겁게 나타나는 영역은 무엇인가?",
+                "최근 2주 경험을 영역별로 나누어 현재 생활에서 부담이 큰 부분부터 살펴보세요.",
+                "기분·흥미, 신체 리듬, 생각, 기능은 서로 관련될 수 있지만 한 영역만으로 원인이나 우울장애를 확정할 수 없습니다. 안전 확인은 일반 점수와 별도로 우선 다뤄야 합니다."),
+            q("마음의 변화와 수면·식사·에너지·집중·일상 기능은 어떤 동반 양상을 보이는가?",
+                "정서 경험과 생활 리듬·기능의 동반 여부를 살피되 원인과 결과를 구분하세요.",
+                "동시에 보고된 경험은 동반 양상이지 인과관계의 증거가 아닙니다. 기간, 강도, 기능 손상과 다른 건강 요인은 별도 평가가 필요합니다."),
+            q("현재 부담을 줄이기 위해 일상에서 가장 먼저 살펴볼 회복 지점은 무엇인가?",
+                "생활 기능과 회복을 방해하는 조건을 구체적으로 정리하고 작은 조정부터 선택하세요.",
+                "일상적 자기관리 제안은 전문 치료를 대체하지 않습니다. 안전 우려가 있거나 일상 유지가 어렵다면 신속하게 전문적인 도움을 받아야 합니다.")
+        ),
+        119 to listOf(
+            q("걱정이 커질 때 내 패턴은 생각의 반복, 몸의 경계, 초조, 회피 중 어디에서 가장 두드러지는가?",
+                "걱정의 내용뿐 아니라 몸의 긴장과 회피·일상 영향도 별도로 확인하세요.",
+                "불안은 생각·신체 반응·행동으로 다양하게 나타납니다. 한 가지 반응을 불안의 원인이나 진단으로 단정하지 말고 최근 2주 자기보고 범위에서 해석해야 합니다."),
+            q("불확실한 상황을 만났을 때 걱정과 긴장, 확인·미루기·회피는 어떤 조합으로 나타나는가?",
+                "동일한 빈도 척도 안에서 영역별 차이를 살펴보고 순차적 원인으로 연결하지 마세요.",
+                "걱정, 긴장, 확인, 미루기는 함께 나타날 수 있지만 순서나 인과가 정해져 있지는 않습니다. 각 행동이 실제로 어떤 상황에서 나타나는지 확인하는 것이 중요합니다."),
+            q("걱정을 줄이려는 행동이 오히려 시간·집중·관계에 부담을 주는 지점은 어디인가?",
+                "확인이나 회피가 도움이 되는 순간과 생활을 좁히는 순간을 구분해 보세요.",
+                "확인 행동이 모두 병리적인 것은 아닙니다. 반복성, 통제 가능성, 소요 시간, 기능 영향이 함께 확인될 때 부담의 의미를 더 정확히 판단할 수 있습니다.")
+        ),
+        120 to listOf(
+            q("오염·책임감/확인·침투 사고·대칭/정돈 중 어떤 주제가 가장 큰 생활 부담으로 연결되는가?",
+                "네 주제의 동일 영향 척도와 하루 시간 지표를 분리해 살펴보세요.",
+                "반복 사고·행동의 주제와 생활 부담은 구분해서 봐야 합니다. 꼼꼼함이나 정돈 선호만으로 강박장애를 뜻하지 않으며 임상적 감별은 별도 평가 영역입니다."),
+            q("겉으로 비슷한 반복 행동이라도 그 배경 주제와 부담은 어떻게 다른가?",
+                "행동의 겉모습보다 주제별 불편과 실제 생활 영향을 따로 비교하세요.",
+                "비슷한 행동이 서로 다른 생각·불편과 연결될 수 있습니다. 주제별 응답은 설명의 단서이지 특정 원인이나 진단을 확정하는 증거는 아닙니다."),
+            q("반복 생각이나 행동이 하루 시간과 실제 활동에 미치는 영향은 어느 정도이며, 무엇을 우선 조정할 수 있는가?",
+                "하루 시간 범주와 주제별 영향 점수를 별도 축으로 읽고 생활 차질을 확인하세요.",
+                "시간 범주와 주제별 영향은 서로 다른 측정값입니다. 두 값을 합산하거나 상관·인과로 해석하지 말고, 일상 기능 저하가 크면 전문 평가를 고려해야 합니다.")
+        ),
+        121 to listOf(
+            q("나는 평가받는 상황, 대화, 발표, 신체 반응 중 어떤 사회적 장면에서 가장 큰 부담을 느끼는가?",
+                "평가·대화·발표·신체 반응을 구분해 부담이 큰 장면을 확인하세요.",
+                "사회적 긴장과 내향성은 같은 개념이 아닙니다. 혼자 있는 시간을 선호하는지 또는 그 시간으로 회복하는지는 이 측정만으로 판정할 수 없습니다."),
+            q("긴장이 실제 참여·표현·회피에 연결되는 방식은 상황마다 어떻게 달라지는가?",
+                "같은 영향 척도 안에서 장면별 부담을 비교하되 신체 반응과 회피를 합치지 마세요.",
+                "불편감과 회피는 구분되는 경험입니다. 응답만으로 특정 상황이 회피를 일으킨다고 단정하지 않고, 실제 참여와 기능 영향의 범위를 함께 살펴야 합니다."),
+            q("관계를 유지하면서 부담을 줄이려면 어떤 상황부터 작은 참여 경험을 회복하는 것이 적절한가?",
+                "현재 부담이 확인된 장면 중 스스로 선택할 수 있는 작은 참여부터 검토하세요.",
+                "작은 참여 경험은 선택 가능한 자기조정 아이디어이지 치료 처방이 아닙니다. 속도와 범위는 본인의 안전감과 상황에 맞춰야 합니다.")
+        ),
+        122 to listOf(
+            q("관계에서 가까워지고 싶어 하는 마음과 거리를 두고 싶은 마음은 각각 어느 정도로 나타나는가?",
+                "관계 불안과 친밀감 회피를 두 개의 독립 축으로 따로 살펴보세요.",
+                "애착 불안과 회피는 서로 다른 차원이며 하나의 합성 점수나 단일 유형으로 환원하지 않는 편이 정확합니다."),
+            q("관계 불안과 친밀감 회피가 함께 높거나 서로 다를 때, 관계에서 어떤 긴장과 균형이 생기는가?",
+                "두 축의 조합을 나란히 읽되 실제 관계 사건이나 상대의 반응을 추정하지 마세요.",
+                "두 축의 조합은 관계에서 느끼는 경향을 탐색하는 틀입니다. 특정 관계의 성공·실패나 상대방의 애착 유형을 예측하지 않습니다."),
+            q("연락·갈등·친밀감이 높아지는 순간에 나에게 필요한 소통 방식과 경계는 무엇인가?",
+                "선택한 관계 맥락이 있을 때만 해당 상황을 연결하고, 필요한 거리와 소통을 구체화하세요.",
+                "관계 맥락은 선택된 범위에서만 해석해야 합니다. 안정적인 관계 방식은 고정된 유형이 아니라 경험과 소통에 따라 조정될 수 있습니다.")
+        ),
+        123 to listOf(
+            q("나를 존중하는 힘은 자기 수용, 자기 신뢰, 실수 후 자기 대우, 외부 평가 대응 중 어디에서 가장 잘 드러나는가?",
+                "네 자원 영역을 분리해 자신을 지지하는 방식이 어디에서 확인되는지 살펴보세요.",
+                "자존감은 한 가지 감정이나 단일 점수로 설명되지 않습니다. 자기 수용·신뢰·실수 후 자기 대우·외부 평가 대응은 서로 다른 자원입니다."),
+            q("자신을 긍정적으로 보는 영역과 외부 비교·실수에 흔들리는 영역 사이에는 어떤 차이가 있는가?",
+                "동일한 동의 범주 안에서 영역별 차이와 반대 신호를 함께 살펴보세요.",
+                "한 영역의 긍정 응답이 모든 상황에서 안정된 자기평가를 뜻하지는 않습니다. 세부 근거가 적거나 상충하면 특별한 발견을 억제해야 합니다."),
+            q("실패하거나 평가받는 순간에도 자기 신뢰를 지키기 위해 활용할 수 있는 개인의 자원은 무엇인가?",
+                "반복적으로 확인된 자기 수용과 회복 자원을 실제 상황에서 사용할 수 있는 형태로 바꿔 보세요.",
+                "자원은 결과를 보장하는 성격 특성이 아니라 활용 가능한 출발점입니다. 효과는 실제 상황에서 관찰하고 조정해야 합니다.")
+        ),
+        124 to listOf(
+            q("현재 부담은 요구의 누적, 통제감 부족, 회복 자원, 일상 기능 중 어디에서 가장 뚜렷한가?",
+                "요구와 통제감, 회복 자원, 기능 영향을 서로 다른 영역으로 살펴보세요.",
+                "스트레스 반응은 요구 자체뿐 아니라 통제 가능성, 자원, 환경에 따라 달라집니다. 자기보고만으로 신체 증상의 의학적 원인을 설명할 수는 없습니다."),
+            q("부담이 큰데도 버티게 하는 자원은 무엇이며, 부담 신호와 어떤 대비를 이루는가?",
+                "부담 지표와 회복 자원을 별도 축으로 비교하고 서로 상쇄되는 점수로 합산하지 마세요.",
+                "회복 자원이 높다고 부담이 사라지는 것은 아니며, 두 신호의 공존은 인과관계를 뜻하지 않습니다. 실제로 사용할 수 있는 자원인지 맥락을 확인해야 합니다."),
+            q("내가 바꿀 수 있는 조건과 당장 조정하기 어려운 조건을 나누면 무엇부터 손댈 수 있는가?",
+                "통제감과 예측 가능성, 현재 사용할 수 있는 대처 자원을 기준으로 작은 조정 지점을 찾아보세요.",
+                "통제감 응답이 외부 환경의 객관적 통제 가능성을 입증하지는 않습니다. 개인이 조정할 수 있는 부분과 구조적 지원이 필요한 부분을 구분해야 합니다.")
+        ),
+        125 to listOf(
+            q("소진은 에너지, 일에 대한 거리감, 집중, 감정 조절 중 어디에서 가장 크게 나타나는가?",
+                "네 영역을 같은 빈도 척도 안에서 분리해 현재 소진 경험의 모양을 확인하세요.",
+                "소진 경험은 에너지·거리감·집중·감정 조절 등으로 다르게 나타날 수 있습니다. 피로만으로 번아웃이나 다른 건강 상태를 확정할 수 없습니다."),
+            q("회복 지연과 참여 저하, 집중 어려움은 어떤 조합으로 나타나며 서로 같은 강도로 움직이는가?",
+                "같은 빈도 척도 안의 차이를 확인하되 동시 발생을 원인 관계로 해석하지 마세요.",
+                "휴식 후 회복감과 참여·집중은 구분되는 측정 영역입니다. 자료는 현재 보고된 조합을 보여줄 뿐 회복이 늦어지는 원인을 특정하지 않습니다."),
+            q("현재 역할을 지속하면서 부담을 줄이기 위해 회복·업무 경계·과제 구조 중 무엇을 먼저 조정할 수 있는가?",
+                "선택된 역할 맥락과 실제 기능 부담을 연결해 조정 가능한 경계부터 검토하세요.",
+                "역할 맥락을 선택하지 않았다면 직장이나 직무를 가정해서는 안 됩니다. 업무 조정은 개인 노력만이 아니라 환경과 조직의 조건도 함께 고려해야 합니다.")
+        ),
+        126 to listOf(
+            q("수면 문제는 잠들기·유지, 리듬·환경, 회복감, 낮 시간 기능 중 어디에서 두드러지는가?",
+                "수면 과정과 환경, 주관적 회복감, 낮 기능을 각각 살펴보세요.",
+                "수면의 질은 수면 시간 하나로 대체할 수 없습니다. 잠들기·유지·리듬·회복감·낮 기능은 서로 다른 측면이며 의학적 원인은 이 검사로 판별되지 않습니다."),
+            q("잠을 잔 시간과 실제 회복감·낮 기능은 어떤 차이를 보이는가?",
+                "수면 시간 정보와 주관적 회복감·낮 기능을 다른 지표로 나란히 읽으세요.",
+                "수면 시간과 회복감의 차이는 중요한 관찰 지점이지만, 자기보고만으로 수면 단계나 수면 장애를 진단할 수 없습니다."),
+            q("수면을 방해하는 조건과 회복을 돕는 조건 중 일상에서 먼저 조정할 수 있는 것은 무엇인가?",
+                "응답에서 확인된 리듬·환경 요인과 회복감에 맞춰 작은 생활 조건을 점검하세요.",
+                "수면 위생 조정은 일반적인 자기관리 정보입니다. 지속적이거나 심한 수면 문제, 호흡·통증 등 동반 증상이 있으면 의료 전문가의 평가가 필요할 수 있습니다.")
+        ),
+        127 to listOf(
+            q("음주는 얼마나 자주·얼마나 많이, 어떤 상황과 동기에서 나타나는가?",
+                "빈도·수량·동기·조절·다음 날 영향을 서로 다른 지표로 구분하세요.",
+                "음주 빈도와 1회 음주량은 다른 측정값입니다. 둘을 합산해 위험 등급을 만들지 말고 자기보고 범위와 안전 문항을 따로 해석해야 합니다."),
+            q("음주 빈도·동기·조절 경험 중 어떤 영역이 상대적으로 두드러지며, 생활 차질 발생 횟수는 별도로 어떠한가?",
+                "동일 빈도 척도끼리만 비교하고 생활 차질 횟수는 별도 지표로 유지하세요.",
+                "빈도와 발생 횟수, 수량은 단위가 다르므로 하나의 평균이나 백분율로 합치면 안 됩니다. 임상적 의존 여부는 별도 평가가 필요합니다."),
+            q("음주 다음 날의 회복과 약속·업무·관계 영향에서 가장 먼저 살펴볼 변화는 무엇인가?",
+                "다음 날 영향과 실제 생활 결과, 별도 안전 신호를 우선 확인하세요.",
+                "음주로 인한 기능 영향과 안전 신호는 성향 점수보다 우선할 수 있습니다. 이 결과는 음주장애 진단이나 안전한 음주량을 제시하지 않습니다.")
+        ),
+        128 to listOf(
+            q("식사 리듬과 몸의 신호, 감정, 외부 단서, 제한·조절 경험 중 어떤 패턴이 두드러지는가?",
+                "식사 리듬·신체 신호·감정·환경 단서를 구분해 살펴보세요.",
+                "섭식 경험은 신체 신호, 감정, 환경, 제한 행동 등 여러 측면으로 구성됩니다. 체중이나 외모, 섭식장애 진단을 이 결과에서 추정하지 않습니다."),
+            q("감정이나 주변 환경이 식사 선택과 연결되는 양상은 어떤 차이를 보이는가?",
+                "동일한 빈도 척도의 감정·외부 단서 영역만 비교하고 몸의 신호 자원은 별도로 보세요.",
+                "함께 보고된 감정과 식사 선택은 인과를 입증하지 않습니다. 몸의 신호를 읽는 자원과 안전 관련 응답은 다른 영역과 합산하지 않아야 합니다."),
+            q("식사에서 몸의 신호를 존중하고 일상 균형을 회복하는 데 활용할 수 있는 자원은 무엇인가?",
+                "몸의 신호와 생활 리듬에서 확인된 자원을 비판 없이 관찰하고 일상 균형에 연결해 보세요.",
+                "식사 조정은 개인의 건강 상태와 환경에 맞아야 합니다. 체중 감량이나 제한을 목표로 유도하지 않으며, 안전 우려가 있으면 전문가의 도움을 우선해야 합니다.")
+        ),
+        129 to listOf(
+            q("갑작스러운 신체·감정 반응, 재발 걱정, 회피, 회복 중 어떤 부분이 가장 큰 부담인가?",
+                "신체·감정 반응과 재발 걱정, 회피, 회복을 별도 영역으로 확인하세요.",
+                "공황과 유사한 신체 반응은 여러 원인에서 나타날 수 있습니다. 이 자기보고만으로 의학적 원인이나 공황장애를 판별할 수 없습니다."),
+            q("신체감각을 해석하는 방식과 다시 일어날까 걱정하는 마음은 일상 참여와 어떻게 함께 나타나는가?",
+                "감각 해석·재발 걱정·회피·기능 영향을 각각 읽고 촉발 원인을 추정하지 마세요.",
+                "신체감각 해석과 재발 걱정은 구분되는 경험입니다. 동반 응답만으로 원인이나 사건의 순서를 정할 수 없으며 context-only 정보는 증상 점수에 합산하지 않습니다."),
+            q("불편한 반응이 나타난 뒤 회복과 일상 복귀를 돕는 조건은 무엇인가?",
+                "현재 보고된 회복·생활 영향과 선택된 맥락 안에서 도움이 되는 조건을 찾아보세요.",
+                "회복에 도움이 되는 조건은 개인마다 다를 수 있습니다. 반복되거나 새로운 신체 증상이 있으면 의료적 평가가 필요한지 확인해야 합니다.")
+        ),
+        130 to listOf(
+            q("재경험, 회피, 감정·관계 변화, 경계·각성 중 현재 생활에 가장 크게 연결되는 영역은 무엇인가?",
+                "네 반응 영역을 구분하고 경험 맥락 gate와 안전 안내를 먼저 확인하세요.",
+                "외상 관련 반응은 개인마다 다르게 나타납니다. 자기보고 결과는 외상 후 스트레스 장애 진단이나 사건의 원인을 확정하지 않으며, 사건의 구체 내용을 추측하지 않습니다."),
+            q("경험 맥락이 확인된 범위 안에서, 기억·회피·경계 반응은 어떤 서로 다른 부담을 보이는가?",
+                "맥락 정보와 현재 반응 점수를 분리하고 확인된 영역의 차이만 설명하세요.",
+                "맥락 전용 응답은 증상 점수가 아닙니다. 경험의 세부 내용이나 사건의 원인을 캐묻거나 추정하지 않고, 현재 기능 영향과 안전을 중심으로 읽어야 합니다."),
+            q("현재 일상에서 안전감과 회복 여지를 높이기 위해 어떤 부담을 우선 돌볼 필요가 있는가?",
+                "현재 기능에 영향을 주는 부담과 안전감을 해치는 조건부터 선택적으로 살펴보세요.",
+                "안전과 안정감이 우선입니다. 자기관리 아이디어는 전문적인 외상 치료를 대체하지 않으며, 위기나 심한 기능 저하가 있다면 전문 지원을 연결해야 합니다.")
+        ),
+        131 to listOf(
+            q("기분·에너지·수면 욕구, 생각·말·활동, 자신감·충동 중 어떤 변화 묶음이 함께 나타나는가?",
+                "네 영역의 경험과 주변 관찰, 지속 기간, 생활 영향을 별도 지표로 확인하세요.",
+                "기분 변화만으로 양극성 장애를 판별할 수 없습니다. 변화의 기간·수면 욕구·기능 영향·주변 관찰을 함께 평가하는 전문적인 감별이 필요합니다."),
+            q("변화가 같은 시기에 묶여 나타나는지, 서로 다른 시기에 나타나는지와 지속·반복 양상은 어떠한가?",
+                "시기 맥락, 반복 횟수, 관찰, 지속 기간을 서로 다른 단위로 유지하세요.",
+                "시기 정보와 반복 여부는 정확한 기간이나 횟수와 다릅니다. 기억하기 어려운 값을 임의로 채우지 말고 변화별 시작·종료와 기능 영향을 별도로 기록해야 합니다."),
+            q("변화가 생활에 미치는 영향을 이해할 때 어떤 기록·관찰 정보가 추가로 필요하며, 언제 전문 평가를 고려해야 하는가?",
+                "시점·지속 기간·수면 욕구·기능 영향의 빈칸을 기록하고 전문 평가가 필요한 상황을 확인하세요.",
+                "자기보고는 진단을 확정하지 않습니다. 변화가 뚜렷하거나 수면·판단·기능에 큰 영향을 주면 정신건강 전문가의 평가를 고려해야 합니다.")
+        ),
+        132 to listOf(
+            q("감정 회복, 관계 안정감, 자기 이미지, 충동 조절 중 어떤 경험이 상대적으로 두드러지는가?",
+                "네 영역의 자기기술 응답을 분리해 현재 두드러지는 경험을 확인하세요.",
+                "경계선 성격 특성의 자기보고는 진단이 아닙니다. 감정·관계·자기 이미지·충동 조절은 별개 영역이며 낙인이나 인격 평가로 사용해서는 안 됩니다."),
+            q("네 영역 안에서 반응은 얼마나 일정하며, 어떤 영역의 세부 장면에서 차이가 두드러지는가?",
+                "같은 영역의 반복 근거와 세부 facet 차이를 확인하고 서로 다른 영역의 동시 발생을 추정하지 마세요.",
+                "중앙 범주와 반복 응답은 응답 패턴의 요약입니다. 영역 간 상관이나 원인을 말하려면 별도 설계와 자료가 필요합니다."),
+            q("감정이 크게 올라온 뒤 마음을 가라앉히거나 관계를 이어가는 데 도움이 된다고 느끼는 방법은 무엇인가?",
+                "비점수화 회복 맥락에서 본인이 도움이 된다고 선택한 방법을 참고 정보로 활용하세요.",
+                "선택한 방법은 본인이 도움이 된다고 느끼는 방식이지 실제 효과나 지속성을 입증하는 자료가 아닙니다. 점수·진단·유형 판정에 합산하지 않아야 합니다.")
+        ),
+        133 to listOf(
+            q("내 감정을 알아차리고 이름 붙이는 능력과, 타인에게 실제로 전달하는 능력 사이에 어떤 차이가 있는가?",
+                "알아차림·명명·표현·조절을 단계별로 살펴보고 같은 기술로 뭉치지 마세요.",
+                "감정을 알아차리는 것, 정확한 단어를 찾는 것, 타인에게 전달하는 것은 서로 다른 기술입니다. 한 단계의 강점이 다른 단계를 자동으로 보장하지 않습니다."),
+            q("감정을 잘 이해하지만 표현을 미루는지, 표현은 하지만 세밀하게 구분하기 어려운지 어떤 패턴인가?",
+                "반복 근거가 있는 기술 단계 사이의 간격을 확인하고 소수 응답만으로 격차를 단정하지 마세요.",
+                "기술 간 차이는 상황과 관계의 안전감에 따라 달라질 수 있습니다. 실제 표현을 미루는 이유나 상대의 반응은 이 측정만으로 알 수 없습니다."),
+            q("갈등이나 중요한 대화에서 감정을 더 정확하고 안전하게 전달하려면 어떤 기술을 활용할 수 있는가?",
+                "감정 명명과 직접 표현, 표현 조절 중 현재 연습할 기술을 하나씩 선택하세요.",
+                "감정 표현 기술은 상대의 반응을 통제하는 방법이 아닙니다. 자신의 상태와 요청을 명확히 전달하되 상대의 경계와 대화 안전도 존중해야 합니다.")
+        ),
+        134 to listOf(
+            q("상대의 관점을 이해하는 것, 감정을 함께 느끼는 것, 실제로 돕는 행동은 어떻게 조합되어 있는가?",
+                "관점 수용·정서적 공감·행동을 구분해 각 영역의 조합을 살펴보세요.",
+                "인지적 공감, 정서적 공감, 도움 행동은 서로 관련될 수 있지만 동일한 능력은 아닙니다. 하나의 총점으로 환원하지 않는 편이 유용합니다."),
+            q("타인의 감정에 공감하면서도 정서적으로 압도되지 않고 경계를 지키는 힘은 어떻게 나타나는가?",
+                "불편감·행동 경계·감정 구분·회복 자원을 각기 다른 facet으로 살펴보세요.",
+                "공감이 높다는 것이 감정적 소진을 의미하지는 않으며, 불편감과 경계는 별도 자원입니다. 영역별 근거가 충분할 때만 공존 패턴을 설명해야 합니다."),
+            q("공감 이후 내 감정을 회복하고 상대에게 필요한 도움을 제공하려면 어떤 방식이 적절한가?",
+                "행동·경계·회복 자원에서 확인된 신호를 연결하되 실제 효과를 단정하지 마세요.",
+                "도움 행동과 자기 회복은 함께 고려할 수 있지만 한쪽이 다른 쪽의 원인이라고 볼 수 없습니다. 개인이 선택한 회복 방식과 실제 효과는 구분해야 합니다.")
+        ),
+        135 to listOf(
+            q("사회적 의사소통, 변화 예측, 깊은 관심, 감각 경험 중 나에게 두드러지는 특성 조합은 무엇인가?",
+                "네 특성 영역을 결함 목록이 아닌 서로 다른 정보 처리·환경 경험으로 나누어 보세요.",
+                "자폐 스펙트럼 관련 특성은 사람마다 조합과 지원 필요가 다릅니다. 자기보고 특성만으로 진단을 확정하거나 능력의 우열을 정할 수 없습니다."),
+            q("이 특성은 어린 시절부터 여러 환경에서 이어졌는지, 현재 생활 기능에는 어떤 영향이 있는가?",
+                "발달 맥락과 현재 기능 영향을 별도 항목으로 확인하고 한쪽을 다른 쪽의 증거로 대체하지 마세요.",
+                "발달 시기 정보와 현재 기능 영향은 다른 자료입니다. 진단 평가에는 발달력, 여러 환경의 정보, 기능과 맥락을 종합적으로 확인해야 합니다."),
+            q("나에게 잘 맞는 소통 방식·예측 가능한 환경·감각 조절 조건은 무엇인가?",
+                "응답에서 확인된 소통·예측·관심·감각 영역을 바탕으로 환경 조정 가능성을 살펴보세요.",
+                "환경 조정은 개인의 필요와 선호에 맞춰야 하며 하나의 방식이 모두에게 맞지는 않습니다. 특성을 없애기보다 접근성과 편안함을 높이는 방향이 적절합니다.")
+        )
+    )
+
+    init {
+        require(byRoute.size == 21)
+        require(byRoute.values.sumOf { it.size } == 63)
+        require(byRoute.values.all { it.size == 3 })
+        require(byRoute.values.flatten().map { it.question }.distinct().size == 63)
+    }
+}
+
+internal object ProfessionalReportInsightBuilder {
+    fun build(record: ArchivedAssessmentReport): List<ProfessionalReportInsight> {
+        if (record.preview || record.sample) return emptyList()
+        val specs = ProfessionalReportQuestionCatalog.byRoute[record.route] ?: return emptyList()
+        return specs.mapIndexed { index, spec ->
+            val measures = measures(record)
+            ProfessionalReportInsight(
+                questionNumber = index + 1,
+                question = spec.question,
+                personalAnswer = when (index) {
+                    0 -> personalProfile(record, measures)
+                    1 -> personalContrast(record, measures)
+                    else -> personalApplication(record, spec.applicationFocus, measures)
+                },
+                comparison = if (index == 1) personalContrast(record, measures) else "",
+                expertNote = spec.expertNote,
+                measures = if (index == 1) comparisonMeasures(record, measures) else measures
+            )
+        }
+    }
+
+    private fun measures(record: ArchivedAssessmentReport): List<ProfessionalReportMeasure> {
+        val axes = reportPreferenceAxes(record)
+        if (axes.isNotEmpty()) return axes.map { axis ->
+            ProfessionalReportMeasure(
+                title = axis.title,
+                value = axis.direction,
+                detail = "축 방향 평균 ${String.format(Locale.US, "%+.2f", axis.mean)} · 양극 선호 스펙트럼",
+                fraction = axis.position,
+                kind = ProfessionalMeasureKind.SPECTRUM,
+                leftLabel = axis.left,
+                rightLabel = axis.right
+            )
+        }
+        val oneStage = reportResponseSignals(record)
+        if (oneStage.isNotEmpty()) return oneStage.map { signal ->
+            val percent = (signal.mean / 4.0 * 100.0).roundToInt()
+            ProfessionalReportMeasure(
+                title = signal.title,
+                value = "${String.format(Locale.US, "%.2f", signal.mean)} / 4 · $percent%",
+                detail = "자체 척도 범위 대비 · 점수화 항목 ${signal.answered}개 · 인구 백분위 아님",
+                fraction = (signal.mean / 4.0).toFloat()
+            )
+        }
+        return record.sections.mapNotNull { section ->
+            val metric = section.commonLines.firstOrNull()?.substringBefore(" · ") ?: "자체 척도"
+            val meaning = section.commonLines.firstOrNull()?.substringAfter(" · ", "") ?: ""
+            val title = section.title.substringBefore(" · ")
+            val signal = reportSectionSignal(record, section)
+            if (signal != null) {
+                val percent = (signal / 4.0 * 100.0).roundToInt()
+                ProfessionalReportMeasure(
+                    title = title,
+                    value = "${String.format(Locale.US, "%.2f", signal)} / 4 · $percent%",
+                    detail = "$metric · $meaning · 자체 척도 범위 대비, 인구 백분위 아님",
+                    fraction = (signal / 4.0).toFloat()
+                )
+            } else {
+                val ordinal = reportOrdinalSectionSignal(record, section) ?: return@mapNotNull null
+                ProfessionalReportMeasure(
+                    title = title,
+                    value = "중앙 범주 $ordinal / 4",
+                    detail = "$metric · $meaning · 순서형 범주이며 범주 간 간격은 동일하지 않음",
+                    kind = ProfessionalMeasureKind.ORDINAL,
+                    ordinal = ordinal
+                )
+            }
+        }
+    }
+
+    private fun personalProfile(
+        record: ArchivedAssessmentReport,
+        measures: List<ProfessionalReportMeasure>
+    ): String {
+        if (measures.isEmpty()) return "현재 저장된 결과에서 이 질문에 답할 수 있는 측정값을 확인하지 못했습니다. 근거가 없는 개인 특성은 추정하지 않습니다."
+        return when (record.route) {
+            114 -> "현재 저장된 네 선호 축은 ${measures.joinToString(" · ") { "${it.title.substringBefore(" · ")}: ${it.value}" }}로 나타납니다. 네 축의 조합을 함께 읽되 하나의 축이 전체 성향을 대신한다고 보지는 않습니다."
+            115, 116 -> "현재 확인 가능한 각 영역은 ${measures.joinToString(" · ") { "${it.title}: ${it.value}" }}입니다. 서로 다른 행동 주제를 하나의 종합 점수로 합치지 않고 각각의 응답 강도로 읽습니다."
+            else -> "현재 결과에서 확인되는 영역은 ${measures.joinToString(" · ") { "${it.title}: ${it.value}" }}입니다. 각 수치는 저장된 응답 범위 안의 요약이며, 확인되지 않은 생활 경험까지 뜻하지는 않습니다."
+        }
+    }
+
+    private fun personalContrast(
+        record: ArchivedAssessmentReport,
+        measures: List<ProfessionalReportMeasure>
+    ): String {
+        if (record.route == 114) {
+            return "네 축은 서로 다른 선호 차원이므로 축 사이의 높낮이를 순위처럼 비교하지 않습니다. 현재 보관된 요약에는 문항별 선택 분포가 없어, 같은 축 안에서 상황별 일관성이나 중간 선택 비중까지는 재구성할 수 없습니다."
+        }
+        if (record.route == 122) {
+            return "관계 불안과 친밀감 회피는 독립된 두 축으로 나란히 확인합니다. 한 축을 다른 축에서 빼거나 합산하지 않으며, 두 결과만으로 실제 관계에서의 사건이나 상대 반응을 추정하지 않습니다."
+        }
+        val grouped = record.sections.mapNotNull { section ->
+            val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
+                ?.takeIf { it.size == 2 } ?: return@mapNotNull null
+            val continuous = reportSectionSignal(record, section)
+            val ordinal = reportOrdinalSectionSignal(record, section)
+            when {
+                continuous != null -> Triple(descriptor.joinToString(" · "), section.title.substringBefore(" · "), continuous)
+                ordinal != null -> Triple(descriptor.joinToString(" · "), section.title.substringBefore(" · "), ordinal.toDouble())
+                else -> null
+            }
+        }.groupBy { it.first }
+        val best = grouped.values.filter { it.size >= 2 }
+            .maxByOrNull { rows -> rows.maxOf { it.third } - rows.minOf { it.third } }
+        if (best != null) {
+            val high = best.maxByOrNull { it.third }!!
+            val low = best.minByOrNull { it.third }!!
+            val gap = high.third - low.third
+            val metric = best.first().first
+            if (gap < 0.000001) {
+                return "같은 '$metric' 기준으로 비교 가능한 영역들은 현재 동일한 값으로 나타납니다. 차이가 확인되지 않는다는 점도 결과의 일부이며, 다른 척도와 섞어 순위를 만들지 않습니다."
+            }
+            return "같은 '$metric' 기준에서 ${high.second}은 ${formatMeasure(high.third)}, ${low.second}은 ${formatMeasure(low.third)}입니다. 두 값의 차이는 ${formatMeasure(gap)}이며, 이 비교는 해당 척도 안의 응답 차이만 설명합니다."
+        }
+        if (record.route == 115 || record.route == 116) {
+            return "각 영역은 0–4 자체 응답 척도로 표시되지만 서로 다른 행동 주제를 측정합니다. 나란히 살펴볼 수는 있어도 하나의 총점·위험도·능력 순위로 환산하지 않습니다."
+        }
+        return if (measures.size >= 2)
+            "현재 저장된 결과에는 여러 영역이 있지만, 같은 metric과 해석 의미를 공유하는 비교 집단을 확인하지 못했습니다. 서로 다른 척도를 섞은 차트나 순위는 만들지 않았습니다."
+        else
+            "현재 저장된 근거만으로는 같은 척도 안의 본인 비교를 구성하기 어렵습니다. 비교가 불가능한 부분을 임의의 수치로 채우지 않습니다."
+    }
+
+    private fun comparisonMeasures(
+        record: ArchivedAssessmentReport,
+        measures: List<ProfessionalReportMeasure>
+    ): List<ProfessionalReportMeasure> {
+        if (record.route == 114 || record.route == 122) return measures
+        val grouped = record.sections.mapNotNull { section ->
+            val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
+                ?.takeIf { it.size == 2 } ?: return@mapNotNull null
+            val value = reportSectionSignal(record, section)
+                ?: reportOrdinalSectionSignal(record, section)?.toDouble()
+                ?: return@mapNotNull null
+            Triple(descriptor.joinToString(" · "), section.title.substringBefore(" · "), value)
+        }.groupBy { it.first }
+        val best = grouped.values.filter { it.size >= 2 }
+            .maxByOrNull { rows -> rows.maxOf { it.third } - rows.minOf { it.third } }
+        if (best != null) {
+            val labels = best.map { it.second }.toSet()
+            return measures.filter { it.title in labels }
+        }
+        return measures
+    }
+
+    private fun personalApplication(
+        record: ArchivedAssessmentReport,
+        focus: String,
+        measures: List<ProfessionalReportMeasure>
+    ): String {
+        val evidence = measures.take(3).joinToString(" · ") { it.title }.ifBlank { "현재 확인 가능한 응답 근거" }
+        val caveat = if (record.route in setOf(118, 119, 120, 121, 129, 130, 131, 132, 135))
+            " 증상·발달 특성 관련 자기보고이므로 진단이나 치료 처방으로 해석하지 않습니다."
+        else
+            " 이는 결과를 생활에 적용하기 위한 일반적 점검 방향이며 효과를 보장하지 않습니다."
+        return "$evidence를 출발점으로, $focus$caveat"
+    }
+
+    private fun formatMeasure(value: Double): String =
+        String.format(Locale.US, "%.2f", value)
+
+}
+
+@Composable
+internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, accent: Color) {
+    val n = NeonAssessmentDesign
+    val insights = ProfessionalReportInsightBuilder.build(record)
+    if (insights.isEmpty()) return
+    NeonPanel(accent = accent) {
+        Text("궁금했던 3가지, 내 결과로 답하기", color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text("검사별 대중 기대 질문을 실제 응답 근거와 연결했습니다. 일반 인구 규준이 확인되지 않은 수치는 자체 척도 안의 위치이며, 인구 백분위가 아닙니다.",
+            color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+    }
+    insights.forEach { insight ->
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Color(0xFF101F39), RoundedCornerShape(18.dp))
+                .border(1.dp, accent.copy(alpha = .34f), RoundedCornerShape(18.dp))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("0${insight.questionNumber}", color = accent, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text(insight.question, color = n.ink, fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("내 결과에서 읽히는 점", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(insight.personalAnswer, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp)
+            if (insight.measures.isNotEmpty()) {
+                insight.measures.forEachIndexed { index, measure ->
+                    if (index > 0) HorizontalDivider(color = n.outline.copy(alpha = .55f))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(measure.title, color = n.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f))
+                            Text(measure.value, color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        when (measure.kind) {
+                            ProfessionalMeasureKind.SCALE -> measure.fraction?.let { NeonVectorMeter(it, accent, cells = 14) }
+                            ProfessionalMeasureKind.ORDINAL -> measure.ordinal?.let { NeonOrdinalCategoryMeter(it, accent) }
+                            ProfessionalMeasureKind.SPECTRUM -> {
+                                measure.fraction?.let { NeonVectorMeter(it, accent, cells = 14) }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(measure.leftLabel.orEmpty(), color = n.muted, fontSize = 9.sp)
+                                    Text(measure.rightLabel.orEmpty(), color = n.muted, fontSize = 9.sp)
+                                }
+                            }
+                        }
+                        Text(measure.detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
+                    }
+                }
+            }
+            if (insight.comparison.isNotBlank()) {
+                Text("본인 내부 비교", color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(insight.comparison, color = n.ink, fontSize = 12.sp, lineHeight = 18.sp)
+            }
+            Text("전문 해설", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(insight.expertNote, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+        }
+    }
+}
