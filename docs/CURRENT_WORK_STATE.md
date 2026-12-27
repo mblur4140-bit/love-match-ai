@@ -1514,3 +1514,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 검증 이력: run 3856은 최초 assertion 실패, run 3857/3858은 동일 테스트 assertion 실패, run 3859는 `assertNotNull` 이후 nullable 접근으로 unit-test Kotlin compile 실패. 후속 source SHA `a7ffadd6c75be7bb92f82bb2361058b8270241e5`의 run 3862와 latest HEAD `0161df32c74e6568677a7a4d0f5f7e983dacd241`의 run 3863은 마지막 확인 시 `in_progress`; 성공으로 간주하지 않는다.
 - APK 패키징·실기기 테스트는 수행하지 않았다.
 - 다음 행동: run 3863의 전체 테스트 결과와 해당 assertion을 확인한다. 성공하면 CI/로그 상태를 닫고 ACTIVE 21개 일반·전문 42개 출력의 실제 문장별 특별 발견·근거·중복·제목/본문·그래프 정합성 검수로 돌아간다. 실패하면 해당 CI 로그의 최초 원인만 최소 수정한다.
+
+
+## 14-97. 2026-12-27 21:13:44 KST — 순서형 분포 회귀 수정 CI 성공
+
+- 공식 브랜치: `theme2-current`.
+- 테스트 소스 커밋: `a7ffadd6c75be7bb92f82bb2361058b8270241e5`.
+- 검증: Theme 2 validation run `3862` completed/success. canonical source 검증 및 `:app:testDebugUnitTest` 전체 단위 테스트 단계가 모두 success, Gradle `BUILD SUCCESSFUL`을 확인했다. APK 패키징은 하지 않았다.
+- 해결: 최종 문장 polisher의 `개 응답은` → `개 지표는` 치환에 맞춰 테스트 기대 문구를 수정했고, nullable finding은 `requireNotNull`로 처리했다. 생산 코드·채점·화면 변경 없음.
+- 추가 확인: run `3863`은 SHA `0161df32c74e6568677a7a4d0f5f7e983dacd241`에서 시작된 동일 코드의 검증으로 마지막 확인 시 진행 중. source SHA run 3862는 이미 성공이므로 코드 변경 검증은 통과한 상태이며, 3863 결과는 별도 확인한다.
+- 다음 행동: run 3863의 최종 결과 확인 후 WORK_LOG에 닫는다. 이후 21개 검사 일반·전문 42개 출력의 실제 문장 검수로 재개한다. 기존 테스트 인벤토리(OneStage 17개, 공통 서사 통합 57개 annotation, Planner 26개, Pattern 6개, Draft 18개 검사별 품질 테스트)는 재사용하고 중복 테스트를 만들지 않는다.
+- 미검증: 실제 Android 화면 렌더링·카드 간격·줄바꿈·그래프 가독성, APK 패키징 및 실기기 QA.
