@@ -855,6 +855,43 @@ class DraftAssessmentBankTest {
         assertTrue(partialResult.professionalText.contains("한 개 항목의 점수화 가능한 근거만으로"))
         assertFalse(partialResult.generalText.contains("여러 생활 장면에서의 반복에 관한 동의"))
     }
+
+    @Test fun autismTraitEndorsementAndLowFunctionalImpactAreReportedAsDistinctSignals() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val options = DraftAssessmentEngine.optionsFor(test, question)
+            when {
+                rule.meaning == DraftSignalMeaning.CONTEXT_ONLY ||
+                    rule.meaning == DraftSignalMeaning.SAFETY_CHECK ->
+                    options.indices.firstOrNull() ?: DraftAssessmentEngine.SKIPPED_ANSWER
+                rule.mode == DraftAnswerMode.MULTI_SELECT ->
+                    DraftAssessmentEngine.SKIPPED_ANSWER
+                else -> {
+                    val target = when (question.domain) {
+                        "사회적 의사소통" -> 4
+                        "생활 기능 영향" -> 0
+                        else -> 2
+                    }
+                    val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+                    options.indices.firstOrNull { options[it].score == rawTarget }
+                        ?: DraftAssessmentEngine.SKIPPED_ANSWER
+                }
+            }
+        }
+        val result = DraftAssessmentEngine.analyze(
+            test, answers, selectedContext = test.contextOptions.firstOrNull()
+        )
+
+        assertTrue(result.generalText.contains("특성과 생활 영향의 간격"))
+        assertTrue(result.generalText.contains("사회적 의사소통 특성에 대한 동의는 높은 편"))
+        assertTrue(result.generalText.contains("현재 생활 기능에 미치는 영향은 낮은 편"))
+        assertTrue(result.professionalText.contains("높은 동의 범주(5/5개 점수화 근거)"))
+        assertTrue(result.professionalText.contains("낮은 영향 범주(3/3개 점수화 근거)"))
+        assertTrue(result.professionalText.contains("서로 다른 구성개념과 응답 기준"))
+        assertTrue(result.professionalText.contains("진단 여부나 지원 필요성을 단정하지 않습니다"))
+    }
+
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
         val score = 4.0
         assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.FREQUENCY).contains("자주"))
