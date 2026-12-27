@@ -31,6 +31,111 @@ class DraftAssessmentBankTest {
         assertTrue(professionalHeadings[routes.indexOf(131)].contains("시간"))
     }
 
+    @Test fun actualReadingFramesUseDistinctSecondSentenceStructuresWithoutEditorialRepetition() {
+        val expected = mapOf(
+            118 to "하루가 늘 같은 빛깔인 것은 아니에요.",
+            119 to "걱정이 많다는 말만으로는 그 차이를 알기 어려워요.",
+            120 to "하루에 차지하는 시간 역시 별개의 이야기예요.",
+            121 to "시선이 부담스럽다고 해서 꼭 대화까지 피하는 것은 아니죠.",
+            122 to "두 마음은 한 줄의 양 끝이 아니라 독립된 방향이에요.",
+            123 to "자기 수용과 자기 신뢰, 자기 대우와 비교는 서로 다른 성장의 단서예요.",
+            124 to "할 일이 많다는 사실과 마음을 돌볼 방법이 있다는 사실은 함께 존재할 수 있어요.",
+            125 to "피곤해도 맡은 역할에 마음은 남아 있을 수 있죠.",
+            126 to "밤의 리듬, 아침의 회복감, 낮의 컨디션은 서로 다른 단서예요.",
+            127 to "마시는 날의 수만 같다고 생활에 남는 영향도 같은 것은 아니에요.",
+            128 to "음식이나 몸을 잘하고 못하는 기준으로 판단하려는 이야기는 아니에요.",
+            129 to "발생 빈도, 최고조까지의 시간",
+            130 to "어느 한 모습만으로 그 사람의 전체 경험을 설명할 수는 없습니다.",
+            131 to "한 번의 변화가 오래 이어지는 것과 짧은 변화가 여러 차례 생기는 것은 다릅니다.",
+            Theme2Routes.BPD_TEST to "감정이 출렁인 순간만으로 그 사람을 설명할 수는 없어요.",
+            Theme2Routes.EMOTION_TEST to "반대도 가능해요.",
+            Theme2Routes.EMPATHY_TEST to "그것이 공감의 부족을 뜻하지는 않죠.",
+            Theme2Routes.AUTISM_TEST to "실제 생활에서 얼마나 불편을 느끼는지는 별개의 정보예요."
+        )
+        assertEquals(DraftAssessmentBank.publicRoutes.toSet(), expected.keys)
+        DraftAssessmentBank.tests.forEach { assessment ->
+            val result = DraftAssessmentEngine.analyze(
+                assessment, List(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            )
+            val heading = requireNotNull(DraftAssessmentEngine.reportVoiceHeading(assessment.route, false))
+            val marker = "$heading\n"
+            assertTrue("Missing reading frame for route=${assessment.route}", result.generalText.contains(marker))
+            val frame = result.generalText.substringAfter(marker).substringBefore("\n\n")
+            assertTrue("route=${assessment.route}: $frame", frame.contains(expected.getValue(assessment.route)))
+            assertFalse("route=${assessment.route}: $frame", frame.contains("나누어 살펴봐요") || frame.contains("나누어 이해해요"))
+        }
+    }
+
+    @Test fun professionalReportStatesSharedFrequencyBoundaryOnceWithoutDroppingFacetMeasurements() {
+        val assessment = DraftAssessmentBank.byRoute(119)!!
+        val answers = assessment.questions.map { question ->
+            val options = DraftAssessmentEngine.optionsFor(assessment, question)
+            options.indexOfFirst { it.score != null }.takeIf { it >= 0 } ?: DraftAssessmentEngine.SKIPPED_ANSWER
+        }
+        val report = DraftAssessmentEngine.analyze(assessment, answers)
+        val boundary = "강도나 지속 기간과는 다른 지표입니다."
+        assertEquals("Shared frequency boundary must remain visible once, not repeat in every section",
+            1, report.professionalText.windowed(boundary.length).count { it == boundary })
+        val summarized = report.domains.filter { it.scoredCount >= 3 }
+        assertTrue("Fixture must cover several comparable facets", summarized.size >= 3)
+        assertEquals(summarized.size, report.professionalText.lineSequence().count { it.startsWith("측정 요약: ") })
+        summarized.forEach { domain ->
+            val paragraph = report.professionalText.substringAfter("${domain.domain}에서는\n").substringBefore("\n\n")
+            assertTrue("${domain.domain}: $paragraph", paragraph.contains("${domain.scoredCount}/${domain.total}개"))
+            assertTrue("${domain.domain}: $paragraph", paragraph.contains("중앙") && paragraph.contains("범주"))
+        }
+        report.professionalText.lineSequence().filter { it.startsWith("측정 요약: ") }.forEach {
+            assertFalse(it, it.contains("응답을 보면") || it.contains("값을 종합하면"))
+        }
+    }
+
+    @Test fun emotionResourceFacetsHaveDistinctSelfAssessmentVoicesAndDoNotOverstateMixedEvidence() {
+        val assessment = DraftAssessmentBank.byRoute(Theme2Routes.EMOTION_TEST)!!
+        fun report(signal: (Int) -> Int): DraftAssessmentResult {
+            val answers = assessment.questions.mapIndexed { index, question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val value = signal(index)
+                val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - value else value
+                rule.options.indexOfFirst { it.score == raw }.also { assertTrue(question.id, it >= 0) }
+            }
+            return DraftAssessmentEngine.analyze(assessment, answers)
+        }
+        val high = report { 4 }
+        val low = report { 0 }
+        val expectedHigh = mapOf(
+            "감정 알아차림" to "마음이 움직이기 시작하는 순간",
+            "감정에 이름 붙이기" to "내 마음을 구체적인 말로 풀어내는 기술",
+            "타인에게 표현하기" to "상대가 이해할 수 있는 방식으로 전하는 일",
+            "표현 조절" to "내 마음과 상대의 상황을 함께 고려해 표현 방식"
+        )
+        val expectedLow = mapOf(
+            "감정 알아차림" to "마음의 변화가 시작되는 순간",
+            "감정에 이름 붙이기" to "복잡한 기분을 정확한 말로 옮기는 일",
+            "타인에게 표현하기" to "마음을 밖으로 전하는 일",
+            "표현 조절" to "솔직한 마음과 상황에 맞는 표현 사이에서 균형"
+        )
+        expectedHigh.forEach { (facet, phrase) ->
+            val heading = "${facet}에서는\n"
+            val highParagraph = high.generalText.substringAfter(heading).substringBefore("\n\n")
+            val lowParagraph = low.generalText.substringAfter(heading).substringBefore("\n\n")
+            assertTrue("$facet high: $highParagraph", highParagraph.contains(phrase))
+            assertTrue("$facet low: $lowParagraph", lowParagraph.contains(expectedLow.getValue(facet)))
+            assertNotEquals(highParagraph, lowParagraph)
+            assertFalse("Professional report should keep its separate measurement narrative", high.professionalText.contains(phrase))
+        }
+        // Alternate within each individual facet, so each facet has genuinely
+        // mixed evidence even if its aggregate happens to land in another band.
+        val positions = mutableMapOf<String, Int>()
+        val mixed = report { index ->
+            val facet = assessment.questions[index].domain
+            val pos = positions.getOrDefault(facet, 0)
+            positions[facet] = pos + 1
+            if (pos % 2 == 0) 0 else 4
+        }
+        expectedHigh.values.forEach { assertFalse(mixed.generalText.contains(it)) }
+        expectedLow.values.forEach { assertFalse(mixed.generalText.contains(it)) }
+    }
+
     @Test fun savedDraftAnswerListsGrowWithoutChangingExistingAnswersOrDiscardingOverflow() {
         val oldAnswers = listOf(4, 1, DraftAssessmentEngine.SKIPPED_ANSWER, 2)
         assertEquals(oldAnswers + listOf(-1, -1, -1), normalizeDraftAnswerList(oldAnswers, 7))

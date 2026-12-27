@@ -903,7 +903,10 @@ internal object DraftAssessmentEngine {
     private fun profileStory(domains: List<DraftDomainResult>, professional: Boolean): String? =
         AssessmentNarrativeEngine.profileStory(domains.flatMap(::narrativeEvidence), professional)
 
-    private fun domainNarratives(entries: List<DraftDomainResult>, professional: Boolean): String {
+    private fun domainNarratives(
+        entries: List<DraftDomainResult>, professional: Boolean,
+        statedMeasurementBoundaries: MutableSet<String>? = null
+    ): String {
         // A single domain can contain separate meanings/metrics (for example,
         // empathy discomfort and coping resources). Introduce its lived scene once,
         // while keeping the professional measurement summary as a separate sentence.
@@ -912,7 +915,7 @@ internal object DraftAssessmentEngine {
         }
         var sceneIncluded = false
         return entries.joinToString("\n\n") { domain ->
-            val narrative = domainNarrative(domain, professional)
+            val narrative = domainNarrative(domain, professional, statedMeasurementBoundaries)
             if (sharedScenePrefix != null && !sceneIncluded && narrative.startsWith(sharedScenePrefix)) {
                 sceneIncluded = true
                 narrative
@@ -934,92 +937,92 @@ internal object DraftAssessmentEngine {
             118 -> if (professional) {
                 "측정 구조와 해석 범위\n0~4 범주는 최근 2주 동안 각 경험이 나타난 날의 빈도 구간을 뜻합니다. 이는 감정의 강도나 임상적 진단을 직접 나타내지 않습니다."
             } else {
-                "읽을 핵심\n아침에 눈을 뜬 뒤 하루를 마칠 때까지, 기분과 흥미는 잠·몸의 리듬·생각·관계에 각기 다른 흔적을 남길 수 있어요. 유독 힘든 순간과 평소와 비슷한 순간을 나눠 보면 하루 전체를 한 가지 기분으로 단정하지 않을 수 있어요."
+                "읽을 핵심\n아침에 눈을 뜬 뒤 하루를 마칠 때까지, 기분과 흥미는 잠·몸의 리듬·생각·관계에 각기 다른 흔적을 남길 수 있어요. 하루가 늘 같은 빛깔인 것은 아니에요. 마음이 가라앉는 시기와 몸이 지치는 순간, 사람을 만날 여유가 달라지는 때를 구별하면 어떤 부분이 유독 힘든지 이해하기 쉬워져요."
             }
             119 -> if (professional) {
                 "측정 구조와 해석 범위\n걱정·긴장·초조·회피는 최근 2주 동안 경험이 나타난 날의 빈도를 0~4 범주로 구분합니다. 이 범주는 반응의 원인이나 불안장애 진단을 의미하지 않습니다."
             } else {
-                "읽을 핵심\n걱정은 머릿속에서 맴돌기도 하고, 몸을 긴장시키거나 기다리는 시간을 견디기 어렵게 만들기도 해요. 그 생각이 일상을 미루게 하는지까지 살펴야 걱정의 여러 얼굴을 구분할 수 있어요."
+                "읽을 핵심\n걱정은 머릿속에서 맴돌기도 하고, 몸을 긴장시키거나 기다리는 시간을 견디기 어렵게 만들기도 해요. 걱정이 많다는 말만으로는 그 차이를 알기 어려워요. 생각이 자꾸 이어지는지, 몸이 긴장하는지, 시작이나 결정을 미루게 되는지가 각각 중요한 단서예요."
             }
             130 -> if (professional) {
                 "측정 구조와 해석 범위\n외상 관련 반응은 최근 한 달의 불편감과 일상 영향의 정도를 0~4 순서형 범주로 구분합니다. 범주 간 간격이 같다고 가정하지 않으며, 발생 빈도와도 다른 지표입니다. 사건 맥락 정보는 점수에 합산하지 않고, 이 결과만으로 외상 사건 기준이나 PTSD 진단을 확정할 수 없습니다."
             } else {
-                "읽을 핵심\n기억의 재등장, 회피, 감정과 관계의 변화, 경계와 각성은 서로 다른 층위의 반응이에요. 어느 한 영역만으로 전체 경험을 단정하지 않고, 각 반응이 일상에 남기는 영향을 나누어 이해해요."
+                "읽을 핵심\n기억의 재등장, 회피, 감정과 관계의 변화, 경계와 각성은 서로 다른 층위의 반응이에요. 어느 한 모습만으로 그 사람의 전체 경험을 설명할 수는 없습니다. 기억이 떠오르는 일과 그 뒤 일상에서 느끼는 불편감, 사람이나 장소와 거리를 두는 경험은 각기 존중할 필요가 있어요."
             }
             120 -> if (professional) {
                 "측정 구조와 해석 범위\n강박 관련 네 영역은 최근 한 달 동안의 불편감과 일상 영향의 정도를 0~4 순서형 범주로 나타냅니다. 반복 사고·행동이 하루를 차지하는 시간은 별도 지표로 다루며, 두 지표를 같은 의미로 합치지 않습니다. 이 결과는 강박장애 진단을 확정하지 않습니다."
             } else {
-                "읽을 핵심\n문을 잠갔는지 돌아가 확인하거나, 물건의 배열이 마음에 걸려 다시 손을 대는 경험은 원치 않는 생각과 같은 현상만은 아니에요. 청결·책임·침투 사고·대칭에 얽힌 부담을 나누어 살펴봐요."
+                "읽을 핵심\n문을 잠갔는지 돌아가 확인하거나, 물건의 배열이 마음에 걸려 다시 손을 대는 경험은 원치 않는 생각이 반복되는 것과 구별할 필요가 있어요. 오염·청결, 책임감·확인, 침투 사고, 대칭·정돈의 불편감은 서로 다를 수 있습니다. 하루에 차지하는 시간 역시 별개의 이야기예요."
             }
             121 -> if (professional) {
                 "측정 구조와 해석 범위\n사회적 상황에서 느낀 긴장·불편과 행동·참여에 미친 영향은 하나의 복합 척도에 담아 0~4 순서형 범주로 구분합니다. 두 요소를 각각의 강도로 분리하거나 범주 간 간격이 같다고 가정하지 않습니다. 이는 단순 발생 빈도나 타인의 실제 평가를 측정한 값이 아니며, 사회불안장애 진단을 확정하지 않습니다."
             } else {
-                "읽을 핵심\n회의에서 의견을 말할 때와 여러 사람의 시선이 모이는 자리에서 느끼는 긴장은 같지 않을 수 있어요. 평가 걱정, 대화의 긴장, 주목받는 부담, 몸의 반응과 회피가 어떤 상황에서 나타나는지 살펴봐요."
+                "읽을 핵심\n회의에서 의견을 말할 때와 여러 사람의 시선이 모이는 자리에서 느끼는 긴장은 같지 않을 수 있어요. 시선이 부담스럽다고 해서 꼭 대화까지 피하는 것은 아니죠. 평가 걱정, 대화의 긴장, 발표 부담, 몸의 반응과 참여 영향이 어떤 조합을 이루는지가 중요해요."
             }
             122 -> if (professional) {
                 "측정 구조와 해석 범위\n관계 불안과 친밀감 회피는 각각 별도로 산출하는 두 차원입니다. 한 차원의 점수가 다른 차원의 반대값을 뜻하지 않으며, 두 점수를 하나의 유형이나 진단으로 환산하지 않습니다. 선택한 관계 맥락은 점수와 분리해 해석합니다."
             } else {
-                "읽을 핵심\n가까운 관계를 잃을까 걱정하는 마음과 속마음을 나누거나 도움을 받는 데 거리를 두고 싶은 마음은 서로 다른 축이에요. 한쪽이 높다고 다른 쪽이 낮아지는 것은 아니며, 두 마음이 함께 강하거나 서로 다르게 나타날 수도 있어요."
+                "읽을 핵심\n가까운 관계를 잃을까 걱정하는 마음과 속마음을 나누거나 도움을 받는 데 거리를 두고 싶은 마음은 서로 다른 축이에요. 가까움을 원하면서도 혼자 정리할 시간이 필요할 수 있죠. 두 마음은 한 줄의 양 끝이 아니라 독립된 방향이에요. 어느 쪽도 관계의 좋고 나쁨을 단정하는 기준은 아닙니다."
             }
             123 -> if (professional) {
                 "측정 구조와 해석 범위\n자기존중감은 자기 수용, 판단에 대한 신뢰, 실수 뒤 자기 대우, 외부 비교의 영향으로 나누어 살펴봅니다. 응답은 순서형 동의 범주이며, 중간 범주는 중립 동의가 아니라 상황·맥락에 따라 달라짐을 뜻합니다. 범주 간 간격을 같다고 가정하지 않습니다. 각 영역은 서로 다른 자기평가 과정을 나타내며, 단일한 성격 특성이나 개인의 가치 전체를 판정하지 않습니다."
             } else {
-                "읽을 핵심\n실수한 뒤 자신에게 건네는 말과 타인의 평가를 받아들이는 태도에는 자기존중감의 여러 면이 드러나요. 부족한 점을 받아들이는 태도, 스스로 판단하는 힘, 실수 뒤 자신을 대하는 방식, 타인과의 비교가 각각 다른 모습으로 나타날 수 있어요."
+                "읽을 핵심\n실수한 뒤 자신에게 건네는 말과 타인의 평가를 받아들이는 태도에는 자기존중감의 여러 면이 드러나요. 누군가의 평가를 듣고도 자신의 판단을 믿을 수 있는지, 실수 뒤에도 자신에게 공정한 말을 건넬 수 있는지. 자기 수용과 자기 신뢰, 자기 대우와 비교는 서로 다른 성장의 단서예요."
             }
             124 -> if (professional) {
                 "측정 구조와 해석 범위\n지난 한 달의 스트레스 경험을 부담의 누적, 통제감과 예측 가능성, 대처 자원, 일상 기능의 네 영역으로 구분합니다. 부담이 크다는 사실만으로 대처 능력이 낮다고 판단하지 않으며, 자원 영역은 어려움 지표와 구별해 해석합니다."
             } else {
-                "읽을 핵심\n같은 부담 앞에서도 상황을 조정할 여지와 활용할 회복 자원에 따라 하루의 무게는 달라질 수 있어요. 부담이 얼마나 쌓이는지, 상황을 조정할 여지가 있는지, 활용할 수 있는 회복 자원이 있는지, 일상에 어떤 흔적이 남는지를 나누어 살펴봐요."
+                "읽을 핵심\n같은 부담 앞에서도 상황을 조정할 여지와 활용할 회복 자원에 따라 하루의 무게는 달라질 수 있어요. 할 일이 많다는 사실과 마음을 돌볼 방법이 있다는 사실은 함께 존재할 수 있어요. 통제감과 회복 자원을 부담 자체와 구별하고, 수면이나 일상 활동에 남는 영향도 따로 이해하는 것이 중요해요."
             }
             125 -> if (professional) {
                 "측정 구조와 해석 범위\n지난 한 달 동안 선택한 주된 역할에서 에너지 고갈, 심리적 거리, 집중·사고, 정서 조절을 구분해 살펴봅니다. 역할 맥락은 점수에 합산하지 않으며, 소진 관련 자기보고 경향만으로 직업적 소진이나 다른 임상 상태를 확정하지 않습니다."
             } else {
-                "읽을 핵심\n쉬어도 에너지가 돌아오지 않는 날에는 맡은 역할과의 거리감이나 집중력 변화도 함께 살펴볼 만해요. 에너지가 회복되는 속도, 맡은 역할과의 심리적 거리, 생각을 이어 가는 힘, 감정을 조절하는 여유가 서로 다른 모습으로 나타날 수 있어요."
+                "읽을 핵심\n쉬어도 에너지가 돌아오지 않는 날에는 맡은 역할과의 거리감이나 집중력 변화도 함께 살펴볼 만해요. 피곤해도 맡은 역할에 마음은 남아 있을 수 있죠. 반대로 생각을 이어 가는 힘이나 감정을 조절할 여유가 먼저 줄어들 수도 있어요. 소진의 여러 모습을 구별하는 이유입니다."
             }
             126 -> if (professional) {
                 "측정 구조와 해석 범위\n지난 한 달의 수면 관련 경험은 발생 빈도 범주로 정리합니다. 잠들기·수면 유지, 시간대와 환경, 주관적 회복감, 낮 시간 기능은 서로 다른 수면 측면이므로 하나의 원인이나 수면장애 진단으로 단정하지 않습니다."
             } else {
-                "읽을 핵심\n밤중에 잠이 끊기는 횟수, 깬 뒤의 회복감, 낮 동안의 졸림은 수면을 서로 다른 시간대에서 보여줘요. 밤중에 잠이 이어지는지, 생활 리듬과 환경이 일정한지, 자고 난 뒤 회복감을 느끼는지, 낮 시간에 어떤 영향을 받는지를 나누어 살펴봐요."
+                "읽을 핵심\n밤중에 잠이 끊기는 횟수, 깬 뒤의 회복감, 낮 동안의 졸림은 수면을 서로 다른 시간대에서 보여줘요. 밤의 리듬, 아침의 회복감, 낮의 컨디션은 서로 다른 단서예요. 잠에 드는 과정이나 환경이 불편하지 않아도 깨어난 뒤의 느낌과 낮 시간 기능은 별도로 이해할 필요가 있어요."
             }
             127 -> if (professional) {
                 "측정 구조와 해석 범위\n음주 빈도와 음주량은 서로 다른 지표이며, 음주 상황과 조절 시도는 점수에 합산하지 않는 맥락 정보입니다. 최근 12개월의 안전 확인은 별도 안내로 분리합니다. 이 자료만으로 알코올 사용장애를 진단하거나 원인을 단정하지 않습니다."
             } else {
-                "읽을 핵심\n술을 마시는 빈도와 한 번에 마시는 양, 술을 찾게 되는 상황, 줄이거나 쉬려는 시도, 다음 날과 생활에 남는 영향은 서로 다른 이야기예요. 어느 하나만으로 음주 습관 전체를 판단하지 않고 각각의 역할을 구분해 봐요."
+                "읽을 핵심\n술을 마시는 빈도와 한 번에 마시는 양, 술을 찾게 되는 상황, 줄이거나 쉬려는 시도, 다음 날과 생활에 남는 영향은 서로 다른 이야기예요. 마시는 날의 수만 같다고 생활에 남는 영향도 같은 것은 아니에요. 양과 빈도, 상황, 조절 시도, 다음 날의 영향은 서로 대신할 수 없는 정보입니다."
             }
             128 -> if (professional) {
                 "측정 구조와 해석 범위\n최근 4주의 식사 관련 경험을 빈도와 생활 맥락에 따라 살펴봅니다. 식사 리듬, 감정과 식사의 관계, 외부 단서, 제한·조절 경험은 구별해 해석하며, 안전 확인 항목은 일반 점수에 합산하지 않습니다. 이 결과만으로 섭식장애를 진단하지 않습니다."
             } else {
-                "읽을 핵심\n식사 시간은 몸의 신호와 마음의 상태, 주변의 분위기가 만나는 생활 장면이에요. 배고픔과 포만감의 신호, 감정이 식사에 미치는 역할, 주변 환경의 단서, 제한하거나 조절하려는 경험을 나누어 살펴보면 일상의 흐름을 더 정확히 이해할 수 있어요."
+                "읽을 핵심\n식사 시간은 몸의 신호와 마음의 상태, 주변의 분위기가 만나는 생활 장면이에요. 배고픔을 알아차리는 경험과 감정이 복잡한 날의 식사 경험은 다를 수 있어요. 주변의 영향과 제한·조절 경험 역시 별개의 맥락입니다. 음식이나 몸을 잘하고 못하는 기준으로 판단하려는 이야기는 아니에요."
             }
             129 -> if (professional) {
                 "측정 구조와 해석 범위\n공황 관련 경험의 발생 빈도와 생활 영향은 점수화 영역에서 다루고, 촉발 요인과 최고조까지의 시간은 별도 맥락 정보로 구분합니다. 갑작스러운 불안 경험이 없거나 시간이 미확정인 경우 최고조 시간을 추정하지 않습니다. 이 결과만으로 공황장애를 진단하지 않습니다."
             } else {
-                "읽을 핵심\n갑작스러운 신체·감정 반응, 몸의 감각을 해석하는 방식, 다시 일어날까 걱정하는 마음, 상황을 피하거나 안전을 확보하려는 행동, 반응 뒤 회복 과정은 서로 다른 장면이에요. 발생 빈도와 반응이 가장 강해지는 시간도 구분해 이해해요."
+                "읽을 핵심\n갑작스러운 신체·감정 반응, 몸의 감각을 해석하는 방식, 다시 일어날까 걱정하는 마음, 상황을 피하거나 안전을 확보하려는 행동, 반응 뒤 회복 과정은 서로 다른 장면이에요. 반응이 갑자기 시작되는 것과 다시 일어날까 걱정하는 것은 별개의 경험입니다. 발생 빈도, 최고조까지의 시간, 반응이 지나간 뒤 일상으로 돌아오는 과정도 서로 다른 시간 정보를 담고 있어요."
             }
             131 -> if (professional) {
                 "측정 구조와 해석 범위\n기분·에너지·수면 욕구, 생각·말·활동 속도, 자신감·충동적 선택, 변화의 지속·반복·기능 영향은 서로 다른 측정 차원입니다. 발생 횟수를 기억하기 어려운 경우 수치로 환산하지 않으며, 기간과 시간적 관계 맥락은 점수와 분리합니다. 이 결과만으로 양극성장애를 진단하지 않습니다."
             } else {
-                "읽을 핵심\n기분과 에너지의 변화는 잠의 필요, 생각과 말의 속도, 활동량, 자신감과 선택, 실제 생활에 남는 영향까지 여러 모습으로 나타날 수 있어요. 변화가 얼마나 자주 있었는지와 얼마나 오래 이어졌는지, 서로 같은 시기에 나타났는지를 나누어 살펴봐요."
+                "읽을 핵심\n기분과 에너지의 변화는 잠의 필요, 생각과 말의 속도, 활동량, 자신감과 선택, 실제 생활에 남는 영향까지 여러 모습으로 나타날 수 있어요. 한 번의 변화가 오래 이어지는 것과 짧은 변화가 여러 차례 생기는 것은 다릅니다. 여러 변화가 실제로 같은 시기에 있었는지까지 구별해야 시간의 흐름을 이해할 수 있어요."
             }
             Theme2Routes.BPD_TEST -> if (professional) {
                 "측정 구조와 해석 범위\n최근 3개월의 감정 회복, 관계 안정감, 자기 이미지, 충동 조절 관련 자기보고 경향을 구분해 살펴봅니다. 응답은 순서형 동의 범주이며, 중간 범주는 중립 동의가 아니라 상황·맥락에 따라 달라짐을 뜻합니다. 범주 간 간격을 같다고 가정하지 않습니다. 감정 회복 방법은 비점수화 맥락 정보로 분리하며, 점수·유형 판정이나 실제 효과 검증에 사용하지 않습니다. 각 영역은 성격 전체를 판정하는 기준이 아니며, 이 결과만으로 경계선 성격장애를 진단하지 않습니다."
             } else {
-                "읽을 핵심\n감정이 크게 흔들린 뒤 회복하는 방식, 가까운 관계에서 느끼는 안정감, 자신을 바라보는 모습, 감정이 올라온 순간의 행동 선택은 서로 연결될 수 있지만 같은 특성은 아니에요. 한두 장면으로 사람 전체를 규정하지 않고 각 영역의 모습을 나누어 이해해요. 회복에 도움이 된다고 느끼는 방법은 점수와 분리한 참고 정보로 살펴봐요."
+                "읽을 핵심\n감정이 크게 흔들린 뒤 회복하는 방식, 가까운 관계에서 느끼는 안정감, 자신을 바라보는 모습, 감정이 올라온 순간의 행동 선택은 서로 연결될 수 있지만 같은 특성은 아니에요. 감정이 출렁인 순간만으로 그 사람을 설명할 수는 없어요. 다시 평소 리듬으로 돌아오는 과정, 관계에서 느끼는 안정감, 자신을 바라보는 방식도 중요합니다. 회복에 도움이 된다고 느끼는 방법은 점수와 별도로 이해해요."
             }
             Theme2Routes.EMOTION_TEST -> if (professional) {
                 "측정 구조와 해석 범위\n감정 알아차림, 감정에 이름 붙이기, 타인에게 표현하기, 표현 조절을 구분해 살펴봅니다. 감정을 잘 알아차리는 것과 적절한 방식으로 전달하는 것은 서로 다른 능력이며, 자기보고 경향을 정서적 역량의 고정된 등급으로 해석하지 않습니다."
             } else {
-                "읽을 핵심\n마음을 이해하는 과정은 감정을 알아차리는 데서 끝나지 않아요. 복잡한 기분에 알맞은 이름을 붙이고, 다른 사람에게 전하고, 상황에 맞게 표현을 조절하는 단계마다 서로 다른 강점과 어려움이 나타날 수 있어요."
+                "읽을 핵심\n마음을 이해하는 과정은 감정을 알아차리는 데서 끝나지 않아요. 마음속 기분에 이름을 붙이는 데 익숙해도 상대에게 전하는 일은 어려울 수 있죠. 반대도 가능해요. 알아차림, 이름 붙이기, 전달, 표현 조절은 각각 다른 기술입니다."
             }
             Theme2Routes.EMPATHY_TEST -> if (professional) {
                 "측정 구조와 해석 범위\n관점 수용, 정서적 공감, 공감 상황의 불편감, 공감 행동과 경계, 감정 구분·도움 범위 판단, 공감 후 정서 회복을 별도 영역으로 해석합니다. 공감 상황에서 느끼는 부담은 타인의 감정을 이해하지 못한다는 뜻이 아니며, 공감 능력을 하나의 총점으로 단순화하지 않습니다."
             } else {
-                "읽을 핵심\n상대의 입장을 이해하는 일, 감정을 함께 느끼는 일, 실제로 도움을 건네는 일은 같은 과정이 아니에요. 공감이 부담스럽게 느껴지는 순간도 공감의 부족과 같지 않아요. 내 감정과 상대의 감정을 구분하고 도움의 범위를 판단하는 일, 공감 후 마음을 가라앉히고 회복할 시간을 확보하는 일도 각각 다른 과정이에요."
+                "읽을 핵심\n상대의 입장을 이해하는 일, 감정을 함께 느끼는 일, 실제로 도움을 건네는 일은 같은 과정이 아니에요. 마음을 헤아리면서도 부담을 느낄 수 있어요. 그것이 공감의 부족을 뜻하지는 않죠. 상대의 감정과 내 감정을 구별해 어디까지 도울지 정하는 힘도 중요해요. 공감 후 마음을 가라앉히고 회복할 시간을 확보하는 일 역시 같은 맥락입니다."
             }
             Theme2Routes.AUTISM_TEST -> if (professional) {
                 "측정 구조와 해석 범위\n사회적 의사소통, 변화와 예측 가능성, 관심의 집중과 반복, 감각 경험, 발달 시기 정보, 생활 기능 영향을 구분합니다. 구조화된 안내 선호·깊은 관심·반복 활동처럼 그 자체로 장애를 뜻하지 않는 특성과 실제 생활 영향은 구분합니다. 발달 맥락과 주변 관찰은 점수와 분리해 해석하며, 자기보고 결과만으로 자폐 스펙트럼 진단을 확정하지 않습니다. 발달 이력과 여러 환경의 기능 영향을 포함한 전문 평가가 필요합니다."
             } else {
-                "읽을 핵심\n사람과 소통하는 방식, 익숙한 순서와 변화에 적응하는 방식, 깊이 몰입하는 관심, 감각 환경을 경험하는 방식은 각자 다른 특성을 보여줘요. 구조화된 안내 선호·깊은 관심·반복 활동처럼 그 자체로 장애를 뜻하지 않는 특성과 실제 생활 영향은 구분해 살펴봐요. 발달 시기와 여러 환경에서의 기능 영향도 함께 확인해야 강점과 지원 조건을 균형 있게 이해할 수 있어요."
+                "읽을 핵심\n사람과 소통하는 방식, 익숙한 순서와 변화에 적응하는 방식, 깊이 몰입하는 관심, 감각 환경을 경험하는 방식은 각자 다른 특성을 보여줘요. 깊은 관심이나 익숙한 순서, 구조화된 안내를 선호하는 것 자체가 장애를 의미하지는 않습니다. 실제 생활에서 얼마나 불편을 느끼는지는 별개의 정보예요. 발달 이력과 여러 환경에서의 기능 영향을 함께 고려해야 개인의 강점과 필요한 지원 조건을 이해할 수 있어요."
             }
             else -> null
         }
@@ -1220,9 +1223,12 @@ internal object DraftAssessmentEngine {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
         }
         if (reportDomains.isNotEmpty()) {
+            // A shared measurement boundary belongs to the report, not to every
+            // facet paragraph. Preserve each distinct boundary exactly once.
+            val statedMeasurementBoundaries = mutableSetOf<String>()
             reportDomains.groupBy { it.domain }.forEach { (name, entries) ->
                 append("${name}에서는\n")
-                append(domainNarratives(entries, professional = true))
+                append(domainNarratives(entries, professional = true, statedMeasurementBoundaries = statedMeasurementBoundaries))
                 append("\n\n")
             }
         } else {
@@ -1731,7 +1737,8 @@ internal object DraftAssessmentEngine {
     }
 
     private fun domainNarrative(
-        domain: DraftDomainResult, professional: Boolean
+        domain: DraftDomainResult, professional: Boolean,
+        statedMeasurementBoundaries: MutableSet<String>? = null
     ): String {
         if (domain.evidence.any { it.questionId == "AUT-15" || it.questionId == "AUT-16" }) {
             return autismDevelopmentalHistoryNarrative(domain, professional)
@@ -1763,6 +1770,9 @@ internal object DraftAssessmentEngine {
             ).joinToString(" ")
         }
         if (!professional) {
+            emotionResourceVoice(domain, mean)?.let { voice ->
+                return listOfNotNull(voice, unscoredResponseNote(domain, professional = false)).joinToString(" ")
+            }
             val scene = storyScene(domain.domain)
             val story = storyLevel(
                 mean, domain.meaning, domain.metric, domain.evidence.map { it.questionId }.toSet()
@@ -1772,7 +1782,7 @@ internal object DraftAssessmentEngine {
                 unscoredResponseNote(domain, professional = false)
             ).joinToString(" ")
         }
-        val opening = "${professionalStoryScene(domain.domain)}\n${professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian)}"
+        val opening = "${professionalStoryScene(domain.domain)}\n${professionalDomainEvidenceSummary(domain, mean, usesOrdinalMedian, statedMeasurementBoundaries)}"
         val uncertaintyCount = domain.evidence.count {
             it.interpretedScore == null && !isUnquantifiedBipolarRecurrence(it)
         }
@@ -1786,6 +1796,57 @@ internal object DraftAssessmentEngine {
         return listOfNotNull(opening, detail).joinToString(" ")
     }
 
+    // These four facets measure perceived emotion skills, not independently
+    // observed ability. Use authored, facet-specific voices only when coverage
+    // is adequate and the scored evidence does not disagree substantially.
+    private fun emotionResourceVoice(domain: DraftDomainResult, value: Double): String? {
+        if (domain.meaning != DraftSignalMeaning.PERSONAL_RESOURCE ||
+            domain.metric != EvidenceMetric.AGREEMENT ||
+            domain.scoredCount < 3 || domain.scoredCoverage < 0.75 ||
+            domain.evidence.any { !it.questionId.startsWith("EMO-") }
+        ) return null
+        val signals = domain.evidence.mapNotNull { it.interpretedScore }
+        if (signals.size < 3 || signals.maxOrNull()!! - signals.minOrNull()!! > 1.0) return null
+        val band = when {
+            value < 0.8 -> 0
+            value < 1.6 -> 1
+            value < 2.4 -> 2
+            value < 3.2 -> 3
+            else -> 4
+        }
+        return when (domain.domain) {
+            "감정 알아차림" -> listOf(
+                "마음의 변화가 시작되는 순간을 알아차리는 일은 아직 스스로에게 매우 어렵게 느껴지는 편이에요.",
+                "기분이 달라지는 순간을 알아차리는 데 다소 어려움을 느끼는 쪽에 가까워요.",
+                "마음의 변화를 알아차리는 일에 대해서는 스스로 중간 정도로 평가하고 있어요.",
+                "기분이 변하는 순간을 알아차리는 일이 자신에게 비교적 익숙하게 느껴져요.",
+                "마음이 움직이기 시작하는 순간을 알아차리는 일을 자신에게 매우 익숙한 기술로 느끼고 있어요."
+            )[band]
+            "감정에 이름 붙이기" -> listOf(
+                "복잡한 기분을 정확한 말로 옮기는 일에는 스스로 큰 어려움을 느끼는 편이에요. 마음을 느끼는 것과 그 마음에 이름을 붙이는 것은 달라요.",
+                "막연한 불편함 속에서 서운함이나 걱정 같은 단어를 골라내는 기술은 아직 익숙하지 않은 쪽에 가까워요.",
+                "복잡한 감정 사이에서 알맞은 단어를 찾는 일은 스스로 평가하기에 중간 수준이에요.",
+                "좋다, 나쁘다라는 말 너머의 감정을 구별하고 이름 붙이는 일을 비교적 편안하게 느끼고 있어요.",
+                "여러 감정이 섞인 순간에도 내 마음을 구체적인 말로 풀어내는 기술을 자신의 뚜렷한 자원으로 느끼고 있어요."
+            )[band]
+            "타인에게 표현하기" -> listOf(
+                "마음을 이해하는 것과 누군가에게 전하는 것은 별개예요. 마음을 밖으로 전하는 일은 스스로 매우 어렵게 느끼는 편이에요.",
+                "고마움이나 필요한 감정을 다른 사람에게 전하는 기술은 아직 편안하지 않은 쪽에 가까워요.",
+                "내 마음을 상대에게 전달하는 기술에 대한 자기평가는 중간 정도예요.",
+                "상대에게 내 마음을 전할 방법을 찾는 일이 비교적 익숙하게 느껴져요.",
+                "마음에 머무는 감정을 상대가 이해할 수 있는 방식으로 전하는 일을 자신의 뚜렷한 강점으로 느끼고 있어요."
+            )[band]
+            "표현 조절" -> listOf(
+                "솔직한 마음과 상황에 맞는 표현 사이에서 균형을 잡는 일은 스스로 매우 어렵게 느끼는 편이에요.",
+                "마음을 전할 시점과 말의 강도를 조정하는 기술은 아직 스스로에게 낯선 편이에요.",
+                "감정을 솔직하면서도 상황에 맞게 표현하는 기술에 대해서는 스스로 중간 수준으로 평가하고 있어요.",
+                "감정을 숨기지 않으면서도 전달할 시점과 방식을 고르는 일이 비교적 익숙하게 느껴져요.",
+                "내 마음과 상대의 상황을 함께 고려해 표현 방식을 고르는 기술을 자신의 뚜렷한 자원으로 느끼고 있어요."
+            )[band]
+            else -> null
+        }
+    }
+
     private fun professionalMetricLabel(domain: DraftDomainResult): String = when {
         domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.FREQUENCY -> "자원 활용 빈도"
         domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.AGREEMENT -> "자원 설명 동의"
@@ -1797,7 +1858,8 @@ internal object DraftAssessmentEngine {
     private fun professionalDomainEvidenceSummary(
         domain: DraftDomainResult,
         value: Double,
-        usesOrdinalMedian: Boolean
+        usesOrdinalMedian: Boolean,
+        statedMeasurementBoundaries: MutableSet<String>? = null
     ): String {
         val metric = professionalMetricLabel(domain)
         val countPhrase = "${domain.scoredCount}/${domain.total}개"
@@ -1807,7 +1869,7 @@ internal object DraftAssessmentEngine {
             when (summaryVariant) {
                 0 -> "${metric}의 중앙 응답 범주는 ${category}입니다. 점수화된 항목은 ${countPhrase}입니다."
                 1 -> "점수화된 $countPhrase 항목에서 중앙 응답 범주는 ${category}이며, 측정 기준은 ${metric}입니다."
-                2 -> "$countPhrase 항목의 $metric 응답을 보면, 중앙 범주는 ${category}입니다."
+                2 -> "$countPhrase 항목의 ${metric} 중앙 범주는 ${category}입니다."
                 else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, ${metric}의 중앙 응답 범주는 ${category}입니다."
             }
         } else {
@@ -1815,7 +1877,7 @@ internal object DraftAssessmentEngine {
             when (summaryVariant) {
                 0 -> "${metric}의 평균은 ${mean}입니다. 점수화된 항목은 ${countPhrase}입니다."
                 1 -> "점수화된 $countPhrase 항목에서 평균은 ${mean}이며, 측정 기준은 ${metric}입니다."
-                2 -> "$countPhrase 항목의 $metric 값을 종합하면 평균은 ${mean}입니다."
+                2 -> "$countPhrase 항목의 ${metric} 평균은 ${mean}입니다."
                 else -> "확인 가능한 $countPhrase 항목을 기준으로 할 때, ${metric}의 평균은 ${mean}입니다."
             }
         }
@@ -1848,7 +1910,8 @@ internal object DraftAssessmentEngine {
                 "진단적 심각도를 나타내는 값은 아닙니다."
             else -> "이 지표는 해당 세부 주제의 근거 범위 안에서 해석합니다."
         }
-        return "측정 요약: $metricSummary $boundary"
+        val includeBoundary = statedMeasurementBoundaries?.add(boundary) ?: true
+        return if (includeBoundary) "측정 요약: $metricSummary $boundary" else "측정 요약: $metricSummary"
     }
 
     private fun unscoredResponseNote(
