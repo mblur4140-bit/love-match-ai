@@ -1066,58 +1066,77 @@ class DraftAssessmentBankTest {
 
     }
 
-    @Test fun everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers() {
-        DraftAssessmentBank.tests.forEach { test ->
-            val answers = test.questions.map { question ->
-                val rule = DraftAssessmentEngine.ruleFor(test, question)
-                if (rule.mode == DraftAnswerMode.MULTI_SELECT)
-                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
-                else 0
-            }
-            val result = DraftAssessmentEngine.analyze(test, answers, test.contextOptions.firstOrNull())
-            assertEquals(test.route, result.route)
-            assertEquals(test.questions.size, result.answered)
-            assertEquals(1.0, result.coverage, 0.0)
-            assertTrue(result.generalText.isNotBlank())
-            assertTrue(result.professionalText.isNotBlank())
-            assertNotEquals("${test.title}: general and professional reports must remain distinct. GENERAL=${result.generalText} PROFESSIONAL=${result.professionalText}", result.generalText, result.professionalText)
-            assertFalse("${test.title}: general report contains an unresolved template", result.generalText.contains("\${"))
-            assertFalse("${test.title}: professional report contains an unresolved template", result.professionalText.contains("\${"))
-            result.domains.flatMap { it.evidence }.flatMap { it.selectedTexts }.filter { it.length >= 16 }.forEach { selected ->
-                assertFalse("${test.title}: general report must not copy a selected answer", result.generalText.contains(selected))
-                assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
-            }
-            test.contextOptions.firstOrNull()?.let { selectedContext ->
-                val contextNote = "생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."
-                assertFalse("${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
-                assertFalse("${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
-                assertTrue(result.generalText.contains(contextNote))
-                assertTrue(result.professionalText.contains(contextNote))
-            }
-            assertTrue(result.professionalText.contains(test.title))
-            assertTrue(result.professionalText.contains("에서는"))
-            assertFalse("${test.title}: professional report must not leave a scene opener unfinished",
-                result.professionalText.contains(",\n\n"))
-            assertFalse("${test.title}: general report must not expose internal signal jargon",
-                result.generalText.contains("응답 신호"))
-            assertFalse("${test.title}: professional report must not expose internal signal jargon",
-                result.professionalText.contains("응답 신호"))
-            assertFalse("${test.title}: reports must not describe the item-analysis process",
-                result.generalText.contains("세부 주제에 따라 차이가 크게 나타나요") ||
-                    result.generalText.contains("여러 문항에서 비슷한 수준으로 모여 있어요"))
-            assertFalse(result.professionalText.contains("질문 태그:"))
-            assertFalse(result.professionalText.contains("선택 응답:"))
-            assertFalse(result.professionalText.contains("응답 근거"))
-            result.domains.flatMap { it.evidence }.forEach { evidence ->
-                assertTrue(evidence.choiceTags.isNotEmpty())
-                assertEquals(evidence.selectedTexts.size, evidence.choiceTags.size)
-                assertEquals(evidence.domain, evidence.questionTags.facetLabel)
-                assertTrue(evidence.choiceTags.all { it.interpretationNote.isNotBlank() })
-            }
-            assertTrue("${test.title} should retain its concise assessment-specific notice", result.disclaimer.isNotBlank())
-            assertTrue(result.domains.isNotEmpty())
+    private fun assertDraftReportQuality(route: Int) {
+        val test = DraftAssessmentBank.byRoute(route)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            if (rule.mode == DraftAnswerMode.MULTI_SELECT)
+                DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
+            else 0
         }
+        val result = DraftAssessmentEngine.analyze(test, answers, test.contextOptions.firstOrNull())
+        assertEquals(test.route, result.route)
+        assertEquals(test.questions.size, result.answered)
+        assertEquals(1.0, result.coverage, 0.0)
+        assertTrue(result.generalText.isNotBlank())
+        assertTrue(result.professionalText.isNotBlank())
+        assertNotEquals("${test.title}: general and professional reports must remain distinct. GENERAL=${result.generalText} PROFESSIONAL=${result.professionalText}",
+            result.generalText, result.professionalText)
+        assertFalse("${test.title}: general report contains an unresolved template", result.generalText.contains("${'$'}{"))
+        assertFalse("${test.title}: professional report contains an unresolved template", result.professionalText.contains("${'$'}{"))
+        result.domains.flatMap { it.evidence }.flatMap { it.selectedTexts }.filter { it.length >= 16 }.forEach { selected ->
+            assertFalse("${test.title}: general report must not copy a selected answer", result.generalText.contains(selected))
+            assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
+        }
+        test.contextOptions.firstOrNull()?.let { selectedContext ->
+            val contextNote = "생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."
+            assertFalse("${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
+            assertFalse("${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
+            assertTrue(result.generalText.contains(contextNote))
+            assertTrue(result.professionalText.contains(contextNote))
+        }
+        assertTrue(result.professionalText.contains(test.title))
+        assertTrue(result.professionalText.contains("에서는"))
+        assertFalse("${test.title}: professional report must not leave a scene opener unfinished",
+            result.professionalText.contains(",\n\n"))
+        assertFalse("${test.title}: general report must not expose internal signal jargon",
+            result.generalText.contains("응답 신호"))
+        assertFalse("${test.title}: professional report must not expose internal signal jargon",
+            result.professionalText.contains("응답 신호"))
+        assertFalse("${test.title}: reports must not describe the item-analysis process",
+            result.generalText.contains("세부 주제에 따라 차이가 크게 나타나요") ||
+                result.generalText.contains("여러 문항에서 비슷한 수준으로 모여 있어요"))
+        assertFalse(result.professionalText.contains("질문 태그:"))
+        assertFalse(result.professionalText.contains("선택 응답:"))
+        assertFalse(result.professionalText.contains("응답 근거"))
+        result.domains.flatMap { it.evidence }.forEach { evidence ->
+            assertTrue(evidence.choiceTags.isNotEmpty())
+            assertEquals(evidence.selectedTexts.size, evidence.choiceTags.size)
+            assertEquals(evidence.domain, evidence.questionTags.facetLabel)
+            assertTrue(evidence.choiceTags.all { it.interpretationNote.isNotBlank() })
+        }
+        assertTrue("${test.title} should retain its concise assessment-specific notice", result.disclaimer.isNotBlank())
+        assertTrue(result.domains.isNotEmpty())
     }
+
+    @Test fun moodReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(118)
+    @Test fun anxietyReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(119)
+    @Test fun ocdReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(120)
+    @Test fun socialAnxietyReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(121)
+    @Test fun attachmentReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(122)
+    @Test fun selfEsteemReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(123)
+    @Test fun stressReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(124)
+    @Test fun burnoutReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(125)
+    @Test fun sleepReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(126)
+    @Test fun alcoholReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(127)
+    @Test fun eatingReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(128)
+    @Test fun panicReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(129)
+    @Test fun traumaReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(130)
+    @Test fun bipolarReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(131)
+    @Test fun borderlineTraitReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(Theme2Routes.BPD_TEST)
+    @Test fun emotionExpressionReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(Theme2Routes.EMOTION_TEST)
+    @Test fun empathyReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(Theme2Routes.EMPATHY_TEST)
+    @Test fun autismTraitReportQualityAndGeneralProfessionalDistinctness() = assertDraftReportQuality(Theme2Routes.AUTISM_TEST)
 
     @Test fun skippedAnswersAreNotScoredAndSafetyFlagsStayOutsideDomainScores() {
         val selfEsteem = DraftAssessmentBank.byRoute(123)!!
