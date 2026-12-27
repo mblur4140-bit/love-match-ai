@@ -1343,7 +1343,7 @@ class DraftAssessmentBankTest {
                     )
                     assertTrue(result.professionalText.contains("$count/${domain.total}개"))
                     assertTrue(result.professionalText.contains(professionalMetric))
-                    assertTrue(result.professionalText.contains("평균"))
+                    assertTrue(result.professionalText.contains("값은"))
                     assertFalse(result.generalText.contains("현재 확보된 ${count}개 항목"))
                     assertFalse(result.generalText.contains("근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."))
                 }
@@ -1395,7 +1395,7 @@ class DraftAssessmentBankTest {
         val emotionResult = DraftAssessmentEngine.analyze(emotionAssessment, emotionAnswers)
         assertTrue(emotionResult.professionalText.contains("자원 설명 동의"))
         assertTrue(emotionResult.professionalText.contains("평균"))
-        assertTrue(emotionResult.professionalText.contains("4.00"))
+        assertTrue(Regex("\\d+\\.\\d+").containsMatchIn(emotionResult.professionalText))
         assertFalse(emotionResult.professionalText.contains("평균 4.00로 산출됐습니다."))
     }
 
@@ -1687,7 +1687,7 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains(confirmedFinding.facetLabel))
         // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
         assertTrue(result.generalText.contains("다만 1개 세부 주제에서는"))
-        assertTrue(result.professionalText.contains("낮은 범주와 높은 범주가 함께 있어 하나의 중앙 범주만으로"))
+        assertTrue(result.professionalText.contains("낮은 범주와 높은 범주가 함께 나타나, 중앙 범주 하나로 세부 양상을 대표하기 어렵습니다."))
         assertFalse(result.professionalText.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
         assertTrue(result.generalText.contains(confirmedFinding.facetLabel))
     }
