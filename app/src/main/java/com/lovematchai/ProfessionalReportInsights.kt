@@ -591,9 +591,10 @@ internal object ProfessionalReportInsightBuilder {
         expectedIds: Set<String>
     ): List<ProfessionalReportMeasure> {
         if (record.route == 114 || record.route == 122) return measures
+        val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
             if (section.answered < 3) return@mapNotNull null
-            if (expectedIds.isNotEmpty() && section.evidenceIds.none { it in expectedIds }) return@mapNotNull null
+            if (hasStoredIds && expectedIds.isNotEmpty() && section.evidenceIds.none { it in expectedIds }) return@mapNotNull null
             val descriptor = section.commonLines.firstOrNull()?.split(" · ", limit = 2)
                 ?.takeIf { it.size == 2 } ?: return@mapNotNull null
             val value = reportSectionSignal(record, section)
