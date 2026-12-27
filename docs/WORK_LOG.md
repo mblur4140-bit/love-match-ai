@@ -19993,3 +19993,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `ecba8c03b9f15dea7bff108ad7e11822eb822272`.
 - 결과 테스트 커밋: `c10f0815f4f5e44ef522999ff88623ab40d3efd8`.
 - 검증 상태: 브랜치 반영 확인. 최신 통합 CI 결과 대기.
+
+
+
+## 2026-12-27 16:23:00 KST — 순서형 분포 회귀 기대값을 planner 후보와 정렬
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 전문 리포트 분포 서술 회귀 테스트.
+- 대형 기능 모듈: Draft 근거 기반 insight planner와 report composer 연동 검증.
+- 세부 모듈: `DraftAssessmentBankTest.kt`의 `professionalDomainRangeIsReportedOnlyOnce`.
+- CI 결과: run `52074790587`에서 525개 중 1개 실패. 새 순서형 분포 문구 개수의 기대값을 단순히 점수화 facet 수로 계산했으나, planner가 실제로 채택한 CORE_PATTERN 후보 수와 일치하지 않는 케이스가 확인됐다.
+- 수정: 순서형 분포 기대 개수를 원시 facet 수가 아닌 `AssessmentNarrativePlanner.plan(...).generalInsights`의 실제 CORE_PATTERN·FREQUENCY 후보 수로 계산하도록 바꿨다. 실제 리포트 문장 개수와 planner가 채택한 후보 수의 일치를 검증하는 계약은 유지한다.
+- 기준 HEAD: `bb2f17c596debd514ab2d3e926bd5369763c2b19`.
+- 결과 테스트 커밋: `6b7f253c5ffb7df848584c037b862d527604fcdb`.
+- 검증 상태: 브랜치 반영 확인. 최신 통합 CI 결과 대기.
