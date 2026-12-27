@@ -22044,3 +22044,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 구조화된 안내 선호·깊은 관심·반복 활동 자체는 장애를 뜻하지 않으며 실제 생활 영향과 구분한다는 설명을 자폐 검사 전문 프레임에 복원했다. 발달 맥락·주변 관찰의 비점수 경계와 비진단 안내도 유지했다.
 - 회귀 테스트: 기존 `autismOverviewSeparatesNeutralTraitsFromFunctionalImpact`가 일반판과 전문판 모두에서 중립 특성·기능 영향·발달 시기 구분을 검증한다.
 - 검증 상태: 코드·로그 커밋 후 최신 HEAD CI에서 재검증 예정. APK 패키징 없음.
+
+
+### 2026-12-28 00:01:02 KST — NBTI EI 전문 방향 문구 회귀 assertion 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI 성향 검사 전문 리포트(114) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage NBTI 전문 리포트 회귀 검증.
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.nbtiProfessionalReportExplainsDirectionAndStrengthForEveryAxis`.
+- 요청/이유: 사용자 요청에 따라 21개 검사 리포트의 문장력을 계속 검수하던 중 최신 CI run `52126347147`에서 552개 중 1개 테스트가 실패했다. 실패는 EI 축의 중복 방향 문장을 제거한 생산 문구 변경 이후 테스트가 이전의 `선호 방향은` 표현 4회를 계속 요구한 assertion 불일치였다. 현재 EI는 `더 편안한 쪽은`으로 별도 표현하고 나머지 세 축의 선호 방향 문구를 유지한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`.
+- 기준 SHA: `1c9dd4d98e2849dc8ab266dab095c6efd949f52a`.
+- 변경: 기존 `선호 방향은` 횟수 기대값을 4회에서 3회로 조정하고, EI 축의 `에너지와 교류에서 더 편안한 쪽은` 문구가 실제 전문판에 포함되는지 별도로 검증한다. 평균 선호 신호 4회, 중립 축, -2~+2 척도 assertion은 유지한다. 생산 코드·점수·측정 로직은 변경하지 않았다.
+- 결과 커밋: `a0e3dc2e52a89980c5759d0f06eaf1134d8562c8`.
+- 검증 상태: 테스트 assertion 수정 및 WORK_LOG append-only 기록 완료. 새 HEAD CI 실행 및 전체 테스트 재검증 대기. APK 패키징 없음.
