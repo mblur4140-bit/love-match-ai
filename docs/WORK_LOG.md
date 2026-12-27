@@ -21539,3 +21539,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: facet 서술 분리 기준을 Kotlin 실제 `\n\n` 문단 구분자로 교정했다. 제품 코드 변경 없음.
 - 결과 커밋: `2c33ed0a0b3b2eba4fbd74237b1c4de462f1875e`.
 - 검증 상태: 소스 저장 및 정적 확인 완료. 새 HEAD CI 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:34:42 KST — 저근거 metric label 테스트 컴파일 변수 범위 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — DraftAssessmentBankTest 회귀 테스트만 수정.
+- 대형 모듈: 제한 근거 metric label 테스트 fixture.
+- 작은 세부 모듈: 반복문 내부의 전문 metric label 지역 변수 바인딩.
+- 이유: run 3970 (`52115871368`)에서 테스트 Kotlin 컴파일 오류 2건(`professionalMetric` unresolved)을 확인했다. expected professional metric label helper를 추가했지만 반복문 안에서 local value를 선언하지 않았다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `6a252938351f4e93bf39d2c4abe7a7df36292cae`.
+- 변경: 각 representative rule의 반복문에서 `professionalMetricLabel(rule)` 결과를 `professionalMetric`에 바인딩해 ordinal/non-ordinal assertion에서 사용한다. 제품 코드는 변경하지 않았다.
+- 결과 커밋: `179b0ac4d2886b96f96aca203ec1d5f96d60b5c6`.
+- 검증 상태: run 3970은 Kotlin test compilation failure로 실패. 수정 커밋 이후 최신 HEAD CI 대기. APK 패키징 미실시.
