@@ -17192,3 +17192,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `a8ed67f68f4a716457fc02c6c68241f46fdeb26a`.
 - 결과 커밋 SHA: `f1b4ac5c8fcab698dae923e73182e72786ebf549`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 직전 safety 회귀 #3160 / `52031667224`는 마지막 확인 시 in_progress였다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:31:09.162+09:00 KST — MOOD-13 미우려 안내가 질문의 두 안전 주제를 모두 반영
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.safetyGuidance MOOD-13 no-concern branch / DraftAssessmentBankTest.moodSafetyGuidanceDistinguishesNoConcernFromUncertainResponse
+- 사용자 요청/이유: 안전 안내는 문항이 확인한 내용을 누락 없이 반영하되, 답변을 그대로 되풀이하지 않고 관찰 기간과 의미를 정확히 설명한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: MOOD-13은 죽고 싶은 생각과 스스로를 다치게 할 생각을 모두 묻는다. 미우려 안내가 후자만 언급하던 부분을 두 내용을 모두 포괄하도록 수정하고 회귀 테스트 기대값을 갱신했다. 최근 2주라는 문항 기간, 점수 비합산, 현재 안전 우려가 생길 경우 도움을 요청하라는 경계는 유지한다.
+- 기준 HEAD SHA: `ffd52c956cba09fa44043e6bbc60984fe3a1328f`.
+- 결과 커밋 SHA: `1533f1f5c63a1eeff4969827906b10e57badedb1`.
+- 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. ATE-16 관찰 기간 수정 SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549` 및 MOOD-13 concern test 수정 SHA `2c37d3b3c766f15737443b4290fb7cca46ad6267`의 CI 결과를 계속 확인한다.
