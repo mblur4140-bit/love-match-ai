@@ -23,6 +23,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 “문서 하나 읽어봐”, “재개 문서 읽어봐”는 현재 대화에서 이 저장소를 이미 알고 있을 때 사용하는 편의 별칭일 뿐, 새 계정·새 대화에서 보장되는 독립 명령은 아니다. 사용자가 다른 저장소나 특정 파일 경로를 명시하면 그 요청을 우선한다.
 
+## 최신 재개 포인터 — 2026-12-28 08:27:40 KST (이전 기록보다 우선)
+
+- ACTIVE 사용자 UI 디자인 고도화 source/test 88e17deface9a3abdbdfb71bd375eb5575e450b9, CI #4443 / 52187799896 completed/success, job 161380175382 BUILD SUCCESSFUL. 상세 CURRENT_WORK_STATE 14-130. 문서 로그 기준 2a34a3539481b16b89e2e8e80545257e077299c4 #4446 in_progress; 최신 HEAD CI 확인.
+- NEXT ACTION: 원래 42개 실제 일반·전문 출력 감사 및 Q&A 중복 개선 재개. 기기 화면 검수는 최종 APK 요청 이후. 중간 APK 없음, 기능·데이터 불변.
+
 ## 최신 재개 포인터 — 2026-12-28 08:26:07 KST (이전 기록보다 우선)
 
 - 공식 브랜치 theme2-current; 사용자 요청으로 ACTIVE 디자인 개선 묶음. 상세 CURRENT_WORK_STATE 14-129. source/test 88e17deface9a3abdbdfb71bd375eb5575e450b9, CI #4443 / 52187799896 in_progress. 로그 HEAD 524b9abf362d9c6d52c551f914830ef9b4a18f8c. 최신 live HEAD/CI 재조회.
