@@ -17896,3 +17896,32 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `1024d65e29f7c0fccff4f1c210029a3b44c6e198`.
 - 결과 커밋 SHA: `f6a564771c963b64a7c1e62bedf057a0185d8599`.
 - 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
+
+
+## 2026-12-27T11:00:10+09:00 KST — 세 번째 검사군별 읽기 프레임 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 검사별 구성의 개별성을 넓히되 기존 서술방식과 측정 근거를 보존한다.
+- 변경 내용: route 123 자존감은 자기 수용·판단 신뢰·실수 후 자기 대우·외부 비교, route 124 스트레스는 부담 누적·통제감·대처 자원·일상 기능, route 125 번아웃은 에너지 회복·심리적 거리·집중·정서 조절을 각각 구분하는 일반/전문 프레임을 추가했다. 대처 자원과 부담을 같은 방향의 단일 점수로 해석하지 않도록 경계를 명시했다.
+- 기준 HEAD SHA: `1fb5f0324cb13557638cf88b7b49ecb9f28d2aeb`.
+- 결과 커밋 SHA: `7d756a8f47bfc7960e05078ea5274b261f183c0b`.
+- 검증 상태: 소스 반영. CI 확인 전.
+
+## 2026-12-27T11:00:10+09:00 KST — 세 번째 검사군 리포트 설계 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentBankTest.thirdDraftReportGroupUsesDistinctSelfStressAndBurnoutPerspectives
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: route 123/124/125의 검사별 초점과 전문 해석 구조가 실제 생성 결과에 반영되는지 확인한다.
+- 변경 내용: 세 검사 각각의 일반 읽기 프레임, 전문 측정 해석 문구 및 일반/전문 구분을 확인하는 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `7d756a8f47bfc7960e05078ea5274b261f183c0b`.
+- 결과 커밋 SHA: `dd7ae043d30077b0dfbaebd223b439e672c5df4d`.
+- 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
