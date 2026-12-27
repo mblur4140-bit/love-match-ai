@@ -509,10 +509,10 @@ class AssessmentEvidenceTagsTest {
         }
 
         val adhdLow = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(0)).generalText
-        assertTrue(adhdLow.contains("부담을 나타내는 응답은 적은 편입니다."))
-        assertFalse(adhdLow.contains("에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."))
+        assertTrue(adhdLow.contains("부담으로 작용하는 정도는 낮은 편입니다."))
+        assertFalse(adhdLow.contains("중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."))
         val adhdMiddle = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(2)).generalText
-        assertTrue(adhdMiddle.contains("에 관한 응답은 중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."))
+        assertTrue(adhdMiddle.contains("중간 범위에 있어 한쪽으로 뚜렷하게 기울지 않았습니다."))
         assertFalse(adhdMiddle.contains("부담 신호가 뚜렷하게 나타났습니다."))
         val adhdHigh = OneStageScoring.analyze(OneStageTestId.ADHD, adhdQuestions, adhdAnswers(4)).generalText
         assertTrue(adhdHigh.contains("부담 신호가 뚜렷하게 나타났습니다."))
@@ -525,7 +525,7 @@ class AssessmentEvidenceTagsTest {
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(0)
         ).generalText
         assertTrue(psychopathyLow.contains("선택 경향은 두드러지지 않았습니다."))
-        assertFalse(psychopathyLow.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertFalse(psychopathyLow.contains("부담으로 작용하는 정도는 낮은 편입니다."))
         val psychopathyMiddle = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(2)
         ).generalText
@@ -732,13 +732,13 @@ class AssessmentEvidenceTagsTest {
             fun hasSceneOrNonScoredContext(report: String): Boolean =
                 sceneCues.any(report::contains) ||
                     report.contains("상황을 이해하는 정보") ||
-                    report.contains("맥락 확인 응답") ||
+                    report.contains("맥락 정보") ||
                     report.contains("관련 생활 맥락") ||
                     report.contains("안전 확인 정보") ||
-                    report.contains("응답이 충분하지 않아") ||
-                    report.contains("이번 응답에서 드러난 단서") ||
+                    report.contains("점수화할 근거가 충분하지 않아") ||
+                    report.contains("근거가 제한적") ||
                     report.contains("점수화된 ") ||
-                    report.contains("답한 ")
+                    report.contains("현재 확보된 ")
             assertTrue("General report should use an everyday scene or explain non-scored context for ${test.title}",
                 hasSceneOrNonScoredContext(result.generalText))
             assertTrue("Professional report should use an everyday scene or explain non-scored context for ${test.title}",
@@ -876,7 +876,7 @@ class AssessmentEvidenceTagsTest {
         val secondDomain = second.domains.first { it.domain == targetDomain }
         assertEquals(2.0, firstDomain.meanSignal, 0.0001)
         assertEquals(firstDomain.meanSignal, secondDomain.meanSignal, 0.0001)
-        assertTrue((first.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요.") || first.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요.")))
+        assertTrue((first.generalText.contains("실행이 수월한 때와 쉽지 않은 때가 함께 나타나며, 중간 수준은 드물어요.") || first.generalText.contains("실행이 수월한 때와 쉽지 않은 때가 함께 나타나며, 중간 수준은 드물어요.")))
         assertFalse(second.generalText.contains("행동 방식은 여러 장면에서 비교적 꾸준히 이어져요"))
         assertNotEquals(first.generalText, second.generalText)
         assertFalse(first.generalText.contains("반복해서 놓친 내용을 확인하거나 외부 요약·재설명에 의존한다."))
@@ -917,7 +917,7 @@ class AssessmentEvidenceTagsTest {
         val stable = OneStageScoring.analyze(test, questions, stableAnswers)
         val variable = OneStageScoring.analyze(test, questions, variableAnswers)
         assertFalse(stable.generalText.contains("선택 폭이 넓게"))
-        assertTrue((variable.generalText.contains("실행이 수월한 응답과 쉽지 않은 응답이 함께 나타나며, 중간 응답은 드물어요.") || variable.generalText.contains("익숙하게 해내는 때와 실행이 쉽지 않은 때가 뚜렷하게 갈리고, 중간 정도의 응답은 드물어요.")))
+        assertTrue((variable.generalText.contains("실행이 수월한 때와 쉽지 않은 때가 함께 나타나며, 중간 수준은 드물어요.") || variable.generalText.contains("실행이 수월한 때와 쉽지 않은 때가 함께 나타나며, 중간 수준은 드물어요.")))
     }
 
 
@@ -1154,7 +1154,7 @@ class AssessmentEvidenceTagsTest {
 
         val report = AssessmentNarrativeEngine.domainStory(evidence, professional = false)!!
 
-        assertTrue(report.contains("거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."))
+        assertTrue(report.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
         assertFalse(report.contains("선택 기준"))
         assertFalse(report.contains("선택도 여러 답변"))
     }
