@@ -17867,3 +17867,32 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `e2adc1a5dcc56ef64f0d0ad59b557fe4853ded4d`.
 - 결과 커밋 SHA: `70222a42656afe4f5914084e66d4ff6d1879d48c`.
 - 검증 상태: 재개 문서 반영 확인. 새 CI는 아직 미확인.
+
+
+## 2026-12-27T10:58:28+09:00 KST — 두 번째 검사군별 읽기 프레임 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentScoring.assessmentSpecificReadingFrame
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`
+- 사용자 요청/이유: 검사별 고유 측정 개념과 해석 초점을 반영하되 기존 문체·문단 흐름을 유지한다.
+- 변경 내용: route 120 강박은 침투 사고·확인·정돈의 구분과 별도 일일 시간 부담 지표, route 121 사회불안은 평가 걱정·대화·발표·회피의 장면 구분과 불편/참여 영향 척도, route 122 애착은 관계 불안과 친밀감 회피의 독립된 두 차원을 강조하도록 일반/전문 프레임을 추가했다. 서로 다른 측정 단위를 하나의 점수로 합치거나 인과관계를 만들지 않는다.
+- 기준 HEAD SHA: `9426a4683310b399e2348aff02de0a725c15c8fd`.
+- 결과 커밋 SHA: `1024d65e29f7c0fccff4f1c210029a3b44c6e198`.
+- 검증 상태: 소스 반영. 단위 테스트/CI 확인 전.
+
+## 2026-12-27T10:58:28+09:00 KST — 두 번째 검사군 리포트 설계 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentBankTest.secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: route 120/121/122의 검사별 해석 프레임과 측정 경계가 생성 결과에 유지되는지 검증한다.
+- 변경 내용: 강박·사회적 상황 긴장/회피·애착 패턴 세 검사의 일반 초점, 전문 측정 설명 및 일반/전문 구분을 확인하는 테스트를 추가했다.
+- 기준 HEAD SHA: `1024d65e29f7c0fccff4f1c210029a3b44c6e198`.
+- 결과 커밋 SHA: `f6a564771c963b64a7c1e62bedf057a0185d8599`.
+- 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
