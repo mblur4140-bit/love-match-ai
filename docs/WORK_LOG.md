@@ -18237,3 +18237,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `388a537abe572626956e9769f7a4c83140240eb3`.
 - 결과 커밋 SHA: `52495a135f985157944c89322c6eb5ac123c6958`.
 - 검증 상태: GitHub 저장 반영 확인. 테스트/CI는 아직 실행 전이며, 새 합성 문구의 문장 품질 및 그래프 연결 회귀 테스트를 다음 변경 묶음에서 추가한다.
+
+
+## 2026-12-27T11:27:16+09:00 KST — ADHD·사이코패시 전문 그래프의 영역 간 합산 제거
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 홈·검사 허브의 ADHD·사이코패스 결과 및 내 리포트 보관함
+- 대형 기능 모듈: 전문 리포트 벡터 그래프·영역별 측정값 시각화
+- 작은 세부 모듈: NeonReportDataVisual, reportOneStageDomainsAreIndependent, ResponseRadar 호출 경로
+- 변경 파일: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`
+- 사용자 요청/이유: 검사별로 서로 다른 행동 구성개념을 정확하게 설명하고, 벡터 그래프가 측정 의미를 왜곡하지 않도록 한다.
+- 변경 내용: ADHD와 사이코패시의 전문 리포트에서 서로 다른 영역 평균을 가중 합산한 종합 지수·0–100 환산·영역 레이더 연결을 제거했다. 각 영역은 독립적인 0–4 평균과 응답 수, 개별 벡터 미터로 표시하고, ADHD는 실행 과정별 측정이며 사이코패시는 관계·보상·정서·충동의 별도 주제라는 설명을 추가했다. NBTI의 동일 선호 척도 벡터 및 Draft의 기존 그래프 경로는 유지했다.
+- 기준 HEAD SHA: `52495a135f985157944c89322c6eb5ac123c6958`.
+- 결과 커밋 SHA: `3b938500ee5f972337ab3ad6adfed082368a598a`.
+- 검증 상태: GitHub 저장 반영 확인. 그래프 회귀 테스트 추가 및 CI 실행 전.
