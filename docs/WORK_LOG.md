@@ -20649,3 +20649,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: df44a8bf382866cd7a3831c3305f6b8e841e89b1.
 - 결과 커밋: 2530c0f6d75596320665895778719597e81e6d9f.
 - 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 18:47:32 KST — 동일 facet·metric 근거 2개일 때 발견 승격 억제 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 근거량·패턴 분석 통합 단위 테스트.
+- 대형 기능 모듈: OneStage 3개 및 Draft 18개 일반·전문 리포트 발견 생성.
+- 세부 모듈: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — twoResponsesRemainInsufficientForRepeatedOrCrossDomainDiscoveries.
+- 사용자 요청/이유: 무응답·단일 응답 검증 다음으로 동일 facet에 응답이 두 개만 있는 경우 반복 패턴이나 영역 간 비교로 과장하지 않는지 확인한다.
+- 변경: OneStage 3개에서 동일 domain의 두 응답만 남겨 영역 간 비교·반복 발견을 억제하는지 검사한다. Draft 15개는 동일 facet/meaning/metric에 낮은·높은 응답 두 개만 남겨 finding이 INSUFFICIENT/evidenceCount=2로 유지되고 일반 story·전문 분포 프로필이 생성되지 않는지 확인한다. 자원 중심 Draft 3개는 전용 경로로 분리해 명시적으로 제외 집합을 검증한다.
+- 기준 커밋: 59eb5371240de64c1380a093f6820004739fc39e.
+- 결과 테스트 커밋: 3ec3512e9331dd5fc7fdb71a77aefbb310a8832b.
+- 검증 상태: 테스트 소스 저장 성공. Kotlin compile 및 전체 unit test CI는 실행/완료 전이다.
