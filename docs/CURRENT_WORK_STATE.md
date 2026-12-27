@@ -1374,3 +1374,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 일반·전문 레이더 모두 중심 0·바깥 테두리 4, 번호-하단 카드 연결, 다각형의 평균 응답값 윤곽을 동일하게 안내하도록 맞췄다.
 - 레이더 마커는 공통 Canvas라 양쪽 리포트에 흰색 채움+축 색상 테두리가 적용된다.
 - 기준 HEAD: `9e37645747e8aab92dd5379116ca1abcfe216312`. 일반/전문 분기 모두 확인 후 새 CI 예정.
+
+
+### 14-87. 2026-12-27 — ACTIVE Draft 18개 검사 저·고 응답 조합의 서술 반응 검증
+
+- 기존 route별 `assertDraftReportQuality`는 각 검사에서 모든 단일 선택 문항을 0번으로 고정해 기본 출력 품질·제목·근거 노출을 확인했다. 다양한 응답 수준에 따라 서술이 실제로 달라지는지는 18개 전 검사에 걸친 공통 회귀 가드가 부족했다.
+- `AssessmentNarrativeStoryIntegrationTest.kt`에 `everyDraftAssessmentProducesResponseSpecificGeneralAndProfessionalNarratives`를 추가했다. Draft 18개 모두에서 역채점 규칙을 반영해 각 점수화 문항의 최소·최대 해석값을 선택한 두 fixture를 생성한다. 안전 문항은 우려 없음/우려 선택으로 분리하고 맥락 문항은 점수에 합산하지 않는다.
+- 각 검사에서 실제로 비교 가능한 영역 평균이 달라지는지, 일반·전문 리포트 문장이 각각 달라지는지 검증한다. 단순히 입력만 바뀌고 결과 문장이 고정되는 회귀를 탐지한다.
+- 테스트 커밋 `6a4ba3f898087403c75575ee817ab95b11979998`; 해당 커밋 CI run `52079973766` completed/success. WORK_LOG 반영 커밋 `9477ce3e444068f91acba550d0dd9c4d4628fd63`의 최신 HEAD CI run `52079998920`도 completed/success.
+- 검증은 canonical source 확인, Kotlin 컴파일 및 전체 unit test task 성공이다. 테스트 로그에는 `BUILD SUCCESSFUL`이 확인된다. APK 패키징·실제 Android 화면 렌더링은 수행하지 않았다.
+- 다음: 18개 Draft의 동일 영역 내 혼합 응답(일관/변동/양극화)에서 특별 발견이 근거 수준에 맞게 나타나는지 전수 점검하고, 21개 검사별 특별 발견·필요 태그·질문 보완 여부 매트릭스를 완성한다. 이어 그래프-본문 중복, 미응답·저근거 분기와 실제 카드 간격을 점검한다.
