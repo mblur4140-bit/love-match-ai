@@ -171,7 +171,7 @@ class AssessmentNarrativeStoryMatcherTest {
 
         assertTrue(section.generalText.contains("부담이 쌓이거나 일상에 영향을 준 경험도 자주 나타났어요."))
         assertTrue(section.professionalText.contains(
-            "부담 누적 또는 일상 기능 영향에 해당하는 응답이 높은 빈도로 확인됐습니다."
+            "부담 누적과 일상 기능의 제약이 상대적으로 두드러집니다."
         ))
         assertFalse(section.generalText.contains("부담을 자주 느낀다는 응답"))
         assertFalse(section.professionalText.contains("부담 경험에 해당하는 응답이 자주 확인됐습니다."))
