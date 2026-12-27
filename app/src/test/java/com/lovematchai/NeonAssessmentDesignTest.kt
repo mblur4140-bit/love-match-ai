@@ -780,4 +780,34 @@ class NeonAssessmentDesignTest {
         assertEquals(NeonAssessmentDesign.ink, Theme2Design.palette.ink)
         assertEquals(NeonAssessmentDesign.surface, Theme2Design.palette.surface)
     }
+    @Test fun radarContrastRequiresEnoughEvidenceAndAUniqueClearDifference() {
+        val signals = listOf(
+            ReportResponseSignal("업무", 3.5, 4),
+            ReportResponseSignal("관계", 1.5, 3),
+            ReportResponseSignal("회복", 2.5, 5)
+        )
+        val contrast = requireNotNull(reportSignalContrast(signals))
+        assertEquals("업무", contrast.higherTitle)
+        assertEquals("관계", contrast.lowerTitle)
+        assertEquals(2.0, contrast.gap, .0001)
+
+        assertNull(reportSignalContrast(signals.take(2)))
+        assertNull(reportSignalContrast(signals.map { it.copy(answered = 2) }))
+        assertNull(reportSignalContrast(signals.map { it.copy(mean = when (it.title) {
+            "업무" -> 3.0
+            "관계" -> 2.25
+            else -> 2.5
+        }) }))
+        assertNull(reportSignalContrast(listOf(
+            ReportResponseSignal("업무", 3.5, 3),
+            ReportResponseSignal("관계", 3.5, 3),
+            ReportResponseSignal("회복", 1.5, 3)
+        )))
+        assertNull(reportSignalContrast(listOf(
+            ReportResponseSignal("업무", 4.5, 3),
+            ReportResponseSignal("관계", 1.0, 3),
+            ReportResponseSignal("회복", 2.0, 3)
+        )))
+    }
+
 }

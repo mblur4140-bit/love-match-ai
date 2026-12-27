@@ -210,6 +210,32 @@ internal fun reportResponseWeightedMean(signals: List<ReportResponseSignal>): Do
     return valid.sumOf { it.mean * it.answered } / totalAnswers
 }
 
+internal data class ReportSignalContrast(val higherTitle: String, val lowerTitle: String, val gap: Double)
+
+/** Only surface a descriptive contrast when each domain has enough evidence and the gap is clear. */
+internal fun reportSignalContrast(signals: List<ReportResponseSignal>): ReportSignalContrast? {
+    val valid = signals.filter { it.answered >= 3 && it.mean.isFinite() && it.mean in 0.0..4.0 }
+    if (valid.size < 3) return null
+    val highest = valid.maxOf { it.mean }
+    val lowest = valid.minOf { it.mean }
+    val highSignals = valid.filter { kotlin.math.abs(it.mean - highest) < 0.000001 }
+    val lowSignals = valid.filter { kotlin.math.abs(it.mean - lowest) < 0.000001 }
+    if (highSignals.size != 1 || lowSignals.size != 1 || highest - lowest < 1.0) return null
+    return ReportSignalContrast(highSignals.single().title, lowSignals.single().title, highest - lowest)
+}
+
+@Composable
+private fun ReportSignalContrastNote(group: ReportDraftIndexGroup) {
+    val contrast = reportSignalContrast(group.signals) ?: return
+    Text(
+        "같은 ${group.metric} 기준에서 ${contrast.higherTitle} 영역이 상대적으로 높고, ${contrast.lowerTitle} 영역이 낮습니다. 평균 차이는 ${String.format(java.util.Locale.US, "%.2f", contrast.gap)}점입니다.",
+        color = NeonAssessmentDesign.ink,
+        fontSize = 12.sp,
+        lineHeight = 18.sp,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp)
+    )
+}
+
 internal data class ReportDraftIndexGroup(
     val title: String, val metric: String, val meaning: String,
     val mean: Double, val signals: List<ReportResponseSignal>
@@ -576,6 +602,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                         "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · 점수화 항목 ${scoredResponses}개")
                     // Domain means are independent measurements; do not draw synthetic links between them.
                     ResponseRadar(group.signals)
+                    ReportSignalContrastNote(group)
                     Text(
                         "번호는 아래 영역 카드와 연결됩니다. 다각형은 각 영역의 응답값 윤곽을 보여줍니다.",
                         color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,
@@ -649,6 +676,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     Text("${group.metric} · ${group.meaning}",color=n.muted,fontSize=11.sp)
                     if(group.signals.size>=3) {
                         ResponseRadar(group.signals)
+                    ReportSignalContrastNote(group)
                         Text(
                             "번호는 아래 영역 카드와 연결됩니다. 다각형은 각 영역의 응답값 윤곽을 보여줍니다.",
                             color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,
