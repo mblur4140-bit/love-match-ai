@@ -893,6 +893,41 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("진단 여부나 지원 필요성을 단정하지 않습니다"))
     }
 
+    @Test fun autismTraitImpactDivergenceRequiresRepeatedNonPolarizedEvidenceAndThresholds() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.AUTISM_TEST)!!
+        fun report(traitSignals: List<Int>, impactSignals: List<Int>): DraftAssessmentResult {
+            val ordinals = mutableMapOf<String, Int>()
+            val answers = test.questions.map { question ->
+                val targets = when (question.domain) {
+                    "사회적 의사소통" -> traitSignals
+                    "생활 기능 영향" -> impactSignals
+                    else -> null
+                } ?: return@map DraftAssessmentEngine.SKIPPED_ANSWER
+                val ordinal = ordinals[question.domain] ?: 0
+                ordinals[question.domain] = ordinal + 1
+                val target = targets.getOrNull(ordinal) ?: return@map DraftAssessmentEngine.SKIPPED_ANSWER
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+                DraftAssessmentEngine.optionsFor(test, question).indexOfFirst { it.score == rawTarget }
+                    .takeIf { it >= 0 } ?: DraftAssessmentEngine.SKIPPED_ANSWER
+            }
+            return DraftAssessmentEngine.analyze(
+                test, answers, selectedContext = test.contextOptions.firstOrNull()
+            )
+        }
+
+        val cases = listOf(
+            report(listOf(4, 4), listOf(0, 0, 0)),
+            report(listOf(4, 4, 4, 4, 4), listOf(4, 4, 4)),
+            report(listOf(2, 2, 2, 2, 2), listOf(0, 0, 0)),
+            report(listOf(4, 4, 0, 0, 4), listOf(0, 0, 0))
+        )
+        cases.forEach { result ->
+            assertFalse(result.generalText.contains("특성과 생활 영향의 간격"))
+            assertFalse(result.professionalText.contains("특성 자기보고와 기능 영향의 분리"))
+        }
+    }
+
     @Test fun symptomNarrativeUsesTheActualMeasurementMetric() {
         val score = 4.0
         assertTrue(DraftAssessmentEngine.storyLevel(score, DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.FREQUENCY).contains("자주"))
