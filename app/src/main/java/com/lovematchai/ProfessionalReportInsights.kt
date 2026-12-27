@@ -498,7 +498,9 @@ internal object ProfessionalReportInsightBuilder {
             ProfessionalReportInsight(
                 questionNumber = index + 1,
                 question = spec.question,
-                personalAnswer = answer,
+                personalAnswer = if (record.route == 122 && !insufficientEvidence) {
+                    listOfNotNull(attachmentPersonalInsight(index, scoredItems), answer).joinToString(" ")
+                } else answer,
                 comparison = if (index == 1) {
                     if (insufficientEvidence && hasItemEvidence) {
                         limitedEvidenceComparison(scoredItems.size, contextCount, safetyCount)
@@ -570,6 +572,29 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         }
+    }
+
+    private fun attachmentPersonalInsight(index: Int, items: List<ArchivedAnswerEvidence>): String? {
+        fun axis(prefix: String): Double? {
+            val values = items.filter { it.questionId.startsWith(prefix) }
+                .mapNotNull { it.interpretedScore }
+            if (values.size < 9 || values.any { it !in 0.0..4.0 }) return null
+            return values.average()
+        }
+        val anxiety = axis("ATT-A") ?: return null
+        val avoidance = axis("ATT-V") ?: return null
+        // Descriptive response bands only; not population norms or clinical cutoffs.
+        val a = if (anxiety >= 3.0) 1 else if (anxiety <= 1.0) -1 else 0
+        val v = if (avoidance >= 3.0) 1 else if (avoidance <= 1.0) -1 else 0
+        val pattern = when {
+            a == 1 && v == 1 -> listOf("관계의 불확실성에 대한 걱정과 친밀감에 대한 부담이 함께 나타납니다.", "안심을 얻고 싶은 마음과 거리를 확보하고 싶은 마음이 공존할 가능성을 살펴볼 만합니다.", "연락에 대한 기대와 혼자 정리할 시간을 각각 말로 합의해 보는 방법을 고려할 수 있습니다.")
+            a == 1 && v == -1 -> listOf("친밀감 회피 응답은 낮지만 관계 불안 응답은 높은 편입니다.", "가까움 자체보다 관계의 불확실성이 부담이 되는지 살펴볼 만합니다.", "연락이 늦어질 때의 기대와 확인 방법을 구체적으로 합의해 볼 수 있습니다.")
+            a == -1 && v == 1 -> listOf("관계 불안 응답은 낮지만 친밀감 회피 응답은 높은 편입니다.", "관계에 대한 걱정과 별개로 가까움이 부담스러운 상황이 있는지 살펴볼 만합니다.", "개인 공간이 필요한 때와 다시 대화할 시점을 함께 표현해 볼 수 있습니다.")
+            a == -1 && v == -1 -> listOf("관계 불안과 친밀감 회피 모두 낮은 응답 강도를 보입니다.", "두 부담 신호가 모두 적게 보고되었지만 모든 관계의 안정성을 보장하지는 않습니다.", "현재 편안하게 느끼는 소통 방식과 개인 경계를 구체적으로 확인해 볼 수 있습니다.")
+            else -> listOf("두 축 중 적어도 하나는 자체 응답 범위의 중간에 있습니다.", "뚜렷한 양극 조합으로 단정하기보다 상황에 따른 차이를 살펴보는 편이 적절합니다.", "연락·갈등·친밀감 중 실제로 부담이 되는 상황을 구분해 필요한 소통 방식을 찾아볼 수 있습니다.")
+        }
+        return "나의 관계 불안 ${formatMeasure(anxiety)}/4, 친밀감 회피 ${formatMeasure(avoidance)}/4. " +
+            pattern[index] + " 자체 응답 강도에 따른 해석이며 인구 규준이나 애착 유형 판정은 아닙니다."
     }
 
     private fun personalProfile(
