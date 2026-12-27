@@ -19736,3 +19736,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `e2c95ee2ffa907c333ed0b9fc5b6b1d00f58fae3`.
 - 수정 커밋: `63b44593443163030627ec1c1749a517fd32c288`.
 - 검증 상태: 컴파일 원인 확인 및 import 복구 저장. 후속 HEAD CI 대기. APK packaging 없음.
+
+
+## 2026-12-27 15:52:36 KST — 남은 접근성 semantics 참조 제거 및 CI 컴파일 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 일반 리포트 NBTI 선호 스펙트럼 그래프.
+- 대형 기능 모듈: 리포트 그래프 렌더링.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `PreferenceSpectrum`.
+- 사용자 요청/이유: 화면낭독기 전용 접근성은 현재 작업 범위에서 보류한다. 이전 정리에서 선호 스펙트럼 Canvas의 semantics modifier가 남아 imports 제거 후 컴파일 오류를 일으킨 것을 CI에서 확인했다.
+- 변경: 남은 semantics/contentDescription modifier와 imports를 제거했다. 그래프의 시각적 Canvas 렌더링은 유지했다.
+- 기준 HEAD: `22f7b3a58834582246c2c3a101efd44bfa1b58e9`.
+- 수정 커밋: `d3f790b1ca89f63401a879774e13eb06deabb3d7`.
+- 검증 상태: 정적 검색상 semantics/contentDescription 참조 없음. 수정 HEAD CI 재실행 대기. 실제 기기 렌더링 미검증. APK packaging 없음.
