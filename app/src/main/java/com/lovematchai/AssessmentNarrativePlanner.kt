@@ -475,7 +475,7 @@ internal object AssessmentNarrativeInsightComposer {
                 } else {
                     "실행 부담은 낮은 편이에요."
                 }
-                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 세부 주제에서 더 자주 나타나요."
             }
             ResponseDistributionShape.UPPER_CLUSTERED -> when (metric) {
                 EvidenceMetric.OCCURRENCE_COUNT -> "변화 시기가 여러 차례 보고됐다는 응답이 더 많아요."
@@ -491,7 +491,7 @@ internal object AssessmentNarrativeInsightComposer {
                 } else {
                     "해당 행동을 실행하기 어렵다는 응답이 더 많아요."
                 }
-                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 질문에서 더 자주 나타나요."
+                EvidenceMetric.DIRECTIONAL_PREFERENCE -> "한쪽 방향의 선호가 여러 세부 주제에서 더 자주 나타나요."
             }
             ResponseDistributionShape.MIXED -> when (metric) {
                 EvidenceMetric.OCCURRENCE_COUNT -> when {
