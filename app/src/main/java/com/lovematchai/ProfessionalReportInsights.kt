@@ -571,7 +571,7 @@ internal object ProfessionalReportInsightBuilder {
                 val positive = values.count { it > 0.0 }
                 val neutral = values.count { it == 0.0 }
                 val negative = values.count { it < 0.0 }
-                "$axis: 한쪽 방향 $positive개 · 중간 선택 $neutral개 · 반대 방향 $negative개"
+                "$axis: 한쪽 방향 ${positive}개 · 중간 선택 ${neutral}개 · 반대 방향 ${negative}개"
             }
             return if (distributions.isEmpty()) {
                 "질문에 연결된 축별 응답 분포가 충분하지 않습니다. 축 사이의 높낮이를 순위처럼 비교하거나 상황별 원인을 추정하지 않습니다."

@@ -23297,3 +23297,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `a91161bf0b620f9f5ee7f08d576ecf42e026cff2`.
 - 결과 커밋 SHA: atomic source/test/log commit (아래 GitHub commit SHA).
 - 검증 상태: CI push 후 결과 확인 예정. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 05:32:29 KST — NBTI 분포 문자열 Kotlin 보간 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: 전문 리포트 63개 질문별 근거 해석
+- 작은 세부 모듈: NBTI Q2 응답 방향 분포 문구
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI #4230에서 확인된 Kotlin 문자열 보간 컴파일 오류를 수정한다.
+- 변경 내용: NBTI 응답 분포 문구에서 변수명 뒤 한글 단위가 식별자에 붙어 해석되던 부분을 중괄호 보간으로 수정했다. facet 그룹 및 저근거 분모 보정은 현재 HEAD에 이미 반영되어 있어 중복 수정하지 않았다.
+- 기준 커밋 SHA: `9e0e11f84d83c08382cf8ec1b93d6ceb74756d14`.
+- 결과 커밋 SHA: atomic source/log commit (아래 GitHub commit SHA).
+- 검증 상태: CI #4230 compile failure 확인 후 수정. 새 HEAD CI 재실행 대기.
