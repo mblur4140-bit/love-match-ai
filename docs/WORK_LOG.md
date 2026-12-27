@@ -24060,3 +24060,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 브랜치 HEAD: df59bd5f80aef14a9f254fbc098015fdfcaa17db.
 - 결과 소스 커밋 SHA: 5d6b643a12043ea9d4f2ec05512aaa9b9fd192bd.
 - 검증 상태: 소스 변경 저장 및 WORK_LOG append-only 기록 완료. 신규 회귀 테스트와 공개 명세 동기화 후 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:50:16 KST — 공감 Q1의 실제 도움 행동·경계 문항 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 공감 능력 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 관점 수용·정서적 공감·도움 행동 통합
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[134][0]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: 공감 Q1은 관점 이해·정서적 공감·실제 도움 행동의 조합을 묻지만 기존 문항 매핑은 관점·정서 영역만 포함해 도움 행동을 답변 근거로 사용하지 못했다.
+- 변경 내용: Q1에 EMP-11/12/19/20의 도움 방식 확인·경계 존중·한계 전달 문항을 추가했다. 관점 수용·정서적 공감과 별도 facet으로 표시하며 한 개념으로 합산하지 않는다. 공개 명세도 실제 ID로 동기화했다.
+- 기준 커밋 SHA: `dd06eba44ecd94075b74140654accb07a1b1976e`.
+- 결과 소스 커밋 SHA: `9e90f93109dbb9b3b7f3dfa6078529748b5d1527`.
+- 결과 테스트 커밋 SHA: `e1986232be36befda449fc934eb0cd980bc12c8c`.
+- 결과 문서 커밋 SHA: `917340eecbf527612996fba1021e2c3806a1e1af`.
+- 검증 상태: 코드·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
