@@ -22922,3 +22922,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 실행계획 결과 커밋: `0ac9b999b753ea7ebbcd6e8111987c795aaba6a0` (실행계획 파일 blob `44685b64b71bbf541e28d0f5c354ab53354c304d`).
 - WORK_LOG 변경: 본 항목 append-only. 기준 커밋 `0ac9b999b753ea7ebbcd6e8111987c795aaba6a0`; 결과 커밋은 저장 응답에서 확인 후 검증한다.
 - 검증 상태: 실행계획 파일 저장 성공. 이번 변경은 문서 기준 확정이며 앱 코드·질문은행·채점·그래프 UI·기존 저장 데이터는 아직 변경하지 않았다. 단위 테스트·CI·Android 화면 QA·APK 빌드는 미수행.
+
+
+### 2026-12-28 04:14:07 KST — 전문 리포트 63개 대중 질문의 개인 근거·본인 비교·전문 해설 생성기 1차 구현
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트 및 내 리포트의 전문 리포트 보기.
+- 대형 기능 모듈: ACTIVE 21개 전문 리포트 Q&A·개인화 분석·시각화.
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog`, `ProfessionalReportInsightBuilder`, `NeonReportProfessionalQuestions`.
+- 사용자 요청/변경 이유: 시각디자인을 최대한 활용하고, 전문가 의견과 본인 비교를 포함해 63개 기대 질문을 완성한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`.
+- 변경 내용: 21개 검사 × 3개 질문(총 63개)의 전문판 전용 질문·검사별 해설 기준을 코드 카탈로그로 구성했다. 실제 보관 결과의 NBTI 축, ADHD/사이코패시 독립 영역, Draft 동일 metric·meaning 그룹, 순서형 중앙 범주를 읽어 개인 요약과 동일 척도 내 비교 문장을 생성한다. 자체 0–4 평균을 표시할 때는 척도 범위 대비 백분율과 인구 백분위가 아님을 함께 표기하고, 순서형 범주는 범주형 시각 요소로 분리했다. 일반 인구 규준이 확인되지 않은 값·진단·위험도는 생성하지 않는다. 세 번째 질문은 실제 결과 영역을 근거로 일반적 자기관찰/조정 방향을 제시하고 효과 보장을 피한다.
+- 기준 커밋: `db8305abe3b788e417dc0bca3a7b4cfb3f7f0cc7`.
+- 결과 커밋: `3309565647f8977768860ccc9b88ebeb8c8b88dd`.
+- 검증 상태: 신규 소스 파일 저장 성공. 화면 연결·단위 테스트·CI는 아직 수행하지 않았다. APK 패키징 및 실기기 QA 미수행.
