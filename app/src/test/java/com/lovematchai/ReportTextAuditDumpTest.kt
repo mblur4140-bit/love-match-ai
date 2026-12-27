@@ -88,7 +88,6 @@ class ReportTextAuditDumpTest {
                 .append(result.professionalText).append('\n')
         }
 
-        // Intentional one-run failure: Gradle hides passing-test stdout in CI by default.
-        throw AssertionError("AUDIT_REPORTS_BEGIN\n${audit}\nAUDIT_REPORTS_END")
+        println("AUDIT_REPORTS_BEGIN\n${audit}\nAUDIT_REPORTS_END")
     }
 }
