@@ -18162,3 +18162,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `bc0aaf3d8f505bde37de42e38b3e5107ae1e31d0`.
 - 결과 커밋 SHA: `4d20f614c817318c5d36ee58844bd95c9f2f04c1`.
 - 검증 상태: 상태 문서 반영. #3342 결과 미확인.
+
+
+## 2026-12-27T11:12:09+09:00 KST — 최종 리포트 CI 체크포인트 재개 인덱스 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 검사 리포트 품질 고도화
+- 작은 세부 모듈: docs/RESUME.md 최종 CI 체크포인트
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 다음 세션에서 #3342 결과를 바로 확인하고 실기기 리포트 검증으로 이어간다.
+- 변경 내용: 18개 Draft 검사별 구성과 route별 테스트 결과, PAN-17 수정 및 #3342 pending, 이후 실제 리포트 화면 검증 순서를 재개 인덱스에 기록했다.
+- 기준 HEAD SHA: `3fd4a2a1370cc5e5c476a33b758ef0f7f871e250`.
+- 결과 커밋 SHA: `debeff6831552a812f431f9ab58acc38f67042ca`.
+- 검증 상태: RESUME 반영 확인. 최신 CI는 미확인.
