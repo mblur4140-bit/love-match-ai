@@ -456,3 +456,15 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 미완료: 남아 있는 Planner/Draft/OneStage의 응답·질문 재인용 문장을 직접 서술로 수정, 일반/전문 정보 깊이 차별화, 기존 벡터 그래프의 설명·본문 연결 및 모바일 가독성 검증, ACTIVE 21개 전체 품질 판정표 완료/미해당/차단 갱신.
 - 다음 행동: #3187/#3188 CI 확인 → 남은 공통 Planner와 검사별 narrative literals 직접 개선 → 일반/전문·그래프 품질 개선 → 21개 전체 회귀·최종 HEAD CI. 비리포트 감사는 계속 보류한다. APK 패키징·실기기 검증은 수행하지 않았다.
 
+
+
+### 14-18. 2026-12-27 전문 리포트 광고 OFF 시 접근 차단 원인 및 수정
+
+- 사용자 보고: 관리자 페이지에서 광고를 OFF로 저장해도 전문 리포트가 열리지 않는다.
+- 접근 경로 확인: 21개 검사 결과와 내 리포트 보관함의 전문 탭은 `AssessmentReportTabs`에서 진입 시 `AdRuntimeConfigApi.refresh()`로 서버 정책을 다시 확인한다. 정책 확인이 실패하면 `policyConfirmed=false`로 남아 광고 OFF여도 전문 내용을 fail-closed로 차단한다. 광고 ON/OFF에 따른 최종 접근 판정 함수 `assessmentReportCanOpen` 자체는 OFF + 정책 확인 성공이면 보상 없이 허용하도록 이미 구현되어 있었다.
+- SQL 원인: `supabase/migrations/20261221080000_admin_remote_ad_runtime_configuration.sql`의 `public.get_ad_runtime_config()`는 `SECURITY INVOKER`로 실행하면서 EXECUTE 권한을 부여하지 않은 제한 스키마 함수 `private.get_ad_runtime_config()`를 호출했다. 따라서 일반 anon/authenticated 호출자가 내부 함수를 실행할 수 없는 권한 경계가 생겨 정책 조회가 실패할 수 있다.
+- 수정: `supabase/migrations/20261227020000_fix_public_ad_runtime_config_permissions.sql`에서 공개 조회 wrapper를 `SECURITY DEFINER`로 교체하고 `search_path='' `를 고정했다. 기존 내부 함수는 입력 없이 공개 광고 운영 설정만 반환한다. anon/authenticated의 공개 wrapper EXECUTE 권한을 명시하고, SECURITY DEFINER 및 두 역할의 권한을 검사하는 migration assertion을 추가했다.
+- 회귀 테스트: `app/src/test/java/com/lovematchai/AssessmentReportAdGateTest.kt`에 광고 OFF + 정책 확인 성공 시 무보상 열람, 정책 미확정 fail-closed, 광고 ON 시 보상 요구, 보상 완료 및 전문 탭 요청 여부를 검증하는 4개 테스트를 추가했다.
+- 커밋: migration `71b96ec7e6953c723dc32e9d38910e82bca9ef79`; migration 로그 `fb490751ff5795f32f8a18479a0ab80ed8f80352`; 회귀 테스트 `9a6cdbf6613e52bd43e291625246f06518e58f1a`; 테스트 로그 `f2becc52a3a0d08bedeba42b51d16c700aff87fc`.
+- 검증 제한: SQL migration은 저장소에 추가했으나 운영 Supabase DB에 적용하지 않았고, anon/authenticated 실 RPC 호출도 실행하지 않았다. Android CI #3193은 이 수정 전 HEAD에서 441개 테스트 중 21개 assertion 실패로 종료되었으며, 새 회귀 테스트 SHA 및 최신 HEAD CI 결과를 별도로 확인해야 한다. APK 패키징·실기기 UI 검증도 미수행이다.
+- 다음 행동: 새 테스트 SHA와 최신 HEAD의 CI 결과를 확인한다. 이후 운영 Supabase SQL Editor에서 새 migration을 순서대로 적용한 뒤 일반 회원 세션으로 `get_ad_runtime_config` RPC가 성공하고, 광고 OFF 시 검사 결과·보관함 양쪽 전문 리포트가 무광고로 열리는지 확인한다. 기존 ACTIVE 21개 리포트 품질 작업은 이어서 진행한다.
