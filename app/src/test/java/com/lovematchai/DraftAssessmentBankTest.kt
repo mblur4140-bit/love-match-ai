@@ -2527,6 +2527,12 @@ class DraftAssessmentBankTest {
             distinctOpenings >= 3
         )
         assertFalse(scenes.any { it.endsWith("때의 경험을 살펴봅니다.") })
+        assertTrue(
+            scenes.any {
+                it == "쉬고 난 뒤에도 기운이 돌아오지 않는 날에는 일상에 어떤 변화가 남는지 살펴봅니다."
+            }
+        )
+        assertFalse(scenes.any { it == "이 영역과 연결되는 일상 장면을 중심으로 살펴봅니다." })
     }
 
 
