@@ -22218,3 +22218,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 기존 route 119/120 및 EMPATHY 장면 기대값을 새 문장과 정합화하고, 18개 Draft 질문은행 전체의 고유 facet에서 최소 3종 문장 구조가 사용되며 기존 단일 종결형이 남지 않는지 검사한다.
 - 결과 커밋: `da15582e2c4c1bd5b800f2b4012f32d25edc1f41`.
 - 검증 상태: 테스트 저장 확인. CI 실행 결과 대기.
+
+
+### 2026-12-28 00:30:47 KST — Draft 5개 검사 도입 문장 구조 분산
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135) 및 내 리포트 보관함(11).
+- 대형 기능 모듈: ACTIVE Draft 18개 일반 리포트 검사별 읽기 프레임.
+- 작은 세부 모듈: `DraftAssessmentEngine.assessmentSpecificReadingFrame` route 123–126, 128.
+- 사용자 요청/이유: 첫 문장이 서로 다른 문장으로만 끝나지 않고, 도입 구조 자체도 반복되지 않도록 검사별 목소리를 구분한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: `c61f539829d3b27864672a2420387165e833394a`.
+- 변경: 자기존중감은 실수 뒤 자기 대우·외부 평가 장면, 스트레스는 같은 부담에서 조정 여지·회복 자원 대비, 소진은 회복되지 않는 날의 역할 거리·집중 변화, 수면은 밤/기상 후/낮의 시간대, 식사는 몸·마음·환경이 만나는 장면으로 도입을 바꿨다. 반복되던 “X는 Y만으로 설명되지 않는다/결정되지 않는다” 부정 교정형 첫 문장을 분산했다. 점수·문항·metric·meaning·안전 분기는 변경하지 않았다.
+- 결과 커밋: `efa4cd2b1440852150de5a9391e722574838fd21`.
+- 검증 상태: 소스 저장 확인. 해당 route 기대값 갱신 및 CI 후속 진행.
