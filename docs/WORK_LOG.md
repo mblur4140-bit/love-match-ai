@@ -24016,3 +24016,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 테스트 커밋 SHA: `c886271584803d5f2b034a3c8844be4d4be468e6`.
 - 결과 문서 커밋 SHA: `3ae2322df876156962a7bf331dbe8d129ecb7cd0`.
 - 검증 상태: 코드·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:47:29 KST — 경계선 특성 Q1/Q2 네 영역 전체 연결 및 Q3 근거 축소 정정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 경계선 성격 특성 체크 → 전문 리포트
+- 대형 기능 모듈: 63개 전문 질문별 측정 facet 정합성
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[132]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 Q1은 감정 영역만, Q2는 관계 영역만 연결해 질문에서 명시한 네 영역을 누락했다. Q3는 실제 회복 방법을 묻는 BPD-25와 무관한 자기 이미지 문항을 포함하고 충동 조절 영역을 놓쳤다.
+- 변경 내용: Q1/Q2는 BPD-01~24 전체 네 영역(감정 회복·관계 안정감·자기 이미지·충동 조절)을 연결한다. Q3는 직접 회복 방법을 묻는 BPD-25 비점수화 맥락 문항만 연결하고, 선택된 방법을 자기보고로만 설명한다. Q3에서 다른 성향 점수를 회복 방법의 효과처럼 해석하지 않는다.
+- 기준 커밋 SHA: `3ae2322df876156962a7bf331dbe8d129ecb7cd0`.
+- 결과 소스 커밋 SHA: `8ffd6e7e035f72c20fae46c4be7b7912cd8c7adc`.
+- 결과 테스트 커밋 SHA: `dd88837ee09463b3103754ed4146271ec3aea37e`.
+- 검증 상태: 코드·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
