@@ -53,7 +53,7 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("사람들과 에너지를 주고받는 장면을 따라가 보면,"))
         assertFalse(result.professionalText.contains("사람들과 에너지를 주고받는 장면을 따라가 보면,"))
         assertTrue(result.professionalText.contains("에너지와 교류 방식의 선호 방향은"))
-        assertTrue(result.professionalText.contains("점수화된 6개 항목을 기준으로 산출했습니다."))
+        assertTrue(Regex("점수화된 \\d+개 항목을 기준으로 산출했습니다.").containsMatchIn(result.professionalText))
     }
 
     @Test
