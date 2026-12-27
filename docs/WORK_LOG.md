@@ -19529,3 +19529,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation #3555 / 52062282550 completed/success. APK packaging 없음.
 - 질문은행 및 scoring rules는 수정하지 않았다. 실제 이용자 과거 데이터 미사용, 합성 fixture만 사용. 임상적/표준화 타당성을 주장하지 않는다.
 - 다음 후보: route125 역할 맥락과 facet 간 비교 가능성 감사. route126/130/132는 각 척도 의미에 맞춰 별도 심사.
+
+
+## 2026-12-27 — route 125 번아웃 역할 맥락 게이트형 빈도 프로필 구현
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route125 번아웃·소진 패턴 체크 및 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 / 주된 역할 맥락에 따른 빈도 범주 프로필.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer, reviewedBurnoutFrequencyFacetContrast, AssessmentEvidenceProfile.selectedContext, AssessmentNarrativeStoryIntegrationTest.
+- 조사: route125는 지난 한 달, 네 영역 각 5문항, 동일 5단계 FREQUENCY/SYMPTOM_EXPERIENCE다. contextOptions는 직장·일, 학업·훈련, 돌봄·가족 책임, 가사·일상 운영, 기타 지속적으로 맡고 있는 역할이다. 선택 역할은 점수에 합산되지 않는 메타데이터다.
+- 구현: profile.selectedContext가 허용된 contextOptions 중 하나일 때만 비교를 실행한다. 네 facet의 label, 5문항, meaning/metric을 고정 확인하고 각 facet 최소 3개 정수 0~4 응답, opposing 응답 없음, unique highest/lowest ordinal median, 최소 한 범주 차이를 요구한다. 역할 선택값은 보고서 본문에 그대로 반복하지 않는다.
+- 척도 해석: 다섯 응답은 순서형 빈도 범주이므로 평균/등간격 가정을 사용하지 않는다. 중앙 범주를 비교하며 짝수 응답은 낮은 쪽 중앙 범주를 사용한다. 보고서가 소진 심각도, 직업 적합성, 수행 능력, 원인·인과를 단정하지 않도록 일반/전문 경계를 추가했다.
+- 테스트: 유효 역할에서 출력, 역할 누락·잘못된 역할 차단, 동일 범주 억제, 근거 부족 억제, 동률 억제, opposing 분포 억제를 합성 fixture로 검증했다.
+- 최종 코드·테스트 HEAD: 6e223598d441bb56e4be26c3edacdbd59574a997.
+- CI: Theme 2 validation run 52062729816 completed/success. APK packaging 없음.
+- 실제 이용자 과거 데이터 미사용, 질문·채점 규칙 변경 없음.
+- 다음 후보: route126 수면 영역 간 비교 가능성 감사. 수면 리듬·환경에 외부 일정/환경 제약이 포함되는지와 같은 빈도 척도라도 측정 의미가 달라지는지 확인한다.
