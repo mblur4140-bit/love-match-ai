@@ -158,7 +158,7 @@ internal fun reportResponseSignals(record: ArchivedAssessmentReport): List<Repor
             ?.let { ReportResponseSignal(section.title,it,section.answered) }
     }
 
-/** Weight domain means by the number of answered items so the index represents all scored answers. */
+/** Generic answer-count weighting; only combine values after confirming a shared measurement meaning and scale. */
 internal fun reportResponseWeightedMean(signals: List<ReportResponseSignal>): Double? {
     val valid = signals.filter { it.answered > 0 && it.mean.isFinite() && it.mean in 0.0..4.0 }
     val totalAnswers = valid.sumOf { it.answered }
