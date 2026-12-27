@@ -24354,3 +24354,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 60개 질문의 기존 고·저·혼합·결측 회귀에 해석 문장 선행 검증을 추가. 애착 불안·회피의 5조건 × 3질문 해석 첫 문장 차별화와 실제 축 값·비규준 경계 보존 테스트 추가. 기존 테스트 삭제 없음.
 - 기준 HEAD: f7f4077ee6129c94c48ffd1895ebdbad04cd62db; 결과 테스트 커밋: 8610e8c6e06727f7d8aa4285bbe3d6081c63dfaa.
 - 검증: 소스 및 테스트 저장, 최신 push CI 대기. APK 미실시.
+
+
+### 2026-12-28 07:41:47 KST — 18개 일반 리포트 실제 도입 문장 차별화 회귀
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 18개 Draft 일반 리포트
+- 대형 모듈: 서술 품질 검증; 작은 세부 모듈: actualReadingFramesUseDistinctSecondSentenceStructuresWithoutEditorialRepetition
+- 변경 파일: app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt, docs/WORK_LOG.md
+- 이유/변경: 기존 검사별 핵심 문구 검증을 유지하면서 실제 생성된 18개 도입 첫 문장 고유성 및 문장 길이 차이 가드 추가. 검사 주제별 독립 문체를 지키기 위한 최소 회귀이며 문학적 품질 전체를 수치로 보장하지는 않음.
+- 기준 HEAD: f065dfe1ee4ae71e4bdda138c654c21eea4cb3ac; 결과 테스트 커밋: 6d92c2bd3479d14be6d58f8ba422abb7ace21380.
+- 검증: 신규 CI 대기. APK 미실시.
