@@ -23381,3 +23381,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `9fc8308728a7d8cac4841963833801dfb937da81`.
 - 결과 커밋 SHA: atomic source/log commit (아래 GitHub commit SHA).
 - 검증 상태: 최신 벡터 그래프 CI 진행 중. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:02:26 KST — 63개 전문 Q&A의 실제 응답 분포·생활 적용 근거 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 전문 리포트 63개 질문별 개인 답변
+- 작은 세부 모듈: `ProfessionalReportInsightBuilder.build`, `personalProfile`, `personalApplication`, `responseDistributionSummary`, `limitedEvidenceAnswer`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 63개 질문을 실제 응답 근거에 맞게 수정한다. 기존에는 Q3의 개인 답변이 고정 안내문에 가까웠고 측정 카드·그래프가 비어 있었으며, 점수화 근거가 1~2개인 질문은 맥락 기록까지 포함한 이유와 한계를 충분히 설명하지 못했다.
+- 변경 내용: Q1은 동일 facet·metric·meaning·기간 안의 실제 응답 범주 분포를 서술에 반영한다. Q3는 질문별 직접 응답의 의미 태그·응답 범주·선택 내용 보존 여부와 문항 맥락 범위를 반영하고, 질문별 측정 카드 및 적격 벡터 그래프를 표시한다. NBTI·애착의 독립 축은 합산하지 않는다. 점수화 근거가 부족한 Q2는 반복 패턴·비교를 만들지 않고 점수화 응답 수, 맥락·안전 기록의 별도 처리와 비교 한계를 설명한다. 기존 3개 이상 동일 기준 근거 게이트, 질문·선택지·채점·metric·meaning·안전 규칙은 변경하지 않았다.
+- 기준 커밋 SHA: `14c138b2d0180a38f48ac6abdaa66ba91a0e3c1c`.
+- 결과 소스 커밋 SHA: `9b945e91e7807bf6ccbf99a93ebe93efd99dbeb9`.
+- 검증 상태: 소스 변경 저장 완료. 테스트 fixture 추가 및 최신 SHA CI 검증은 아직 수행 전. APK 패키징·Android 화면/실기기 QA 미실시.
