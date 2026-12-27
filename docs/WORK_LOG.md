@@ -20437,3 +20437,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `6e476964c8fc36ca5d798442f21695632a56580f`.
 - 결과 커밋: `a2552b3da63ce278ee8093128d213d49a8d2f23b`.
 - 검증 상태: 실행계획 문서 저장 성공. 코드·테스트·APK·실기기 화면은 변경/검증하지 않았다. 최신 HEAD CI는 문서 커밋 후 별도 확인한다.
+
+
+### 2026-12-27 18:19:42 KST — 21개 리포트 질문의 데이터 충분성 및 교차 영역 제한 1차 감사
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트의 데이터·서술 생성 경로 감사.
+- 대형 기능 모듈: OneStage/Draft 근거 프로파일·특별 발견·일반/전문 서술 생성기.
+- 세부 모듈: `DraftAssessmentScoring.analyzeCrossDomain`, `AssessmentNarrativeInsightComposer.contextContrast`, `OneStageScoring.profileContrast`, `oneStageSpecializedSynthesis`; 문서 `docs/REPORT_21_PUBLIC_QUESTIONS.md`.
+- 사용자 요청/이유: 검사별 핵심 질문이 실제 기존 측정 데이터와 생성 경로로 답할 수 있는지 확인하고, 부족한 경우 추측을 막는 해석 경계를 명시한다.
+- 발견: Draft 공통 `analyzeCrossDomain()`은 `emptyList()`를 반환하므로 서로 다른 domain 간 일반 비교는 비활성이다. Draft는 반복 근거 3개 이상인 동일 facet 패턴과, 하나의 facet 안에서 명시된 맥락 그룹 각각 3개 이상 및 차이 기준을 충족하는 context contrast를 지원한다. OneStage는 NBTI 네 축 비교, ADHD 여섯 실행 단계 합성, 사이코패시 네 독립 영역 합성의 검사별 경로를 갖는다. 기존 120/127/128/122/131/134/135 전용 경계는 유지한다.
+- 변경: 질문 설계 문서에 데이터 충분성 감사와 Q1/Q2/Q3별 현재 답변 가능 범위, 교차 영역 추론 금지, Draft 질문 2의 해석 범위 조정 원칙을 추가했다. 태그·문항 일괄 추가는 하지 않았다.
+- 기준 커밋: `0738663288bf00b131cc57615416155992f3cb95`.
+- 결과 문서 커밋: `dc4c1a02ee0cc2b031fea66969ff0a0ecffee0b2`.
+- 검증 상태: 현재 scoring/insight/OneStage source를 읽어 정적 경로를 확인하고 문서 저장 성공. 실제 응답 fixture별 일반·전문 출력 검수와 회귀 테스트는 미완료. 코드 변경·APK 패키징·실기기 QA는 수행하지 않았다.
