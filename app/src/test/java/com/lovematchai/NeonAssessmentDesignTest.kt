@@ -276,6 +276,21 @@ class NeonAssessmentDesignTest {
         assertFalse(reportOneStageDomainsAreIndependent(118))
     }
 
+    @Test fun radarAccessibilityDescriptionNamesEveryAxisAndMatchesTheNumberedCards() {
+        val signals = listOf(
+            ReportResponseSignal("정서적 공감", 3.25, 4),
+            ReportResponseSignal("공감 상황의 불편감", 1.5, 3),
+            ReportResponseSignal("공감 행동과 경계", 2.75, 5)
+        )
+
+        val description = reportRadarContentDescription(signals)
+
+        assertTrue(description.contains("1번 정서적 공감: 3.25 / 4, 점수화 항목 4개"))
+        assertTrue(description.contains("2번 공감 상황의 불편감: 1.50 / 4, 점수화 항목 3개"))
+        assertTrue(description.contains("3번 공감 행동과 경계: 2.75 / 4, 점수화 항목 5개"))
+        assertTrue(description.contains("상관이나 인과를 뜻하지 않습니다"))
+    }
+
     @Test fun weightedMeanHelperWeightsAnswersForComparableSignals() {
         val signals = listOf(
             ReportResponseSignal("Metric A", 4.0, 7),
