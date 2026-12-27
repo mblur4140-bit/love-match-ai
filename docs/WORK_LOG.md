@@ -23016,3 +23016,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: f6404f44311e266205e226f8640b2ce12fcb37c4.
 - 결과 커밋: ecc35008b85c761077c631f0750af374ac039fa8.
 - 검증 상태: 접근 범위 변경 저장 성공. 전체 컴파일·단위 테스트는 최신 CI에서 확인 예정. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:20:45 KST — 전문 Q&A 시각화 정밀화 및 반복 수치 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 질문별 결과 시각화·본인 비교·실생활 적용 카드.
+- 작은 세부 모듈: ProfessionalReportMeasure.preferenceAxis, 질문별 measure 노출 분기, personalProfile/personalApplication.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: NBTI의 양극 축을 진행 막대로 오해시키지 않고, 기존 점수 카드를 Q&A마다 반복해 정보 밀도를 떨어뜨리지 않도록 한다.
+- 변경 내용: NBTI는 기존 중앙 기준점·좌우 라벨 스펙트럼을 재사용한다. 첫 질문은 측정 프로필, 두 번째 질문은 동일 척도 비교에 필요한 시각 요소만 표시하고, 세 번째 질문은 영역 수치를 반복하지 않고 생활 적용 방향을 서술한다. 첫 질문의 문장도 이미 표시되는 수치를 다시 나열하지 않도록 정리했다.
+- 기준 커밋: 7badb06027cc8cad34704e75ca54120278d014f3.
+- 결과 커밋: 6c3c5280a0fd4072b6ce014615732022d5da7bae.
+- 검증 상태: 수정 저장 성공. 최신 SHA의 컴파일·단위 테스트 대기 중. APK 패키징 및 실기기 QA 미수행.
