@@ -20989,3 +20989,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `f4f70c644b2604af19da1f4157fc680b78e41793`.
 - 결과 커밋: `fbe3b678b8942221b4e906f4277862ece3abc2b4` (CI 상태 로그 append).
 - 검증 상태: CI 성공을 주장하지 않는다. run 3859 완료 후 전체 테스트 결과와 해당 테스트 assertion을 다시 확인한다.
+
+
+### 2026-12-27 21:10:22 KST — 회귀 테스트 nullable fixture 컴파일 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 리포트 서술 회귀 테스트, UI 미변경.
+- 세부 모듈: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`.
+- 사용자 요청/이유: 최종 문구 assertion 수정 후 CI run 3859가 실패해 컴파일 로그를 확인했다.
+- 발견: JUnit `assertNotNull(finding)`은 Kotlin 컴파일러의 nullable smart cast를 보장하지 않아, 이후 `finding` 직접 접근 6곳에서 nullable receiver 컴파일 오류가 발생했다. CI run 3859는 542개 테스트 실행 전에 `:app:compileDebugUnitTestKotlin` 단계에서 실패했다.
+- 변경: assertion 이후 `val confirmedFinding = requireNotNull(finding)`을 도입하고 이후 접근을 해당 non-null 변수로 통일했다. 이전 수정에서 정렬한 최종 문구 `개 지표는` 및 dynamic report facet 근거 수 검증은 유지했다.
+- 기준 SHA: `fbe3b678b8942221b4e906f4277862ece3abc2b4`.
+- 결과 커밋: `a7ffadd6c75be7bb92f82bb2361058b8270241e5`.
+- 검증 상태: Kotlin 컴파일 수정 저장 완료. 이 커밋의 Theme 2 validation CI는 아직 확인 전이며, run 3859는 컴파일 오류로 실패한 상태다.
