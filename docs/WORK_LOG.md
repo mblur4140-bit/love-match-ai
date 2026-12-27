@@ -23211,3 +23211,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 230f641721ec20cc34c136321c7be8d2769da064.
 - 결과 커밋: e28581694f8aa9c98cfa6d5eb5e3e3241fb3db4e.
 - 검증 상태: 테스트 저장 성공. 최신 CI에서 실행 예정. APK 미수행.
+
+
+### 2026-12-28 04:45:34 KST — 전문 Q&A 비교 필터의 구형 기록 호환 및 실제 문항 ID 매핑 보정
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 Q&A 질문별 근거 추적 및 동일 척도 본인 비교.
+- 작은 세부 모듈: ProfessionalReportInsightBuilder.personalContrast/comparisonMeasures, ProfessionalReportQuestionCatalog.evidenceIdsByRoute, route 116 비교 안내.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: CI #4210/#4211/#4212에서 확인된 회귀 실패를 분석했다. 기존 보관 기록처럼 evidenceIds가 없는 경우에도 질문별 비교 fixture가 정상 동작해야 하며, 실제 질문은행에 존재하지 않는 ID를 매핑하면 안 된다. ADHD·사이코패시 설명 문구는 테스트와 사용자에게 전달되는 의미가 일치해야 한다.
+- 변경 내용: 보관 영역에 실제 evidenceIds가 저장된 경우에만 expectedIds 필터를 적용하도록 두 비교 함수의 조건을 보완했다. 과거 기록에는 저장 ID가 없으므로 metric·meaning·응답 수 기준으로 비교 가능성을 판별하되, 신규 기록은 질문별 ID 제한을 계속 적용한다. 외상 관련 route 130의 실제 질문은행에서 존재하지 않는 TR-17을 매핑 범위에서 제외했다. 사이코패시 비교 안내 문구를 '서로 다른 행동 주제'라는 분명한 표현으로 정리했다.
+- 기준 커밋 SHA: 1b966f20274de67b52f90504de2d8a12553f0e7c.
+- 결과 커밋 SHA: 0bd6afc4a91a972919f0b1366f85b09bfd3d686d.
+- 검증 상태: 소스 변경 저장 및 재조회 전 단계. 전체 단위 테스트/CI 재실행 대기. APK 패키징 및 실기기 QA 미수행.
