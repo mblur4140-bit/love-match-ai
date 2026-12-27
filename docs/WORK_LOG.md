@@ -23055,3 +23055,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 856d4b81f8708d85a713148e11ed4a7c649ee73c.
 - 결과 커밋: 77f2addf90df6df087e5b620580f0f148183a5b4.
 - 검증 상태: 코드 저장 성공. 최신 SHA의 컴파일·단위 테스트 대기 중. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:24:17 KST — 비교 근거량·metric 혼합 금지 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트.
+- 대형 기능 모듈: 전문 리포트 본인 비교 회귀 검증.
+- 작은 세부 모듈: ProfessionalReportInsightsTest.draftComparisonsRequireThreeResponsesPerFacetAndNeverMixDifferentMetrics.
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt.
+- 변경 이유: 비교 표시가 최소 근거량과 동일 척도 조건을 실제로 지키는지 회귀 테스트로 고정한다.
+- 변경 내용: 영역별 응답 3개 미만이면 비교 시각 요소가 숨겨지는지, 서로 다른 metric·meaning의 순서형 영역을 억지로 비교하지 않는지 검증하는 테스트를 추가했다.
+- 기준 커밋: 4a46f5f9f9c2fb258f3de7bddf0c51dda7dcf9f4.
+- 결과 커밋: d5fb6ceb7cb69d406a04528038011c504dc0d2da.
+- 검증 상태: 테스트 저장 성공. 최신 SHA의 CI 대기 중. APK 패키징 및 실기기 QA 미수행.
