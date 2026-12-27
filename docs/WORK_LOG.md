@@ -20784,3 +20784,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: dde47f442be83780d78b77319966dab7b144f117.
 - 결과 커밋: 491e68ea86681219c2e945ab2190d354fa180c20.
 - 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 19:07:03 KST — CURRENT_WORK_STATE 14-95에 그래프·소개 카드 회귀 및 매트릭스 참조 감사 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 리포트 시각화·테스트 인벤토리.
+- 세부 모듈: docs/CURRENT_WORK_STATE.md 14-95.
+- 사용자 요청/이유: 그래프·카드 데이터 계약의 기존 테스트를 재사용하고, 아직 미검증인 실제 화면 QA와 분리한다.
+- 변경: NeonAssessmentDesignTest.kt의 Draft metric/meaning/weighted mean, OneStage 독립 축, NBTI balanced axis, autism 발달/기능 그룹, 본문-그래프 중복 캡션 억제 및 21개 artwork/소개 카드 검증을 기록했다. REPORT_DISCOVERY_MATRIX의 31개 test/function 참조를 실제 테스트·소스와 대조해 미확인 참조가 없음을 기록했다. 실제 Android 렌더링·카드 간격·잘림은 미검증으로 유지했다.
+- 기준 커밋: 491e68ea86681219c2e945ab2190d354fa180c20.
+- 결과 커밋: 5e26525cd94d3ce628eb2fbcb047374e0d011d22.
+- 검증 상태: 상태 문서 저장 성공. 기준 HEAD 전체 테스트 CI run 52091272264 success를 확인했다.
