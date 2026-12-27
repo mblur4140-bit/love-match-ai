@@ -24398,3 +24398,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: CI #4399 / 52182661817, #4401 / 52182729781 각각 9개 assertion 실패 확인. 7개는 의도된 새 도입부와 과거 정확 문구 기대값 불일치(94e4c884에서 교정), 1개는 자폐 특성/기능 영향 보호 구절(9662703에서 복원), 나머지 AssessmentEvidenceTagsTest 166줄은 공감 후 정서 회복 구절 누락. 이번 커밋에서 공감 후 회복 시간의 기존 보호 문구를 복원. 테스트 약화·채점·데이터 변경 없음.
 - 기준 HEAD: cd08e594a98ce87a6816db98f1fce1dd81897000; 결과 소스 커밋: 0ec6a39a521c6eec7eeb020f162b98ce03c2b7bf.
 - 검증: 이전 실패 로그 원인 확인, 새 CI 진행 대기. APK 미실시.
+
+
+### 2026-12-28 07:45:08 KST — 리포트 문체 작업 상태 및 후속 재개 지점
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 현재 작업 상태 문서
+- 대형 모듈: ACTIVE 리포트 완결; 작은 세부 모듈: CURRENT_WORK_STATE 14-121
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/WORK_LOG.md
+- 이유/변경: 18종 일반 도입 개선·21종 전문 Q&A 의미 우선 배치·회귀 실패 및 재검증 상태, 실제 42개 본문 추가 고도화 다음 단계 기록. CI #4397 성공, #4409/#4410 진행 중.
+- 기준 HEAD: af7749de0298765af0a6e0b4a0f0ebc0f3ac14a1; 결과 상태 커밋: b14047a65311732abde52541b16166dac810cdbe.
+- 검증: 문서 전용 커밋, 신규 CI 별도. APK 없음.
