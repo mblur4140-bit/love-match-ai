@@ -19499,3 +19499,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 상태 문서 커밋 SHA: 577b49cc3d5162209beee44f3f8e1e168b749375.
 - 재개 문서 커밋 SHA: 16e70495b4d18826663dbbdf23cfc46c4a417e80.
 - 검증: #3543 / 52060779784 completed/success. 분석은 저장소의 질문·점수 규칙·서술 프레임에 대한 정적 감사이며 실제 사용자 응답/리포트 효과는 미검증. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T14:16:00+09:00 KST — 후속 6개 검사 특별 발견 비교 가능성 1차 감사
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 검사 route123, 125, 126, 129, 130, 132 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 질문은행·척도·semantic meaning·특별 발견 경로 감사.
+- 작은 세부 모듈: DraftAssessmentBank, DraftAssessmentScoring.domainSpecificRule/customRule, AssessmentNarrativeStoryMatcher, AssessmentNarrativeStoryIntegrationTest.
+- 조사 결과: route123은 20문항/4영역, 역채점 및 기존 self-acceptance/self-trust/self-kindness/inner-standard 전용 StoryMatcher 규칙과 공통 대비 회귀 테스트가 이미 존재하므로 중복 추가를 피한다. route125는 20문항/4영역 각 5문항, 지난 한 달 FREQUENCY/SYMPTOM_EXPERIENCE로 역할 맥락 유지 시 상대 빈도 비교 후보. route126은 20문항/4영역 각 5문항, 같은 빈도 척도지만 수면 리듬·환경 영역에 일정·환경 제약이 있어 내재적 수면 문제로 단정하지 않는 조건부 후보. route129는 24문항 중 PAN-16/17 context-only, 점수화 영역 근거 6/6/6/4, 동일 monthlyFrequency FREQUENCY/SYMPTOM_EXPERIENCE로 강한 후보. route130은 TR-00 context-only, 4영역 6/6/6/5, 복합 IMPACT로 상대 불편·생활영향만 설명 가능한 조건부 후보. route132는 24문항/4영역 7/7/5/5, 최근 3개월 AGREEMENT/PATTERN_ENDORSEMENT로 상대 동의 프로필 후보이나 진단·심각도 해석 금지.
+- 결정: 즉시 코드 변경은 하지 않고 후보별 해석 범위와 제외 문항을 문서화했다. 다음 구현은 route125 또는 route129 중 맥락 게이트가 명확한 한 검사에서 별도 경로와 합성 fixture를 먼저 검증한다.
+- 기준 소스 HEAD SHA: 74b7b55da3cc341dc637c4ae7b47184fdcfb140d.
+- 상태 문서 커밋 SHA: c86a317c5a10e0c6424382134a7a88c452979f80.
+- 재개 문서 커밋 SHA: 0ce3e1507e9d54809ae7d55f15618ace3d4cb726.
+- 검증: 저장소 질문은행·점수 규칙·StoryMatcher·통합 테스트를 정적으로 대조했다. 기준 HEAD CI #3543 / 52060779784 success. 새 문서 커밋의 CI는 아직 확인하지 않았다. 합성 fixture 및 실제 데이터 검증 미수행. APK·실기기 UI 검증 미수행.
