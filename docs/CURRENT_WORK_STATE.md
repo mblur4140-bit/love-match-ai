@@ -1166,3 +1166,16 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - CI run `52067635606` 성공. 이전 run의 테스트 실패는 새 ordinal 서술과 맞지 않던 기존 assertion을 수정해 해결했다.
 - 실제 이용자 과거 데이터 미사용, 합성 fixture만 사용. 질문은행 및 채점 규칙 변경 없음.
 - 다음: route123까지 개별 특별 발견 검토를 확장했다. 이제 21개 ACTIVE 검사 일반·전문 42개 출력의 통합 감사를 계속한다. 특히 제목-본문 정합성, 특별 발견의 독자 가치와 중복, 그래프-본문 통계량, 일반·전문 차이, 메타 표현과 가독성을 확인한다.
+
+
+### 14-66. 2026-12-27 — route 125/126/129 순서형 빈도 그래프·보관 데이터 정합성 수정
+
+- 현재 공식 브랜치 HEAD: `2a012be27f9e9fc671732d4a329917a4b62b85ac` (`theme2-current`).
+- 문제: 125(번아웃), 126(수면), 129(공황)의 본문 특별 발견은 중앙 응답 범주를 비교했지만, 저장 리포트 섹션은 기존 산술 평균을 저장하고 시각화가 평균 레이더/지수 경로를 탔다. 121/123/130/132는 이미 순서형 그래프 경로로 분리되어 있었음.
+- 수정: DraftAssessmentScreen에서 125/126/129도 mean signal을 저장하지 않고 `ordinalDraftDomainMedian`으로 낮은 쪽 중앙 범주를 저장. 일반 설명은 순서형 해석을 안내하고, 전문 설명은 동일 5단계 순서형 빈도 범주임을 명시.
+- 시각화: NeonReportVisuals의 mean section signal과 draft index/radar 경로에서 125/126/129를 제외하고, ordinal signal 경로에 포함. 일반·전문 모두 같은 중앙 범주 전용 표현을 사용하며 평균 레이더로 오인되지 않도록 함. 이전 보관 기록에 ordinalSignal이 없으면 평균에서 중앙값을 추정하지 않고 그래프를 생략하는 안전한 동작.
+- 회귀 테스트: 125/126/129 각각 mean index group 비생성, mean section signal 비노출, ordinal signal 노출, 두 facet 중앙 범주 표시를 검증. 전체 18개 Draft 검사에 대해 일반·전문 본문 비어있음/동일함/내부 태그·원시 응답 메타 문구 유출/면책 누락을 점검하는 합성 통합 테스트 추가. 기존 그래프 계약 테스트의 ordinal route 기대 목록도 갱신.
+- CI 상태: run `52068766029`는 SHA `f11053e8c0318e83291b053e85dcadc7e0284b4e`의 이전 스냅샷을 검증했고, `NeonAssessmentDesignTest.everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean`가 기존 기대 목록에 125/126/129가 없어 실패. 해당 테스트 기대 목록은 후속 커밋 `d232750f60ea5fd338034bcaa0783a871deae17d`에서 수정됨. 현재 HEAD `2a012be...`에는 새 push run이 연결되지 않았고, 사용 가능한 GitHub 작업 연결에는 workflow_dispatch 실행 기능이 없어 최신 HEAD의 CI는 아직 미검증. CI 성공으로 간주하지 말 것.
+- 변경 커밋: builder `e0767e281847091dc9e7f99a097eb67dd5978f71`; visual `10ac25f973996a0b5a798a6db507fe95a5ce7c82`; visual regression test `f11053e8c0318e83291b053e85dcadc7e0284b4e`; all-draft narrative audit `0301abc87323dc21933fa827f8f7261af85b8fe5`; graph contract expectation `d232750f60ea5fd338034bcaa0783a871deae17d`; comment clarification/latest HEAD `2a012be27f9e9fc671732d4a329917a4b62b85ac`.
+- 질문은행·채점 로직은 변경하지 않음. 실제 이용자 데이터 미사용. APK 패키징 없음.
+- 다음 필수 단계: GitHub Actions에서 `Theme 2 validation`을 `theme2-current` 브랜치 대상으로 수동 실행하여 최신 HEAD `2a012be...`를 검증. 실패 시 최신 로그에서 실제 원인을 확인하고 수정. 성공 확인 전에는 기능 완료로 표기하지 않는다.
