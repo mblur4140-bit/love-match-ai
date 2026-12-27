@@ -18974,3 +18974,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: 공감 검사 일반·전문 모두에서 새 제목-장면 연결과 이전 장면 미노출을 검증. Draft 18개 전체 점수화 영역에 일반·전문 제목이 존재하고 범용 장면 fallback이 없음을 검사. OneStage 3개 검사 14개 영역의 일반·전문 제목-장면 대응을 검사. 기존 공감 영역 장면 기대값도 새 제목에 맞게 갱신했다.
 - 기준 HEAD: 6e5aaadd0a71fddf2d42d52705c475d6484dc310; 코드 수정 SHA: dff1a7c54c56b188c7563f4002f71e8a10942a86; 테스트·기대값 수정 포함 현재 소스 HEAD: 6e5aaadd0a71fddf2d42d52705c475d6484dc310.
 - 검증 상태: #3452 / 52050568334와 #3454 / 52050692705는 테스트 기대값 갱신 전의 공감 장면 assertion 2건 실패. 기대값과 문자열 개행을 보정한 최신 HEAD #3456 / 52050835087은 마지막 확인 시 in_progress. 아직 통과로 기록하지 않는다. APK/실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27T12:39:00+09:00 KST — 제목-장면 회귀 테스트 컴파일 보정
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 변경 파일: app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt 및 상태/재개/작업 로그.
+- #3456 / 52050835087 로그에서 제품 소스 컴파일 성공, 테스트 컴파일 실패를 확인했다. 원인은 테스트 문자열 `$heading에서는`이 Kotlin에서 잘못된 식별자로 해석된 것.
+- 테스트를 `${heading}에서는`으로 수정했다. 제품 서술 로직은 변경하지 않았다.
+- 보정 커밋 SHA: 94bae664280046f9245f2fc1ad57cc9f1b96de80; 문서 기준 HEAD: 94bae664280046f9245f2fc1ad57cc9f1b96de80. 최신 소스 CI #3458 / 52051160118은 최종 결과 확인 대기. APK·실기기 UI 검증 미수행.
