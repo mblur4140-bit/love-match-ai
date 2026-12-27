@@ -395,9 +395,9 @@ internal object ProfessionalReportQuestionCatalog {
             ids("BIP-", 13..17, 24..24)
         ),
         132 to listOf(
-            ids("BPD-", 1..4, 13..15),
-            ids("BPD-", 5..8, 16..18),
-            setOf("BPD-25") + ids("BPD-", 9..10, 19..20, 24..24)
+            ids("BPD-", 1..24),
+            ids("BPD-", 1..24),
+            setOf("BPD-25")
         ),
         133 to listOf(
             ids("EMO-", 1..8, 13..16),
