@@ -19629,3 +19629,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation run 52067635606 completed/success. APK packaging 없음.
 - 실제 이용자 과거 데이터 미사용; 합성 fixture만 사용. 질문은행·채점 규칙 변경 없음.
 - 다음 단계: 21개 ACTIVE 검사 일반·전문 42개 출력 통합 감사. 제목-본문 정합성, 특별 발견의 근거·중복·독자 가치, 그래프-본문 통계량, 일반·전문 버전 차이, 메타 문구, 가독성을 검토한다.
+
+
+## 2026-12-27 — route 125/126/129 순서형 빈도 그래프·보관 데이터 정합성 수정
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 대상: route125 번아웃, route126 수면, route129 공황. 일반·전문 보관 리포트 시각화와 저장 데이터.
+- 문제: 본문 특별 발견은 순서형 중앙 범주를 비교하는데 저장 리포트와 그래프는 산술 평균 기반 신호/레이더를 사용했다. 기존 121/123/130/132 전용 중앙 범주 그래프 경로와 일관되지 않았다.
+- 구현: DraftAssessmentScreen에서 125/126/129를 ordinal route로 포함해 mean signal을 저장하지 않고 낮은 쪽 중앙 범주를 ordinalSignal로 저장한다. NeonReportVisuals에서도 mean section signal, reportDraftIndexGroups, radar/index 경로에서 제외하고 reportOrdinalSignals 경로로 렌더링한다. 전문 영역 설명에 순서형 빈도 범주임을 표시한다.
+- 구형 저장 리포트에 ordinalSignal이 없는 경우 산술 평균에서 중앙값을 역산하지 않고 그래프를 표시하지 않는다.
+- 테스트: 125/126/129의 mean group/section signal 차단 및 ordinal signal 노출 테스트 추가. 전체 18개 Draft 검사 일반·전문 리포트가 비어 있지 않고 서로 구분되며 내부 태그·원시 응답 메타 언어를 노출하지 않는 합성 통합 테스트 추가. 그래프 계약 테스트 expected route set 수정.
+- CI: run 52068766029는 SHA f11053e8c0318e83291b053e85dcadc7e0284b4e의 구버전 스냅샷에서 NeonAssessmentDesignTest.everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean 실패. 후속 SHA d232750f60ea5fd338034bcaa0783a871deae17d에서 해당 테스트 기대 목록을 수정. 현재 HEAD 2a012be27f9e9fc671732d4a329917a4b62b85ac에 연결된 workflow run은 확인되지 않아 최신 CI 미검증. 연결 도구에 workflow_dispatch 실행 기능이 없어 사용자 GitHub Actions 수동 실행 필요.
+- 최신 HEAD: 2a012be27f9e9fc671732d4a329917a4b62b85ac.
+- 관련 커밋: e0767e281847091dc9e7f99a097eb67dd5978f71; 10ac25f973996a0b5a798a6db507fe95a5ce7c82; f11053e8c0318e83291b053e85dcadc7e0284b4e; 0301abc87323dc21933fa827f8f7261af85b8fe5; d232750f60ea5fd338034bcaa0783a871deae17d; 2a012be27f9e9fc671732d4a329917a4b62b85ac.
+- 질문은행·채점 로직 변경 없음. 실제 이용자 데이터 미사용. APK packaging 없음.
+- 다음 필수 단계: GitHub Actions > Theme 2 validation > Run workflow, branch theme2-current. 최신 HEAD가 검증되기 전에는 성공으로 보고하지 않는다.
