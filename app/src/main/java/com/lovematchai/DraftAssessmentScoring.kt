@@ -1449,6 +1449,15 @@ internal object DraftAssessmentEngine {
                     else -> "${lead}때 생활에 남는 양상을 살펴봅니다."
                 }
             }
+            scene.endsWith("날에는,") -> {
+                val lead = scene.removeSuffix("날에는,")
+                when (domain.hashCode() and 3) {
+                    0 -> "${lead}날의 경험을 영역별로 구분합니다."
+                    1 -> "${lead}날 나타나는 반응을 확인합니다."
+                    2 -> "${lead}날 어떤 특징이 두드러지는지 정리합니다."
+                    else -> "${lead}날에는 일상에 어떤 변화가 남는지 살펴봅니다."
+                }
+            }
             scene.endsWith("순간에는,") ->
                 scene.removeSuffix("에는,") + "에 나타나는 반응을 살펴봅니다."
             scene.endsWith("과정에서는,") ->
