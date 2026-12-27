@@ -24149,3 +24149,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 소스 blob SHA: 263cdeaed4113850a799558c250b7341a9ce5705.
 - 결과 소스 커밋 SHA: d10c0ef94405730a5f9fc185b77b644d1d3b4f4b.
 - 검증 상태: 소스 수정 저장 및 WORK_LOG append-only 기록 완료. 신규 회귀 테스트 추가 전이며 최신 HEAD CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:55:32 KST — 강박 Q2 네 영향 영역 및 Q3 하루 시간 독립 지표 회귀 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 강박적 사고·행동 체크 → 전문 리포트
+- 대형 기능 모듈: 63개 전문 질문의 facet 비교·개별 지표 출력 검증
+- 작은 세부 모듈: obsessiveCompulsiveQuestionsCompareFourImpactFacetsAndKeepDailyTimeSeparate
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt, docs/WORK_LOG.md
+- 변경 이유: Q2의 네 IMPACT facet 비교와 Q3의 OCD-13 DURATION 단일 문항 보존을 함께 확인하는 회귀가 없었다.
+- 변경 내용: 실제 DraftAssessmentEngine 규칙을 사용해 Q2 네 IMPACT 영역을 검증하고, Q3에서는 OCD-13의 '하루 1~3시간' 응답이 독립 카드·개인 답변에 표시되며 IMPACT 비교값과 합산되지 않는지 확인한다.
+- 기준 소스 커밋 SHA: d10c0ef94405730a5f9fc185b77b644d1d3b4f4b.
+- 결과 테스트 커밋 SHA: 76f98c012c4308df877f0a21fe6203a6a196d153.
+- 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 대기. 테스트 삭제·약화 없음. APK·Android 화면/실기기 QA 미실시.
