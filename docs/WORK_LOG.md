@@ -18147,3 +18147,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `eea98cf568dd0e331fbce21c5e52aab97ee535ab`.
 - 결과 커밋 SHA: `8b0e7a2b47879b892df19bca8c052a877a663648`.
 - 검증 상태: 테스트 기대 문구 수정 반영. 재실행 CI 대기.
+
+
+## 2026-12-27T11:11:40+09:00 KST — 18개 검사 일반·전문 구분 검증 및 PAN-17 최종 테스트 기대값 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 묶음 검증 상태
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 구성 고도화
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-28, CI #3336/#3342
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 18개 Draft 검사별 구성 반영 후 검사별 구분 검증 결과와 마지막 PAN-17 문구 수정 상태를 정확히 보존한다.
+- 변경 내용: #3336에서 route별 18개 report quality tests가 실패 목록에 없고 PAN-17 한 건만 남았음을 기록했다. PAN-17 코드 수정과 테스트 기대값 정합화, #3342 pending 상태 및 다음 실제 리포트 화면 검증 단계를 추가했다.
+- 기준 HEAD SHA: `bc0aaf3d8f505bde37de42e38b3e5107ae1e31d0`.
+- 결과 커밋 SHA: `4d20f614c817318c5d36ee58844bd95c9f2f04c1`.
+- 검증 상태: 상태 문서 반영. #3342 결과 미확인.
