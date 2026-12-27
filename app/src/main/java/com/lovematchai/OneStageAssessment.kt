@@ -1687,7 +1687,7 @@ internal object OneStageScoring {
             } else {
                 val direction = axisDirection(domain.domain, domain.meanSignal)
                 when (domain.domain) {
-                    "EI" -> "에너지와 교류에서 더 편안한 쪽은 ${direction}입니다. 선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(${evidenceCount}개 항목, -2~+2 척도)."
+                    "EI" -> "에너지와 교류에서 더 편안한 쪽은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점입니다(${evidenceCount}개 항목, -2~+2 척도)."
                     "SN" -> "정보를 받아들이는 방식의 선호 방향은 ${direction} 쪽입니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
                     "TF" -> "판단 기준의 선호 방향은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목의 평균입니다."
                     else -> "일정과 선택을 다루는 선호 방향은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점(${evidenceCount}개 항목, -2~+2 척도)입니다."

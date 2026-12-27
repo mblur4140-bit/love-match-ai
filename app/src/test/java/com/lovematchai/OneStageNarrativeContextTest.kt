@@ -435,6 +435,11 @@ class OneStageNarrativeContextTest {
                     professionalOpening.startsWith("${domain}의 점수화된 자기보고 항목") ||
                         professionalOpening.startsWith("${domain}의 점수화된 선택 항목"))
                 professionalOpenings += professionalOpening
+                if (test == OneStageTestId.NBTI && domain == "EI") {
+                    assertFalse("NBTI/EI: professional opening must not repeat the same preference direction",
+                        professionalOpening.contains("더 편안한 쪽은") &&
+                            professionalOpening.contains("선호 방향은"))
+                }
                 assertFalse("${test.name}/$domain: professional report repeats the general scene",
                     result.professionalText.contains(section))
             }

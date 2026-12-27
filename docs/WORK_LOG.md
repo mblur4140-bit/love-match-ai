@@ -22018,3 +22018,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 전문 리포트의 중복 `testOverview` 문단과 미사용 helper를 제거하고, 검사별 측정 프레임을 첫 도입으로 사용한다. 118·119·120·121·130의 전문 첫 문장 구조를 측정 의미에 맞춰 차별화했다. 0~4 척도, 최근 관찰 기간, 빈도/불편감/생활 영향의 구분, 비진단 경계는 보존했다.
 - 회귀 테스트: route 118에서 중복 개요가 제거되고 검사별 측정 프레임이 바로 시작하는지 확인한다. Draft 18개 전체에서 일반·전문 도입 첫 문장이 각각 모두 고유한지 실제 생성 결과로 검사한다.
 - 검증 상태: 코드·테스트 커밋 저장 완료. 새 HEAD CI 및 테스트 실행 대기. APK 패키징 없음.
+
+### 2026-12-28 — OneStage NBTI 전문 도입의 방향 표현 중복 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI 성향 검사 전문 리포트(114) 및 내 리포트(11).
+- 대형 기능 모듈: OneStage 검사별 일반·전문 서술 생성.
+- 작은 세부 모듈: `OneStageScoring.oneStageProfessionalEvidenceLine`, `OneStageNarrativeContextTest.everyOneStageReportHeadingMatchesItsAssessmentSpecificScene`.
+- 요청/이유: 21개 검사 서술 목소리와 문장 호흡을 계속 감사하던 중 NBTI EI 전문 근거 첫 문장에서 동일한 선호 방향을 두 번 말하는 중복을 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 기준 SHA: 19aa103d9463832fb726f82ed17925d51e7deedc.
+- 변경: “더 편안한 쪽은 …입니다” 다음에 같은 방향을 “선호 방향은 …”으로 재진술하던 구절을 제거하고 평균 신호·근거 항목 수·척도 표기는 유지했다.
+- 회귀 테스트: NBTI EI 전문 도입에서 동일 방향을 연속 재진술하는 구조가 다시 생기지 않도록 검사한다. 기존 OneStage 3개 검사별 도입·근거 문장 다양성 검사는 유지한다.
+- 검증 상태: 코드·테스트·로그 커밋 후 최신 HEAD CI에서 확인 예정. APK 패키징 없음.
