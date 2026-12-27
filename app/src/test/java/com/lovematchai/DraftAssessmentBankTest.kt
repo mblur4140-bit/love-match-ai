@@ -208,6 +208,23 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun safetyGuidanceAppearsBeforeLongDomainInterpretation() {
+        val assessment = DraftAssessmentBank.byRoute(118)!!
+        val question = assessment.questions.single { it.id == "MOOD-13" }
+        val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[assessment.questions.indexOf(question)] =
+            DraftAssessmentEngine.encodeSelection(assessment, question, setOf(1))
+        val result = DraftAssessmentEngine.analyze(assessment, answers)
+        listOf(result.generalText, result.professionalText).forEach { report ->
+            val safetyHeading = report.indexOf("건강과 안전에 관한 응답")
+            val firstDomain = report.indexOf("기분과 흥미에서는")
+            assertTrue("Safety guidance must be present", safetyHeading >= 0)
+            assertTrue("Safety guidance must precede domain interpretation", firstDomain > safetyHeading)
+            assertEquals("Safety guidance must appear once", 1,
+                "건강과 안전에 관한 응답".toRegex().findAll(report).count())
+        }
+    }
+
     @Test fun safetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
         data class SafetyCase(
             val route: Int, val questionId: String,

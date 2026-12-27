@@ -898,6 +898,11 @@ internal object DraftAssessmentEngine {
         patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        if (safety.isNotEmpty()) {
+            append("건강과 안전에 관한 응답\n")
+            append(safetyGuidance(safety))
+            append("\n\n")
+        }
         selectedContext?.let { append("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다.\n\n") }
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
@@ -923,7 +928,7 @@ internal object DraftAssessmentEngine {
         storyText?.let { append("\n\n$it") }
         omittedUnscoredResponseNote(domains, professional = false)?.let { append("\n\n$it") }
         if (coverage < 0.8) append("\n\n답하지 않은 문항은 결과에 반영하지 않았습니다.")
-        if (safety.isNotEmpty()) append("\n\n${safetyGuidance(safety)}")
+
 
     }
 
@@ -1002,6 +1007,11 @@ internal object DraftAssessmentEngine {
         patternText: List<String> = emptyList()
     ): String = buildString {
         append("${test.title}\n${test.instructions}\n\n${testOverview(test)}\n\n")
+        if (safety.isNotEmpty()) {
+            append("건강과 안전에 관한 응답\n")
+            append(safetyGuidance(safety))
+            append("\n\n")
+        }
         selectedContext?.let { append("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다.\n\n") }
 
         val reportDomains = domains.filter {
@@ -1028,11 +1038,6 @@ internal object DraftAssessmentEngine {
         profileStory(domains, professional = true)?.let { append("$it\n\n") }
         storyText?.let { append("$it\n\n") }
         omittedUnscoredResponseNote(domains, professional = true)?.let { append("$it\n\n") }
-        if (safety.isNotEmpty()) {
-            append("건강과 안전에 관한 응답\n")
-            append(safetyGuidance(safety))
-            append("\n\n")
-        }
         if (coverage < 0.8) {
             append("답하지 않은 문항은 분석에 포함하지 않았습니다. 설명은 현재 확인된 응답 범위에 한정됩니다.\n\n")
         }
