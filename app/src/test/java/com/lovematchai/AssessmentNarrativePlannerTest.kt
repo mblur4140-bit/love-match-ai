@@ -29,10 +29,10 @@ class AssessmentNarrativePlannerTest {
         val professional = AssessmentNarrativeInsightComposer.compose(profile, professional = true)
 
         assertEquals(1, general.size)
-        assertTrue(general.single().contains("거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요."))
+        assertTrue(general.single().contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
         assertEquals(1, professional.size)
-        assertTrue(professional.single().contains("3개 응답은 0.00~4.00 범위에 있으며, 평균은 2.00"))
-        assertTrue(professional.single().contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
+        assertTrue(professional.single().contains("3개 지표는 0.00~4.00 범위에 분포하며, 평균은 2.00"))
+        assertTrue(professional.single().contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
     }
 
     @Test fun sameMeanAndRangeWithDifferentDistributionShapesProduceDifferentNarratives() {
@@ -48,11 +48,11 @@ class AssessmentNarrativePlannerTest {
         val centeredProfessional = AssessmentNarrativeInsightComposer.compose(centered, professional = true).single()
 
         assertNotEquals(polarizedGeneral, centeredGeneral)
-        assertTrue(polarizedGeneral.contains("중간 정도의 빈도 응답은 드물어요"))
-        assertTrue(centeredGeneral.contains("경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
+        assertTrue(polarizedGeneral.contains("중간 정도의 빈도는 드문 편이에요"))
+        assertTrue(centeredGeneral.contains("경험 빈도는 중간 수준이 중심이지만, 일부 세부 주제에서는 발생 빈도가 크게 달라져요."))
         assertNotEquals(polarizedProfessional, centeredProfessional)
         assertTrue(polarizedProfessional.contains("양끝 집중형"))
-        assertTrue(centeredProfessional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
+        assertTrue(centeredProfessional.contains("중간 수준의 값이 절반 이상을 차지하는 분포입니다."))
     }
 
     @Test fun psychopathyBehaviorPatternsUseChoiceLanguageInTheSharedComposer() {
@@ -88,11 +88,11 @@ class AssessmentNarrativePlannerTest {
         val high = narrative(listOf(2.0, 4.0, 4.0, 4.0))
         val mixed = narrative(listOf(0.0, 2.0, 2.0, 4.0, 4.0, 4.0))
 
-        assertTrue(low.contains("해당 행동이나 선택 경향은 낮은 쪽 응답이 더 많아요."))
+        assertTrue(low.contains("해당 행동이나 선택 경향은 낮은 편이에요."))
         assertFalse(low.contains("낮게 보고한 응답"))
-        assertTrue(high.contains("해당 행동이나 선택 경향은 높은 쪽 응답이 더 많아요."))
+        assertTrue(high.contains("해당 행동이나 선택 경향은 높은 편이에요."))
         assertFalse(high.contains("높게 보고한 응답"))
-        assertTrue(mixed.contains("문항에 따라 해당 행동이나 선택 경향의 응답 수준이 큰 폭으로 달라져요."))
+        assertTrue(mixed.contains("세부 주제에 따라 해당 행동이나 선택 경향의 강도가 크게 달라져요."))
         assertFalse(mixed.contains("보고한 정도"))
     }
 
@@ -112,10 +112,10 @@ class AssessmentNarrativePlannerTest {
             val professional = AssessmentNarrativeInsightComposer.compose(
                 consistent, professional = true
             ).single()
-            assertTrue(assessmentId, professional.contains("응답 범위가 좁아 문항별 신호가 비교적 일정하게 모였습니다."))
-            assertTrue(assessmentId, professional.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
-            assertFalse(assessmentId, professional.contains("평균만으로 문항별 차이를 대표하기 어렵습니다"))
-            assertFalse(assessmentId, professional.contains("문항 간 행동 경험 차이가 확인됩니다"))
+            assertTrue(assessmentId, professional.contains("측정값의 범위가 좁아 해당 영역 안에서 양상이 비교적 일정합니다."))
+            assertTrue(assessmentId, professional.contains("측정값이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
+            assertFalse(assessmentId, professional.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
+            assertFalse(assessmentId, professional.contains("세부 주제 사이의 행동 경험 차이가 확인됩니다"))
         }
     }
 
@@ -135,7 +135,7 @@ class AssessmentNarrativePlannerTest {
         val preference = profile(listOf(preferenceFacet))
         val preferenceGeneral = AssessmentNarrativeInsightComposer.compose(preference, professional = false).single()
 
-        assertTrue(frequencyGeneral.contains("경험 빈도는 중간 수준이 중심이지만, 일부 문항에서는 발생 빈도가 크게 달라져요."))
+        assertTrue(frequencyGeneral.contains("경험 빈도는 중간 수준이 중심이지만, 일부 세부 주제에서는 발생 빈도가 크게 달라져요."))
         assertTrue(preferenceGeneral.contains("중간 선택이 중심이지만, 일부 질문에서는 선호 방향이 크게 달라져요."))
         assertFalse(preferenceGeneral.contains("경험의 정도"))
 
@@ -148,7 +148,7 @@ class AssessmentNarrativePlannerTest {
         )
         val behaviorProfile = profile(listOf(behaviorFacet)).copy(assessmentId = "assessment-adhd")
         val behaviorGeneral = AssessmentNarrativeInsightComposer.compose(behaviorProfile, professional = false).single()
-        assertTrue(behaviorGeneral.contains("실행의 수월함은 중간 수준을 중심으로 나타나지만, 일부 문항에서는 실행의 어려움이 크게 달라져요."))
+        assertTrue(behaviorGeneral.contains("실행의 수월함은 중간 수준이 중심이지만, 일부 세부 주제에서는 어려움의 크기가 달라져요."))
     }
 
     @Test fun oneSidedDirectionalPreferenceUsesAxisDirectionRatherThanStrength() {
@@ -191,8 +191,8 @@ class AssessmentNarrativePlannerTest {
                 professional = true
             ).single()
         }
-        assertTrue(professional(negativeSignals).contains("음의 방향 선호 응답이 더 많이 나타난 분포입니다."))
-        assertTrue(professional(positiveSignals).contains("양의 방향 선호 응답이 더 많이 나타난 분포입니다."))
+        assertTrue(professional(negativeSignals).contains("음의 방향 선호가 중심을 이루는 분포입니다."))
+        assertTrue(professional(positiveSignals).contains("양의 방향 선호가 중심을 이루는 분포입니다."))
 
         val polarizedSignals = listOf(-2.0, -2.0, 2.0, 2.0)
         assertTrue(preference(polarizedSignals).contains("서로 반대되는 선호가 뚜렷하게 나타나며, 중간 선택은 드문 편이에요."))
@@ -207,9 +207,9 @@ class AssessmentNarrativePlannerTest {
         val lowProfessional = AssessmentNarrativeInsightComposer.compose(low, professional = true).single()
         val highProfessional = AssessmentNarrativeInsightComposer.compose(high, professional = true).single()
 
-        assertTrue(lowProfessional.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
+        assertTrue(lowProfessional.contains("측정값이 낮은 구간에 상대적으로 많이 모인 분포입니다."))
         assertFalse(lowProfessional.contains("양끝 집중형"))
-        assertTrue(highProfessional.contains("응답이 높은 구간에 상대적으로 많이 모인 분포입니다."))
+        assertTrue(highProfessional.contains("측정값이 높은 구간에 상대적으로 많이 모인 분포입니다."))
         assertFalse(highProfessional.contains("양끝 집중형"))
     }
 
@@ -226,15 +226,15 @@ class AssessmentNarrativePlannerTest {
         }
 
         val low = texts(listOf(0.0, 0.0, 0.0, 0.0, 4.0), EvidenceMetric.FREQUENCY)
-        assertTrue(low.first.contains("드물게 나타난다는 응답이 더 많아요"))
-        assertTrue(low.first.contains("다만 1개 문항에서는 자주 경험하는 모습이 나타나요."))
+        assertTrue(low.first.contains("이런 경험은 드물게 나타나는 편이에요"))
+        assertTrue(low.first.contains("다만 1개 세부 주제에서는 자주 경험하는 모습이 나타나요."))
         assertTrue(low.second.contains("응답이 낮은 구간에 상대적으로 많이 모인 분포"))
         assertTrue(low.second.contains("낮은 신호와 높은 신호가 함께 확인"))
         assertFalse(low.second.contains("양끝 집중형"))
 
         val high = texts(listOf(0.0, 4.0, 4.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
-        assertTrue(high.first.contains("자주 나타난다는 응답이 더 많아요"))
-        assertTrue(high.first.contains("다만 1개 문항에서는 드물게 경험하는 모습이 나타나요."))
+        assertTrue(high.first.contains("이런 경험은 자주 나타나는 편이에요"))
+        assertTrue(high.first.contains("다만 1개 세부 주제에서는 드물게 경험하는 모습이 나타나요."))
         assertTrue(high.second.contains("응답이 높은 구간에 상대적으로 많이 모인 분포"))
         assertFalse(high.second.contains("양끝 집중형"))
 
@@ -242,9 +242,9 @@ class AssessmentNarrativePlannerTest {
         assertFalse(minority.second.contains("양끝 집중형"))
 
         val preference = texts(listOf(-2.0, -2.0, -2.0, -2.0, 2.0), EvidenceMetric.DIRECTIONAL_PREFERENCE)
-        assertTrue(preference.second.contains("음의 방향 선호 응답이 더 많이 나타난 분포"))
+        assertTrue(preference.second.contains("음의 방향 선호가 중심을 이루는 분포"))
         assertFalse(preference.second.contains("양끝 집중형"))
-        assertTrue(preference.first.contains("다만 1개 문항에서는 반대 방향의 선호가 나타나요."))
+        assertTrue(preference.first.contains("다만 1개 세부 주제에서는 반대 방향의 선호가 나타나요."))
 
         val genuine = texts(listOf(0.0, 0.0, 4.0, 4.0), EvidenceMetric.FREQUENCY)
         assertTrue(genuine.second.contains("양끝 집중형"))
@@ -257,21 +257,21 @@ class AssessmentNarrativePlannerTest {
         val general = AssessmentNarrativeInsightComposer.compose(profile, professional = false).single()
         val professional = AssessmentNarrativeInsightComposer.compose(profile, professional = true).single()
 
-        assertTrue(general.contains("중간 수준의 응답이 중심을 이루고 있어요."))
+        assertTrue(general.contains("중간 수준이 중심을 이루고 있어요."))
         assertFalse(general.contains("양끝의 선택도 함께 나타나요"))
-        assertTrue(professional.contains("중간 수준의 응답이 절반 이상을 차지하는 분포입니다."))
+        assertTrue(professional.contains("중간 수준의 값이 절반 이상을 차지하는 분포입니다."))
         assertFalse(professional.contains("양끝 응답도 함께 포함된 분포"))
     }
 
     @Test fun mixedResponsesWithoutContextTagsDescribeQuestionDifferencesNotSituationalCauses() {
         val cases = listOf(
-            EvidenceMetric.FREQUENCY to "경험 빈도는 대체로 비슷하지만, 일부 문항에서는 더 자주 나타나요.",
-            EvidenceMetric.OCCURRENCE_COUNT to "변화 시기의 발생 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요.",
-            EvidenceMetric.OBSERVATION_COUNT to "주변에서 변화를 알아차렸다고 언급한 횟수는 대체로 비슷하지만, 문항에 따라 차이가 있어요.",
-            EvidenceMetric.IMPACT to "일상에 미치는 영향은 대체로 비슷하지만, 문항에 따라 무게가 달라졌어요.",
-            EvidenceMetric.DURATION to "경험이 이어지는 시간은 대체로 비슷하지만, 문항에 따라 지속 시간이 달라졌어요.",
-            EvidenceMetric.EXPERIENCE_INTENSITY to "경험이 다가오는 강도는 대체로 비슷하지만, 문항에 따라 체감 강도가 달랐어요.",
-            EvidenceMetric.ENDORSED_BEHAVIOR to "실행의 수월함은 대체로 비슷하지만, 문항에 따라 차이가 있어요."
+            EvidenceMetric.FREQUENCY to "경험 빈도는 대체로 비슷하지만, 일부 세부 주제에서는 더 자주 나타나요.",
+            EvidenceMetric.OCCURRENCE_COUNT to "변화가 나타나는 횟수는 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요.",
+            EvidenceMetric.OBSERVATION_COUNT to "주변에서 변화를 알아차리는 일은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요.",
+            EvidenceMetric.IMPACT to "일상에 미치는 영향은 대체로 비슷하지만, 세부 주제에 따라 무게가 달라져요.",
+            EvidenceMetric.DURATION to "경험이 이어지는 시간은 대체로 비슷하지만, 세부 주제에 따라 지속 시간이 달라져요.",
+            EvidenceMetric.EXPERIENCE_INTENSITY to "경험이 다가오는 강도는 대체로 비슷하지만, 세부 주제에 따라 체감 강도가 달라요.",
+            EvidenceMetric.ENDORSED_BEHAVIOR to "실행의 수월함은 대체로 비슷하지만, 세부 주제에 따라 차이가 있어요."
         )
         cases.forEach { (metric, expected) ->
             val base = facet("facet", "측정 영역", "BEHAVIOR", listOf(1.0, 3.0, 3.0, 2.0, 2.0), 5)
