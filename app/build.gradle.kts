@@ -87,6 +87,13 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
+// App page: N/A — temporary test-output visibility for the ACTIVE report text audit; remove after audit.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    testLogging {
+        showStandardStreams = true
+    }
+}
+
 tasks.register("verifyReleaseAdMobConfiguration") {
     doLast {
         check(productionAdMobAppId.matches(Regex("^ca-app-pub-[0-9]+~[0-9]+$"))) {
