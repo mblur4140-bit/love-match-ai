@@ -477,7 +477,8 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
             drawCircle(color.copy(alpha=.24f),7.dp.toPx(),valuePoint)
             drawCircle(n.ink,3.dp.toPx(),valuePoint)
             val axisMarker=vertex(i,1.04f)
-            drawCircle(color,7.dp.toPx(),axisMarker)
+            drawCircle(Color.White,7.dp.toPx(),axisMarker)
+            drawCircle(color,7.dp.toPx(),axisMarker,style=Stroke(1.5.dp.toPx()))
             drawContext.canvas.nativeCanvas.drawText((i+1).toString(),
                 axisMarker.x,axisMarker.y+indexPaint.textSize*.35f,indexPaint)
         }
@@ -627,7 +628,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     ResponseRadar(group.signals)
                     ReportSignalContrastNote(group, if (professional) record.professionalText else record.generalText)
                     Text(
-                        "번호는 아래 영역 카드와 연결됩니다. 다각형은 각 영역의 응답값 윤곽을 보여줍니다.",
+                        "중심은 0, 바깥 테두리는 4입니다. 번호는 아래 영역 카드와 연결되며 다각형은 영역별 평균 응답값의 윤곽입니다.",
                         color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)

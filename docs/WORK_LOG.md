@@ -20111,3 +20111,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트: 대비 평균값 보존 테스트를 강화하고, route 118/119 fixture에서 실제 `DraftDomainResult.meanScore`와 `scoredCount`로 대비 영역을 산출한 뒤 일반·전문 본문이 해당 대비를 이미 설명해 보조 문장을 숨기는지 확인한다.
 - 해석 한계: 수치는 검사 내부의 동일 측정 기준에 따른 기술적 비교이며 좋음/나쁨, 원인, 진단으로 해석하지 않는다.
 - 기준 HEAD: `39a75faa67718a2c9e23f2ff1bc93446d4554416`. CI는 새 커밋 이후 실행 확인.
+
+
+## 2026-12-27 16:58:16 KST — 레이더 축 범위 설명 및 번호 마커 대비 개선
+
+- 세부 모듈: `NeonReportVisuals.kt`의 `ResponseRadar`, `NeonReportDataVisual`.
+- 변경: 레이더 축 범위를 중심 0·외곽 4로 안내하고, 번호 마커를 흰색 채움+해당 축 색상 테두리로 바꿔 색상별 숫자 대비 차이를 줄였다.
+- 보존: 수치, 꼭짓점 순서, 색상 순서, 아래 metric tile과의 번호 연결은 그대로다.
+- 문서: `docs/CURRENT_WORK_STATE.md` 14-81 및 `docs/RESUME.md`.
+- 기준 HEAD: `53270b83a402451bacfd80af8ffc3f82e44cabad`. 실제 기기 캡처 미실시. CI 결과 대기.
