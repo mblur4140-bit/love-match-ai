@@ -1235,6 +1235,14 @@ class DraftAssessmentBankTest {
             EvidenceMetric.ENDORSED_BEHAVIOR to "행동 경험 정도"
         )
 
+        fun professionalMetricLabel(rule: DraftQuestionRule): String = when {
+            rule.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && rule.metric == EvidenceMetric.FREQUENCY -> "자원 활용 빈도"
+            rule.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && rule.metric == EvidenceMetric.AGREEMENT -> "자원 설명 동의"
+            rule.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && rule.metric == EvidenceMetric.FREQUENCY -> "패턴 빈도"
+            rule.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && rule.metric == EvidenceMetric.AGREEMENT -> "특성·패턴 동의"
+            else -> metricLabels.getValue(rule.metric)
+        }
+
         representatives.forEach { (test, questions, rule) ->
             val metricLabel = metricLabels.getValue(rule.metric)
             for (count in 1..minOf(2, questions.size)) {
@@ -1261,16 +1269,16 @@ class DraftAssessmentBankTest {
                     )
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("응답의 중앙 범주는")
+                        result.professionalText.contains("점수화된 $professionalMetric 지표는 $count/${domain.total}개이며, 중앙 응답 범주는")
                     )
                 } else {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
-                        result.generalText.contains("이 장면의 ${metricLabel}은")
+                        result.generalText.contains("이 장면의 ${metricLabel} 값은")
                     )
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("점수화된 ${metricLabel} 지표 ${count}개의 값은")
+                        result.professionalText.contains("점수화된 $professionalMetric 지표는 $count/${domain.total}개이며, 값은")
                     )
                     assertFalse(result.generalText.contains("현재 확보된 ${count}개 항목"))
                     assertFalse(result.generalText.contains("근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."))
