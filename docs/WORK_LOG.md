@@ -24257,3 +24257,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 사용자 승인에 따라 개인 데이터 식별, 공개 전문 리포트 활용, 적격 규준 및 실행 순서를 추가.
 - 기준 blob: 30dd2c3448a25bbeac416eba889fa81928e43430; 결과 커밋: c3b30ecccd0bf66c089fda9faf6f3c99951cb6fe.
 - 검증: 문서 변경만; 기존 HEAD ceb22a2fe15aedb1016f0e9a00e627207eafb3f5 CI #4382 성공 확인. 신규 CI 미확인, 코드·APK 미변경.
+
+
+### 2026-12-28 07:21:04 KST — 전문 Q&A 개인 데이터 표제 분리
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과·내 리포트
+- 대형 기능 모듈: 전문 Q&A; 작은 세부 모듈: NeonReportProfessionalQuestions
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt
+- 이유/변경: 개인 분석 표제를 '나의 검사 데이터로 읽는 심리적 특징', 일반 해설 표제를 '연구·전문 자료에 기반한 해설'로 분리. 채점·본문 생성·일반판 불변.
+- 기준 blob abd1bde728a00742d49976078a2da3a634385bc8; 결과 커밋 0a65b439f9603c8df3afd22ab3de2cc8e4c6320d.
+- 검증: 두 문자열의 정확한 교체 확인, CI 미확인, APK 미실시. 후속 개인화 엔진 및 규준 구현 미완료.
