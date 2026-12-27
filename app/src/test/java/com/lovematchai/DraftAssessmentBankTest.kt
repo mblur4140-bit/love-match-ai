@@ -1817,6 +1817,33 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct() {
+        val cases = listOf(
+            Triple(120, "오염·청결", "반복 사고·행동이 하루를 차지하는 시간"),
+            Triple(121, "다른 사람의 평가를 걱정", "긴장·불편과 행동·참여에 미친 영향"),
+            Triple(122, "관계 불안과 친밀감 회피", "각각 별도로 산출하는 두 차원")
+        )
+        cases.forEach { (route, generalFocus, professionalFocus) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
+            assertTrue("${assessment.title} professional measurement frame",
+                result.professionalText.contains("측정 구조와 해석 범위") &&
+                    result.professionalText.contains(professionalFocus))
+            assertNotEquals(result.generalText, result.professionalText)
+        }
+    }
+
     @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
         val forbidden = listOf(
             "이번 응답", "이번 검사", "이번 문항", "이번 응답은", "보고하지 않았다는 응답", "응답을 살펴보면",
