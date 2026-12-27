@@ -775,8 +775,8 @@ internal object ProfessionalReportInsightBuilder {
     ): String {
         val facets = scoredItems.map { it.facetLabel }.filter { it.isNotBlank() }.distinct()
         val scoreNote = when {
-            scoredItems.isEmpty() -> "이 질문에 연결된 점수화 응답은 확인되지 않았습니다."
-            scoredItems.size < 3 -> "직접 점수화된 응답은 ${scoredItems.size}개${facets.takeIf { it.isNotEmpty() }?.let { "이며 ${it.joinToString("·")} 영역에 한정됩니다" }.orEmpty()}."
+            scoredItems.isEmpty() -> "직접 점수화된 응답은 확인되지 않았으며, 이 질문의 점수화 근거가 0개로 충분하지 않습니다."
+            scoredItems.size < 3 -> "직접 점수화된 응답은 ${scoredItems.size}개이며, 이 질문의 점수화 근거가 ${scoredItems.size}개로 충분하지 않습니다${facets.takeIf { it.isNotEmpty() }?.let { " (${it.joinToString("·")} 영역에 한정)" }.orEmpty()}."
             measuresUnavailable -> "점수화 응답은 ${scoredItems.size}개 확인되지만 서로 다른 측정 기준이나 세부 영역에 나뉘어 동일 기준의 반복 근거를 만들지 못했습니다."
             else -> "질문에 연결된 응답의 측정 조건을 한데 비교할 수 없습니다."
         }
