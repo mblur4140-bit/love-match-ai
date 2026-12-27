@@ -1575,7 +1575,12 @@ class DraftAssessmentBankTest {
             val test = DraftAssessmentBank.byRoute(route)!!
             test.questions.forEach { question ->
                 val rule = DraftAssessmentEngine.ruleFor(test, question)
-                assertEquals(DraftAnswerMode.SINGLE_CHOICE, rule.mode)
+                if (question.id == "BPD-25") {
+                    assertEquals(DraftAnswerMode.MULTI_SELECT, rule.mode)
+                    assertEquals(DraftSignalMeaning.CONTEXT_ONLY, rule.meaning)
+                } else {
+                    assertEquals(DraftAnswerMode.SINGLE_CHOICE, rule.mode)
+                }
                 if (rule.meaning == DraftSignalMeaning.CONTEXT_ONLY || rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
                     assertEquals(DraftScorePolarity.NONE, rule.polarity)
                     assertTrue(rule.options.all { it.score == null })
@@ -1795,7 +1800,7 @@ class DraftAssessmentBankTest {
 
         val expectedTotal = DraftAssessmentBank.tests.sumOf { it.questions.size } +
             adhd.size + psychopathy.size + nbti.size
-        assertEquals(529, expectedTotal)
+        assertEquals(530, expectedTotal)
 
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         listOf("ALC-13").forEach { id ->
