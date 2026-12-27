@@ -211,19 +211,35 @@ internal object AssessmentNarrativeInsightComposer {
                 val interpretation = if (ordinalCategories) {
                     when (state) {
                         AssessmentFacetPatternState.OPPOSING_RESPONSES ->
-                            "${candidate.insight.title}에서는 낮은 범주와 높은 범주가 함께 나타나, 중앙 범주 하나로 세부 양상을 대표하기 어렵습니다."
-                        AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                            "${candidate.insight.title}의 응답 범주는 좁은 폭에 모여 있습니다. 이 결과는 해당 영역 안의 양상이 비교적 일정하다는 뜻이며, 다른 생활 장면까지 같다고 단정할 수는 없습니다."
+                            "낮은 범주와 높은 범주가 함께 나타나, 중앙 범주 하나로 세부 양상을 대표하기 어렵습니다."
+                        AssessmentFacetPatternState.CONSISTENT_RESPONSES -> when {
+                            ordinalAgreement ->
+                                "동의 범주가 좁게 모여 제시된 설명 사이의 반응 차이는 크지 않습니다. 실제 행동 전반이 일정하다는 뜻은 아닙니다."
+                            ordinalCompositeImpact ->
+                                "영향 범주가 좁게 모여 이 영역에서 다룬 생활 부담의 차이는 크지 않습니다. 원인이나 다른 생활 영역까지 같다고 볼 수는 없습니다."
+                            else ->
+                                "경험 빈도 범주가 좁게 모여 이 영역의 장면 사이에 큰 차이는 없습니다. 다른 시기나 상황까지 같다고 볼 수는 없습니다."
+                        }
                         else ->
-                            "${candidate.insight.title}의 세부 주제 사이에는 ${categoryLabel} 범주 차이가 있습니다. 범주 사이 간격을 동일하게 보지 말고 상황별 차이도 함께 살펴야 합니다."
+                            "세부 주제 사이에 ${categoryLabel} 범주 차이가 있습니다. 범주 사이 간격을 동일하게 보지 말고 상황별 차이도 함께 살펴야 합니다."
                     }
                 } else when (state) {
                     AssessmentFacetPatternState.OPPOSING_RESPONSES ->
-                        "${candidate.insight.title}에서는 낮은 값과 높은 값이 함께 나타나, 평균 하나로 세부 차이를 대표하기 어렵습니다."
-                    AssessmentFacetPatternState.CONSISTENT_RESPONSES ->
-                        "${candidate.insight.title}의 측정값은 좁은 범위에 모여 있습니다. 이번 영역 안에서는 비교적 일정한 양상이지만, 다른 상황에서도 같다고 볼 수는 없습니다."
+                        "낮은 측정값과 높은 측정값이 함께 나타나 평균만으로 세부 양상의 차이를 대표하기 어렵습니다."
+                    AssessmentFacetPatternState.CONSISTENT_RESPONSES -> when (metric) {
+                        EvidenceMetric.FREQUENCY ->
+                            "경험 빈도 값이 좁은 범위에 모여, 이 영역에서 다룬 장면 사이에 큰 차이는 없습니다. 다른 시기나 상황까지 같다고 볼 수는 없습니다."
+                        EvidenceMetric.IMPACT ->
+                            "생활 영향 값이 좁은 범위에 모여, 이번 영역 안의 부담 수준은 비교적 고른 편입니다. 원인이나 다른 생활 영역까지 같다고 볼 수는 없습니다."
+                        EvidenceMetric.DIRECTIONAL_PREFERENCE ->
+                            "선호 방향 값이 좁은 범위에 모여, 이 영역에서 다룬 선택 기준은 비교적 일정합니다. 실제 선택이 늘 같다는 뜻은 아닙니다."
+                        EvidenceMetric.ENDORSED_BEHAVIOR ->
+                            "행동 경험 값이 좁은 범위에 모여, 이번 영역 안에서 선택 경향은 비교적 일정합니다. 실제 행동 전반이 늘 같다는 뜻은 아닙니다."
+                        else ->
+                            "측정값이 좁은 범위에 모여, 이번 영역 안에서는 비교적 일정한 양상이 나타납니다. 다른 상황까지 같다고 볼 수는 없습니다."
+                    }
                     else ->
-                        "${candidate.insight.title}의 세부 주제 사이에는 ${metricText} 차이가 있습니다. 평균은 중심 경향을 보여 주므로, 세부 차이도 함께 살펴야 합니다."
+                        "세부 주제 사이에 ${metricText} 차이가 있습니다. 평균은 중심 경향을 보여 주므로, 세부 차이도 함께 살펴야 합니다."
                 }
                 val interpretationLimit = when {
                     ordinalAgreement ->
