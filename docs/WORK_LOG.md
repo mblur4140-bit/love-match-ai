@@ -20325,3 +20325,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 
 - CI run `52082368126`은 532 tests 중 1개 실패했다. 실패 테스트는 `DraftAssessmentBankTest.professionalDomainRangeIsReportedOnlyOnce`이며, 새로 순서형 category 서술로 전환한 route 120/127/128을 interval-scale mean distribution 개수에서 제외하지 않은 테스트 기대값 문제다.
 - 컴파일은 성공했고 실패는 해당 테스트의 expected/actual distribution count assertion에서 발생했다. 새 reviewed contrast 생성기와 실제 점수 계산 오류로 판단하지 않는다. 테스트의 ordinal route 목록을 현재 설계에 맞게 보정한 뒤 전체 CI를 다시 확인한다.
+
+
+## 2026-12-27 17:40:00 KST — 순서형 route 분포 개수 회귀 기대값 보정
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE Draft 리포트 품질 테스트.
+- 세부 모듈: `DraftAssessmentBankTest.professionalDomainRangeIsReportedOnlyOnce`.
+- 변경: route 120의 ordinal IMPACT, route 127/128의 ordinal FREQUENCY 분포를 interval-scale mean distribution count에서 제외하고 dedicated ordinal narrative 검증 대상으로 분리했다.
+- 기준 커밋: `d2e72272a4b7ebee0405f467ee275554e8b0131c`.
+- 결과 테스트 커밋: `299387649c03cf61875f0a11cdc4951ff91538dd`.
+- 검증 상태: 브랜치 반영 완료. 최신 통합 CI 재실행 대기.
