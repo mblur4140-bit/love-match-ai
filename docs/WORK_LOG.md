@@ -20575,3 +20575,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 0a620b6d48b133394107202811e95023e8187dea.
 - 결과 커밋: e7dfaa8abd59910d272bd5c4f2d45e87365f4538.
 - 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 18:40:23 KST — ACTIVE 21개 검사에서 단일 응답의 발견 과장 억제 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 일반·전문 서술 통합 단위 테스트.
+- 대형 기능 모듈: OneStage 3개 + Draft 18개 결과 근거량·패턴 분석.
+- 세부 모듈: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — oneAnsweredItemDoesNotCreateCrossDomainOrRepeatedPatternDiscoveries.
+- 사용자 요청/이유: 전체 미응답뿐 아니라 점수화 근거가 한 개뿐인 경우에도 여러 영역의 관계나 반복 패턴을 과장하지 않는지 확인한다.
+- 변경: OneStage 3개에서 한 문항만 유효 응답으로 남겨 영역 간 비교·반복 발견 섹션이 생성되지 않는지 검사한다. Draft 18개는 한 개의 점수화 응답만 남기고 나머지를 SKIPPED_ANSWER로 구성해 반복 패턴·자원 스토리·전문 분포 프로필 억제와 미응답 안내를 확인한다.
+- 기준 커밋: 1b38b053dbaabda6d946532b4c3b62e0b2ecd5c3.
+- 결과 테스트 커밋: d85e31a980a4213be7ec3ec63161b8119a395147.
+- 검증 상태: 테스트 소스 저장 성공. Kotlin compile 및 전체 unit test CI는 아직 완료 전이다. APK 패키징·실기기 QA는 수행하지 않았다.
