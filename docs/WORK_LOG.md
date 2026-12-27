@@ -17273,3 +17273,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `61136747a0179ffc3cb7a6bd01a8d25cea3a9701`.
 - 결과 커밋 SHA: `98c8a9b0c8d09df054af11ed5a9e0d26623f5e1d`; 후속 서술 정리기의 공백/줄바꿈 처리 보정 커밋: `7af79a236009a9a94e117e63574be5a13f382241`.
 - 검증 상태: 소스·테스트 변경은 공식 브랜치에 반영했다. 이번 결과 SHA의 CI 및 신규 21개 회귀 가드 실행 결과는 아직 확인 전이며, 성공으로 간주하지 않는다. APK 패키징 및 Android 실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:51:52.847 KST — 공통 서사 문장 직접화 및 안전 안내 메타 표현 정리
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE 21개 검사 공통 서사 엔진; 안전 안내 및 OneStage 결과 텍스트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: AssessmentNarrativeStylePolisher, AssessmentNarrativeStoryComposer, OneStageScoring, DraftAssessmentEngine.safetyGuidance, DraftAssessmentBankTest
+- 사용자 요청/이유: 검사와 응답을 이미 마친 독자에게 분석·검토 과정을 다시 설명하거나 답변을 재인용하지 않고, 결과와 의미를 직접 전달한다.
+- 변경 내용: 공통 서술 정리기의 우선순위를 문구 길이 기준으로 조정해 구체적인 문장 변환이 일반 치환보다 먼저 적용되도록 했다. 제한된 근거를 설명하던 “이번 응답은 … 단서” 유형을 영역의 해석 한계로 직접 표현하고, “답한 항목”, “점수화된 응답”, “문항 수” 등 반복 인용성 표현을 근거·항목 중심으로 정리했다. OneStage의 도입·면책 문장을 검사 과정 설명에서 성향의 실제 의미를 전달하는 문장으로 바꾸었다. 공통 이야기 서사의 부담 비교와 가능성 안내를 직접 서술로 고쳤다. 안전 안내에서 “보고하지 않았다는 응답”, “이 문항은” 등 검사 결과를 다시 인용하는 문구를 없애고, 기간·안전 경계·도움 요청 안내는 유지했다.
+- 변경 파일: `AssessmentNarrativeStylePolisher.kt`, `DraftAssessmentScoring.kt`, `OneStageAssessment.kt`, `AssessmentNarrativeStoryComposer.kt`, `DraftAssessmentBankTest.kt`.
+- 기준 HEAD SHA: `770bedb627db74a38bdc249a0dcb40b4d4323c2e`.
+- 결과 커밋 SHA: `84048c741dcfcc4e8e7c7deabcf197a47bec37b5`, `4807be94986b5f6a6c864d0294b1940268316f00`.
+- 검증 상태: 코드와 테스트 변경은 공식 브랜치에 반영했다. 앞선 변경의 CI #3172·#3173과 이 묶음 CI는 확인 중이며, 아직 성공으로 주장하지 않는다. Android UI·APK·실기기 검증은 수행하지 않았다.
