@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `7e5224943dacbadcd9ebe550b5d9a685f1af1f9d` (공감 읽기 프레임/회귀 테스트 #3482/#3484 success, story 28개 중 11개 matcher 연결 및 EMP-17/18 구성개념 분리 감사, 감정 이해-표현 간격 테스트의 잘못된 ID 기반 순번 계산을 domain별 순번으로 보정한 상태 기록); #3489/#3490/#3492는 해당 테스트의 이전 실패, 수정 소스 #3498 / `52057233229`는 마지막 확인 in_progress, 최신 상태 문서 커밋 #3499 / `52057282679`도 in_progress. 상세는 CURRENT_WORK_STATE 14-48~14-50절.
+- 마지막 확인 live HEAD: `54def8bd38e516a829b81f66f524632c93bd64f9` (감정 이해-표현 간격 테스트 보정 #3498 success, #3499/#3501 문서 CI success; 스토리 카탈로그 28개 중 11개 matcher 소비·17개 미연결, OneStageAssessment에 소비 경로 없음 확인). #3500 / `52057302887` 및 최신 HEAD #3502 / `52057348305`는 마지막 확인 in_progress. 상세는 CURRENT_WORK_STATE 14-50~14-51절.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-공감 검사 EMP-01~23의 의미 태그·공감 후 정서 회복 3문항·부담/회복 교차 발견·기존 저장 답변 세션 전환 구현, 애착 검사 route 122의 불안/회피 두 축 네 조합 해석 구현은 각각 #3475~#3480 success. 공감 첫 읽기 프레임 회복 영역 누락을 수정하고 생성 회귀 테스트를 추가한 #3482/#3484도 success. 후속 감사에서 Story Catalog 28개 중 Draft matcher 연결은 11개이며 17개 미연결(OneStage 또는 미사용 여부 추가 확인 필요), EMP-17/18은 서로 다른 구성개념인데 각각 1문항씩 동일 facet에 묶인 설계 결함 가능성을 기록했다. 최신 상세는 `docs/CURRENT_WORK_STATE.md` 14-47~14-48절. 다음은 미연결 story 사용처 확인과 21개 검사 특별 발견 커버리지 감사.
+공감 EMP-01~23 회복 문항·태그·교차 발견, 애착 route 122의 불안/회피 2축 해석, 공감 첫 읽기 프레임 보정 및 회귀 테스트 #3482/#3484 success. 감정 이해-표현 간격 테스트의 잘못된 ID 순번 가정을 domain별 순번으로 보정하고 실제 DraftAssessmentEngine.analyze 일반/전문 본문을 검증하는 #3498 success. 스토리 카탈로그 28개 중 matcher Rule은 11개, 미연결 17개이며 OneStageAssessment에 소비 경로가 없음을 확인했다. 미연결 스토리를 임의 연결하지 않고, 각 검사 근거를 확인한 뒤 필요한 경우에만 연결한다. 최신 상세 `docs/CURRENT_WORK_STATE.md` 14-50~14-51절. 다음은 21개 검사 특별 발견/근거 매트릭스 작성.
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
 2. `backend/supabase/migrations/20261220_auth_profile_hardening.sql`은 `auth.users` AFTER INSERT trigger `on_auth_user_created_profile`와 `public.handle_new_auth_user()`를 정의한다.
