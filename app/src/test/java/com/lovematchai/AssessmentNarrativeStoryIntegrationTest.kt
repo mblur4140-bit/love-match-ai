@@ -380,6 +380,17 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(partialResult.generalText.contains("사회적 상황별 복합 불편·참여 영향 대비"))
         assertFalse(partialResult.professionalText.contains("사회적 상황의 복합 영향 프로필"))
 
+        val ordinalNarrativeAnswers = fixture(
+            "부정적 평가와 시선에 대한 걱정",
+            "대화와 관계 상황의 긴장"
+        ).toMutableList()
+        test.questions.filter { it.domain == "부정적 평가와 시선에 대한 걱정" }.take(2).forEach { question ->
+            ordinalNarrativeAnswers[test.questions.indexOf(question)] = -1
+        }
+        val ordinalNarrativeResult = DraftAssessmentEngine.analyze(test, ordinalNarrativeAnswers)
+        assertTrue(ordinalNarrativeResult.professionalText.contains("중앙 응답 범주 산출에서 제외"))
+        assertFalse(ordinalNarrativeResult.professionalText.contains("평균"))
+
         val tiedAnswers = fixture(
             "부정적 평가와 시선에 대한 걱정",
             "대화와 관계 상황의 긴장"
