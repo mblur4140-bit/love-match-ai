@@ -21989,3 +21989,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 공통 문장 일치 여부 대신 네 축 전문 섹션 각각에 근거 항목 수가 실제로 표시되는지 정규식으로 검사하도록 바꿨다. 생산 코드·점수·척도는 변경하지 않았다.
 - 결과 커밋: `cf2f4d5aa373d539aa98e3bf4cfdc1f8b5a7e7ed`.
 - 검증 상태: 남은 assertion을 수정해 저장했다. 최신 CI에서 재검증한다. APK 패키징 없음.
+
+
+### 2026-12-27 23:40:41 KST — Draft 118·119·121 도입부 회귀 기대값 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트(118–121) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 검사별 일반·전문 리포트 회귀.
+- 작은 세부 모듈: `DraftAssessmentBankTest.firstDraftReportGroupUsesAssessmentSpecificReadingFrames`, `secondDraftReportGroupKeepsConstructsAndMeasurementScalesDistinct`.
+- 요청/이유: CI run `52123989264`에서 신규 생활 장면 도입 문구로 변경된 118·119·121의 기존 고정 기대값 3건이 실패했다. 실제 구현 의도와 달리 옛 문구를 계속 요구하던 assertion을 갱신한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `2cd8bd1cfc6bc165390d9226932aaf777a929c9c`.
+- 변경: 118은 하루 시간 흐름, 119는 머릿속 걱정, 121은 평가 걱정·대화 긴장이라는 새 도입 문구를 기대하도록 바꿨다. 전문판의 측정 단위·범위 assertion은 유지했다.
+- 결과 커밋: `05fc66e818c94cbb3ee67af3bbf8bd54bd752441`.
+- 검증 상태: 테스트 기대값 수정 저장 완료. 최신 CI 재검증 대기. APK 패키징 없음.
