@@ -323,10 +323,6 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("방식을 편안하게 여기며"))
         assertTrue(result.generalText.contains("시선이 함께 나타납니다"))
         assertTrue(result.professionalText.contains("방식을 선호하는 경향"))
-        assertTrue(result.generalText.contains("활동 조절 단계가"))
-        assertFalse(result.generalText.contains("속도와 전환에서는 활동 조절은"))
-        assertTrue(result.professionalText.contains("활동 조절 단계가"))
-        assertFalse(result.professionalText.contains("속도와 전환에서는 활동 조절은"))
         assertFalse(result.generalText.contains("시선가"))
         assertFalse(result.generalText.contains("방식가"))
         assertFalse(result.professionalText.contains("하나의 합산 점수"))
@@ -360,6 +356,10 @@ class OneStageNarrativeContextTest {
         assertFalse(result.professionalText.contains("범위 입니다"))
         assertFalse(result.generalText.contains("범위, 반응 전 멈춤"))
         assertFalse(result.professionalText.contains("범위, 반응 전 멈춤"))
+        assertTrue(result.generalText.contains("활동 조절 단계가"))
+        assertFalse(result.generalText.contains("속도와 전환에서는 활동 조절은"))
+        assertTrue(result.professionalText.contains("활동 조절 단계가"))
+        assertFalse(result.professionalText.contains("속도와 전환에서는 활동 조절은"))
         assertFalse(result.generalText.contains("영역 간 비교"))
     }
 
