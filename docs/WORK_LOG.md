@@ -21237,3 +21237,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `098ef34090ced9a7e38cd030175971f9138cc8fc`.
 - 결과 커밋: `db1663218afac0cb0db6529e7cd5e32f4e044420`.
 - 검증 상태: 테스트 저장 완료. 신규 CI는 아직 확인 전.
+
+
+### 2026-12-27 21:43:35 KST — 애착 축 조합 회귀 테스트 실패 진단 메시지 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE route 122 애착 패턴 체크의 축별 조합 서술 테스트.
+- 세부 모듈: `AssessmentNarrativePlannerTest.attachmentAnxietyAndAvoidanceProduceFourDistinctGroundedCombinations`.
+- 사용자 요청/이유: Theme 2 validation run 3891은 ADHD 문자열 보간 오류로 compile 실패. 이를 수정한 run 3897은 compile 성공 후 544개 테스트 중 이 테스트 1개가 실패했다. 실패 위치는 line 75의 high-anxiety/low-avoidance general phrase assertion이다.
+- 변경: 실패 원인을 확인할 수 있도록 해당 assertion에 실제 `highLow.first` 서술을 포함하는 진단 메시지를 추가했다. 기대 문구나 생산 로직은 아직 변경하지 않았다.
+- 기준 SHA: `54ed00e5c218a099cce311711c71ba6995c9fa22`.
+- 결과 커밋: `f805c57efc12c1ddcfa67c4132354832570df11f`.
+- 검증 상태: 진단 assertion 저장 완료. 다음 CI 로그에서 실제 문구를 확인한 뒤 원인을 확정한다. 42개 report dump는 run 3897에서 이미 생성·수집됐다.
