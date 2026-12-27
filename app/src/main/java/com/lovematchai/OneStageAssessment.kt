@@ -1565,7 +1565,7 @@ internal object OneStageScoring {
 
     private fun oneStageStoryScene(test: OneStageTestId, domain: String): String = when (test) {
         OneStageTestId.NBTI -> when (domain) {
-            "EI" -> "사람들과 에너지를 주고받는 장면을 따라가 보면,"
+            "EI" -> "혼자 집중할 때와 여럿이 함께할 때의 에너지 흐름을 살펴보면,"
             "SN" -> "새로운 정보 앞에서 무엇을 먼저 살피는지 보면,"
             "TF" -> "의견이 부딪히고 결정을 내려야 하는 순간에는,"
             else -> "하루의 일정과 예상 밖의 변화를 마주할 때는,"
@@ -1581,7 +1581,7 @@ internal object OneStageScoring {
         OneStageTestId.PSYCHOPATHY -> when (domain) {
             "자기중심성" -> "내 계획과 상대의 사정이 마주치는 순간에는,"
             "물질·보상 지향" -> "눈앞의 보상과 나중에 감당할 몫을 저울질할 때는,"
-            "냉담성" -> "상대의 표정과 말투에 담긴 감정 신호를 마주할 때는,"
+            "냉담성" -> "상대의 표정과 말투에서 마음의 변화를 알아차려야 할 때는,"
             else -> "바로 행동하고 싶은 마음과 결과를 생각하는 마음이 맞설 때는,"
         }
     }
@@ -1688,7 +1688,7 @@ internal object OneStageScoring {
                 val direction = axisDirection(domain.domain, domain.meanSignal)
                 when (domain.domain) {
                     "EI" -> "에너지와 교류에서 더 편안한 쪽은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점입니다(${evidenceCount}개 항목, -2~+2 척도)."
-                    "SN" -> "정보를 받아들이는 방식의 선호 방향은 ${direction} 쪽입니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
+                    "SN" -> "정보를 받아들이는 관점에서는 ${direction}을 더 편안하게 선택합니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목을 기준으로 했습니다."
                     "TF" -> "판단 기준의 선호 방향은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점이며, ${evidenceCount}개 항목의 평균입니다."
                     else -> "일정과 선택을 다루는 선호 방향은 ${direction}입니다. 평균 선호 신호는 ${signedMean}점(${evidenceCount}개 항목, -2~+2 척도)입니다."
                 }
@@ -1700,7 +1700,7 @@ internal object OneStageScoring {
                 "주의 유지" -> "주의 유지 영역의 평균은 $mean/4입니다. 산출에는 점수화된 자기보고 항목 ${evidenceCount}개가 포함됐습니다."
                 "정리·작업기억" -> "${evidenceCount}개 자기보고 항목에서 정리·작업기억의 평균 신호는 $mean/4로 나타났습니다."
                 "시작·마무리" -> "시작·마무리 영역은 $mean/4로 산출됐습니다. 점수화된 항목은 ${evidenceCount}개입니다."
-                "활동 조절" -> "활동 조절: 평균 $mean/4(${evidenceCount}개 자기보고 항목)."
+                "활동 조절" -> "활동 조절 영역의 평균은 $mean/4입니다. ${evidenceCount}개 자기보고 항목을 기준으로 산출했습니다."
                 "즉각 반응·충동 조절" -> "${evidenceCount}개 항목을 기준으로 보면, 즉각 반응·충동 조절의 평균은 $mean/4입니다."
                 "기다림·전환" -> "기다림·전환 영역에서 산출된 평균은 $mean/4이며, ${evidenceCount}개 자기보고 항목이 반영됐습니다."
                 else -> "${domain.domain}은 평균 $mean/4로 나타났습니다(${evidenceCount}개 자기보고 항목)."
