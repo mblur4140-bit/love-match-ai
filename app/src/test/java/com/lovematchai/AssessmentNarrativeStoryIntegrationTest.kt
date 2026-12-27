@@ -342,6 +342,48 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+    @Test fun reviewedOcdAlcoholAndEatingFacetsUseOrdinalMedianInProfessionalSummaries() {
+        val cases = listOf(
+            Triple(120, "책임감·확인 관련 부담", EvidenceMetric.IMPACT),
+            Triple(127, "음주 빈도와 양상", EvidenceMetric.FREQUENCY),
+            Triple(128, "식사 리듬과 몸의 신호", EvidenceMetric.FREQUENCY)
+        )
+        cases.forEach { (route, targetDomain, targetMetric) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val targetQuestions = assessment.questions.filter { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                question.domain == targetDomain &&
+                    rule.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE &&
+                    rule.metric == targetMetric
+            }
+            assertTrue("route=$route needs repeated ordinal evidence", targetQuestions.size >= 3)
+
+            val answers = MutableList(assessment.questions.size) {
+                DraftAssessmentEngine.SKIPPED_ANSWER
+            }
+            targetQuestions.forEachIndexed { index, question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                val interpreted = if (index < (targetQuestions.size + 1) / 2) 0 else 4
+                val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - interpreted else interpreted
+                val options = DraftAssessmentEngine.optionsFor(assessment, question)
+                val selected = options.indices.first { options[it].score == raw }
+                answers[assessment.questions.indexOf(question)] =
+                    if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                        DraftAssessmentEngine.encodeSelection(assessment, question, setOf(selected))
+                    } else selected
+            }
+
+            val result = DraftAssessmentEngine.analyze(assessment, answers)
+            val facetNarrative = result.professionalText
+                .substringAfter("$targetDomain에서는")
+                .substringBefore("\\n\\n")
+            assertTrue("route=$route must report the lower ordinal median: $facetNarrative",
+                facetNarrative.contains("중앙 응답 범주 0입니다."))
+            assertFalse("route=$route must not average ordinal categories: $facetNarrative",
+                facetNarrative.contains("평균 "))
+        }
+    }
+
 
 
     @Test fun reviewedMoodAndAnxietyContrastsUseOrdinalMediansForUnequalDayBands() {
