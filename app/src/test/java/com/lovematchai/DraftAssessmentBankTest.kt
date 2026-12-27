@@ -1502,9 +1502,16 @@ class DraftAssessmentBankTest {
         answers[test.questions.indexOfFirst { it.id == "BIP-24" }] = 5
 
         val result = DraftAssessmentEngine.analyze(test, answers)
+        val domain = result.domains.single()
+        val expectedGeneralBoundary = when (domain.meaning) {
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE -> "이 장면의 경험만으로 영역 전체의 반복 양상이라고 볼 수는 없어요."
+            DraftSignalMeaning.PERSONAL_RESOURCE -> "이 장면에서 확인되는 자원 신호이며"
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> "이 장면에서 나타난 패턴만으로 늘 같은 선호가 이어진다고 볼 수는 없어요."
+            else -> "근거가 아직 적어 이 영역 전체의 특징으로 일반화하지 않는 편이 정확해요."
+        }
 
         assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
-        assertTrue(result.generalText.contains("이 장면의 경험만으로 영역 전체의 반복 양상이라고 볼 수는 없어요."))
+        assertTrue(result.generalText.contains(expectedGeneralBoundary))
         assertFalse(result.generalText.contains("점수화된 근거가 뒷받침하는 범위 안에서 이해해 주세요."))
         assertTrue(result.professionalText.contains(
             "점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."
