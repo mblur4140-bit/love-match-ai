@@ -31,6 +31,34 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+    @Test fun allDraftAssessmentRoutesProduceDistinctReadableGeneralAndProfessionalReports() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+                } else {
+                    rule.options.indices.firstOrNull { rule.options[it].score != null } ?: 0
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+
+            assertTrue("${test.title}: general report must not be empty", result.generalText.isNotBlank())
+            assertTrue("${test.title}: professional report must not be empty", result.professionalText.isNotBlank())
+            assertNotEquals("${test.title}: report levels must remain distinct",
+                result.generalText, result.professionalText)
+            assertTrue("${test.title}: domain evidence must be represented",
+                result.generalText.contains("에서는") && result.professionalText.contains("에서는"))
+            assertTrue("${test.title}: disclaimer must be present", result.disclaimer.isNotBlank())
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                assertFalse("${test.title}: internal tag metadata leaked", report.contains("질문 태그:"))
+                assertFalse("${test.title}: raw answer metadata leaked", report.contains("선택 응답:"))
+                assertFalse("${test.title}: evidence dump leaked", report.contains("응답 근거"))
+                assertFalse("${test.title}: prior-answer meta language leaked", report.contains("앞서 답한 내용"))
+            }
+        }
+    }
+
     @Test fun draftAssessmentReportsUsePlannerPatternsFromActualItemResponses() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val seenByDomain = mutableMapOf<String, Int>()
