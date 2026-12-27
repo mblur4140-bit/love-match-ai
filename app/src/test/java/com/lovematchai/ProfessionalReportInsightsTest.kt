@@ -261,7 +261,7 @@ class ProfessionalReportInsightsTest {
         assertTrue(insight.evidenceNote.contains("점수화 근거 1개"))
         assertTrue(insight.evidenceNote.contains("맥락 1개"))
         assertTrue(insight.evidenceNote.contains("안전 확인 1개"))
-        assertTrue(insight.personalAnswer.contains("충분하지 않아"))
+        assertTrue(insight.personalAnswer.contains("점수화 근거가 1개로 충분하지 않습니다"))
     }
 
     @Test
