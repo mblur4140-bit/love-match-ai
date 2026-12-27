@@ -416,6 +416,82 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertFalse(result.professionalText.contains("외상 관련 복합 영향 프로필"))
     }
 
+    @Test fun reviewedBorderlineReportComparesOrdinalSelfDescriptionCategories() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "관계의 안정감과 거리" -> 4
+                "자기 이미지와 정체감" -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: -1
+        }
+        val result = DraftAssessmentEngine.analyze(test, answers)
+
+        assertTrue(result.generalText.contains("영역별 자기서술 동의 범주 대비"))
+        assertTrue(result.generalText.contains("관계의 안정감과 거리"))
+        assertTrue(result.generalText.contains("자기 이미지와 정체감"))
+        assertTrue(result.professionalText.contains("영역 간 자기서술 동의 프로필"))
+        assertTrue(result.professionalText.contains("7/7개"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(result.professionalText.contains("중립 동의가 아니라"))
+        assertTrue(result.professionalText.contains("성격 유형 확정"))
+    }
+
+    @Test fun reviewedBorderlineAgreementContrastRequiresFourFacetsAndUniqueEndpoints() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        fun fixture(higher: String?, lower: String?): List<Int> = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                higher -> 4
+                lower -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: -1
+        }
+        val equalResult = DraftAssessmentEngine.analyze(test, fixture(null, null))
+        assertFalse(equalResult.generalText.contains("영역별 자기서술 동의 범주 대비"))
+
+        val partialAnswers = fixture("관계의 안정감과 거리", "자기 이미지와 정체감").toMutableList()
+        test.questions.filter { it.domain == "자기 이미지와 정체감" }.take(3).forEach { question ->
+            partialAnswers[test.questions.indexOf(question)] = -1
+        }
+        val partialResult = DraftAssessmentEngine.analyze(test, partialAnswers)
+        assertFalse(partialResult.generalText.contains("영역별 자기서술 동의 범주 대비"))
+        assertFalse(partialResult.professionalText.contains("영역 간 자기서술 동의 프로필"))
+
+        val tiedAnswers = fixture("관계의 안정감과 거리", "자기 이미지와 정체감").toMutableList()
+        val emotionHigh = fixture("감정의 강도와 회복", null)
+        test.questions.filter { it.domain == "감정의 강도와 회복" }.forEach { question ->
+            val index = test.questions.indexOf(question)
+            tiedAnswers[index] = emotionHigh[index]
+        }
+        val tiedResult = DraftAssessmentEngine.analyze(test, tiedAnswers)
+        assertFalse(tiedResult.generalText.contains("영역별 자기서술 동의 범주 대비"))
+        assertFalse(tiedResult.professionalText.contains("영역 간 자기서술 동의 프로필"))
+    }
+
+    @Test fun reviewedBorderlineAgreementContrastRejectsPolarizedFacets() {
+        val test = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        val answers = test.questions.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = when (question.domain) {
+                "관계의 안정감과 거리" -> 4
+                "자기 이미지와 정체감" -> 0
+                else -> 2
+            }
+            rule.options.indices.firstOrNull { rule.options[it].score == target } ?: -1
+        }.toMutableList()
+        val firstRelationshipItem = test.questions.indexOfFirst {
+            it.domain == "관계의 안정감과 거리"
+        }
+        answers[firstRelationshipItem] = 0
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertFalse(result.generalText.contains("영역별 자기서술 동의 범주 대비"))
+        assertFalse(result.professionalText.contains("영역 간 자기서술 동의 프로필"))
+    }
+
     @Test fun reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet() {
         val test = DraftAssessmentBank.byRoute(118)!!
         val equalAnswers = frequencyContrastAnswers(test, higherDomain = null, lowerDomain = null)
