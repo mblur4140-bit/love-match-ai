@@ -403,7 +403,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
         val result = DraftAssessmentEngine.analyze(test, answers)
         assertTrue(result.generalText.contains("이런 경험은 자주 나타났어요."))
-        assertTrue(result.professionalText.contains("이런 경험은 자주 나타났어요."))
+        assertFalse(result.professionalText.contains("이런 경험은 자주 나타났어요."))
+        assertTrue(result.professionalText.contains("측정 요약: 경험 빈도 지표의 점수화 근거는 5/5개이며, 중앙 응답 범주 3입니다."))
         assertFalse(result.generalText.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
         assertFalse(result.professionalText.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
     }
