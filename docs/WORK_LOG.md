@@ -21305,3 +21305,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: NBTI 테스트에서는 ADHD 문구 assertion을 제거하고, 동일 assertion을 `adhdReportsConnectExecutionStagesWithoutRankingDifferentDomains`에 배치했다. 생산 코드 변경은 없다.
 - 결과 커밋: `1183be6f7070d52954a452c6732e40384ac1a2d1`.
 - 검증 상태: run 3911 실패 원인은 테스트 assertion 위치 오류로 특정했다. 후속 최신 HEAD CI 대기. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-27 21:52:38 KST — 자폐 특성 자기보고와 생활 기능 영향의 분리 발견 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE route 135 자폐 스펙트럼 특성 리포트 서술.
+- 세부 모듈: `AssessmentNarrativeInsightComposer.autismTraitImpactDivergence`.
+- 사용자 요청/이유: 21개 검사 42개 synthetic 본문을 검토한 결과, route 135는 사회적 의사소통 특성 동의와 생활 기능 영향이 각각 별도 측정되지만 두 지표의 차이를 독자가 한눈에 이해하도록 연결하는 특별 발견 문장이 부족했다.
+- 변경: 사회적 의사소통(AGREEMENT/PATTERN_ENDORSEMENT)과 생활 기능 영향(IMPACT/SYMPTOM_EXPERIENCE)이 각각 3개 이상의 유효한 비극단 분포 근거를 갖고, 중앙 범주가 높은 동의(3 이상)·낮은 영향(1 이하)일 때만 분리 해석을 추가한다. 일반판은 특성 자기인식과 현재 기능 영향이 서로 다른 측면임을 설명한다. 전문판은 각 facet의 근거 수를 제시하고 서로 다른 구성개념/응답 기준이므로 직접 비교·합산하지 않으며 진단이나 지원 필요성을 단정하지 않는다고 명시한다. 수치 차이를 직접 비교하지 않는다.
+- 회귀 테스트: route135에서 사회적 의사소통 4, 생활 기능 영향 0으로 구성해 일반·전문 문구, 5/5·3/3 근거 수, 비진단 경계를 검증한다.
+- 기준 SHA: `87ec42349c7c8ab9a34b67f5e189d74f9951b6de` (run 3917 completed/success).
+- 결과 커밋: planner `7767cacc8a6d01cc82e96ad9813d20c18747670a`, regression test `2568dd65cba7f2f186d608ae4156fd1e786aab0d`.
+- 검증 상태: 생산 서술 및 테스트 저장 완료. 후속 Theme 2 validation CI 미확인. APK 패키징 및 실기기 QA 미실시.
