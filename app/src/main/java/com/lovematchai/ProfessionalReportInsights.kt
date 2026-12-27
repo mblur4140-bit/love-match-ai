@@ -655,7 +655,13 @@ internal object ProfessionalReportInsightBuilder {
         if (record.answerEvidence.isNotEmpty()) {
             val temporalContext = if (record.route == 131)
                 selectedContextDetail(record.route, 1, record.answerEvidence) else null
-            val comparable = measures.filter { it.comparisonKey != null && it.numericValue != null }
+            // Stress Q2 shows recovery resources beside burden measures, but never ranks them in the burden comparison.
+            val comparisonCandidates = if (record.route == 124) {
+                measures.filter {
+                    it.comparisonKey?.contains(DraftSignalMeaning.SYMPTOM_EXPERIENCE.name) == true
+                }
+            } else measures
+            val comparable = comparisonCandidates.filter { it.comparisonKey != null && it.numericValue != null }
                 .groupBy { it.comparisonKey }.filterValues { it.size >= 2 }
             val comparison = if (comparable.isEmpty()) {
                 "질문에 직접 연결된 응답 중 동일한 metric·meaning·기간을 공유하는 영역이 두 곳 이상 확인되지 않았습니다. 다른 척도를 섞어 비교하지 않습니다."
