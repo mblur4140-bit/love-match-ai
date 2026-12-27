@@ -21553,3 +21553,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 각 representative rule의 반복문에서 `professionalMetricLabel(rule)` 결과를 `professionalMetric`에 바인딩해 ordinal/non-ordinal assertion에서 사용한다. 제품 코드는 변경하지 않았다.
 - 결과 커밋: `179b0ac4d2886b96f96aca203ec1d5f96d60b5c6`.
 - 검증 상태: run 3970은 Kotlin test compilation failure로 실패. 수정 커밋 이후 최신 HEAD CI 대기. APK 패키징 미실시.
+
+
+### 2026-12-27 22:37:23 KST — 순서형 중앙값 회귀 테스트의 Kotlin 문자열 보간 오류 수정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 회귀 테스트 문자열 처리만 수정.
+- 대형 모듈: ACTIVE Draft report integration tests.
+- 작은 세부 모듈: `reviewedOcdAlcoholAndEatingFacetsUseOrdinalMedianInProfessionalSummaries`의 영역 제목 추출.
+- 이유: run 3978 (`52116414020`)에서 Kotlin test compilation failure를 확인했다. `$targetDomain에서는`이 `${targetDomain}에서는`으로 묶이지 않아 Kotlin이 존재하지 않는 변수를 찾았다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `71c82293960b0c0e7f35780fa0a7e430c167ba42`.
+- 변경: substring extraction의 제목 접두사를 `${targetDomain}에서는`으로 명시해 변수 보간 범위를 바로잡았다. 제품 코드 변경 없음.
+- 결과 커밋: `e8ff6d496652564d7f733a505cd0287d2d96a545`.
+- 검증 상태: 소스 저장 완료. run 3978은 위 compile 오류로 실패; 후속 최신 HEAD CI 예정. APK 패키징 미실시.
