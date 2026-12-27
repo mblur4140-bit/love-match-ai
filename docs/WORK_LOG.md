@@ -22650,3 +22650,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 영향 지표 한계 설명은 “생활에서 느끼는 부담의 상대적 차이”로, 발생 횟수 맥락 설명은 “변화 시기가 더 자주 나타났고/상대적으로 적었어요”로 정합. 생활 맥락 비합산 안내 테스트는 현재의 “점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보” 문구를 확인하도록 갱신.
 - 결과 커밋: planner test `f38ac076a4d5edffdb1a514ea63a9b83cdfa6d03`; draft test `675594d647c55efbe85f876da65c511f3a8787fb`.
 - 검증 상태: 수정 후 통합 CI 대기. 이전 run 4144는 558개 테스트 중 6개 실패였으며 성공으로 간주하지 않는다. APK 패키징 없음.
+
+
+### 2026-12-28 01:24:02 KST — 전문 측정 요약의 근거 우선 문장 자연스러움 개선
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalDomainEvidenceSummary`의 evidence-first variant.
+- 사용자 요청/이유: 네 가지 문장 구조를 분산하는 과정에서 evidence-first 구조의 조사 결합이 어색해질 수 있어 자연스러운 한국어로 다듬는다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `7458ed73942d3515a61b1c2f149b99f1133be1d5`.
+- 변경: “점수화된 n개 항목에서 [metric] 중앙 범주가…” 구조를 “점수화된 n개 항목에서 중앙 응답 범주는 …이며, 측정 기준은 [metric]입니다”로, 평균 문장도 같은 근거 우선 방식으로 정리했다. metric label과 값·근거 수는 유지한다.
+- 결과 커밋: `38cb2e599fd1bcdcc789f9626fa6f475f011827b`.
+- 검증 상태: CI run 4149 queued. APK 패키징 없음.
