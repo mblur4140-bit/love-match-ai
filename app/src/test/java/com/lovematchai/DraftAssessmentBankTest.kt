@@ -606,8 +606,8 @@ class DraftAssessmentBankTest {
             assertFalse(result.generalText.contains("반복됐다고 답한"))
             assertFalse(result.professionalText.contains("반복됐다고 보고했지만"))
             if (mixed) {
-                assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
-                assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."))
+                assertTrue("Missing excluded-item note in GENERAL: ${result.generalText}", result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
+                assertTrue("Missing excluded-item note in PROFESSIONAL: ${result.professionalText}", result.professionalText.contains("점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."))
                 assertFalse(result.generalText.contains("판단하기 어렵다고 답한 3개 항목"))
             }
         }
