@@ -17443,3 +17443,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `bc1187154a7efe4f40adfe0d6cb7dde5e77f30c2`.
 - 결과 커밋 SHA: `6274dfc9a02ac1504664b39f9589c6c673ace397`.
 - 검증 상태: CI 로그에서 총 테스트 수 및 실패 목록을 확인했다. 전체 CI는 실패이며 최신 HEAD #3204는 별도 대기 중이다. 운영 Supabase migration 적용/실 RPC/실기기 검증은 미수행이다.
+
+
+## 2026-12-27 10:06:20.474 KST — 전문 리포트 광고 OFF 재개 포인터의 CI 결과 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 리포트 접근 제어
+- 작은 세부 모듈: docs/RESUME.md
+- 변경 파일: `docs/RESUME.md`.
+- 변경 내용: #3194/#3196의 기존 리포트 서술 assertion 21건 실패 및 새 광고 게이트 테스트 4건 통과, 최신 report narrative HEAD #3204 in_progress 상태를 기록했다. 운영 Supabase migration 적용이 실제 회원 접근 복구의 남은 단계임을 명시했다.
+- 기준 HEAD SHA: `b5bad03799027c7e2411f5bf241b593bf4fded5d`.
+- 결과 커밋 SHA: `adb942e567c849c8ab56e88c818e56e1f1326aa2`.
+- 검증 상태: 재개 문서의 CI 상태를 실제 run 로그에 맞춰 갱신했다. #3204 및 운영 DB 적용은 대기 중이다.
