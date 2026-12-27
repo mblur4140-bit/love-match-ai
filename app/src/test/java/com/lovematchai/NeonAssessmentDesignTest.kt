@@ -254,6 +254,13 @@ class NeonAssessmentDesignTest {
         assertEquals(5,Theme2Routes.testCategoryRoutes.map { categoryVector(it.first).accent }.distinct().size)
     }
 
+    @Test fun oneStageBehaviorDomainsRemainIndependentInProfessionalVisuals() {
+        assertTrue(reportOneStageDomainsAreIndependent(Theme2Routes.ADHD_TEST))
+        assertTrue(reportOneStageDomainsAreIndependent(Theme2Routes.PSYCHOPATHY_TEST))
+        assertFalse(reportOneStageDomainsAreIndependent(Theme2Routes.NBTI_TEST))
+        assertFalse(reportOneStageDomainsAreIndependent(118))
+    }
+
     @Test fun psychopathyOverallIndexWeightsEveryAnsweredQuestion() {
         val signals = listOf(
             ReportResponseSignal("자기중심성", 4.0, 7),
