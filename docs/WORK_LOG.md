@@ -19789,3 +19789,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `cf13004de809ff0ac35b7997568b5d72fcf87c86`.
 - 소스 커밋: `a88f7c26149c6a50c97f879b1fedb01aa772644f`; 테스트 커밋: `c8c639ee68d8f10ade75ea6f810cef65aaffc394`.
 - 검증 상태: 코드·테스트 저장 확인. CI 및 실제 화면 렌더링 대기. APK packaging 없음.
+
+
+
+## 2026-12-27 16:02:17 KST — OneStage 전문 리포트의 일반 서술 반복 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI·ADHD·사이코패스 검사 결과 → 일반·전문 리포트 상세.
+- 대형 기능 모듈: OneStage 검사별 서술형 리포트 생성.
+- 세부 모듈: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`의 `oneStageDomainNarrative`; `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 사용자 요청/이유: 제목과 본문이 실제 의미에 맞는지, 일반·전문 서술이 서로 다른 정보 가치를 주는지 검사별로 대조한다.
+- 발견: 전문 리포트의 영역 문단이 일반 리포트와 동일한 고정 관찰 문장 및 일상 맥락 문장을 반복하면서, 코드 주석의 “일반 서술 반복 금지” 의도와 실제 출력이 어긋나 있었다.
+- 변경: 전문 NBTI 영역은 선호 방향·평균 신호(-2~+2)와 점수화 근거 수만 제시하고 일반 리포트의 고정 맥락 문장을 제거했다. ADHD·사이코패시 영역은 점수화 항목 수와 자기보고 평균(0~4)을 전문 영역 근거로 제시하며, 일반의 고정 관찰·일상 맥락 문장 반복을 제거했다. 변동성이 있는 영역의 전문 조건 설명은 유지했다. 검사별 종합·분포 해석 및 그래프 데이터는 변경하지 않았다.
+- 테스트: ADHD의 일반 고정 관찰/맥락 문장 전문 중복 제거와 평균·근거 수 표시, NBTI의 일반 맥락 문장 전문 중복 제거 및 근거 수 표시, 사이코패시의 전문 평균 표시와 일반 관찰 문장 중복 제거를 회귀 테스트로 추가했다.
+- 기준 브랜치 HEAD: `b4f0a4b24f21d0cd72c6642878c0d493a34a5078`.
+- 소스 커밋: `2be6e1aa1b1d77eab45f12284ea1b64f886160b0`, `5602441f46590ea93e20f588faa05ed61a55fa1d`.
+- 테스트 커밋: `bf54057852ff0dd0ab649c3f596c91112e211bcc`.
+- 검증 상태: 변경 파일 최신 원문 재조회로 diff 의도 확인. 새 테스트 커밋 CI run `52072401308` queued이며 미검증. 이전 표시 중복 수정 테스트 run `52071890414`는 completed/success. APK packaging 및 실기기 렌더링 없음.
