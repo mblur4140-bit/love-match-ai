@@ -21790,3 +21790,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 6개 검사군 테스트가 해당 route의 `reportVoiceHeading`을 확인하도록 변경했다. 관계 도입 테스트는 실제 제목의 핵심 표현 `가까워지고`를 확인하고, 자폐 저근거 전문 문구는 생성기와 일치하는 `하나의 근거만으로`를 확인한다. 제품 코드·측정 로직 변경 없음.
 - 결과 커밋: `6521aa5cd3343834d50a1a7eb5f05966814cd4a5`.
 - 검증 상태: 테스트 기대값 정합화 저장 완료. 후속 CI 대기.
+
+
+### 2026-12-27 23:08:57 KST — 검사 완료 안내 메타 표현 제거 후 부제 회귀 검증 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — Draft 18개 검사 리포트의 태그/서술 통합 테스트.
+- 대형 기능 모듈: 일반판 기간·맥락 부제와 검사 과정 메타 표현 제거 검증.
+- 작은 세부 모듈: `AssessmentEvidenceTagsTest.allDraftReportsSynthesizeResponsesWithoutQuestionOrChoiceExamples`.
+- 이유: CI run `52119764853`에서 기존 테스트가 독자에게 노출하지 않도록 정제된 `답하기` 지시문 원문 전체를 그대로 포함해야 한다고 기대해 실패했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentEvidenceTagsTest.kt`.
+- 기준 SHA: `8307bab82f36f426e8bd94653249d2e4c3a9ad28`.
+- 변경: 실제 리포트에 남겨야 하는 기간·맥락 핵심만 instruction에서 정제해 확인하고, 의미 있는 길이의 부제에 대해서만 본문 포함을 검증한다. 검사/문항/답변 과정 메타 문구를 다시 노출하도록 요구하지 않는다.
+- 결과 커밋: `29d39238c9b7b2b873c6567a35c6afbcb743b9f4`.
+- 검증 상태: 테스트 기대값 수정 저장 완료. 후속 CI 대기.
