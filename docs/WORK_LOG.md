@@ -22637,3 +22637,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: “중앙 범주가 0”을 허용 표현에 추가해 네 가지 구조를 모두 검증하도록 했다.
 - 결과 커밋: `9169a1dcdd49d9a2689565498ac91b561e6a92e5`.
 - 검증 상태: 최신 통합 CI 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:22:05 KST — 리포트 문구 변경에 따른 회귀 테스트 기대값 정합
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 일반/전문 리포트 및 Assessment Narrative 전문 인사이트.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `AssessmentNarrativePlannerTest`의 metric boundary/context contrast 검증 및 `DraftAssessmentBankTest`의 context-only 설명 검증.
+- 사용자 요청/이유: 통합 CI에서 6개 단위 테스트가 실패했다. 원인은 새 서술을 되돌려야 할 결함이 아니라, 이전 문구를 고정 기대값으로 둔 테스트였다. 실제 소스의 측정 의미와 안전 경계를 유지하면서 테스트 기대값을 현재 문구에 맞춘다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativePlannerTest.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경: 영향 지표 한계 설명은 “생활에서 느끼는 부담의 상대적 차이”로, 발생 횟수 맥락 설명은 “변화 시기가 더 자주 나타났고/상대적으로 적었어요”로 정합. 생활 맥락 비합산 안내 테스트는 현재의 “점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보” 문구를 확인하도록 갱신.
+- 결과 커밋: planner test `f38ac076a4d5edffdb1a514ea63a9b83cdfa6d03`; draft test `675594d647c55efbe85f876da65c511f3a8787fb`.
+- 검증 상태: 수정 후 통합 CI 대기. 이전 run 4144는 558개 테스트 중 6개 실패였으며 성공으로 간주하지 않는다. APK 패키징 없음.
