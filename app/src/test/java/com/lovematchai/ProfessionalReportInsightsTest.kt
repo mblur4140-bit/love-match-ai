@@ -507,6 +507,59 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun obsessiveCompulsiveQuestionsCompareFourImpactFacetsAndKeepDailyTimeSeparate() {
+        val test = DraftAssessmentBank.tests.first { it.route == 120 }
+        val q2Expected = ((1..12) + (14..20))
+            .map { "OCD-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(q2Expected, ProfessionalReportQuestionCatalog.evidenceIds(120, 1))
+        val q2Evidence = test.questions.filter { it.id in q2Expected }.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            itemEvidence(
+                question.id, question.domain, 2.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "최근 한 달"
+            )
+        }
+        val q2 = ProfessionalReportInsightBuilder.build(
+            record(120, emptyList()).copy(answerEvidence = q2Evidence)
+        )[1]
+        assertEquals(4, q2.measures.size)
+        assertEquals(
+            setOf("오염·청결 관련 부담", "책임감·확인 관련 부담", "원치 않는 생각의 침투", "대칭·정돈 관련 부담"),
+            q2.measures.map { it.title }.toSet()
+        )
+        assertTrue(q2.measures.all { it.detail.contains("IMPACT") })
+
+        val q3Expected = (1..20).map { "OCD-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(q3Expected, ProfessionalReportQuestionCatalog.evidenceIds(120, 2))
+        val q3Evidence = test.questions.filter { it.id in q3Expected }.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            itemEvidence(
+                question.id, question.domain, 3.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "최근 한 달"
+            ).copy(
+                selectedTexts = if (question.id == "OCD-13") listOf("하루 1~3시간")
+                    else listOf("검증용 선택 범주")
+            )
+        }
+        val q3 = ProfessionalReportInsightBuilder.build(
+            record(120, emptyList()).copy(answerEvidence = q3Evidence)
+        )[2]
+        val dailyTime = q3.measures.single {
+            it.title == "하루 중 반복 사고·행동에 쓰인 시간"
+        }
+        assertEquals("응답 범주: 하루 1~3시간", dailyTime.value)
+        assertTrue(dailyTime.detail.contains("DURATION"))
+        assertTrue(dailyTime.comparisonKey == null && dailyTime.numericValue == null)
+        assertTrue(q3.personalAnswer.contains("'하루 1~3시간' 범주"))
+        assertTrue(q3.personalAnswer.contains("진단적 중증도"))
+        assertEquals(5, q3.measures.size)
+    }
+
+    @Test
     fun alcoholQuestionOneNarrativeUsesTheSelectedSituationContext() {
         val scored = listOf(
             itemEvidence("ALC-01", "음주 빈도와 양상", 2.0),
