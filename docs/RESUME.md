@@ -272,3 +272,14 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - CI blocker: #3298 / `52039231031`은 447 tests 중 2 failures. `everyDraftAssessmentGeneratesARealNarrativeFromSelectedAnswers`와 `contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices`를 원인별로 해결한다. 새 코드/테스트 HEAD CI는 아직 확인하지 않았다.
 - 다음 행동: 새 테스트 CI 확인 → 두 실패 route/문구 진단 및 수정 → 다음 route 120 OCD, 121 사회불안, 122 애착을 각기 다른 설계로 개선.
 - 운영 DB 변경·APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 검사별 리포트 구성 9개 검사 진행 포인터
+
+- 상세 진행: `docs/CURRENT_WORK_STATE.md` 14-25~14-26.
+- 사용자 기준: 기존 서술방식 유지. 각 검사 고유의 해석 구조·측정 경계만 차근히 추가하며 공통 템플릿으로 평준화하지 않는다.
+- 적용 완료(코드 반영·CI 미완료): route 118 우울감, 119 불안, 120 강박, 121 사회적 상황 긴장·회피, 122 애착, 123 자존감, 124 스트레스, 125 번아웃, 130 외상 반응.
+- 신규 테스트: 세 검사씩 3개 묶음의 검사별 일반·전문 프레임 검증.
+- 최신 source/test CI: #3312 / `52041237026`은 마지막 확인 시 in_progress. 이전 #3305 / `52041036431`은 448 tests 중 2 failures(일반/전문 구분, context-only 문구)로 실패.
+- 다음 행동: #3312 결과 확인 → 기존 두 실패의 정확한 원인 해결 → route 126 수면, 127 음주, 128 섭식의 검사별 설계·수정.
+- 최신 작업 상태 문서: `docs/CURRENT_WORK_STATE.md` 14-26. 최신 WORK_LOG에서 개별 커밋 및 KST 기록 확인.
