@@ -24585,3 +24585,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 사용자의 앱 전반 디자인 고도화 요청에 따라 기존 B안 네이비·청록·보라 및 각 검사 벡터 유지, 공통 카드/버튼 곡률·테두리·여백·글자 크기 정돈, 320dp 미만 및 큰 글자에서 홈 1열과 메뉴 상태 세로 표시, 보관함 큰 글자 1열, 로그인 폼 최대 폭, 비교/공지/고객센터 정보 위계 개선. 메뉴 순서·콜백·문항·채점·일반판 텍스트·전문판 알고리즘·기록/인증/광고 정책 변경 없음. 이미지 생성 없음.
 - 기준 HEAD: 18bdf160c8ff886ffa8a8a49b6e403c9a4320fe1; 결과 source/test 커밋: 88e17deface9a3abdbdfb71bd375eb5575e450b9.
 - 검증: 변경 앵커 및 파일 범위 정적 확인, 레이아웃 경계 단위 테스트 추가. push CI 대기, 실기기 미검증; 중간 APK 빌드/배포 없음.
+
+
+### 2026-12-28 08:26:24 KST — ACTIVE 디자인 작업 재개 문서·페이지 지도 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A (ACTIVE 화면 디자인 추적); 대형 모듈: 재개·감사 문서; 작은 세부 모듈: CURRENT_WORK_STATE 14-129, RESUME 최신 포인터, ACTIVE 사용자 화면 시각 정돈 페이지 지도.
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 이유/변경: 디자인 커밋과 화면별 소유 경계, 실제 검증 상태 및 실기기 QA/서술 재개 지점을 기록. 기준 HEAD 524b9abf362d9c6d52c551f914830ef9b4a18f8c, 결과 문서 커밋 c8126859239456aae84b3e6840b3a22b2f171e72; source 88e17deface9a3abdbdfb71bd375eb5575e450b9 #4443/52187799896 현재 in_progress/pending. 문서 변경은 UI 추가 변경 없음. 중간 APK 없음.
