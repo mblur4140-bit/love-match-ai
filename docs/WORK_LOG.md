@@ -23185,3 +23185,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 49a6e69b6039346bfea5920c184ed537cd5d2882.
 - 결과 커밋: 398e5f2f98a39cae0ae8d56d9799ec3708428435.
 - 검증 상태: 코드 저장 성공. 실제 질문 ID 존재성·NBTI axis ID 연결, 보관 round-trip, 저근거/혼합 metric fixture 및 CI는 확인 전. APK 미수행.
+
+### 2026-12-28 04:38:35 KST — ADHD·사이코패시 영역 간 순위화 방지
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → ADHD·사이코패시 전문 리포트.
+- 대형 기능 모듈: 질문 2 본인 내부 비교 해석.
+- 작은 세부 모듈: ProfessionalReportInsightBuilder.personalContrast route 115/116 early guard.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: ADHD·사이코패시 영역은 같은 0–4 자체 척도라도 서로 다른 실행 과정·대인 행동 구성개념이므로 단순 평균 순위를 '가장 큰 문제'나 능력 순위로 오해시키지 않는다.
+- 변경 내용: route 115/116은 영역별 시각값을 나란히 보여주되 영역 간 순위·총점·위험도로 해석하지 않는 문장을 먼저 적용한다. 다른 Draft 검사의 동일 metric·meaning 그룹 비교는 그대로 유지한다.
+- 기준 커밋: b99c0aa49d3c2ff611f07975a77c498e4149c77d.
+- 결과 커밋: 1dc12a1cc4154afef446374c6821b353ba6a4ecc.
+- 검증 상태: 코드 저장 성공. 질문 ID 매핑 fixture와 최신 CI에서 검증 예정. APK 미수행.
