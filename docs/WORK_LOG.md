@@ -22791,3 +22791,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md` → `33ea9e3abbd3fc091da4f69f72bbe30c979c5797`
   - `docs/WORK_LOG.md` 본 항목 append-only.
 - 검증: 기준 HEAD #4161 canonical source 및 unit tests success, 감사 변경 SHA의 CI 미확인. 생산 코드·질문·점수·안전·저장·APK 미변경.
+
+
+### 2026-12-28 02:14:57 KST — 42개 본문 감사·관계/자기존중/공감 고유 서술 및 BIP 저근거 교정
+
+- 작업자: ChatGPT. 앱 페이지: 검사 허브 → 검사별 일반·전문 결과(122, 123, 131, 134) → 내 리포트(11), 및 21개 리포트 테스트.
+- 대형 기능 모듈: ACTIVE 리포트 문장력 게이트. 작은 세부 모듈: DraftAssessmentEngine.relationalSelfAssessmentVoice, domainNarrative, limitedEvidenceNarrative; DraftAssessmentBankTest 신규 관계 자원과 양극성 저근거 회귀 및 균일 중간값 검증; 임시 감사 도구·상태 문서.
+- 요청/이유: #4162 / 52142913835 completed/success, job 161235796938의 실제 42개 대표 합성 본문 감사에서 122/123/134의 동의·자원 템플릿 반복과 131의 '선호'라는 부정확한 개념을 확인. 10 facet × 5단계 고유 서술, 근거량/coverage/분포/meaning/ID 게이트, BIP 저근거 시간 맥락 해석 제한을 추가. 질문·채점·안전·저장·그래프 미변경. 임시 출력 테스트 제거 및 Gradle 원복. 모든 응답/실기기 QA는 미실시.
+- 기준 SHA: `2f4f65fbb8988aace8f2e7a745a07d39fda73a6d`. 정확한 변경 파일과 결과 blob:
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt` → `13508b53ea0418f965f29ddd752f28e927bd80af`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt` → `49e7dab0fc7cd119fe83d04a0059e0066303e67e`
+  - `docs/CURRENT_WORK_STATE.md` → `1d0acdbcd809bb98d632303327ef84e0c14d6361`
+  - `docs/RESUME.md` → `047ae6dc000efa791342069a1701588095e4ba11`
+  - `app/build.gradle.kts` → `b7f00b9325b4744a1a6956ebdee201fcbee9adf5`
+  - `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt` 삭제(직전 커밋에서 임시 추가됨).
+  - `docs/WORK_LOG.md` 본 항목 append-only.
+- 검증: 42개 실제 출력 수집 CI success; 후속 소스 변경의 단위 테스트 CI 미확인. 이전 로그 보존. APK 패키징 없음.

@@ -1770,7 +1770,7 @@ internal object DraftAssessmentEngine {
             ).joinToString(" ")
         }
         if (!professional) {
-            emotionResourceVoice(domain, mean)?.let { voice ->
+            (emotionResourceVoice(domain, mean) ?: relationalSelfAssessmentVoice(domain, mean))?.let { voice ->
                 return listOfNotNull(voice, unscoredResponseNote(domain, professional = false)).joinToString(" ")
             }
             val scene = storyScene(domain.domain)
@@ -1842,6 +1842,98 @@ internal object DraftAssessmentEngine {
                 "감정을 솔직하면서도 상황에 맞게 표현하는 기술에 대해서는 스스로 중간 수준으로 평가하고 있어요.",
                 "감정을 숨기지 않으면서도 전달할 시점과 방식을 고르는 일이 비교적 익숙하게 느껴져요.",
                 "내 마음과 상대의 상황을 함께 고려해 표현 방식을 고르는 기술을 자신의 뚜렷한 자원으로 느끼고 있어요."
+            )[band]
+            else -> null
+        }
+    }
+
+    // Agreement facets describe self-perception, not observed abilities or relationship outcomes.
+    // Preserve the general story fallback for incomplete or contradictory measurements.
+    private fun relationalSelfAssessmentVoice(domain: DraftDomainResult, value: Double): String? {
+        if (domain.metric != EvidenceMetric.AGREEMENT ||
+            domain.scoredCount < 3 || domain.scoredCoverage < 0.75
+        ) return null
+        val scores = domain.evidence.mapNotNull { it.interpretedScore }
+        if (scores.size < 3 || scores.maxOrNull()!! - scores.minOrNull()!! > 1.0) return null
+        val band = when {
+            value < 0.8 -> 0
+            value < 1.6 -> 1
+            value < 2.4 -> 2
+            value < 3.2 -> 3
+            else -> 4
+        }
+        fun matches(prefix: String, meaning: DraftSignalMeaning): Boolean =
+            domain.meaning == meaning && domain.evidence.all { it.questionId.startsWith(prefix) }
+        return when {
+            domain.domain == "관계 불안" && matches("ATT-A", DraftSignalMeaning.PATTERN_ENDORSEMENT) -> listOf(
+                "가까운 사이에서 연락이나 의견이 엇갈려도 관계 자체가 위태로워졌다고 느끼는 쪽은 아니에요.",
+                "상대의 반응이 달라질 때 관계를 다시 확인하고 싶은 마음에는 대체로 크게 공감하지 않는 편이에요.",
+                "관계가 멀어질까 걱정하고 상대의 마음을 확인하려는 모습은 어느 한쪽으로 선명하게 기울지 않아요.",
+                "답장이 늦거나 갈등이 생길 때는, 관계가 여전히 괜찮은지 확신을 얻고 싶은 마음에 비교적 가까워요.",
+                "가까운 사람과 의견이 엇갈릴 때는, 갈등 자체만큼 관계가 계속 이어질지에 대한 확신이 중요하게 느껴지는 편이에요. 상대의 마음을 확인하고 싶다는 쪽에 매우 가까워요."
+            )[band]
+            domain.domain == "친밀감 회피" && matches("ATT-V", DraftSignalMeaning.PATTERN_ENDORSEMENT) -> listOf(
+                "속마음을 나누거나 서로에게 기대는 과정에서 정서적인 거리를 먼저 확보하고 싶다는 설명은 자신과 거리가 있어요.",
+                "가까운 사람에게 기대기보다 혼자 해결하는 편을 택한다는 설명에는 다소 낮게 공감하는 편이에요.",
+                "가까운 관계에서도 혼자 정리할 시간과 정서적인 거리를 얼마나 원하는지는 한쪽으로 단정하기 어려워요.",
+                "마음을 나눠야 하는 순간에는, 혼자 생각하고 감정을 정리할 공간을 비교적 중요하게 여기는 편이에요.",
+                "관계가 가까워지더라도 혼자 정리할 공간을 지키고 감정적으로 기대지 않으려는 모습에 매우 가깝다고 느껴요. 이 거리감은 관계에 대한 애정의 크기와는 별개예요."
+            )[band]
+            domain.domain == "자기 수용과 기본 가치감" && matches("SE-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "성과나 인정과 별개로 자신에게 가치가 있다고 여기는 일은 스스로 매우 어렵게 느끼는 편이에요.",
+                "마음에 들지 않는 자신의 모습까지 받아들이는 데는 아직 어려움을 느끼는 쪽에 가까워요.",
+                "잘하는 점만이 아니라 부족한 점까지 받아들이는 태도가 상황에 따라 달라진다고 느끼는 편이에요.",
+                "기대에 못 미친 날에도 자신의 가치를 성과와 구별해 인정하는 일은 비교적 익숙하게 느껴져요.",
+                "성과를 내지 못한 날에도, 나라는 사람의 가치는 그것으로 결정되지 않는다고 느끼는 편이에요. 자신을 지지할 수 있는 든든한 바탕이에요."
+            )[band]
+            domain.domain == "자기 신뢰와 유능감 인식" && matches("SE-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "낯선 일 앞에서 자신의 판단이나 배워 나갈 힘을 믿는 일은 아직 스스로 어렵게 느껴지는 편이에요.",
+                "필요한 방법을 찾아 문제를 해결할 수 있다는 믿음에 대해서는 다소 낮게 평가하는 편이에요.",
+                "자신의 판단을 존중하고 해결 방법을 찾아갈 수 있다는 믿음은 상황에 따라 달라지는 쪽에 가까워요.",
+                "아직 답을 모르는 문제라도 필요한 것을 배우며 해결해 갈 수 있다는 자신감을 비교적 가깝게 느껴요.",
+                "처음부터 정답을 알아야 한다는 뜻은 아니에요. 부족한 점이 있어도 배우고 판단해 나갈 수 있다는 믿음을 자신의 뚜렷한 자원으로 느껴요."
+            )[band]
+            domain.domain == "실수 후 자기 대우" && matches("SE-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "일이 뜻대로 풀리지 않았을 때 자신을 존중하면서 다시 도전할 기회를 주는 일은 스스로 매우 어렵게 느껴지는 편이에요.",
+                "실수를 돌아보면서도 자신을 지나치게 몰아붙이지 않는 일에는 아직 어려움을 느끼는 편이에요.",
+                "실수한 행동을 돌아보되 자신의 가치까지 낮추지 않는 태도를 항상 같다고 느끼지는 않아요.",
+                "실수 뒤에도 배울 점을 찾고 다시 시도할 기회를 주는 자기 대우가 비교적 익숙하게 느껴져요.",
+                "잘못된 행동은 돌아보되, 나라는 사람을 통째로 비난하는 것과는 구별할 수 있다고 느껴요. 실수 다음의 한 걸음을 허락하는 태도가 자신에게 매우 가까워요."
+            )[band]
+            domain.domain == "비교와 외부 평가의 영향" && matches("SE-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "다른 사람의 성과나 평가를 접하고도 자신의 가치를 별도로 지키는 일은 스스로 매우 어렵게 느끼는 편이에요.",
+                "주변의 평가와 나만의 기준을 분리하는 일은 아직 편안하지 않은 쪽에 가까워요.",
+                "다른 사람의 반응과 별개로 자신의 기준과 속도를 인정하는 태도는 맥락에 따라 다르게 느껴지는 쪽이에요.",
+                "다른 사람의 성과를 보거나 조언을 듣더라도, 자신의 기준을 유지하는 데 비교적 자신감이 있어요.",
+                "비판에서 고칠 점을 찾는 것과 자신의 가치를 낮게 보는 것은 다른 일이에요. 주변 평가 속에서도 나름의 기준을 지킬 수 있다고 강하게 느껴요."
+            )[band]
+            domain.domain == "관점 수용" && matches("EMP-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "의견이 다른 사람의 입장에서 그 선택의 이유를 헤아리는 일은 스스로 매우 어렵게 느끼는 편이에요.",
+                "내 판단과 상대가 처한 상황을 따로 생각해 보는 기술은 아직 다소 낯설게 느껴져요.",
+                "서로 다른 사람의 입장에서 상황을 바라보는 일이 얼마나 편안한지는 맥락에 따라 다르다고 느껴요.",
+                "동의하지 않는 의견이라도 그 사람의 상황과 이유를 헤아리는 일은 비교적 익숙하게 느껴져요.",
+                "상대와 생각이 다를 때는, 동의하지 않더라도 그 선택에 이른 이유를 이해할 수 있다고 느끼는 편이에요. 상대와 나의 관점을 구별하는 일이 자신에게 익숙해요."
+            )[band]
+            domain.domain == "정서적 공감" && matches("EMP-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "상대가 표현하는 기쁨이나 어려움에 정서적으로 반응하고 그 마음을 헤아리는 일은 스스로 매우 어렵게 느끼는 편이에요.",
+                "다른 사람의 감정 변화를 살피고 마음을 함께 느끼는 일에는 다소 낮게 자신을 평가하는 편이에요.",
+                "상대의 감정을 헤아리고 필요한 반응을 고르는 일에는 상황에 따른 차이가 있다고 느껴요.",
+                "상대가 기쁘거나 힘들어하는 모습을 살피고 마음을 헤아리는 일은 비교적 익숙하게 느껴져요.",
+                "기쁜 소식에는 함께 기뻐하고 힘든 이야기에는 마음을 헤아리는 정서적 반응이 자신의 모습과 매우 가깝게 느껴져요."
+            )[band]
+            domain.domain == "공감 행동과 경계" && matches("EMP-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "상대가 원하는 도움을 확인하면서 자신의 시간과 에너지 한계도 지키는 일은 스스로 매우 어렵게 느껴지는 편이에요.",
+                "도와주고 싶은 마음과 내가 감당할 수 있는 범위를 구별하는 일은 아직 익숙하지 않은 쪽이에요.",
+                "도움이 필요한 순간에 상대의 선택과 자신의 한계를 함께 존중하는 일은 맥락에 따라 다르게 느껴져요.",
+                "필요한 도움을 먼저 물어보고 감당할 수 있는 범위를 고려하는 일은 비교적 편안하게 느껴져요.",
+                "마음을 이해한다고 모든 요구를 들어줄 필요는 없죠. 상대가 바라는 도움과 자신의 한계를 함께 존중하는 태도를 뚜렷한 자원으로 느껴요."
+            )[band]
+            domain.domain == "공감 후 정서 회복" && matches("EMP-", DraftSignalMeaning.PERSONAL_RESOURCE) -> listOf(
+                "감정적으로 무거운 대화 뒤 내 마음을 알아차리고 회복할 여유를 마련하는 일은 스스로 매우 어렵게 느껴지는 편이에요.",
+                "다른 사람의 어려움이 오래 마음에 남을 때 자신을 돌볼 방법을 찾는 일이 아직 다소 낯설어요.",
+                "공감 뒤 자신의 감정을 알아차리고 회복 시간을 마련하는 일이 얼마나 익숙한지는 상황에 따라 다르게 느껴져요.",
+                "무거운 대화가 끝난 뒤 내 마음에 남은 감정을 살피고 회복할 여유를 찾는 일이 비교적 익숙하게 느껴져요.",
+                "다른 사람의 이야기를 들은 뒤 내 마음에도 관심을 돌릴 수 있다고 느껴요. 필요한 회복 시간과 자신의 진정 방법을 찾는 일이 뚜렷한 자원이에요."
             )[band]
             else -> null
         }
@@ -2018,7 +2110,13 @@ internal object DraftAssessmentEngine {
             } else {
                 "이 장면에서 확인되는 자원 신호이며, 다른 상황에서도 늘 활용된다고 일반화할 수는 없어요."
             }
-            DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (professional) {
+            DraftSignalMeaning.PATTERN_ENDORSEMENT -> if (domain.evidence.all { it.questionId.startsWith("BIP-") }) {
+                if (professional) {
+                    "이 세부 변화 신호만으로 다른 변화가 같은 시기에 나타났는지나 전체 변화 양상을 확정하지 않습니다."
+                } else {
+                    "이 변화의 단서만으로 다른 변화가 같은 시기에 함께 있었는지나 전체 변화 양상을 알 수는 없어요."
+                }
+            } else if (professional) {
                 "이 장면에서 나타난 패턴을 안정된 선호나 영역 전체의 반복 특성으로 확대하지 않습니다."
             } else {
                 "이 장면에서 나타난 패턴만으로 늘 같은 선호가 이어진다고 볼 수는 없어요."

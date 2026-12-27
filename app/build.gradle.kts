@@ -112,8 +112,3 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 }
 
 
-
-// Temporary synthetic report audit only; revert after extracting the 42 outputs.
-tasks.withType<Test>().configureEach {
-    testLogging.showStandardStreams = true
-}

@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `8fd238e8e1ed96f46f1f6505073fa93a3a234d85` (2026-12-28 02:10:22 KST; #4161 / 52141055147 completed/success, canonical source 및 단위 테스트 성공). 현재 임시 감사 커밋의 CI는 live 재조회. 상세 CURRENT_WORK_STATE 14-108. APK 패키징 없음.
+- 마지막 확인 live HEAD: `2f4f65fbb8988aace8f2e7a745a07d39fda73a6d` (2026-12-28 02:14:57 KST; #4162 / 52142913835 completed/success, 42개 합성 대표 본문 CI 로그 수집 완료). 후속 10 facet 서술·BIP 저근거 교정 및 감사 harness 원복 커밋의 CI는 live 재조회. 상세 CURRENT_WORK_STATE 14-109. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -49,8 +49,8 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD 및 SHA별 CI 조회. #4161 / 52141055147 success 기준에서 42개 출력용 임시 테스트 복원 및 Gradle stdout 활성화. 이 감사 커밋 CI를 확인한다.
-2. CURRENT_WORK_STATE 14-108, 최신 WORK_LOG 확인. CI에서 42개 합성 대표 본문을 수집하고 임시 테스트와 stdout 설정을 원복한다.
+1. live `theme2-current` HEAD 및 SHA별 CI 조회. #4162 / 52142913835 success, 42개 대표 본문 수집; 후속 10 facet × 5단계 및 BIP 저근거 서술 변경과 임시 감사 설정 원복 커밋 검증.
+2. CURRENT_WORK_STATE 14-109 및 최신 WORK_LOG 확인. 새 source/test 검증을 완료하며 출력 감사로 발견한 남은 일반·전문 반복 지점을 단계별 개선한다.
 3. 실제 생성 경로 21개 일반·전문 42개 최신 대표 출력 재수집·문장 단위 직접 검수. 특히 Draft 122/123/134 등 일반 facet별 목소리와 전문판 정보 가치, 근거가 있는 특별 발견을 대조하고 필요한 최소 개선·회귀 검증만 진행.
 4. 그래프/본문·질문/태그·측정/안전의 정합성과 모든 전수 완료 기준 확인. APK 패키징 및 실기기 QA 별도.
 
