@@ -1426,7 +1426,7 @@ internal object OneStageScoring {
     ): String = if (test == OneStageTestId.NBTI) {
         "네 축을 함께 놓으면 ${axisName(contrast.strongerDomain)}에서 한쪽 선호가 ${axisName(contrast.weakerDomain)}보다 더 뚜렷해요. 이는 성향의 우열이 아니라 선택 방향의 선명도 차이예요."
     } else {
-        "${contrast.strongerDomain}과 ${contrast.weakerDomain}의 응답 신호가 서로 달랐어요. 두 영역은 다른 행동 주제를 다루므로 각각의 상황 안에서 이해하는 것이 정확해요."
+        "${contrast.strongerDomain}과 ${contrast.weakerDomain}의 측정 특성이 서로 달랐어요. 두 영역은 다른 행동 주제를 다루므로 각각의 상황 안에서 이해하는 것이 정확해요."
     }
 
     private fun oneStageStoryScene(test: OneStageTestId, domain: String): String = when (test) {
