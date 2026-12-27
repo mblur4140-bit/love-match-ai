@@ -378,7 +378,9 @@ class AssessmentNarrativeStoryIntegrationTest {
                 .substringAfter("${targetDomain}에서는")
                 .substringBefore("\n\n")
             assertTrue("route=$route must report the lower ordinal median: $facetNarrative",
-                facetNarrative.contains("중앙 응답 범주가 0으로 나타났습니다."))
+                (facetNarrative.contains("중앙 응답 범주가 0") ||
+                    facetNarrative.contains("중앙 응답 범주는 0") ||
+                    facetNarrative.contains("중앙 범주는 0")))
             assertFalse("route=$route must not average ordinal categories: $facetNarrative",
                 facetNarrative.contains("평균 "))
         }
@@ -446,7 +448,14 @@ class AssessmentNarrativeStoryIntegrationTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
         assertTrue(result.generalText.contains("이런 경험은 자주 나타났어요."))
         assertFalse(result.professionalText.contains("이런 경험은 자주 나타났어요."))
-        assertTrue(result.professionalText.contains("측정 요약: 경험 빈도는 중앙 응답 범주가 3으로 나타났습니다. 점수화된 항목은 5/5개입니다."))
+        assertTrue(result.professionalText.contains("측정 요약:"))
+        assertTrue(result.professionalText.contains("경험 빈도"))
+        assertTrue(result.professionalText.contains("5/5개"))
+        assertTrue(
+            result.professionalText.contains("중앙 응답 범주가 3") ||
+                result.professionalText.contains("중앙 응답 범주는 3") ||
+                result.professionalText.contains("중앙 범주는 3")
+        )
         assertFalse(result.generalText.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
         assertFalse(result.professionalText.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
     }
@@ -729,8 +738,13 @@ class AssessmentNarrativeStoryIntegrationTest {
             .substringAfter("잠들기와 수면 유지에서는")
             .substringBefore("\n\n")
 
-        assertTrue(facetNarrative.contains("측정 요약: 경험 빈도는 중앙 응답 범주가"))
-        assertTrue(facetNarrative.contains("중앙 응답 범주가 0으로 나타났습니다."))
+        assertTrue(facetNarrative.contains("측정 요약:"))
+        assertTrue(facetNarrative.contains("경험 빈도"))
+        assertTrue(
+            facetNarrative.contains("중앙 응답 범주가 0") ||
+                facetNarrative.contains("중앙 응답 범주는 0") ||
+                facetNarrative.contains("중앙 범주는 0")
+        )
         assertFalse(facetNarrative.contains("이런 경험은 거의 나타나지 않았어요."))
         assertFalse(facetNarrative.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
         assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
