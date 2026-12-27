@@ -24299,3 +24299,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 공식 질문은행·질문별 매핑을 사용해 애착 제외 20개 검사 × 3 질문의 저·고·혼합 응답과 결측을 비교하는 단일 전수 회귀 추가. 기존 테스트 유지. APK 미실시.
 - 기준 커밋: 3105c24b4715336b01093dd1fa9425ff751e437b; 결과 테스트 커밋: 251dc7047ceda4cb0cc7c808339451bcd8c12194.
 - 검증: 테스트 소스 저장 완료, push CI 대기. 로컬 Gradle/Kotlin 도구 없음. 실제 테스트 성공으로 간주하지 않음.
+
+
+### 2026-12-28 07:34:04 KST — 60개 전문 Q&A CI 종료 및 현재 상태 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — ACTIVE 전문 리포트 작업 상태 기록
+- 대형 기능 모듈: 전문 Q&A 개인화 검증; 작은 세부 모듈: CURRENT_WORK_STATE 14-120
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/WORK_LOG.md
+- 변경 이유/내용: 60개 반사실 회귀 소스 SHA 251dc7047ceda4cb0cc7c808339451bcd8c12194의 run 52181560021 #4391 completed/success; job 161360022059에서 :app:testDebugUnitTest BUILD SUCCESSFUL 확인. 상태 문서에 실제 구현과 미완료 QA 경계를 반영.
+- 기준 HEAD 20ca7fad13e59565ccc07b1eeb32bfac1e7d8eff; 결과 상태 커밋 81160768defb646ff68a3b66fe1f29f14935c084.
+- 검증: 신규 문서 HEAD CI 별도 확인 예정. APK·실기기 미실시. 새로운 점수·저장·일반판 변경 없음.
