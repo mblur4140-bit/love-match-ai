@@ -22414,3 +22414,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: `storyScene`의 “날에는,” 종결을 전문판 변환에 추가하고, 해당 facet의 안정적 hash variant로 날의 경험 구분/반응 확인/특징 정리/일상 변화 탐색 문장을 생성한다. route125의 실제 facet `에너지 고갈과 회복 지연`은 “쉬고 난 뒤에도 기운이 돌아오지 않는 날에는 일상에 어떤 변화가 남는지 살펴봅니다”로 이어진다. fallback을 남기지 않도록 회귀 테스트를 추가한다.
 - 결과 커밋: `c73a8b7ad6d33551707b2a66a9002963b8e0bfcc`.
 - 검증 상태: 소스 저장 확인. 회귀 테스트와 최신 CI 후속 진행.
+
+
+### 2026-12-28 00:47:42 KST — 전문 장면 범용 fallback 재발 방지 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·번아웃/소진 검사 상세·전문 리포트(125) 및 내 리포트(11).
+- 대형 기능 모듈: ACTIVE Draft 18개 전문 리포트 영역 도입 회귀.
+- 작은 세부 모듈: `DraftAssessmentBankTest.professionalDraftSceneOpeningsUseDistinctSentenceStructures`.
+- 사용자 요청/이유: 42개 실제 생성 출력에서 발견한 route125 범용 fallback을 회귀로 막고, 77개 고유 facet 장면 모두가 실제 주제에 맞는 문장을 유지하는지 검사한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `f458daf57d7c0cd2dd127ca79f45a356675d4578`.
+- 변경: 4종 문장 구조 다양성 assertion 외에 route125 `날에는,` 변환의 정확한 문장과 범용 fallback 부재를 추가 검증한다.
+- 결과 커밋: `4cd6737d22080bdf5f3d535ab4c35ad74d87d4d7`.
+- 검증 상태: 테스트 저장 확인. 최신 CI 대기. 임시 42개 출력 harness/Gradle stdout 설정은 아직 수집 후 정리 전이다.
