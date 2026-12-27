@@ -18998,3 +18998,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: caf2c6158c2489f196f9711c759c5f4c24935971.
 - 규칙 및 상태 반영 커밋 SHA: d8b3ffcf89bad6ec4f73cde60d6167797caaa54d.
 - 검증: 문서 변경만 수행. 최신 이전 HEAD CI #3459 / 52051278497 completed/success. 규칙·상태 커밋 SHA의 CI는 후속 확인 대상. 앱 소스/질문/점수 로직은 변경하지 않았다.
+
+
+## 2026-12-27T12:41:46.987+09:00 KST — 공감 검사 태그·특별한 발견 공백 1차 감사
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 검사 결과(공감 능력) 및 내 리포트(11)
+- 대형 기능 모듈: 공감 검사 문항·태그·발견 선별·서사 매칭
+- 작은 세부 모듈: DraftAssessmentBank EMP-01~20, AssessmentEvidenceTagger, AssessmentNarrativePlanner, AssessmentNarrativeStoryMatcher, AssessmentNarrativeStoryComposer
+- 사용자 요청/이유: 특별한 발견이 부족하면 주제에 맞는 태그를 끌어낼 질문을 설계해도 된다는 원칙에 따라 공감 검사부터 실제 근거 공백을 확인한다.
+- 조사 결과: 공감 검사 20문항의 세부 영역은 관점 수용 6, 정서적 공감 4, 상황 불편감 2, 행동·경계 4, 감정 구분·대처 자원 2. 공통 태거는 넓은 맥락 키워드와 영역명 기반 facet을 만들고, 선택지 태그는 주로 점수 방향/척도 위치를 보존한다. 반복 근거 기반 발견은 동일 facet 최소 3개를 요구하므로 EMP-17/18의 2문항 facet은 해당 선별 기준을 충족하지 못한다. 공감 전용 이야기 매핑도 관점 수용과 정서적 공감 2개로 제한되어 있다.
+- 결정: 이 공백을 서술형 문장으로 임의 보완하지 않는다. 신규 문항을 추가하기 전에 기존 20문항 재태깅 가능성, 20개 구버전 응답과의 저장·복원 호환성, 평균/척도 영향, 진행률과 리포트 재생성 경로를 먼저 확인한다. 후보 주제는 공감 상황 이후 정서 회복 또는 상대 감정을 자기 책임으로 떠안지 않는 경계 행동이며, 기존 EMP-17/18과 중복되지 않도록 검토한다.
+- 기준 HEAD: bf5bd842b1b2c0edd4144e72d02fe533b45ec937; 원칙 반영 커밋: d8b3ffcf89bad6ec4f73cde60d6167797caaa54d.
+- 검증 상태: 정적 소스 감사만 수행. 코드/문항/점수 변경 없음. 규칙 HEAD CI #3460 / 52051934762 및 문서 HEAD CI #3461 / 52051974276은 마지막 확인 시 in_progress. 이전 HEAD #3459 / 52051278497 completed/success.
+- 다음: CI 확인 → 과거 응답 저장·복원 호환 경로 추적 → 태그/질문 설계 비교 → 근거가 확보될 때에만 질문 보완 및 일반/전문 회귀 테스트.
