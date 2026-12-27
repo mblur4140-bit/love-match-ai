@@ -23841,3 +23841,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `93b4272e86b4587110b31acbda145dd01ce24af3`.
 - 결과 테스트 커밋 SHA: `a65b1ed9208603562a254e37f7b1201113a432c7`.
 - 검증 상태: 테스트 심볼 수정 저장 및 WORK_LOG append-only 기록 완료. 새 HEAD CI 대기. 이전 run #4300은 테스트 컴파일 오류로 실패. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:36:11 KST — 사이코패시 Q3 문항 매핑을 완전한 영역 단위로 정렬
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사이코패스 성향 체크 → 전문 리포트
+- 대형 기능 모듈: OneStage 3개 검사 × 3개 질문의 질문별 근거 매핑
+- 작은 세부 모듈: `evidenceIdsByRoute[116][2]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: OneStage 결과는 영역별 section 평균으로 보관될 수 있다. 기존 PSY Q3 매핑은 냉담성 영역 중 PSY-32/33만 포함해, 영역 평균 카드를 표시하면 매핑 밖 PSY-15~21 응답까지 섞일 수 있었다.
+- 변경 내용: Q3를 보상 지향·냉담성·충동성의 완전한 영역 집합인 PSY-08~27 및 PSY-30~35로 정렬했다. 자기중심성은 Q2의 자기 이익·타인 고려 대비 질문에서 다룬다. 부분 영역 ID만으로 전체 section 평균을 표시하는 경로를 제거한다.
+- 기준 커밋 SHA: `588c13067a6125878f4c9a1af685754b38ed5ed3`.
+- 결과 소스 커밋 SHA: `049401f6afd65b8a5b7301595eb5bac02286b2f9`.
+- 검증 상태: 소스 저장 및 WORK_LOG append-only 기록 완료. 전체 CI 대기. APK·Android 화면/실기기 QA 미실시.
