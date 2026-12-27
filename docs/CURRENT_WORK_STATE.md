@@ -1805,3 +1805,11 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - #4421 / 52184537022, source/test SHA 42e776f4a5aa88305664c81fe780e9726e4fb8da, job 161369615748 completed/success. :app:testDebugUnitTest BUILD SUCCESSFUL (1m 46s). 이전 #4419/52184463563도 #4417과 동일한 공감 전문 scene 과거 문구 1건만 실패(626개); 최종 통합 CI 성공 확인. 77개 영역 매핑, Draft 18개 실제 출력 가드와 ADHD 혼합 실행 단계 테스트 포함.
 - 확인 당시 문서/로그 HEAD f3dc98d18bb782e76824225576b528b14d769b27, #4424 / 52184747375 in_progress. 이후 문서 전용 변경은 별도 SHA 검증. APK·실기기 없음.
 - NEXT ACTION: NBTI·사이코패시 종합 문장 및 전문 측정 요약과 Q&A 중복의 실제 결과 감사, 42개 전체 출력·그래프·안전 측정 경계 검수. 점수·기록·기존 질문 보존.
+
+
+### 14-125. 2026-12-28 08:08:02 KST — NBTI·사이코패시 종합 해석 및 전문 Q&A 중간/혼합 분포 정밀화
+
+- 기준 HEAD 2f8453d51a00d04bda1dea639b8a5e38054a25d4 #4426 / 52184884291 completed/success. ACTIVE 일반·전문 NBTI/사이코패시와 전문 Q&A만 수정. 질문·채점·기록·안전 분기 보존.
+- source/test b51fcdd34e91fc5a2e70e3781125fead35552d24: NBTI 중앙 평균의 중립/반대방향 혼합/한방향+중립/일치 분포 구분. 사이코패시 자기목적·감정 거리 및 보상·충동의 반대 수준 조합에 독립적인 해석. #4427/52185312279 completed/success, job 161372130267 :app:testDebugUnitTest BUILD SUCCESSFUL (2m 15s).
+- source/test 709f0fbeec29664b26db7897b2bd84bb9305b472: 전문 Q&A MIDDLE 별도 분기, NBTI 방향 분포를 구체화. 스트레스 같은 평균의 서로 다른 분포, NBTI 중립·양방향·한 방향+중립 회귀. 통합 CI #4429/52185525110 in_progress. 로그 HEAD 9dda5202f6a21e986627effea02b424652ffaf44.
+- NEXT ACTION: #4429 통합 CI 결과 확인 및 실패 시 실제 원인 최소 수정. 전문 Q&A 측정 수치·본문 반복의 안전한 중복 제거, 실제 42개 본문·그래프·근거/안전의 전수 비교를 계속한다. 실기기 QA 및 APK 없음.
