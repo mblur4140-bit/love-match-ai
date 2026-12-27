@@ -23198,3 +23198,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: b99c0aa49d3c2ff611f07975a77c498e4149c77d.
 - 결과 커밋: 1dc12a1cc4154afef446374c6821b353ba6a4ecc.
 - 검증 상태: 코드 저장 성공. 질문 ID 매핑 fixture와 최신 CI에서 검증 예정. APK 미수행.
+
+### 2026-12-28 04:39:21 KST — 63개 문항 매핑 존재성·질문별 coverage·저근거 억제 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트.
+- 대형 기능 모듈: 질문별 근거 ID 매핑 및 개인화 노출 회귀.
+- 작은 세부 모듈: ProfessionalReportInsightsTest의 bank ID 존재성, ADHD 질문별 영역 필터, coverage, 저근거 억제.
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt.
+- 변경 이유: 63개 질문 매핑이 실제 OneStage/Draft 질문은행 ID와 일치하고, 질문별 관련 영역만 표시하며 직접 근거 3개 미만에서 개인 해석이 억제되는지 보호한다.
+- 변경 내용: 전체 매핑 ID가 실제 질문은행에 존재하는지, ADHD 3개 기대 질문이 각기 다른 관련 영역을 표시하는지, 3/5·9/15·18/30 coverage가 계산되는지, 우울감 Q1 근거 2개에서 개인 해석을 억제하는지 검증하는 테스트를 추가했다.
+- 기준 커밋: 230f641721ec20cc34c136321c7be8d2769da064.
+- 결과 커밋: e28581694f8aa9c98cfa6d5eb5e3e3241fb3db4e.
+- 검증 상태: 테스트 저장 성공. 최신 CI에서 실행 예정. APK 미수행.
