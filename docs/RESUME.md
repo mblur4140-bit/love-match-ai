@@ -528,3 +528,14 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 독립 발견을 만들려면 두 구성개념을 질문·태그 단계에서 분리 수집해야 한다. 상세 근거는 CURRENT_WORK_STATE 14-59 및 WORK_LOG 최신 항목.
 - 최종 코드/테스트/문서 HEAD `74b7b55da3cc341dc637c4ae7b47184fdcfb140d`의 #3543 / `52060779784` completed/success 확인.
 - 다음: route 123, 125, 126, 129, 130, 132를 동일 척도라는 이유만으로 묶지 말고 각각 측정 의미와 영역 간 비교 타당성을 감사한다.
+
+
+## 다음 검사별 특별 발견 후보 감사
+
+- route123은 기존 StoryMatcher 전용 자존감 서사와 공통 대비 회귀 테스트가 있으므로 중복 cross-facet 비교를 추가하지 않는다.
+- route125는 4개 영역 각 5문항, 지난 한 달 동일 FREQUENCY/SYMPTOM_EXPERIENCE 척도로 상대 빈도 프로필 후보다. 선택한 주된 역할 맥락을 유지해야 한다.
+- route129는 context-only PAN-16/17을 제외한 4개 영역의 점수화 근거가 6/6/6/4개이며 동일 최근 한 달 FREQUENCY 척도라 강한 후보.
+- route126은 일정·환경 제약을 포함한 영역 때문에 내재적 수면 증상이나 원인으로 과해석하지 않는 조건부 후보.
+- route130은 불편감+일상 영향의 복합 IMPACT, route132는 자기보고 AGREEMENT/PATTERN_ENDORSEMENT의 상대 프로필로만 제한하는 조건부 후보.
+- route121은 긴장·불편과 행동·참여 영향이 한 응답 단계에 결합되어 있어 별도 구성개념 발견을 추가하지 않았다.
+- 상세: CURRENT_WORK_STATE 14-59~14-60, WORK_LOG 최신 항목. 다음은 route125/129 중 하나를 골라 명시적 규칙과 합성 fixture를 먼저 검증한다.
