@@ -198,7 +198,8 @@ internal object AssessmentNarrativeInsightComposer {
             attachmentAxisNarrative(profile, professional),
             emotionSkillGapNarrative(profile, professional),
             reviewedSymptomFrequencyFacetContrast(profile, professional),
-            reviewedPanicFrequencyFacetContrast(profile, professional)
+            reviewedPanicFrequencyFacetContrast(profile, professional),
+            reviewedBurnoutFrequencyFacetContrast(profile, professional)
         )
     }
 
@@ -452,6 +453,79 @@ internal object AssessmentNarrativeInsightComposer {
             return "영역별 월간 빈도 범주 대비: 최근 한 달의 중앙 응답 범주는 ${higher.facet.facetLabel}에서 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 이 검사 안에서 경험 빈도 범주의 상대적 순서를 비교한 것이며, 실제 발생 횟수의 차이나 임상적 심각도·원인을 뜻하지 않아요."
         }
         return "영역 간 월간 빈도 범주 대비: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개이며, 맥락 문항 PAN-16·PAN-17은 비교에서 제외했습니다. 각 영역에 3개 이상의 점수화 응답이 있고 최고·최저 범주가 각각 유일하며, 중앙 범주가 한 단계 이상 벌어질 때만 표시합니다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용했습니다. 응답 범주는 월간 빈도의 순서형 구간으로 구간 사이의 실제 횟수 간격이 같다고 볼 수 없으므로 중앙 범주만 비교했습니다. 이는 검사 내부의 상대적 자기보고 차이이며 표준화된 하위척도 점수·진단·임상적 심각도·원인·인과를 뜻하지 않습니다."
+    }
+
+    /**
+     * Route 125 compares ordinal frequency categories only inside a declared
+     * primary-role context. The selected role is context metadata, not score evidence.
+     */
+    private fun reviewedBurnoutFrequencyFacetContrast(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        val validRoles = setOf(
+            "직장·일", "학업·훈련", "돌봄·가족 책임",
+            "가사·일상 운영", "기타 지속적으로 맡고 있는 역할"
+        )
+        if (profile.assessmentId != "assessment-route-125" ||
+            profile.timeframe != "지난 한 달 동안 선택한 주된 역할" ||
+            profile.selectedContext !in validRoles
+        ) return null
+
+        val specs = listOf(
+            "에너지 고갈과 회복 지연",
+            "심리적 거리와 참여 저하",
+            "집중과 사고 조절의 어려움",
+            "정서 조절의 어려움"
+        )
+        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets
+        data class OrdinalFacet(
+            val facet: AssessmentFacetProfile,
+            val signals: List<Double>,
+            val median: Double
+        )
+        val summaries = specs.map { label ->
+            val facet = profile.facets.singleOrNull {
+                it.facetLabel == label &&
+                    it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                    it.metric == EvidenceMetric.FREQUENCY &&
+                    it.totalQuestions == 5
+            } ?: return null
+            val signals = facet.evidence.asSequence()
+                .filter {
+                    it.meaning == facet.meaning &&
+                        it.metric == facet.metric &&
+                        it.interpretedSignal != null &&
+                        !it.isContextOnly &&
+                        !it.isSafetySignal
+                }
+                .distinctBy { it.questionId }
+                .mapNotNull { it.interpretedSignal }
+                .toList()
+            if (signals.size < 3 || signals.any { it !in 0.0..4.0 || it % 1.0 != 0.0 }) return null
+            val pattern = patterns.singleOrNull {
+                it.facetId == facet.facetId &&
+                    it.meaning == facet.meaning &&
+                    it.metric == facet.metric
+            } ?: return null
+            if (pattern.hasOpposingResponses) return null
+            val sorted = signals.sorted()
+            // The response options are ordered frequency categories, not equal-interval units.
+            val median = sorted[(sorted.size - 1) / 2]
+            OrdinalFacet(facet, signals, median)
+        }
+
+        val higher = summaries.maxByOrNull { it.median } ?: return null
+        val lower = summaries.minByOrNull { it.median } ?: return null
+        if (summaries.count { it.median == higher.median } != 1 ||
+            summaries.count { it.median == lower.median } != 1
+        ) return null
+        if (higher.median - lower.median < 1.0) return null
+
+        if (!professional) {
+            return "역할 내 경험 빈도 범주 대비: 해당 역할을 수행하는 동안 ${higher.facet.facetLabel}의 중앙 응답 범주가 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 네 영역의 자기보고 빈도 범주를 비교한 것으로, 소진의 심각도나 역할 수행 능력, 원인을 뜻하지 않아요."
+        }
+        return "주된 역할 맥락 내 빈도 범주 대비: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/5개와 ${lower.signals.size}/5개입니다. 네 영역은 지난 한 달 동일한 5단계 빈도 응답 범주를 사용하며, 각 영역에 3개 이상의 유효 응답이 있을 때만 비교합니다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용합니다. 응답 범주는 순서형이므로 범주 간 실제 빈도 간격이 같다고 가정하지 않습니다. 역할 맥락은 점수에 합산하지 않으며, 이 비교는 해당 역할에 관한 자기보고 경험의 상대적 순서일 뿐 소진의 임상적 심각도·직업 적합성·수행 능력·원인·인과를 뜻하지 않습니다."
     }
 
     private data class ContextGroupSummary(
