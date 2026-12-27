@@ -29,7 +29,7 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         assertTrue(result.generalText.contains("세부 경험의 차이"))
         assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
-        assertTrue(result.generalText.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
+        assertTrue(result.generalText.contains("세부 주제에 따라 경험 빈도 차이가 뚜렷해요."))
         assertTrue(result.professionalText.contains("같은 기준으로 산출한"))
     }
 
@@ -52,7 +52,7 @@ class AssessmentNarrativeStoryIntegrationTest {
         val professional = AssessmentNarrativeEngine.domainStory(evidence, professional = true)
 
         assertNotNull(general)
-        assertTrue(general!!.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
+        assertTrue(general!!.contains("세부 주제에 따라 경험 빈도 차이가 뚜렷해요."))
         assertNotNull(professional)
         assertTrue(professional!!.contains("낮은 측정값과 높은 측정값이 함께"))
         assertTrue(professional.contains("평균만으로 하나의 양상으로 묶기 어렵습니다"))
