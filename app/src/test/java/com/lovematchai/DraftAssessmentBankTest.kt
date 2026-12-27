@@ -1308,7 +1308,19 @@ class DraftAssessmentBankTest {
             for (domain in result.domains.filter { it.scoredCount >= 3 }) {
                 assertEquals(2.0, domain.meanScore!!, 0.0)
                 assertTrue(domain.evidence.mapNotNull { it.interpretedScore }.all { it == 2.0 })
-                val expected = DraftAssessmentEngine.storyLevel(2.0, domain.meaning, domain.metric)
+                val expected = if (test.route == Theme2Routes.EMOTION_TEST &&
+                    domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE &&
+                    domain.metric == EvidenceMetric.AGREEMENT &&
+                    domain.scoredCoverage >= 0.75
+                ) {
+                    when (domain.domain) {
+                        "감정 알아차림" -> "마음의 변화를 알아차리는 일에 대해서는 스스로 중간 정도로 평가하고 있어요."
+                        "감정에 이름 붙이기" -> "복잡한 감정 사이에서 알맞은 단어를 찾는 일은 스스로 평가하기에 중간 수준이에요."
+                        "타인에게 표현하기" -> "내 마음을 상대에게 전달하는 기술에 대한 자기평가는 중간 정도예요."
+                        "표현 조절" -> "감정을 솔직하면서도 상황에 맞게 표현하는 기술에 대해서는 스스로 중간 수준으로 평가하고 있어요."
+                        else -> error("Unknown emotion facet: ${domain.domain}")
+                    }
+                } else DraftAssessmentEngine.storyLevel(2.0, domain.meaning, domain.metric)
                 assertTrue(test.title + ": " + expected, result.generalText.contains(expected))
                 assertFalse("${test.title}: professional report must not repeat the general story", result.professionalText.contains(expected))
                 assertTrue("${test.title}: professional report must provide a metric/evidence summary", result.professionalText.contains("측정 요약:"))
