@@ -17792,3 +17792,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `25dba8a29cadaf34983f84c8c627937f18f58ded`.
 - 결과 커밋 SHA: `d8b9386a02dfdeea218abea1ae8a4980e998d358`.
 - 검증 상태: #3288 job 로그에서 Kotlin compile 통과, 447 tests/5 failures를 확인했다. #3298은 실행 중이므로 새 수정의 테스트 결과는 미확정.
+
+
+## 2026-12-27T10:40:10.521+09:00 KST — 최신 광고 OFF·리포트 회귀 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: 광고 OFF 전문 리포트 접근 및 ACTIVE 리포트 품질 회귀
+- 작은 세부 모듈: `docs/RESUME.md` 최신 상태
+- 변경 파일: `docs/RESUME.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 다음 접속에서 운영 토큰 만료 원인과 현재 리포트 회귀 상태를 바로 이어간다.
+- 변경 내용: #3288의 5 failures, 후속 수정 HEAD #3298 in_progress, 남은 report distinctness 진단 계획 및 실기기 검증 미완료 상태를 재개 인덱스에 추가했다.
+- 기준 HEAD SHA: `7643a1df49f4749140f0a2a10b17172e97517a67`.
+- 결과 커밋 SHA: `232c94e9fcd30f35b46b3bc6010d403d2877d1c1`.
+- 검증 상태: RESUME 갱신 확인. 최신 코드/테스트 CI #3298은 여전히 결과 미확정.
