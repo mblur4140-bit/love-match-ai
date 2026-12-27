@@ -20307,3 +20307,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `09f5f19f1f60042a45a46026a624a2ce7d3f40d6`.
 - 결과 테스트 커밋: `c00caddd5e62ad8a203f4de9a5f04a27cfb22a5c`, `4c36d062ba7e28d5e0c24f6d011a3b378ba6cf52`.
 - 검증 상태: 테스트 브랜치 반영 완료. 전체 CI 대기.
+
+
+## 2026-12-27 17:38:33 KST — 강박·음주·섭식 순서형 대비의 실제 응답 조합 회귀 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: 강박(120)·음주(127)·섭식(128) 결과 및 내 리포트(11).
+- 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.reviewedOcdAlcoholAndEatingContrastsUseOnlySameScaleFacets`, `reviewedOrdinalContrastsSuppressTiedPolarizedAndLowEvidenceOcdProfiles`.
+- 변경: 강박은 네 IMPACT facet, 음주는 동일 월간 FREQUENCY 세 facet, 섭식은 동일 FREQUENCY/SYMPTOM_EXPERIENCE 세 facet만 대상으로 high/low 중앙 범주 대비를 생성하는지 확인한다. 각 결과에서 시간·수량·맥락·안전·자원·다른 meaning 척도는 비교에서 빠지는지 확인하고, ALC-11/20은 OCCURRENCE_COUNT인지 검증한다.
+- 억제 조건: 동률 endpoint, 한 facet 내 양극화, facet당 3개 미만 근거에서는 특별 대비 문장을 생성하지 않는지 확인한다.
+- 기준 커밋: `dcd0df045f37f117a483485a46e225604f889ece`.
+- 결과 테스트 커밋: `d76336a0cd43b0d2d214826df824c63d5e92a4b5`.
+- 검증 상태: 브랜치 반영 완료. CI 대기.
