@@ -394,7 +394,7 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
         drawPath(profile,n.cyan.copy(alpha=.16f),style=Stroke(7.dp.toPx(),cap=StrokeCap.Round))
         drawPath(profile,Brush.linearGradient(listOf(n.cyan,n.violet)),style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
         val indexPaint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color=android.graphics.Color.WHITE
+            color=android.graphics.Color.rgb(6,19,41)
             textSize=9.dp.toPx()
             textAlign=Paint.Align.CENTER
             typeface=Typeface.create(Typeface.DEFAULT,Typeface.BOLD)
