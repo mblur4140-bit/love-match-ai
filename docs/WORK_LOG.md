@@ -18222,3 +18222,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: 21b44f284b5ec39eed2d482eca1ef88c2144e7c8.
 - 결과 커밋 SHA: abd3bdbd1ecde7de9d126dc4cb41ffea668e45d3.
 - 검증 상태: RESUME 반영. 이후 변경은 문서만.
+
+
+## 2026-12-27T11:27:15+09:00 KST — NBTI·ADHD·사이코패시 검사별 종합 해석 구조 재설계
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 홈·검사 허브의 NBTI·ADHD·사이코패스 단일검사 결과 및 내 리포트 보관함
+- 대형 기능 모듈: OneStage 일반·전문 리포트 생성 및 검사별 해석
+- 작은 세부 모듈: OneStageScoring.oneStageSpecializedSynthesis, oneStageDistributionNarrative, disclaimerFor
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 사용자 요청/이유: 기존 서술 흐름을 유지하면서 남은 세 검사의 분석 구성을 각 검사 고유의 강점과 측정 목적에 맞게 새롭게 설계한다.
+- 변경 내용: NBTI에는 네 선호 축의 두 가지 조합(생각을 발전시키는 방식, 판단과 실행)을 함께 읽는 서술을 추가하고 축별 독립 측정·비합산 경계를 명시했다. ADHD에는 주의 유지·정보 정리, 시작·마무리, 활동 속도·반응 억제·전환의 실행 단계 연결 해석을 추가하되 영역 간 총점·우열 비교를 금지했다. 사이코패시 검사에는 목표 우선순위와 정서 반응, 보상 지향과 행동 전 멈춤을 각각 구분해 해석하는 네 렌즈 종합을 추가했다. 사이코패시 분포 문구의 잘못된 '선호' 용어를 행동·선택 경향으로 수정하고, 진단·범죄성·위험도 예측이 아니라는 한계를 강화했다. 기존 질문·선택지·점수 산식·기록 형식은 변경하지 않았다.
+- 기준 HEAD SHA: `388a537abe572626956e9769f7a4c83140240eb3`.
+- 결과 커밋 SHA: `52495a135f985157944c89322c6eb5ac123c6958`.
+- 검증 상태: GitHub 저장 반영 확인. 테스트/CI는 아직 실행 전이며, 새 합성 문구의 문장 품질 및 그래프 연결 회귀 테스트를 다음 변경 묶음에서 추가한다.
