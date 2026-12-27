@@ -23311,3 +23311,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `9e0e11f84d83c08382cf8ec1b93d6ceb74756d14`.
 - 결과 커밋 SHA: atomic source/log commit (아래 GitHub commit SHA).
 - 검증 상태: CI #4230 compile failure 확인 후 수정. 새 HEAD CI 재실행 대기.
+
+
+### 2026-12-28 05:35:21 KST — NBTI Q2 분포 테스트 문항 ID 매핑 정합화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: 전문 리포트 NBTI Q2 응답 분포
+- 작은 세부 모듈: NBTI 문항 ID fixture
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: CI #4232에서 585개 테스트 중 NBTI Q2 분포 테스트 1개가 실패했다. 테스트 fixture의 임의 ID가 실제 질문 카탈로그의 `NBTI-01..NBTI-80` 매핑과 일치하지 않아 응답이 필터링된 것이 원인이다.
+- 변경 내용: 테스트 데이터와 section evidence ID를 실제 문항 카탈로그의 2자리 ID 형식으로 정합화했다. 제품 로직은 변경하지 않았다.
+- 기준 커밋 SHA: `7c805b0adaf5527b73c9241a4c6e8d151d1d5d2e`.
+- 결과 커밋 SHA: atomic test/log commit (아래 GitHub commit SHA).
+- 검증 상태: CI #4232는 컴파일 성공, 585개 테스트 중 1개 fixture 실패. 본 수정 후 CI 재실행 대기.

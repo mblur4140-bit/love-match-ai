@@ -239,16 +239,16 @@ class ProfessionalReportInsightsTest {
     fun nbtiQuestionTwoUsesStoredItemDistributionWithoutInventingSituationCausality() {
         val axes = listOf("EI", "SN", "TF", "JP").map { axis ->
             ArchivedReportSection(axis, 20, 20, commonLines = listOf("자기보고 선택 방향 · 0.0"),
-                evidenceIds = (1..20).map { "NBTI-$axis-$it" })
+                evidenceIds = (1..20).map { "NBTI-${it.toString().padStart(2, '0')}" })
         }
         val evidence = listOf(
-            ArchivedAnswerEvidence("NBTI-EI-01", "EI", "모임", listOf("사람들과 먼저 이야기한다."), listOf(2.0),
+            ArchivedAnswerEvidence("NBTI-01", "EI", "모임", listOf("사람들과 먼저 이야기한다."), listOf(2.0),
                 2.0, "DIRECTIONAL_PREFERENCE", "PREFERENCE", "평소", "ei", "EI", emptyList(), emptyList(),
                 "UNASSESSED", 1.0, false),
-            ArchivedAnswerEvidence("NBTI-EI-02", "EI", "생각", listOf("혼자 정리한다."), listOf(-1.0),
+            ArchivedAnswerEvidence("NBTI-02", "EI", "생각", listOf("혼자 정리한다."), listOf(-1.0),
                 -1.0, "DIRECTIONAL_PREFERENCE", "PREFERENCE", "평소", "ei", "EI", emptyList(), emptyList(),
                 "UNASSESSED", 1.0, false),
-            ArchivedAnswerEvidence("NBTI-EI-03", "EI", "휴식", listOf("상황에 따라 다르다."), listOf(0.0),
+            ArchivedAnswerEvidence("NBTI-03", "EI", "휴식", listOf("상황에 따라 다르다."), listOf(0.0),
                 0.0, "DIRECTIONAL_PREFERENCE", "PREFERENCE", "평소", "ei", "EI", emptyList(), emptyList(),
                 "UNASSESSED", 1.0, false)
         )
