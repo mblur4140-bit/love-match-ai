@@ -428,3 +428,11 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 이전 live HEAD SHA `f39052125d366d98bc511e2b304c4335ea6e2c2a`의 #3442 / `52049086614`는 마지막 확인 시 in_progress.
 - 최신 확인 live HEAD SHA `e2b0e4c6d50d9d7bdd3d08514ea8634ff8e9fb00`의 #3446 / `52049265807`는 queued.
 - 재개 시 live HEAD를 다시 조회하고 #3442/#3446 결과를 확인한다. 이후 ACTIVE 21개 일반·전문 리포트 전수 품질 판정으로 복귀한다. APK/실기기 UI 검증은 하지 않았다.
+
+
+## 2026-12-27 카드 디자인 CI 최종 확인 및 최신 재개 상태
+
+- 상세: `docs/CURRENT_WORK_STATE.md` 14-36~14-40.
+- 측정 카드 #3425, 본문 서술 카드 #3427, 문서 포함 HEAD #3428, 근거 카드 #3435, 이전 live HEAD #3442는 모두 completed/success로 확인했다.
+- 마지막 확인 시 live HEAD `ff06a42cdd06a50975b7846d8f6e7fa6e7efea25`의 #3450 / `52049370003`는 in_progress. 연속 문서/로그 커밋별 실행 #3446–#3449도 각각 고정 SHA 기준으로 확인한다.
+- 다음: 현재 HEAD와 CI 재조회 → 모든 relevant source SHA CI 성공 확인 → ACTIVE 21개 일반·전문 리포트 전수 판정으로 복귀. APK 및 실기기 UI 검증은 아직 수행하지 않았다.
