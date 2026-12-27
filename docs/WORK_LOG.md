@@ -23535,3 +23535,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `158394ac84104fdbad13d204ca9748cd4a89b881`.
 - 결과 소스 커밋 SHA: `e1175edf36212316ed5bf7cb0b2c8e1c6139c112`.
 - 검증 상태: 문구 수정 저장 완료. 최신 CI 재검증 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:13:01 KST — Q&A 응답 fixture의 점수·의미 태그 정합화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트 회귀 테스트
+- 대형 기능 모듈: 질문별 응답 분포·태그 기반 서술 검증
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.itemEvidence` fixture helper
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 공통 테스트 fixture가 점수와 무관하게 모든 응답을 높은 응답 태그로 지정해 실제 선택 점수와 의미 태그가 불일치했다.
+- 변경 내용: fixture의 기본 semantic tag를 선택 점수에 따라 높은·중간·낮은·비점수 응답으로 생성하도록 변경했다. 실제 운영 태그 생성 규칙을 반영해 분포 기반 서술 테스트의 신뢰성을 높인다.
+- 기준 커밋 SHA: `20f530907dd8e55ab79ccd1e5ed02232e6951fa9`.
+- 결과 테스트 커밋 SHA: `38ad487032bc588552932492a1732c395be0f788`.
+- 검증 상태: fixture 수정 저장 완료. 최신 CI 재검증 대기. APK·실기기 QA 미실시.
