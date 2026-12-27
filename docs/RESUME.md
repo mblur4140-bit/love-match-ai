@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `1a0a92c7d19d534497c6d3c3bde6dbd0079e1d69` (2026-12-28 02:20:04 KST; #4164 / 52143924807 in_progress; 이전 source #4163 / 52143478202 completed/success). 후속 OneStage 전문 분포 정리 커밋 CI는 live 재조회. CURRENT_WORK_STATE 14-111. APK 패키징 없음.
+- 마지막 확인 live HEAD: `a439ed26155f92f61240b0151e7f56ad304d1701` (2026-12-28 02:23:14 KST; #4165 / 52144118733 completed/success, BUILD SUCCESSFUL in 1m 41s). 문서 갱신 후 HEAD CI 별도. CURRENT_WORK_STATE 14-112. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -49,8 +49,8 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live HEAD 및 SHA별 CI 확인. #4163 성공, 이후 문서 #4164 진행 중. OneStage 3개 전문 분포 반복 정리의 새 CI 검증.
-2. CURRENT_WORK_STATE 14-111 및 최신 WORK_LOG; 14-110의 21개 매트릭스 기준 유지.
+1. live HEAD 및 SHA별 CI 확인. 직전 소스 #4165 / 52144118733 completed/success, OneStage 전문 분포 정리 회귀 통과.
+2. CURRENT_WORK_STATE 14-112 및 최신 WORK_LOG; 14-110의 21개 매트릭스 기준 유지.
 3. 118–121/124–130/132/135 일반 세부 문장·전문 근거·안전 경계·그래프 의미 검수, 수정 후 42개 전체 대표 본문 재수집.
 4. APK, Android 실기기 QA 별도.
 
