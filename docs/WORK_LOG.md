@@ -19749,3 +19749,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `22f7b3a58834582246c2c3a101efd44bfa1b58e9`.
 - 수정 커밋: `d3f790b1ca89f63401a879774e13eb06deabb3d7`.
 - 검증 상태: 정적 검색상 semantics/contentDescription 참조 없음. 수정 HEAD CI 재실행 대기. 실제 기기 렌더링 미검증. APK packaging 없음.
+
+
+## 2026-12-27 15:54:00 KST — 모바일 레이더 그래프 라벨 혼잡 및 축소 표시 개선
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 ACTIVE 검사 → 일반·전문 리포트의 다중 영역 레이더 그래프.
+- 대형 기능 모듈: 리포트 데이터 시각화.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `ResponseRadar`.
+- 사용자 요청/이유: 작은 화면에서 긴 영역명이 그래프 둘레에서 말줄임 처리되어 가독성이 낮고, 실제 전체 영역명은 바로 아래 번호 연결 카드에 이미 표시된다.
+- 변경: 그래프 둘레의 잘리는 영역명 텍스트를 제거하고 번호 마커만 남겼다. 각 번호는 바로 아래 같은 번호의 전체 영역명 카드와 연결된다. 레이더 반경을 확대해 그래프 면적을 키우고, 값 점·축·영역 윤곽은 유지했다.
+- 기준 HEAD: `a2acc56a70c0ee35003510a4267c328a3f764cfe`.
+- 소스 커밋: `cdcb9397b605aceb65443959596defda0aa199d9`.
+- 검증 상태: 소스 변경 저장 확인. CI 및 실제 모바일 렌더링 대기. APK packaging 없음.
