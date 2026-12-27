@@ -21263,3 +21263,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: NBTI 조합을 “편안하게 여기며 … 시선이 함께 나타납니다”로 정리하고, 판단·실행도 동사 연결을 단순화했다. ADHD는 “활동 조절 단계가”로 주어를 명확히 했다. 점수·응답·측정 로직은 변경하지 않았으며 두 문구의 회귀 assertion을 추가했다.
 - 소스 커밋: `120484f8f3f8410058d78c0f3f9cc2febd9c2a87`; 테스트 커밋: `16bfaa22441d523176dbae7dafd93576e754e6e8`.
 - 검증 상태: 기준 코드 SHA `107c5a7`의 CI run 3903 (`52109921778`) success, 전체 544 tests completed. 이 후속 문구 수정 SHA의 CI는 아직 실행/완료 확인 전. APK 패키징·실기기 QA 미실시.
+
+
+### 2026-12-27 21:44:28 KST — 21개 검사 42개 본문 수집용 임시 테스트 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 감사 전용 테스트 파일 제거, 제품 UI 미변경.
+- 대형 모듈: ACTIVE 21개 검사 일반·전문 리포트 품질 감사 인프라.
+- 세부 모듈: `ReportTextAuditDumpTest`.
+- 수정 파일: `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt` (삭제).
+- 사용자 요청/이유: 21개 검사 일반·전문 실제 생성 경로에서 42개 대표 합성 본문을 CI 로그로 수집 완료했다. 임시 harness는 제품 회귀 테스트가 아니므로 수집 후 제거한다.
+- 변경: 42개 출력 생성 전용 임시 테스트를 삭제했다. 영구 검사별/공통 회귀 테스트는 유지한다.
+- 기준 SHA: `30ff25a0deeb978e9a980f48d247e010d66fea23`.
+- 결과 커밋: `326662e248beddbead560f782a89f19c5c6d86d1`.
+- 검증 상태: 임시 파일 제거 저장 완료. 최신 CI 결과는 아직 확인 전. 이전 감사 run 3883은 42개 출력 수집에 성공했으며, 해당 run은 당시 임시 harness 포함 SHA를 검증했다.
