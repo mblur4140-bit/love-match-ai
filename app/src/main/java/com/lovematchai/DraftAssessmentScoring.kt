@@ -1691,18 +1691,20 @@ internal object DraftAssessmentEngine {
         return listOfNotNull(opening, detail).joinToString(" ")
     }
 
+    private fun professionalMetricLabel(domain: DraftDomainResult): String = when {
+        domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.FREQUENCY -> "자원 활용 빈도"
+        domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.AGREEMENT -> "자원 설명 동의"
+        domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.FREQUENCY -> "패턴 빈도"
+        domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.AGREEMENT -> "특성·패턴 동의"
+        else -> metricLabel(domain.metric)
+    }
+
     private fun professionalDomainEvidenceSummary(
         domain: DraftDomainResult,
         value: Double,
         usesOrdinalMedian: Boolean
     ): String {
-        val metric = when {
-            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.FREQUENCY -> "자원 활용 빈도"
-            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.AGREEMENT -> "자원 설명 동의"
-            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.FREQUENCY -> "패턴 빈도"
-            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.AGREEMENT -> "특성·패턴 동의"
-            else -> metricLabel(domain.metric)
-        }
+        val metric = professionalMetricLabel(domain)
         val valueLabel = if (usesOrdinalMedian) {
             "중앙 응답 범주 ${value.toInt()}"
         } else {
@@ -1826,7 +1828,8 @@ internal object DraftAssessmentEngine {
         }
         if (ordinal) {
             return if (professional) {
-                "확인 가능한 ${domain.scoredCount}개 응답의 중앙 범주는 $level 범위입니다. 응답이 적어 영역 전체를 대표하지 않으며 범주 간 간격이 같다고 가정하지 않습니다."
+                val metric = professionalMetricLabel(domain)
+                "점수화된 $metric 지표는 ${domain.scoredCount}/${domain.total}개이며, 중앙 응답 범주는 $level 범위입니다. 근거가 적어 영역 전체를 대표하지 않으며 범주 간 간격이 같다고 가정하지 않습니다."
             } else {
                 "확인 가능한 응답의 중앙 범주는 $level 범위예요. 아직 근거가 적어 이 영역 전체를 대표한다고 볼 수 없고, 범주 간 간격이 같다는 뜻도 아니에요."
             }
@@ -1855,9 +1858,10 @@ internal object DraftAssessmentEngine {
             }
         }
         return if (professional) {
-            "점수화된 ${metric} 지표 ${domain.scoredCount}개의 값은 $level 범위입니다. $meaningNote"
+            val professionalMetric = professionalMetricLabel(domain)
+            "점수화된 $professionalMetric 지표는 ${domain.scoredCount}/${domain.total}개이며, 값은 $level 범위입니다. $meaningNote"
         } else {
-            "이 장면의 ${metric}은 $level 범위예요. $meaningNote"
+            "이 장면의 ${metric} 값은 $level 범위예요. $meaningNote"
         }
     }
 
