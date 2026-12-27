@@ -18,6 +18,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+internal fun ordinalDraftDomainMedian(domain: DraftDomainResult): Int? {
+    val sorted = domain.evidence.asSequence()
+        .filter {
+            it.meaning == domain.meaning &&
+                it.metric == domain.metric &&
+                it.interpretedScore != null &&
+                !it.safetyConcern &&
+                it.meaning != DraftSignalMeaning.CONTEXT_ONLY &&
+                it.meaning != DraftSignalMeaning.SAFETY_CHECK
+        }
+        .distinctBy { it.questionId }
+        .mapNotNull { it.interpretedScore }
+        .filter { it in 0.0..4.0 && it % 1.0 == 0.0 }
+        .sorted()
+        .toList()
+    if (sorted.isEmpty()) return null
+    return sorted[(sorted.size - 1) / 2].toInt()
+}
+
 internal fun normalizeDraftAnswerList(answers: List<Int>, requiredSize: Int): List<Int> {
     require(requiredSize >= 0)
     return if (answers.size >= requiredSize) answers
@@ -171,7 +190,10 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             commonLines = listOf("${metricName} · ${meaningName}"),
                             signal = domain.meanScore.takeUnless {
                                 test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)
-                            }
+                            },
+                            ordinalSignal = if (test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) {
+                                ordinalDraftDomainMedian(domain)
+                            } else null
                         )
                     },
                     disclaimer = result.disclaimer
