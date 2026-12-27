@@ -19280,3 +19280,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: dd51a77e27784d9e807fd66fd71e40d44c3f892b.
 - 문서 커밋: abfd6d37a4c8dbf23c250cd24885e65ed825da9b.
 - 검증: 재개 문구 반영 확인. #3498/#3499의 CI 완료 결과는 후속 확인 필요.
+
+
+## 2026-12-27T13:43:00+09:00 KST — 스토리 카탈로그 실제 소비 경로 감사 및 테스트 CI 통과 확인
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 결과·내 리포트 보관함.
+- 대형 기능 모듈: 검사별 특별 발견 스토리 선택 및 실제 리포트 consumer.
+- 작은 세부 모듈: AssessmentNarrativeStoryCatalog / AssessmentNarrativeStoryMatcher / OneStageAssessment / 감정 검사 테스트.
+- 변경 파일: docs/CURRENT_WORK_STATE.md, docs/RESUME.md.
+- 조사 결과: 카탈로그 story 정의 28개, matcher Rule 11개, 미연결 17개, dangling ID 0개. OneStageAssessment.kt에 catalog/matcher/storyId/findByTags 호출은 없으며 현재 확인된 consumer는 Draft matcher다. 17개 미연결 reference story는 현재 자동 리포트에 나타나지 않으며, 문구상 오해 위험이 있어 근거 검토 없이 연결하지 않는다.
+- CI: #3498 / 52057233229 success (domain별 순번으로 테스트 입력 보정 및 실제 Draft 일반/전문 보고서 경로 검증). #3499 / 52057282679 success, #3501 / 52057328239 success. #3500 / 52057302887 및 #3502 / 52057348305는 마지막 확인 in_progress.
+- 기준 HEAD: 1677040679a4a467c827e1e91c764aacef8c4572.
+- 상태 문서 커밋: 54def8bd38e516a829b81f66f524632c93bd64f9; 재개 문서 커밋: 89038f12c79e1da710ec9f56fe8743378823c796.
+- 검증: GitHub 소스 정적 확인 및 해당 SHA CI 상태 확인. 21개 검사 42개 출력 전수 콘텐츠 판정, OneStage 전체 본문 감사, 실기기·APK 검증은 미수행.
