@@ -16860,3 +16860,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `71a618bf46958444f567a9c7a0b3045c162472fb`.
 - 결과 커밋 SHA: `881b40480041e44e1ffb00c0a201f1e3cc37df84`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:02:43.997+09:00 KST — BIP-17 시간 관계 맥락 문장의 선택지 원문 재인용 방지
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 양극성 기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentScoring.contextOnlyNarrative BIP-17 selected-text sanitization
+- 사용자 요청/이유: 선택한 답변 문구를 그대로 재인용하지 않고, 응답 의미를 자연스럽게 해석한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 변경 내용: BIP-17의 같은 시기/서로 다른 시기 서술이 선택지 원문과 연속 문자열로 겹쳐 sanitization 과정에서 문장이 잘릴 수 있음을 확인했다. 각각 “한 시기에 함께 나타났다”, “서로 다른 시기로 나뉘었다”로 자연스럽게 바꾸어 원문 재인용을 방지했다. 응답 의미와 점수는 변경하지 않았다.
+- 기준 HEAD SHA: `aa44ee8c03fcf038c78295c765d98e4cf1f45d50`.
+- 결과 커밋 SHA: `92102ce1f68fc4275f5469c451e5eb511d848432`.
+- 검증 상태: 문장 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 앞선 PAN-17 source/test SHA `753fe3a29b552413344a3e58526b2f7130eae345`의 run #3114는 completed/success. 맥락 응답 일괄 수정 SHA `881b40480041e44e1ffb00c0a201f1e3cc37df84`의 #3118은 마지막 확인 시 in_progress였다.
