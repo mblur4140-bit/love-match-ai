@@ -54,7 +54,8 @@ internal data class ArchivedReportSection(
     val generalLines: List<String> = emptyList(),
     val professionalLines: List<String> = emptyList(),
     val commonLines: List<String> = emptyList(),
-    val signal: Double? = null
+    val signal: Double? = null,
+    val ordinalSignal: Int? = null
 )
 
 internal data class ArchivedAssessmentReport(
@@ -74,6 +75,7 @@ internal fun assessmentReportSignatureSeed(record: ArchivedAssessmentReport): In
         record.sections.forEach { section ->
             append('|').append(section.title).append(':').append(section.answered).append('/').append(section.total)
             append(':').append(section.signal?.let { String.format(java.util.Locale.US, "%.3f", it) } ?: "—")
+            append(':').append(section.ordinalSignal ?: "—")
             append(':').append(section.commonLines.joinToString("|"))
         }
     }.hashCode()
@@ -104,7 +106,8 @@ private fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
         sections.forEach { s -> put(JSONObject().put("title", s.title).put("answered", s.answered)
             .put("total", s.total).put("generalLines", jsonStrings(s.generalLines))
             .put("professionalLines", jsonStrings(s.professionalLines)).put("commonLines", jsonStrings(s.commonLines))
-            .put("signal", s.signal ?: JSONObject.NULL)) }
+            .put("signal", s.signal ?: JSONObject.NULL)
+            .put("ordinalSignal", s.ordinalSignal ?: JSONObject.NULL)) }
     })
 private fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
     require(getInt("version") == 1)
@@ -117,7 +120,8 @@ private fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
             val s = rows.getJSONObject(i)
             ArchivedReportSection(s.getString("title"), s.getInt("answered"), s.getInt("total"),
                 s.getJSONArray("generalLines").strings(), s.getJSONArray("professionalLines").strings(),
-                s.getJSONArray("commonLines").strings(), if (s.isNull("signal")) null else s.getDouble("signal"))
+                s.getJSONArray("commonLines").strings(), if (s.isNull("signal")) null else s.getDouble("signal"),
+                if (!s.has("ordinalSignal") || s.isNull("ordinalSignal")) null else s.getInt("ordinalSignal"))
         }, getString("disclaimer"), getBoolean("unlocked")
     )
 }
