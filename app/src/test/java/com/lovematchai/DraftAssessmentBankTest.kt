@@ -2337,4 +2337,25 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun reportSubtitlesDropAnswerProcessInstructionsAndKeepUsefulContext() {
+        val tests = DraftAssessmentBank.tests.filter { it.instructions.endsWith("답하기") }
+        assertTrue(tests.isNotEmpty())
+        tests.forEach { test ->
+            val result = DraftAssessmentEngine.analyze(
+                test,
+                List(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            )
+            val cleaned = test.instructions
+                .replace(Regex("(?:을|를) 떠올리며 답하기$"), "")
+                .replace(Regex("에 대해 답하기$"), "")
+                .replace(Regex("답하기$"), "")
+                .trim()
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                assertFalse("${test.route}: $report", report.contains("답하기"))
+                assertFalse(report.contains(test.instructions))
+                if (cleaned.length >= 8) assertTrue(report.contains(cleaned))
+            }
+        }
+    }
+
 }
