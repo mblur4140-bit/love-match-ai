@@ -423,7 +423,7 @@ internal fun NeonProgressPage(title: String, art: String, answered: Int, total: 
 /** The overview counts records only. Preview responses never become diagnostic results. */
 @Composable
 internal fun NeonReportOverview(title: String, art: String, completed: Int, total: Int,
-    sample: Boolean, previewOnly: Boolean = false, reportKind: String? = null) {
+    sample: Boolean, previewOnly: Boolean = false, reportKind: String? = null, signatureSeed: Int = 0) {
     val n = NeonAssessmentDesign
     val accent = n.accent(art)
     val shape = RoundedCornerShape(26.dp)
@@ -445,19 +445,21 @@ internal fun NeonReportOverview(title: String, art: String, completed: Int, tota
             drawCircle(Brush.radialGradient(listOf(n.violet.copy(alpha=.17f), Color.Transparent),
                 Offset(w * .12f, h * .91f), w * .54f), w * .54f, Offset(w * .12f, h * .91f))
             repeat(5) { index ->
+                val phase = ((signatureSeed ushr (index * 4)) and 0xF) / 15f
                 val path = Path().apply {
-                    moveTo(w * -.08f, h * (.56f + index * .055f))
-                    cubicTo(w * .23f, h * (.32f + index * .035f),
-                        w * .61f, h * (.79f + index * .025f),
-                        w * 1.08f, h * (.43f + index * .05f))
+                    moveTo(w * -.08f, h * (.48f + phase * .13f + index * .035f))
+                    cubicTo(w * (.18f + phase * .12f), h * (.30f + index * .035f),
+                        w * (.57f + phase * .10f), h * (.76f - phase * .08f + index * .025f),
+                        w * 1.08f, h * (.39f + phase * .16f + index * .05f))
                 }
                 drawPath(path, Brush.horizontalGradient(listOf(accent.copy(alpha=.02f),
                     n.blue.copy(alpha=.24f), n.violet.copy(alpha=.12f))),
                     style = Stroke((if(index==0) 1.7f else 1f).dp.toPx()))
             }
             repeat(22) { index ->
-                val x = w * ((index * 37 % 97) / 100f)
-                val y = h * ((index * 61 % 91) / 100f)
+                val seedBits = (signatureSeed ushr ((index * 3) % 24)) and 0xFF
+                val x = w * (((index * 37 + seedBits) % 97) / 100f)
+                val y = h * (((index * 61 + seedBits * 3) % 91) / 100f)
                 val radius = if(index % 5 == 0) 2.2.dp.toPx() else 1.1.dp.toPx()
                 drawCircle(if(index % 3 == 0) n.cyan.copy(alpha=.58f) else Color.White.copy(alpha=.30f),
                     radius, Offset(x,y))
