@@ -61,6 +61,7 @@ App page: N/A — 21개 검사 리포트 개선 실행·완료 추적 문서
 - [x] OneStage 3개 + Draft 18개 전량 미응답 fixture에서 측정 영역·개인화 발견이 생성되지 않고 근거 부족 안내가 유지되는지 21개 전체 회귀 검증 — CI run `52088522454`, 최신 소스 개행 교정 CI `52088625298` 성공
 - [x] OneStage 3개 + Draft 18개에서 단일 응답만 남긴 sparse fixture의 영역 간 비교·반복 발견·자원 스토리·전문 분포 서술 억제 검증. Draft 단일 finding은 INSUFFICIENT/evidenceCount=1로 보존 — CI run `52089649439` 성공
 - [x] OneStage 3개 + Draft 18개에서 동일 영역 근거 2개만 남긴 fixture의 영역 간 비교·반복 패턴·자원 story·전문 분포 서술 억제 검증. Draft finding은 INSUFFICIENT/evidenceCount=2로 보존 — 최종 CI run `52090721211` 성공
+- [~] 132번 BPD의 회복 자원 공백을 BPD-25 비점수화 맥락 질문으로 보완. 점수·그래프·유형 판정 미합산 및 효과 단정 금지 회귀를 추가 — 새 HEAD CI 확인 전
 
 - [ ] 기존 문항·점수·facet·metric·meaning으로 답할 수 있는 질문 식별
 - [ ] 여러 응답의 조합·분포·대조가 필요한 질문 식별

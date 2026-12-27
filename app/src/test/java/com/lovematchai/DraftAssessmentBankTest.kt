@@ -99,7 +99,8 @@ class DraftAssessmentBankTest {
 
     @Test fun allEighteenDraftAssessmentsHaveItemSpecificResponseDefinitions() {
         assertEquals(18, DraftAssessmentBank.tests.size)
-        assertEquals(384, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(385, DraftAssessmentBank.tests.sumOf { it.questions.size })
+        assertEquals(25, DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)?.questions?.size)
         assertEquals((118..135).toSet(), DraftAssessmentBank.tests.map { it.route }.toSet())
         val ids = DraftAssessmentBank.tests.flatMap { it.questions }.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
@@ -408,6 +409,55 @@ class DraftAssessmentBankTest {
         assertTrue(result.professionalText.contains("맥락 정보 1건"))
         assertTrue(result.generalText.contains("점수나 종합지수에 더하지 않고"))
         assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
+    }
+
+    @Test fun bpdRecoveryContextQuestionAppendsWithoutChangingExistingSavedAnswers() {
+        val assessment = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        val oldAnswers = (0 until 24).toList()
+        val expanded = normalizeDraftAnswerList(oldAnswers, assessment.questions.size)
+        assertEquals(25, assessment.questions.size)
+        assertEquals(oldAnswers, expanded.take(24))
+        assertEquals(-1, expanded.last())
+        assertEquals("BPD-25", assessment.questions.last().id)
+    }
+
+    @Test fun borderlineRecoveryResourceIsContextOnlyAndDoesNotClaimAnUnmeasuredEffect() {
+        val assessment = DraftAssessmentBank.byRoute(Theme2Routes.BPD_TEST)!!
+        val question = assessment.questions.single { it.id == "BPD-25" }
+        val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+        assertEquals(DraftAnswerMode.MULTI_SELECT, rule.mode)
+        assertEquals(DraftSignalMeaning.CONTEXT_ONLY, rule.meaning)
+        assertEquals(DraftScorePolarity.NONE, rule.polarity)
+        assertEquals(setOf(5, 6), rule.exclusiveOptionIndexes)
+        assertTrue(rule.options.all { it.score == null })
+
+        val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[assessment.questions.indexOf(question)] =
+            DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 3))
+        val result = DraftAssessmentEngine.analyze(assessment, answers)
+        val resourceDomain = result.domains.single { it.evidence.any { item -> item.questionId == "BPD-25" } }
+        assertNull(resourceDomain.meanScore)
+        assertEquals(0, resourceDomain.scoredCount)
+        assertEquals(1, resourceDomain.answered)
+        assertTrue(result.safetyFlags.isEmpty())
+        assertTrue(result.generalText.contains("자기 조절을 위한 단독 시간"))
+        assertTrue(result.generalText.contains("신체 긴장을 낮추는 활동"))
+        assertTrue(result.professionalText.contains("선택된 범주 2개"))
+        assertTrue(result.professionalText.contains("실제 효과·지속성"))
+        listOf(0, 3).map { rule.options[it].text }.forEach { selected ->
+            assertFalse(result.generalText.contains(selected))
+            assertFalse(result.professionalText.contains(selected))
+        }
+
+        listOf(5, 6).forEach { optionIndex ->
+            val uncertainAnswers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+            uncertainAnswers[assessment.questions.indexOf(question)] =
+                DraftAssessmentEngine.encodeSelection(assessment, question, setOf(optionIndex))
+            val uncertain = DraftAssessmentEngine.analyze(assessment, uncertainAnswers)
+            assertNull(uncertain.domains.single { it.evidence.any { item -> item.questionId == "BPD-25" } }.meanScore)
+            assertTrue(uncertain.generalText.contains("회복"))
+            assertTrue(uncertain.professionalText.contains("회복"))
+        }
     }
 
     @Test fun sparseDomainsDescribeObservedSignalsWithoutClaimingAStablePattern() {
@@ -1705,7 +1755,7 @@ class DraftAssessmentBankTest {
             118 to 19, 119 to 19, 120 to 20, 121 to 20, 122 to 24,
             123 to 20, 124 to 20, 125 to 20, 126 to 20, 127 to 20,
             128 to 20, 129 to 24, 130 to 24, 131 to 24,
-            Theme2Routes.BPD_TEST to 24, Theme2Routes.EMOTION_TEST to 20,
+            Theme2Routes.BPD_TEST to 25, Theme2Routes.EMOTION_TEST to 20,
             Theme2Routes.EMPATHY_TEST to 23, Theme2Routes.AUTISM_TEST to 23
         )
         expectedDraftCounts.forEach { (route, expected) ->
@@ -1927,7 +1977,7 @@ class DraftAssessmentBankTest {
         val questions = DraftAssessmentBank.tests.flatMap { assessment ->
             assessment.questions.map { assessment to it }
         }
-        assertEquals(384, questions.size)
+        assertEquals(385, questions.size)
 
         questions.forEach { (assessment, question) ->
             val rule = DraftAssessmentEngine.ruleFor(assessment, question)
