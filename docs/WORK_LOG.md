@@ -20388,3 +20388,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: 코드 커밋 `8f37b4d211cedefb02babc389e04e460e3f67950`의 run `52083811859` 성공(`BUILD SUCCESSFUL`).
 - 결과 문서 커밋: `5d83239101fd6dccdf281edd37090d398bb39c6b`.
 - 제한: 실제 Android 기기에서 42개 출력의 카드·그래프·줄바꿈·스크롤 시각 검수는 미실시.
+
+
+## 2026-12-27 18:12:03.51 KST — 21개 검사 리포트 개선 실행계획 및 완료 체크리스트 등록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트 개선을 위한 실행·완료 추적 문서.
+- 세부 모듈: `docs/REPORT_21_EXECUTION_PLAN.md`; 기존 근거 `docs/REPORT_DISCOVERY_MATRIX.md`.
+- 사용자 요청/이유: 21개 검사 리포트 개선 계획을 공식 `theme2-current` 브랜치에 보존하고 단계별 실행·완료 상태와 검사별 진행 상황을 체크한다.
+- 변경: 제품 목표를 대중의 세 가지 핵심 궁금증(고유한 자기 발견, 특성의 작동 원리, 실제 생활 영향·활용)으로 명시했다. 단계 A–F의 실행 순서·완료 게이트, 21개 검사별 6개 진행 칸, 기존 매트릭스 재사용 포인터, append-only 기록·CI·화면 QA·비진단 안전 원칙을 문서화했다. 기존 1차 발견 매핑만 확인된 상태이므로 세부 질문 설계·문장 검수·42개 화면 QA는 미완료로 남겼다.
+- 기준 커밋: `5d83239101fd6dccdf281edd37090d398bb39c6b` (WORK_LOG에 마지막으로 명시된 리포트 감사 결과 문서 커밋; 그 이후 로그 전용 커밋의 parent SHA는 현재 GitHub 응답에서 노출되지 않음).
+- 실행계획 문서 결과 커밋: `fbdb6053590f23996d7431bb814ca6fd780f6ce4`.
+- 검증 상태: `theme2-current` 브랜치에 파일 생성 성공 및 결과 커밋 확인. 문서 구조와 21개 ACTIVE 목록은 기존 `docs/REPORT_DISCOVERY_MATRIX.md` 및 `docs/MENU_USAGE_STATUS.md`와 대조했다. 문서 전용 커밋의 push CI는 조회 결과 없음; 최신 브랜치 HEAD 및 해당 SHA CI는 별도 재확인 필요. 코드 테스트·APK 빌드·Android 화면 QA는 수행하지 않음.
