@@ -511,7 +511,7 @@ internal object AssessmentNarrativeInsightComposer {
                 EvidenceMetric.OBSERVATION_COUNT ->
                     "주변에서 변화를 알아차리는 일이 드문 경우와 여러 차례 포착되는 경우가 함께 있어요."
                 EvidenceMetric.FREQUENCY ->
-                    "경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요. 중간 정도의 빈도는 드문 편이에요."
+                    "세부 주제에 따라 경험 빈도 차이가 뚜렷해요. 일부 경험은 드물지만 다른 경험은 자주 나타나요. 중간 정도의 빈도는 드문 편이에요."
                 EvidenceMetric.AGREEMENT ->
                     "마음에 와닿는 내용과 그렇지 않은 내용이 뚜렷하게 갈려요. 중간 입장은 드물어요."
                 EvidenceMetric.IMPACT ->
