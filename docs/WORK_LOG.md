@@ -18898,3 +18898,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `f39052125d366d98bc511e2b304c4335ea6e2c2a`.
 - 결과 상태 문서 커밋 SHA: `a1cd71fe4a4be2d107b2df40146728538598e261`.
 - 검증 상태: 상태 문서 저장 성공. #3435/#3442 완료 결과는 확인 대기.
+
+
+## 2026-12-27T12:14:40+09:00 KST — 리포트 근거 카드 재개 문서 CI 포인터 보완
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 리포트 디자인 CI 추적
+- 작은 세부 모듈: docs/RESUME.md 최신 CI 포인터
+- 변경 파일: `docs/RESUME.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 다음 접속에서 현재 대기 중인 CI를 놓치지 않고 정확한 SHA로 확인한다.
+- 변경 내용: #3435 소스 CI, #3442 당시 live HEAD CI의 상태와 성공한 앞선 CI를 재개 문서에 명시했다.
+- 기준 HEAD SHA: `4c1d527e648538195c342cfddfb223211faf43db`.
+- 결과 재개 문서 커밋 SHA: `fb0696b542fd8545ae41fbbf9dff1db9d70bd34d`.
+- 검증 상태: 재개 문서 저장 성공. 최신 live HEAD CI는 새 문서/로그 커밋으로 다시 확인해야 한다.
