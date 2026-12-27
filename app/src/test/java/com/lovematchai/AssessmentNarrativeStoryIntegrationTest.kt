@@ -380,6 +380,7 @@ class AssessmentNarrativeStoryIntegrationTest {
             assertTrue("route=$route must report the lower ordinal median: $facetNarrative",
                 (facetNarrative.contains("중앙 응답 범주가 0") ||
                     facetNarrative.contains("중앙 응답 범주는 0") ||
+                    facetNarrative.contains("중앙 범주가 0") ||
                     facetNarrative.contains("중앙 범주는 0")))
             assertFalse("route=$route must not average ordinal categories: $facetNarrative",
                 facetNarrative.contains("평균 "))
