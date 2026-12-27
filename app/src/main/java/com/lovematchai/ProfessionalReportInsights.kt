@@ -490,7 +490,7 @@ internal object ProfessionalReportInsightBuilder {
                 else -> when (index) {
                     0 -> personalProfile(record, relevantMeasures, scoredItems, answeredItems)
                     1 -> personalQuestionSummary(record, relevantMeasures, scoredItems, answeredItems)
-                    else -> personalApplication(record, spec.applicationFocus, relevantMeasures, scoredItems)
+                    else -> personalApplication(record, spec.applicationFocus, relevantMeasures, scoredItems, answeredItems)
                 }
             }
             ProfessionalReportInsight(
@@ -906,6 +906,7 @@ internal object ProfessionalReportInsightBuilder {
             127 to 0 -> "ALC-04"
             127 to 1 -> "ALC-07"
             131 to 1 -> "BIP-17"
+            131 to 2 -> "BIP-16"
             else -> return null
         }
         val item = items.firstOrNull {
@@ -935,6 +936,15 @@ internal object ProfessionalReportInsightBuilder {
                     "변화가 나타난 시기의 관계는 기억하기 어렵다고 선택했습니다. 확인되지 않은 동시 발생이나 기간을 추정하지 않습니다."
                 else -> null
             }
+            "BIP-16" -> when {
+                choices.any { it.contains("별도의 기분·에너지 저하 시기는 없었다") } ->
+                    "상승 변화와는 별도로 기분·에너지가 낮아진 시기는 없었다고 선택했습니다. 이는 해당 맥락에 관한 자기보고이며 다른 변화의 원인이나 순서를 뜻하지 않습니다."
+                choices.any { it.contains("그런 시기가 있었다") } ->
+                    "상승 변화와는 별도로 기분·에너지가 낮아진 시기가 있었다고 선택했습니다. 두 변화의 순서·원인·진단을 이 선택만으로 추정하지 않습니다."
+                choices.any { it.contains("잘 모르겠다") } ->
+                    "별도의 기분·에너지 저하 시기가 있었는지는 잘 모르겠다고 선택했습니다. 불확실한 내용을 사실로 채우지 않습니다."
+                else -> null
+            }
             else -> null
         }
     }
@@ -943,7 +953,8 @@ internal object ProfessionalReportInsightBuilder {
         record: ArchivedAssessmentReport,
         focus: String,
         measures: List<ProfessionalReportMeasure>,
-        scoredItems: List<ArchivedAnswerEvidence>
+        scoredItems: List<ArchivedAnswerEvidence>,
+        answeredItems: List<ArchivedAnswerEvidence>
     ): String {
         val evidence = when (record.route) {
             114 -> measures.joinToString(" · ") { "${it.title}: ${it.value}" }
@@ -957,11 +968,12 @@ internal object ProfessionalReportInsightBuilder {
                     .ifBlank { "현재 확인 가능한 응답 근거" }
         }
         val context = responseContextSummary(scoredItems)
+        val selectedContext = selectedContextDetail(record.route, 2, answeredItems)
         val caveat = if (record.route in setOf(118, 119, 120, 121, 129, 130, 131, 132, 135))
             " 증상·발달 특성 관련 자기보고이므로 진단이나 치료 처방으로 해석하지 않습니다."
         else
             " 이는 결과를 생활에 적용하기 위한 일반적 점검 방향이며 효과를 보장하지 않습니다."
-        return "${evidence}. ${context?.let { "$it. " }.orEmpty()}$focus$caveat"
+        return listOfNotNull(evidence, context, selectedContext, focus + caveat).joinToString(" ")"
     }
 
     private fun limitedEvidenceAnswer(
