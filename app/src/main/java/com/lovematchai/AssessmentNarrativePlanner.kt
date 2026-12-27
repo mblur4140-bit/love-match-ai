@@ -196,7 +196,8 @@ internal object AssessmentNarrativeInsightComposer {
         }
         return narratives + listOfNotNull(
             attachmentAxisNarrative(profile, professional),
-            emotionSkillGapNarrative(profile, professional)
+            emotionSkillGapNarrative(profile, professional),
+            reviewedSymptomFrequencyFacetContrast(profile, professional)
         )
     }
 
@@ -296,6 +297,90 @@ internal object AssessmentNarrativeInsightComposer {
         val inner = String.format(java.util.Locale.US, "%.2f", innerUnderstanding)
         val outer = String.format(java.util.Locale.US, "%.2f", interpersonalExpression)
         return "감정 기술 단계의 분리 해석: 내면 이해(감정 알아차림 ${awareness.answered}/6, 감정에 이름 붙이기 ${labeling.answered}/6)의 두 영역 평균은 ${inner}, 대인 전달(타인에게 표현하기 ${expression.answered}/4, 표현 조절 ${regulation.answered}/4)의 두 영역 평균은 ${outer}입니다. 각 영역에 3개 이상의 점수화 응답이 있을 때만 비교하며, 평균 3.00 이상은 높은 신호, 1.50 이하는 낮은 신호로 구분합니다. 두 합성값은 동일한 자기보고 척도의 영역 평균을 동일 가중으로 묶은 탐색적 해석이며, 정서 지능이나 고정된 능력을 측정하지 않습니다."
+    }
+
+    private data class ReviewedFrequencyFacetSpec(val facetId: String, val totalQuestions: Int)
+
+    private data class ReviewedFrequencyFacet(
+        val facet: AssessmentFacetProfile,
+        val signals: List<Double>
+    ) {
+        val mean: Double get() = signals.average()
+    }
+
+    /**
+     * A deliberately narrow, reviewed comparison for the two recent-two-week
+     * symptom-frequency assessments. It compares only their four named facets,
+     * on the same five-category response scale, and never infers clinical severity.
+     */
+    private fun reviewedSymptomFrequencyFacetContrast(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        if (profile.timeframe != "최근 2주 동안의 경험") return null
+        val specs = when (profile.assessmentId) {
+            "assessment-route-118" -> listOf(
+                ReviewedFrequencyFacetSpec("기분과-흥미", 5),
+                ReviewedFrequencyFacetSpec("몸과-생활-리듬", 5),
+                ReviewedFrequencyFacetSpec("생각과-자기평가", 4),
+                ReviewedFrequencyFacetSpec("관계와-일상-기능", 4)
+            )
+            "assessment-route-119" -> listOf(
+                ReviewedFrequencyFacetSpec("걱정의-확장과-지속", 5),
+                ReviewedFrequencyFacetSpec("긴장과-경계", 5),
+                ReviewedFrequencyFacetSpec("초조와-감정-반응", 5),
+                ReviewedFrequencyFacetSpec("회피와-일상-영향", 4)
+            )
+            else -> return null
+        }
+
+        val summaries = specs.map { spec ->
+            val facet = profile.facets.singleOrNull {
+                it.facetId == spec.facetId &&
+                    it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name &&
+                    it.metric == EvidenceMetric.FREQUENCY &&
+                    it.totalQuestions == spec.totalQuestions
+            } ?: return null
+            val signals = facet.evidence.asSequence()
+                .filter {
+                    it.meaning == facet.meaning &&
+                        it.metric == facet.metric &&
+                        it.interpretedSignal != null &&
+                        !it.isContextOnly &&
+                        !it.isSafetySignal
+                }
+                .distinctBy { it.questionId }
+                .mapNotNull { it.interpretedSignal }
+                .toList()
+            if (signals.size < 3 || signals.any { it !in 0.0..4.0 }) return null
+            val pattern = AssessmentPatternAnalyzer.analyze(profile).facets.singleOrNull {
+                it.facetId == facet.facetId &&
+                    it.meaning == facet.meaning &&
+                    it.metric == facet.metric
+            } ?: return null
+            // A polarized facet can hide materially different item-level patterns
+            // behind one average; do not use it as a profile-comparison endpoint.
+            if (pattern.hasOpposingResponses) return null
+            ReviewedFrequencyFacet(facet, signals)
+        }
+
+        val higher = summaries.maxByOrNull { it.mean } ?: return null
+        val lower = summaries.minByOrNull { it.mean } ?: return null
+        val difference = higher.mean - lower.mean
+        // One full response-category step is a reporting threshold, not a clinical cut-off.
+        if (difference < 1.0) return null
+
+        if (!professional) {
+            return "영역별 빈도 대비: 최근 2주 동안 ${higher.facet.facetLabel}의 평균 응답 단계가 ${lower.facet.facetLabel}보다 한 단계 이상 높게 나타났어요. 이는 같은 검사 안에서의 상대적 응답 차이이며, 임상적 심각도나 원인을 뜻하지 않아요."
+        }
+
+        fun format(value: Double) = String.format(java.util.Locale.US, "%.2f", value)
+        val distribution = summaries.sortedByDescending { it.mean }.joinToString(" · ") { summary ->
+            val minimum = summary.signals.minOrNull() ?: 0.0
+            val maximum = summary.signals.maxOrNull() ?: 0.0
+            "${summary.facet.facetLabel} 평균 ${format(summary.mean)}단계 (${summary.signals.size}/${summary.facet.totalQuestions}, 범위 ${format(minimum)}~${format(maximum)})"
+        }
+        return "영역별 빈도 프로필(탐색적 비교): $distribution. 최고·최저 영역의 평균 응답 단계 차이는 ${format(difference)}단계입니다. 네 영역 모두 최근 2주 동일한 5단계 빈도 범주를 사용하며, 각 영역에서 3개 이상의 점수화 응답이 있을 때만 비교합니다. 이 값은 검사 내부의 상대적 응답 프로필이지 표준화된 하위척도 점수나 임상적 심각도·진단·원인·인과를 뜻하지 않습니다."
     }
 
     private data class ContextGroupSummary(
