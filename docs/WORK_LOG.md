@@ -23684,3 +23684,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `e9432acbb66a83468604692c955cfe0804c47729`.
 - 결과 테스트 커밋 SHA: `08ff3b3227a0b2a33aa0162f9b8278fcc71b5fba`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:25:05 KST — 양극성 Q2/Q3의 기간·주변 관찰·생활 영향 지표 개별 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 양극성 기분 변화 체크 → 전문 리포트
+- 대형 기능 모듈: 시간 구조 및 기능 영향의 질문별 측정 카드·본인 비교
+- 작은 세부 모듈: `questionScopedMeasures` route 131의 BIP-13/14/15/24 item-level measures
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 양극성 Q2/Q3가 지속 기간·주변 관찰·생활 영향을 묻지만, 각 지표가 1~2개 문항뿐이라 기존 3개 반복 근거 집계에서 카드와 개인 답변에서 빠지는 문제를 해결한다.
+- 변경 내용: BIP-13(가장 긴 지속 기간), BIP-14(주변 관찰 횟수), BIP-15(생활 영향), BIP-24(주변에서 알아차린 상태의 지속 기간)를 실제 선택 범주가 보이는 개별 순서형 카드로 표시한다. 서로 다른 DURATION·OBSERVATION_COUNT·IMPACT를 평균·순위·벡터로 합치지 않는다. BIP-17의 시기 맥락은 기존 비점수화 설명으로 유지한다.
+- 기준 커밋 SHA: `a8ad4458bcf3429279bdd633796b64da656af574`.
+- 결과 소스 커밋 SHA: `4ac83add10bce9472d414410be6b91e5e4d46e6a`.
+- 결과 테스트 커밋 SHA: `895c4a121a9076ca96a275f653e6158fa230183b`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
