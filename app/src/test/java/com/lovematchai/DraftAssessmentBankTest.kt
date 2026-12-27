@@ -538,33 +538,45 @@ class DraftAssessmentBankTest {
         assertFalse(partial.professionalText.contains("최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다."))
     }
 
-    @Test fun contextOnlyItemsExplainTheirRoleWithoutRepeatingSelectedChoices() {
-        data class ContextCase(
-            val route: Int, val questionId: String,
-            val generalFragment: String, val professionalFragment: String
-        )
-        val cases = listOf(
-            ContextCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
-            ContextCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
-            ContextCase(129, "PAN-17", "최고조까지 걸리는 시간", "최고조까지 걸리는 시간"),
-            ContextCase(127, "ALC-04", "음주 상황을 이해하는 보조 정보", "음주 상황을 이해하는 보조 정보"),
-            ContextCase(127, "ALC-07", "줄이거나 쉬려는 실행은 확인되지 않았어요", "줄이거나 쉬려는 실행 시도는 확인되지 않았습니다")
-        )
-        cases.forEach { case ->
-            val test = DraftAssessmentBank.byRoute(case.route)!!
-            val question = test.questions.single { it.id == case.questionId }
-            val selected = DraftAssessmentEngine.optionsFor(test, question).first().text
-            val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
-            answers[test.questions.indexOf(question)] = DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
-            val result = DraftAssessmentEngine.analyze(test, answers)
-            assertTrue("${case.questionId} general context interpretation", result.generalText.contains(case.generalFragment))
-            assertTrue("${case.questionId} professional context interpretation", result.professionalText.contains(case.professionalFragment))
-            if (selected.length >= 16) {
-                assertFalse("${case.questionId} general must not repeat the selected choice", result.generalText.contains(selected))
-                assertFalse("${case.questionId} professional must not repeat the selected choice", result.professionalText.contains(selected))
-            }
+    private fun assertContextOnlyCase(
+        route: Int,
+        questionId: String,
+        generalFragment: String,
+        professionalFragment: String
+    ) {
+        val test = DraftAssessmentBank.byRoute(route)!!
+        val question = test.questions.single { it.id == questionId }
+        val selected = DraftAssessmentEngine.optionsFor(test, question).first().text
+        val answers = MutableList(test.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+        answers[test.questions.indexOf(question)] = DraftAssessmentEngine.encodeSelection(test, question, setOf(0))
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        assertTrue("$questionId general context interpretation: ${result.generalText}",
+            result.generalText.contains(generalFragment))
+        assertTrue("$questionId professional context interpretation: ${result.professionalText}",
+            result.professionalText.contains(professionalFragment))
+        if (selected.length >= 16) {
+            assertFalse("$questionId general must not repeat the selected choice",
+                result.generalText.contains(selected))
+            assertFalse("$questionId professional must not repeat the selected choice",
+                result.professionalText.contains(selected))
         }
     }
+
+    @Test fun traumaContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
+        assertContextOnlyCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목")
+
+    @Test fun panicTriggerContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
+        assertContextOnlyCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태")
+
+    @Test fun panicPeakTimingContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
+        assertContextOnlyCase(129, "PAN-17", "최고조까지 걸리는 시간", "최고조까지 걸리는 시간")
+
+    @Test fun alcoholSituationContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
+        assertContextOnlyCase(127, "ALC-04", "음주 상황을 이해하는 보조 정보", "음주 상황을 이해하는 보조 정보")
+
+    @Test fun alcoholControlContextOnlyNarrativeExplainsItsRoleWithoutRepeatingChoices() =
+        assertContextOnlyCase(127, "ALC-07", "줄이거나 쉬려는 실행은 확인되지 않았어요", "줄이거나 쉬려는 실행 시도는 확인되지 않았습니다")
+
     @Test fun panicPeakContextDoesNotAssumeAnEpisodeOrInventPeakTiming() {
         val test = DraftAssessmentBank.byRoute(129)!!
         val question = test.questions.single { it.id == "PAN-17" }
