@@ -20724,3 +20724,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: d12c83ada2b3420f125945699ba3f857a1a39d5e.
 - 결과 커밋: 4bf92c1901507a2b02b0a1cc933027e381f4296e.
 - 검증 상태: 매트릭스 저장 성공. 테스트 CI run 52090721211 성공 확인. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 18:56:09 KST — RESUME에 두 응답 근거 부족 회귀 검증과 다음 문장 검수 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 세션 재개 인덱스.
+- 세부 모듈: docs/RESUME.md 최신 2개 응답 근거량 검증.
+- 사용자 요청/이유: 다음 세션이 1·2개 근거량 검증을 반복하지 않고 실제 42개 생성 문장과 그래프 정합성 검수로 이어가도록 한다.
+- 변경: CURRENT_WORK_STATE 14-92, 실행계획 단계 C, REPORT_DISCOVERY_MATRIX의 2개 근거 회귀 결과, 기존 안전 3상태 테스트 재사용, 다음 실제 문장 검수 범위를 연결했다.
+- 기준 커밋: 4ac06362ed2c2dd438e7b66e9557b516bb8cc762.
+- 결과 커밋: d0a88fd51b9951e18274dd8f3aaf4d8bf63eefae.
+- 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
