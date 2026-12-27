@@ -72,7 +72,10 @@ internal object AssessmentNarrativeStylePolisher {
         "점수화 응답" to "점수화 근거",
         "답한 " to "현재 확보된 ",
         "이 문항은" to "이 내용은",
-        "일부 질문에서는" to "일부 주제에서는"
+        "일부 질문에서는" to "일부 주제에서는",
+        "실행 부담은 낮은 쪽 응답이 더 많아요." to "실행 부담은 낮은 편이에요.",
+        "거의 나타나지 않는 응답과 자주 나타나는 응답이 함께 있어요." to "경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요.",
+        "한 문항의 점수화 가능한 항목만으로" to "한 개 항목의 점수화 가능한 근거만으로"
     )
 
     fun polish(text: String): String {
@@ -80,6 +83,9 @@ internal object AssessmentNarrativeStylePolisher {
         replacements.sortedByDescending { it.first.length }.forEach { (source, replacement) ->
             result = result.replace(source, replacement)
         }
+        result = result.replace(Regex("점수화되지 않은 (\\d+)개 응답은"), "점수화할 수 없는 $1개 항목은")
+        result = result.replace(Regex("(점수화된 .+?) 응답 (\\d+개)"), "$1 항목 $2")
+        result = result.replace(Regex("다만 (\\d+)개 문항에서는"), "다만 $1개 세부 주제에서는")
         return result
             .replace(Regex("[ \\t]{2,}"), " ")
             .replace(Regex(" +([,.])"), "$1")
