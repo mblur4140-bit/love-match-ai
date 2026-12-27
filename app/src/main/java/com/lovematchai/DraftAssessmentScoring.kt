@@ -1784,6 +1784,69 @@ internal object DraftAssessmentEngine {
                 else
                     "말의 뜻뿐 아니라 표정과 말투, 직접 말하지 않은 기대까지 헤아리는 일에 의식적인 노력을 들이는 편이라고 느끼고 있어요. 대화에 들이는 이러한 노력과 다른 사람이 보는 모습은 구별할 필요가 있어요. 겉으로 얼마나 자연스럽게 보이는지는 알 수 없습니다."
             } else null
+            "기분과 흥미" -> if (supported(setOf("MOOD-02", "MOOD-14", "MOOD-15"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "즐거운 활동에서의 흥미 감소, 활동 전 기대감의 저하, 좋은 일이 있은 뒤 만족감의 지속 어려움을 다룬 세 지표가 높은 2주 빈도 범주에 속합니다. 두 주간의 자기보고이며 장기 지속 여부나 진단은 확정하지 않습니다."
+                else
+                    "즐거운 일을 시작하기 전의 기대감부터 경험한 뒤의 기쁨까지, 평소와 다른 변화가 여러 날 나타난 편이에요. 단순히 슬픈 기분만이 아니라 좋아하던 일에서 느끼는 만족감의 변화도 함께 돌볼 만한 단서입니다."
+            } else null
+            "책임감·확인 관련 부담" -> if (supported(setOf("OCD-04", "OCD-05", "OCD-16"),
+                    EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "실수에 대한 우려, 완료 후 남는 불확실감, 반복 확인에 관한 세 지표에서 높은 생활 영향 범주가 확인됩니다. 이 지표는 확인 횟수나 객관적 위험, 성격적 꼼꼼함을 직접 측정하지 않습니다."
+                else
+                    "한 번 확인을 마쳤는데도 마음이 안심되지 않아 다시 돌아보는 경험의 부담이 큰 편이에요. 작은 실수가 큰 문제로 이어질까 신경 쓰이는 일과 이미 마친 일을 다시 확인하는 일은 단순히 꼼꼼하다는 성격 평가와는 구별해서 이해할 필요가 있어요."
+            } else null
+            "부정적 평가와 시선에 대한 걱정" -> if (supported(setOf("SOC-01", "SOC-03", "SOC-13"),
+                    EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "대화 중 평가 신호에 주의를 두는 부담, 대화 후 부정적으로 평가받았을 가능성에 대한 걱정 등 세 지표의 긴장·생활 영향 범주가 높습니다. 내향성, 교류 선호, 타인의 실제 평가를 직접 확인하지는 않습니다."
+                else
+                    "대화하는 동안 상대의 표정을 살피고, 대화가 끝난 뒤에도 내 말이 어떻게 받아들여졌을지 되짚는 경험의 부담이 큰 편이에요. 사람들과 함께 있는 것을 좋아하는지와 타인의 평가가 부담스러운지는 별개의 문제입니다."
+            } else null
+            "대처 자원과 회복 여지" -> if (supported(setOf("STR-09", "STR-10", "STR-11"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.PERSONAL_RESOURCE)) {
+                if (professional)
+                    "도움 요청, 상황을 정리할 여유, 휴식이나 활동을 통한 긴장 완화에 관한 세 자원 지표의 자기보고 빈도가 높습니다. 실제 효과의 크기나 어떤 특정 방법이 가장 효과적인지는 측정하지 않았습니다."
+                else
+                    "부담이 커지는 순간에도 도움을 요청하고 잠시 멈춰 상황을 정리하며, 자신에게 맞는 휴식으로 긴장을 덜어보는 자원을 자주 활용할 수 있었어요. 부담 자체가 작다는 뜻은 아니며, 이미 가지고 있는 대처 자원을 기억해 둘 가치가 있습니다."
+            } else null
+            "조절 경험과 반복 패턴" -> if (supported(setOf("ALC-08", "ALC-09", "ALC-17"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "중단 의도와 실제 행동의 차이, 음주 관련 생각의 주의 방해, 음주 전 계획을 지키기 어려운 경험에 관한 세 지표의 빈도 범주가 높습니다. 음주량·음주일 수·의존 진단이나 실제 위험도와 동일한 지표는 아닙니다."
+                else
+                    "술을 얼마나 자주 마시는지만으로는 설명되지 않는 경험이 있어요. 그만 마시겠다는 생각이나 미리 정한 계획을 지키기 어렵고 음주 생각이 다른 활동에 영향을 주는 경험이 반복되는 편입니다. 이런 조절 경험을 중요하게 살펴볼 필요가 있어요."
+            } else null
+            "감정과 식사의 관계" -> if (supported(setOf("ATE-05", "ATE-06", "ATE-08"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "긴장·불안 또는 기분 저하와 관련된 식사 경험의 변화, 식사 후 정서적 부담을 다루는 세 지표의 빈도 범주가 높습니다. 먹은 양이나 체중, 신체 상태, 감정의 인과관계는 이 지표만으로 판정하지 않습니다."
+                else
+                    "긴장하거나 속상한 순간에 식사 경험이 평소와 달라지고, 식사 뒤 마음이 불편해지는 경험도 반복되는 편이에요. 먹는 행동을 옳고 그름으로 판단하기보다는 감정과 식사에서 겪는 부담을 함께 살피는 데 의미가 있습니다."
+            } else null
+            "신체감각 해석과 재발 걱정" -> if (supported(setOf("PAN-05", "PAN-07", "PAN-20"),
+                    EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "신체감각에 대한 걱정, 증상이 없는 때의 재발 우려, 작은 신체감각에 대한 확인을 다룬 세 지표가 높은 빈도 범주입니다. 신체 증상의 원인이나 재발 가능성을 예측하지 않으며, 현재 신체적 위험 여부도 이 점수로 판단할 수 없습니다."
+                else
+                    "갑작스러운 불편이 지나간 뒤에도 다시 생길까 봐 마음이 놓이지 않고 작은 몸의 변화까지 신경 쓰는 경험이 자주 나타나요. 실제 반응이 일어나는 순간과 재발을 걱정하는 시간은 구별해서 이해해야 합니다."
+            } else null
+            "경계·각성과 일상 영향" -> if (supported(setOf("TR-13", "TR-14", "TR-24"),
+                    EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE)) {
+                if (professional)
+                    "지속적인 경계, 예상하지 못한 자극에 대한 반응, 경계와 놀람에 따른 피로에 관한 세 지표의 생활 영향 범주가 높습니다. 특정 사건의 성격이나 인과관계는 확정하지 않으며 실제 안전 여부와 구별합니다."
+                else
+                    "주변에 신경을 곤두세우거나 예상하지 못한 소리와 움직임에 크게 반응하는 경험 자체의 불편이 큰 편이에요. 그런 긴장 때문에 지치는 경험도 포함됩니다. 무엇이 그 반응을 일으켰는지, 실제 위협이 있는지는 별도로 구별해야 합니다."
+            } else null
+            "관계의 안정감과 거리" -> if (supported(setOf("BPD-06", "BPD-17", "BPD-18"),
+                    EvidenceMetric.AGREEMENT, DraftSignalMeaning.PATTERN_ENDORSEMENT)) {
+                if (professional)
+                    "친밀감과 거리의 변화, 갈등 후 거리 두기, 상처를 피하려는 관계 내 거리 조절에 관한 세 자기보고 동의 지표가 높은 범주입니다. 구체적 상대, 사건의 순서, 애착 유형 또는 성격장애 진단을 확정하지 않습니다."
+                else
+                    "가까워지고 싶은 마음이 있으면서도 갈등이나 상처를 걱정하는 순간에는 거리를 두고 싶은 마음이 커지는 경험에 비교적 강하게 동의했어요. 관계에서 친밀감과 상처받지 않으려는 마음을 함께 이해할 단서이지, 관계의 미래를 결정하는 성격 판정은 아닙니다."
+            } else null
             else -> null
         }
     }

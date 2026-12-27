@@ -22885,3 +22885,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/CURRENT_WORK_STATE.md` → `dab4392c3037399076f3a1d78ea9e09aaa9e61b3`
   - `docs/WORK_LOG.md` 본 항목 append-only.
 - 검증: 기준 source CI success, 새 문서 HEAD의 CI 별도. 소스 미변경.
+
+
+### 2026-12-28 02:46:03 KST — 대중 기대 2차 9개 검사 조건부 일반·전문 서술 확장
+
+- 작업자: ChatGPT. 앱 페이지: 검사 허브 → 118/120/121/124/127/128/129/130/132 검사 일반·전문 결과, 내 리포트(11). 대형 모듈: 리포트 품질 게이트; 세부: DraftAssessmentEngine.audienceFacetVoice, DraftAssessmentBankTest.audienceFacetDiscoveriesRequireRepeatedDirectHighSignalsAndAdequateCoverage, PUBLIC_QUESTIONS/상태/재개.
+- 요청/이유: 사용자 신속 진행 및 대중 기대 63개 반영. 기존 문항 ID·metric·meaning 근거로 흥미 저하·반복 확인·평가 부담·대처 자원·음주 조절·식사와 정서 부담·재발 걱정·경계 반응·관계 거리 변화를 고신호 조건에서만 구별한다. 일반/전문 문장 분리, 기존 4개와 함께 13 Draft 회귀 fixture 확장, 맥락·안전·다른 metric/meaning의 응답 오염 방지. 질문·점수·안전·그래프·기록·RETIRED/HOLD 변경 없음.
+- 기준 SHA `7d87cd18132dd9410515621c14dbde765ec103b2` #4169 completed/success. 정확한 경로·결과 blob:
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt` → `e446b94012e61069a8d7a121ccc6fbed50f90fb9`
+  - `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt` → `fc82ee00ab41a66f03774aeb0ad1679a5e63d0be`
+  - `docs/CURRENT_WORK_STATE.md` → `3f2ad32753ea24bf95e6a6406da3a32e6b7b1265`
+  - `docs/REPORT_21_PUBLIC_QUESTIONS.md` → `2e0df0e39602aa7d6141a42885f4094d7033c929`
+  - `docs/RESUME.md` → `2c998c220e52df1a213ce64449a58776e5c23f06`
+  - `docs/WORK_LOG.md` 본 항목 append-only.
+- 검증: 27개 기존 문항 ID·facet 및 metric/meaning 정적 대조, 신규 source SHA CI 대기. 63개 충족 전수·실기기·APK 미실시.

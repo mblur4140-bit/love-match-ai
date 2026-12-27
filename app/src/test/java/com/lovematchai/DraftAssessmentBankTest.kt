@@ -16,6 +16,24 @@ class DraftAssessmentBankTest {
             Case(126, "SL-19", "침대에 머문 시간과 아침에 느끼는 회복감", "주관적 수면 시간이 충분하다는 느낌",
                 EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
             Case(135, "AUT-04", "대화에 들이는 이러한 노력과 다른 사람이 보는 모습", "실제 외부에 보이는 모습이나 위장 행동의 동기",
+                EvidenceMetric.AGREEMENT, DraftSignalMeaning.PATTERN_ENDORSEMENT),
+            Case(118, "MOOD-02", "좋아하던 일에서 느끼는 만족감의 변화", "활동 전 기대감의 저하",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(120, "OCD-04", "단순히 꼼꼼하다는 성격 평가", "완료 후 남는 불확실감",
+                EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(121, "SOC-01", "타인의 평가가 부담스러운지는 별개의 문제", "대화 중 평가 신호에 주의를 두는 부담",
+                EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(124, "STR-09", "이미 가지고 있는 대처 자원", "휴식이나 활동을 통한 긴장 완화",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.PERSONAL_RESOURCE),
+            Case(127, "ALC-08", "미리 정한 계획을 지키기 어렵고 음주 생각", "중단 의도와 실제 행동의 차이",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(128, "ATE-05", "감정과 식사에서 겪는 부담", "식사 후 정서적 부담",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(129, "PAN-05", "실제 반응이 일어나는 순간과 재발을 걱정하는 시간", "증상이 없는 때의 재발 우려",
+                EvidenceMetric.FREQUENCY, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(130, "TR-13", "예상하지 못한 소리와 움직임에 크게 반응", "경계와 놀람에 따른 피로",
+                EvidenceMetric.IMPACT, DraftSignalMeaning.SYMPTOM_EXPERIENCE),
+            Case(132, "BPD-06", "친밀감과 상처받지 않으려는 마음을 함께 이해할 단서", "상처를 피하려는 관계 내 거리 조절",
                 EvidenceMetric.AGREEMENT, DraftSignalMeaning.PATTERN_ENDORSEMENT)
         )
         cases.forEach { case ->
@@ -24,10 +42,10 @@ class DraftAssessmentBankTest {
             val facet = question.domain
             fun report(overrides: Map<String, Int> = emptyMap(), signal: Int = 4): DraftAssessmentResult {
                 val answers = test.questions.map { q ->
-                    val value = overrides[q.id] ?: if (q.domain == facet) signal else DraftAssessmentEngine.SKIPPED_ANSWER
+                    val rule = DraftAssessmentEngine.ruleFor(test, q)
+                    val value = overrides[q.id] ?: if (q.domain == facet && rule.metric == case.metric && rule.meaning == case.meaning) signal else DraftAssessmentEngine.SKIPPED_ANSWER
                     if (value == DraftAssessmentEngine.SKIPPED_ANSWER) value
                     else {
-                        val rule = DraftAssessmentEngine.ruleFor(test, q)
                         val raw = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - value else value
                         rule.options.indexOfFirst { it.score == raw }.also { assertTrue(q.id, it >= 0) }
                     }
@@ -35,7 +53,7 @@ class DraftAssessmentBankTest {
                 return DraftAssessmentEngine.analyze(test, answers)
             }
             val high = report()
-            val measured = high.domains.single { it.domain == facet && it.metric == case.metric }
+            val measured = high.domains.single { it.domain == facet && it.metric == case.metric && it.meaning == case.meaning }
             assertEquals(case.meaning, measured.meaning)
             assertEquals(4.0, measured.meanScore!!, 0.0)
             assertTrue("general route ${case.route}: ${high.generalText}", high.generalText.contains(case.general))
