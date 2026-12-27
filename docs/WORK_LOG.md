@@ -23042,3 +23042,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 01006220b046fe5cbe27d7e85d583884dbf20e3f.
 - 결과 커밋: b6bd0ea3f72833fe79fda4f375fe7d459d7e38b7.
 - 검증 상태: 안내 문구 저장 성공. 수정 SHA의 CI 대기 중. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:23:46 KST — 본인 내부 비교의 최소 근거량 및 척도 혼합 방지
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 전문 리포트 내 본인 비교 게이트.
+- 작은 세부 모듈: ProfessionalReportInsightBuilder.personalContrast 및 comparisonMeasures.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: 응답 근거가 적거나 서로 다른 metric·meaning인 영역을 억지로 비교해 개인 특성으로 오해시키지 않는다.
+- 변경 내용: Draft 영역 비교는 각 영역에 최소 3개 응답이 있을 때만 생성한다. 동일 척도 비교 그룹이 없거나 근거량이 부족하면 비교용 막대를 숨기고 비교 불가 사유만 설명한다. NBTI·애착의 독립 축과 ADHD·사이코패시의 독립 영역 표시는 기존 별도 경로로 유지한다.
+- 기준 커밋: 856d4b81f8708d85a713148e11ed4a7c649ee73c.
+- 결과 커밋: 77f2addf90df6df087e5b620580f0f148183a5b4.
+- 검증 상태: 코드 저장 성공. 최신 SHA의 컴파일·단위 테스트 대기 중. APK 패키징 및 실기기 QA 미수행.
