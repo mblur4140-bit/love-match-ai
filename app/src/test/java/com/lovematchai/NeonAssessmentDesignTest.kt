@@ -458,7 +458,7 @@ class NeonAssessmentDesignTest {
     }
 
     @Test fun ordinalCompositeRoutesNeverRenderStoredMeanSignalsInArchivedSections() {
-        listOf(121, 123, 130, Theme2Routes.BPD_TEST).forEach { route ->
+        listOf(120, 121, 123, 127, 128, 130, Theme2Routes.BPD_TEST).forEach { route ->
             val record = ArchivedAssessmentReport(
                 id = "ordinal-$route",
                 route = route,
@@ -501,7 +501,9 @@ class NeonAssessmentDesignTest {
             DraftSignalMeaning.CONTEXT_ONLY -> "맥락 정보"
             DraftSignalMeaning.SAFETY_CHECK -> "별도 안전 확인"
         }
-        DraftAssessmentBank.publicRoutes.forEach { route ->
+        DraftAssessmentBank.publicRoutes
+            .filterNot { it in setOf(120, 121, 123, 127, 128, 130, Theme2Routes.BPD_TEST) }
+            .forEach { route ->
             val assessment = DraftAssessmentBank.byRoute(route)!!
             val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
             assessment.questions.forEachIndexed { index, question ->
@@ -532,7 +534,9 @@ class NeonAssessmentDesignTest {
                         "응답 문항 · ${domain.answered}/${domain.total}"
                     ),
                     commonLines = listOf("$metric · $meaning"),
-                    signal = domain.meanScore
+                    signal = domain.meanScore,
+                    ordinalSignal = if (route in setOf(120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
+                        ordinalDraftDomainMedian(domain) else null
                 )
             }
             val record = ArchivedAssessmentReport(
@@ -632,49 +636,27 @@ class NeonAssessmentDesignTest {
         }
 
         val ocd = buildReport(120)
-        val ocdGroups = reportDraftIndexGroups(ocd.record)
-        assertEquals(2, ocdGroups.size)
-        val timeDomain = ocd.result.domains.single { domain ->
-            domain.evidence.any { it.questionId == "OCD-13" }
-        }
-        val timeGroup = ocdGroups.single { it.metric == "하루 시간 부담" }
-        assertEquals(listOf(timeDomain.domain), timeGroup.signals.map { it.title })
-        assertEquals(timeDomain.scoredCount, timeGroup.signals.single().answered)
-        assertTrue(ocdGroups.any { it.metric == "영향" })
+        assertTrue("OCD ordinal impact profile must not be averaged into an interval index",
+            reportDraftIndexGroups(ocd.record).isEmpty())
+        assertTrue(reportOrdinalSignals(ocd.record).isNotEmpty())
+        assertTrue(ocd.result.domains.filter { it.meanScore != null }.all {
+            ordinalDraftDomainMedian(it) != null
+        })
 
         val alcohol = buildReport(127)
-        val alcoholGroups = reportDraftIndexGroups(alcohol.record)
-        val expectedMetrics = alcohol.result.domains
-            .filter { it.meanScore != null }
-            .map { draftMetricDisplayLabel(it) }
-            .distinct()
-            .sorted()
-        assertEquals(expectedMetrics, alcoholGroups.map { it.metric }.distinct().sorted())
-        assertTrue(alcoholGroups.any { it.metric == "음주량" })
-        assertTrue(alcoholGroups.any { it.metric == "빈도" })
-        assertTrue("event counts must remain separate from monthly frequency", alcoholGroups.any { it.metric == "발생 횟수" })
+        assertTrue("alcohol ordinal frequency profile must not be averaged into an interval index",
+            reportDraftIndexGroups(alcohol.record).isEmpty())
+        assertTrue(reportOrdinalSignals(alcohol.record).isNotEmpty())
+        val occurrenceDomains = alcohol.result.domains.filter { domain ->
+            domain.evidence.any { it.questionId == "ALC-11" || it.questionId == "ALC-20" }
+        }
+        assertTrue(occurrenceDomains.isNotEmpty())
+        assertTrue(occurrenceDomains.all { it.metric == EvidenceMetric.OCCURRENCE_COUNT })
+        assertTrue("same-scale monthly frequency domains retain ordinal medians",
+            alcohol.result.domains.filter { it.metric == EvidenceMetric.FREQUENCY &&
+                it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE
+            }.all { ordinalDraftDomainMedian(it) != null })
 
-        val contextDomain = alcohol.result.domains.single { domain ->
-            domain.evidence.any { it.questionId == "ALC-04" }
-        }
-        assertNull(contextDomain.meanScore)
-        assertEquals(0, contextDomain.scoredCount)
-        val scoredDomains = alcohol.result.domains.filter { it.meanScore != null }
-        val expectedSignals = scoredDomains.map {
-            Triple(it.domain, draftMetricDisplayLabel(it), meaningLabel(it))
-        }.toSet()
-        val actualSignals = alcoholGroups.flatMap { group ->
-            group.signals.map { Triple(it.title, group.metric, group.meaning) }
-        }.toSet()
-        assertEquals(expectedSignals, actualSignals)
-        assertEquals(scoredDomains.size, actualSignals.size)
-        scoredDomains.forEach { domain ->
-            val group = alcoholGroups.single {
-                it.metric == draftMetricDisplayLabel(domain) && it.meaning == meaningLabel(domain)
-            }
-            val signal = group.signals.single { it.title == domain.domain }
-            assertEquals(domain.scoredCount, signal.answered)
-        }
     }
 
     @Test fun autismDevelopmentalContextAndFunctionalImpactRemainSeparateGraphGroups() {
