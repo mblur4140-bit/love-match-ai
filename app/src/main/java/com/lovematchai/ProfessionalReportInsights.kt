@@ -818,7 +818,7 @@ internal object ProfessionalReportInsightBuilder {
         )
     )
 
-    private enum class EvidenceBand { HIGH, LOW, MIXED }
+    private enum class EvidenceBand { HIGH, LOW, MIDDLE, MIXED }
 
     private data class RepeatedEvidence(
         val title: String, val high: Int, val low: Int, val middle: Int, val band: EvidenceBand
@@ -878,6 +878,7 @@ internal object ProfessionalReportInsightBuilder {
                 val band = when {
                     high == group.size -> EvidenceBand.HIGH
                     low == group.size -> EvidenceBand.LOW
+                    middle == group.size -> EvidenceBand.MIDDLE
                     else -> EvidenceBand.MIXED
                 }
                 val first = group.first()
@@ -904,7 +905,8 @@ internal object ProfessionalReportInsightBuilder {
             val label = when (evidence.band) {
                 EvidenceBand.HIGH -> "높은 범주 반복"
                 EvidenceBand.LOW -> "낮은 범주 반복"
-                EvidenceBand.MIXED -> "중간·혼합 범주"
+                EvidenceBand.MIDDLE -> "중간 범주 반복"
+                EvidenceBand.MIXED -> "여러 범주 포함"
             }
             "${evidence.title}($label: 높음 ${evidence.high}, 중간 ${evidence.middle}, 낮음 ${evidence.low})"
         }
@@ -935,6 +937,8 @@ internal object ProfessionalReportInsightBuilder {
             repeated.isEmpty() || independent.isNotEmpty() -> voice.mixed
             repeated.all { it.band == EvidenceBand.HIGH } -> voice.high
             repeated.all { it.band == EvidenceBand.LOW } -> voice.low
+            repeated.all { it.band == EvidenceBand.MIDDLE } ->
+                "${repeated.map { it.title }.distinct().joinToString("·")}의 반복 근거는 중간 범주에 모여 있습니다. 이 반복 근거 안에서 높고 낮은 신호가 서로 상쇄된 경우는 아니며, 평균만으로 상황에 따른 차이를 추정하지 않습니다."
             else -> voice.mixed
         }
         val partial = if (direct.size < expectedIds.size)
@@ -952,34 +956,51 @@ internal object ProfessionalReportInsightBuilder {
         expectedIds: Set<String>
     ): String? {
         val axes = items.filter { it.meaning == "PREFERENCE" }
-            .groupBy { it.domain }.toSortedMap()
-        val summaries = axes.mapNotNull { (axis, values) ->
-            if (values.size < 3) return@mapNotNull null
+            .groupBy { it.domain }.toSortedMap().filterValues { it.size >= 3 }
+        val centered = mutableListOf<String>()
+        val opposed = mutableListOf<String>()
+        val oneWithNeutral = mutableListOf<String>()
+        val repeated = mutableListOf<String>()
+        val summaries = axes.map { (axis, values) ->
             val positive = values.count { it.interpretedScore!! > 0.0 }
             val negative = values.count { it.interpretedScore!! < 0.0 }
             val neutral = values.size - positive - negative
             val direction = when {
-                positive == values.size -> "한쪽(+) 방향 반복"
-                negative == values.size -> "반대(-) 방향 반복"
-                else -> "중간·양방향 선택 포함"
+                neutral == values.size -> {
+                    centered.add(axis)
+                    "중간 선택만"
+                }
+                positive > 0 && negative > 0 -> {
+                    opposed.add(axis)
+                    "양방향 선택 포함"
+                }
+                neutral > 0 -> {
+                    oneWithNeutral.add(axis)
+                    "한 방향과 중간 선택"
+                }
+                else -> {
+                    repeated.add(axis)
+                    if (positive > 0) "한쪽(+) 방향 반복" else "반대(-) 방향 반복"
+                }
             }
             "$axis: $direction($positive / $neutral / $negative)"
         }
         if (summaries.isEmpty()) return null
-        val mixed = axes.values.any { values ->
-            values.size >= 3 && (values.any { it.interpretedScore == 0.0 } ||
-                values.any { it.interpretedScore!! > 0.0 } && values.any { it.interpretedScore!! < 0.0 })
-        }
+        val distribution = listOfNotNull(
+            centered.takeIf { it.isNotEmpty() }?.let { "${it.joinToString("·")} 축은 중간 선택으로만 이루어졌습니다." },
+            opposed.takeIf { it.isNotEmpty() }?.let { "${it.joinToString("·")} 축에는 서로 반대되는 방향이 함께 나타납니다." },
+            oneWithNeutral.takeIf { it.isNotEmpty() }?.let { "${it.joinToString("·")} 축에는 한쪽 방향과 중간 선택이 있습니다." },
+            repeated.takeIf { it.isNotEmpty() }?.let { "${it.joinToString("·")} 축의 선택 방향은 각각 일치합니다." }
+        ).joinToString(" ")
         val interpretation = when (index) {
-            0 -> if (mixed) "한 방향으로만 설명하기 어려운 축이 있습니다. 네 축의 조합을 함께 읽는 것이 중요합니다."
-                else "확인된 축에서 선택 방향이 반복됩니다. 각 축은 별개의 선호로 읽습니다."
-            1 -> if (mixed) "같은 축 안에도 다른 방향 또는 중간 선택이 있습니다. 실제 상황이 선택을 바꿨는지는 이 분포로 확정할 수 없습니다."
-                else "확인된 축의 방향은 일치하지만 다른 환경에서도 성향이 고정된다는 뜻은 아닙니다."
-            else -> if (mixed) "양방향 선택이 있는 축에서는 상대와 상황에 따라 어떤 방식이 편안한지 구체적으로 살펴보세요."
-                else "반복된 선택 방향이 잘 작동하는 대화·계획 조건을 찾아보되 상대에게 같은 선호를 요구하지 마세요."
+            0 -> "중간 선택과 서로 반대인 선택은 같은 평균 위치를 만들 수 있지만 서로 다른 분포입니다."
+            1 -> "서로 다른 선호가 같은 축에 나타난 경우에도 실제 상황이 선택을 바꿨는지까지는 알 수 없습니다."
+            else -> if (centered.isNotEmpty() || opposed.isNotEmpty() || oneWithNeutral.isNotEmpty())
+                "한 방향으로 고정하기 어려운 축은 실제로 편안한 대화·계획 조건을 따로 관찰해 보세요."
+            else "반복된 선택 방향이 잘 작동하는 대화·계획 조건을 찾아보되 상대에게 같은 선호를 요구하지 마세요."
         }
         val coverage = if (items.size < expectedIds.size) " 확인된 문항 범위에 한정합니다." else ""
-        return "$interpretation\n축별 선택 방향(+ / 중간 / -): ${summaries.joinToString(" · ")}.$coverage"
+        return "$distribution $interpretation\n축별 선택 방향(+ / 중간 / -): ${summaries.joinToString(" · ")}.$coverage"
     }
 
     private fun personalProfile(

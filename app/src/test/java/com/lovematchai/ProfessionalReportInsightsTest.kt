@@ -1353,6 +1353,49 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun professionalQuestionsSeparateUniformMiddleFromMixedEvidenceAtEqualMean() {
+        fun stress(scores: List<Double>): ProfessionalReportInsight {
+            val evidence = scores.mapIndexed { i, score ->
+                itemEvidence("STR-${(9 + i).toString().padStart(2, '0')}",
+                    "대처 자원과 회복 여지", score, meaning = "PERSONAL_RESOURCE")
+            }
+            return ProfessionalReportInsightBuilder.build(record(124, emptyList()).copy(answerEvidence = evidence))[2]
+        }
+        val middle = stress(listOf(2.0, 2.0, 2.0))
+        val mixed = stress(listOf(0.0, 2.0, 4.0))
+        assertEquals(middle.measures.single().value, mixed.measures.single().value)
+        assertTrue(middle.personalAnswer.contains("중간 범주에 모여 있습니다."))
+        assertTrue(middle.personalAnswer.contains("중간 범주 반복"))
+        assertTrue(mixed.personalAnswer.contains("여러 범주 포함"))
+        assertFalse(mixed.personalAnswer.contains("중간 범주에 모여 있습니다."))
+        assertFalse(middle.personalAnswer.lineSequence().first() == mixed.personalAnswer.lineSequence().first())
+    }
+
+    @Test
+    fun nbtiProfessionalQuestionsDistinguishNeutralOpposedAndOneDirectionPlusNeutral() {
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(114, 2)
+        val questions = OneStageQuestionBank.all.filter { it.id in expected && it.domain == "EI" }.take(4)
+        assertEquals(4, questions.size)
+        fun answer(scores: List<Double>): String {
+            val evidence = questions.mapIndexed { i, q ->
+                itemEvidence(q.id, q.domain, scores[i], meaning = "PREFERENCE", metric = "DIRECTIONAL_PREFERENCE")
+            }
+            val section = ArchivedReportSection("EI", 4, 4,
+                commonLines = listOf("자기보고 선택 방향 · ${scores.average()}"),
+                evidenceIds = evidence.map { it.questionId })
+            return ProfessionalReportInsightBuilder.build(record(114, listOf(section)).copy(answerEvidence = evidence))[2].personalAnswer
+        }
+        val neutral = answer(listOf(0.0, 0.0, 0.0, 0.0))
+        val opposed = answer(listOf(2.0, -2.0, 2.0, -2.0))
+        val one = answer(listOf(1.0, 0.0, 1.0, 0.0))
+        assertTrue(neutral.contains("EI 축은 중간 선택으로만 이루어졌습니다."))
+        assertTrue(opposed.contains("EI 축에는 서로 반대되는 방향이 함께 나타납니다."))
+        assertTrue(one.contains("EI 축에는 한쪽 방향과 중간 선택이 있습니다."))
+        assertFalse(neutral.contains("양방향 선택 포함"))
+        assertFalse(one.contains("양방향 선택 포함"))
+    }
+
+    @Test
     fun attachmentFiveCombinationsLeadWithThreeDistinctInterpretationsBeforeAxisValues() {
         val combinations = listOf(4.0 to 4.0, 4.0 to 0.0, 0.0 to 4.0, 0.0 to 0.0, 2.0 to 2.0)
         val leadingLines = combinations.map { (anxiety, avoidance) ->
