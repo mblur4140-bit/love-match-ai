@@ -17717,3 +17717,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `6924769b52b779d1ac7bca31e2ccb58b6eb07a2e`.
 - 결과 커밋 SHA: `e1bc6e4b56de0d3eabf0325c62712ba2f7c4c8b1`.
 - 검증 상태: 운영 DB SELECT·migration history·RPC ACL·edge log, GitHub CI/job 로그 및 소스 diff를 확인했다. #3288은 아직 실행 중이며 운영 앱/실기기 검증은 미수행.
+
+
+## 2026-12-27T10:37:05.834+09:00 KST — 광고 RPC·ACTIVE 리포트 최신 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 세션 재개 인덱스
+- 대형 기능 모듈: 광고 OFF 전문 리포트 접근 및 ACTIVE 21개 리포트 회귀
+- 작은 세부 모듈: `docs/RESUME.md` 최신 재개 포인터
+- 변경 파일: `docs/RESUME.md`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 새 세션에서도 운영 DB 실측·토큰 만료 원인·현재 코드/CI 및 남은 리포트 작업을 바로 이어가도록 한다.
+- 변경 내용: 운영 설정값과 토큰 만료 실증, 앱 세션 갱신 수정, 후속 OneStage/Draft 회귀 수정, #3288 in_progress 및 남은 distinctness 확인을 빠른 재개 인덱스에 추가했다.
+- 기준 HEAD SHA: `e1bc6e4b56de0d3eabf0325c62712ba2f7c4c8b1`.
+- 결과 커밋 SHA: `a832a44091b4c3f0ad9c7dc32a837cd514c5bade`.
+- 검증 상태: RESUME에 CURRENT_WORK_STATE 14-23 상세 참조와 최신 다음 행동을 기록했다. #3288 결과는 아직 미확정.
