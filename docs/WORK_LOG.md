@@ -21623,3 +21623,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: route ID 목록 대신 실제 생성된 전문 텍스트에 `중앙 응답 범주`가 포함되는지로 ordinal 분기를 판별한다. 제품 코드 변경 없음.
 - 결과 커밋: `bd6457193ece5735b9198fcaa9fd2f1ea92a6605`.
 - 검증 상태: 최신 CI run 3987 (`52117721986`) 진행 중. APK 패키징 미실시.
+
+
+### 2026-12-27 22:50:32 KST — 전문판 refactor 후 42개 본문 2차 감사 완료 및 임시 테스트 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 일반·전문 텍스트 생성 경로의 CI 감사 도구 정리.
+- 대형 모듈: OneStage 3개 + Draft 18개 일반/전문 리포트 생성 검증.
+- 작은 세부 모듈: `ReportTextAuditDumpTest.dumpRepresentativeReportsForAllTwentyOneAssessments` 임시 테스트 파일 제거.
+- 사용자 요청/이유: 전문판 refactor 및 metric·meaning별 저근거 문구 수정 이후 실제 생성 문장 42개를 재수집·검수했으므로 임시 출력 harness를 저장소에서 제거한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/ReportTextAuditDumpTest.kt` 삭제.
+- 기준 SHA: `137d708bfcbd4cd770dc83a57d38e7d4c3560a2d`.
+- 감사 결과: run 3987 (`52117721986`) 로그에서 OneStage 3종 + Draft 18종, 일반/전문 총 42개 본문(18 Draft route 118–135 포함)을 확보했다. 전문판 Draft는 storyLevel 반복 대신 metric/meaning별 점수화 근거 수/전체 수, 순서형 중앙 범주 또는 비순서형 평균과 경계를 제공한다. route 120은 복합 영향 중앙 범주, route 127/128은 경험 빈도 중앙 범주, route 127 음주량·발생 횟수는 별도 metric, route 128 자원은 자원 활용 빈도로 분리되고 route 120 하루 시간 부담은 별도 duration으로 유지됨을 확인했다. NBTI/ADHD 문장, `점수화 근거이`, metric 조사, legacy 저근거 라벨, 검사 과정 메타 표현은 재현 출력에서 발견되지 않았다.
+- 검증: run 3987 SHA `bd6457193ece5735b9198fcaa9fd2f1ea92a6605` completed/success; 최신 HEAD 문서 로그 SHA `137d708bfcbd4cd770dc83a57d38e7d4c3560a2d`의 run 3988 (`52117902976`) completed/success. `:app:testDebugUnitTest` 및 canonical source 검증 성공. APK 패키징 없음.
+- 합성 fixture 한계: 대표 fixture 42개는 실제 회원 데이터가 아니며 가능한 모든 응답 조합, 미응답·반대 신호·사용자별 결과를 전부 검증하지 않는다.
+- 남은 미검증: 42개 실제 Android 카드·벡터 그래프 렌더링, 줄바꿈·간격·스크롤·가독성 및 실기기 QA.
