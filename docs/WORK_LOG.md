@@ -18463,3 +18463,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `532b98ebb1d785947baeaced6c10195d0f337818`.
 - 결과 커밋 SHA: `333c93a7f564cceaf311db8db6821a8be465cd06`.
 - 검증 상태: 모듈 맵 저장 성공. UI/CI 검증 대기.
+
+
+## 2026-12-27T11:56:02+09:00 KST — 리포트 시그니처 카드 작업 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 공통 리포트 시그니처 히어로 카드
+- 작은 세부 모듈: CURRENT_WORK_STATE 14-32
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 새 레이아웃의 실제 적용 범위·보존 경계·검증 상태와 다음 작업을 재개 가능하게 남긴다.
+- 변경 내용: 21개 검사 결과 및 보관함 공통 적용, 디자인 레이어, 비진단 데이터 경계, 테스트 근거와 미검증 항목을 기록했다.
+- 기준 HEAD SHA: `9729ed0c51d02bb2d4bfb31f19a2abdcdfbab365`.
+- 결과 커밋 SHA: `bd2669a579f74f86392dfd99d6f0a0cff3830306`.
+- 검증 상태: 상태 문서 저장 성공. CI 및 기기 렌더링 대기.
