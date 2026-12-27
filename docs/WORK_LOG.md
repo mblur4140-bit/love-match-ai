@@ -20487,3 +20487,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `413bd2d882f8abb0302541befbd315329f4f8b7e`.
 - 결과 커밋: `e8f22a5cf4a8d2701e29302c36b501e37db92176`.
 - 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
+
+
+### 2026-12-27 18:31:11 KST — OneStage 미응답 상태에서 개인화 서술 억제
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — OneStage 리포트 생성 도메인 로직.
+- 대형 기능 모듈: NBTI·ADHD·사이코패시 단일검사 결과 생성.
+- 세부 모듈: `app/src/main/java/com/lovematchai/OneStageAssessment.kt` — `OneStageScoring.analyze`의 일반·전문 narrative builder.
+- 사용자 요청/이유: 실제 일반·전문 리포트의 근거 부족·미응답 분기를 검수하고, 응답 근거가 없는 상태에서 개인별 발견처럼 읽히는 서술을 방지한다.
+- 변경: 유효한 답변이 하나도 없어 `domains.isEmpty()`인 경우 일반·전문 리포트 모두 개인별 특성 및 영역 간 차이를 해석할 수 없다는 명시적 안내를 추가했다. 유효 응답이 있는 기존 서술 경로는 변경하지 않았다.
+- 기준 커밋: `9190c82b771e80bc4467539c6d1cfbdc2445f4bf`.
+- 결과 코드 커밋: `73e90f536056ddc937b725e8635fd73cea5a1f06`.
+- 검증 상태: 소스 앵커 확인 후 최소 수정 및 저장 성공. 전용 회귀 테스트 추가와 최신 HEAD CI 검증은 다음 단계이며 아직 미검증. APK 패키징·실기기 QA는 수행하지 않았다.
