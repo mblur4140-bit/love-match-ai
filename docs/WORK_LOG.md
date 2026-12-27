@@ -17429,3 +17429,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `4d319c9bb4bbbeccd8f57a397b18f1fb3892fdcc`.
 - 결과 커밋 SHA: `95132576c09fe0e39d6bfc933685602f56dca24c`.
 - 검증 상태: CI run #3194의 실패 테스트 수와 원인을 로그에서 확인했다. #3196/#3204는 확인 대기이며 운영 Supabase migration 적용은 미수행이다.
+
+
+## 2026-12-27 10:05:59.028 KST — 광고 OFF 전문 리포트 접근 회귀 테스트 실행 결과 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 접근 정책 CI 결과 및 현재 상태
+- 대형 기능 모듈: ACTIVE 21개 리포트 접근 제어
+- 작은 세부 모듈: AssessmentReportAdGateTest
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: CI #3196 / `52035395253` 결과를 기록했다. 445 tests 중 21개 기존 리포트 서술 기대값 테스트가 실패했으며, 새로 추가한 광고 게이트 테스트 4개는 실패 목록에 없어 통과했다. 전체 CI 실패와 접근 게이트 테스트 결과를 분리했다.
+- 기준 HEAD SHA: `bc1187154a7efe4f40adfe0d6cb7dde5e77f30c2`.
+- 결과 커밋 SHA: `6274dfc9a02ac1504664b39f9589c6c673ace397`.
+- 검증 상태: CI 로그에서 총 테스트 수 및 실패 목록을 확인했다. 전체 CI는 실패이며 최신 HEAD #3204는 별도 대기 중이다. 운영 Supabase migration 적용/실 RPC/실기기 검증은 미수행이다.
