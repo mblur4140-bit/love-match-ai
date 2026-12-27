@@ -706,3 +706,14 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 구현: `NeonAssessmentDesign.kt`의 기존 제목+소형 심벌 패널을 검사별 21종 벡터 작품을 크게 배치하는 시그니처 카드로 교체. 다크 네이비 그라데이션, 컬러 글로우, 곡선 궤적, 입자, 빛나는 테두리 및 응답 링을 결합했다. 일반/전문 결과 화면과 보관함 상세가 공유하는 공통 컴포넌트이므로 세 진입 경로에 동일 적용된다.
 - 데이터 경계: 배경 아트는 검사별 시각 언어를 식별하는 작품이며 점수·위험도·개인 수치로 오인되지 않게 한다. 기존 검사별 art 키, 응답 수·완료율·샘플 표시 및 비진단 안내를 그대로 유지한다.
 - 검증: 기존 `NeonSignatureArtworkTest`의 21개 고유 벡터 경로 유효성 테스트가 아트워크 원본을 검증한다. 새 레이아웃 변경의 CI 및 기기 렌더링 검증은 별도 대기.
+
+
+## 2026-12-27 — 개인 측정 패턴 기반 시그니처 배경 변형
+
+- 앱 페이지: ACTIVE 21개 검사 결과(114–116, 118–135) 및 내 리포트(11).
+- 대형 기능 모듈: 검사별 분석 데이터에서 개인별 시각 시그니처 생성 및 보관 기록 재현.
+- 작은 세부 모듈: `assessmentReportSignatureSeed`, `NeonReportOverview(signatureSeed)`, `DraftAssessmentScreen`, `OneStageAssessmentScreen`, `AssessmentArchiveScreen`.
+- 구현: 검사 route·응답 수·영역별 점수화 응답 수·실제 영역 신호/공통 측정 라벨에서 안정적인 시드를 계산한다. 이 값으로 배경 베지어 궤적과 입자 배치를 결정적으로 변형한다. 신규 검사 결과와 보관함 상세에서 같은 시그니처가 재현되며, 기록 ID·시간은 시드에 포함하지 않는다.
+- 경계: 그래픽 변형은 장식적 시각화이며 새 점수·백분위·진단·위험도를 의미하지 않는다. 기존 21개 검사별 벡터 실루엣과 각 검사 측정 척도/비합산 경계를 보존한다.
+- 테스트: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues` — 동일 측정값의 ID/시간 변경은 동일 시드, 영역 평균 변경은 다른 시드.
+- CI: 최신 run #3406 / `52047887065` (SHA `64d3cce76872339fb8be70628d1d3df24244514e`) 진행 중.
