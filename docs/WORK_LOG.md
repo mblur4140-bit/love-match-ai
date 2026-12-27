@@ -22936,3 +22936,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `db8305abe3b788e417dc0bca3a7b4cfb3f7f0cc7`.
 - 결과 커밋: `3309565647f8977768860ccc9b88ebeb8c8b88dd`.
 - 검증 상태: 신규 소스 파일 저장 성공. 화면 연결·단위 테스트·CI는 아직 수행하지 않았다. APK 패키징 및 실기기 QA 미수행.
+
+
+### 2026-12-28 04:14:36 KST — 전문 리포트 화면에 63개 질문 분석 카드 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트 및 내 리포트의 전문 리포트 보기.
+- 대형 기능 모듈: 전문 리포트 콘텐츠 구성.
+- 작은 세부 모듈: `AssessmentReportContent`의 전문판 조건부 `NeonReportProfessionalQuestions` 렌더링.
+- 사용자 요청/변경 이유: 63개 기대 질문에 실제 결과·본인 비교·전문 해설·시각 요소를 전문판에서 보여준다.
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`.
+- 변경 내용: 기존 일반/전문 탭 분리와 일반 리포트 콘텐츠는 유지하고, 전문판에서만 63개 질문 분석 카드 컴포저블을 기존 데이터 시각화 아래에 배치했다. 예시/미리보기 결과는 생성기에서 비노출하도록 차단했다.
+- 기준 커밋: `3309565647f8977768860ccc9b88ebeb8c8b88dd`.
+- 결과 커밋: `82f1966373d77058854ba2b583f782a883268e9e`.
+- 검증 상태: 화면 연결 저장 성공. 컴파일·단위 테스트·CI는 아직 수행하지 않았다. APK 패키징 및 실기기 QA 미수행.
