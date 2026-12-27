@@ -483,7 +483,11 @@ class ProfessionalReportInsightsTest {
             itemEvidence("ALC-16", "음주 동기와 상황", 3.0),
             itemEvidence("ALC-08", "조절 경험과 반복 패턴", 1.0),
             itemEvidence("ALC-09", "조절 경험과 반복 패턴", 2.0),
-            itemEvidence("ALC-17", "조절 경험과 반복 패턴", 1.0)
+            itemEvidence("ALC-17", "조절 경험과 반복 패턴", 1.0),
+            itemEvidence("ALC-11", "다음 날 영향과 생활 결과", 2.0)
+                .copy(metric = "OCCURRENCE_COUNT", selectedTexts = listOf("2~3회 있었다")),
+            itemEvidence("ALC-20", "다음 날 영향과 생활 결과", 1.0)
+                .copy(metric = "OCCURRENCE_COUNT", selectedTexts = listOf("한 번 있었다"))
         )
         val context = itemEvidence(
             "ALC-07", "조절 경험과 반복 패턴", null,
@@ -497,6 +501,12 @@ class ProfessionalReportInsightsTest {
         assertTrue(insight.personalAnswer.contains("계획한 기간보다 일찍 중단했다"))
         assertTrue(insight.comparison.contains("음주 동기와 상황"))
         assertTrue(insight.comparison.contains("조절 경험과 반복 패턴"))
+        assertTrue(insight.comparison.contains("약속·업무·관계"))
+        assertTrue(insight.comparison.contains("맡은 일·약속 수행"))
+        assertTrue(insight.comparison.contains("2~3회 있었다"))
+        assertTrue(insight.comparison.contains("서로 합산하거나 음주 빈도·수량과 같은 지표로 취급하지 않습니다"))
+        assertTrue(insight.measures.any { it.title == "생활 차질: 약속·업무·관계" })
+        assertTrue(insight.measures.any { it.title == "생활 차질: 맡은 일·약속 수행" })
         assertTrue(insight.personalAnswer != insight.comparison)
         assertTrue(insight.evidenceNote.contains("맥락 1개"))
     }
