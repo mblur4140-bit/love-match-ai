@@ -1714,7 +1714,8 @@ internal object OneStageScoring {
                 } else {
                     "선호 방향은 ${direction}이며, 평균 선호 신호는 ${signedMean}점입니다(-2~+2 척도)."
                 }
-                listOf(scene, preferenceDetail, context).joinToString(" ")
+                val evidenceDetail = "점수화된 ${evidenceCount}개 항목을 기준으로 산출했습니다."
+                listOf(scene, preferenceDetail, evidenceDetail).joinToString(" ")
             } else narrative
         }
 
@@ -1750,12 +1751,15 @@ internal object OneStageScoring {
             OneStageTestId.PSYCHOPATHY to "냉담성" -> "상대의 감정을 알아차리는 일과 그 감정에 맞춰 행동하는 일 사이에 간격이 생기기도 합니다."
             else -> "바로 행동할 수 있는 순간과 잠시 멈출 수 있는 순간에 선택이 달라집니다."
         } else null
-        // Keep the measured direction and answer-profile analysis in the professional report.
-        // The professional pattern insight carries the numeric distribution, so a second
-        // range sentence here would repeat the same evidence.
-        // The professional report adds measured distribution and variability detail;
-        // do not repeat the general report's fixed observation and everyday guidance.
-        return listOfNotNull("$scene $observation", livedDetail)
+        // The professional report already has its own measured distribution section.
+        // Keep this domain paragraph distinct from the general report: do not repeat its
+        // fixed observation or everyday context sentence.
+        val measuredDetail = if (test == OneStageTestId.PSYCHOPATHY) {
+            "점수화된 선택 항목 ${evidenceCount}개의 평균은 ${"%.2f".format(java.util.Locale.US, domain.meanSignal)}/4입니다."
+        } else {
+            "점수화된 자기보고 항목 ${evidenceCount}개의 평균은 ${"%.2f".format(java.util.Locale.US, domain.meanSignal)}/4입니다."
+        }
+        return listOfNotNull(measuredDetail, livedDetail)
             .joinToString(" ")
     }
 
