@@ -35,7 +35,7 @@ class OneStageNarrativeContextTest {
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
         assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
         assertTrue(result.professionalText.contains("주의 유지: 같은 기준으로 산출한 3개 지표는 0.00~4.00 범위"))
-        assertTrue(result.professionalText.contains("주의 유지의 점수화된 자기보고 항목 3개 평균은 1.33/4입니다."))
+        assertTrue(result.professionalText.contains("주의 유지 영역의 평균은 1.33/4입니다. 산출에는 점수화된 자기보고 항목 3개가 포함됐습니다."))
         assertFalse(result.professionalText.contains("실행 부담은 낮은 편이에요."))
         assertFalse(result.professionalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertEquals(1, Regex("주의 유지: 같은 기준으로 산출한").findAll(result.professionalText).count())
@@ -113,7 +113,7 @@ class OneStageNarrativeContextTest {
         assertTrue(result.generalText.contains("상대의 감정 신호를 알아차리고 반응하는 과정이 비교적 자연스럽게 나타납니다."))
         assertTrue(result.generalText.contains("대화의 오해를 줄이는 데 보탬"))
         assertFalse(result.generalText.contains("잠시 확인하고 묻는 행동이 관계를 이해하는 데 도움이 될 수 있습니다."))
-        assertTrue(result.professionalText.contains("냉담성의 점수화된 선택 항목 3개 평균은 0.00/4입니다."))
+        assertTrue(result.professionalText.contains("냉담성 영역의 평균 신호는 0.00/4입니다(3개 점수화 선택 항목)."))
         assertFalse(result.professionalText.contains("타인의 감정 신호에 거리를 두는 반응 경향은 뚜렷하지 않았습니다."))
     }
 
@@ -417,6 +417,7 @@ class OneStageNarrativeContextTest {
                 question.choices.indices.maxByOrNull { question.choices[it].signal } ?: -1
             }
             val result = OneStageScoring.analyze(test, questions, answers)
+            val professionalOpenings = mutableListOf<String>()
             domains.forEach { (domain, expectedPair) ->
                 val (heading, scene) = expectedPair
                 val section = "${heading}에서는\n$scene"
@@ -424,16 +425,24 @@ class OneStageNarrativeContextTest {
                     result.generalText.contains(section))
                 assertTrue("${test.name}/$domain: professional section heading missing",
                     result.professionalText.contains("${heading}에서는\n"))
-                val professionalLead = when (test) {
-                    OneStageTestId.NBTI -> "${heading}의 선호 방향은"
-                    OneStageTestId.PSYCHOPATHY -> "${domain}의 점수화된 선택 항목"
-                    OneStageTestId.ADHD -> "${domain}의 점수화된 자기보고 항목"
-                }
+                val professionalSection = result.professionalText
+                    .substringAfter("${heading}에서는\n")
+                    .substringBefore("\n\n")
+                val professionalOpening = professionalSection.substringBefore(". ")
                 assertTrue("${test.name}/$domain: professional evidence opening missing",
-                    result.professionalText.contains(professionalLead))
+                    professionalOpening.isNotBlank())
+                assertFalse("${test.name}/$domain: repeated generic evidence template",
+                    professionalOpening.startsWith("${domain}의 점수화된 자기보고 항목") ||
+                        professionalOpening.startsWith("${domain}의 점수화된 선택 항목"))
+                professionalOpenings += professionalOpening
                 assertFalse("${test.name}/$domain: professional report repeats the general scene",
                     result.professionalText.contains(section))
             }
+            assertEquals("${test.name}: professional evidence openings should vary by domain",
+                domains.size, professionalOpenings.distinct().size)
+            val openingLengths = professionalOpenings.map { it.length }
+            assertTrue("${test.name}: professional sentence rhythm should include different lengths",
+                openingLengths.maxOrNull()!! - openingLengths.minOrNull()!! >= 8)
         }
     }
 
