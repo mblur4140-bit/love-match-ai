@@ -23225,3 +23225,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: 1b966f20274de67b52f90504de2d8a12553f0e7c.
 - 결과 커밋 SHA: 0bd6afc4a91a972919f0b1366f85b09bfd3d686d.
 - 검증 상태: 소스 변경 저장 및 재조회 전 단계. 전체 단위 테스트/CI 재실행 대기. APK 패키징 및 실기기 QA 미수행.
+
+
+### 2026-12-28 04:45:51 KST — 보관 스냅샷 JSON 단위 테스트에 실제 JSON 구현 제공
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 내 리포트 보관함의 저장 스냅샷.
+- 대형 기능 모듈: ArchivedAssessmentReport JSON 직렬화·역직렬화 회귀 검증.
+- 작은 세부 모듈: app 모듈의 testRuntimeClasspath 및 AssessmentArchiveEvidenceTest.
+- 변경 파일: app/build.gradle.kts.
+- 변경 이유: archive JSON 회귀 테스트 두 건이 Android 로컬 단위 테스트의 org.json mock 구현에서 RuntimeException으로 실패했다. 실제 JSON 변환 동작을 검증하도록 테스트 런타임에 순수 JVM org.json 구현을 제공한다.
+- 변경 내용: 테스트 전용 의존성 org.json:json:20240303을 추가했다. 앱 런타임 의존성이나 Android의 실제 저장·암호화 동작은 변경하지 않았다.
+- 기준 커밋 SHA: 0bd6afc4a91a972919f0b1366f85b09bfd3d686d.
+- 결과 커밋 SHA: 2c7ca6c83460404d820455cdf9cfa6a0dff56bd1.
+- 검증 상태: Gradle 설정 변경 저장. 실제 archive round-trip 및 전체 단위 테스트/CI 재실행 대기. APK 패키징 및 실기기 QA 미수행.
