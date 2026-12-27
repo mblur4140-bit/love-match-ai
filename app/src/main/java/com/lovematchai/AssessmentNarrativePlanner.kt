@@ -398,10 +398,10 @@ internal object AssessmentNarrativeInsightComposer {
         ) return null
 
         val specs = listOf(
-            "갑작스러운 신체·감정 반응" to 7,
+            "갑작스러운 신체·감정 반응" to 6,
             "신체감각 해석과 재발 걱정" to 6,
             "회피와 안전 행동" to 6,
-            "회복과 일상 영향" to 5
+            "회복과 일상 영향" to 4
         )
         val patterns = AssessmentPatternAnalyzer.analyze(profile).facets
         data class OrdinalFacet(
@@ -435,12 +435,9 @@ internal object AssessmentNarrativeInsightComposer {
             } ?: return null
             if (pattern.hasOpposingResponses) return null
             val sorted = signals.sorted()
-            val middle = sorted.size / 2
-            val median = if (sorted.size % 2 == 1) {
-                sorted[middle]
-            } else {
-                (sorted[middle - 1] + sorted[middle]) / 2.0
-            }
+            // Use the lower median category; averaging ordinal category codes
+            // would imply equal distances between unequal monthly-frequency bands.
+            val median = sorted[(sorted.size - 1) / 2]
             OrdinalFacet(facet, signals, median)
         }
 
