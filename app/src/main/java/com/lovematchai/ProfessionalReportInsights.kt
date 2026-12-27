@@ -489,7 +489,7 @@ internal object ProfessionalReportInsightBuilder {
                     "이 질문에 직접 연결된 점수화 근거가 ${evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
                 else -> when (index) {
                     0 -> personalProfile(record, relevantMeasures, scoredItems, answeredItems)
-                    1 -> personalContrast(record, relevantMeasures, expectedIds)
+                    1 -> personalQuestionSummary(record, relevantMeasures, scoredItems, answeredItems)
                     else -> personalApplication(record, spec.applicationFocus, relevantMeasures, scoredItems)
                 }
             }
@@ -588,6 +588,29 @@ internal object ProfessionalReportInsightBuilder {
             base,
             distribution?.let { "이번 기록의 응답 분포에서는 $it" },
             contextDetail
+        ).joinToString(" ")
+    }
+
+    private fun personalQuestionSummary(
+        record: ArchivedAssessmentReport,
+        measures: List<ProfessionalReportMeasure>,
+        scoredItems: List<ArchivedAnswerEvidence>,
+        answeredItems: List<ArchivedAnswerEvidence>
+    ): String {
+        val introduction = when (record.route) {
+            114 -> "네 선호 축은 서로 다른 차원이므로 각 축의 위치와 응답 분포를 따로 읽습니다."
+            115, 116 -> "각 실행·대인 행동 영역은 독립된 측정값으로 확인하며 하나의 종합 점수로 합치지 않습니다."
+            122 -> "관계 불안과 친밀감 회피는 서로 독립된 두 축으로 확인합니다."
+            else -> "질문에 연결된 측정 영역별 결과를 해당 척도와 기간 안에서 나누어 읽습니다."
+        }
+        val readings = measures.joinToString(" · ") { "${it.title}: ${it.value}" }
+        val distribution = responseDistributionSummary(scoredItems)
+        val context = selectedContextDetail(record.route, 1, answeredItems)
+        return listOfNotNull(
+            introduction,
+            readings.takeIf { it.isNotBlank() }?.let { "이번 질문의 영역별 결과는 $it 입니다." },
+            distribution?.let { "응답 분포는 $it" },
+            context
         ).joinToString(" ")
     }
 
@@ -811,6 +834,7 @@ internal object ProfessionalReportInsightBuilder {
     ): String? {
         val id = when (route to questionIndex) {
             127 to 0 -> "ALC-04"
+            127 to 1 -> "ALC-07"
             131 to 1 -> "BIP-17"
             else -> return null
         }
@@ -831,6 +855,7 @@ internal object ProfessionalReportInsightBuilder {
                     else "함께 선택한 음주 상황은 ${selected.joinToString("·")}입니다. 이는 상황에 관한 자기보고이며 음주의 원인을 확정하지 않습니다."
                 }
             }
+            "ALC-07" -> "음주를 줄이거나 쉬려는 시도에 관해 '${choices.joinToString("·")}'을 선택했습니다. 이는 시도와 지속 여부에 대한 자기보고이며 조절 능력이나 진단을 단정하지 않습니다."
             "BIP-17" -> when {
                 choices.any { it.contains("같은 시기에 함께") } ->
                     "기분·에너지 변화가 같은 시기에 함께 나타났다고 선택했습니다. 이는 시기 관계에 관한 회상이며 각 변화의 시작·종료 시점을 확정하지 않습니다."
