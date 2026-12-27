@@ -18478,3 +18478,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `9729ed0c51d02bb2d4bfb31f19a2abdcdfbab365`.
 - 결과 커밋 SHA: `bd2669a579f74f86392dfd99d6f0a0cff3830306`.
 - 검증 상태: 상태 문서 저장 성공. CI 및 기기 렌더링 대기.
+
+
+## 2026-12-27T11:56:03+09:00 KST — 리포트 시그니처 카드 재개 포인터 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 작업 재개 인덱스
+- 대형 기능 모듈: ACTIVE 21개 리포트 디자인 개선 재개
+- 작은 세부 모듈: docs/RESUME.md 시그니처 카드 포인터
+- 변경 파일: `docs/RESUME.md`
+- 사용자 요청/이유: 다음 작업에서 첫 화면 시그니처 배경 디자인 변경과 검증을 즉시 이어간다.
+- 변경 내용: 공통 히어로 카드 구현, 적용 범위, 데이터 경계, 최신 소스 커밋, CI 및 기기 검증 다음 단계를 기록했다.
+- 기준 HEAD SHA: `c02c9197930d7902e8c9bedd282f29094ca91b27`.
+- 결과 커밋 SHA: `31769221e3445c63bcb6ac95681f6cd5765b5997`.
+- 검증 상태: 재개 포인터 저장 성공. CI 대기.
