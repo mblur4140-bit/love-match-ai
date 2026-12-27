@@ -21652,3 +21652,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 임시 `showStandardStreams = true` 테스트 로깅 블록을 제거해 기존 Gradle 설정으로 복원했다. APK task는 실행하지 않는다.
 - 결과 커밋: `5a7c4a7abbb64c9fd7c71ef0a7366742d7365fbd`.
 - 검증 상태: 설정 복원 저장 완료. 최신 HEAD CI 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:52:47 KST — 보고서의 답변 과정 부제 제거 및 발달 근거 표현 정리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), Draft 18개 검사 일반·전문 본문.
+- 대형 모듈: DraftAssessmentScoring generalNarrative / professionalNarrative.
+- 작은 세부 모듈: 보고서 subtitle 정제, 자폐 발달 맥락 저근거 문장.
+- 이유: 최신 42개 출력 감사에서 제목 아래에 `떠올리며 답하기`가 그대로 표시되어 이미 검사를 마친 독자에게 질문·응답 과정을 다시 지시하는 메타 표현이 남아 있었다. 자폐 발달 이력 문장도 `두 문항의 응답만으로`라고 질문/응답을 직접 언급했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `bd6457193ece5735b9198fcaa9fd2f1ea92a6605`.
+- 변경: `reportSubtitle`에서 `떠올리며 답하기`/`에 대해 답하기`를 제거하고 유의미한 기간·맥락 설명만 남긴다. 짧고 의미 없는 `평소 자신` 부제는 출력하지 않는다. 자폐 저근거 안내는 `두 가지 근거만으로`로 표현한다. 모든 instruction 기반 부제에서 `답하기`가 일반·전문 리포트에 노출되지 않는 회귀 테스트를 추가했다. 질문 화면의 실제 안내 문구는 변경하지 않았다.
+- 생산 코드 커밋: `2dd618dea49b9ab988a42c11d16e867e5e96c4cd`; 테스트 커밋: `06d42c50d04f808cb814a9e52107700fd7c7085a`.
+- 검증 상태: 최신 HEAD CI 대기. 임시 42개 감사 harness는 본문 2차 검수와 grouped facet 대비 검증 후 제거할 예정. APK 패키징 미실시.
