@@ -540,12 +540,18 @@ class DraftAssessmentBankTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
         val discomfortScene = "상대의 감정이 낯설거나 부담스럽게 느껴질 때는,"
         val copingScene = "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
+        val professionalDiscomfortScene =
+            "상대의 감정이 낯설거나 부담스럽게 느껴질 때의 경험을 살펴봅니다."
+        val professionalCopingScene =
+            "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때의 경험을 살펴봅니다."
 
+        assertEquals("General report must retain its two assessment-specific scenes",
+            1, result.generalText.split(discomfortScene).size - 1)
+        assertEquals(1, result.generalText.split(copingScene).size - 1)
+        assertEquals("Professional report must introduce each complete scene once",
+            1, result.professionalText.split(professionalDiscomfortScene).size - 1)
+        assertEquals(1, result.professionalText.split(professionalCopingScene).size - 1)
         listOf(result.generalText, result.professionalText).forEach { report ->
-            assertEquals("The discomfort domain scene must appear once per report",
-                1, report.split(discomfortScene).size - 1)
-            assertEquals("The coping-resource domain scene must appear once per report",
-                1, report.split(copingScene).size - 1)
             assertTrue(report.contains("공감 상황의 불편감에서는"))
             assertTrue(report.contains("공감 상황의 감정 구분·대처 자원에서는"))
             assertFalse(report.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
