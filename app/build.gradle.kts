@@ -110,3 +110,10 @@ tasks.register("verifyReleaseAdMobConfiguration") {
 tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     dependsOn("verifyReleaseAdMobConfiguration")
 }
+
+// App page: N/A — temporary CI stdout visibility for report text audit; remove after capture.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    testLogging {
+        showStandardStreams = true
+    }
+}
