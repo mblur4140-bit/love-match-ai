@@ -623,7 +623,9 @@ class NeonAssessmentDesignTest {
                         "응답 문항 · ${domain.answered}/${domain.total}"
                     ),
                     commonLines = listOf("$metric · $meaning"),
-                    signal = domain.meanScore
+                    signal = domain.meanScore,
+                    ordinalSignal = if (route in setOf(120, 121, 123, 125, 126, 127, 128, 129, 130, Theme2Routes.BPD_TEST))
+                        ordinalDraftDomainMedian(domain) else null
                 )
             }
             val record = ArchivedAssessmentReport(
@@ -656,6 +658,11 @@ class NeonAssessmentDesignTest {
             alcohol.result.domains.filter { it.metric == EvidenceMetric.FREQUENCY &&
                 it.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE
             }.all { ordinalDraftDomainMedian(it) != null })
+
+        val eating = buildReport(128)
+        assertTrue("eating ordinal frequency profile must not be averaged into an interval index",
+            reportDraftIndexGroups(eating.record).isEmpty())
+        assertTrue(reportOrdinalSignals(eating.record).isNotEmpty())
 
     }
 
