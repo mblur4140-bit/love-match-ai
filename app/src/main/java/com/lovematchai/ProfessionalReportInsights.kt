@@ -694,7 +694,15 @@ internal object ProfessionalReportInsightBuilder {
             }?.let {
                 "지속 기간·주변 관찰·생활 영향은 서로 다른 단위이므로 각각 별도로 확인합니다: $it. 이 값들을 하나의 점수나 순위로 합치지 않습니다."
             }
-            return listOfNotNull(temporalContext, comparison, occurrenceSummary, bipolarSummary).joinToString(" ")
+            val autismContext = if (record.route == 135) measures.filter {
+                it.evidenceIds.any { id -> id in setOf("AUT-15", "AUT-16") }
+            } else emptyList()
+            val autismSummary = autismContext.takeIf { it.isNotEmpty() }?.joinToString(" · ") {
+                "${it.title}: ${it.value}"
+            }?.let {
+                "발달 시기와 여러 환경에서의 반복 여부는 별도 자기보고로 확인합니다: $it. 회상 응답만으로 발달 이력이나 진단을 확정하지 않습니다."
+            }
+            return listOfNotNull(temporalContext, comparison, occurrenceSummary, bipolarSummary, autismSummary).joinToString(" ")
         }
         val hasStoredIds = record.sections.any { it.evidenceIds.isNotEmpty() }
         val grouped = record.sections.mapNotNull { section ->
@@ -849,7 +857,28 @@ internal object ProfessionalReportInsightBuilder {
                 )
             }
         } else emptyList()
-        return aggregated + separateAlcoholCounts + separateAlcoholNextDayItems + separateBipolarItems
+        val separateAutismContext = if (record.route == 135) {
+            val labels = mapOf(
+                "AUT-15" to "어린 시절부터 이어진 특성",
+                "AUT-16" to "여러 생활 환경에서 반복된 특성"
+            )
+            direct.filter { it.questionId in labels.keys && it.questionId in expectedIds }.mapNotNull { item ->
+                val score = item.interpretedScore ?: return@mapNotNull null
+                val title = labels[item.questionId] ?: return@mapNotNull null
+                val selected = item.selectedTexts.firstOrNull()?.takeIf(String::isNotBlank)
+                ProfessionalReportMeasure(
+                    title = title,
+                    value = selected?.let { "응답 범주: $it" } ?: "응답 범주 ${score.toInt()} / 4",
+                    detail = "AGREEMENT · PATTERN_ENDORSEMENT · ${item.timeframe} · 단일 발달 맥락 응답이며 진단 근거로 단독 사용하지 않음",
+                    kind = ProfessionalMeasureKind.ORDINAL,
+                    ordinal = score.toInt(),
+                    evidenceIds = listOf(item.questionId),
+                    comparisonKey = null,
+                    numericValue = null
+                )
+            }
+        } else emptyList()
+        return aggregated + separateAlcoholCounts + separateAlcoholNextDayItems + separateBipolarItems + separateAutismContext
     }
 
     private fun comparisonMeasures(
@@ -864,6 +893,7 @@ internal object ProfessionalReportInsightBuilder {
             val separateOccurrenceIds = when (record.route) {
                 127 -> setOf("ALC-11", "ALC-20")
                 131 -> setOf("BIP-13", "BIP-14", "BIP-15", "BIP-24")
+                135 -> setOf("AUT-15", "AUT-16")
                 else -> emptySet()
             }
             return measures.filter {
