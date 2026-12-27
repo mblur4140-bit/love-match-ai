@@ -1199,4 +1199,30 @@ class AssessmentEvidenceTagsTest {
 
         assertTrue(report.contains("선호의 큰 방향은 유지되지만"))
     }
+
+    @Test fun allScoredDraftDomainTitlesResolveToSpecificNarrativeScenes() {
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                rule.options.indices.maxByOrNull { index ->
+                    val raw = rule.options[index].score ?: Int.MIN_VALUE
+                    if (raw == Int.MIN_VALUE) raw
+                    else if (rule.polarity == DraftScorePolarity.REVERSE) 4 - raw else raw
+                } ?: -1
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            result.domains.filter { it.meanScore != null }.forEach { domain ->
+                val marker = "${domain.domain}에서는\\n"
+                assertTrue("${test.title}: missing narrative heading ${domain.domain}", result.generalText.contains(marker))
+                assertTrue("${test.title}: missing professional heading ${domain.domain}", result.professionalText.contains(marker))
+                val generalLead = result.generalText.substringAfter(marker).lineSequence().firstOrNull().orEmpty()
+                val professionalLead = result.professionalText.substringAfter(marker).lineSequence().firstOrNull().orEmpty()
+                assertFalse("${test.title}/${domain.domain}: generic scene fallback in general report",
+                    generalLead.startsWith("일상의 여러 장면을 이어서 살펴보면,"))
+                assertFalse("${test.title}/${domain.domain}: generic scene fallback in professional report",
+                    professionalLead.startsWith("일상의 여러 장면을 이어서 살펴보면,"))
+            }
+        }
+    }
+
 }
