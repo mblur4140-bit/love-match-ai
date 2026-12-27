@@ -322,7 +322,7 @@ internal object ProfessionalReportQuestionCatalog {
         116 to listOf(
             ids("PSY-", 1..35),
             ids("PSY-", 1..21, 28..33),
-            ids("PSY-", 8..14, 22..27, 30..35)
+            ids("PSY-", 8..27, 30..35)
         ),
         118 to listOf(
             ids("MOOD-", 1..12, 14..19),
