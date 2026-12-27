@@ -29,8 +29,6 @@ import androidx.compose.ui.graphics.nativeCanvas
 import android.graphics.Paint
 import android.text.TextPaint
 import android.graphics.Typeface
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -369,26 +367,13 @@ internal fun NeonOrdinalCategoryMeter(value: Int, accent: Color) {
     }
 }
 
-/** Accessible data equivalent for the radar; Canvas labels alone are not sufficient for screen readers. */
-internal fun reportRadarContentDescription(signals: List<ReportResponseSignal>): String = buildString {
-    append("0–4 자기보고 응답 신호 레이더 도표. ")
-    signals.forEachIndexed { index, signal ->
-        append("${index + 1}번 ${signal.title}: ")
-        append(String.format(java.util.Locale.US, "%.2f", signal.mean))
-        append(" / 4, 점수화 항목 ${signal.answered}개. ")
-    }
-    append("도표의 다각형은 각 영역의 응답값 윤곽이며 영역 사이의 상관이나 인과를 뜻하지 않습니다.")
-}
-
 /** Actual self-report domain signals; displayed as response-scale values, never clinical cutoffs. */
 @Composable
 private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     val n=NeonAssessmentDesign
     if(signals.size<3) return
     val colors=signalColors
-    Canvas(Modifier.fillMaxWidth().height(232.dp).semantics {
-        contentDescription=reportRadarContentDescription(signals)
-    }) {
+    Canvas(Modifier.fillMaxWidth().height(232.dp)) {
         val radius=minOf(size.width*.265f,size.height*.315f)
         val center=Offset(size.width/2f,size.height/2f)
         fun vertex(index:Int,fraction:Float): Offset {
@@ -525,11 +510,6 @@ private fun NeonReportMetricTile(
             Text(detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
         }
     }
-    Text(
-        "도표의 번호는 아래 같은 번호의 영역 카드와 연결됩니다. 다각형은 각 영역 응답값의 윤곽입니다.",
-        color = n.muted, fontSize = 11.sp, lineHeight = 16.sp, textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
 }
 
 /** No score is synthesized for draft assessments, psychopathy, or absent legacy data. */
@@ -598,6 +578,12 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                         "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · 점수화 항목 ${scoredResponses}개")
                     // Domain means are independent measurements; do not draw synthetic links between them.
                     ResponseRadar(group.signals)
+                    Text(
+                        "번호는 아래 영역 카드와 연결됩니다. 다각형은 각 영역의 응답값 윤곽을 보여줍니다.",
+                        color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)
+                    )
                     group.signals.forEachIndexed { signalIndex, signal ->
                         NeonReportMetricTile(
                             index = signalIndex,
