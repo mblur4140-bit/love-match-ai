@@ -21666,3 +21666,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: `reportSubtitle`에서 `떠올리며 답하기`/`에 대해 답하기`를 제거하고 유의미한 기간·맥락 설명만 남긴다. 짧고 의미 없는 `평소 자신` 부제는 출력하지 않는다. 자폐 저근거 안내는 `두 가지 근거만으로`로 표현한다. 모든 instruction 기반 부제에서 `답하기`가 일반·전문 리포트에 노출되지 않는 회귀 테스트를 추가했다. 질문 화면의 실제 안내 문구는 변경하지 않았다.
 - 생산 코드 커밋: `2dd618dea49b9ab988a42c11d16e867e5e96c4cd`; 테스트 커밋: `06d42c50d04f808cb814a9e52107700fd7c7085a`.
 - 검증 상태: 최신 HEAD CI 대기. 임시 42개 감사 harness는 본문 2차 검수와 grouped facet 대비 검증 후 제거할 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:53:19 KST — 발견 매트릭스에 전문판 refactor 후 42개 출력 2차 감사 기록
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 리포트 감사 기준 문서.
+- 대형 모듈: 21개 검사별 특별 발견·근거·안전 경계 매트릭스.
+- 작은 세부 모듈: REPORT_DISCOVERY_MATRIX 5절의 42개 실제 출력 2차 감사 기록.
+- 사용자 요청/이유: 전문판 refactor 이후 새로 생성한 42개 본문을 검수한 결과와 후속 ordinal metric 수정, 합성 fixture 한계 및 화면 QA 미실시 상태를 검사별 매트릭스에 보존한다.
+- 수정 파일: docs/REPORT_DISCOVERY_MATRIX.md.
+- 기준 SHA: 03a9bb62d74820d45adf5c51e702f750e5c5f59b.
+- 변경: run 3987/3988 성공 근거, Draft 전문판 metric/meaning별 근거량과 중앙 범주/평균 분리, route 120/127/128 ordinal 수정, 저근거 label, 42개 출력의 합성 fixture 한계 및 Android 화면 미검증을 5절에 추가했다. 기존 1차 감사 이력은 보존했다.
+- 결과 커밋: 0fd1fbb493bca9b5b02e6d07a058391bf66a0fa8.
+- 검증 상태: 문서 저장 완료. 최신 HEAD CI 예정. APK 패키징/실기기 QA 미실시.
