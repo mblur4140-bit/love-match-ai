@@ -17822,3 +17822,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `232c94e9fcd30f35b46b3bc6010d403d2877d1c1`.
 - 결과 커밋 SHA: `a8279ebf4c822dda2b48e6504c3bca1aea3db121`.
 - 검증 상태: 변경 반영 커밋을 생성했다. 단위 테스트/CI는 아직 실행·확인하지 않았다. 기존 #3298의 2개 테스트 실패는 별도 해결이 필요하다.
+
+
+## 2026-12-27T10:56:30+09:00 KST — 검사별 읽기 프레임 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트
+- 대형 기능 모듈: ACTIVE 추가 18개 검사 리포트 설계
+- 작은 세부 모듈: DraftAssessmentBankTest.firstDraftReportGroupUsesAssessmentSpecificReadingFrames
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`
+- 사용자 요청/이유: 첫 검사군 3종에 반영한 검사별 구성과 전문 측정 설명이 실제 생성 결과에 유지되는지 검증한다.
+- 변경 내용: 우울감·기분 변화(118), 불안·걱정(119), 외상 후 스트레스 반응(130)의 일반 해석 초점과 전문 측정 구조 문구를 확인하는 회귀 테스트를 추가했다. 각 검사에서 일반·전문 본문이 구분되는 조건도 유지한다.
+- 기준 HEAD SHA: `a8279ebf4c822dda2b48e6504c3bca1aea3db121`.
+- 결과 커밋 SHA: `1db26cfee5c2ec22148366e2f268c508748d46cb`.
+- 검증 상태: 테스트 소스 변경 반영. CI 실행·결과 확인 전.
