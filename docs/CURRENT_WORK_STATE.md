@@ -1486,3 +1486,20 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 기준 코드와 CI: 이 테스트 파일은 기준 HEAD `57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a`의 전체 테스트에 포함되며 Theme 2 validation run `52091272264` completed/success.
 - 판정: OneStage 3개 검사별 문장·발견 회귀 테스트는 이미 구체적으로 존재한다. 같은 테스트를 중복 추가하지 않는다. 남은 작업은 테스트 통과만으로 최종 문장 승인으로 간주하지 않고, 21개 전체 실제 출력의 특별 발견과 그래프-본문 정합성을 읽어 검수하는 것이다.
 - 다음: Draft 18개 route quality helper가 보장하는 공통 문장 조건과 각 route별 특별 발견 테스트를 대조한 뒤, 42개 출력 중 검증이 약한 문장 조합만 추가 fixture로 보완한다.
+
+
+### 14-95. 2026-12-27 19:06:45 KST — 벡터 그래프·소개 카드 회귀 테스트와 매트릭스 근거 참조 재대조
+
+- 앱 페이지: N/A — ACTIVE 21개 리포트 시각화 데이터 계약·검사별 테스트 인벤토리.
+- 실제 테스트 파일: app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt.
+- 확인한 그래프 회귀:
+  - everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean: Draft 그래프 신호가 실제 domain·metric·meaning·scored weight 및 가중 평균과 일치하는지 확인하고, ordinal/composite route의 mean 기반 신호를 제외한다.
+  - oneStageBehaviorDomainsRemainIndependentInProfessionalVisuals: ADHD·사이코패시 영역은 독립 그래프, NBTI는 4축 전용, Draft route 118은 다른 그래프 분류임을 확인한다.
+  - nbtiBalancedAxesAreNotForcedIntoATypeLetter: 근거가 중앙에 가까운 축을 대표 유형 글자로 강제하지 않는다.
+  - autismDevelopmentalContextAndFunctionalImpactRemainSeparateGraphGroups: 자폐 특성·발달 맥락·현재 기능 영향이 별도 그래프 그룹으로 유지된다.
+  - graphContrastCaptionIsSuppressedWhenNarrativeAlreadyComparesTheSameDomains: 본문이 동일 영역 대비를 설명하면 그래프 캡션 중복을 억제한다.
+  - 추가로 21개 검사별 artwork key 고유성, 검사 소개 headline/description 및 4개 정보 카드 존재를 검증한다.
+- 매트릭스 참조 검증: REPORT_DISCOVERY_MATRIX.md의 테스트·함수 참조 31개를 Draft/OneStage/Planner/Pattern/Graph 테스트 파일과 실제 소스에 대조했다. 18개 route quality 테스트, OneStage 17개 특화 테스트, 그래프·근거·안전·패턴 회귀가 실제 존재한다. emotionSkillGapNarrative는 planner 함수, contextTags는 데이터 필드로 확인했다. 문서에 남은 미확인 테스트 참조는 발견하지 않았다.
+- 판정: 그래프의 metric·meaning·weighted mean·축 분리·본문 대비 중복 억제는 자동 회귀 테스트로 보호된다. 다만 이는 Compose/Android 실제 렌더링, 축 라벨의 시각적 가독성, 카드 간격·스크롤·잘림 검증이 아니다.
+- 기준 소스/CI: NeonAssessmentDesignTest.kt SHA 159bf499a2a11a1a536cb0dae5fadfb74c70e23c; 전체 테스트는 기준 HEAD 57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a의 CI run 52091272264에서 success.
+- 다음: 기존 자동 테스트가 보호하는 범위를 중복 구현하지 않는다. 42개 일반·전문 실제 생성 문장을 검사별로 읽어 특별 발견이 충분히 구체적인지, 전문판이 추가 정보 가치를 주는지, 그래프가 본문 설명을 보완하는지 검수한다. 실제 모바일 화면 QA는 별도 미검증 상태로 유지한다.
