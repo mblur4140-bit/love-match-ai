@@ -19887,3 +19887,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `afdc66cf523b63dbf56e64a0d6c966df78ccde2d`.
 - 결과 커밋: `ee89e3d8e033a763668082a7797fe819b378af6e`.
 - 검증 상태: 문서 저장 확인. 최신 CI run `52073039031` 진행 중.
+
+
+
+## 2026-12-27 16:08:53 KST — RESUME Draft·OneStage 서술 감사 재개 포인터 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 품질 감사.
+- 세부 모듈: `docs/RESUME.md`의 Draft·OneStage 서술 중복 감사 포인터.
+- 사용자 요청/이유: 새 대화/접속 후에도 가장 최근 리포트 수정과 정확한 CI 상태를 빠르게 이어간다.
+- 변경: CURRENT_WORK_STATE 14-71 참조, Draft 도입부 및 route 135 보완, OneStage 전문 서술 차별화, CI run 상태와 다음 42개 감사 작업을 기록했다.
+- 기준 HEAD: `ee89e3d8e033a763668082a7797fe819b378af6e`.
+- 결과 커밋: `1d322a1ba83028207d6c43eea42bd6a84abf746f`.
+- 검증 상태: 문서 저장 확인. CI 진행 중.
