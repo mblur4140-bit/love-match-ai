@@ -19253,3 +19253,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: dbf7c4e44cbe31e3f55c02de7fd7aa1c6adc1b69.
 - 문서 커밋: 94ef3f9e62c1f35e855e8a736c8015b020885719.
 - 검증: 파일 반영 확인. 이 문서 커밋의 push CI 결과는 후속 확인 필요.
+
+
+## 2026-12-27T13:38:00+09:00 KST — 감정 이해-표현 간격 테스트 실패 원인 조사 및 보정 상태 기록
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 검사 허브·추가 검사 결과(11)·내 리포트 보관함(11).
+- 대형 기능 모듈: 감정 검사 일반/전문 리포트의 내면 이해-대인 전달 간격 발견 검증.
+- 작은 세부 모듈: AssessmentNarrativePlannerTest.emotionUnderstandingAndInterpersonalExpressionGapIsGroundedAndThresholded.
+- 변경 파일: docs/CURRENT_WORK_STATE.md.
+- 조사 결과: #3489/#3490의 단일 실패는 제품 로직이 아니라 테스트 헬퍼가 EMO-13~20 ID 숫자를 facet 내 순번으로 오인해 외부 영역 답변을 모두 미응답 처리한 데서 발생했다. 최신 테스트 파일에는 domain별 ordinal map 보정과 실제 DraftAssessmentEngine.analyze 일반/전문 본문 assertion이 이미 반영되어 있음을 확인했다.
+- 수정/검증 상태: 보정 커밋 5831eddcaa958b5e7f73ff5a0b2bd675f02fd2df의 #3498은 마지막 확인 시 in_progress. 성공 확인 전 미완료로 취급한다.
+- 기준 HEAD: 067bc9cc548d9099f1fa58d506cbd494761fc1c6.
+- 상태 문서 커밋: 7e5224943dacbadcd9ebe550b5d9a685f1af1f9d.
+- 검증: 실패 로그와 현재 테스트 소스를 대조했다. 현재 보정 커밋 CI는 미완료. 앱 실행/실기기 검증 미수행.
