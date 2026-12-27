@@ -17040,3 +17040,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `06007a4deb51aa7b208be92ed849e29773454f05`.
 - 결과 커밋 SHA: `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`.
 - 검증 상태: 그래프 테스트 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 이전 graph test SHA `f5b7db863374bccf640a1269a5b5781d43ab9ac0`의 #3140은 마지막 확인 시 in_progress였다.
+
+
+## 2026-12-27 09:17:53.237+09:00 KST — ACTIVE Draft 18종 그래프 metric·meaning·가중 평균 전수 회귀 테스트
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE Draft 18개 검사 결과·내 리포트 그래프
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonAssessmentDesignTest.everyDraftReportGraphPreservesScoredDomainMetricMeaningAndWeightedMean
+- 사용자 요청/이유: 모든 리포트의 벡터 그래프가 실제 측정 metric·meaning을 섞지 않고, 점수화된 응답 수만 반영하는지 전수 검증한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용: DraftAssessmentBank.publicRoutes의 18개 전체를 실제 DraftAssessmentEngine으로 분석하고 ArchivedAssessmentReport를 구성해 reportDraftIndexGroups를 검증하는 표준 회귀 테스트를 추가했다. 각 검사에서 그래프 신호 집합이 scoreable domain과 정확히 일치하는지, metric·meaning 그룹이 보존되는지, 신호 가중치가 scoredCount와 일치하는지, 그룹 평균이 점수화 응답 수 가중 평균과 일치하는지 확인한다. context-only·safety 항목은 미점수 상태로 두어 그래프에 들어가지 않음을 검증한다. route122·AUTISM의 독립 축 특수 처리도 전체 루프에 포함된다.
+- 기준 HEAD SHA: `b8f8517a14c2ebd74ca405081bb81d7ba8634714`.
+- 결과 커밋 SHA: `089a26ff0aedbb2171cfec97d223f8e8c21c971e`.
+- 검증 상태: 전수 그래프 회귀 테스트 추가 완료. 결과 SHA의 push CI는 아직 확인 전이다. route120/127 개별 그래프 테스트 SHA `f5b7db863374bccf640a1269a5b5781d43ab9ac0`의 #3140은 마지막 확인 시 in_progress였다.
