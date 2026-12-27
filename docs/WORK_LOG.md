@@ -21101,3 +21101,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `0228344b8e976bd2f12320494b5b5dbab5d9f5d0`.
 - 결과 커밋: `ba6fe359ee89d6e4d6b11f657bea1c57cdb5b308`.
 - 검증 상태: 설정 저장 확인. 이 커밋의 CI 결과 및 42개 출력 검수는 미확인. APK 패키징은 수행하지 않는다.
+
+
+### 2026-12-27 21:28 KST — 42개 리포트 감사 출력 harness의 CI 표시 방식 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 임시 테스트 감사 출력 및 Gradle 테스트 로깅, 제품 UI 미변경.
+- 세부 모듈: `ReportTextAuditDumpTest.dumpRepresentativeReportsForAllTwentyOneAssessments`, `app/build.gradle.kts`.
+- 사용자 요청/이유: 21개 검사 일반·전문 42개 실제 생성 문장을 검사별로 검수하기 위해 CI 출력 harness를 실행한다.
+- 실패 및 원인: CI run `3881`(run ID `52108042415`, HEAD `94c1c6a2295bd70c8e3e43ce1475f61c2de28827`)에서 543개 중 임시 감사 테스트 1개가 실패했다. Kotlin 컴파일과 다른 542개 테스트는 완료됐으며, 실패 위치는 테스트 마지막의 의도적 `AssertionError`였다. 이는 제품 서술 생성 실패가 아니라 감사 출력 전달 방식의 오류다. 로그에는 전체 문장이 출력되지 않았다.
+- 변경: 임시 테스트를 의도적 실패 대신 `println` 출력 후 정상 종료하도록 변경했다. 기존 표준출력 노출 설정은 유지하고 중복으로 추가된 두 번째 설정 블록을 제거했다. 첫 번째 임시 설정만 남겼다. 앱 생산 코드·문항·채점·개인 데이터는 변경하지 않았다.
+- 결과 커밋: 감사 테스트 출력 변경은 직후 설정 커밋 `e8914cad000c0c5279a7953b18609e60fd9e4a2d`에 포함된 HEAD에서 확인. 이 HEAD의 CI run `3883`(run ID `52108327379`)은 현재 진행 중이며 결과 미확인.
+- 다음: run 3883 완료 후 로그에서 42개 본문을 추출해 검사별 특별 발견·일반/전문 차별성·근거 경계 검수. 출력 검수 완료 후 임시 테스트와 표준출력 설정을 제거하고 전체 테스트 CI를 재실행한다.
+- 검증 상태: 코드 저장 확인. 42개 문장 검수 미완료, 최신 CI 미완료, APK/Android 화면 QA 미실시.
