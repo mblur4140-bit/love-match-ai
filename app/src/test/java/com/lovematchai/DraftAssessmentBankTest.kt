@@ -546,8 +546,8 @@ class DraftAssessmentBankTest {
         val cases = listOf(
             ContextCase(130, "TR-00", "경험의 사건 맥락", "사건 맥락 항목"),
             ContextCase(129, "PAN-16", "촉발 요인", "촉발 요인과 당시의 신체·생활 상태"),
-            ContextCase(129, "PAN-17", "반응이 가장 강해지기까지 걸린 시간", "반응이 가장 강해지기까지 걸린 시간"),
-            ContextCase(127, "ALC-04", "특정 음주 상황에 관한 맥락 정보", "특정 음주 상황에 관한 맥락 정보"),
+            ContextCase(129, "PAN-17", "최고조까지 걸리는 시간", "최고조까지 걸리는 시간"),
+            ContextCase(127, "ALC-04", "음주 상황을 이해하는 보조 정보", "음주 상황을 이해하는 보조 정보"),
             ContextCase(127, "ALC-07", "줄이거나 쉬려는 실행은 확인되지 않았어요", "줄이거나 쉬려는 실행 시도는 확인되지 않았습니다")
         )
         cases.forEach { case ->
@@ -1226,7 +1226,7 @@ class DraftAssessmentBankTest {
         assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
         assertTrue(result.generalText.contains("점수화된 근거가 뒷받침하는 범위 안에서 이해해 주세요."))
         assertTrue(result.professionalText.contains(
-            "점수화되지 않은 1개 항목은 평균에서 제외했습니다."
+            "점수화되지 않은 1개 항목은 점수 산출에서 제외했습니다."
         ))
     }
 
