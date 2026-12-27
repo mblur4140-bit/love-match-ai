@@ -17507,3 +17507,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `aa981943643a687e5e7e7be42541d128c5f8816f`.
 - 결과 커밋 SHA: `f2073ca14c3f6852ab7dc5299794b04fda87afe7`.
 - 검증 상태: GitHub 저장 확인. 단위 테스트 추가 및 해당 결과 CI 검증은 아직 수행 전이다. 운영 DB 변경, APK 빌드 및 실기기 확인은 수행하지 않았다.
+
+
+## 2026-12-27 10:22:33.536 KST — 광고 정책 RPC 만료 토큰 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 광고 런타임 RPC 인증 재시도 단위 테스트
+- 대형 기능 모듈: SupabaseConnection 인증 세션 갱신
+- 작은 세부 모듈: SupabaseConnection.authorizedRequest, AssessmentReportAdGateTest
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentReportAdGateTest.kt`
+- 사용자 요청/이유: 광고 런타임 정책 조회의 만료 세션 재시도 경로가 회귀하지 않도록 검증한다.
+- 변경 내용: 만료 access token의 첫 401 이후 refresh 콜백이 한 번 호출되고 새 토큰으로 재요청되어 200을 받는 테스트, 정상 200에서는 refresh가 호출되지 않는 테스트를 추가했다.
+- 기준 HEAD SHA: `7b0a15c13248be62f806d1514d0a61d225b55b12`.
+- 결과 커밋 SHA: `306e82fcaa2bbc80181ae9eaf6cfc9e1097a4858`.
+- 검증 상태: 테스트 소스 저장 확인. CI 실행 결과 대기 중. 실제 네트워크 RPC, 운영 DB 변경, APK 빌드 및 실기기 확인은 수행하지 않았다.
