@@ -23639,3 +23639,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `d838bedac86642aa15f15d892dce6aca79dff212`.
 - 결과 문서 커밋 SHA: `e5645ba412c62beb419e8caca557c732e019a06a`.
 - 검증 상태: 코드와 공개 근거 명세 동기화 저장 완료. CI 대기. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:20:59 KST — 음주 상황·양극성 변화 시기 선택값을 Q&A 문장에 반영
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 음주 습관·생활 영향 / 양극성 기분 변화 검사 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A의 선택 맥락 개인화
+- 작은 세부 모듈: `selectedContextDetail`, `personalProfile`, `personalContrast`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문별 실제 선택 내용이 저장되어도 답변에 사용되지 않던 문제를 수정해, 질문이 묻는 상황과 시기 맥락을 개인 답변에서 읽을 수 있도록 한다.
+- 변경 내용: 음주 Q1은 비점수화 ALC-04의 선택 상황을 답변에 반영하되 원인으로 단정하지 않는다. 양극성 Q2는 비점수화 BIP-17의 동시/분리 시기 선택을 본인 내부 비교 설명에 반영하되 개별 변화의 시작·종료 시점이나 진단을 확정하지 않는다. 맥락 선택은 점수·측정 카드에 합산하지 않는다.
+- 기준 커밋 SHA: `d838bedac86642aa15f15d892dce6aca79dff212`.
+- 결과 소스 커밋 SHA: `a7dad3fb61a075a059331d7050e341865dd0d152`.
+- 결과 테스트 커밋 SHA: `7bfc3d60d977b3fdbfc17522b4608c05e1bb114b`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
