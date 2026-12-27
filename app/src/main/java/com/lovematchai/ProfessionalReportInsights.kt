@@ -477,23 +477,33 @@ internal object ProfessionalReportInsightBuilder {
             }
             val insufficientEvidence = hasStoredIds && expectedIds.isNotEmpty() &&
                 (if (hasItemEvidence) scoredItems.size < 3 || relevantMeasures.isEmpty() else evidenceIds.size < 3)
-            val answer = if (insufficientEvidence) {
-                "이 질문에 직접 연결된 점수화 근거가 ${if (hasItemEvidence) scoredItems.size else evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
-            } else when (index) {
-                0 -> personalProfile(record, relevantMeasures)
-                1 -> personalContrast(record, relevantMeasures, expectedIds)
-                else -> personalApplication(record, spec.applicationFocus, relevantMeasures)
+            val answer = when {
+                insufficientEvidence && hasItemEvidence ->
+                    limitedEvidenceAnswer(scoredItems, contextCount, safetyCount, relevantMeasures.isEmpty())
+                insufficientEvidence ->
+                    "이 질문에 직접 연결된 점수화 근거가 ${evidenceIds.size}개로 충분하지 않아 개인 패턴이나 생활상 의미를 단정하지 않습니다. 아래 전문 해설은 일반적인 측정·해석 기준으로만 읽어 주세요."
+                else -> when (index) {
+                    0 -> personalProfile(record, relevantMeasures, scoredItems)
+                    1 -> personalContrast(record, relevantMeasures, expectedIds)
+                    else -> personalApplication(record, spec.applicationFocus, relevantMeasures, scoredItems)
+                }
             }
             ProfessionalReportInsight(
                 questionNumber = index + 1,
                 question = spec.question,
                 personalAnswer = answer,
-                comparison = if (index == 1) personalContrast(record, relevantMeasures, expectedIds) else "",
+                comparison = if (index == 1) {
+                    if (insufficientEvidence && hasItemEvidence) {
+                        limitedEvidenceComparison(scoredItems.size, contextCount, safetyCount)
+                    } else {
+                        personalContrast(record, relevantMeasures, expectedIds)
+                    }
+                } else "",
                 expertNote = spec.expertNote,
                 measures = when (index) {
                     0 -> relevantMeasures
                     1 -> comparisonMeasures
-                    else -> emptyList()
+                    else -> relevantMeasures
                 },
                 evidenceIds = evidenceIds,
                 evidenceNote = evidenceNote
@@ -557,14 +567,17 @@ internal object ProfessionalReportInsightBuilder {
 
     private fun personalProfile(
         record: ArchivedAssessmentReport,
-        measures: List<ProfessionalReportMeasure>
+        measures: List<ProfessionalReportMeasure>,
+        scoredItems: List<ArchivedAnswerEvidence>
     ): String {
         if (measures.isEmpty()) return "현재 저장된 결과에서 이 질문에 답할 수 있는 측정값을 확인하지 못했습니다. 근거가 없는 개인 특성은 추정하지 않습니다."
-        return when (record.route) {
+        val base = when (record.route) {
             114 -> "네 선호 축은 서로 다른 방향과 강도로 조합됩니다. 각 축의 위치는 아래 양극 스펙트럼에서 확인할 수 있으며, 한 축만으로 전체 성향을 설명하지 않습니다."
             115, 116 -> "각 영역은 서로 다른 실행 과정 또는 대인 행동 주제를 나타냅니다. 아래 수치와 척도 범위 대비 비율은 영역별로 읽으며, 하나의 종합 점수로 합치지 않습니다."
             else -> "아래 결과는 같은 측정 의미와 척도 안에서 해석할 수 있는 영역별 응답 요약입니다. 서로 다른 기준은 분리해 읽고, 확인되지 않은 생활 경험까지 추정하지 않습니다."
         }
+        val distribution = responseDistributionSummary(scoredItems)
+        return if (distribution == null) base else "$base 이번 기록의 응답 분포에서는 $distribution"
     }
 
     private fun personalContrast(
@@ -732,14 +745,103 @@ internal object ProfessionalReportInsightBuilder {
     private fun personalApplication(
         record: ArchivedAssessmentReport,
         focus: String,
-        measures: List<ProfessionalReportMeasure>
+        measures: List<ProfessionalReportMeasure>,
+        scoredItems: List<ArchivedAnswerEvidence>
     ): String {
-        val evidence = measures.map { it.title }.distinct().joinToString(" · ").ifBlank { "현재 확인 가능한 응답 근거" }
+        val evidence = when (record.route) {
+            114 -> measures.joinToString(" · ") { "${it.title}: ${it.value}" }
+                .ifBlank { "네 선호 축" } +
+                " — 서로 다른 축은 순위로 합치지 않고 각각의 선호로 살펴봅니다."
+            122 -> measures.joinToString(" · ") { "${it.title}: ${it.value}" }
+                .ifBlank { "관계 불안과 친밀감 회피" } +
+                " — 두 축은 독립적으로 읽고 하나의 유형이나 점수로 합치지 않습니다."
+            else -> responseDistributionSummary(scoredItems)
+                ?: measures.map { it.title }.distinct().joinToString(" · ")
+                    .ifBlank { "현재 확인 가능한 응답 근거" }
+        }
+        val context = responseContextSummary(scoredItems)
         val caveat = if (record.route in setOf(118, 119, 120, 121, 129, 130, 131, 132, 135))
             " 증상·발달 특성 관련 자기보고이므로 진단이나 치료 처방으로 해석하지 않습니다."
         else
             " 이는 결과를 생활에 적용하기 위한 일반적 점검 방향이며 효과를 보장하지 않습니다."
-        return "${evidence}를 출발점으로, $focus$caveat"
+        return "${evidence}. ${context?.let { "$it. " }.orEmpty()}$focus$caveat"
+    }
+
+    private fun limitedEvidenceAnswer(
+        scoredItems: List<ArchivedAnswerEvidence>,
+        contextCount: Int,
+        safetyCount: Int,
+        measuresUnavailable: Boolean
+    ): String {
+        val facets = scoredItems.map { it.facetLabel }.filter { it.isNotBlank() }.distinct()
+        val scoreNote = when {
+            scoredItems.isEmpty() -> "이 질문에 연결된 점수화 응답은 확인되지 않았습니다."
+            scoredItems.size < 3 -> "직접 점수화된 응답은 ${scoredItems.size}개${facets.takeIf { it.isNotEmpty() }?.let { "이며 ${it.joinToString("·")} 영역에 한정됩니다" }.orEmpty()}."
+            measuresUnavailable -> "점수화 응답은 ${scoredItems.size}개 확인되지만 서로 다른 측정 기준이나 세부 영역에 나뉘어 동일 기준의 반복 근거를 만들지 못했습니다."
+            else -> "질문에 연결된 응답의 측정 조건을 한데 비교할 수 없습니다."
+        }
+        val contextNote = if (contextCount > 0) " 맥락 기록 ${contextCount}개는 점수에 합산하지 않고 함께 기록된 조건으로만 다룹니다." else ""
+        val safetyNote = if (safetyCount > 0) " 안전 확인 ${safetyCount}개는 별도 안내 기준으로 처리하며 성향 점수에 섞지 않습니다." else ""
+        return "$scoreNote 반복 패턴이나 원인으로 확대 해석하지 않고, 현재 확인된 단서의 범위에서만 읽어야 합니다.$contextNote$safetyNote"
+    }
+
+    private fun limitedEvidenceComparison(
+        scoredCount: Int,
+        contextCount: Int,
+        safetyCount: Int
+    ): String {
+        val context = if (contextCount > 0) " 맥락 기록 ${contextCount}개는 비교에서 제외했습니다." else ""
+        val safety = if (safetyCount > 0) " 안전 확인 ${safetyCount}개도 별도 처리했습니다." else ""
+        return "질문에 연결된 점수화 응답은 ${scoredCount}개로, 동일한 metric·meaning·기간의 반복 비교를 만들기에 충분하지 않습니다. 다른 기준을 섞어 영역 순위를 만들지 않습니다.$context$safety"
+    }
+
+    private fun responseDistributionSummary(items: List<ArchivedAnswerEvidence>): String? {
+        val eligible = items.filter {
+            it.interpretedScore != null && !it.safetyConcern &&
+                it.meaning !in setOf(
+                    DraftSignalMeaning.CONTEXT_ONLY.name,
+                    DraftSignalMeaning.SAFETY_CHECK.name,
+                    "PREFERENCE"
+                )
+        }
+        val groups = eligible.groupBy {
+            listOf(it.facetId, it.metric.orEmpty(), it.meaning.orEmpty(), it.timeframe)
+        }
+        val summaries = groups.values.mapNotNull { group ->
+            if (group.size < 3) return@mapNotNull null
+            val high = group.count { responseBand(it) == "high" }
+            val middle = group.count { responseBand(it) == "middle" }
+            val low = group.count { responseBand(it) == "low" }
+            val label = group.first().facetLabel.ifBlank { group.first().domain }
+            val storedChoices = group.count { it.selectedTexts.any(String::isNotBlank) }
+            "$label: 높은 응답 범주 ${high}개 · 중간 ${middle}개 · 낮은 ${low}개 (점수화 응답 ${group.size}개" +
+                if (storedChoices == group.size) ", 선택 내용 보존 확인)" else ")"
+        }
+        return summaries.takeIf { it.isNotEmpty() }?.joinToString(" / ")
+    }
+
+    private fun responseBand(item: ArchivedAnswerEvidence): String? = when {
+        "response.high_endorsement" in item.semanticTags -> "high"
+        "response.middle_endorsement" in item.semanticTags -> "middle"
+        "response.low_endorsement" in item.semanticTags -> "low"
+        item.interpretedScore == null -> null
+        item.interpretedScore >= 3.0 -> "high"
+        item.interpretedScore <= 1.0 -> "low"
+        else -> "middle"
+    }
+
+    private fun responseContextSummary(items: List<ArchivedAnswerEvidence>): String? {
+        val tags = items.flatMap { it.contextTags }.toSet()
+        val labels = listOf(
+            "interpersonal" to "대인관계",
+            "daily_function" to "일상 기능",
+            "body_or_sensory" to "몸·감각",
+            "situational_context" to "상황 맥락",
+            "developmental_history" to "발달 이력"
+        ).filter { it.first in tags }.map { it.second }
+        return labels.takeIf { it.isNotEmpty() }?.let {
+            "연결된 문항 범위에는 ${it.joinToString("·")} 장면이 포함됩니다. 이는 구체적인 사건이나 원인을 확인했다는 뜻은 아닙니다"
+        }
     }
 
     private fun formatMeasure(value: Double): String =
