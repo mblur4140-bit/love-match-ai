@@ -431,3 +431,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 확인 live HEAD `4d53248c55d53840c9dd8393ecd3490b6e31401f`는 WORK_LOG 기록 커밋이며 #3167 / `52032238182` queued 상태다. 최신 앱/테스트 코드 SHA는 `f1b4ac5c8fcab698dae923e73182e72786ebf549`이며 #3162 / `52031785007` completed/success다.
 - 다음 세션 시작 시 live HEAD와 그 SHA의 push CI를 재조회한다. RESUME의 SHA/CI는 마지막 확인 스냅샷이며 현재 사실을 대체하지 않는다.
 - 다음 작업은 ACTIVE 21개 일반·전문 리포트 문장·구조·추가 정보 가치·그래프 설명·모바일 가독성 최종 감사다.
+
+
+### 14-16. 2026-12-27 최신 재개 스냅샷 갱신
+
+- 마지막 확인 live HEAD: `579ddaa7ac913501ca3f406af1c8334831a7f035`; push CI #3169 / `52032330928` queued.
+- 최신 앱/테스트 코드 SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
+- 다음 세션 시작 시 live HEAD와 그 SHA의 CI를 재조회한다. 현재 우선순위는 ACTIVE 21개 리포트 문장·구조·전문 정보 가치·그래프 설명·모바일 가독성 최종 감사다.

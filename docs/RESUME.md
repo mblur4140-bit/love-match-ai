@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `4d53248c55d53840c9dd8393ecd3490b6e31401f` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `f1b4ac5c8fcab698dae923e73182e72786ebf549`).
+- 마지막 확인 live HEAD: `579ddaa7ac913501ca3f406af1c8334831a7f035` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `f1b4ac5c8fcab698dae923e73182e72786ebf549`).
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 미우려 응답 전달, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
