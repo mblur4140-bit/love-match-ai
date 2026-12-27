@@ -487,3 +487,11 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 확정 인벤토리: OneStage 3개(route 114–116) + Draft 18개(route 118–135) = ACTIVE 21개. DraftAssessmentBankTest의 tests/publicRoutes 18개 assertion, AssessmentVisibilityTest의 전체 21개 assertion과 실제 route/menu/archive 연결로 교차 확인했다.
 - 14-52의 “Draft 14 + OneStage 3” 및 4개 미확인 결론은 route 132–135를 놓친 조사 오류로 정정했다. 누락된 검사 4개나 별도 은행이 있는 것은 아니다.
 - 상세 근거 및 NEXT ACTION: CURRENT_WORK_STATE 14-54. 이제 검사별 특별 발견 매트릭스와 42개 일반·전문 출력 품질 감사를 이어간다.
+
+
+## 2026-12-27 특별 발견 매트릭스 재개 포인터
+
+- CURRENT_WORK_STATE 14-55에 ACTIVE 21개 전체 문항/영역 인벤토리(529문항)와 일반·전문 특별 발견 생성기 경로를 1차 매핑했다.
+- 공통 InsightPlanner는 facet별 최소 3개 점수화 근거를 요구한다. route 122 애착 2축 및 route 133 감정 이해-표현 간격은 별도 임계값을 갖는 복합 해석이다. StoryMatcher 11개 Rule은 Draft의 특정 자원 발견에 연결되고, OneStage는 공통 InsightComposer를 사용하지만 StoryMatcher는 사용하지 않는다.
+- EMP-17/18은 같은 facet 안에 서로 다른 구성개념이 각 1문항으로만 존재한다. EMP-11/12/19/20 및 EMP-21~23과 중복하지 않는 독립 근거 확보 설계를 먼저 수행하고 무조건 문항을 추가하지 않는다.
+- 다음: 각 route의 실제 generalText/professionalText 출력 fixture와 질문·태그·채점 Rule·패턴·스토리/특수 해석을 대조해 42개 리포트의 발견 품질을 판정한다. 상세 CURRENT_WORK_STATE 14-55.
