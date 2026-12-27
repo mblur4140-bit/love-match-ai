@@ -19709,3 +19709,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `3a40e30ddd0dfa5cf9a2efcc797f4cc3bccdba58`.
 - 소스 커밋: `cdbaa4489878e1579dac52b84c202a1e0616b965`.
 - 검증 상태: 코드 저장 확인. CI 및 기기 렌더링 대기. APK packaging 없음.
+
+
+## 2026-12-27 15:49:26 KST — 리포트 본문과 그래프의 읽기 순서 개선
+
+- 작업자: ChatGPT.
+- 앱 페이지: 내 리포트(11) 및 21개 검사 결과 → 일반·전문 리포트 상세.
+- 대형 기능 모듈: 리포트 상세 콘텐츠 레이아웃.
+- 세부 모듈: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`의 `AssessmentReportContent`.
+- 사용자 요청/이유: 제목·핵심 발견·설명·그래프의 시각적 위계를 정리해 독자가 발견을 먼저 이해하고 근거 그래프를 이어서 읽도록 한다.
+- 변경: 리포트 제목 패널과 서술형 본문 뒤에 데이터 시각화 블록을 배치했다. 기존 측정값·그래프·영역별 응답·주의 문구는 제거하지 않았다.
+- 기준 HEAD: `efcadd7462ec9e7fb946c199dff0fa861b813bd3`.
+- 소스 커밋: `92720ac60e021420af96756a24e9573a596af60f`.
+- 검증 상태: 코드 저장 확인. CI 및 실제 화면 렌더링 대기. APK packaging 없음.
