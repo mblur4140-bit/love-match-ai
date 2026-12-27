@@ -890,3 +890,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - WORK_LOG 포함 최신 HEAD: 256d9d4ea4e2bd4435ecc5c59c8ab969503513df; #3485 / 52056721216 queued. 대기·실행 중 상태를 성공으로 간주하지 않는다.
 - 미검증: 신규 읽기 프레임의 CI/테스트 결과, 실기기에서 23문항 진행·복원·완료 전환, 일반/전문 카드 UI와 공유 캡처. APK 패키징은 수행하지 않았다.
 - 다음: (1) #3482/#3484/#3485 및 최신 HEAD CI 결과·로그 확인, 실패 시 실제 원인 수정, (2) 공감 23문항 전체 생성 결과에서 새 읽기 프레임·영역별 본문·경계/회복 서사의 중복과 순서를 확인, (3) ACTIVE 21개 특별 발견 후보·근거 수·semantic tag·추가 질문 필요성 매트릭스를 계속 확장, (4) 42개 일반/전문 생성 경로의 미완료 항목을 전수 검증한다. 출시 전 보유 데이터는 사용자 본인 기록/암호화 보관함 스냅샷을 백업·마이그레이션·롤백·회귀 테스트로 보호한다.
+
+
+### 14-48. 2026-12-27 특별 발견 커버리지 및 공감 세부 구성 감사
+
+- 조사 기준: 최신 source tree에서 AssessmentNarrativeStoryCatalog.kt, AssessmentNarrativeStoryMatcher.kt, AssessmentEvidenceTags.kt, AssessmentEvidenceProfile.kt, DraftAssessmentBank.kt, DraftAssessmentScoring.kt 및 관련 테스트를 확인했다.
+- 스토리 카탈로그는 28개 고유 storyId를 보유한다. 현재 Draft matcher의 명시적 Rule은 11개뿐이다. 카탈로그의 나머지 17개(careful-review, slow-start, deep-focus, sensitive-attunement, quiet-listener, boundary-care, adaptable-planner, impulse-pause, change-sensitivity, self-criticism, high-standards, social-energy, sensory-environment, emotion-expression, conflict-avoidance, routine-support, uncertainty-tolerance)는 현재 matcher Rule에 직접 연결되어 있지 않다. 다만 이 17개가 기존 OneStage 세 검사에 속하는 후보인지, 폐기된/미사용 스토리인지, 실제 앱의 다른 호출 경로가 있는지는 추가 사용처 검색과 OneStage report pipeline 확인 전에는 단정하지 않는다.
+- 공감 검사 구조 감사: EMP-17(자기-타인 감정 구분)과 EMP-18(도움 범위 판단)은 서로 다른 semantic tag를 가지지만 같은 facet/domain인 '공감 상황의 감정 구분·대처 자원'에 묶여 있다. 현재 각 세부 구성개념은 한 문항씩이므로, 공통 평균을 개별 능력의 안정된 지표처럼 제시하거나 반복근거 기반 특별 발견을 만들기 어렵다. 무조건 문항을 추가하지 않고 구성개념을 분리한 뒤, 각 개념을 실제로 구분하는 비중복 문항을 설계하고 3개 이상 독립 근거를 확보할 수 있는지 타당성 검토가 필요하다.
+- 공감 회복(EMP-21~23)은 세 개의 서로 다른 회복 행동 태그를 가지며, 세 항목 모두 높은 자원 신호·완료 응답일 때만 empathy-recovery 스토리를 선별한다. 부담과 회복은 별도 구성개념으로 두고 인과관계를 주장하지 않는다.
+- 일반/전문 리포트 생성 경로 확인: DraftAssessmentScoring에서 EvidenceProfileBuilder → StoryMatcher/Composer 및 InsightComposer가 일반·전문 본문 생성에 실제 연결된다. 공감 읽기 프레임 누락 수정은 #3482 success, 회귀 테스트 #3484 success로 확인했다. #3488 최신 문서 HEAD CI는 마지막 확인 시 in_progress이며 아직 최종 성공 확인 전이다.
+- 다음 작업: (1) 카탈로그 17개 미연결 storyId의 실제 사용처·OneStage 연결 가능성 감사, (2) 21개 검사에서 검사별 특별 발견을 제공하는지 42개 일반/전문 출력 기준으로 표 작성, (3) 공감 EMP-17/18 구성개념 분리 및 신규 문항 초안은 기존 EMP-11/12/18/19/20/21~23과 중복 검토 후 구현, (4) CI #3488 완료 확인. 문항 추가 시 23→신규 개수로 진행 저장 답변 정규화, 완료/보관 리포트 스냅샷 분리, 질문 수 기대값·태그·일반/전문 서술·스토리 매처·테스트를 모두 함께 갱신한다.
+- 미수행: 신규 문항 추가, 점수 체계 변경, 스토리 17개 연결, APK/실기기 검증.
