@@ -20063,3 +20063,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 직전 기준 HEAD: `a51544292ed51fac71aef06efddb6c5b87d8f9d1` (이전 CI run `52075654404` completed/success).
 - 결과 소스·테스트 커밋: `5aba5607f4b4d92f75c687c17ceeb743e24b218f`.
 - 검증 상태: 브랜치 반영 확인. 이 변경의 새 CI 결과 대기. APK 패키징 및 실제 Android 렌더링 미실시.
+
+
+## 2026-12-27 16:44:59 KST — 레이더 그래프의 근거 기반 영역 대비 문장 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)의 일반·전문 리포트 상세.
+- 대형 기능 모듈: 공통 Draft 리포트 벡터 시각화와 영역 카드.
+- 세부 모듈: `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`의 `reportSignalContrast`, `ReportSignalContrastNote`, `NeonReportDataVisual`; `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`; `docs/CURRENT_WORK_STATE.md` 14-77; `docs/RESUME.md`.
+- 사용자 요청/이유: 그래프가 장식에 그치지 않고 본문·카드보다 먼저 핵심적인 영역 차이를 이해하도록 리포트 시각화 개선을 계속한다.
+- 발견: 레이더 번호와 하단 metric tile 번호는 동일한 group signal 순서로 연결되어 있었으나, 명확한 영역 차이가 있어도 독자가 각 수치를 직접 대조해야 했다.
+- 변경: 동일 측정 그룹 안에서 각 영역 점수화 근거 3개 이상, 고유한 최고·최저, 평균 차이 1.00/4 이상을 모두 만족할 때만 상대적 대비 문장을 표시한다. 동률·작은 차이·근거 부족·범위 밖 평균은 비교하지 않는다. 일반·전문 Draft 레이더에 동일 기준을 적용하며 점수·질문·저장 스키마는 변경하지 않았다.
+- 회귀 테스트: 명확한 대비, 영역 수 부족, 근거 수 부족, 작은 차이, 최고 동률, 범위 밖 평균 억제를 검증하는 `radarContrastRequiresEnoughEvidenceAndAUniqueClearDifference` 추가.
+- 기준 HEAD: `9623dc1d3145e181ebce4903592f5e6067260479`.
+- 결과 소스·테스트·상태/재개 문서 커밋: `de857404f2811d0490c18356a7417e0207f6437a`.
+- 검증 상태: 브랜치 반영 확인. 새 CI 결과는 아직 확인 전이며 통과로 간주하지 않는다. APK 패키징 및 실제 Android 기기/에뮬레이터 렌더링 미실시.
