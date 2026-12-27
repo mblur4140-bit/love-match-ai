@@ -510,3 +510,12 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 검사별 승인된 종합(OneStage 3개, route 122, route 133, StoryMatcher route 124/134)은 별도 근거·임계값으로 유지한다.
 - 다음: 같은 meaning·metric의 facet만 비교할 수 있도록 후보 route의 문항별 custom/domain rule, 점수 방향, 안전·맥락 제외를 확인하고 explicit comparisonGroup을 설계한다. 첫 구현은 단일 route fixture로 일반·전문 출력과 무효/근거부족 차단을 검증한 뒤 확장한다.
 - 상세: CURRENT_WORK_STATE 14-57.
+
+
+## 2026-12-27T14:07:45.863+09:00 route 118·119 상대 빈도 프로필 발견 구현 재개 포인터
+
+- 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-58.
+- 빈도 분포의 시간적 오해 표현을 바로잡고, route 118·119의 4개 영역에 한해 검사 내 상대 빈도 프로필 대비를 추가했다. 동일 2주·5단계 척도, 영역별 최소 3개 근거, 반대 양끝 응답 없음, 최고·최저 유일성, 1.0단계 이상 차이를 요구한다. 안전 확인은 제외하며 일반/전문 해석과 비진단 경계를 분리했다.
+- 최신 코드/테스트 반영: `AssessmentNarrativePlanner.kt`, `AssessmentNarrativeStoryIntegrationTest.kt`; `docs/WORK_LOG.md`에 변경별 기록 완료.
+- 최종 동률 억제·전문 중복 수치 축약 반영 HEAD의 CI #3537 / #3538 / #3539는 마지막 확인 시 in_progress. 재개 시 live HEAD와 해당 SHA CI를 다시 확인한다.
+- 다음: CI 성공 확인 → route121 등 다음 후보의 문항·척도·태그·근거를 개별 검토 → 21개 검사 일반/전문 출력 fixture 전수 감사. 실제 이용자 과거 데이터가 없는 상태이므로 합성 fixture와 설계 근거만으로 검증하고 실사용 성과를 주장하지 않는다.
