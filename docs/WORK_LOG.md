@@ -23094,3 +23094,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 blob: eb86db85ac0161dd92ffac18a0073e5e4d83837f.
 - 결과 커밋: a66a6e43d39e4d94438cd41ac310991b8585973c (blob d3b0b622a2139a18f32c37f4fa8c2319bac4c1a3).
 - 검증 상태: RESUME 저장 성공. 문서 HEAD #4200은 queued로 확인; 새 RESUME/후속 WORK_LOG 커밋의 CI는 별도 확인 예정이다. APK·실기기 QA 미수행.
+
+### 2026-12-28 04:29:54 KST — 보관 리포트 영역별 근거 문항 ID 저장 필드 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 검사 결과 보관 데이터 구조.
+- 대형 기능 모듈: 전문 리포트 질문별 근거 추적.
+- 작은 세부 모듈: ArchivedReportSection.evidenceIds 및 JSON 직렬화/역직렬화.
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentArchive.kt.
+- 변경 이유: 63개 질문별 개인 답변이 실제 문항 ID·영역 근거에 연결되도록, 리포트 영역 단위에서 원본 질문 ID를 보존한다.
+- 변경 내용: ArchivedReportSection에 evidenceIds 기본 빈 목록을 추가하고 새 스냅샷 JSON에 저장한다. 기존 암호화 보관 기록에 evidenceIds가 없는 경우 빈 목록으로 읽어 기존 version 1 스냅샷과의 호환을 유지한다.
+- 기준 커밋: 260e85113764a90ffe1db7d3dbf7118b6e1324a4.
+- 결과 커밋: a5c3e05e5633b553643e01a2e05b1ec98aa087e4.
+- 검증 상태: 모델 및 JSON 경로 저장 성공. OneStage/Draft 생성 경로 연결, 보관 round-trip 테스트 및 CI는 아직 확인 전. 기존 사용자 스냅샷은 읽기 호환을 유지하도록 설계했으나 회귀 테스트 전이다. APK 미수행.
