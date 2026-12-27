@@ -18598,3 +18598,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `0e32b575084d2a42fd08cb625eeb983d7d0e7115`.
 - 결과 커밋 SHA: `0999aa40a4fd647a8dc1420009b39fce8dcc57eb`.
 - 검증 상태: 소스 저장 성공. CI 대기.
+
+
+## 2026-12-27T11:58:00+09:00 KST — 보관함 리포트에도 개인별 시그니처 배경 유지
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 내 리포트(11) 상세 열람
+- 대형 기능 모듈: 보관된 일반·전문 리포트 시그니처 재현
+- 작은 세부 모듈: `AssessmentArchiveScreen`의 `NeonReportOverview` 호출
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+- 사용자 요청/이유: 새 결과 화면과 과거 보관 기록에서 같은 개인 결과에 같은 시그니처 배경이 나타나게 한다.
+- 변경 내용: 저장된 보고서 측정값에서 같은 시드를 재계산해 보관함 상세의 히어로에 전달한다. 기록 ID와 생성 시각은 시드에서 제외해 동일 결과의 재열람 시 패턴을 유지한다.
+- 기준 HEAD SHA: `0999aa40a4fd647a8dc1420009b39fce8dcc57eb`.
+- 결과 커밋 SHA: `17c81b1010cd85ab6c9825dfe6b422ec357c5a85`.
+- 검증 상태: 소스 저장 성공. CI 대기.
