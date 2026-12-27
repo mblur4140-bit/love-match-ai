@@ -638,6 +638,44 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun draftQuestionCardsNeverUseAnswersOutsideTheirMappedQuestionEvidence() {
+        DraftAssessmentBank.tests.forEach { test ->
+            repeat(3) { questionIndex ->
+                val expected = ProfessionalReportQuestionCatalog.evidenceIds(test.route, questionIndex)
+                val mapped = test.questions.filter { it.id in expected }.map { question ->
+                    val rule = DraftAssessmentScoring.ruleFor(test, question)
+                    val unscored = rule.meaning in setOf(
+                        DraftSignalMeaning.CONTEXT_ONLY,
+                        DraftSignalMeaning.SAFETY_CHECK
+                    )
+                    itemEvidence(
+                        question.id,
+                        question.domain,
+                        if (unscored) null else 3.0,
+                        meaning = rule.meaning.name,
+                        metric = rule.metric.name,
+                        timeframe = "fixture period"
+                    ).copy(
+                        selectedTexts = if (unscored) emptyList() else listOf("fixture choice")
+                    )
+                }
+                val distractor = test.questions.firstOrNull { it.id !in expected }?.let { question ->
+                    itemEvidence(question.id, question.domain, 2.0, timeframe = "fixture period")
+                }
+                val answers = mapped + listOfNotNull(distractor)
+                val insight = ProfessionalReportInsightBuilder.build(
+                    record(test.route, emptyList()).copy(answerEvidence = answers)
+                )[questionIndex]
+
+                assertTrue("${test.route} Q${questionIndex + 1}: unexpected evidence ID",
+                    insight.evidenceIds.all { it in expected })
+                assertTrue("${test.route} Q${questionIndex + 1}: distractor leaked into measures",
+                    insight.measures.flatMap { it.evidenceIds }.none { id -> distractor?.questionId == id })
+            }
+        }
+    }
+
+    @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())
