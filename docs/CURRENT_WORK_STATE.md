@@ -1551,3 +1551,17 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 현재 남은 일: 21개 검사별 42개 문장을 차례로 검토해 특별 발견의 구체성·일반/전문 정보 가치·문장 반복/모순·근거 수·안전 경계를 판정한다. 이어 벡터 그래프의 metric·축·범례·본문 설명 정합성을 검사별로 검토한다. Android 실제 화면 카드/그래프/줄바꿈 QA는 별도 미검증이다.
 - 금지/제약: APK 패키징 금지. 질문·선택지·점수 체계는 결함 근거 없이 변경하지 않는다. 실제 회원 데이터가 아닌 합성 fixture 결과만으로 개인별 결과 품질이 완결됐다고 주장하지 않는다.
 - 기준 HEAD: `9c434b8dcbce926ba3bfd502c767fd3678161d38`.
+
+
+## 14-99. 2026-12-27 21:53:56 KST — ACTIVE 21개 검사 42개 대표 본문 1차 감사 및 수정 상태
+
+- 작업 묶음: `2026-12-27-active-report-completion-01`; 공식 저장소/브랜치 `mblur4140-bit/love-match-ai` / `theme2-current`.
+- 기준 확인 HEAD: `3a27f3175b4a33c2d8275dbf48c068d7c8ee77e1`. Theme 2 validation run `3918` / run ID `52111035148` / SHA `9c434b8dcbce926ba3bfd502c767fd3678161d38`: completed/success. Canonical source 확인 및 `:app:testDebugUnitTest` 성공. APK 패키징 없음.
+- 실제 텍스트 근거: 임시 `ReportTextAuditDumpTest`로 OneStage 3개 + Draft 18개에서 일반·전문 각각 1개씩, 총 42개 본문을 실제 생성 경로로 수집했다. 감사 run `3883` / ID `52108327379` / SHA `e8914cad000c0c5279a7953b18609e60fd9e4a2d` completed/success. 입력은 대표 합성 fixture이며 실제 회원/개인 데이터가 아니고 모든 가능한 응답 조합을 뜻하지 않는다. 수집 후 임시 테스트 파일과 Gradle stdout 설정을 제거했다.
+- 1차 품질 판정: NBTI·ADHD의 조합/실행 단계 설명은 유의미하나 조사·문장 연결 오류가 있었고 수정했다. Draft에서는 동일 척도 내 빈도·영향·양·지속시간·발생 횟수의 분리와 context-only/safety 경계가 다수 유지된다. 자존감(123), 감정 표현(133), 공감(134)은 상대적으로 구체적인 자원·단계 간격·실생활 적용 발견을 제공한다.
+- 재현 결함 및 수정: (1) route 124 스트레스에서 부담 facet만 높을 때 일상 기능 영향까지 함께 높다고 서술하던 matcher/composer 문구를 실제 contrast facet에 따라 분기하고 회귀 테스트 추가, (2) route 134 공감의 PERSONAL_RESOURCE 저근거 안내가 자원 수준과 일반화 근거를 혼동하던 문구를 해당 장면에 한정된 근거로 명료화하고 회귀 테스트 보강, (3) NBTI(114) 네 축 결합의 조사/동사 연결과 ADHD(115) 실행 단계 문장을 자연스럽게 수정하고 회귀 가드 추가, (4) route 122/129/133 전문 문장에 노출된 `점수화 근거이`를 공통 polisher에서 `점수화 근거가`로 바로잡고 raw planner·최종 report 계층별 테스트 보강.
+- CI 실패 이력: run 3890/3896은 ADHD Kotlin interpolation에서 조사·어미가 변수명으로 흡수된 compile 오류; `${startStage}` 등 중괄호 처리. run 3898은 raw planner 단계에서 최종 polisher 문구를 기대한 잘못 배치된 assertion; polisher 직접 테스트와 최종 Draft report 테스트로 계층을 분리. run 3909/3915는 ADHD assertion이 NBTI 테스트 함수에 잘못 배치된 문제; 해당 assertion을 ADHD 테스트로 이동. 최신 run 3918은 성공.
+- 남은 주요 결함 후보: 118–132 및 135 다수에서 전문판의 영역별 본문이 일반판과 같은 `storyScene + storyLevel` 문장을 그대로 반복한다. 전문판의 측정 구조/분포 설명은 추가되지만, 각 영역의 개인화 서술이 새로운 정보로 바뀌지 않는 경우가 많다. 이는 단순 길이 문제가 아니라 정보 역할 중복이다. 다음 묶음에서 `DraftAssessmentScoring.domainNarrative(professional = true)` 경로를 재설계해 근거량·척도·분포·예외를 활용한 고유 정보로 대체하고, 18개 Draft 전체에서 일반 문단 verbatim 재사용이 억제되는지 테스트한다.
+- 추가 미완료: 21개별 특별 발견 후보와 기존 문항/태그의 충분성 판정, 상충·저근거·미응답 fixture의 검사별 의미 검토, 42개 카드·벡터 그래프의 실제 Android 화면 QA. 그래프 데이터 계약/metric·meaning/축 분리/본문 캡션 중복 억제의 기존 테스트는 있으나 실제 렌더링은 확인하지 않았다.
+- 범위 제외: 질문·선택지·점수·metric·meaning 변경 없음. 새 질문/태그 추가 없음. 비리포트 기능 변경 없음. APK 빌드/실기기 테스트 없음.
+- 다음 행동: 전문판 반복 제거를 최우선으로 설계·수정하고, 실제 출력에서 일반/전문 정보 차별성 회귀 테스트 후 21개 검사별 발견·근거·질문/태그 필요성 매트릭스를 완료한다.
