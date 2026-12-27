@@ -1582,6 +1582,9 @@ internal object DraftAssessmentEngine {
             evidence.questionId.startsWith("SOC-") ||
                 evidence.questionId.startsWith("SE-") ||
                 evidence.questionId.startsWith("TR-") ||
+                evidence.questionId.startsWith("BO-") ||
+                evidence.questionId.startsWith("SL-") ||
+                evidence.questionId.startsWith("PAN-") ||
                 evidence.questionId.startsWith("BPD-")
         }
         if (!isOrdinalReportFacet) return null

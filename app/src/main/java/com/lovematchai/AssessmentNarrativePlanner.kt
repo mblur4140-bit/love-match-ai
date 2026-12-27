@@ -168,8 +168,15 @@ internal object AssessmentNarrativeInsightComposer {
                 val ordinalCompositeImpact = profile.assessmentId in setOf("assessment-route-121", "assessment-route-130") &&
                     metric == EvidenceMetric.IMPACT &&
                     candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
-                val ordinalCategories = ordinalAgreement || ordinalCompositeImpact
-                val categoryLabel = if (ordinalAgreement) "동의" else "복합 영향"
+                val ordinalFrequency = profile.assessmentId in setOf("assessment-route-125", "assessment-route-126", "assessment-route-129") &&
+                    metric == EvidenceMetric.FREQUENCY &&
+                    candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
+                val ordinalCategories = ordinalAgreement || ordinalCompositeImpact || ordinalFrequency
+                val categoryLabel = when {
+                    ordinalAgreement -> "동의"
+                    ordinalCompositeImpact -> "복합 영향"
+                    else -> "경험 빈도"
+                }
                 val sortedSignals = candidate.signals.sorted()
                 val medianCategory = sortedSignals[(sortedSignals.size - 1) / 2].toInt()
                 val distribution = if (ordinalCategories) {

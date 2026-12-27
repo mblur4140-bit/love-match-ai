@@ -153,6 +153,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("PAN-16·PAN-17은 비교에서 제외"))
         assertTrue(result.professionalText.contains("순서형 구간"))
         assertTrue(result.professionalText.contains("표준화된 하위척도 점수"))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
+        assertFalse(result.professionalText.contains("평균은"))
     }
 
     @Test fun reviewedPanicFrequencyContrastRequiresEvidenceAndUniqueEndpoints() {
@@ -223,6 +225,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("5/5개"))
         assertTrue(result.professionalText.contains("순서형"))
         assertTrue(result.professionalText.contains("직업 적합성"))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
+        assertFalse(result.professionalText.contains("평균은"))
         assertFalse(result.generalText.contains("직장·일"))
     }
 
@@ -309,6 +313,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("5/5개"))
         assertTrue(result.professionalText.contains("외부 여건"))
         assertTrue(result.professionalText.contains("표준화된 하위척도"))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
+        assertFalse(result.professionalText.contains("평균은"))
     }
 
     @Test fun reviewedSleepFrequencyContrastRequiresFourValidFacetsAndUniqueEndpoints() {
@@ -354,6 +360,30 @@ class AssessmentNarrativeStoryIntegrationTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
         assertFalse(result.generalText.contains("세부 수면 경험의 빈도 대비"))
         assertFalse(result.professionalText.contains("세부 수면 경험의 순서형 빈도 대비"))
+    }
+
+
+    @Test fun reviewedSleepFacetNarrativeUsesLowerOrdinalMedianNotArithmeticMean() {
+        val test = DraftAssessmentBank.byRoute(126)!!
+        val answers = frequencyContrastAnswers(test, null, null).toMutableList()
+        val facetQuestions = test.questions.filter { it.domain == "잠들기와 수면 유지" }
+        facetQuestions.forEachIndexed { index, question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            val target = if (index % 2 == 0) 0 else 4
+            val rawTarget = if (rule.polarity == DraftScorePolarity.REVERSE) 4 - target else target
+            answers[test.questions.indexOf(question)] =
+                rule.options.indices.firstOrNull { rule.options[it].score == rawTarget } ?: -1
+        }
+
+        val result = DraftAssessmentEngine.analyze(test, answers)
+        val facetNarrative = result.professionalText
+            .substringAfter("잠들기와 수면 유지에서는")
+            .substringBefore("\n\n")
+
+        assertTrue(facetNarrative.contains("이런 경험은 거의 나타나지 않았어요."))
+        assertFalse(facetNarrative.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
+        assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
+        assertFalse(result.professionalText.contains("평균은"))
     }
 
     @Test fun reviewedSelfEsteemReportComparesOrdinalResourceCategories() {
