@@ -54,8 +54,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertNotNull(general)
         assertTrue(general!!.contains("경험이 거의 없는 때와 자주 나타나는 때가 함께 있어요."))
         assertNotNull(professional)
-        assertTrue(professional!!.contains("낮은 값과 높은 값이 함께"))
-        assertTrue(professional.contains("평균만으로 단일한 응답 양상을 대표하기 어렵습니다"))
+        assertTrue(professional!!.contains("낮은 측정값과 높은 측정값이 함께"))
+        assertTrue(professional.contains("평균만으로 하나의 양상으로 묶기 어렵습니다"))
     }
 
     @Test fun supportedSelfViewResourcesProduceDistinctGeneralAndProfessionalStorySections() {
