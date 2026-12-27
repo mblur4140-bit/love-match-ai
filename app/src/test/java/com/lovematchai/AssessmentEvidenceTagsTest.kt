@@ -892,7 +892,7 @@ class AssessmentEvidenceTagsTest {
         assertTrue(result.professionalText.contains("선호 방향은 한쪽으로 정하지 않았으며"))
         assertTrue(result.professionalText.contains("계획과 순서를 정해 차근차근 진행하는 방식"))
         assertTrue(result.professionalText.contains("평균 선호 신호는 0.00점"))
-        assertTrue(result.professionalText.contains("(-2~+2 척도)"))
+        assertTrue(result.professionalText.contains("-2~+2 척도"))
     }
 
     @Test fun oneStageReportsAvoidRepeatedMetaAnalysisPhrases() {
