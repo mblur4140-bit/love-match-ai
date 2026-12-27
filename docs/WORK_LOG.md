@@ -20336,3 +20336,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `d2e72272a4b7ebee0405f467ee275554e8b0131c`.
 - 결과 테스트 커밋: `299387649c03cf61875f0a11cdc4951ff91538dd`.
 - 검증 상태: 브랜치 반영 완료. 최신 통합 CI 재실행 대기.
+
+
+## 2026-12-27 17:45:15 KST — 강박·음주·섭식 순서형 중앙값의 보관 리포트 시각화 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사별 결과 화면 → 내 리포트(11) 보관함의 리포트 개요·영역 카드.
+- 대형 기능 모듈: `DraftAssessmentScreen`, `NeonReportVisuals`.
+- 세부 모듈: `ordinalDraftDomainMedian`, `ArchivedReportSection.ordinalSignal`, `reportOrdinalSignals`.
+- 변경: route 120/127/128을 보관 리포트의 ordinalSignal 저장 경로에 포함했다. 이 세 검사는 평균 기반 지수/레이더 그래프를 만들지 않고, 영역별 5단계 순서형 중앙 범주를 개요의 ordinal meter로 제공한다. 한 영역의 유효 근거가 3개 미만이면 중앙 범주를 표시하지 않는다. 상세 카드에서 동일한 지표를 중복 표시하지 않는 기존 규칙은 유지한다.
+- 테스트: ordinal route 목록에 120/127/128을 포함하고, 일반 interval graph 테스트에서는 순서형 route를 제외했다. 강박·음주 검사는 평균 그래프가 비어 있고 ordinal meter가 생성되는지, 음주 발생 횟수와 월간 빈도가 서로 다른 metric인지 검증하도록 변경했다.
+- 기준 커밋: `b189374b1a75a633bf8e389c18f061fe79ca57a7`.
+- 결과 코드 커밋: `28d4acba47ad29d3ac91517d83650db34b7abd5b`.
+- 결과 테스트 커밋: `b189374b1a75a633bf8e389c18f061fe79ca57a7`.
+- 검증 상태: CI run `52083256814` 실행 중. 화면 렌더링 실기기 검수는 아직 하지 않았다.
