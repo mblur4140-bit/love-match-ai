@@ -28,13 +28,13 @@ class OneStageNarrativeContextTest {
             OneStageTestId.ADHD, questions, listOf(0, 2, 0)
         )
 
-        assertTrue(result.generalText.contains("문항 사이에서 드러난 차이"))
+        assertTrue(result.generalText.contains("세부 경험의 차이"))
         assertTrue(result.generalText.contains("실행 부담은 낮은 쪽 응답이 더 많아요."))
         assertFalse(result.generalText.contains("다만 1개 문항에서는 실행 부담이 크다고 답했어요."))
         assertFalse(result.professionalText.contains("양끝 집중형"))
         assertEquals(1, Regex("주의 유지:").findAll(result.generalText).count())
-        assertTrue(result.professionalText.contains("문항 간 응답 구조"))
-        assertTrue(result.professionalText.contains("주의 유지: 동일한 측정 기준의 3개 응답은 0.00~4.00 범위"))
+        assertTrue(result.professionalText.contains("영역 내 분포와 편차"))
+        assertTrue(result.professionalText.contains("주의 유지: 같은 기준으로 산출한 3개 지표는 0.00~4.00 범위"))
         assertEquals(1, Regex("주의 유지: 동일한 측정 기준의").findAll(result.professionalText).count())
         assertFalse(result.professionalText.contains("주의 유지: 3개 응답은"))
         assertFalse(result.professionalText.contains("\${domain.domain}"))
@@ -247,7 +247,7 @@ class OneStageNarrativeContextTest {
             }
             val profile = AssessmentEvidenceProfileBuilder.fromOneStage(test, actualQuestions, result)
             val expectedDistributions = profile.facets.count { it.scoredResponses >= 3 }
-            val actualDistributions = Regex("동일한 측정 기준의 \\d+개 응답은")
+            val actualDistributions = Regex("같은 기준으로 산출한 \\d+개 지표는")
                 .findAll(result.professionalText).count()
             assertEquals("${test.name}: professional report should describe each sufficiently answered facet once",
                 expectedDistributions, actualDistributions)
@@ -255,6 +255,20 @@ class OneStageNarrativeContextTest {
                 result.professionalText.contains(",\n\n"))
             assertFalse(result.generalText.contains("응답 신호"))
             assertFalse(result.professionalText.contains("응답 신호"))
+
+            val forbidden = listOf(
+                "이번 응답", "이번 검사", "이번 문항", "응답을 살펴보면",
+                "질문을 살펴보면", "답변을 살펴보면", "응답을 바탕으로",
+                "답변을 바탕으로", "질문에서 드러난", "답변에서 드러난",
+                "응답에서 나타난", "응답에서 확인된", "검토한 결과",
+                "분석해 보면", "문항 사이에서 드러난 차이", "문항 간 응답 구조",
+                "동일한 측정 기준의"
+            )
+            forbidden.forEach { phrase ->
+                assertFalse("\${test.name}: report must not narrate the completed test process: $phrase",
+                    result.generalText.contains(phrase) || result.professionalText.contains(phrase))
+            }
+
             if (test == OneStageTestId.NBTI) {
                 listOf("EI", "SN", "TF", "JP").forEach { axis ->
                     assertFalse(result.generalText.contains(axis + ": "))

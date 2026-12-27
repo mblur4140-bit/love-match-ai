@@ -1760,7 +1760,11 @@ internal object OneStageScoring {
                 OneStageTestId.PSYCHOPATHY -> "반복되는 관계 장면에서 자신의 선택과 상대에게 미친 결과를 함께 돌아보세요."
             })
         }
-        return OneStageResult(domains, general, professional)
+        return OneStageResult(
+            domains,
+            AssessmentNarrativeStylePolisher.polish(general),
+            AssessmentNarrativeStylePolisher.polish(professional)
+        )
     }
 }
 

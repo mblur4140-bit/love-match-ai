@@ -144,8 +144,8 @@ class DraftAssessmentBankTest {
         )
         assertFalse(relationshipResult.generalText.contains(relationship.contextOptions.first()))
         assertFalse(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
-        assertTrue(relationshipResult.generalText.contains("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
-        assertTrue(relationshipResult.professionalText.contains("선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
+        assertTrue(relationshipResult.generalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
+        assertTrue(relationshipResult.professionalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
     }
 
     @Test fun uncertainSafetyResponsesAreNotSilentlyTreatedAsNoConcern() {
@@ -312,8 +312,8 @@ class DraftAssessmentBankTest {
             assertFalse(result.generalText.contains(selected))
             assertFalse(result.professionalText.contains(selected))
         }
-        assertTrue(result.generalText.contains("맥락 확인 응답 1건"))
-        assertTrue(result.professionalText.contains("맥락 확인 응답 1건"))
+        assertTrue(result.generalText.contains("맥락 정보 1건"))
+        assertTrue(result.professionalText.contains("맥락 정보 1건"))
         assertTrue(result.generalText.contains("점수나 종합지수에 더하지 않고"))
         assertTrue(result.professionalText.contains("점수나 종합지수에 더하지 않고"))
     }
@@ -328,9 +328,9 @@ class DraftAssessmentBankTest {
             val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
 
             assertEquals(count, domain.scoredCount)
-            assertTrue(result.generalText.contains("답한 ${count}개 항목에서는"))
-            assertTrue(result.generalText.contains("이번 응답에서 드러난 단서"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 응답 ${count}개"))
+            assertTrue(result.generalText.contains("${count}개 항목에서는"))
+            assertTrue(result.generalText.contains("이 영역에서 두드러지는 특징"))
+            assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
             assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
             assertFalse(result.generalText.contains("추가 응답이 쌓인 뒤"))
             assertFalse(result.professionalText.contains("해석을 유보합니다"))
@@ -938,8 +938,8 @@ class DraftAssessmentBankTest {
             repeat(count) { answers[it] = 4 }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
-            assertTrue(result.generalText.contains("답한 ${count}개 항목에서는"))
-            assertTrue(result.professionalText.contains("점수화된 경험 빈도 응답 ${count}개"))
+            assertTrue(result.generalText.contains("${count}개 항목에서는"))
+            assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
             assertTrue(result.professionalText.contains("해당 문항 응답으로 해석할 수 있는 범위만 설명"))
             assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
             assertFalse(result.generalText.contains("하루의 흐름에 자주 끼어들 만큼"))
@@ -1076,7 +1076,7 @@ class DraftAssessmentBankTest {
                 assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
             }
             test.contextOptions.firstOrNull()?.let { selectedContext ->
-                val contextNote = "선택한 생활 맥락은 점수와 종합지수에 합산하지 않는 참고 정보입니다."
+                val contextNote = "생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 정보입니다."
                 assertFalse("${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
                 assertFalse("${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
                 assertTrue(result.generalText.contains(contextNote))
@@ -1425,8 +1425,8 @@ class DraftAssessmentBankTest {
 
         val result = DraftAssessmentEngine.analyze(test, answers)
 
-        assertTrue(result.generalText.contains("맥락 확인 응답 1건"))
-        assertTrue(result.professionalText.contains("맥락 확인 응답 1건"))
+        assertTrue(result.generalText.contains("맥락 정보 1건"))
+        assertTrue(result.professionalText.contains("맥락 정보 1건"))
         assertFalse(result.generalText.contains("맥락 확인 응답 3건"))
         assertFalse(result.professionalText.contains("맥락 확인 응답 3건"))
         assertFalse(result.generalText.contains("관련 생활 맥락 2개"))
@@ -1787,6 +1787,33 @@ class DraftAssessmentBankTest {
                 rule.meaning == DraftSignalMeaning.SAFETY_CHECK) {
                 assertEquals("${question.id}: non-score evidence must not affect polarity",
                     DraftScorePolarity.NONE, rule.polarity)
+            }
+        }
+    }
+
+
+    @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
+        val forbidden = listOf(
+            "이번 응답", "이번 검사", "이번 문항", "응답을 살펴보면",
+            "질문을 살펴보면", "답변을 살펴보면", "응답을 바탕으로",
+            "답변을 바탕으로", "질문에서 드러난", "답변에서 드러난",
+            "응답에서 나타난", "응답에서 확인된", "검토한 결과",
+            "분석해 보면", "문항 사이에서 드러난 차이", "문항 간 응답 구조",
+            "선택한 생활 맥락은", "점수화된 응답", "점수화 가능한 응답",
+            "동일한 측정 기준의"
+        )
+        DraftAssessmentBank.tests.forEach { test ->
+            val answers = test.questions.map { question ->
+                if (DraftAssessmentEngine.ruleFor(test, question).mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
+                } else 0
+            }
+            val result = DraftAssessmentEngine.analyze(test, answers)
+            listOf(result.generalText, result.professionalText).forEach { report ->
+                forbidden.forEach { phrase ->
+                    assertFalse("\${test.route}: report must not narrate the completed test process: $phrase",
+                        report.contains(phrase))
+                }
             }
         }
     }

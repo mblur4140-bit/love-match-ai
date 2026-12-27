@@ -859,7 +859,10 @@ internal object DraftAssessmentEngine {
         val safeProfessional = selectedAnswerTexts.fold(professional) { report, answer ->
             report.replace(answer, "응답 내용")
         }
-        return baseResult.copy(generalText = safeGeneral, professionalText = safeProfessional)
+        return baseResult.copy(
+            generalText = AssessmentNarrativeStylePolisher.polish(safeGeneral),
+            professionalText = AssessmentNarrativeStylePolisher.polish(safeProfessional)
+        )
     }
 
     private fun narrativeEvidence(domain: DraftDomainResult): List<AssessmentNarrativeEvidence> =

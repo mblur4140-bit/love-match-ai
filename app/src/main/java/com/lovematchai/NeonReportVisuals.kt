@@ -428,7 +428,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
         }
     } else if (professional && draftGroups.isNotEmpty()) {
         NeonPanel(accent=accent) {
-            Text("전체 문항 측정 지수",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+            Text("전체 측정 지수",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
             if (record.route == 122) {
                 Text("관계 불안과 친밀감 회피는 서로 독립적인 두 축입니다. 각 축을 따로 읽으며 하나의 종합 점수로 합산하지 않습니다.",
                     color=n.muted,fontSize=12.sp,lineHeight=18.sp)
@@ -442,7 +442,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 if(group.signals.size>=3) {
                     val scoredResponses = group.signals.sumOf { it.answered }
                     NeonReportIndexLabel(group.title,group.mean,
-                        "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · 점수화 응답 ${scoredResponses}개")
+                        "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · 점수화 항목 ${scoredResponses}개")
                     // Domain means are independent measurements; do not draw synthetic links between them.
                     ResponseRadar(group.signals)
                     group.signals.forEachIndexed { signalIndex, signal ->
@@ -473,7 +473,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 }
             }
             signals.isNotEmpty() -> {
-                Text("영역별 자기보고 응답",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Text("영역별 측정값",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("자체 문항 선택값의 평균(0–4)이며 임상 점수나 진단 기준이 아닙니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
                 signals.forEachIndexed { i,s ->
                     val color=signalColors[i%signalColors.size]
@@ -488,7 +488,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 }
             }
             !professional && draftGroups.isNotEmpty() -> {
-                Text("영역별 응답 패턴",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
+                Text("영역별 특성 분포",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text(if (record.route == 122)
                     "관계 불안과 친밀감 회피는 서로 독립적인 두 축입니다. 각 영역을 따로 표시하며 하나의 종합 점수로 합산하지 않습니다."
                 else
