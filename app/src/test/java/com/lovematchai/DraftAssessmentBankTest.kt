@@ -1732,6 +1732,8 @@ class DraftAssessmentBankTest {
         assertTrue(result.domains.any { it.domain == "관계 불안" && it.meanScore == 4.0 })
         assertTrue(result.domains.any { it.domain == "친밀감 회피" && it.meanScore == 0.0 })
         assertTrue(result.crossDomainFindings.isEmpty())
+        assertTrue(result.professionalText.contains("각 축에 6개 이상의 점수화 근거가 있을 때만 조합을 해석"))
+        assertFalse(result.professionalText.contains("점수화 근거이"))
         listOf(result.generalText, result.professionalText).forEach { report ->
             assertTrue(report.contains("관계 불안"))
             assertTrue(report.contains("친밀감 회피"))
