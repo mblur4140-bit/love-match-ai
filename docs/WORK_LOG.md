@@ -22190,3 +22190,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: Draft 평균 구문과 빈도 경계 중복, NBTI EI/SN 표현, Psychopathy 냉담성 장면, ADHD 활동 조절 전문 문장의 완결성을 검증한다.
 - 결과 커밋: Draft 코드 `${dw.result.commit_sha}`, OneStage 코드 `${ow.result.commit_sha}`, Draft 테스트 `${dtw.result.commit_sha}`, OneStage 테스트 `${otw.result.commit_sha}`.
 - 검증 상태: 코드·테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:27:31 KST — Draft 전문 리포트 영역 도입 문장 리듬 분산
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135) 및 내 리포트 보관함(11).
+- 대형 기능 모듈: ACTIVE Draft 18개 전문 리포트의 영역별 서술.
+- 작은 세부 모듈: `DraftAssessmentEngine.professionalStoryScene`.
+- 사용자 요청/이유: 전문 리포트의 문단 도입이 동일한 “때의 경험을 살펴봅니다” 문형으로 반복되는 문제를 줄이고, 검사별 문장 호흡을 구분한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: `182c4cb7976e3dab9776a5c7f8845360c4cb20a8`.
+- 변경: “때는,”으로 끝나는 생활 장면 도입을 영역명 기반의 안정적인 4개 문장 구조(경험 구분·반응 확인·특징 정리·생활 영향)로 분산했다. 나머지 시간/상황/과정 도입 변환은 유지했다. 점수·문항·metric·meaning·안전 분기는 변경하지 않았다.
+- 결과 커밋: `a2286d33a1855a0990a87049de0a698c3fbee8b7`.
+- 검증 상태: 소스 저장 확인. 회귀 테스트 추가 및 최신 HEAD CI는 후속 진행.
