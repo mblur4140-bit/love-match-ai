@@ -21318,3 +21318,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `87ec42349c7c8ab9a34b67f5e189d74f9951b6de` (run 3917 completed/success).
 - 결과 커밋: planner `7767cacc8a6d01cc82e96ad9813d20c18747670a`, regression test `2568dd65cba7f2f186d608ae4156fd1e786aab0d`.
 - 검증 상태: 생산 서술 및 테스트 저장 완료. 후속 Theme 2 validation CI 미확인. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-27 21:52:59 KST — 소근거 리포트의 장면별 문장과 중복 일반화 경고 정리
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 결과 → 내 리포트(11), ACTIVE Draft 검사 일반·전문 본문. 화면 레이아웃 변경 없음.
+- 대형 모듈: DraftAssessmentScoring의 제한 근거 facet 서술 생성.
+- 작은 세부 모듈: 1~2개 점수화 근거의 metric 문장 및 meaning별 해석 경계.
+- 사용자 요청/이유: 42개 실제 생성 문장 감사에서 여러 검사에 반복되는 “현재 확보된 N개 항목의 … 측정값”이 보고서 내부 데이터 수집 메타 표현처럼 읽히고, PERSONAL_RESOURCE 등에서 의미별 한계 문장 뒤에 일반 한계 문장이 중복되는 문제를 확인했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`, `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `0fd5de18ff42c3b53fabffcd363337de8e927a30`.
+- 변경: 일반판은 검사 장면과 실제 metric을 주어로 삼아 “이 장면의 [metric]은 [수준] 범위예요”로 서술하고, 점수화 항목 개수를 본문에서 드러내지 않는다. 전문판은 지표 수를 근거량으로 남기되 “측정값은”을 “값은”으로 간결화했다. symptom/resource/pattern/기타 의미별로 단일하고 명확한 근거 경계를 제공해 뒤따르던 동일한 일반화 경고 반복을 제거했다. ordinal 중앙범주 경로 및 OCD 시간 특화 경로는 유지했다. 테스트는 활성 meaning/metric 조합에서 새 문장과 메타 문구 미노출을 확인한다.
+- 소스 커밋: `48010822aa5eebfa93899a07abad795be67875d6`; 테스트 커밋: `d3ea39c15a0c05a5a476611eb5e26ebb43664845`.
+- 검증 상태: 소스·회귀 테스트 저장 완료. 이 수정 이후 CI 미완료. 기준 HEAD `0fd5de1`의 run 3919 (`52111096717`) 당시 테스트 진행 중. APK 패키징 및 Android 실기기 화면 QA 미실시.
