@@ -367,19 +367,26 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
-    fun panicAndTraumaQuestionTwoRetainLimitedEvidenceWithoutInventingPatterns() {
-        val panic = listOf(
-            itemEvidence("PAN-01", "갑작스러운 신체·감정 반응", 3.0),
-            itemEvidence("PAN-16", "회복과 일상 영향", null, meaning = "CONTEXT_ONLY",
-                metric = "CONTEXT", semanticTags = listOf("response.not_scored")),
-            itemEvidence("PAN-17", "갑작스러운 신체·감정 반응", 2.0, metric = "DURATION")
-        )
+    fun panicAndTraumaQuestionTwoUseQuestionAlignedSameScaleFacets() {
+        val panic = (5..12).map { number ->
+            val id = "PAN-${number.toString().padStart(2, '0')}"
+            val facet = if (number <= 8) "신체감각 해석과 재발 걱정" else "회피와 안전 행동"
+            itemEvidence(id, facet, (number % 4).toDouble())
+        } + (20..23).map { number ->
+            val id = "PAN-$number"
+            val facet = if (number <= 21) "신체감각 해석과 재발 걱정" else "회피와 안전 행동"
+            itemEvidence(id, facet, (number % 4).toDouble())
+        }
         val trauma = listOf(
             itemEvidence("TR-00", "외상 경험 맥락", null, meaning = "CONTEXT_ONLY",
-                metric = "CONTEXT", semanticTags = listOf("response.not_scored")),
-            itemEvidence("TR-03", "원치 않는 기억과 재경험", 3.0),
-            itemEvidence("TR-07", "회피와 거리두기", 3.0)
-        )
+                metric = "CONTEXT", semanticTags = listOf("response.not_scored"))
+        ) + (1..8).map { number ->
+            val id = "TR-${number.toString().padStart(2, '0')}"
+            val facet = if (number <= 4) "원치 않는 기억과 재경험" else "회피와 거리두기"
+            itemEvidence(id, facet, (number % 4).toDouble(), metric = "IMPACT")
+        } + listOf(13, 14, 24).map { number ->
+            itemEvidence("TR-$number", "경계·각성과 일상 영향", 3.0, metric = "IMPACT")
+        }
         val panicInsight = ProfessionalReportInsightBuilder.build(
             record(129, emptyList()).copy(answerEvidence = panic)
         )[1]
@@ -387,13 +394,34 @@ class ProfessionalReportInsightsTest {
             record(130, emptyList()).copy(answerEvidence = trauma)
         )[1]
 
-        listOf(panicInsight, traumaInsight).forEach { insight ->
-            assertTrue(insight.personalAnswer.contains("직접 점수화된 응답"))
-            assertTrue(insight.personalAnswer.contains("반복 패턴이나 원인으로 확대 해석하지"))
-            assertTrue(insight.comparison.contains("비교"))
-            assertTrue(insight.measures.isEmpty())
-            assertTrue(insight.evidenceNote.contains("맥락 1개"))
-        }
+        assertEquals(2, panicInsight.measures.size)
+        assertTrue(panicInsight.comparison.contains("신체감각 해석과 재발 걱정"))
+        assertTrue(panicInsight.comparison.contains("회피와 안전 행동"))
+        assertTrue(panicInsight.evidenceNote.contains("점수화 근거 12개"))
+
+        assertEquals(3, traumaInsight.measures.size)
+        assertTrue(traumaInsight.comparison.contains("원치 않는 기억과 재경험"))
+        assertTrue(traumaInsight.comparison.contains("회피와 거리두기"))
+        assertTrue(traumaInsight.comparison.contains("경계·각성과 일상 영향"))
+        assertTrue(traumaInsight.evidenceNote.contains("점수화 근거 11개"))
+        assertTrue(traumaInsight.evidenceNote.contains("맥락 1개"))
+        assertTrue(traumaInsight.measures.all { it.kind == ProfessionalMeasureKind.ORDINAL })
+        assertTrue(professionalQuestionVectorGroups(traumaInsight.measures).isEmpty())
+    }
+
+    @Test
+    fun panicQuestionThreeUsesRecoveryAndDailyImpactEvidence() {
+        val evidence = (13..15).map { number ->
+            itemEvidence("PAN-$number", "회복과 일상 영향", (number % 4).toDouble())
+        } + itemEvidence("PAN-24", "회복과 일상 영향", 3.0)
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(129, emptyList()).copy(answerEvidence = evidence)
+        )[2]
+
+        assertEquals(1, insight.measures.size)
+        assertEquals("회복과 일상 영향", insight.measures.single().title)
+        assertTrue(insight.personalAnswer.contains("회복과 일상 영향"))
+        assertTrue(insight.evidenceNote.contains("점수화 근거 4개"))
     }
 
     @Test
