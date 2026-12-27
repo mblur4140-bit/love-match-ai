@@ -19612,3 +19612,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI: Theme 2 validation run 52066479611 completed/success. Compile and unit tests successful. APK packaging 없음.
 - 질문은행·점수화 규칙 변경 없음. 실제 이용자 과거 데이터 미사용; 합성 fixture만 사용.
 - 다음: route123 자존감·자기존중감의 네 자원 facet을 순서형 동의 범주로 해석할 수 있는지 검토한 뒤, 21개 ACTIVE 검사 일반·전문 42개 출력의 통합 감사를 진행한다.
+
+
+## 2026-12-27 — route123 자기존중 자원 프로필 및 순서형 영역 서술 통합
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: 자존감·자기존중감 체크(route123) 및 route121/123/130/132 일반·전문 리포트.
+- 대형 기능 모듈: 검사별 특별 발견 / 순서형 동의 범주의 자기존중 자원 프로필.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.reviewedSelfEsteemResourceFacetContrast, DraftAssessmentScoring.ordinalNarrativeMedian, DraftAssessmentScreen ordinal section metadata, reportDraftIndexGroups, reportSectionSignal, NeonReportDataVisual.
+- 조사: route123은 평소 자신을 떠올리는 20문항, 네 facet(자기 수용과 기본 가치감·자기 신뢰와 유능감 인식·실수 후 자기 대우·비교와 외부 평가의 영향) 각 5문항, 동일 AGREEMENT/PERSONAL_RESOURCE 5단계 척도다. SE-04/08/10/12/14/16 역문항을 자원 방향으로 정규화한다. 중간 선택은 상황·맥락 의존이다.
+- 구현: 각 facet 3개 이상 유효 정수 0~4 근거, distinct question IDs, opposing 응답 없음, unique high/low median, 최소 1범주 차이. 일반·전문 출력은 자기존중 자원 영역 간 상대 프로필만 제공하고 개인 가치·전체 자존감 단일 점수·진단·임상 판단으로 확대하지 않는다.
+- route121/123/130/132는 domain narrative와 전문 분포도 평균 대신 중앙 응답 범주를 사용한다. 제한 근거 문구도 중앙 범주를 사용하며 등간격 가정을 하지 않는다.
+- 그래프 정합성: route121/123/130/132 평균 기반 radar/index와 개별 section mean meter를 숨긴다. 기존 보관함 legacy mean도 숨기며, 응답 수·범위 벡터는 유지한다.
+- 테스트: route123 정상 대비, 역문항 방향, 동일 프로필, 근거 부족, 동률, opposing 분포 억제; ordinal limited-evidence 문구; 평균 그래프/legacy meter 억제; 기존 18개 Draft 품질, 21개 그래프, 3개 OneStage narrative 회귀 테스트.
+- 최종 코드·테스트 HEAD: 817c7d70d3a7c9335b4f14774356cc62dc0f49ce.
+- CI: Theme 2 validation run 52067635606 completed/success. APK packaging 없음.
+- 실제 이용자 과거 데이터 미사용; 합성 fixture만 사용. 질문은행·채점 규칙 변경 없음.
+- 다음 단계: 21개 ACTIVE 검사 일반·전문 42개 출력 통합 감사. 제목-본문 정합성, 특별 발견의 근거·중복·독자 가치, 그래프-본문 통계량, 일반·전문 버전 차이, 메타 문구, 가독성을 검토한다.
