@@ -20451,3 +20451,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `0738663288bf00b131cc57615416155992f3cb95`.
 - 결과 문서 커밋: `dc4c1a02ee0cc2b031fea66969ff0a0ecffee0b2`.
 - 검증 상태: 현재 scoring/insight/OneStage source를 읽어 정적 경로를 확인하고 문서 저장 성공. 실제 응답 fixture별 일반·전문 출력 검수와 회귀 테스트는 미완료. 코드 변경·APK 패키징·실기기 QA는 수행하지 않았다.
+
+
+### 2026-12-27 18:20:03 KST — 실행계획에 데이터 충분성 감사 진행 상태 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 21개 검사 리포트 실행계획 상태 갱신.
+- 세부 모듈: `docs/REPORT_21_EXECUTION_PLAN.md` 단계 C.
+- 요청/이유: 실제 코드에서 확인한 데이터 충분성 제한과 다음 감사 단계를 공식 체크리스트에 반영한다.
+- 변경: 단계 C에 Draft 공통 교차 영역 비교 비활성, OneStage 검사별 합성 경로, 동일 facet/context 대비의 근거 기준을 확인한 1차 감사를 진행 중([~])으로 추가하고 세부 문서 링크를 연결했다. 검사별 근거·태그 칸은 실제 개별 매핑이 완료되기 전까지 미완료로 유지한다.
+- 기준 커밋: `27a807156d1d8092739719f60724f46ba1d031d3`.
+- 결과 커밋: `f70c145675a2c3b2f29ed3864146a11d3de77514`.
+- 검증 상태: 실행계획 저장 성공. 코드 테스트·CI·화면 QA는 수행하지 않았다. 최신 HEAD CI 별도 확인.
