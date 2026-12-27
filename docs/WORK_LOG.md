@@ -24267,3 +24267,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 개인 분석 표제를 '나의 검사 데이터로 읽는 심리적 특징', 일반 해설 표제를 '연구·전문 자료에 기반한 해설'로 분리. 채점·본문 생성·일반판 불변.
 - 기준 blob abd1bde728a00742d49976078a2da3a634385bc8; 결과 커밋 0a65b439f9603c8df3afd22ab3de2cc8e4c6320d.
 - 검증: 두 문자열의 정확한 교체 확인, CI 미확인, APK 미실시. 후속 개인화 엔진 및 규준 구현 미완료.
+
+
+### 2026-12-28 07:23:34 KST — 애착 전문 질문 3개 응답 조합 개인화
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 애착 검사 전문 리포트
+- 대형 모듈: 전문 Q&A; 세부: attachmentPersonalInsight
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt
+- 이유/내용: 질문별 직접 응답 ATT-A/V 각 9개 이상, 0–4 범위에서 두 축 독립 평균 및 5개 조합별 3개 질문 전용 해석 추가. 기존 답변과 맥락 유지. 인구 규준/유형 판정 아님.
+- 기준 blob 2440043c702cd33a93050cc5afbcefa45a14c223; 결과 커밋 a023345db29f926f8c7128841aee1d6bbb4a347a.
+- 검증: 소스 교체 확인, CI 및 반사실 회귀 미확인. 다음: 실제 채점 의미/축 평균 일치 및 5조합 테스트, ADHD/NBTI 확장. APK 미실시.
