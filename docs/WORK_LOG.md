@@ -22031,3 +22031,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: “더 편안한 쪽은 …입니다” 다음에 같은 방향을 “선호 방향은 …”으로 재진술하던 구절을 제거하고 평균 신호·근거 항목 수·척도 표기는 유지했다.
 - 회귀 테스트: NBTI EI 전문 도입에서 동일 방향을 연속 재진술하는 구조가 다시 생기지 않도록 검사한다. 기존 OneStage 3개 검사별 도입·근거 문장 다양성 검사는 유지한다.
 - 검증 상태: 코드·테스트·로그 커밋 후 최신 HEAD CI에서 확인 예정. APK 패키징 없음.
+
+### 2026-12-28 — 자폐 특성 검사 전문판의 중립 특성·기능 영향 경계 복원
+
+- 작업자: ChatGPT.
+- 앱 페이지: 자폐 특성 검사 전문 리포트(135) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 18개 검사 일반·전문 서술 생성.
+- 작은 세부 모듈: `DraftAssessmentScoring.assessmentSpecificReadingFrame`, `DraftAssessmentBankTest.autismOverviewSeparatesNeutralTraitsFromFunctionalImpact`.
+- 요청/이유: Draft 전문판 공통 개요 제거 후 최신 CI에서 `autismOverviewSeparatesNeutralTraitsFromFunctionalImpact` 실패를 확인했다. 공통 개요에 있던 중립적 특성·실제 기능 영향 구분 문장이 전문판 전용 프레임으로 이전되지 않아 발생한 회귀다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 SHA: e1da2009762d7bb654fa222396a9af221168a849.
+- 변경: 구조화된 안내 선호·깊은 관심·반복 활동 자체는 장애를 뜻하지 않으며 실제 생활 영향과 구분한다는 설명을 자폐 검사 전문 프레임에 복원했다. 발달 맥락·주변 관찰의 비점수 경계와 비진단 안내도 유지했다.
+- 회귀 테스트: 기존 `autismOverviewSeparatesNeutralTraitsFromFunctionalImpact`가 일반판과 전문판 모두에서 중립 특성·기능 영향·발달 시기 구분을 검증한다.
+- 검증 상태: 코드·로그 커밋 후 최신 HEAD CI에서 재검증 예정. APK 패키징 없음.
