@@ -21169,3 +21169,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `541563c5d51203043a760cc2c2cf687fd2677c5a`.
 - 결과 커밋: `5eaffe51ae5da7b6d5f013216c03fd75e2be7694`.
 - 검증 상태: 테스트 저장 완료. 전체 CI는 아직 확인 전.
+
+
+### 2026-12-27 21:36:01 KST — 공황 리포트 조사 결합 회귀 테스트 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — route 129 공황 반응 일반·전문 서술 통합 테스트, UI 미변경.
+- 대형 모듈: ACTIVE Draft 검사별 리포트 생성.
+- 작은 세부 모듈: `AssessmentNarrativeStoryIntegrationTest.reviewedPanicReportUsesOrdinalMonthlyFrequencyFacetMedians`.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 사용자 요청/이유: 대표 출력 감사에서 route 129 전문 비교 문구의 `점수화 근거이` 조사 오류를 확인해 동일한 실제 생성 경로의 회귀를 방지한다.
+- 변경: 전문 비교가 `점수화 근거가 있고`로 출력되는지, 잘못된 `점수화 근거이`가 없는지 기존 ordinal median 테스트에 assertion을 추가했다.
+- 기준 커밋: `049d2589926b5622951716da6dda8ea8f6f5a442`.
+- 결과 커밋: `f44ca4a02a10ad8a36ee1d86cc43835a84eadc26`.
+- 검증 상태: 테스트 저장 완료. 전체 CI는 아직 확인 전.
