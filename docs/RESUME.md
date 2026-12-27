@@ -844,3 +844,13 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - OneStage 3개 검사별 특화 회귀는 app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt의 17개 테스트에 있다. NBTI 4축 조합·합산 금지, ADHD 6단계 연결·신호 밴드, 사이코패시 4개 독립 렌즈·분포 폭·비정체성 언어, 제목/장면 정합성과 일반/전문 중복 방지를 검증한다.
 - 기준 HEAD 57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a의 CI 52091272264 completed/success. 중복 OneStage 테스트를 새로 만들지 않는다.
 - 다음: Draft 18개 route quality helper와 각 검사별 특별 발견 테스트를 대조하고, 42개 출력 중 실제 문장·그래프 정합성의 검증 공백만 보완한다.
+
+
+## 그래프·시각화 테스트 인벤토리 확인 — 2026-12-27 19:07:22 KST
+
+- 상세 상태: docs/CURRENT_WORK_STATE.md 14-95.
+- NeonAssessmentDesignTest.kt의 그래프 회귀: Draft 그래프 metric/meaning/가중 평균, ADHD·사이코패시 독립 영역, NBTI balanced axis의 대표 유형 강제 금지, 자폐 특성·발달 맥락·생활 기능 그룹 분리, 본문이 이미 대비한 그래프 캡션 중복 억제를 검증한다.
+- 21개 artwork key 고유성과 각 검사 소개 headline/description/4개 정보 카드도 자동 테스트로 보호된다.
+- REPORT_DISCOVERY_MATRIX의 31개 테스트/함수 참조를 실제 테스트·소스에 대조해 미확인 참조를 찾지 못했다.
+- 최신 기준 전체 테스트 CI 52091272264 success. 이 성공은 실제 Android 화면 렌더링/모바일 카드 간격 QA를 의미하지 않는다.
+- 다음: 42개 일반·전문 실제 생성 문장을 검사별로 읽어 특별 발견의 구체성, 전문판의 추가 가치, 그래프와 본문 의미의 일치 여부를 검수한다. 기존 자동 테스트를 중복 추가하지 않고 실제 공백만 보완한다.
