@@ -476,6 +476,32 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun alcoholQuestionTwoShowsControlContextSeparatelyFromScoredDomainComparison() {
+        val scored = listOf(
+            itemEvidence("ALC-05", "음주 동기와 상황", 3.0),
+            itemEvidence("ALC-15", "음주 동기와 상황", 2.0),
+            itemEvidence("ALC-16", "음주 동기와 상황", 3.0),
+            itemEvidence("ALC-08", "조절 경험과 반복 패턴", 1.0),
+            itemEvidence("ALC-09", "조절 경험과 반복 패턴", 2.0),
+            itemEvidence("ALC-17", "조절 경험과 반복 패턴", 1.0)
+        )
+        val context = itemEvidence(
+            "ALC-07", "조절 경험과 반복 패턴", null,
+            meaning = "CONTEXT_ONLY", metric = "CONTEXT"
+        ).copy(selectedTexts = listOf("시도했지만 계획한 기간보다 일찍 중단했다"))
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(127, emptyList()).copy(answerEvidence = scored + context)
+        )[1]
+
+        assertTrue(insight.personalAnswer.contains("줄이거나 쉬려는 시도"))
+        assertTrue(insight.personalAnswer.contains("계획한 기간보다 일찍 중단했다"))
+        assertTrue(insight.comparison.contains("음주 동기와 상황"))
+        assertTrue(insight.comparison.contains("조절 경험과 반복 패턴"))
+        assertTrue(insight.personalAnswer != insight.comparison)
+        assertTrue(insight.evidenceNote.contains("맥락 1개"))
+    }
+
+    @Test
     fun bipolarQuestionTwoUsesTheSelectedTimingContextWithoutTreatingItAsAScore() {
         val scored = listOf(
             itemEvidence("BIP-01", "기분 변화", 1.0),
@@ -495,6 +521,7 @@ class ProfessionalReportInsightsTest {
 
         assertTrue(insight.comparison.contains("같은 시기에 함께 나타났다고 선택했습니다"))
         assertTrue(insight.comparison.contains("시기 관계에 관한 회상"))
+        assertTrue(insight.personalAnswer != insight.comparison)
         assertTrue(insight.evidenceNote.contains("맥락 1개"))
         assertTrue(insight.measures.all { it.comparisonKey == "FREQUENCY · SYMPTOM_EXPERIENCE · 최근 한 달" })
     }
