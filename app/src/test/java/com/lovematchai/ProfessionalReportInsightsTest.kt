@@ -615,7 +615,8 @@ class ProfessionalReportInsightsTest {
             itemEvidence("BIP-14", "주변 관찰", 1.0).copy(metric = "OBSERVATION_COUNT", selectedTexts = listOf("한 차례 들었다")),
             itemEvidence("BIP-15", "생활 영향", 3.0).copy(metric = "IMPACT", selectedTexts = listOf("여러 생활 영역에 뚜렷한 영향이 있었다")),
             itemEvidence("BIP-24", "주변에서 알아차린 지속 기간", 4.0).copy(metric = "DURATION", selectedTexts = listOf("일주일 이상")),
-            itemEvidence("BIP-16", "별도 저하 시기", null, meaning = "CONTEXT_ONLY", metric = "CONTEXT"),
+            itemEvidence("BIP-16", "별도 저하 시기", null, meaning = "CONTEXT_ONLY", metric = "CONTEXT")
+                .copy(selectedTexts = listOf("그런 시기가 있었다")),
             itemEvidence("BIP-17", "변화 시기의 관계", null, meaning = "CONTEXT_ONLY", metric = "CONTEXT")
         )
         val insight = ProfessionalReportInsightBuilder.build(
@@ -630,6 +631,8 @@ class ProfessionalReportInsightsTest {
         )))
         assertTrue(insight.measures.all { it.kind == ProfessionalMeasureKind.ORDINAL })
         assertTrue(insight.measures.none { it.comparisonKey != null })
+        assertTrue(insight.personalAnswer.contains("별도의 기분·에너지가 낮아진 시기가 있었다고 선택했습니다"))
+        assertTrue(insight.personalAnswer.contains("두 변화의 순서·원인·진단을 이 선택만으로 추정하지 않습니다"))
         assertTrue(insight.evidenceNote.contains("점수화 근거 4개"))
         assertTrue(insight.evidenceNote.contains("맥락 2개"))
     }
