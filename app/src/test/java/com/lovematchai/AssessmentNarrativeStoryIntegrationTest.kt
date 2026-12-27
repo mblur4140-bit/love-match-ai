@@ -349,6 +349,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("긴장·불편과 행동·참여 영향이 결합된 값"))
         assertTrue(result.professionalText.contains("범주 간 간격이 같다고 가정하지 않습니다"))
         assertTrue(result.professionalText.contains("사회불안장애 진단"))
+        assertFalse(result.professionalText.contains("평균은"))
+        assertFalse(result.professionalText.contains("평균만으로"))
     }
 
     @Test fun reviewedSocialAnxietyImpactContrastRequiresEvidenceAndUniqueEndpoints() {
@@ -428,6 +430,8 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(result.professionalText.contains("5/5개"))
         assertTrue(result.professionalText.contains("불편감과 일상 영향이 결합된 값"))
         assertTrue(result.professionalText.contains("PTSD 진단"))
+        assertFalse(result.professionalText.contains("평균은"))
+        assertFalse(result.professionalText.contains("평균만으로"))
     }
 
     @Test fun reviewedTraumaImpactContrastRequiresBothContextGates() {
