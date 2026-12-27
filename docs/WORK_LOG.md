@@ -22990,3 +22990,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 6ee5eaeea99089a83614c9ab2dd9cba5f8bfcff8.
 - 결과 커밋: 9d6b23a052f7ec2242fd5c862c821120a9aba481.
 - 검증 상태: 수정 저장 성공. 수정 SHA의 CI 결과 대기 중. 앞선 #4175는 컴파일 실패이며 성공으로 간주하지 않는다. APK 패키징 및 실기기 QA 미수행.
+
+### 2026-12-28 04:19:44 KST — NBTI 전문 Q&A 회귀 테스트 기대 문구 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → NBTI 전문 리포트.
+- 대형 기능 모듈: 전문 Q&A 카탈로그 회귀 테스트.
+- 작은 세부 모듈: ProfessionalReportInsightsTest.nbtiDoesNotInventWithinAxisStabilityOrRankDifferentAxes 마지막 적용 안내 assertion.
+- 변경 파일: app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt.
+- 변경 이유: CI #4184 (52158399335)에서 574개 테스트 중 신규 NBTI 회귀 테스트 1건이 실패했다. 원인은 제품 코드가 아니라 테스트가 실제 질문 카탈로그에 없는 단어를 기대한 것이다.
+- 변경 내용: NBTI 세 번째 질문의 실제 적용 안내 문구에 포함된 협업 관련 표현을 확인하도록 assertion을 정합화했다. 기능 코드와 기존 검증 강도는 변경하지 않았다.
+- 기준 커밋: 9d6b23a052f7ec2242fd5c862c821120a9aba481.
+- 결과 커밋: 10e115888de0e1850982e1f0feece3e1f1ec58f3.
+- 검증 상태: 테스트 수정 저장 성공. 수정 SHA의 CI 결과 대기 중. #4184는 테스트 실패이며 성공으로 간주하지 않는다. APK 패키징 및 실기기 QA 미수행.
