@@ -1910,6 +1910,33 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun fifthDraftReportGroupSeparatesPanicBipolarAndRelationshipTraits() {
+        val cases = listOf(
+            Triple(129, "갑작스러운 신체·감정 반응", "공황 관련 경험의 발생 빈도와 생활 영향"),
+            Triple(131, "기분과 에너지의 변화", "기분·에너지·수면 욕구"),
+            Triple(Theme2Routes.BPD_TEST, "감정이 크게 흔들린 뒤 회복하는 방식", "감정 회복, 관계 안정감")
+        )
+        cases.forEach { (route, generalFocus, professionalFocus) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
+            assertTrue("${assessment.title} professional measurement frame",
+                result.professionalText.contains("측정 구조와 해석 범위") &&
+                    result.professionalText.contains(professionalFocus))
+            assertNotEquals(result.generalText, result.professionalText)
+        }
+    }
+
     @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
         val forbidden = listOf(
             "이번 응답", "이번 검사", "이번 문항", "이번 응답은", "보고하지 않았다는 응답", "응답을 살펴보면",
