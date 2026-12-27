@@ -1,3 +1,9 @@
+<!--
+LOVE MATCH AI — MANDATORY AI CHANGE LOG POLICY
+Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
+App page: 검사 허브 → 검사별 결과 → 내 리포트(11).
+-->
+
 # 21개 검사 특별 발견·근거 매트릭스
 
 - 앱 페이지: 검사 허브 → 검사별 결과 → 내 리포트(11).
@@ -42,6 +48,9 @@
 ## 3. 공통 검증 상태와 남은 단계
 
 - 일반·전문 42개 출력의 카드 생성/비어 있지 않은 본문 테스트 존재.
+- OneStage 3개 + Draft 18개 전량 미응답 fixture에서 측정 도메인·개인화 발견이 억제되고 근거 부족 안내가 유지되는 회귀 테스트 통과.
+- OneStage 3개 + Draft 18개 단일 응답 fixture에서 영역 간 비교·반복 패턴·자원 스토리·전문 분포 프로필이 생성되지 않는 회귀 테스트 통과. Draft 단일 finding은 INSUFFICIENT/evidenceCount=1로 보존.
+- 일반·전문 42개 출력에 검사 과정 메타 표현 8종 금지 회귀 가드 추가 및 CI 통과.
 - Draft 18개 전체에서 최소/최대 해석 응답에 따라 일반·전문 서술이 달라지는 테스트 통과.
 - 반복 비자원 facet이 있는 Draft 15개에서 혼합 응답이 세부 발견으로 이어지는 테스트 통과. 자원 중심 3개는 별도 이야기 매칭 경로로 검증.
 - 21개 프로필의 문항·facet coverage, 역채점 raw/interpreted signal 분리, context/safety 비합산 테스트 존재.
