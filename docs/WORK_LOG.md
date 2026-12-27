@@ -21975,3 +21975,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: 기존 route 118 문구 기대값을 새 도입으로 갱신하고, 118–121 네 검사에 서로 다른 생활 장면 진입 문구가 실제 일반 리포트에 생성되는지 테스트를 추가했다.
 - 결과 커밋: `bedd35c13e2f350ba5355402c3e94cf1a8b6517d`, `5d4586ade423c855ab0c78fe3c3d3a6994b8e120`.
 - 검증 상태: 생산 문장·회귀 테스트 저장 완료. CI 대기. APK 패키징 없음.
+
+
+### 2026-12-27 23:39:19 KST — NBTI 축별 근거 수 테스트의 남은 공통 템플릿 기대값 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: NBTI 단일검사 결과·내 리포트(114, 11).
+- 대형 기능 모듈: NBTI 전문 근거 서술 회귀.
+- 작은 세부 모듈: `OneStageNarrativeContextTest.nbtiProfessionalDomainsUseMeasurementEvidenceInsteadOfRepeatingGeneralContext`.
+- 요청/이유: CI run `52123482095`에서 550개 중 1개 실패. 테스트 파일에 이전의 공통 문장 `점수화된 N개 항목을 기준으로 산출했습니다`를 요구하는 assertion이 남아 있어 축별로 다른 측정 문장을 사용하는 새 구현과 일치하지 않았다.
+- 수정 파일: `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 기준 SHA: `2cd8bd1cfc6bc165390d9226932aaf777a929c9c`.
+- 변경: 공통 문장 일치 여부 대신 네 축 전문 섹션 각각에 근거 항목 수가 실제로 표시되는지 정규식으로 검사하도록 바꿨다. 생산 코드·점수·척도는 변경하지 않았다.
+- 결과 커밋: `cf2f4d5aa373d539aa98e3bf4cfdc1f8b5a7e7ed`.
+- 검증 상태: 남은 assertion을 수정해 저장했다. 최신 CI에서 재검증한다. APK 패키징 없음.
