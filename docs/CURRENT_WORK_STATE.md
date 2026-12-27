@@ -1384,3 +1384,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 테스트 커밋 `6a4ba3f898087403c75575ee817ab95b11979998`; 해당 커밋 CI run `52079973766` completed/success. WORK_LOG 반영 커밋 `9477ce3e444068f91acba550d0dd9c4d4628fd63`의 최신 HEAD CI run `52079998920`도 completed/success.
 - 검증은 canonical source 확인, Kotlin 컴파일 및 전체 unit test task 성공이다. 테스트 로그에는 `BUILD SUCCESSFUL`이 확인된다. APK 패키징·실제 Android 화면 렌더링은 수행하지 않았다.
 - 다음: 18개 Draft의 동일 영역 내 혼합 응답(일관/변동/양극화)에서 특별 발견이 근거 수준에 맞게 나타나는지 전수 점검하고, 21개 검사별 특별 발견·필요 태그·질문 보완 여부 매트릭스를 완성한다. 이어 그래프-본문 중복, 미응답·저근거 분기와 실제 카드 간격을 점검한다.
+
+
+### 14-88. 2026-12-27 — Draft 15개 CORE_PATTERN 검사 혼합 응답 특별 발견 검증
+
+- `draftAssessmentsWithRepeatedCoreFacetsDescribeWithinFacetResponseContrasts`를 통해 반복 점수화 근거가 있는 Draft 15개 검사에서 동일 facet 안의 최소·최대·최소 응답 조합을 생성했다. 나머지 점수화 응답은 중간값에 가깝게 두어 한 영역의 혼합 신호가 다른 영역의 인위적 변동에 묻히지 않게 했다.
+- 각 검사에서 실제 패턴 분석이 VARIABLE/OPPOSING 상태를 인식하고, 일반·전문 본문 모두 해당 세부 영역을 특정하며, 전문 본문이 낮은/높은 응답의 공존을 설명하는지 검증했다.
+- 자기 수용(route 123), 감정 기술(`EMOTION_TEST`), 공감(`EMPATHY_TEST`)은 자원 중심 구조로 공통 비자원 CORE_PATTERN 대상이 아니다. 이 세 검사는 전용 자원·이야기 매칭 테스트 경로를 유지하며, 제외 라우트 집합도 테스트에서 정확히 확인한다.
+- 범위 조정 전 초안 run `52080505731`은 532 tests 중 1개 실패했다. 실패 원인은 18개 모두가 CORE_PATTERN facet을 가진다는 테스트 기대값 오류였고, 앱 점수/서술 구현 실패가 아니었다. 범위를 코드 구조에 맞게 15개 + 전용 자원 3개로 나눈 후 최종 검증했다.
+- 혼합 응답 테스트 커밋 `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f`의 CI run `52080718186` completed/success. 후속 WORK_LOG 커밋 CI `52080747414`도 completed/success. 최신 HEAD `3de1d6c5c24d901437956258bd71256b71da3829`의 run `52080835509` 역시 completed/success 및 `BUILD SUCCESSFUL`.
+- 검증은 canonical source 확인, Kotlin 컴파일 및 전체 unit test task다. APK 패키징·실제 Android 기기/에뮬레이터 화면 렌더링은 수행하지 않았다.
+- 다음: ACTIVE 21개 전수 특별 발견 매트릭스를 완성한다. 검사별로 질문·태그·점수/지표·영역 연결, 일반/전문 차별화, 반대 신호·저근거·미응답, 그래프와 본문 관계, 안전/비진단 경계를 기록하고 부족한 질문·태그가 있는 경우에만 최소 보완한다.
