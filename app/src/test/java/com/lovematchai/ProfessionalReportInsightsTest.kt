@@ -776,6 +776,35 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun autismQuestionTwoShowsDevelopmentalContextSeparatelyFromCurrentFunction() {
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(135, 1)
+        assertTrue(setOf("AUT-15", "AUT-16", "AUT-17", "AUT-22", "AUT-23").all { it in expected })
+        val test = DraftAssessmentBank.tests.first { it.route == 135 }
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            val choice = when (question.id) {
+                "AUT-15" -> listOf("어린 시절부터 이어졌다")
+                "AUT-16" -> listOf("학교와 가정 등 여러 환경에서 반복됐다")
+                else -> listOf("자주 그렇다")
+            }
+            itemEvidence(
+                question.id, question.domain, 3.0,
+                meaning = "PATTERN_ENDORSEMENT",
+                metric = "AGREEMENT",
+                timeframe = "평소"
+            ).copy(selectedTexts = choice)
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(135, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+
+        assertTrue(insight.measures.any { it.title == "어린 시절부터 이어진 특성" })
+        assertTrue(insight.measures.any { it.title == "여러 생활 환경에서 반복된 특성" })
+        assertTrue(insight.measures.any { it.title == "생활 기능 영향" })
+        assertTrue(insight.comparison.contains("발달 시기와 여러 환경에서의 반복 여부는 별도 자기보고"))
+        assertTrue(insight.comparison.contains("회상 응답만으로 발달 이력이나 진단을 확정하지 않습니다"))
+    }
+
+    @Test
     fun empathyQuestionOneIncludesPerspectiveEmotionAndHelpingBehavior() {
         val expected = ProfessionalReportQuestionCatalog.evidenceIds(134, 0)
         assertTrue(setOf("EMP-11", "EMP-12", "EMP-19", "EMP-20").all { it in expected })
