@@ -1022,6 +1022,59 @@ internal object DraftAssessmentEngine {
             else -> null
         }
 
+    private fun reportReadingFrame(test: DraftTest, professional: Boolean): String? =
+        assessmentSpecificReadingFrame(test, professional)?.let { frame ->
+            val heading = reportVoiceHeading(test.route, professional) ?: return@let frame
+            "$heading\n${frame.substringAfter('\\n')}"
+        }
+
+    internal fun reportVoiceHeading(route: Int, professional: Boolean): String? =
+        if (professional) {
+            when (route) {
+                118 -> "2주 빈도 지표의 해석 범위"
+                119 -> "걱정·긴장·회피의 빈도 구분"
+                120 -> "불편감과 하루 시간량의 분리"
+                121 -> "긴장과 참여 영향의 복합 척도"
+                122 -> "관계 불안과 친밀감 회피의 독립 축"
+                123 -> "자기평가 네 영역의 순서형 범주"
+                124 -> "부담·통제감·자원·기능의 구분"
+                125 -> "역할 맥락과 소진 관련 지표"
+                126 -> "수면 경험과 낮 기능의 측정 범위"
+                127 -> "음주 빈도·양·맥락·안전의 분리"
+                128 -> "식사 경험·자원·안전의 측정 구분"
+                129 -> "발생 빈도와 반응时间 맥락의 구분"
+                130 -> "불편감·생활 영향과 사건 맥락"
+                131 -> "발생·관찰·지속·영향의 시간 지표"
+                Theme2Routes.BPD_TEST -> "감정·관계·자기 이미지의 독립 영역"
+                Theme2Routes.EMOTION_TEST -> "감정 기술의 단계별 자기보고"
+                Theme2Routes.EMPATHY_TEST -> "공감·부담·경계·회복의 분리"
+                Theme2Routes.AUTISM_TEST -> "중립 특성·발달 맥락·기능 영향"
+                else -> null
+            }
+        } else {
+            when (route) {
+                118 -> "기분과 흥미가 남기는 생활의 흔적"
+                119 -> "걱정이 생각과 몸으로 번지는 경로"
+                120 -> "생각의 반복과 행동의 부담"
+                121 -> "사람들 사이에서 긴장이 머무는 장면"
+                122 -> "가까워지고 싶은 마음과 거리의 균형"
+                123 -> "자신을 바라보는 네 가지 기준"
+                124 -> "부담을 조절할 여지와 회복 자원"
+                125 -> "맡은 역할 속 에너지와 거리감"
+                126 -> "밤의 수면에서 낮의 컨디션까지"
+                127 -> "음주를 둘러싼 빈도·양·상황"
+                128 -> "식사 리듬과 감정·환경의 단서"
+                129 -> "갑작스러운 반응과 일상으로의 복귀"
+                130 -> "기억·회피·감정·경계의 서로 다른 반응"
+                131 -> "기분과 활동 변화가 이어지는 시간"
+                Theme2Routes.BPD_TEST -> "감정의 파도와 관계·행동의 선택"
+                Theme2Routes.EMOTION_TEST -> "감정을 알아차리고 말로 옮기는 과정"
+                Theme2Routes.EMPATHY_TEST -> "상대의 마음과 나의 경계를 함께 보기"
+                Theme2Routes.AUTISM_TEST -> "개인의 특성과 발달·환경을 함께 이해하기"
+                else -> null
+            }
+        }
+
     private fun reportSubtitle(test: DraftTest): String? {
         val instruction = test.instructions.trim()
         if (instruction.isBlank()) return null
@@ -1041,7 +1094,7 @@ internal object DraftAssessmentEngine {
         append(test.title)
         reportSubtitle(test)?.let { append("\n$it") }
         append("\n\n")
-        assessmentSpecificReadingFrame(test, professional = false)?.let { append("$it\n\n") }
+        reportReadingFrame(test, professional = false)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
             append(safetyGuidance(safety))
@@ -1153,7 +1206,7 @@ internal object DraftAssessmentEngine {
         append(test.title)
         reportSubtitle(test)?.let { append("\n$it") }
         append("\n\n${testOverview(test)}\n\n")
-        assessmentSpecificReadingFrame(test, professional = true)?.let { append("$it\n\n") }
+        reportReadingFrame(test, professional = true)?.let { append("$it\n\n") }
         if (safety.isNotEmpty()) {
             append("건강과 안전을 위한 안내\n")
             append(safetyGuidance(safety))
