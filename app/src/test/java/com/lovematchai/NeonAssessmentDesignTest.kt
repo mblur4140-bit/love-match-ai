@@ -377,6 +377,55 @@ class NeonAssessmentDesignTest {
         assertTrue(reportDraftIndexGroups(report.copy(route=Theme2Routes.ADHD_TEST)).isEmpty())
     }
 
+
+    @Test fun overviewMeanTilesDoNotRepeatInSectionCardsButPreviewsKeepMeters() {
+        fun section(title: String, mean: Double, count: Int) = ArchivedReportSection(
+            title = title,
+            answered = count,
+            total = count,
+            generalLines = listOf("점수화 가능한 응답 ${count}개 · 평균 ${mean}/4"),
+            commonLines = listOf("경험 빈도 · 불편 신호"),
+            signal = mean
+        )
+        val threeAxisReport = ArchivedAssessmentReport(
+            id = "mean-overview-three",
+            route = 124,
+            title = "스트레스",
+            art = "stress",
+            createdAt = 1L,
+            answered = 9,
+            total = 9,
+            preview = false,
+            sample = false,
+            generalHeading = "일반",
+            generalText = "일반 본문",
+            professionalHeading = "전문",
+            professionalText = "전문 본문",
+            sections = listOf(section("업무", 3.0, 3), section("관계", 1.0, 3), section("회복", 2.0, 3)),
+            disclaimer = "안내"
+        )
+        val work = threeAxisReport.sections.first()
+        assertFalse(reportShouldShowSectionSignalMeter(threeAxisReport, work, professional = false))
+        assertFalse(reportShouldShowSectionSignalMeter(threeAxisReport, work, professional = true))
+        assertTrue(reportShouldShowSectionSignalMeter(threeAxisReport.copy(preview = true), work, professional = true))
+
+        val twoAxisReport = threeAxisReport.copy(
+            id = "mean-overview-two",
+            answered = 6,
+            total = 6,
+            sections = listOf(section("업무", 3.0, 3), section("관계", 1.0, 3))
+        )
+        assertFalse(reportShouldShowSectionSignalMeter(twoAxisReport, twoAxisReport.sections.first(), professional = false))
+        assertTrue(reportShouldShowSectionSignalMeter(twoAxisReport, twoAxisReport.sections.first(), professional = true))
+
+        val adhd = threeAxisReport.copy(
+            route = Theme2Routes.ADHD_TEST,
+            sections = listOf(section("주의", 2.0, 3), section("실행", 3.0, 3))
+        )
+        assertFalse(reportShouldShowSectionSignalMeter(adhd, adhd.sections.first(), professional = false))
+        assertFalse(reportShouldShowSectionSignalMeter(adhd, adhd.sections.first(), professional = true))
+    }
+
     @Test fun archivedOrdinalOverviewOwnsMedianMeterWithoutRepeatingInDetailCard() {
         val section = ArchivedReportSection(
             title = "수면 리듬과 환경",

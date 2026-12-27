@@ -175,6 +175,23 @@ internal fun reportShouldShowOrdinalMeterInSection(
     section: ArchivedReportSection
 ): Boolean = reportOrdinalSectionSignal(record, section) != null && reportOrdinalSignals(record).isEmpty()
 
+/** Avoid repeating a section mean when the overview already renders that same signal as a tile. */
+internal fun reportShouldShowSectionSignalMeter(
+    record: ArchivedAssessmentReport,
+    section: ArchivedReportSection,
+    professional: Boolean
+): Boolean {
+    if (reportSectionSignal(record, section) == null) return false
+    if (reportResponseSignals(record).any { it.title == section.title }) return false
+    val sectionKey = section.title.substringBefore(" · ")
+    val group = reportDraftIndexGroups(record).firstOrNull { candidate ->
+        candidate.signals.any { it.title == sectionKey }
+    } ?: return true
+    // General overview always renders per-section tiles. Professional overview does so
+    // only for radar groups; smaller groups retain their detail-card meter.
+    return professional && group.signals.size < 3
+}
+
 internal fun reportOneStageDomainsAreIndependent(route: Int): Boolean =
     route == Theme2Routes.ADHD_TEST || route == Theme2Routes.PSYCHOPATHY_TEST
 

@@ -383,7 +383,7 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             val ordinalSignal = reportOrdinalSectionSignal(record, section)
             if (reportShouldShowOrdinalMeterInSection(record, section)) {
                 ordinalSignal?.let { NeonOrdinalCategoryMeter(it, accent) }
-            } else {
+            } else if (reportShouldShowSectionSignalMeter(record, section, professional)) {
                 reportSectionSignal(record, section)?.let {
                     NeonVectorMeter((it/4.0).toFloat(),accent,cells=16)
                 }
