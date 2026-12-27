@@ -24387,3 +24387,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 기존 의미 회귀 대조 중 발달 특성 자체와 생활 기능 영향의 구분을 명시하는 핵심 구절을 발견. 새 도입 구조는 유지하면서 기존 보호 구절을 그대로 복원하여 테스트 약화 없이 해석 경계 보존.
 - 기준 HEAD: 8a48b284ed81bb07d08b8696ca16f6a172e528f1; 결과 소스 커밋: 9662703b4a3e381d93fa8da96de99f4e48ab4978.
 - 검증: 정적 대조, 신규 CI 대기. APK 미실시.
+
+
+### 2026-12-28 07:44:15 KST — 공감 회복 보호 문구 복원 및 이전 CI 실패 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: 공감 검사 일반 리포트
+- 대형 모듈: 검사별 서술; 작은 세부 모듈: assessmentSpecificReadingFrame route 134
+- 변경 파일: app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt, docs/WORK_LOG.md
+- 이유/변경: CI #4399 / 52182661817, #4401 / 52182729781 각각 9개 assertion 실패 확인. 7개는 의도된 새 도입부와 과거 정확 문구 기대값 불일치(94e4c884에서 교정), 1개는 자폐 특성/기능 영향 보호 구절(9662703에서 복원), 나머지 AssessmentEvidenceTagsTest 166줄은 공감 후 정서 회복 구절 누락. 이번 커밋에서 공감 후 회복 시간의 기존 보호 문구를 복원. 테스트 약화·채점·데이터 변경 없음.
+- 기준 HEAD: cd08e594a98ce87a6816db98f1fce1dd81897000; 결과 소스 커밋: 0ec6a39a521c6eec7eeb020f162b98ce03c2b7bf.
+- 검증: 이전 실패 로그 원인 확인, 새 CI 진행 대기. APK 미실시.
