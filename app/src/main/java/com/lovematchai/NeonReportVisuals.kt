@@ -386,6 +386,67 @@ private fun NeonReportIndexLabel(title: String, mean: Double, detail: String) {
     }
 }
 
+/** Individual report metric card: decorative hierarchy around the original measured value. */
+@Composable
+private fun NeonReportMetricTile(
+    index: Int,
+    title: String,
+    value: String,
+    detail: String,
+    fraction: Float,
+    accent: Color
+) {
+    val n = NeonAssessmentDesign
+    val shape = RoundedCornerShape(17.dp)
+    Row(
+        Modifier.fillMaxWidth()
+            .background(
+                Brush.linearGradient(listOf(Color(0xFF172F50), Color(0xFF0B1C37), Color(0xFF182344))),
+                shape
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(listOf(accent.copy(alpha = .82f), n.blue.copy(alpha = .38f), n.violet.copy(alpha = .58f))),
+                shape
+            )
+            .padding(horizontal = 11.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            Modifier.size(34.dp)
+                .background(
+                    Brush.radialGradient(listOf(accent.copy(alpha = .42f), accent.copy(alpha = .10f))),
+                    CircleShape
+                )
+                .border(1.dp, accent.copy(alpha = .72f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                (index + 1).toString().padStart(2, '0'),
+                color = n.ink,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    title, color = n.ink, fontSize = 13.sp, lineHeight = 18.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
+                )
+                Text(value, color = accent, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            NeonVectorMeter(fraction.coerceIn(0f, 1f), accent)
+            Text(detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
+        }
+    }
+}
+
 /** No score is synthesized for draft assessments, psychopathy, or absent legacy data. */
 @Composable
 internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional: Boolean) {
@@ -420,21 +481,14 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                 color=n.muted,fontSize=12.sp,lineHeight=18.sp
             )
             signals.forEachIndexed { index, signal ->
-                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-                        horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                        Text("${index+1}.",color=signalColors[index%signalColors.size],
-                            fontSize=12.sp,fontWeight=FontWeight.Bold)
-                        Text(signal.title,color=n.ink,fontSize=13.sp,fontWeight=FontWeight.SemiBold,
-                            modifier=Modifier.weight(1f))
-                        Text(String.format(java.util.Locale.US,"%.2f / 4",signal.mean),
-                            color=n.muted,fontSize=12.sp)
-                    }
-                    NeonVectorMeter((signal.mean/4.0).toFloat(),signalColors[index%signalColors.size])
-                    Text("점수화 항목 ${signal.answered}개 · 자기보고 평균",
-                        color=n.muted,fontSize=10.sp)
-                }
-                if(index<signals.lastIndex) HorizontalDivider(color=n.outline.copy(alpha=.55f))
+                NeonReportMetricTile(
+                    index = index,
+                    title = signal.title,
+                    value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
+                    detail = "점수화 항목 ${signal.answered}개 · 자기보고 평균",
+                    fraction = (signal.mean / 4.0).toFloat(),
+                    accent = signalColors[index % signalColors.size]
+                )
             }
             Text("0–4 값은 자체 문항의 자기보고 평균이며 임상적 중증도나 사람의 가치를 뜻하지 않습니다.",
                 color=n.muted,fontSize=11.sp,lineHeight=16.sp)
@@ -459,14 +513,14 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     // Domain means are independent measurements; do not draw synthetic links between them.
                     ResponseRadar(group.signals)
                     group.signals.forEachIndexed { signalIndex, signal ->
-                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-                            horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            Text("${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
-                                fontSize=12.sp,fontWeight=FontWeight.Bold)
-                            Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
-                            Text("${signal.answered}개 · ${String.format(java.util.Locale.US,"%.2f / 4",signal.mean)}",
-                                color=n.muted,fontSize=11.sp)
-                        }
+                        NeonReportMetricTile(
+                            index = signalIndex,
+                            title = signal.title,
+                            value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
+                            detail = "점수화 항목 ${signal.answered}개 · ${group.metric}",
+                            fraction = (signal.mean / 4.0).toFloat(),
+                            accent = signalColors[signalIndex % signalColors.size]
+                        )
                     }
                 } else NeonReportIndexHero(group.title,(group.mean/4.0).toFloat(),accent,
                     "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · ${(group.mean/4.0*100).roundToInt()}%")
@@ -488,16 +542,15 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
             signals.isNotEmpty() -> {
                 Text("영역별 측정값",color=n.ink,fontSize=18.sp,fontWeight=FontWeight.ExtraBold)
                 Text("자체 문항 선택값의 평균(0–4)이며 임상 점수나 진단 기준이 아닙니다.",color=n.muted,fontSize=12.sp,lineHeight=18.sp)
-                signals.forEachIndexed { i,s ->
-                    val color=signalColors[i%signalColors.size]
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(19.dp).background(color,CircleShape),contentAlignment=Alignment.Center) {
-                            Text((i+1).toString(),color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                        }
-                        Text(s.title,color=n.ink,fontWeight=FontWeight.SemiBold,fontSize=13.sp,modifier=Modifier.weight(1f))
-                        Text(String.format(java.util.Locale.US,"%.2f / 4",s.mean),color=n.muted,fontSize=12.sp)
-                    }
-                    NeonVectorMeter((s.mean/4.0).toFloat(),color)
+                signals.forEachIndexed { i, signal ->
+                    NeonReportMetricTile(
+                        index = i,
+                        title = signal.title,
+                        value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
+                        detail = "점수화 항목 ${signal.answered}개 · 자기보고 평균",
+                        fraction = (signal.mean / 4.0).toFloat(),
+                        accent = signalColors[i % signalColors.size]
+                    )
                 }
             }
             !professional && draftGroups.isNotEmpty() -> {
@@ -514,24 +567,25 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     if(group.signals.size>=3) {
                         ResponseRadar(group.signals)
                         group.signals.forEachIndexed { signalIndex, signal ->
-                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
-                                horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                                Text("${signalIndex+1}.",color=signalColors[signalIndex%signalColors.size],
-                                    fontSize=12.sp,fontWeight=FontWeight.Bold)
-                                Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
-                                Text("${signal.answered}개",color=n.muted,fontSize=11.sp)
-                            }
+                            NeonReportMetricTile(
+                                index = signalIndex,
+                                title = signal.title,
+                                value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
+                                detail = "점수화 항목 ${signal.answered}개 · ${group.metric}",
+                                fraction = (signal.mean / 4.0).toFloat(),
+                                accent = signalColors[signalIndex % signalColors.size]
+                            )
                         }
                     } else {
-                        group.signals.forEach { signal ->
-                            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                                    Text(signal.title,color=n.ink,fontSize=12.sp,modifier=Modifier.weight(1f))
-                                    Text("${signal.answered}개 · ${String.format(java.util.Locale.US,"%.2f / 4",signal.mean)}",
-                                        color=n.muted,fontSize=11.sp)
-                                }
-                                NeonVectorMeter((signal.mean/4.0).toFloat(),accent)
-                            }
+                        group.signals.forEachIndexed { signalIndex, signal ->
+                            NeonReportMetricTile(
+                                index = signalIndex,
+                                title = signal.title,
+                                value = String.format(java.util.Locale.US, "%.2f / 4", signal.mean),
+                                detail = "점수화 항목 ${signal.answered}개 · ${group.metric}",
+                                fraction = (signal.mean / 4.0).toFloat(),
+                                accent = signalColors[signalIndex % signalColors.size]
+                            )
                         }
                     }
                 }
