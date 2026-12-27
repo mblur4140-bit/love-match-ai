@@ -71,7 +71,7 @@ class AssessmentNarrativeStoryMatcherTest {
         assertEquals(EvidenceMetric.AGREEMENT, match.metric)
         assertEquals(listOf("EMP-05", "EMP-06", "EMP-07"), match.evidenceQuestionIds)
         val sections = AssessmentNarrativeStoryComposer.compose(profile, listOf(match)).single()
-        assertTrue(sections.professionalText.contains("자원 응답 3개"))
+        assertTrue(sections.professionalText.contains("점수화된 자원 항목 3개가 이 해석을 뒷받침합니다."))
     }
 
     @Test fun storyContrastLabelsIgnoreDuplicateFacetIdsWithDifferentMeaningOrMetric() {
