@@ -370,8 +370,8 @@ internal object ProfessionalReportQuestionCatalog {
             ids("SL-", 5..8, 9..20)
         ),
         127 to listOf(
-            ids("ALC-", 1..3, 13..14),
-            ids("ALC-", 6..9, 11..11, 17..18, 20..20),
+            setOf("ALC-04") + ids("ALC-", 1..3, 5..5, 13..16),
+            setOf("ALC-07") + ids("ALC-", 5..6, 8..9, 11..11, 15..18, 20..20),
             ids("ALC-", 10..11, 19..20)
         ),
         128 to listOf(
