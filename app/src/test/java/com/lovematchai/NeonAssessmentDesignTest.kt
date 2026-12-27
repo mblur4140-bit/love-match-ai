@@ -780,4 +780,52 @@ class NeonAssessmentDesignTest {
         assertEquals(NeonAssessmentDesign.ink, Theme2Design.palette.ink)
         assertEquals(NeonAssessmentDesign.surface, Theme2Design.palette.surface)
     }
+    @Test fun radarContrastRequiresEnoughEvidenceAndAUniqueClearDifference() {
+        val signals = listOf(
+            ReportResponseSignal("업무", 3.5, 4),
+            ReportResponseSignal("관계", 1.5, 3),
+            ReportResponseSignal("회복", 2.5, 5)
+        )
+        val contrast = requireNotNull(reportSignalContrast(signals))
+        assertEquals("업무", contrast.higherTitle)
+        assertEquals("관계", contrast.lowerTitle)
+        assertEquals(2.0, contrast.gap, .0001)
+
+        assertNull(reportSignalContrast(signals.take(2)))
+        assertNull(reportSignalContrast(signals.map { it.copy(answered = 2) }))
+        assertNull(reportSignalContrast(signals.map { it.copy(mean = when (it.title) {
+            "업무" -> 3.0
+            "관계" -> 2.25
+            else -> 2.5
+        }) }))
+        assertNull(reportSignalContrast(listOf(
+            ReportResponseSignal("업무", 3.5, 3),
+            ReportResponseSignal("관계", 3.5, 3),
+            ReportResponseSignal("회복", 1.5, 3)
+        )))
+        assertNull(reportSignalContrast(listOf(
+            ReportResponseSignal("업무", 4.5, 3),
+            ReportResponseSignal("관계", 1.0, 3),
+            ReportResponseSignal("회복", 2.0, 3)
+        )))
+    }
+
+    @Test fun graphContrastCaptionIsSuppressedWhenNarrativeAlreadyComparesTheSameDomains() {
+        assertTrue(reportNarrativeAlreadyExplainsSignalContrast(
+            "영역 간 상대 대비: 업무 영역의 평균은 관계 영역보다 높게 나타납니다.",
+            "업무",
+            "관계"
+        ))
+        assertFalse(reportNarrativeAlreadyExplainsSignalContrast(
+            "업무 영역은 상대적으로 높습니다.\n\n관계 영역은 다른 양상을 보입니다.",
+            "업무",
+            "관계"
+        ))
+        assertFalse(reportNarrativeAlreadyExplainsSignalContrast(
+            "업무 영역과 관계 영역의 점수는 각각 표시됩니다.",
+            "업무",
+            "관계"
+        ))
+    }
+
 }
