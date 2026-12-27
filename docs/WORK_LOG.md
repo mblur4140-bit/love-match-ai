@@ -17522,3 +17522,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7b0a15c13248be62f806d1514d0a61d225b55b12`.
 - 결과 커밋 SHA: `306e82fcaa2bbc80181ae9eaf6cfc9e1097a4858`.
 - 검증 상태: 테스트 소스 저장 확인. CI 실행 결과 대기 중. 실제 네트워크 RPC, 운영 DB 변경, APK 빌드 및 실기기 확인은 수행하지 않았다.
+
+
+## 2026-12-27 10:23:10.259 KST — 운영 DB 실측 및 광고 정책 RPC 세션 갱신 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 21개 검사 결과(114–116, 118–135) 및 내 리포트(11) 전문 리포트 탭; 관리자페이지(7)
+- 대형 기능 모듈: 전문 리포트 광고 접근 정책·Supabase 인증 세션
+- 작은 세부 모듈: AdRuntimeConfigApi.post, SupabaseConnection.authorizedRequest, 14-19
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 광고 OFF 전문 리포트 접근 오류의 수정·검증 상태를 다음 세션에서도 정확히 이어간다.
+- 변경 내용: 전역 OFF와 reports_enabled의 결합 계산, 운영 로그의 토큰 만료 경로, 코드 수정·회귀 테스트 커밋, CI/실기기 미검증 범위 및 다음 행동을 추가했다.
+- 기준 HEAD SHA: `44874e10e03795bbc581d4086d0531428971981e`.
+- 결과 커밋 SHA: `44874e10e03795bbc581d4086d0531428971981e`.
+- 검증 상태: 문서 상태 및 실제 저장 확인. 코드 CI 결과는 별도 확인 대기. 운영 DB 설정은 변경하지 않았고 실기기 검증은 미수행.
