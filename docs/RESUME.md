@@ -26,9 +26,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `24434c1b37d4a50673e36f8ffc5fff91826734be` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `753fe3a29b552413344a3e58526b2f7130eae345`).
-- 최신 live HEAD push CI: run #3115 / `52028397645` — in_progress. 공황 PAN-17 응답별 맥락 서술 및 회귀 테스트 SHA `753fe3a29b552413344a3e58526b2f7130eae345`의 run #3114 / `52028369476` — in_progress. 자폐 부분 응답 테스트 기대값 수정 SHA `9b538a9a76432d7c04b688dec233357e02d61a97`의 run #3112 / `52028273763` — in_progress. 어느 것도 성공으로 간주하지 않는다.
-- 최신 리포트 변경: 공황 PAN-17의 미발생·미확정·실제 시간 응답 분기 `753fe3a29b552413344a3e58526b2f7130eae345`; 자폐 부분 응답 전문 문구 assertion 정합화 `9b538a9a76432d7c04b688dec233357e02d61a97`; 0–100 지수의 단순 환산·비백분위·비진단 안내 `746f06c3e8fb8f11623599219ae077d3c56da80b`. 세부 이력과 이전 CI 실패는 CURRENT_WORK_STATE 14-7~14-8 및 WORK_LOG 최신 항목을 따른다.
+- 마지막 확인 live HEAD: `c7cfebe6b61762f4c67593270e78833da0abf232` (WORK_LOG 갱신 커밋; 최신 앱/테스트 코드 SHA는 `cb2567f834b2df361dc0ea7f91ee13961e89cba2`).
+- 최신 live HEAD push CI: run #3125 / `52029038221` — in_progress. ALC-04 응답 수 유지 및 BIP context assertion 정합화 코드 SHA `48e8fe7c4d00f979f2eec0c332fdb71395b2cf4d`의 #3124 / `52029015001` — in_progress. 최종 ALC-04 positive fixture 기대값 수정 SHA `cb2567f834b2df361dc0ea7f91ee13961e89cba2`의 #3126 / `52029125436` — in_progress.
+- 이전 단계 CI: 자폐 부분 응답 assertion SHA `9b538a9a76432d7c04b688dec233357e02d61a97` run #3112 / `52028273763` completed/success; PAN-17 응답별 분기 SHA `753fe3a29b552413344a3e58526b2f7130eae345` run #3114 / `52028369476` completed/success. 최신 context-only 일괄 수정은 #3118/#3120/#3122에서 테스트 기대값·응답 수 불일치로 실패했고, #3124/#3126에 수정 반영.
+- 최신 리포트 변경: 모든 context-only 문항 7개(TR-00, PAN-16/17, ALC-04/07, BIP-16/17)의 응답별 서술, 점수 비합산 및 선택지 원문 재인용 방지. 세부는 CURRENT_WORK_STATE 14-9 및 WORK_LOG 최신 항목을 따른다.
 - 현재 작업 묶음: `2026-12-27-active-report-completion-01` — ACTIVE 21개 일반·전문 리포트 전수 완결 최우선; 공통 기반 및 나머지 기능 감사 보류
 - 상세 상태: `docs/CURRENT_WORK_STATE.md`
 - 변경 원장: `docs/WORK_LOG.md` (append-only)
@@ -145,3 +146,11 @@ ACTIVE 21개 검사 일반·전문 리포트 전수 완결. 12절의 기존 rout
 - PAN-17은 실제 불안 반응이 없었거나 시간을 기억하지 못하는 응답을 실제 최고조 시간처럼 서술하지 않도록 분기했다. 결과 SHA #3114 및 최신 HEAD #3115 CI를 확인한다.
 - 자폐 부분 응답의 score=4 fixture와 전문 문구 기대값을 수정했다. #3112 CI를 확인한다.
 - ACTIVE 21개 최종 품질 판정은 여전히 미완료다. 리포트 전수 완결 전 비리포트 감사·수정은 보류한다.
+
+
+## 2026-12-27 context-only 전수 검토 최신 재개 포인터
+
+- 최신 상세 상태: `docs/CURRENT_WORK_STATE.md` 14-9.
+- 모든 context() 문항 7개를 식별하고, 미발생·미확정·상황 선택·조절 시도 상태·시간 관계를 응답별로 분기했다. 점수/종합지수 비합산을 유지한다.
+- 자폐 부분 응답 및 PAN-17 회귀 검증 CI는 #3112/#3114 completed/success. context-only 전체 회귀 #3124/#3126 및 최신 HEAD #3125는 확인 대기다.
+- ACTIVE 21개 최종 품질 판정은 미완료다. 리포트 전수 완결 전 비리포트 감사·수정은 보류한다.
