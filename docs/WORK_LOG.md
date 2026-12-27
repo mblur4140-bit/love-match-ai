@@ -17457,3 +17457,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `b5bad03799027c7e2411f5bf241b593bf4fded5d`.
 - 결과 커밋 SHA: `adb942e567c849c8ab56e88c818e56e1f1326aa2`.
 - 검증 상태: 재개 문서의 CI 상태를 실제 run 로그에 맞춰 갱신했다. #3204 및 운영 DB 적용은 대기 중이다.
+
+
+## 2026-12-27 10:06:42.304 KST — 직접 서술 원문 개선 및 21개 회귀 assertion 정합화 2차
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — ACTIVE OneStage 3종·Draft 18종 공통 narrative/evidence/story 생성
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: AssessmentEvidenceTags.domainStory/profileStory, AssessmentNarrativeStoryComposer, OneStageScoring, AssessmentNarrativeStylePolisher, 관련 회귀 테스트
+- 변경 내용:
+  - AssessmentEvidenceTags의 영역 간 비교·분포 문장을 “전체 답변을 함께 보면”, “응답 신호”, “점수화 응답” 중심에서 영역의 측정 신호·지표·양상 중심으로 직접 고쳤다.
+  - StoryComposer의 부담/회복 자원 대비를 직접적인 관계 해석으로 바꾸고, 자원 활용의 낮은 정도를 검사/응답을 가리키지 않는 문장으로 다시 작성했다. 전문 근거 수는 자원 항목/점수화 항목으로 표현하고, 가능성 예시는 직접 측정된 결과가 아니라는 한계를 명확히 유지했다.
+  - OneStage NBTI의 부분 축 조합에도 대표 유형을 제시하지 않는 근거 기준을 설명하고, NBTI/ADHD/사이코패시 도입 문장과 섹션 제목을 성향·작동 조건 중심으로 개선했다.
+  - Draft/OneStage/Story/Evidence 관련 21개 회귀 테스트의 기존 표현 기대값을 새 직접 서술과 일치시켰다. 안전 미우려/미확정 문구는 기간·안전 경계·도움 요청 안내를 보존하면서 응답 재인용을 제거했다.
+- 변경 커밋: e529a98951aa6b6827dce88bbe63862a3836f56a, 64974e7a7188f704f973267b1e733fdc478f680c, 38e28c17b0ad4d92891b2c7ef0fc19520993a283, 9c2c58c4411b6916c494061da2785e02a35fe386, f26612571fdc577564dcca794dc83b816c2acaa5, d658e3949dbf017046c8fcb7433bcd4238875afe, 2f46f5b0640f3c589b1690ee8d696739da094340, 3833f71ee19ce04218d2bba7cdd28919329ff0a0, d3ff232f59ba5ed829dcb9fbf919fd4871b959ce, 61cadfee27e24da7d2bcbf2b192619da552dfe68.
+- 검증 경과: #3188 / 52034745167은 441 tests 중 21 assertion failures로 종료됐다. 실패는 이전 문장 기대값과 새 직접 서술 사이의 불일치였다. 해당 실패 라인과 source 문장을 대조해 원문 및 테스트를 수정했다. 이번 변경 커밋의 통합 CI는 아직 확인 전이며 성공으로 간주하지 않는다.
+- Android APK 패키징 및 실기기 UI 검증은 수행하지 않았다.
