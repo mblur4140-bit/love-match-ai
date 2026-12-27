@@ -21918,3 +21918,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 변수명을 중괄호로 감싸 `${mean}점`, `${evidenceCount}개`, `${signedMean}점`으로 수정했다. 문장 내용·수치·측정 로직은 변경하지 않았다.
 - 결과 커밋: `d672f5449c5b79242f169dba15f07c712bc8b97b`.
 - 검증 상태: 컴파일 실패 원인을 수정하고 저장했다. 후속 CI에서 컴파일·테스트를 재검증한다.
+
+
+### 2026-12-27 23:23:34 KST — NBTI 방향 문구의 한국어 조사 앞 변수 보간 보완
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·일반/전문 리포트(114) 및 내 리포트(11).
+- 대형 기능 모듈: NBTI 전문 축별 측정 문장.
+- 작은 세부 모듈: `oneStageProfessionalEvidenceLine`의 방향 문자열 보간.
+- 이유: 이전 컴파일 실패의 후속 정적 재검토에서 `$direction이`, `$direction을`도 Kotlin이 변수명 일부로 해석할 수 있음을 발견했다.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`.
+- 기준 SHA: `683799e45fba4e9f8f3bd7fb095024e4761574e0`.
+- 변경: 한국어 조사 앞의 방향 변수 보간을 `${direction}이`, `${direction}을`로 명시했다. 문장·수치 의미는 변경하지 않았다.
+- 결과 커밋: `92c52c3ee352fe5c541c99d0e780b02a00a72750`.
+- 검증 상태: 소스 교정 저장 완료. CI에서 재검증한다.
