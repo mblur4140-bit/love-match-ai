@@ -24247,3 +24247,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 소스 커밋 SHA: 34014f2c9903f31bb8641476f2f6ab7b23bffe15.
 - 결과 테스트 커밋 SHA: 8965330cf98f7e69091eec819462d83bc80c0e53.
 - 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 대기. 테스트 삭제·약화 없음. APK·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 07:20:44 KST — 전문 Q&A 개인 데이터 및 공개 전문 자료 규칙
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 작업규칙; 대상 ACTIVE 21개 전문 리포트
+- 대형 기능 모듈: 전문 Q&A; 작은 세부 모듈: 개인 근거·외부 자료·규준 비교
+- 변경 파일: AI_WORK_RULES.md
+- 이유/변경: 사용자 승인에 따라 개인 데이터 식별, 공개 전문 리포트 활용, 적격 규준 및 실행 순서를 추가.
+- 기준 blob: 30dd2c3448a25bbeac416eba889fa81928e43430; 결과 커밋: c3b30ecccd0bf66c089fda9faf6f3c99951cb6fe.
+- 검증: 문서 변경만; 기존 HEAD ceb22a2fe15aedb1016f0e9a00e627207eafb3f5 CI #4382 성공 확인. 신규 CI 미확인, 코드·APK 미변경.
