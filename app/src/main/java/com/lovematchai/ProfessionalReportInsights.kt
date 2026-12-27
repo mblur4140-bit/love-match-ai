@@ -572,7 +572,7 @@ internal object ProfessionalReportInsightBuilder {
                 if (gap < 0.000001) {
                     "같은 '$metric' 기준의 비교 영역은 동일한 값입니다."
                 } else {
-                    "'$metric' 기준에서 ${high.second} ${formatMeasure(high.third)}, ${low.second} ${formatMeasure(low.third)} (차이 ${formatMeasure(gap)})"
+                    "같은 '$metric' 기준에서 ${high.second} ${formatMeasure(high.third)}, ${low.second} ${formatMeasure(low.third)} (차이 ${formatMeasure(gap)})"
                 }
             } + ". 각 비교는 해당 metric·meaning 안에서만 해석하며 다른 척도 간 순위를 만들지 않습니다."
         }
