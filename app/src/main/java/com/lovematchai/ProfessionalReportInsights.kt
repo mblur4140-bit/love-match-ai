@@ -599,7 +599,7 @@ internal object ProfessionalReportInsightBuilder {
     ): String {
         val introduction = when (record.route) {
             114 -> "네 선호 축은 서로 다른 차원이므로 각 축의 위치와 응답 분포를 따로 읽습니다."
-            115, 116 -> "각 실행·대인 행동 영역은 독립된 측정값으로 확인하며 하나의 종합 점수로 합치지 않습니다."
+            115, 116 -> "각 실행·대인 행동 영역은 별도 측정값으로 확인하며 하나의 종합 점수로 환산하지 않습니다."
             122 -> "관계 불안과 친밀감 회피는 서로 독립된 두 축으로 확인합니다."
             else -> "질문에 연결된 측정 영역별 결과를 해당 척도와 기간 안에서 나누어 읽습니다."
         }
@@ -677,7 +677,7 @@ internal object ProfessionalReportInsightBuilder {
             val occurrenceSummary = occurrenceMeasures.takeIf { it.isNotEmpty() }?.joinToString(" · ") {
                 "${it.title}: ${it.value}"
             }?.let {
-                "생활 차질 발생 횟수는 $it로 각각 따로 확인합니다. 두 항목은 서로 합산하거나 음주 빈도·수량과 같은 지표로 취급하지 않습니다."
+                "생활 차질 발생 횟수는 ${it}로 각각 따로 확인합니다. 두 항목은 서로 합산하거나 음주 빈도·수량과 같은 지표로 취급하지 않습니다."
             }
             val bipolarMeasures = if (record.route == 131) measures.filter {
                 it.evidenceIds.any { id -> id in setOf("BIP-13", "BIP-14", "BIP-15", "BIP-24") }
