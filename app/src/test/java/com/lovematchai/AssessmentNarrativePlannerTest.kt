@@ -243,7 +243,7 @@ class AssessmentNarrativePlannerTest {
             Case(
                 "assessment-route-130", "외상 관련 생활 영향", "SYMPTOM_EXPERIENCE",
                 EvidenceMetric.IMPACT, listOf(0.0, 2.0, 4.0),
-                "외상 관련 생활 영향의 영향 차이는 보고된 생활 부담을 나타내며, 원인이나 임상적 심각도를 판정하지 않습니다."
+                "외상 관련 생활 영향의 영향 차이는 생활에서 느끼는 부담의 상대적 차이를 보여 주며, 원인이나 임상적 심각도를 판정하지 않습니다."
             ),
             Case(
                 "assessment-route-125", "회복 지연 경험", "SYMPTOM_EXPERIENCE",
@@ -702,7 +702,7 @@ class AssessmentNarrativePlannerTest {
     @Test fun contextContrastUsesMetricSpecificLanguageAcrossAllMeasurementTypes() {
         val cases = listOf(
             Triple(EvidenceMetric.FREQUENCY, "BEHAVIOR", "이런 경험이 더 자주 나타났고" to "상대적으로 덜 자주 나타났어요"),
-            Triple(EvidenceMetric.OCCURRENCE_COUNT, "EPISODE_COUNT", "서로 구분되는 변화 시기가 더 많이 보고됐고" to "보고된 변화 시기는 상대적으로 적었어요"),
+            Triple(EvidenceMetric.OCCURRENCE_COUNT, "EPISODE_COUNT", "서로 구분되는 변화 시기가 더 자주 나타났고" to "변화 시기는 상대적으로 적었어요"),
             Triple(EvidenceMetric.OBSERVATION_COUNT, "OBSERVATION_COUNT", "주변에서 변화를 알아차렸다고 언급한 횟수가 더 많았고" to "그런 언급은 상대적으로 적었어요"),
             Triple(EvidenceMetric.AGREEMENT, "BELIEF", "이 설명에 더 동의하는 반응이 많았고" to "상대적으로 동의가 적은 반응이 많았어요"),
             Triple(EvidenceMetric.IMPACT, "IMPACT", "일상에 미치는 영향이 더 크게 느껴졌고" to "상대적으로 덜 크게 느껴졌어요"),
