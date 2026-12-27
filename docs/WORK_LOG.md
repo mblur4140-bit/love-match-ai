@@ -23367,3 +23367,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `7e4ea321ec1f190101e0cf751ef1b7a2fa258c54`.
 - 결과 커밋 SHA: atomic source/test/log commit (아래 GitHub commit SHA).
 - 검증 상태: CI 실행 대기. APK·Android 화면/실기기 그래프 QA 미실시.
+
+
+### 2026-12-28 05:45:54 KST — 벡터 그래프 축 번호와 측정 목록 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트
+- 대형 기능 모듈: 질문별 동일 척도 벡터 그래프
+- 작은 세부 모듈: `NeonQuestionVectorGraph` 축 번호·그룹 제목, 측정 목록 범례
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 벡터 도형의 각 축이 어떤 측정 영역을 가리키는지 그래프만으로 오해하지 않도록 측정 목록과 직접 연결한다.
+- 변경 내용: 벡터 그래프 그룹별 제목과 축 번호를 표시하고, 아래 측정 목록의 해당 영역에도 그룹·축 번호를 붙였다. 그래프와 목록의 대응 관계를 안내하는 문구를 추가했다.
+- 기준 커밋 SHA: `9fc8308728a7d8cac4841963833801dfb937da81`.
+- 결과 커밋 SHA: atomic source/log commit (아래 GitHub commit SHA).
+- 검증 상태: 최신 벡터 그래프 CI 진행 중. APK·Android 화면/실기기 QA 미실시.

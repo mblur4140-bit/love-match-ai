@@ -774,12 +774,17 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
             Text(insight.personalAnswer, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp)
             Text(insight.evidenceNote, color = n.muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (insight.measures.isNotEmpty()) {
-                vectorGroups.forEach { group -> NeonQuestionVectorGraph(group, accent) }
+                vectorGroups.forEachIndexed { groupIndex, group -> NeonQuestionVectorGraph(group, accent, groupIndex + 1) }
                 insight.measures.forEachIndexed { index, measure ->
                     if (index > 0) HorizontalDivider(color = n.outline.copy(alpha = .55f))
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(measure.title, color = n.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            val vectorPosition = vectorGroups.mapIndexedNotNull { groupIndex, group ->
+                                val axisIndex = group.indexOf(measure)
+                                if (axisIndex >= 0) "${groupIndex + 1}.${axisIndex + 1}" else null
+                            }.firstOrNull()
+                            Text(vectorPosition?.let { "$it · ${measure.title}" } ?: measure.title,
+                                color = n.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f))
                             Text(measure.value, color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }

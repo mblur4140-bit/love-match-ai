@@ -489,13 +489,14 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
 @Composable
 internal fun NeonQuestionVectorGraph(
     measures: List<ProfessionalReportMeasure>,
-    accent: Color
+    accent: Color,
+    groupNumber: Int
 ) {
     val eligible = measures.filter { it.numericValue != null && it.numericValue in 0.0..4.0 }
     if (eligible.size < 3 || eligible.map { it.comparisonKey }.distinct().size != 1) return
     val n = NeonAssessmentDesign
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("같은 측정 기준 안의 벡터 비교", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Text("벡터 비교 $groupNumber · 같은 측정 기준", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         Canvas(Modifier.fillMaxWidth().height(220.dp)) {
             val count = eligible.size
             val radius = minOf(size.width * .31f, size.height * .34f)
@@ -515,6 +516,12 @@ internal fun NeonQuestionVectorGraph(
             eligible.indices.forEach { index ->
                 drawLine(n.outline.copy(alpha = .8f), center, vertex(index, 1f), .8.dp.toPx())
             }
+            val markerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.WHITE
+                textSize = 8.dp.toPx()
+                textAlign = Paint.Align.CENTER
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            }
             val profile = polygon { (eligible[it].numericValue!! / 4.0).toFloat() }
             drawPath(profile, Brush.linearGradient(listOf(n.cyan.copy(alpha = .28f), n.violet.copy(alpha = .32f))))
             drawPath(profile, Brush.linearGradient(listOf(n.cyan, accent)), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
@@ -525,9 +532,11 @@ internal fun NeonQuestionVectorGraph(
                 val marker = vertex(index, 1.12f)
                 drawCircle(n.surfaceSoft, 7.dp.toPx(), marker)
                 drawCircle(accent, 7.dp.toPx(), marker, style = Stroke(1.2.dp.toPx()))
+                drawContext.canvas.nativeCanvas.drawText((index + 1).toString(),
+                    marker.x, marker.y + markerPaint.textSize * .35f, markerPaint)
             }
         }
-        Text("축별 이름·값은 아래 측정 목록에서 확인하세요. 0–4 자체 척도이며 인구 백분위가 아닙니다.",
+        Text("그래프의 축 번호는 아래 측정 목록의 번호와 연결됩니다. 0–4 자체 척도이며 인구 백분위가 아닙니다.",
             color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
     }
 }
