@@ -20092,3 +20092,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `99cf5ccea363fe0a548a710f53a448b585111451`.
 - 결과 소스·테스트·상태/재개 복구 커밋: `79f881464db7e7d5622f0682a8cfb3fe0dc1cc83`.
 - 검증 상태: 복구 커밋 브랜치 반영 확인. CI 결과 대기. 이전 run `52076883679`는 중간 tree를 대상으로 실행됐으므로 대비 기능 검증으로 인정하지 않는다. APK 패키징 및 실제 Android 렌더링 미실시.
+
+
+## 2026-12-27 16:53:49 KST — 실제 생성 본문에서 그래프 대비 중복 억제 검증 추가
+
+- 작업자: ChatGPT.
+- 세부 모듈: `NeonReportVisuals.kt`, `AssessmentNarrativeStoryIntegrationTest.kt`, `NeonAssessmentDesignTest.kt`, `docs/CURRENT_WORK_STATE.md` 14-79, `docs/RESUME.md`.
+- 변경 이유: 합성 문장 테스트만으로는 실제 검사 본문과 그래프 보조 문장 간 중복 억제 정확성을 보장하기 어려워 route 118/119의 fixture 기반 실제 narrative로 통합 검증한다.
+- 변경: route 118/119의 일반·전문 결과 텍스트에서 동일한 두 영역명이 실제 한 문단의 대비 설명에 함께 나타날 때 억제 판정이 참인지 확인하는 테스트를 추가했다. 또한 키워드 `상대`의 부분 문자열 오탐을 피하도록 `상대적`으로 한정했다.
+- 회귀: 단순 수치 나열 및 `상대방` 문맥은 억제하지 않는지 테스트한다.
+- 기준 HEAD: `98a102e5523939b4219f60faeecef6cdcd4f716f`.
+- CI는 새 커밋 반영 후 확인한다. 실기기 화면 렌더링 미실시.

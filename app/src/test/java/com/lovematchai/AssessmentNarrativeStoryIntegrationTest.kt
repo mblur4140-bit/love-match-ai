@@ -135,6 +135,33 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
+
+    @Test fun radarContrastCaptionSuppressionUsesActualReviewedReportParagraphs() {
+        val cases = listOf(
+            Triple(118, "기분과 흥미", "관계와 일상 기능"),
+            Triple(119, "걱정의 확장과 지속", "회피와 일상 영향")
+        )
+        cases.forEach { (route, higherDomain, lowerDomain) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val result = DraftAssessmentEngine.analyze(
+                assessment,
+                frequencyContrastAnswers(assessment, higherDomain, lowerDomain)
+            )
+            assertTrue(
+                "route=$route general",
+                reportNarrativeAlreadyExplainsSignalContrast(
+                    result.generalText, higherDomain, lowerDomain
+                )
+            )
+            assertTrue(
+                "route=$route professional",
+                reportNarrativeAlreadyExplainsSignalContrast(
+                    result.professionalText, higherDomain, lowerDomain
+                )
+            )
+        }
+    }
+
     @Test fun reviewedPanicReportUsesOrdinalMonthlyFrequencyFacetMedians() {
         val test = DraftAssessmentBank.byRoute(129)!!
         val answers = frequencyContrastAnswers(

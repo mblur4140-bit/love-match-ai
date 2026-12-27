@@ -826,6 +826,11 @@ class NeonAssessmentDesignTest {
             "업무",
             "관계"
         ))
+        assertFalse(reportNarrativeAlreadyExplainsSignalContrast(
+            "업무 영역과 관계 영역은 상대방의 평가를 함께 고려합니다.",
+            "업무",
+            "관계"
+        ))
     }
 
 }

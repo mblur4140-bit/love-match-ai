@@ -217,7 +217,7 @@ internal fun reportNarrativeAlreadyExplainsSignalContrast(
     higherTitle: String,
     lowerTitle: String
 ): Boolean {
-    val contrastTerms = listOf("대비", "차이", "보다", "높게", "낮게", "상대")
+    val contrastTerms = listOf("대비", "차이", "보다", "높게", "낮게", "상대적")
     return narrative.split("\n\n").any { paragraph ->
         paragraph.contains(higherTitle) && paragraph.contains(lowerTitle) &&
             contrastTerms.any { term -> paragraph.contains(term) }
