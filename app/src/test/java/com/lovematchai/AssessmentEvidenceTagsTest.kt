@@ -257,9 +257,9 @@ class AssessmentEvidenceTagsTest {
         val limited = OneStageScoring.analyze(OneStageTestId.NBTI, questions, sparse)
         assertFalse(limited.generalText.contains("나의 NBTI 유형"))
         assertFalse(limited.professionalText.contains("대표 유형 ·"))
-        assertTrue(limited.generalText.contains("네 축 각각에 점수화 응답이 3개 이상"))
-        assertTrue(limited.professionalText.contains("네 축 각각에 점수화 응답이 3개 이상"))
-        assertTrue(limited.generalText.contains("현재 확인된 응답은 2개"))
+        assertTrue(limited.generalText.contains("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다."))
+        assertTrue(limited.professionalText.contains("네 축 각각에서 충분한 근거가 확보될 때만 대표 유형을 제시합니다."))
+        assertTrue(limited.generalText.contains("이 영역은 반복되는 선택 방향을 판단하기에 근거가 충분하지 않습니다."))
 
         val sufficient = sparse.toMutableList()
         listOf("EI", "SN", "TF", "JP").forEach { axis ->
@@ -317,9 +317,9 @@ class AssessmentEvidenceTagsTest {
             }
             val result = OneStageScoring.analyze(test, questions, sparse)
             assertTrue("${test.name} general report must disclose two answers",
-                result.generalText.contains("현재 확인된 응답은 2개"))
+                result.generalText.contains("이 영역은 반복되는 선택 방향을 판단하기에 근거가 충분하지 않습니다."))
             assertTrue("${test.name} professional report must disclose two answers",
-                result.professionalText.contains("현재 확인된 응답은 2개"))
+                result.professionalText.contains("이 영역은 반복되는 선택 방향을 판단하기에 근거가 충분하지 않습니다."))
             assertFalse("${test.name} must not infer a frequency from two answers",
                 result.generalText.contains("드물게 나타났어요"))
             assertFalse("${test.name} must not infer a frequency from two answers",
@@ -457,7 +457,7 @@ class AssessmentEvidenceTagsTest {
 
         val balancedAnswers = questions.map { question -> question.choices.indexOfFirst { it.signal == 0 } }
         val balanced = OneStageScoring.analyze(OneStageTestId.NBTI, questions, balancedAnswers)
-        assertTrue(balanced.generalText.contains("이번 문항에서는 모두 중간 선택을 했으며"))
+        assertTrue(balanced.generalText.contains("모두 중간 선택을 했으며"))
         assertFalse(balanced.generalText.contains("상황에 맞춰 선택의 무게를 조절합니다"))
         assertFalse(balanced.professionalText.contains("두 방식을 상황에 맞게 함께 활용하는 방식"))
     }
@@ -524,7 +524,7 @@ class AssessmentEvidenceTagsTest {
         val psychopathyLow = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(0)
         ).generalText
-        assertTrue(psychopathyLow.contains("선택 경향은 이번 응답에서 두드러지지 않았습니다."))
+        assertTrue(psychopathyLow.contains("선택 경향은 두드러지지 않았습니다."))
         assertFalse(psychopathyLow.contains("부담을 나타내는 응답은 적은 편입니다."))
         val psychopathyMiddle = OneStageScoring.analyze(
             OneStageTestId.PSYCHOPATHY, psychopathyQuestions, psychopathyAnswers(2)
