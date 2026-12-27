@@ -59,6 +59,7 @@ App page: N/A — 21개 검사 리포트 개선 실행·완료 추적 문서
 
 - [~] 1차 코드 기반 데이터 충분성 감사: Draft 공통 교차 domain 비교 비활성, OneStage 검사별 합성 경로, 동일 facet/context 대비의 근거 기준 확인 — 상세 `docs/REPORT_21_PUBLIC_QUESTIONS.md`의 ‘1차 코드 기반 데이터 충분성 감사’
 - [x] OneStage 3개 + Draft 18개 전량 미응답 fixture에서 측정 영역·개인화 발견이 생성되지 않고 근거 부족 안내가 유지되는지 21개 전체 회귀 검증 — CI run `52088522454`, 최신 소스 개행 교정 CI `52088625298` 성공
+- [x] OneStage 3개 + Draft 18개에서 단일 응답만 남긴 sparse fixture의 영역 간 비교·반복 발견·자원 스토리·전문 분포 서술 억제 검증. Draft 단일 finding은 INSUFFICIENT/evidenceCount=1로 보존 — CI run `52089649439` 성공
 
 - [ ] 기존 문항·점수·facet·metric·meaning으로 답할 수 있는 질문 식별
 - [ ] 여러 응답의 조합·분포·대조가 필요한 질문 식별
