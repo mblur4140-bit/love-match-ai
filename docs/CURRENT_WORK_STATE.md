@@ -470,3 +470,5 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 다음 행동: 새 테스트 SHA와 최신 HEAD의 CI 결과를 확인한다. 이후 운영 Supabase SQL Editor에서 새 migration을 순서대로 적용한 뒤 일반 회원 세션으로 `get_ad_runtime_config` RPC가 성공하고, 광고 OFF 시 검사 결과·보관함 양쪽 전문 리포트가 무광고로 열리는지 확인한다. 기존 ACTIVE 21개 리포트 품질 작업은 이어서 진행한다.
 
 - CI 후속 확인: migration commit `71b96ec7e6953c723dc32e9d38910e82bca9ef79`의 #3194 / `52035359941`는 441 tests 중 21개 기존 Draft/OneStage narrative assertion 실패로 종료됐다. SQL migration은 Android CI에서 실행되지 않으므로 이 결과는 RPC 권한 수정의 실패를 뜻하지 않는다. 게이트 테스트 commit `9a6cdbf6613e52bd43e291625246f06518e58f1a`의 #3196 / `52035395253`은 마지막 조회 시 in_progress이며, 후속 report narrative commit이 추가된 live HEAD `e529a98951aa6b6827dce88bbe63862a3836f56a`의 #3204 / `52035573043`도 in_progress다. #3196/#3204 완료 결과를 확인해야 새 4개 테스트의 실제 통과 여부를 판정할 수 있다.
+
+- CI #3196 / `52035395253` 완료: 445 tests 중 21개 실패. 실패 목록은 기존 ACTIVE 리포트 서술 기대값 관련 테스트들이며, 새로 추가한 `AssessmentReportAdGateTest` 4개는 실패 목록에 없어 통과했다. 따라서 앱 접근 판정의 OFF/ON 상태 회귀는 통과했지만 전체 CI는 기존 21개 리포트 품질 실패로 실패 상태다. 최신 live HEAD #3204는 별도 확인 중이다.
