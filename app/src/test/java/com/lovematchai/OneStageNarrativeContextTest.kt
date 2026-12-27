@@ -46,7 +46,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW"), listOf(0, 0, 0)
         )
 
-        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertTrue(result.generalText.contains("부담으로 작용하는 정도는 낮은 편입니다."))
         assertTrue(result.generalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertTrue(result.generalText.contains("안정된 흐름은 여러 일을 이어 갈 때 여유를 만드는 바탕"))
         assertFalse(result.generalText.contains("주변 자극을 줄이거나 과제를 짧게 나누는 방법"))
@@ -71,7 +71,7 @@ class OneStageNarrativeContextTest {
             OneStageTestId.ADHD, questions("주의 유지", "ADHD-LOW-MID"), listOf(0, 1, 1)
         )
 
-        assertTrue(result.generalText.contains("부담을 나타내는 응답은 적은 편입니다."))
+        assertTrue(result.generalText.contains("부담으로 작용하는 정도는 낮은 편입니다."))
         assertTrue(result.generalText.contains("관심을 둔 일을 이어 가고 다시 집중하는 과정이 비교적 수월하게 나타납니다."))
         assertFalse(result.generalText.contains("중간 범위"))
     }
@@ -144,10 +144,10 @@ class OneStageNarrativeContextTest {
         val low = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(0, 0, 1))
         val high = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, questions, listOf(1, 2, 2))
 
-        assertTrue(low.generalText.contains("해당 행동이나 선택 경향은 낮은 쪽 응답이 더 많아요."))
+        assertTrue(low.generalText.contains("해당 행동이나 선택 경향은 낮은 편이에요."))
         assertFalse(low.generalText.contains("낮게 보고한 응답"))
         assertFalse(low.generalText.contains("낮은 쪽과 높은 쪽 응답"))
-        assertTrue(high.generalText.contains("해당 행동이나 선택 경향은 높은 쪽 응답이 더 많아요."))
+        assertTrue(high.generalText.contains("해당 행동이나 선택 경향은 높은 편이에요."))
         assertFalse(high.generalText.contains("높게 보고한 응답"))
         assertFalse(high.generalText.contains("낮은 쪽과 높은 쪽 응답"))
     }
