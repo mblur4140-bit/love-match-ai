@@ -20951,3 +20951,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: 8ac047769173be31257268dc0ad0439dac8067c3.
 - 결과 커밋: 43bf5e82a99c6f20a676cc3ee2e1b653adb2e93e.
 - 검증 상태: 테스트 소스 저장 및 브랜치 HEAD 반영 확인. 이 커밋의 Theme 2 validation run 3855 상태 in_progress, 결론 미확인. 기존 118/119 실패는 CI 결과 확인 전까지 미완료다.
+
+
+### 2026-12-27 21:03:57 KST — 순서형 분포 리포트 assertion의 facet 근거량 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 리포트 서술 회귀 테스트, UI 미변경.
+- 세부 모듈: `DraftAssessmentBankTest.responsePatternAnalysisUsesComparableEvidenceAndReportsWithinFacetVariation`, `AssessmentEvidenceProfileBuilder.fromDraft`의 facet 집계.
+- 사용자 요청/이유: 사용자의 작업 재개 승인에 따라 최신 CI 실패를 조사한다. 테스트는 선택한 한 domain의 finding 근거 수 3개를 리포트 전체 tagged facet의 분포 근거 수와 동일하다고 가정하고 있어, 실제 집계 경계와 assertion이 불일치했다.
+- 변경: 리포트 facet은 `(facetId, meaning, metric)` 단위로 같은 태그를 공유하는 점수화 문항을 집계하므로, 전문 리포트의 순서형 분포 문구가 사용하는 실제 `scoredResponses`를 profile에서 산출해 기대 문구에 사용하도록 테스트를 보정했다. 기존 finding의 domain 단위 evidenceCount=3, 반대 문항 수, 0~4 범위, 중앙 범주 해석 assertion은 유지했다. 생산 코드 및 사용자 화면은 변경하지 않았다.
+- 기준 SHA: `b1a10c07a5e7d4be1170ff325b3707c7f5dbab53`.
+- 결과 커밋: `88c942b39d1286977d98b897eedde5cd2263f11a`.
+- 검증 상태: GitHub `theme2-current`에 테스트 변경 저장 완료. 이 커밋의 CI는 아직 실행/확인 전이며, 테스트 통과를 주장하지 않는다.
