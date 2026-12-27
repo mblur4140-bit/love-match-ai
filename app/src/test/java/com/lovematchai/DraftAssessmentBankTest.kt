@@ -144,8 +144,8 @@ class DraftAssessmentBankTest {
         )
         assertFalse(relationshipResult.generalText.contains(relationship.contextOptions.first()))
         assertFalse(relationshipResult.professionalText.contains(relationship.contextOptions.first()))
-        assertTrue(relationshipResult.generalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
-        assertTrue(relationshipResult.professionalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 정보입니다."))
+        assertTrue(relationshipResult.generalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."))
+        assertTrue(relationshipResult.professionalText.contains("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."))
     }
 
     @Test fun uncertainSafetyResponsesAreNotSilentlyTreatedAsNoConcern() {
@@ -268,8 +268,8 @@ class DraftAssessmentBankTest {
     @Test fun moodSafetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
         assertSafetyGuidanceStates(
             118, "MOOD-13",
-            "최근 2주 동안 죽고 싶거나 스스로를 다치게 할 생각을 보고하지 않았다는 응답",
-            "현재 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
+            "최근 2주 동안 해당 생각이 없었다는 점은 현재의 안전 확인 정보로만 다룹니다.",
+            "현재 안전 여부가 불확실한 경우는 위험이 없다는 뜻이 아닙니다",
             "최근 2주 동안 죽고 싶거나 스스로를 다치게 할 생각이 있었다면, 지금은 괜찮더라도"
         )
     }
@@ -277,8 +277,8 @@ class DraftAssessmentBankTest {
     @Test fun alcoholSafetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
         assertSafetyGuidanceStates(
             127, "ALC-12",
-            "최근 12개월 동안 음주와 관련한 안전 우려를 보고하지 않았다는 응답",
-            "음주 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
+            "최근 12개월 동안 음주와 관련한 안전 우려는 일반 점수와 분리해 안전 정보로만 다룹니다.",
+            "음주 관련 안전 여부가 불확실한 경우는 위험이 없다는 뜻이 아닙니다",
             "음주 후에는 운전이나 기계 조작을 하지 말고"
         )
     }
@@ -286,8 +286,8 @@ class DraftAssessmentBankTest {
     @Test fun eatingSafetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
         assertSafetyGuidanceStates(
             128, "ATE-16",
-            "최근 4주 동안 몸을 해칠 수 있는 섭식 행동을 보고하지 않았다는 응답",
-            "섭식 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
+            "최근 4주 동안 몸을 해칠 수 있는 섭식 행동은 확인되지 않았으며, 이 정보는 안전 확인에만 활용합니다.",
+            "섭식 관련 안전 여부가 불확실한 경우는 위험이 없다는 뜻이 아닙니다",
             "구토 유도·하제 사용·장시간 금식·몸을 해칠 정도의 운동이 있었다면"
         )
     }
@@ -328,7 +328,7 @@ class DraftAssessmentBankTest {
             val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
 
             assertEquals(count, domain.scoredCount)
-            assertTrue(result.generalText.contains("${count}개 항목에서는"))
+            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서는"))
             assertTrue(result.generalText.contains("이 영역에서 두드러지는 특징"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
             assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
@@ -361,9 +361,9 @@ class DraftAssessmentBankTest {
             assertTrue(report.contains("공감 상황의 불편감에서는"))
             assertTrue(report.contains("공감 상황의 감정 구분·대처 자원에서는"))
             assertTrue("Symptom evidence must retain its meaning-specific explanation",
-                report.contains("해당 경험의 보고 수준을 보여주는 단서"))
+                report.contains("해당 경험의 양상은 아직 일부 장면에서만 뚜렷합니다."))
             assertTrue("Personal-resource evidence must retain its meaning-specific explanation",
-                report.contains("활용 가능한 자원이나 기술에 관한 단서"))
+                report.contains("활용 가능한 자원과 기술은 아직 일부 장면에서만 뚜렷합니다."))
         }
     }
 
@@ -938,7 +938,7 @@ class DraftAssessmentBankTest {
             repeat(count) { answers[it] = 4 }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
-            assertTrue(result.generalText.contains("${count}개 항목에서는"))
+            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서는"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
             assertTrue(result.professionalText.contains("해당 문항 응답으로 해석할 수 있는 범위만 설명"))
             assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
@@ -1076,7 +1076,7 @@ class DraftAssessmentBankTest {
                 assertFalse("${test.title}: professional report must not copy a selected answer", result.professionalText.contains(selected))
             }
             test.contextOptions.firstOrNull()?.let { selectedContext ->
-                val contextNote = "생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 정보입니다."
+                val contextNote = "생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다."
                 assertFalse("${test.title}: general report must not echo the selected context", result.generalText.contains(selectedContext))
                 assertFalse("${test.title}: professional report must not echo the selected context", result.professionalText.contains(selectedContext))
                 assertTrue(result.generalText.contains(contextNote))
@@ -1224,7 +1224,7 @@ class DraftAssessmentBankTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
 
         assertTrue(result.generalText.contains(
-            "점수화되지 않은 1개 항목은 점수에서 제외했어요. 이번 해석은 점수화된 응답을 중심으로 살펴봐 주세요."
+            "점수화할 수 없는 1개 항목은 점수에서 제외했어요. 이 영역은 점수화된 정보가 뒷받침하는 범위 안에서 이해해 주세요."
         ))
         assertTrue(result.generalText.contains("점수화된 정보가 뒷받침하는 범위 안에서"))
         assertTrue(result.professionalText.contains(
@@ -1265,7 +1265,7 @@ class DraftAssessmentBankTest {
         assertEquals(3, finding!!.evidenceCount)
         assertTrue((finding.scoreRange ?: 0.0) >= 2.0)
         assertEquals(3, finding.opposingQuestionIds.size)
-        assertTrue(result.professionalText.contains("동일한 측정 기준의 3개 응답은"))
+        assertTrue(result.professionalText.contains("같은 기준으로 산출한 3개 지표는"))
         assertTrue(result.professionalText.contains(finding!!.facetLabel))
         // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
         assertTrue(result.generalText.contains("다만 1개 세부 주제에서는"))
@@ -1294,7 +1294,7 @@ class DraftAssessmentBankTest {
                         DraftSignalMeaning.SAFETY_CHECK.name
                     )
             }
-            val actualDistributions = Regex("동일한 측정 기준의 \\d+개 응답은")
+            val actualDistributions = Regex("같은 기준으로 산출한 \\d+개 지표는")
                 .findAll(result.professionalText).count()
             assertEquals("${test.title} should report one distribution per sufficiently answered domain",
                 expectedDistributions, actualDistributions)
