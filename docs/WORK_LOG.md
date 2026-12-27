@@ -22526,3 +22526,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: “평균이 2.00로 나타났습니다” 형태를 “평균값이 2.00으로 나타났습니다”로 교정했다. 계산값·분기·출력 범위는 변경하지 않았다.
 - 결과 커밋: `c9c4d62eb423cdcfc284863e141de05640784af9`.
 - 검증 상태: 최신 코드 CI 재실행 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:10:28 KST — 순서형 중앙 범주 4종 문장 변형 회귀 기대값 보완
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·불안 검사 전문 리포트(119) 및 Draft 18개 리포트 회귀.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentBankTest.sameScoreResponsesBecomeStableNarrativeWithoutRepeatingSelectedAnswers`.
+- 사용자 요청/이유: route119의 facet hash variant 1은 “중앙 범주가 2로 나타났습니다” 구조를 사용하므로 회귀 테스트가 네 가지 유효한 변형을 모두 허용해야 한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 blob: `938fbce1b3e9b9fc6359ea9a87cb3abe817b12c5`.
+- 변경: 기존 중앙 범주 검증에 variant 1의 “중앙 범주가 2” 표현을 추가했다. 실제 값 2 보존 검증은 유지한다.
+- 결과 커밋: `9b455b6152f1f4f79d900574bab7a95f96821762`.
+- 검증 상태: 최신 통합 CI 결과 대기. APK 패키징 없음.
