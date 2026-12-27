@@ -20772,3 +20772,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 8122882f89f6a16259b9bc8bbcaff4b87dddd239.
 - 결과 커밋: 36ced8870cc53d15fc7f11bdf533a0f90c388e47.
 - 검증 상태: 상태 문서 저장 성공. 기준 HEAD CI 52091272264 completed/success에서 해당 테스트 파일이 포함된 전체 unit test task 성공을 확인했다.
+
+
+### 2026-12-27 19:04:34 KST — RESUME에 OneStage 검사별 서술 테스트 위치와 재사용 범위 연결
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 세션 재개 인덱스.
+- 세부 모듈: docs/RESUME.md OneStage 검사별 서술 테스트 위치 확인.
+- 사용자 요청/이유: 후속 세션이 OneStage 특화 회귀 테스트를 중복 생성하지 않고 Draft 18개 실제 출력 검수로 이동하도록 한다.
+- 변경: CURRENT_WORK_STATE 14-94, OneStageNarrativeContextTest.kt의 17개 검사별 특화 테스트 범위, 기준 HEAD/CI 성공, 다음 Draft/42개 출력 검수 작업을 연결했다.
+- 기준 커밋: dde47f442be83780d78b77319966dab7b144f117.
+- 결과 커밋: 491e68ea86681219c2e945ab2190d354fa180c20.
+- 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
