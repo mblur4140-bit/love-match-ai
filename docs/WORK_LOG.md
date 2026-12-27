@@ -17025,3 +17025,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `cc8a4994690d8175c9b5e1c03377dbbe29e316c4`.
 - 결과 커밋 SHA: `f5b7db863374bccf640a1269a5b5781d43ab9ac0`.
 - 검증 상태: 그래프 회귀 테스트 추가 완료. 결과 SHA의 push CI는 아직 확인 전이다. ALC-04 context count 수정 SHA `a9b11007e4c636b9f3bcf2a5a5482a9e380c7300`의 run #3138은 마지막 확인 시 in_progress였다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:16:58.214+09:00 KST — ALC-04/05/06 실제 집계 키 확인에 따른 그래프 테스트 수정 및 앞선 설명 정정
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 음주 습관 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: NeonAssessmentDesignTest.ocdAndAlcoholGraphsKeepDifferentMetricsSeparateAndExcludeContextFromWeights
+- 사용자 요청/이유: 그래프 테스트는 실제 엔진의 영역·의미·metric 그룹 키를 반영해 context-only 응답이 점수 신호에 들어가지 않는지 검증해야 한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`.
+- 변경 내용 및 정정: 직전 WORK_LOG 항목은 ALC-04와 ALC-05/06이 같은 화면 영역명이라는 이유로 동일 DraftDomainResult에 함께 집계된다고 설명했으나, 실제 엔진은 `Triple(domain, meaning, metric)`로 그룹화한다. 따라서 ALC-04 context-only와 ALC-05/06 scored evidence는 같은 표시 영역명을 가져도 별도 DraftDomainResult다. 이 사실에 맞춰 테스트를 수정해 ALC-04 domain의 meanScore가 null/scoredCount 0인지, 실제 그래프 신호 집합이 점수화 domain에만 정확히 대응하는지, 각 신호 가중치가 scoredCount와 일치하는지 확인한다. 직전 source의 ALC-04 전용 evidence count는 더 명시적인 집계로 유지한다.
+- 기준 HEAD SHA: `06007a4deb51aa7b208be92ed849e29773454f05`.
+- 결과 커밋 SHA: `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`.
+- 검증 상태: 그래프 테스트 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 이전 graph test SHA `f5b7db863374bccf640a1269a5b5781d43ab9ac0`의 #3140은 마지막 확인 시 in_progress였다.
