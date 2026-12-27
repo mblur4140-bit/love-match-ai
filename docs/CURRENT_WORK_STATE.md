@@ -404,3 +404,12 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - context-only 전체 회귀 코드 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 run #3130 / `52029431273` completed/success 상태를 재확인했다.
 - 최신 live HEAD는 `2b32feee85bb7cfffec2d40d16a385f5f5e2c205`이며 run #3135 / `52029785997` in_progress. 직전 RESUME/CURRENT_WORK_STATE 갱신 SHA `4013f7f48c950d907f2f33e2475867b502726093`의 #3134 / `52029764053`도 in_progress다. 두 실행은 #3130 코드 성공과 별도로 추적한다.
 - 다음 행동: #3134/#3135 완료 상태를 확인하고, 이어 남은 Draft route 118–128의 일반·전문 리포트 본문과 그래프 축·metric·meaning 정합성을 최종 검토한다. 이미 확인된 context-only 7문항, route129–131 및 OneStage 3종의 기존 근거를 재사용해 중복 감사를 피한다. ACTIVE 21개 전체의 완료/미해당/차단 분류와 결함 종결 전까지 전수 완결을 선언하지 않는다.
+
+
+### 14-13. 2026-12-27 Draft 18종 그래프 데이터 전수 검증 통과 및 안전 응답 수정
+
+- route120 OCD 하루 시간 부담(DURATION)과 일상 영향(IMPACT), route127 음주량(QUANTITY)과 빈도(FREQUENCY)를 분리하는 특화 그래프 테스트 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 run #3142 / `52030297114` completed/success.
+- ACTIVE Draft 18개 전체를 실제 DraftAssessmentEngine으로 분석하고 ArchivedAssessmentReport를 구성해 그래프 signal이 점수화 domain과 정확히 일치하는지, metric·meaning이 섞이지 않는지, 각 signal weight가 scoredCount인지, 그룹 mean이 scoredCount 가중 평균인지 확인하는 테스트 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 run #3144 / `52030422943` completed/success. Gradle 로그: `BUILD SUCCESSFUL in 1m 38s`. APK 패키징·실기기 검증은 수행하지 않았다.
+- 세 안전 확인 문항(MOOD-13, ALC-12, ATE-16)의 기존 구현은 `safetyConcern=true`만 분기해 “없었다”와 “답하기 어렵다”를 같은 불확실성 안내로 처리했다. 실제 선택 응답에 따라 미우려·우려·미확정을 분리하고 일반/전문 리포트 각각을 검증하는 테스트를 추가했다. source/test SHA `a11f0f02d4ce33b5415e1afd99783f0e19ee3442`의 #3146 / `52030735037` in_progress.
+- 최신 live HEAD `a09294c54e94f22d7ba7961255223ebb1fc08f68`의 #3147 / `52030766949`도 in_progress. 완료/성공으로 간주하지 않는다.
+- 다음 행동: #3146/#3147 CI를 확인하고 실패 시 정확한 assertion을 수정한다. 이어 route118–128의 실제 일반·전문 리포트 문장과 섹션 흐름, 일반/전문 정보 차이, 그래프 설명 및 모바일 가독성을 감사한다. ACTIVE 21개 전체 완료 전 비리포트 영역은 보류한다.
