@@ -90,7 +90,7 @@ class ProfessionalReportInsightsTest {
         assertEquals(4, insights.first().measures.size)
         assertTrue(insights[1].comparison.contains("서로 다른 선호 차원"))
         assertTrue(insights[1].comparison.contains("문항별 선택 분포가 없어"))
-        assertTrue(insights[2].personalAnswer.contains("축"))
+        assertTrue(insights[2].personalAnswer.contains("협력"))
     }
 
     @Test
