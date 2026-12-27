@@ -19443,3 +19443,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋 SHA: 2132fa2a91f4a12f0abc1bb95261aecd57d1f53e.
 - 테스트 커밋 SHA: e5185c7d1e8c5b15a8682ec55014c7e685fdcc05.
 - 검증 상태: 소스·테스트 반영 확인. 이 기록 시점 최신 HEAD CI 결과 대기. 합성 fixture만 사용했으며 실제 이용자 데이터나 임상 타당도를 주장하지 않는다. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T14:05:39.048+09:00 KST — 영역 간 빈도 프로필의 동률 억제 및 임계값 투명성 보완
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트.
+- 대형 기능 모듈: route 118/119 승인형 상대 빈도 프로필 발견.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.reviewedSymptomFrequencyFacetContrast 및 AssessmentNarrativeStoryIntegrationTest.reviewedFrequencyProfileContrastRequiresThreeScoredAnswersPerFacet.
+- 변경 이유: 최고·최저 영역이 동률일 때 리스트 순서로 임의 선택되는 것을 방지하고, 1.0단계 표시 기준이 임상적 절단점이 아님을 전문 리포트에서 명확히 하기 위함.
+- 변경 요약: 네 영역의 최고/최저 평균이 각각 유일할 때만 대비를 생성하도록 제한했다. 패턴 분석을 한 번만 수행하도록 정리하고, 전문 리포트에 1.0단계가 내부 보고 기준이며 임상적 절단점이 아니라는 설명을 추가했다. 동률 억제 회귀 fixture를 추가했다.
+- 기준 커밋 SHA: 0a7db2fa77cf51c129dfb5a5cb6e4f97c82148b7.
+- 소스 커밋 SHA: 9d50957212a3ee1c59f4a0f08cf0aac9ffcbfc27.
+- 테스트 커밋 SHA: 5b247f825d18aa1973aec1c0dc606d9dafb2d2b4.
+- 검증 상태: 이전 프로필 기능 HEAD 0a7db2fa의 #3534 / 52060223554 completed/success. 이번 동률 억제 보완 HEAD의 새 CI 결과 대기. APK·실기기 UI 검증 미수행.
