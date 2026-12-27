@@ -717,3 +717,7 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 회귀 테스트: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues`.
 - 최신 코드/테스트 SHA: `64d3cce76872339fb8be70628d1d3df24244514e`. CI #3406 / `52047887065`는 마지막 확인 시 in_progress.
 - 미검증: CI 최종 성공, 실제 기기 렌더링, 공유 캡처 UI, APK 패키징.
+
+
+#### 14-34 SHA 기록 보완
+- WORK_LOG의 상태 문서 갱신 항목에서 base HEAD를 표시하는 문자열이 잘못 남았다. 실제 기준 HEAD는 `54c5de1351bfece7eda107badcfeb0f154554319`, 상태 문서 결과 커밋은 `4448424a5fe91be200bae701cc920317368cc250`이다. 최신 live HEAD는 이후 append-only 로그/재개 포인터 커밋까지 포함한 `7712d159a8a1cdb51d84d1fa5935e3e1c2ef9ba5`이다.
