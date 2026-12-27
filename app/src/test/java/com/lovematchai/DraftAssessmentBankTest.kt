@@ -208,6 +208,52 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun safetyGuidanceDistinguishesNoConcernFromUncertainResponse() {
+        data class SafetyCase(
+            val route: Int, val questionId: String,
+            val noConcern: String, val uncertain: String, val concern: String
+        )
+        val cases = listOf(
+            SafetyCase(118, "MOOD-13",
+                "최근 2주 동안 스스로를 해칠 생각을 보고하지 않았다는 응답",
+                "현재 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
+                "죽고 싶거나 스스로를 다치게 할 생각이 지금도 이어지거나"),
+            SafetyCase(127, "ALC-12",
+                "최근 12개월 동안 음주와 관련한 안전 우려를 보고하지 않았다는 응답",
+                "음주 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
+                "음주 후에는 운전이나 기계 조작을 하지 말고"),
+            SafetyCase(128, "ATE-16",
+                "최근 12개월 동안 몸을 해칠 수 있는 섭식 행동을 보고하지 않았다는 응답",
+                "섭식 관련 안전 여부를 확인하기 어려운 응답은 위험이 없다는 뜻이 아닙니다",
+                "구토 유도·하제 사용·장시간 금식·몸을 해칠 정도의 운동이 있었다면")
+        )
+        cases.forEach { case ->
+            val assessment = DraftAssessmentBank.byRoute(case.route)!!
+            val question = assessment.questions.single { it.id == case.questionId }
+            fun resultFor(optionIndex: Int): DraftAssessmentResult {
+                val answers = MutableList(assessment.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
+                answers[assessment.questions.indexOf(question)] =
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(optionIndex))
+                return DraftAssessmentEngine.analyze(assessment, answers)
+            }
+            val noConcern = resultFor(0)
+            listOf(noConcern.generalText, noConcern.professionalText).forEach { report ->
+                assertTrue("${case.questionId} no-concern response", report.contains(case.noConcern))
+                assertFalse("${case.questionId} no-concern must not be labeled uncertain", report.contains(case.uncertain))
+            }
+            val uncertain = resultFor(2)
+            listOf(uncertain.generalText, uncertain.professionalText).forEach { report ->
+                assertTrue("${case.questionId} uncertain response", report.contains(case.uncertain))
+                assertFalse("${case.questionId} uncertain must not be labeled no-concern", report.contains(case.noConcern))
+            }
+            val concern = resultFor(1)
+            listOf(concern.generalText, concern.professionalText).forEach { report ->
+                assertTrue("${case.questionId} concern response", report.contains(case.concern))
+                assertFalse("${case.questionId} concern must not use uncertain wording", report.contains(case.uncertain))
+            }
+        }
+    }
+
     @Test fun contextOnlySelectionsAppearInBothReportsWithoutEnteringScoresOrIndices() {
         val alcohol = DraftAssessmentBank.byRoute(127)!!
         val answers = MutableList(alcohol.questions.size) { DraftAssessmentEngine.SKIPPED_ANSWER }
