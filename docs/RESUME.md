@@ -567,3 +567,13 @@ ACTIVE 검사 인벤토리의 실제 경로를 재대조해 21개(OneStage 114�
 - 각 facet 최소 3개 점수화 근거, opposing 응답 없음, unique high/low median, 최소 1범주 차이를 요구한다.
 - 최종 코드·테스트 HEAD `af6401b4ae4ed6220dd5db401831d7d08b0728d2`, CI run `52063129649` completed/success. APK packaging 없음.
 - 상세: CURRENT_WORK_STATE 14-63 및 WORK_LOG 최신 항목. 다음은 route130의 외상 맥락과 복합 IMPACT 척도 감사.
+
+
+## route 130 외상 관련 복합 영향 특별 발견 완료
+
+- route130 점수화 facet은 최근 한 달 4영역(6/6/6/5문항), 동일 IMPACT/SYMPTOM_EXPERIENCE 5단계 응답이다. 각 응답은 불편감과 일상 영향을 결합하므로 둘 중 하나만 분리 해석하지 않는다.
+- 특별 발견은 맥락 게이트 두 개가 모두 충족될 때만 작동한다: selectedContext가 `떠올릴 수 있는 힘들었던 경험이 있음`이고 TR-00이 명시적으로 `예`. 아니오·판단 어려움·미선택은 억제한다. 이는 진단 기준이 아니다.
+- 평균 대신 순서형 중앙 범주(짝수 응답은 낮은 쪽 중앙 범주)를 사용한다. 각 facet 최소 3개 점수화 근거, opposing 응답 없음, unique high/low, 최소 1범주 차이를 요구한다.
+- 일반·전문 리포트는 복합 불편·일상 영향의 상대 범주만 설명하고 외상 사건 기준·PTSD 진단·임상 심각도·원인·인과를 단정하지 않는다.
+- 최종 코드·테스트 HEAD `aa58ac5613ecbff18033fe6e1a3e9426b19c7b9d`, CI run `52063590168` completed/success. APK packaging 없음.
+- 상세: CURRENT_WORK_STATE 14-64 및 WORK_LOG 최신 항목. 다음은 route132 자기보고 동의 프로필의 비교 타당성 감사.
