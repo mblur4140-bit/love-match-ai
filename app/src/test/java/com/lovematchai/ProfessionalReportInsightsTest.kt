@@ -776,6 +776,28 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun empathyQuestionOneIncludesPerspectiveEmotionAndHelpingBehavior() {
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(134, 0)
+        assertTrue(setOf("EMP-11", "EMP-12", "EMP-19", "EMP-20").all { it in expected })
+        val test = DraftAssessmentBank.tests.first { it.route == 134 }
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            val rule = DraftAssessmentEngine.ruleFor(test, question)
+            itemEvidence(
+                question.id, question.domain, 3.0,
+                meaning = rule.meaning.name,
+                metric = rule.metric.name,
+                timeframe = "평소"
+            )
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(134, emptyList()).copy(answerEvidence = evidence)
+        )[0]
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "관점 수용", "정서적 공감", "공감 행동과 경계"
+        )))
+    }
+
+    @Test
     fun emotionExpressionQuestionsCompareAwarenessNamingExpressionAndRegulation() {
         val allIds = (1..20).map { "EMO-${it.toString().padStart(2, '0')}" }.toSet()
         repeat(3) { index ->
