@@ -328,7 +328,7 @@ class DraftAssessmentBankTest {
             val domain = result.domains.first { it.evidence.any { evidence -> evidence.questionId == test.questions[0].id } }
 
             assertEquals(count, domain.scoredCount)
-            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서는"))
+            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서"))
             assertTrue(result.generalText.contains("이 영역에서 두드러지는 특징"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
             assertTrue(result.professionalText.contains("영역 전체의 반복 양상"))
@@ -938,7 +938,7 @@ class DraftAssessmentBankTest {
             repeat(count) { answers[it] = 4 }
             val result = DraftAssessmentEngine.analyze(test, answers)
             val domain = result.domains.first { it.scoredCount == count }
-            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서는"))
+            assertTrue(result.generalText.contains("현재 확보된 ${count}개 항목에서"))
             assertTrue(result.professionalText.contains("점수화된 경험 빈도 항목 ${count}개"))
             assertTrue(result.professionalText.contains("해당 문항 응답으로 해석할 수 있는 범위만 설명"))
             assertFalse(result.professionalText.contains("해당 문항에서 관찰된 범위만 설명"))
@@ -1009,7 +1009,7 @@ class DraftAssessmentBankTest {
                 } else {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
-                        result.generalText.contains("현재 확보된 ${count}개 항목에서는 ${metricLabel}에 관한 해석값")
+                        result.generalText.contains("현재 확보된 ${count}개 항목에서 ${metricLabel}은")
                     )
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
@@ -1158,8 +1158,8 @@ class DraftAssessmentBankTest {
         assertEquals(1, result.answered)
         assertEquals(0, result.domains.single().scoredCount)
         assertNull(result.domains.single().meanScore)
-        assertTrue(result.generalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했어요."))
-        assertTrue(result.professionalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했습니다."))
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했습니다."))
         assertFalse(result.generalText.contains("${uncertainQuestion.domain}에서는"))
         assertFalse(result.professionalText.contains("${uncertainQuestion.domain}에서는"))
     }
@@ -1175,8 +1175,8 @@ class DraftAssessmentBankTest {
         assertEquals(1, result.answered)
         assertEquals(0, result.domains.single().scoredCount)
         assertNull(result.domains.single().meanScore)
-        assertTrue(result.generalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했어요."))
-        assertTrue(result.professionalText.contains("점수화할 수 없는 1개 항목은 영역 점수에서 제외했습니다."))
+        assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했어요."))
+        assertTrue(result.professionalText.contains("점수화되지 않은 1개 항목은 영역 점수에서 제외했습니다."))
         assertFalse(result.generalText.contains("${question.domain}에서는"))
         assertFalse(result.professionalText.contains("${question.domain}에서는"))
     }
@@ -1224,7 +1224,7 @@ class DraftAssessmentBankTest {
         val result = DraftAssessmentEngine.analyze(test, answers)
 
         assertTrue(result.generalText.contains(
-            "점수화할 수 없는 1개 항목은 점수에서 제외했어요. 이 영역은 점수화된 정보가 뒷받침하는 범위 안에서 이해해 주세요."
+            "점수화되지 않은 1개 항목은 점수에서 제외했어요. 이 영역은 점수화된 정보가 뒷받침하는 범위 안에서 이해해 주세요."
         ))
         assertTrue(result.generalText.contains("점수화된 정보가 뒷받침하는 범위 안에서"))
         assertTrue(result.professionalText.contains(
