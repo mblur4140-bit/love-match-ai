@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` (2026-12-28 01:51:38 KST; OneStage 전문 도입 장면 회귀 보완). Theme 2 validation #4159 / `52140559077` queued. #4157 / 52140174231은 563 tests 중 1개 실패(전문 생활 장면 표지 누락), Draft #4155 success. 상세 CURRENT_WORK_STATE 14-106. 문서 HEAD는 live 재조회. APK 패키징 없음.
+- 마지막 확인 live HEAD: `e29fb09b61ab11bc061bd34ed10592011dba5d11` (2026-12-28 01:54:41 KST; #4160 / 52140682063 in_progress). 최신 source `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` Theme 2 validation #4159 / 52140559077 completed/success; Gradle BUILD SUCCESSFUL in 2m 16s. 이 문서 갱신 다음 HEAD는 live 조회. 상세 CURRENT_WORK_STATE 14-107. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-Draft 18개 일반 프레임·전문 경계 중복·감정 표현 고유 문장 및 OneStage 3종 일반/전문 도입의 주제별 목소리를 개선했다. #4157에서 전문 생활 장면 표지 회귀 1건 발견. 개인의 상황 차이를 단정하지 않는 세 가지 주제별 예시를 전문 도입에 보강한 `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` #4159 queued. 최신 42개 전체 본문 직접 검수·그래프 실기기 QA 미완료.
+사용자 다섯 문장력 우려 재확인 후 Draft 18개 일반 도입 후속 문장·전문 경계 중복·감정 표현 4영역×5단계, OneStage 3종 일반/전문 도입 및 근거 없는 상황 추정을 개선했다. 최신 코드 SHA `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` #4159 completed/success. 42개 최신 전체 본문 사람 검수, 다양한 응답 조합 및 실제 그래프/카드 렌더링은 미완료. 현재 리포트 우선 단계 유지.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -49,10 +49,10 @@ Draft 18개 일반 프레임·전문 경계 중복·감정 표현 고유 문장 
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD 및 해당 CI 재조회. #4157은 563 tests 중 1건 실패; 수정 source `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` #4159 / `52140559077` queued. 최신 HEAD CI 별도 확인.
-2. CURRENT_WORK_STATE 14-106 및 WORK_LOG 최신과 REPORT_21_EXECUTION_PLAN 단계 D 확인.
-3. 실제 생성 경로 21개 검사 일반·전문 42개 최신 대표 출력 재수집, 다섯 문장력 기준과 검사별 발견·근거·전문판 정보 가치·그래프 정합성 직접 검수. Draft 남은 facet 고유 목소리를 실제 근거 기반으로 개선한다.
-4. 최종 요청 전 APK 및 실기기 QA 미수행.
+1. live `theme2-current` HEAD 및 SHA별 CI 조회. 최신 소스 `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa` #4159 / 52140559077 completed/success; 마지막 확인 문서 HEAD `e29fb09b61ab11bc061bd34ed10592011dba5d11` #4160 in_progress. 새 문서 커밋 CI는 별도 확인.
+2. CURRENT_WORK_STATE 14-107, WORK_LOG 최신, REPORT_21_EXECUTION_PLAN 단계 D 확인.
+3. 실제 생성 경로 21개 일반·전문 42개 최신 대표 출력 재수집·문장 단위 직접 검수. 특히 Draft 122/123/134 등 일반 facet별 목소리와 전문판 정보 가치, 근거가 있는 특별 발견을 대조하고 필요한 최소 개선·회귀 검증만 진행.
+4. 그래프/본문·질문/태그·측정/안전의 정합성과 모든 전수 완료 기준 확인. APK 패키징 및 실기기 QA 별도.
 
 ## 최신 감사 추가 사항
 

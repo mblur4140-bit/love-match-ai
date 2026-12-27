@@ -1650,3 +1650,11 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - NBTI(혼자/여럿이 생각을 정리하는 맥락), ADHD(일을 시작하거나 이어 가는 장면), 사이코패스 성향(의견이 엇갈리는 장면에서 판단과 정서 반응 구별)의 전문 도입에 명시적 생활 장면 예시를 추가했다. 이는 측정 개념의 예시일 뿐 개인이 그 상황에서 다르게 행동한다는 결론을 내리지 않는다. 무근거 livedDetail 복구 없음, 기존 테스트 변경/약화 없음.
 - `app/src/main/java/com/lovematchai/OneStageAssessment.kt` 수정 SHA `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa`; #4159 / 52140559077 queued. 현재 SHA CI 완료 검증 대기.
 - NEXT ACTION: 해당 소스+최종 문서 HEAD CI 재확인 → 42개 실제 대표 출력 전체 재수집/사람 검수 및 미완료 facet 목소리 계속 개선. 질문·점수·안전·저장·APK 변경 없음.
+
+### 14-107. 2026-12-28 01:54:41 KST — ACTIVE 리포트 다섯 문장력 기준 소스 검증 통과
+
+- 최신 코드 SHA `a5ec9a46a2ab8f34d2102c0f5b7d2dd8958165aa`, Theme 2 validation #4159 / `52140559077` completed/success: canonical source 및 Gradle `:app:testDebugUnitTest` success; job log `BUILD SUCCESSFUL in 2m 16s`. 이전 #4157의 전문 생활 장면 표지 회귀 해소. Draft 수정 #4155 및 그 문서 #4156도 success 확인.
+- 마지막 확인 문서 HEAD `e29fb09b61ab11bc061bd34ed10592011dba5d11`, #4160 / `52140682063` in_progress. 본 상태 문서 갱신 다음 HEAD는 별도 확인. 소스 검증과 문서 SHA의 CI 상태를 구별한다.
+- 이번 묶음 총 변경 범위: Draft 18개 일반 도입 후속 문장, 전문 경계 중복·메타 서술, EMO 4 facet×5단계 고유 서술, OneStage 3종 일반/전문 주제별 도입 및 상황차이 무근거 추정 제거, 약화 없는 5개 신규 회귀 테스트. 질문·채점·태그·기존 기록·그래프 디자인·HOLD/RETIRED 변경 없음. WORK_LOG 이전 전체 내용 유지 확인.
+- NEXT ACTION: live HEAD CI를 확인한 뒤 최신 21개 검사별 일반·전문 42개 실제 대표 본문을 생성 경로로 재수집해 첫 문장, 전개, 호흡, 구체 장면, 주제별 목소리 및 전문판 추가 가치를 전수 직접 검수한다. 특히 122 애착·123 자존감·134 공감 및 민감 검사별 facet 고유 목소리를 비교하고 근거가 충분할 때만 개인화 문장 확장. 현재 자동 회귀 통과는 42개 전체 사람 평가 또는 모든 응답 조합·실제 화면 QA 완료를 뜻하지 않는다.
+- APK 패키징·실기기 UI/그래프 렌더링 QA는 수행하지 않았다. 비리포트 작업은 여전히 보류한다.
