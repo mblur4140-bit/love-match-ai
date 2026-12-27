@@ -20887,3 +20887,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 1603da211cb37a70f32c69c0dd76b4587412b0aa.
 - 결과 커밋: e1c1b96b96472801d5b5edb53b6126045967e9e3.
 - 검증 상태: 테스트 저장 성공. 최신 브랜치 CI 실행 및 결과 확인 전.
+
+### 2026-12-27 19:25:51 KST — BPD-25 비점수화 회복 맥락 질문 및 리포트 보완
+
+- 작업자: ChatGPT.
+- 작업 묶음: `2026-12-27-active-report-completion-01`.
+- 앱 페이지: 검사 허브 → 경계선 성격 특성(132) → 일반/전문 리포트.
+- 사용자 요청/이유: 실제 리포트의 특별 발견이 기존 문항 근거로 뒷받침되는지 계속 감사하고, 부족한 부분은 주제에 맞는 태그/질문으로 보완한다.
+- 발견: BPD-01~24는 감정 회복의 어려움·관계 안정감·자기 이미지·충동 조절을 측정하지만, 실제로 도움이 된다고 느끼는 회복 방법을 직접 묻지 않았다. 기존 질문 3은 이 측정 공백을 넘어 개인 자원을 안다고 말할 위험이 있었다. 질문 2도 서로 다른 영역의 동시 발생을 암시할 수 있어 영역 내 반복성과 상대적 차이로 범위를 좁혔다.
+- 변경: `DraftAssessmentBank.kt`에 BPD-25를 마지막 위치에 추가했다. 다중 선택 CONTEXT_ONLY / polarity NONE으로 지정해 기존 점수·유형 판정에 합산하지 않는다. `DraftAssessmentScoring.kt`는 선택된 회복 방법을 일반·전문 문장으로 각각 해석하고, 방법 없음·판단 어려움·미응답을 분리하며 실제 효과를 단정하지 않는다. `AssessmentEvidenceTags.kt`에 `emotion.recovery_resource_context` 태그를 추가했다. 기존 BPD-01~24 응답 위치를 보존하고, 공개 질문·발견 매트릭스·실행 계획을 갱신했다.
+- 회귀 테스트: `DraftAssessmentBankTest.kt`에 BPD 질문 추가 시 기존 24개 답변 위치 보존, 새 항목의 비점수화·다중 선택·배타 선택지, 일반/전문 문구, 원문 선택지 재인용 금지, 없음/불확실 응답 분리를 검증하는 테스트를 추가했다. Draft 전체 문항 수는 384→385, ACTIVE 21개 전체는 529→530으로 갱신했다.
+- 기준 SHA: `21e024224affafd97928f4841f330bfc49e3fbdd`.
+- 결과 커밋: `f0d96b600bd6aaa9d77a0143db3f7d5ab37f78d4`.
+- 검증 상태: 저장소 변경 및 브랜치 HEAD 반영 확인. Theme 2 validation CI run `3848`은 queued이며 성공 여부 미확인. 실제 회원 데이터·APK·Android 화면 QA는 사용하지 않았다.
