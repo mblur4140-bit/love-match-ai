@@ -23133,3 +23133,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 7ef6ff5998b227c7c742d0b5117742ed79e99a3a.
 - 결과 커밋: e4c6da08b5ee5d6fb374e77914541132b2e180ef.
 - 검증 상태: 소스 저장 성공. 새/구형 스냅샷 호환 회귀와 최신 CI는 확인 전. APK 미수행.
+
+### 2026-12-28 04:32:27 KST — 보관 JSON 변환기를 근거 ID 호환 회귀 테스트에 노출
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 보관 스냅샷 JSON 직렬화·역직렬화.
+- 대형 기능 모듈: 기존 암호화 보관 기록의 evidenceIds 호환성 검증.
+- 작은 세부 모듈: ArchivedAssessmentReport.toJson 및 JSONObject.toArchivedReport visibility.
+- 변경 파일: app/src/main/java/com/lovematchai/AssessmentArchive.kt.
+- 변경 이유: 새로 추가한 근거 문항 ID가 새 스냅샷에 저장되고, 필드가 없는 기존 version 1 기록도 안전하게 읽히는지 단위 테스트에서 직접 확인한다.
+- 변경 내용: 파일 내부 private 확장 함수를 internal로 변경해 테스트 코드에서 JSON round-trip을 검증할 수 있도록 했다. 변환 로직 자체는 변경하지 않았다.
+- 기준 커밋: 36d484a7eb4a90c6edd7babf5c3a6f88a7822bc9.
+- 결과 커밋: d40f7475b3d885fbd3247fbdbe1d77d075a6dfed.
+- 검증 상태: 접근 범위 변경 저장 성공. 테스트 및 CI 미수행. APK 미수행.
