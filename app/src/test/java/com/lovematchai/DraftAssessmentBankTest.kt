@@ -1871,6 +1871,33 @@ class DraftAssessmentBankTest {
         }
     }
 
+    @Test fun fourthDraftReportGroupDistinguishesSleepAlcoholAndEatingPatterns() {
+        val cases = listOf(
+            Triple(126, "수면은 잠드는 과정만으로 결정되지 않아요", "지난 한 달의 수면 관련 경험은 발생 빈도 범주"),
+            Triple(127, "술을 마시는 빈도와 한 번에 마시는 양", "음주 빈도와 음주량은 서로 다른 지표"),
+            Triple(128, "식사 패턴은 먹는 양만으로 설명되지 않아요", "최근 4주의 식사 관련 경험")
+        )
+        cases.forEach { (route, generalFocus, professionalFocus) ->
+            val assessment = DraftAssessmentBank.byRoute(route)!!
+            val answers = assessment.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(assessment, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT) {
+                    DraftAssessmentEngine.encodeSelection(assessment, question, setOf(0, 1))
+                } else {
+                    rule.options.indexOfFirst { it.score != null }.coerceAtLeast(0)
+                }
+            }
+            val result = DraftAssessmentEngine.analyze(
+                assessment, answers, assessment.contextOptions.firstOrNull()
+            )
+            assertTrue("${assessment.title} general reading frame", result.generalText.contains(generalFocus))
+            assertTrue("${assessment.title} professional measurement frame",
+                result.professionalText.contains("측정 구조와 해석 범위") &&
+                    result.professionalText.contains(professionalFocus))
+            assertNotEquals(result.generalText, result.professionalText)
+        }
+    }
+
     @Test fun everyDraftReportAvoidsNarratingTheCompletedTestProcess() {
         val forbidden = listOf(
             "이번 응답", "이번 검사", "이번 문항", "이번 응답은", "보고하지 않았다는 응답", "응답을 살펴보면",
