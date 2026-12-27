@@ -2104,6 +2104,28 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                                 evidenceIds = d.evidence.map { it.questionId }.distinct()
                             )
                         },
+                        answerEvidence = result.domains.flatMap { it.evidence }.map { evidence ->
+                            val rawSignal = evidence.choiceTags.rawSignal
+                            ArchivedAnswerEvidence(
+                                questionId = evidence.questionId,
+                                domain = evidence.questionTags.facetLabel,
+                                prompt = evidence.prompt,
+                                selectedTexts = listOf(evidence.selectedText),
+                                selectedScores = listOfNotNull(rawSignal?.toDouble()),
+                                interpretedScore = rawSignal?.toDouble(),
+                                metric = evidence.choiceTags.metric.name,
+                                meaning = if (test == OneStageTestId.NBTI) "PREFERENCE" else "SELF_REPORT",
+                                timeframe = evidence.questionTags.timeframe,
+                                facetId = evidence.questionTags.facetId,
+                                facetLabel = evidence.questionTags.facetLabel,
+                                contextTags = evidence.questionTags.contextTags.sorted(),
+                                semanticTags = (evidence.questionTags.semanticTags +
+                                    evidence.choiceTags.semanticTags).distinct().sorted(),
+                                polarity = evidence.questionTags.polarity.name,
+                                evidenceWeight = evidence.questionTags.evidenceWeight,
+                                safetyConcern = false
+                            )
+                        },
                         disclaimer = OneStageScoring.disclaimerFor(test)
                     )
                 }

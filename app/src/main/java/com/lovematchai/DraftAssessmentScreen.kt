@@ -222,6 +222,27 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     sections = result.domains.map { domain ->
                         archivedDraftReportSection(test.route, domain)
                     },
+                    answerEvidence = result.domains.flatMap { it.evidence }.map { evidence ->
+                        ArchivedAnswerEvidence(
+                            questionId = evidence.questionId,
+                            domain = evidence.domain,
+                            prompt = evidence.prompt,
+                            selectedTexts = evidence.selectedTexts,
+                            selectedScores = evidence.selectedScores.map { it.toDouble() },
+                            interpretedScore = evidence.interpretedScore,
+                            metric = evidence.metric.name,
+                            meaning = evidence.meaning.name,
+                            timeframe = evidence.questionTags.timeframe,
+                            facetId = evidence.questionTags.facetId,
+                            facetLabel = evidence.questionTags.facetLabel,
+                            contextTags = evidence.contextTags.sorted(),
+                            semanticTags = (evidence.questionTags.semanticTags +
+                                evidence.choiceTags.flatMap { it.semanticTags }).distinct().sorted(),
+                            polarity = evidence.questionTags.polarity.name,
+                            evidenceWeight = evidence.questionTags.evidenceWeight,
+                            safetyConcern = evidence.safetyConcern
+                        )
+                    },
                     disclaimer = result.disclaimer
                 )
             }

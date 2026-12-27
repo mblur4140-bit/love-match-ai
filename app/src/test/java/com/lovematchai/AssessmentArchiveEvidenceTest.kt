@@ -30,22 +30,37 @@ class AssessmentArchiveEvidenceTest {
                 evidenceIds = listOf("PSY-15", "PSY-16")
             )
         ),
-        disclaimer = "참고용"
+        disclaimer = "참고용",
+        answerEvidence = listOf(
+            ArchivedAnswerEvidence(
+                questionId = "PSY-15", domain = "냉담성", prompt = "상대의 감정을 고려하나요?",
+                selectedTexts = listOf("상황에 따라 다르다."), selectedScores = listOf(2.0),
+                interpretedScore = 2.0, metric = "AGREEMENT", meaning = "SELF_REPORT",
+                timeframe = "평소 대인관계", facetId = "coldness", facetLabel = "냉담성",
+                contextTags = listOf("interpersonal"), semanticTags = listOf("emotional-cue"),
+                polarity = "POSITIVE", evidenceWeight = 1.0, safetyConcern = false
+            )
+        )
     )
 
     @Test
     fun archiveJsonRoundTripPreservesQuestionEvidenceIds() {
         val restored = report().toJson().toArchivedReport()
         assertEquals(listOf("PSY-15", "PSY-16"), restored.sections.single().evidenceIds)
+        assertEquals(listOf("상황에 따라 다르다."), restored.answerEvidence.single().selectedTexts)
+        assertEquals(2.0, restored.answerEvidence.single().interpretedScore!!, 0.0)
+        assertEquals(listOf("emotional-cue"), restored.answerEvidence.single().semanticTags)
     }
 
     @Test
     fun legacyVersionOneSnapshotWithoutEvidenceIdsRemainsReadable() {
         val json = report().toJson()
         json.getJSONArray("sections").getJSONObject(0).remove("evidenceIds")
+        json.remove("answerEvidence")
 
         val restored = json.toArchivedReport()
         assertTrue(restored.sections.single().evidenceIds.isEmpty())
+        assertTrue(restored.answerEvidence.isEmpty())
         assertEquals("냉담성", restored.sections.single().title)
     }
 

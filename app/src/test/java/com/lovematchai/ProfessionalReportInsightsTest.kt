@@ -187,6 +187,56 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun questionScopedMeasuresUseOnlyMappedItemAnswersNotWholeDomainAggregates() {
+        val sections = listOf(
+            ArchivedReportSection("걱정의 확장과 지속", 4, 4,
+                commonLines = listOf("빈도 · 증상 경험·생활 영향"), ordinalSignal = 4,
+                evidenceIds = listOf("ANX-01", "ANX-02", "ANX-03", "ANX-20"))
+        )
+        fun item(id: String, score: Double) = ArchivedAnswerEvidence(
+            questionId = id, domain = "걱정의 확장과 지속", prompt = "걱정 경험",
+            selectedTexts = listOf("선택 응답"), selectedScores = listOf(score),
+            interpretedScore = score, metric = "FREQUENCY", meaning = "SYMPTOM_EXPERIENCE",
+            timeframe = "최근 2주", facetId = "worry", facetLabel = "걱정의 확장과 지속",
+            contextTags = listOf("self_report"), semanticTags = emptyList(),
+            polarity = "POSITIVE", evidenceWeight = 1.0, safetyConcern = false
+        )
+        val base = record(119, sections).copy(answerEvidence = listOf(
+            item("ANX-01", 0.0), item("ANX-02", 2.0), item("ANX-03", 4.0),
+            item("ANX-20", 4.0)
+        ))
+        val insight = ProfessionalReportInsightBuilder.build(base).first()
+        assertEquals(1, insight.measures.size)
+        assertEquals(2.0, insight.measures.single().numericValue!!, 0.0)
+        assertEquals(setOf("ANX-01", "ANX-02", "ANX-03"), insight.measures.single().evidenceIds.toSet())
+        assertTrue(insight.evidenceNote.contains("점수화 근거 3개"))
+    }
+
+    @Test
+    fun contextAndSafetyEvidenceNeverIncreaseScoredCoverageOrCreateMeasures() {
+        val section = ArchivedReportSection("영역", 4, 4, evidenceIds = listOf("TR-00", "TR-01", "TR-02", "TR-03"))
+        fun item(id: String, score: Double?, meaning: String, safety: Boolean = false) = ArchivedAnswerEvidence(
+            questionId = id, domain = "영역", prompt = "맥락 또는 응답",
+            selectedTexts = listOf("선택 응답"), selectedScores = emptyList(), interpretedScore = score,
+            metric = "FREQUENCY", meaning = meaning, timeframe = "최근 경험",
+            facetId = "facet", facetLabel = "영역", contextTags = emptyList(), semanticTags = emptyList(),
+            polarity = "UNASSESSED", evidenceWeight = 1.0, safetyConcern = safety
+        )
+        val record = record(130, listOf(section)).copy(answerEvidence = listOf(
+            item("TR-00", null, "CONTEXT_ONLY"),
+            item("TR-01", 3.0, "SYMPTOM_EXPERIENCE"),
+            item("TR-02", 4.0, "SYMPTOM_EXPERIENCE", safety = true),
+            item("TR-03", null, "SAFETY_CHECK", safety = true)
+        ))
+        val insight = ProfessionalReportInsightBuilder.build(record)[1]
+        assertTrue(insight.measures.isEmpty())
+        assertTrue(insight.evidenceNote.contains("점수화 근거 1개"))
+        assertTrue(insight.evidenceNote.contains("맥락 1개"))
+        assertTrue(insight.evidenceNote.contains("안전 확인 2개"))
+        assertTrue(insight.personalAnswer.contains("충분하지 않아"))
+    }
+
+    @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())

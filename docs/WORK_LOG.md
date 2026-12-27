@@ -23269,3 +23269,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 테스트 결과 커밋 SHA: `ba4e1ac809788b69d580e870a7f64d169f8ba820`.
 - 작업 로그 변경: 본 항목 전체를 `docs/WORK_LOG.md` 끝에 append-only로 추가(정확한 diff).
 - 검증 상태: 소스·테스트 변경 저장 성공. 새 HEAD의 CI 및 전체 581개 이상 단위 테스트 재실행 대기. 실제 CI 통과 전 수정 완료로 단정하지 않는다. APK 패키징·실기기 QA 미수행.
+
+
+### 2026-12-28 05:29:13 KST — 63개 질문의 문항별 실제 응답 보존 및 질문 단위 측정 근거 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브·21개 검사 결과·내 리포트
+- 대형 기능 모듈: 전문 리포트 63개 질문별 개인 근거·벡터 지표 생성
+- 작은 세부 모듈: `ArchivedAnswerEvidence`, 암호화 보관 JSON 호환 파서, Draft/OneStage 보관 스냅샷 생성, `questionScopedMeasures`, 질문별 비교·coverage 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/AssessmentArchiveEvidenceTest.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 63개 질문의 답변을 벡터 그래프로 이해하기 쉽게 하고, 사용자와 일반인 비교는 검증된 규준이 있을 때만 제공하며, 비교가 불가능한 경우 전문 해설을 제공하도록 품질을 높인다. 기존 엔진의 영역 요약만으로 질문별 근거를 추정하는 한계를 줄이기 위한 변경이다.
+- 변경 내용: 새 검사 기록에 문항 ID·실제 선택 문구·선택 점수·해석 점수·metric/meaning·facet·기간·맥락/semantic tag·극성·안전 여부를 보존한다. 기존 암호화 snapshot JSON version 1에 선택적 필드를 추가하고 구형 기록에서 필드가 없으면 빈 목록으로 읽도록 해 기존 형식 호환을 유지한다. 전문 질문 답변은 신규 기록에서 질문별 지정 ID에 해당하는 item evidence만 사용해 지표를 계산하며, 동일 metric·meaning·기간·facet 응답이 최소 3개일 때만 벡터/비교 측정치를 생성한다. 맥락·안전 응답은 점수화 coverage와 그래프에서 분리한다. NBTI Q2는 항목별 방향 분포를 표시하되 상황 원인이나 시간에 따른 변화로 단정하지 않는다. 구형 기록은 기존 영역 요약 fallback을 유지한다.
+- 기준 커밋 SHA: `68f774bb61b7c5cd07e51fc48d4262a55072d9d4`.
+- 결과 커밋 SHA: atomic source/test/log commit (아래 GitHub commit SHA).
+- 검증 상태: 저장소 단위 회귀 테스트 추가. CI는 결과 커밋 push 후 별도 확인 예정. APK 패키징·Android 화면 QA·일반 인구 규준 비교는 수행하지 않음. 현재 등록된 적격 규준이 없으므로 인구 평균/백분위는 계속 표시하지 않는다.

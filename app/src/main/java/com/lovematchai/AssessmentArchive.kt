@@ -59,6 +59,25 @@ internal data class ArchivedReportSection(
     val evidenceIds: List<String> = emptyList()
 )
 
+internal data class ArchivedAnswerEvidence(
+    val questionId: String,
+    val domain: String,
+    val prompt: String,
+    val selectedTexts: List<String>,
+    val selectedScores: List<Double>,
+    val interpretedScore: Double?,
+    val metric: String?,
+    val meaning: String?,
+    val timeframe: String,
+    val facetId: String,
+    val facetLabel: String,
+    val contextTags: List<String>,
+    val semanticTags: List<String>,
+    val polarity: String,
+    val evidenceWeight: Double,
+    val safetyConcern: Boolean
+)
+
 internal data class ArchivedAssessmentReport(
     val id: String, val route: Int, val title: String, val art: String, val createdAt: Long,
     val answered: Int, val total: Int, val preview: Boolean, val sample: Boolean,
@@ -66,7 +85,9 @@ internal data class ArchivedAssessmentReport(
     val professionalHeading: String, val professionalText: String,
     val sections: List<ArchivedReportSection>, val disclaimer: String,
     // Retained for compatibility with existing encrypted records; never authorizes report viewing.
-    val unlocked: Boolean = false
+    val unlocked: Boolean = false,
+    // Optional in version 1 so historical encrypted snapshots remain readable.
+    val answerEvidence: List<ArchivedAnswerEvidence> = emptyList()
 )
 
 /** Stable visual seed derived only from measured report structure, not record ID or time. */
@@ -111,9 +132,23 @@ internal fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
             .put("ordinalSignal", s.ordinalSignal ?: JSONObject.NULL)
             .put("evidenceIds", jsonStrings(s.evidenceIds))) }
     })
+    .put("answerEvidence", JSONArray().apply {
+        answerEvidence.forEach { e ->
+            put(JSONObject().put("questionId", e.questionId).put("domain", e.domain)
+                .put("prompt", e.prompt).put("selectedTexts", jsonStrings(e.selectedTexts))
+                .put("selectedScores", JSONArray().apply { e.selectedScores.forEach { put(it) } })
+                .put("interpretedScore", e.interpretedScore ?: JSONObject.NULL)
+                .put("metric", e.metric ?: JSONObject.NULL).put("meaning", e.meaning ?: JSONObject.NULL)
+                .put("timeframe", e.timeframe).put("facetId", e.facetId).put("facetLabel", e.facetLabel)
+                .put("contextTags", jsonStrings(e.contextTags)).put("semanticTags", jsonStrings(e.semanticTags))
+                .put("polarity", e.polarity).put("evidenceWeight", e.evidenceWeight)
+                .put("safetyConcern", e.safetyConcern))
+        }
+    })
 internal fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
     require(getInt("version") == 1)
     val rows = getJSONArray("sections")
+    val evidenceRows = if (has("answerEvidence")) getJSONArray("answerEvidence") else JSONArray()
     return ArchivedAssessmentReport(
         getString("id"), getInt("route"), getString("title"), getString("art"), getLong("createdAt"),
         getInt("answered"), getInt("total"), getBoolean("preview"), getBoolean("sample"),
@@ -125,7 +160,29 @@ internal fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
                 s.getJSONArray("commonLines").strings(), if (s.isNull("signal")) null else s.getDouble("signal"),
                 if (!s.has("ordinalSignal") || s.isNull("ordinalSignal")) null else s.getInt("ordinalSignal"),
                 if (s.has("evidenceIds")) s.getJSONArray("evidenceIds").strings() else emptyList())
-        }, getString("disclaimer"), getBoolean("unlocked")
+        }, getString("disclaimer"), getBoolean("unlocked"),
+        (0 until evidenceRows.length()).map { i ->
+            val e = evidenceRows.getJSONObject(i)
+            ArchivedAnswerEvidence(
+                questionId = e.getString("questionId"),
+                domain = e.getString("domain"),
+                prompt = e.getString("prompt"),
+                selectedTexts = e.getJSONArray("selectedTexts").strings(),
+                selectedScores = if (e.has("selectedScores")) (0 until e.getJSONArray("selectedScores").length())
+                    .map { e.getJSONArray("selectedScores").getDouble(it) } else emptyList(),
+                interpretedScore = if (!e.has("interpretedScore") || e.isNull("interpretedScore")) null else e.getDouble("interpretedScore"),
+                metric = if (!e.has("metric") || e.isNull("metric")) null else e.getString("metric"),
+                meaning = if (!e.has("meaning") || e.isNull("meaning")) null else e.getString("meaning"),
+                timeframe = e.optString("timeframe", ""),
+                facetId = e.optString("facetId", ""),
+                facetLabel = e.optString("facetLabel", ""),
+                contextTags = if (e.has("contextTags")) e.getJSONArray("contextTags").strings() else emptyList(),
+                semanticTags = if (e.has("semanticTags")) e.getJSONArray("semanticTags").strings() else emptyList(),
+                polarity = e.optString("polarity", "UNASSESSED"),
+                evidenceWeight = e.optDouble("evidenceWeight", 1.0),
+                safetyConcern = e.optBoolean("safetyConcern", false)
+            )
+        }
     )
 }
 
