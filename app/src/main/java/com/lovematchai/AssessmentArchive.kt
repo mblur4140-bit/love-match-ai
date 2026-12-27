@@ -55,7 +55,8 @@ internal data class ArchivedReportSection(
     val professionalLines: List<String> = emptyList(),
     val commonLines: List<String> = emptyList(),
     val signal: Double? = null,
-    val ordinalSignal: Int? = null
+    val ordinalSignal: Int? = null,
+    val evidenceIds: List<String> = emptyList()
 )
 
 internal data class ArchivedAssessmentReport(
@@ -107,7 +108,8 @@ private fun ArchivedAssessmentReport.toJson(): JSONObject = JSONObject()
             .put("total", s.total).put("generalLines", jsonStrings(s.generalLines))
             .put("professionalLines", jsonStrings(s.professionalLines)).put("commonLines", jsonStrings(s.commonLines))
             .put("signal", s.signal ?: JSONObject.NULL)
-            .put("ordinalSignal", s.ordinalSignal ?: JSONObject.NULL)) }
+            .put("ordinalSignal", s.ordinalSignal ?: JSONObject.NULL)
+            .put("evidenceIds", jsonStrings(s.evidenceIds))) }
     })
 private fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
     require(getInt("version") == 1)
@@ -121,7 +123,8 @@ private fun JSONObject.toArchivedReport(): ArchivedAssessmentReport {
             ArchivedReportSection(s.getString("title"), s.getInt("answered"), s.getInt("total"),
                 s.getJSONArray("generalLines").strings(), s.getJSONArray("professionalLines").strings(),
                 s.getJSONArray("commonLines").strings(), if (s.isNull("signal")) null else s.getDouble("signal"),
-                if (!s.has("ordinalSignal") || s.isNull("ordinalSignal")) null else s.getInt("ordinalSignal"))
+                if (!s.has("ordinalSignal") || s.isNull("ordinalSignal")) null else s.getInt("ordinalSignal"),
+                if (s.has("evidenceIds")) s.getJSONArray("evidenceIds").strings() else emptyList())
         }, getString("disclaimer"), getBoolean("unlocked")
     )
 }
