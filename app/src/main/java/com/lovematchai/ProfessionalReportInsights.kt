@@ -341,8 +341,8 @@ internal object ProfessionalReportQuestionCatalog {
         ),
         121 to listOf(
             ids("SOC-", 1..20),
-            ids("SOC-", 1..3, 13..14),
-            ids("SOC-", 4..9, 15..18)
+            ids("SOC-", 1..20),
+            ids("SOC-", 1..20)
         ),
         122 to listOf(
             ids("ATT-A", 1..12) + ids("ATT-V", 1..12),
