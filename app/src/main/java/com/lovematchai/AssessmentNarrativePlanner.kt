@@ -165,10 +165,10 @@ internal object AssessmentNarrativeInsightComposer {
                 val ordinalAgreement = profile.assessmentId == "assessment-route-${Theme2Routes.BPD_TEST}" &&
                     metric == EvidenceMetric.AGREEMENT &&
                     candidate.facet.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT.name
-                val ordinalCompositeImpact = profile.assessmentId in setOf("assessment-route-121", "assessment-route-130") &&
+                val ordinalCompositeImpact = profile.assessmentId in setOf("assessment-route-120", "assessment-route-121", "assessment-route-130") &&
                     metric == EvidenceMetric.IMPACT &&
                     candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
-                val ordinalFrequency = profile.assessmentId in setOf("assessment-route-125", "assessment-route-126", "assessment-route-129") &&
+                val ordinalFrequency = profile.assessmentId in setOf("assessment-route-125", "assessment-route-126", "assessment-route-127", "assessment-route-128", "assessment-route-129") &&
                     metric == EvidenceMetric.FREQUENCY &&
                     candidate.facet.meaning == DraftSignalMeaning.SYMPTOM_EXPERIENCE.name
                 val ordinalCategories = ordinalAgreement || ordinalCompositeImpact || ordinalFrequency
@@ -240,8 +240,145 @@ internal object AssessmentNarrativeInsightComposer {
             reviewedSocialAnxietyImpactFacetContrast(profile, professional),
             reviewedSelfEsteemResourceFacetContrast(profile, professional),
             reviewedTraumaImpactFacetContrast(profile, professional),
-            reviewedBorderlineAgreementFacetContrast(profile, professional)
+            reviewedBorderlineAgreementFacetContrast(profile, professional),
+            reviewedOcdImpactFacetContrast(profile, professional),
+            reviewedAlcoholFrequencyFacetContrast(profile, professional),
+            reviewedEatingFrequencyFacetContrast(profile, professional)
         )
+    }
+
+    private data class ReviewedOrdinalFacetSummary(
+        val facet: AssessmentFacetProfile,
+        val signals: List<Double>,
+        val median: Double
+    )
+
+    /**
+     * Compare only explicitly reviewed facets that share the same meaning, metric,
+     * timeframe, and ordered response scale. Use medians, reject polarized facets,
+     * require three scored answers per facet, and suppress tied or unclear endpoints.
+     */
+    private fun reviewedOrdinalFacetEndpoints(
+        profile: AssessmentEvidenceProfile,
+        assessmentId: String,
+        timeframe: String,
+        meaning: DraftSignalMeaning,
+        metric: EvidenceMetric,
+        specs: List<Pair<String, Int>>
+    ): Pair<ReviewedOrdinalFacetSummary, ReviewedOrdinalFacetSummary>? {
+        if (profile.assessmentId != assessmentId || profile.timeframe != timeframe) return null
+        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets
+        val summaries = specs.map { (label, expectedQuestions) ->
+            val facet = profile.facets.singleOrNull {
+                it.facetLabel == label &&
+                    it.meaning == meaning.name &&
+                    it.metric == metric &&
+                    it.totalQuestions == expectedQuestions
+            } ?: return null
+            val signals = facet.evidence.asSequence()
+                .filter {
+                    it.meaning == facet.meaning &&
+                        it.metric == facet.metric &&
+                        it.interpretedSignal != null &&
+                        !it.isContextOnly &&
+                        !it.isSafetySignal
+                }
+                .distinctBy { it.questionId }
+                .mapNotNull { it.interpretedSignal }
+                .toList()
+            if (signals.size < 3 || signals.any { it !in 0.0..4.0 || it % 1.0 != 0.0 }) return null
+            val pattern = patterns.singleOrNull {
+                it.facetId == facet.facetId &&
+                    it.meaning == facet.meaning &&
+                    it.metric == facet.metric
+            } ?: return null
+            if (pattern.hasOpposingResponses) return null
+            val sorted = signals.sorted()
+            ReviewedOrdinalFacetSummary(facet, signals, sorted[(sorted.size - 1) / 2])
+        }
+        val higher = summaries.maxByOrNull { it.median } ?: return null
+        val lower = summaries.minByOrNull { it.median } ?: return null
+        if (summaries.count { it.median == higher.median } != 1 ||
+            summaries.count { it.median == lower.median } != 1
+        ) return null
+        if (higher.median - lower.median < 1.0) return null
+        return higher to lower
+    }
+
+    /**
+     * Route 120 uses one shared five-category impact scale across four facets.
+     * OCD-13 is a separate duration metric and never enters this comparison.
+     */
+    private fun reviewedOcdImpactFacetContrast(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        val endpoints = reviewedOrdinalFacetEndpoints(
+            profile, "assessment-route-120", "최근 한 달 동안의 생활 영향",
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.IMPACT,
+            listOf(
+                "오염·청결 관련 부담" to 5,
+                "책임감·확인 관련 부담" to 5,
+                "원치 않는 생각의 침투" to 4,
+                "대칭·정돈 관련 부담" to 5
+            )
+        ) ?: return null
+        val (higher, lower) = endpoints
+        if (!professional) {
+            return "영역별 일상 영향 범주 대비: 최근 한 달 동안 ${higher.facet.facetLabel}의 중앙 응답 범주가 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 네 영역의 상대적 불편·생활 영향 범주 차이이며 강박장애 진단이나 원인을 뜻하지 않아요."
+        }
+        return "강박 관련 영역의 순서형 영향 프로필: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/${higher.facet.totalQuestions}개와 ${lower.signals.size}/${lower.facet.totalQuestions}개입니다. 네 영역은 동일한 5단계 IMPACT 범주를 사용하고 각 영역에 3개 이상의 유효 응답이 있을 때만 비교합니다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용하며, 범주 간 간격이 같다고 가정하지 않습니다. OCD-13의 하루 시간 부담은 별도 DURATION 지표이므로 이 영향 범주 비교에서 제외합니다. 한 범주 차이는 내부 표시 기준일 뿐 임상 절단점이 아니며, 강박장애 진단·원인·인과를 뜻하지 않습니다."
+    }
+
+    /**
+     * Route 127 compares only the three facets whose items share the same
+     * three-month monthly-frequency categories. Quantity, context, safety, and
+     * the next-day event-count items are intentionally excluded.
+     */
+    private fun reviewedAlcoholFrequencyFacetContrast(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        val endpoints = reviewedOrdinalFacetEndpoints(
+            profile, "assessment-route-127",
+            "최근 3개월 동안의 음주 경험과 최근 12개월의 안전 관련 경험",
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.FREQUENCY,
+            listOf(
+                "음주 빈도와 양상" to 4,
+                "음주 동기와 상황" to 4,
+                "조절 경험과 반복 패턴" to 4
+            )
+        ) ?: return null
+        val (higher, lower) = endpoints
+        if (!professional) {
+            return "음주 경험의 세부 빈도 대비: 최근 3개월 동안 ${higher.facet.facetLabel}의 중앙 빈도 범주가 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 같은 5단계 빈도 범주를 쓰는 세 영역의 상대적 순서이며, 음주량이나 위험도·진단·원인을 뜻하지 않아요."
+        }
+        return "음주 경험의 순서형 빈도 프로필: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/4개와 ${lower.signals.size}/4개입니다. 세 영역은 최근 3개월의 동일한 5단계 월간 빈도 범주를 사용하며, 각 영역에 3개 이상의 유효 응답이 있고 최고·최저 중앙 범주가 유일하며 한 단계 이상 차이 날 때만 비교합니다. ALC-02의 음주량, ALC-04·ALC-07의 상황·조절 맥락, ALC-11·ALC-20의 발생 횟수, ALC-12의 안전 확인은 이 비교에 합산하지 않습니다. 다음 날 영향 영역은 서로 다른 빈도·발생 횟수 척도가 함께 있어 비교 대상에서 제외했습니다. 이는 검사 내부의 상대적 자기보고 차이이며 음주장애 진단·위험도·원인·인과를 뜻하지 않습니다."
+    }
+
+    /**
+     * Route 128 compares three symptom-experience facets with the same four-week
+     * frequency scale. Body-cue pattern endorsement, personal resources, and
+     * the safety item remain separate evidence types.
+     */
+    private fun reviewedEatingFrequencyFacetContrast(
+        profile: AssessmentEvidenceProfile,
+        professional: Boolean
+    ): String? {
+        val endpoints = reviewedOrdinalFacetEndpoints(
+            profile, "assessment-route-128", "최근 4주 동안의 식사 리듬·감정·생활 경험",
+            DraftSignalMeaning.SYMPTOM_EXPERIENCE, EvidenceMetric.FREQUENCY,
+            listOf(
+                "감정과 식사의 관계" to 4,
+                "외부·사회적 단서의 영향" to 4,
+                "제한·조절 경험과 생활 영향" to 4
+            )
+        ) ?: return null
+        val (higher, lower) = endpoints
+        if (!professional) {
+            return "식사 경험의 세부 빈도 대비: 최근 4주 동안 ${higher.facet.facetLabel}의 중앙 응답 범주가 ${lower.facet.facetLabel}보다 한 범주 이상 높게 나타났어요. 이는 감정·외부 단서·제한 경험 사이의 상대적 차이이며 섭식장애 진단이나 원인을 뜻하지 않아요."
+        }
+        return "식사 관련 세부 경험의 순서형 빈도 프로필: ${higher.facet.facetLabel}의 중앙 응답 범주는 ${higher.median.toInt()}, ${lower.facet.facetLabel}은 ${lower.median.toInt()}입니다. 점수화 근거는 각각 ${higher.signals.size}/4개와 ${lower.signals.size}/4개입니다. 세 영역은 최근 4주의 동일한 5단계 FREQUENCY 범주를 사용하며, 각 영역에 3개 이상의 유효 응답이 있을 때만 비교합니다. 짝수 개 응답에서는 낮은 쪽 중앙 범주를 사용하고 범주 간 간격이 같다고 가정하지 않습니다. '식사 리듬과 몸의 신호'는 PATTERN_ENDORSEMENT로 별도 해석하며 이 비교에 합산하지 않습니다. ATE-17·ATE-18·ATE-19의 자원 신호와 ATE-16의 안전 확인도 제외합니다. 이는 검사 내부의 상대적 자기보고 차이이며 섭식장애 진단·원인·인과를 뜻하지 않습니다."
     }
 
     private enum class AttachmentAxisBand { LOW, MIDDLE, HIGH }
