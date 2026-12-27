@@ -1228,12 +1228,14 @@ class DraftAssessmentBankTest {
                 } else {
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.generalText}",
-                        result.generalText.contains("현재 확보된 ${count}개 항목의 ${metricLabel} 측정값은")
+                        result.generalText.contains("이 장면의 ${metricLabel}은")
                     )
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("점수화된 ${metricLabel} 지표 ${count}개의 측정값은")
+                        result.professionalText.contains("점수화된 ${metricLabel} 지표 ${count}개의 값은")
                     )
+                    assertFalse(result.generalText.contains("현재 확보된 ${count}개 항목"))
+                    assertFalse(result.generalText.contains("근거가 제한적이므로 이 영역 전체의 반복 특성으로 일반화하지 않는 편이 정확해요."))
                 }
             }
         }
