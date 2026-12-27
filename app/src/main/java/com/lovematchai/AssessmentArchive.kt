@@ -265,6 +265,50 @@ internal fun isRawAssessmentEvidenceLine(line: String): Boolean {
 }
 
 @Composable
+private fun NeonReportNarrativeCard(index: Int, paragraph: String, accent: Color) {
+    val n = NeonAssessmentDesign
+    val shape = RoundedCornerShape(18.dp)
+    val parts = paragraph.split("\n", limit = 2)
+    Column(
+        Modifier.fillMaxWidth()
+            .background(
+                Brush.linearGradient(listOf(Color(0xFF172F50), Color(0xFF0B1B35), Color(0xFF111F3D))),
+                shape
+            )
+            .border(
+                1.dp,
+                Brush.linearGradient(listOf(accent.copy(alpha = .78f), n.blue.copy(alpha = .30f), n.violet.copy(alpha = .48f))),
+                shape
+            )
+            .padding(15.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                Modifier.width(4.dp).height(24.dp)
+                    .background(Brush.verticalGradient(listOf(accent, n.violet)), RoundedCornerShape(4.dp))
+            )
+            Text(
+                "해석 ${(index + 1).toString().padStart(2, '0')}",
+                color = accent,
+                fontSize = 10.sp,
+                letterSpacing = 1.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(6.dp).background(accent.copy(alpha = .78f), RoundedCornerShape(50)))
+        }
+        if (parts.size == 2 && parts.first().isNotBlank() && parts.last().isNotBlank()) {
+            Text(parts.first(), color = n.ink, fontSize = 17.sp, lineHeight = 24.sp,
+                fontWeight = FontWeight.ExtraBold)
+            Text(parts.last(), color = n.ink, fontSize = 14.sp, lineHeight = 24.sp)
+        } else {
+            Text(paragraph, color = n.ink, fontSize = 14.sp, lineHeight = 24.sp)
+        }
+    }
+}
+
+@Composable
 internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
     val n = NeonAssessmentDesign
     val accent = n.accent(record.art)
@@ -275,18 +319,10 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             Text(if (professional) record.professionalHeading else record.generalHeading,
                 color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,modifier=Modifier.weight(1f))
         }
-        val narrative=if(professional) record.professionalText else record.generalText
-        narrative.split("\n\n").forEachIndexed { i,paragraph ->
-            if(i>0) HorizontalDivider(color=n.outline.copy(alpha=.55f))
-            val lines = paragraph.split("\n", limit = 2)
-            if (lines.size == 2 && lines.first().isNotBlank() && lines.last().isNotBlank()) {
-                Text(lines.first(), color=accent, fontSize=18.sp, lineHeight=24.sp,
-                    fontWeight=FontWeight.ExtraBold)
-                Text(lines.last(), color=n.ink, fontSize=14.sp, lineHeight=23.sp)
-            } else {
-                Text(paragraph,color=n.ink,fontSize=14.sp,lineHeight=23.sp)
-            }
-        }
+    }
+    val narrative = if(professional) record.professionalText else record.generalText
+    narrative.split("\n\n").forEachIndexed { index, paragraph ->
+        NeonReportNarrativeCard(index, paragraph, accent)
     }
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
         color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
