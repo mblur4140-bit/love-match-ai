@@ -20376,3 +20376,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 확인: 앱 main 및 unit test Kotlin 컴파일 완료, 전체 `testDebugUnitTest` 성공. 강박·음주·섭식의 동일 척도 영역 대비, 동률·양극화·근거 부족 억제, 음주 발생 횟수 metric 분리, 보관 리포트 ordinal meter 연결 테스트를 포함한다.
 - 후속 문서 커밋: `6eeacaccb32fb3ce6a12dc940dc812e27eae60ad`.
 - 제한: CI는 코드·단위 테스트 검증이다. 실제 기기 화면의 카드 간격·타이포그래피·그래프 애니메이션 등 시각 QA는 아직 수행하지 않았다.
+
+
+## 2026-12-27 17:56:59 KST — 131 양극성·135 자폐 특성의 metric/태그 추가 필요성 재감사
+
+- 작업자: ChatGPT.
+- 앱 페이지: 양극성 기분 변화(131), 자폐 스펙트럼 특성(135) 결과 및 내 리포트(11).
+- 점검: BIP-01~12 OCCURRENCE_COUNT, BIP-14 OBSERVATION_COUNT, BIP-13/24 DURATION, BIP-15 IMPACT, BIP-16/17 context-only, BIP-18~23 FREQUENCY를 분리하고 관련 narrative/tests가 서로 다른 시간·관찰 단위를 보존하는지 확인했다. AUT-01~16 중립 특성·발달 맥락(AGREEMENT), AUT-17/22/23 생활 기능 영향(IMPACT), 발달 맥락 서술 및 그래프 축 분리 테스트를 확인했다.
+- 판단: 현재 문항 ID·facet·metric·meaning 구조와 기존 전용 테스트가 필요한 구분을 이미 표현한다. 새로운 semantic tag나 질문을 추가하면 근거가 늘기보다 중복 또는 과잉 해석 위험이 있어 이번 감사에서는 추가하지 않았다.
+- 문서: `docs/REPORT_DISCOVERY_MATRIX.md`의 120/127/128 개선 결과와 131/135 감사 결과를 갱신했다.
+- CI: 코드 커밋 `8f37b4d211cedefb02babc389e04e460e3f67950`의 run `52083811859` 성공(`BUILD SUCCESSFUL`).
+- 결과 문서 커밋: `5d83239101fd6dccdf281edd37090d398bb39c6b`.
+- 제한: 실제 Android 기기에서 42개 출력의 카드·그래프·줄바꿈·스크롤 시각 검수는 미실시.
