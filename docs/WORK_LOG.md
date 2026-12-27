@@ -17222,3 +17222,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `6503f73796fb7dc19d3358976781c124ec9f0b87`.
 - 결과 커밋 SHA: `a3a6cbe203d389314d4b70f266630f05c28e3e9a`.
 - 검증 상태: 문서 갱신 완료. safety source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:35:14.517+09:00 KST — 최신 live HEAD 스냅샷과 queued CI 포인터 재정합
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스 및 현재 작업 상태
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: docs/RESUME.md / docs/CURRENT_WORK_STATE.md 14-15
+- 사용자 요청/이유: 다음 세션에서 최신 live HEAD, 최신 앱/테스트 코드 SHA, 각 CI 결과를 혼동하지 않고 재개한다.
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: live HEAD `4d53248c55d53840c9dd8393ecd3490b6e31401f`와 앱/테스트 SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`를 구분하고, #3167 queued 및 #3162 success를 각각 기록했다. RESUME가 마지막 확인 스냅샷일 뿐이므로 다음 세션 시작 시 live 재조회가 필요함을 재명시했다.
+- 기준 HEAD SHA: `4d53248c55d53840c9dd8393ecd3490b6e31401f`.
+- 결과 커밋 SHA: `d9ae4b88735c9afe7f31509948f973704f677ec0`.
+- 검증 상태: 문서 갱신 완료. 최신 문서 HEAD #3168의 CI는 확인 전이다.
