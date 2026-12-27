@@ -36,10 +36,19 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 검증: 63개 수용 기준 전수, 42개 대표 실제 출력 재수집, 고/저/혼합/누락/상충/안전 fixture, 일반판 비노출 및 전문판 노출, 그래프-본문 수치 일치, 기존 기록 회귀, CI. 실기기와 APK는 별도이며 중간 APK 패키징 금지.
 - 실행 방식: 추가 승인 질문 없이 독립 작업 묶음으로 실제 코드 수정·테스트·커밋을 진행한다. 작업로그 append-only, 최신 HEAD/CI 및 동시 작업 충돌 확인. 이 지시는 설계 인계이며 신규 기능 구현 완료를 의미하지 않는다.
 
+## 최신 작업 요약 — 2026-12-28 04:27 KST
+
+- ACTIVE 21개 검사 전문판에 21×3=63개 독자 질문 카탈로그, 개인 결과 요약, 본인 비교, 검사별 전문 해설, 수치/범주 시각 카드를 1차 연결했다. 일반판은 변경하지 않았다.
+- NBTI는 기존 중앙 기준점 스펙트럼을 사용한다. ADHD·사이코패시 영역은 독립값으로 유지한다. Draft 비교는 영역당 3개 이상 응답과 동일 metric·meaning 조건을 만족할 때만 노출한다.
+- 0–4 비율은 자체 척도 범위 대비이며 일반 인구 백분위가 아니다. 현재 동일 도구·버전·채점법에 적용할 검증된 일반 인구 규준은 등록되지 않았다.
+- 소스·테스트 SHA `d5fb6ceb7cb69d406a04528038011c504dc0d2da` #4196 success; 작업 로그 문서 HEAD `f52d95c469acd3c392e5285c557ec49c18e28370` #4197 success. 최신 문서·로그 HEAD #4200 queued.
+- 미완료: 질문별 exact 문항/facet/tag/coverage 매핑, 전문가 해설의 출처·연도·적용 범위 레지스트리, 63개 전체 고/저/혼합/미응답/상충 fixture, 42개 실제 본문·그래프 전수 QA, Android 화면 QA. 이 1차 구현만으로 63개 완성을 선언하지 않는다.
+- 바로 다음: 63개 각 질문의 근거 ID·facet·metric·meaning·근거량을 실제 질문은행과 대조하고, 질문별 답변 생성 및 전문가 출처를 보강한다.
+
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `cf984ca03240262e9ef621c9dbfaae46e834cfd2` (2026-12-28 02:42:13 KST; #4168 / 52146432153 completed/success, canonical source 및 전체 단위 테스트 성공). 문서 갱신 후 HEAD CI 별도. CURRENT_WORK_STATE 14-115. APK 패키징 없음.
+- 마지막 확인 live HEAD: `70b68fac9f7bc6eb8bd6211281296554a23d55ad` (2026-12-28 04:27:49 KST; WORK_LOG 갱신 커밋, Theme 2 validation #4200 / 52159754406 queued). 최신 코드·테스트 SHA `d5fb6ceb7cb69d406a04528038011c504dc0d2da`의 #4196 / 52159299571 completed/success (`:app:testDebugUnitTest`, BUILD SUCCESSFUL); 최신 상태·실행계획 문서 갱신 #4197 / 52159338447 completed/success. CURRENT_WORK_STATE 14-117, REPORT_21_EXECUTION_PLAN 7절. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
