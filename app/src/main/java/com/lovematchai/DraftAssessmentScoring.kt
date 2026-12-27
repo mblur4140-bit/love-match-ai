@@ -601,11 +601,18 @@ internal object DraftAssessmentEngine {
             "ALC-13" -> scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
             "ALC-14", "ALC-15", "ALC-16", "ALC-17", "ALC-18", "ALC-19" ->
                 scored(monthlyFrequency, EvidenceMetric.FREQUENCY)
+            "ALC-11" -> scored(listOf(
+                DraftAnswerOption("없었다", 0), DraftAnswerOption("한 번 있었다", 1),
+                DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
+                DraftAnswerOption("6회 이상 있었다", 4)
+            ), EvidenceMetric.OCCURRENCE_COUNT,
+                interpretation = "음주로 인해 약속·일·학업·돌봄·관계에 차질이나 갈등이 발생한 횟수입니다. 음주량이나 음주 빈도와는 별도 지표이며 위험도나 진단을 뜻하지 않습니다.")
             "ALC-20" -> scored(listOf(
                 DraftAnswerOption("없었다", 0), DraftAnswerOption("한 번 있었다", 1),
                 DraftAnswerOption("2~3회 있었다", 2), DraftAnswerOption("4~5회 있었다", 3),
                 DraftAnswerOption("6회 이상 있었다", 4)
-            ), EvidenceMetric.FREQUENCY)
+            ), EvidenceMetric.OCCURRENCE_COUNT,
+                interpretation = "음주로 인해 맡은 일이나 약속을 제때 수행하지 못한 발생 횟수입니다. 음주량이나 음주 빈도와는 별도 지표이며 위험도나 진단을 뜻하지 않습니다.")
             "ATE-17", "ATE-18", "ATE-19" ->
                 scored(frequency, EvidenceMetric.FREQUENCY, DraftSignalMeaning.PERSONAL_RESOURCE)
             "ATE-20" -> scored(frequency, EvidenceMetric.FREQUENCY)
@@ -1372,7 +1379,10 @@ internal object DraftAssessmentEngine {
     }
 
     internal fun storyLevel(
-        score: Double, meaning: DraftSignalMeaning, metric: EvidenceMetric
+        score: Double,
+        meaning: DraftSignalMeaning,
+        metric: EvidenceMetric,
+        questionIds: Set<String> = emptySet()
     ): String {
         val band = when {
             score < 0.8 -> 0
@@ -1456,7 +1466,15 @@ internal object DraftAssessmentEngine {
                     "이 경험은 중간 범위의 기간 동안 이어졌어요.", "여러 날 이어지는 장면으로 나타났어요.",
                     "일주일 이상 이어지는 시기도 있었어요."
                 )[band]
-                EvidenceMetric.OCCURRENCE_COUNT -> listOf(
+                EvidenceMetric.OCCURRENCE_COUNT -> if (questionIds.any { it == "ALC-11" || it == "ALC-20" }) {
+                    listOf(
+                        "음주와 관련한 생활 차질은 거의 보고되지 않았어요.",
+                        "음주와 관련한 생활 차질은 드물게 보고됐어요.",
+                        "음주와 관련한 생활 차질의 발생 횟수는 중간 수준이었어요.",
+                        "음주와 관련한 생활 차질이 여러 차례 보고됐어요.",
+                        "음주와 관련한 생활 차질이 반복해서 보고됐어요."
+                    )[band]
+                } else listOf(
                     "변화가 나타난 시기는 거의 없었어요.", "변화가 나타난 시기는 드물었어요.",
                     "변화 시기의 발생 횟수는 중간 범위였어요.", "여러 차례 변화 시기가 나타났어요.",
                     "변화 시기가 반복해서 나타났어요."
@@ -1637,7 +1655,9 @@ internal object DraftAssessmentEngine {
             ).joinToString(" ")
         }
         val scene = storyScene(domain.domain)
-        val story = storyLevel(mean, domain.meaning, domain.metric)
+        val story = storyLevel(
+            mean, domain.meaning, domain.metric, domain.evidence.map { it.questionId }.toSet()
+        )
         val opening = "$scene $story"
         if (!professional) {
             return listOfNotNull(
