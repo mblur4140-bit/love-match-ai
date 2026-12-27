@@ -20675,3 +20675,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 38c61e704c6dc5f01583f5b2e61cf25d7da3833c.
 - 결과 테스트 커밋: 2a9725ab39a92a6e22c52739bb2ec41c733d5796.
 - 검증 상태: 테스트 기대값 수정 및 저장 성공. 앞선 CI run 52090280543은 537 tests 중 이 집계 assertion 하나가 실패했으며, 테스트 본문 로직 오류로 단정하지 않는다. 수정 커밋의 CI는 확인 전이다.
+
+
+### 2026-12-27 18:51:27 KST — 두 응답 테스트의 고정 라우트 제외 허용목록 제거
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 근거량 회귀 단위 테스트.
+- 세부 모듈: app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt — twoResponsesRemainInsufficientForRepeatedOrCrossDomainDiscoveries.
+- 사용자 요청/이유: 검사별 facet 구성이 달라질 수 있으므로 특정 라우트 집합을 제외 대상으로 고정하지 않고, 실제 코드에서 발견된 대상/제외를 기준으로 전체 Draft 커버리지를 확인한다.
+- 변경: Draft 18개가 테스트 대상 또는 동일 facet·meaning·metric의 반복 비자원 그룹이 없어 명시적으로 제외된 검사로 정확히 한 번 분류되는지 확인하는 18개 총합 assertion을 유지하고, 자원 중심 3개 라우트만 제외된다는 고정 allowlist assertion을 제거했다.
+- 기준 커밋: e1b85c8d6288559d0012506a9c1193bfe53ca3e0.
+- 결과 테스트 커밋: 9b8ced3a2ab12dec967f70acb2f11b7e414eb32b.
+- 검증 상태: 테스트 소스 저장 성공. 이전 run 52090280543의 실패는 15개로 고정한 대상 수 기대값에서 발생했다. 새 기대값으로 재검증 대기.
