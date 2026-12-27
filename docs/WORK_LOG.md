@@ -20475,3 +20475,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `d1e0b32ae65d5528df81db181807d89746397951`.
 - 결과 커밋: `611dc5981e4ddb2d31a231e335c3a9cd1c2e9547`.
 - 검증 상태: CURRENT_WORK_STATE 저장 성공. 최신 문서 HEAD CI는 별도 재확인한다.
+
+
+### 2026-12-27 18:21:09 KST — RESUME 재개 포인터를 질문 설계 완료·실제 출력 검수 단계로 이동
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 세션 재개 인덱스 문서.
+- 세부 모듈: `docs/RESUME.md`의 ACTIVE 21개 리포트 실행 체크리스트.
+- 요청/이유: 후속 세션이 이미 완료한 21개 질문 설계를 반복하지 않고 실제 측정 규칙·일반/전문 출력 검수부터 이어가도록 한다.
+- 변경: 질문 설계 문서 링크, CURRENT_WORK_STATE 14-89, 실행계획 링크를 연결했다. 다음 행동을 문항별 meaning/metric/polarity/context/safety/resource 매핑과 42개 일반·전문 출력 검수로 갱신하고 Draft 교차 domain 비교 비활성 제한을 명시했다.
+- 기준 커밋: `413bd2d882f8abb0302541befbd315329f4f8b7e`.
+- 결과 커밋: `e8f22a5cf4a8d2701e29302c36b501e37db92176`.
+- 검증 상태: RESUME 저장 성공. 최신 문서 HEAD CI는 별도 확인한다.
