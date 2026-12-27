@@ -23610,3 +23610,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `6c6637c1746d0cc5d53ee52ba116e86cc956fad4`.
 - 결과 테스트 커밋 SHA: `c4609abeee85ae17c253e5f6e055a791ad1fae6e`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. 새 CI 실행 및 전체 63개 질문 매핑 검증 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:18:14 KST — 음주 Q1/Q2의 상황·동기·조절 근거 매핑 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 음주 습관·생활 영향 체크 → 전문 리포트
+- 대형 기능 모듈: 63개 전문 질문별 근거 매핑 및 본인 내부 비교
+- 작은 세부 모듈: `ProfessionalReportQuestionCatalog.evidenceIdsByRoute[127]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/이유: 질문의 문구가 실제 질문은행에서 측정하는 상황·동기·조절 경험과 일치하는지 확인한다.
+- 변경 내용: 음주 Q1에 상황 선택 ALC-04, 정서·상황 동기 ALC-05/15/16을 연결했다. Q2에는 같은 빈도 기준의 동기·조절 문항 ALC-05/06/08/09/15~18과 비점수화 조절 시도 ALC-07, 별도 발생 횟수 ALC-11/20을 연결했다. Q3의 안전 전용 ALC-12 제외는 유지한다. metric이 다른 음주량·빈도·발생 횟수를 합산하지 않는다.
+- 기준 커밋 SHA: `c4609abeee85ae17c253e5f6e055a791ad1fae6e`.
+- 결과 소스 커밋 SHA: `4e56e5e715a46f1e6f3ceb06b355f71ffd2df76a`.
+- 결과 테스트 커밋 SHA: `d838bedac86642aa15f15d892dce6aca79dff212`.
+- 검증 상태: 매핑·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
