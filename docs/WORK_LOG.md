@@ -21277,3 +21277,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `30ff25a0deeb978e9a980f48d247e010d66fea23`.
 - 결과 커밋: `326662e248beddbead560f782a89f19c5c6d86d1`.
 - 검증 상태: 임시 파일 제거 저장 완료. 최신 CI 결과는 아직 확인 전. 이전 감사 run 3883은 42개 출력 수집에 성공했으며, 해당 run은 당시 임시 harness 포함 SHA를 검증했다.
+
+
+### 2026-12-27 21:45:17 KST — 감사용 Gradle 표준출력 설정 원복
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 테스트 실행 설정 원복, 앱 동작/UI 미변경.
+- 대형 모듈: Android Gradle unit-test configuration.
+- 세부 모듈: `app/build.gradle.kts`의 임시 `Test.testLogging.showStandardStreams` 설정.
+- 수정 파일: `app/build.gradle.kts`.
+- 사용자 요청/이유: 21개 검사 42개 대표 본문을 수집·검수했으므로 CI 로그 노출만을 위한 임시 설정을 제거해 기본 테스트 로깅으로 되돌린다.
+- 변경: 임시 `tasks.withType<Test>().configureEach { testLogging { showStandardStreams = true } }` 블록과 주석을 제거했다. 영구 테스트 실행·빌드 정책은 변경하지 않았다.
+- 기준 SHA: `4dc46cf1a74768c34d914eb0f3600bb7dba13573`.
+- 결과 커밋: `80d363b257802af1c848d35646c7592e9441f385`.
+- 검증 상태: 설정 원복 저장 완료. 최신 HEAD의 전체 단위 테스트 CI는 아직 확인 전이며, APK 패키징은 수행하지 않았다.
