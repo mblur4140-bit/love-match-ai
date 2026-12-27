@@ -19806,3 +19806,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋: `2be6e1aa1b1d77eab45f12284ea1b64f886160b0`, `5602441f46590ea93e20f588faa05ed61a55fa1d`.
 - 테스트 커밋: `bf54057852ff0dd0ab649c3f596c91112e211bcc`.
 - 검증 상태: 변경 파일 최신 원문 재조회로 diff 의도 확인. 새 테스트 커밋 CI run `52072401308` queued이며 미검증. 이전 표시 중복 수정 테스트 run `52071890414`는 completed/success. APK packaging 및 실기기 렌더링 없음.
+
+
+
+## 2026-12-27 16:02:55 KST — CURRENT_WORK_STATE OneStage 전문 서술 감사 상태 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 현재 작업 묶음의 재개 상태 문서.
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 전수 품질 감사.
+- 세부 모듈: `docs/CURRENT_WORK_STATE.md` 14-70절.
+- 사용자 요청/이유: 검사별 서술형과 제목·그래프·일반/전문 차이를 계속 검증하고 다음 세션에서도 정확히 재개할 수 있도록 현재 발견과 CI 대기 상태를 기록한다.
+- 변경: OneStage 전문 영역 서술의 일반 문장 반복 결함, 측정 근거 중심 수정, 테스트 추가, CI run `52072401308` queued 상태 및 다음 42개 출력 감사 항목을 추가했다. 범위 밖 MainActivity 변경은 별도 표시하고 수정하지 않았다.
+- 기준 HEAD: `17d41e80abbb61899882cd3dd8c82e2135efea5a`.
+- 결과 커밋: `b0dcde73ced3851fc41f5440813ddc5dd4a5e87d`.
+- 검증 상태: 문서 저장 확인. 코드 CI는 여전히 대기 중.
