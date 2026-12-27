@@ -21525,3 +21525,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 강박(IMPACT), 음주(FREQUENCY), 섭식(FREQUENCY)에서 반복 근거를 낮은 범주와 높은 범주로 섞어 하위 중앙값이 0이 되도록 구성하고, 전문 영역 요약에 `중앙 응답 범주 0`이 표시되며 평균 표기가 없음을 검증한다.
 - 결과 커밋: `a15bedaa6cc5ef35184ef1f2b5ab766dc3a56ac3`.
 - 검증 상태: 회귀 테스트 저장 완료. 최신 HEAD CI 예정. APK 패키징 미실시.
+
+
+### 2026-12-27 22:33:40 KST — 순서형 중앙값 테스트의 문단 분리 문자열 교정
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — 회귀 테스트 문자열 처리만 수정.
+- 대형 모듈: ACTIVE Draft report integration tests.
+- 작은 세부 모듈: `reviewedOcdAlcoholAndEatingFacetsUseOrdinalMedianInProfessionalSummaries`의 facet paragraph extraction.
+- 이유: 테스트 소스 자체 검토에서 Kotlin 문단 구분자가 실제 개행이 아닌 리터럴 `\\n\\n`을 찾도록 작성된 것을 발견했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt`.
+- 기준 SHA: `6b0823b04396c7c6c178d938e74ad594631b6ccc`.
+- 변경: facet 서술 분리 기준을 Kotlin 실제 `\n\n` 문단 구분자로 교정했다. 제품 코드 변경 없음.
+- 결과 커밋: `2c33ed0a0b3b2eba4fbd74237b1c4de462f1875e`.
+- 검증 상태: 소스 저장 및 정적 확인 완료. 새 HEAD CI 예정. APK 패키징 미실시.
