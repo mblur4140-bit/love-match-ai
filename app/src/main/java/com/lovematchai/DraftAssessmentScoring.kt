@@ -1102,7 +1102,7 @@ internal object DraftAssessmentEngine {
             append(safetyGuidance(safety))
             append("\n\n")
         }
-        selectedContext?.let { append("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다.\n\n") }
+        selectedContext?.let { append("생활 맥락은 점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보로 활용합니다.\n\n") }
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
         }
@@ -1214,7 +1214,7 @@ internal object DraftAssessmentEngine {
             append(safetyGuidance(safety))
             append("\n\n")
         }
-        selectedContext?.let { append("생활 맥락 정보는 점수와 종합지수에 합산하지 않는 참고 자료로만 활용합니다.\n\n") }
+        selectedContext?.let { append("생활 맥락은 점수와 종합지수에 더하지 않고, 상황을 이해하는 별도 정보로 활용합니다.\n\n") }
 
         val reportDomains = domains.filter {
             it.meanScore != null || it.meaning == DraftSignalMeaning.CONTEXT_ONLY
