@@ -187,8 +187,13 @@ internal object AssessmentNarrativeStoryMatcher {
                     it.metric == EvidenceMetric.AGREEMENT
             }
             val pattern = distress?.let { patterns[Triple(it.facetId, it.meaning, it.metric)] }
+            val higherDistressItems = distress?.evidence.orEmpty().filter {
+                it.interpretedSignal != null && it.interpretedSignal >= 3.0 &&
+                    !it.isContextOnly && !it.isSafetySignal
+            }.distinctBy { it.questionId }
             val supported = distress != null && pattern != null &&
-                pattern.scoredEvidenceCount >= 2 && pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL
+                pattern.scoredEvidenceCount >= 2 && pattern.signalBand == AssessmentSignalBand.HIGHER_SIGNAL &&
+                higherDistressItems.size >= 2
             return RelatedContrast(
                 facetIds = listOf(distressId).takeIf { supported }.orEmpty(),
                 kind = AssessmentStoryContrastKind.EMPATHY_DISTRESS_WITH_RECOVERY.takeIf { supported },

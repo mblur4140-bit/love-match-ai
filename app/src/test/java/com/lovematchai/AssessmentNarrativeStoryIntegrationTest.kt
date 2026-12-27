@@ -121,6 +121,11 @@ class AssessmentNarrativeStoryIntegrationTest {
         assertTrue(lowerResult.generalText.contains("감정적으로 무거운 대화가 끝난 뒤 잠시 자신의 상태를 확인하고"))
         assertFalse(lowerResult.generalText.contains("공감 상황의 불편감에서 감정적 부담 신호도 함께 나타났어요."))
 
+        val mixedDistress = highAnswers.toMutableList()
+        mixedDistress[test.questions.indexOfFirst { it.id == "EMP-10" }] = 1
+        val mixedResult = DraftAssessmentEngine.analyze(test, mixedDistress)
+        assertFalse(mixedResult.generalText.contains("공감 상황의 불편감에서 감정적 부담 신호도 함께 나타났어요."))
+
         val partial = highAnswers.toMutableList()
         partial[test.questions.indexOfFirst { it.id == "EMP-23" }] = -1
         val partialProfile = AssessmentEvidenceProfileBuilder.fromDraft(test, DraftAssessmentEngine.analyze(test, partial))
