@@ -18538,3 +18538,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7eb4c5450f3c79adbe875a80f5c68d28fb7d4d85`.
 - 결과 커밋 SHA: `913468aa7d0028be14a9949dac0835a2e5c7c838`.
 - 검증 상태: 재개 포인터 저장 성공. CI 진행 중.
+
+
+## 2026-12-27T11:58:00+09:00 KST — 리포트별 시그니처 배경 시드 산출
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: ACTIVE 21개 검사 결과 및 내 리포트(11)
+- 대형 기능 모듈: 개인별 벡터 시그니처 생성
+- 작은 세부 모듈: `assessmentReportSignatureSeed`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`
+- 사용자 요청/이유: 검사별 공통 그림에서 끝나지 않고 실제 개인의 측정 패턴에 따라 배경 그래픽이 달라지도록 한다.
+- 변경 내용: 기록 ID·생성 시각이 아닌 검사 route, 응답 수, 영역별 응답 수, 점수화 값 및 의미 라벨에서 안정적인 시각 시드를 생성한다. 서로 다른 검사 결과 수치가 배경 궤적·입자 배열에 반영될 수 있도록 하며 새로운 점수나 진단은 만들지 않는다.
+- 기준 HEAD SHA: `45d78de4765fa2c60eeefc7c07811c4c509cead5`.
+- 결과 커밋 SHA: `da84309029eff4a994d66c41314cf98c87e408f2`.
+- 검증 상태: 소스 저장 성공. CI 대기.
