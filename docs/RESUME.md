@@ -385,3 +385,7 @@ ACTIVE 21개 검사 일반·전문 리포트 품질 고도화. 독자는 이미 
 - 개인별 시그니처 배경의 최초 CI #3406에서 `CircleShape` import 누락이 확인되어 `NeonAssessmentDesign.kt`에 import를 추가했다. 수정 소스 SHA `131cbdc05708e67234c7360ebe8a0e151cb4d2fd`.
 - 후속 CI #3417 / `52048107181`, #3418 / `52048120226`는 마지막 확인 시 queued. 성공으로 간주하지 않는다.
 - 다음: 두 run 완료 및 compile/unit test 로그 확인. 실제 기기 렌더링·공유 캡처는 별도 검증.
+
+
+#### 개인별 시그니처 컴파일 보정 포인터 SHA 정정
+- WORK_LOG의 RESUME 갱신 항목 기준 HEAD는 `7acf17ed8768ecdbca35c83459888a7cf3e1fe76`, 결과 커밋은 `a924bf4a505ea949e5e14f3107f2075b59ef7ceb`이다. 이전 로그의 동적 표현은 오기다.
