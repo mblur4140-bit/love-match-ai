@@ -17162,3 +17162,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `74860b9244dbeb0fd92d3931061461339c628eb0`.
 - 결과 커밋 SHA: `41c72290ab0b6cbe6dd07866560e31d8220704c3`.
 - 검증 상태: 테스트 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 이전 source/test SHA `80d85851e7b454d3db33495bd5df6b73bec67dad` #3154는 safety order fixture 및 중복 domain-order assertion 2건 실패로 확인했다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:29:35.656+09:00 KST — MOOD-13 최근 안전 우려 후속 안내 테스트 기대값 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 우울감·기분 변화 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.moodSafetyGuidanceDistinguishesNoConcernFromUncertainResponse
+- 사용자 요청/이유: 최근 2주 내 자해 사고를 보고한 경우 현재 상태와 무관하게 신속한 전문 지원 안내가 제공되는지 테스트한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: 공통 안전 응답 테스트 helper로 정리되는 과정에서 MOOD-13 우려 응답 기대값이 이전 문장(현재도 생각이 이어지는 경우만)을 유지하고 있었다. source가 최근 2주 내 생각을 보고했다면 현재는 괜찮더라도 가능한 한 빨리 의료진/정신건강 전문가에게 알려 안전 계획을 세우도록 강화된 문구를 출력하므로, 해당 assertion을 실제 문장과 일치시켰다. 미우려·미확정 분기 검증은 유지한다.
+- 기준 HEAD SHA: `8bd204fb7b546603a9a5efb5bda93d688d648381`.
+- 결과 커밋 SHA: `2c37d3b3c766f15737443b4290fb7cca46ad6267`.
+- 검증 상태: 테스트 기대값 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 선행 회귀 #3158 / `52031445335`는 440 tests 중 MOOD-13 concern expectation 1건 실패로 확인했다. 안전 섹션 순서 fixture 및 중복 domain-order assertion 문제는 동일 run에서 해결됐다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
