@@ -16905,3 +16905,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `d3206fb1604a17b55a768990b4ad8b421186022d`.
 - 결과 커밋 SHA: `48e8fe7c4d00f979f2eec0c332fdb71395b2cf4d`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 선행 context-only SHA `881b40480041e44e1ffb00c0a201f1e3cc37df84`의 #3118은 433 tests 중 4건 실패했으며, 이 변경은 실패 원인인 응답 수/문구 기대값을 정합화한다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:06:03.424+09:00 KST — ALC-04 일반 상황 선택 테스트 기대 문구 정합화
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: 음주 습관 검사 결과·내 리포트
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: DraftAssessmentBankTest.contextOnlyItemsExplainTheirRoleWithoutEnteringScores ALC-04 case
+- 사용자 요청/이유: 맥락 응답을 점수와 분리하면서 선택한 상황의 정보 가치를 정확하게 설명한다.
+- 변경 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 변경 내용: ALC-04 일반 상황 선택 문구는 응답 수와 비합산 안내를 보존한 채 “선택한 음주 상황을 이해하는 보조 정보”로 변경했다. 기존 테스트의 기대값을 실제 general/professional 출력에 맞췄으며 점수 비합산·응답 수 검증은 별도 테스트에서 유지한다.
+- 기준 HEAD SHA: `c7cfebe6b61762f4c67593270e78833da0abf232`.
+- 결과 커밋 SHA: `cb2567f834b2df361dc0ea7f91ee13961e89cba2`.
+- 검증 상태: 테스트 기대 문구 수정 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. 이전 context-only SHA `881b40480041e44e1ffb00c0a201f1e3cc37df84`의 #3118 실패에서 확인한 나머지 assertion 정합화이며, 최신 회귀 run을 확인한다.
