@@ -21609,3 +21609,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 해당 facet의 실제 total/scoredCount를 이용해 `불편·생활 영향` metric label과 근거량을 확인하고, 새 저근거 경계 문구를 검증하도록 갱신했다. 생산 코드 변경 없음.
 - 결과 커밋: `35ba89c946412d3aa95b23f815cbc4a62bc1fe94`.
 - 검증 상태: 테스트 저장 완료. 최신 HEAD CI 대기. APK 패키징 미실시.
+
+
+### 2026-12-27 22:47:21 KST — 저근거 metric 테스트의 ordinal 분기 자동 판별
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — DraftAssessmentBankTest만 수정.
+- 대형 모듈: Draft 저근거 metric 서술 회귀 테스트.
+- 작은 세부 모듈: `limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric`의 ordinal/non-ordinal branch selection.
+- 이유: run 3982 (`52116793957`)에서 특정 route 목록으로 ordinal 여부를 추정하던 테스트가 route 134 등 동일 metric의 순서형 경로를 빠뜨려 general metric label assertion을 잘못 적용했다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `35ba89c946412d3aa95b23f815cbc4a62bc1fe94`.
+- 변경: route ID 목록 대신 실제 생성된 전문 텍스트에 `중앙 응답 범주`가 포함되는지로 ordinal 분기를 판별한다. 제품 코드 변경 없음.
+- 결과 커밋: `bd6457193ece5735b9198fcaa9fd2f1ea92a6605`.
+- 검증 상태: 최신 CI run 3987 (`52117721986`) 진행 중. APK 패키징 미실시.
