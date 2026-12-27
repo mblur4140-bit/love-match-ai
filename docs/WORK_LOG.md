@@ -23159,3 +23159,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: 48b8fa38362c5d1bd3a9029ea9c3aa5e68a2f1c0.
 - 결과 커밋: 87fbd9dfba15d55ab7f013a0359e1b7d8a65d4f4.
 - 검증 상태: 테스트 파일 저장 성공. 전체 CI 및 실제 archive test 실행은 대기 중. APK 미수행.
+
+### 2026-12-28 04:34:04 KST — 전문 Q&A 카드에 보관된 실제 근거 문항 ID 표시
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트.
+- 대형 기능 모듈: 질문별 응답 근거 추적 표시.
+- 작은 세부 모듈: ProfessionalReportMeasure.evidenceIds, ProfessionalReportInsight.evidenceIds/evidenceNote, NeonReportProfessionalQuestions 근거 표기.
+- 변경 파일: app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt.
+- 변경 이유: 개인 해석이 어떤 보관 영역과 실제 문항 ID에 연결되는지 독자가 확인할 수 있도록 한다.
+- 변경 내용: NBTI·OneStage·Draft 영역에서 보관된 evidenceIds를 읽고 Q&A 카드에 연결 문항 수와 일부 ID를 표시한다. 기존 기록에 ID가 없는 경우에는 구형 스냅샷임을 알리고 ID 연결을 재구성할 수 없다고 설명한다. 비교 질문은 동일 척도 비교에 사용한 영역의 ID만 표시한다.
+- 기준 커밋: d001e6101296f2cc6c20f0d1df64ac2bb81e307a.
+- 결과 커밋: c560b0d8b85844b6c2f8119d970c6d936a0082bf.
+- 검증 상태: 소스 저장 성공. 실제 question-to-evidence 63개 매핑은 다음 단계이며, 새/구형 보관 기록 테스트 및 CI는 확인 전. APK 미수행.
