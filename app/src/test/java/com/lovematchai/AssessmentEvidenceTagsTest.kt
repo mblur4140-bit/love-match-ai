@@ -886,7 +886,8 @@ class AssessmentEvidenceTagsTest {
         }
         val result = OneStageScoring.analyze(OneStageTestId.NBTI, questions, answers)
 
-        assertEquals(4, result.professionalText.split("선호 방향은").size - 1)
+        assertEquals(3, result.professionalText.split("선호 방향은").size - 1)
+        assertTrue(result.professionalText.contains("에너지와 교류에서 더 편안한 쪽은"))
         assertEquals(4, result.professionalText.split("평균 선호 신호는").size - 1)
         assertTrue(result.professionalText.contains("사람들과 주고받으며 생각을 키우는 방식"))
         assertTrue(result.professionalText.contains("선호 방향은 한쪽으로 정하지 않았으며"))
