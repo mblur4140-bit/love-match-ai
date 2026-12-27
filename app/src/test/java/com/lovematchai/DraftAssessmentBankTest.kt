@@ -532,8 +532,8 @@ class DraftAssessmentBankTest {
         assertFalse(mixed.generalText.contains("대체로 짧게 지나가는 장면이었어요."))
 
         val partial = resultFor("해당 시기가 없었다", "잘 모르겠다 / 판단하기 어렵다")
-        assertTrue(partial.generalText.contains("판단이 어려운 항목을 경험이 없었던 것으로 간주하지 말고"))
-        assertTrue(partial.professionalText.contains("미확정 응답을 부재로 간주하지 않고"))
+        assertTrue(partial.generalText.contains("근거가 부족한 항목을 경험이 없었던 것으로 간주하지 말고"))
+        assertTrue(partial.professionalText.contains("미확정 정보는 부재의 근거가 아니며"))
         assertFalse(partial.generalText.contains("최근 12개월 동안 해당 시기가 없었다고 답했어요."))
         assertFalse(partial.professionalText.contains("최근 12개월 동안 해당 시기가 없었다는 응답이 확인됩니다."))
     }
@@ -713,9 +713,9 @@ class DraftAssessmentBankTest {
         }
         assertEquals(3.0, timeDomain.meanScore!!, 0.0)
         assertEquals("하루 시간 부담", draftMetricDisplayLabel(timeDomain))
-        assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지한 시간"))
+        assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지하는 시간 부담"))
         assertTrue(result.professionalText.contains("하루의 시간 사용량"))
-        assertTrue(result.professionalText.contains("단일 문항이므로"))
+        assertTrue(result.professionalText.contains("근거가 제한적이므로"))
         assertFalse(result.generalText.contains("하루 1~3시간"))
         assertFalse(result.professionalText.contains("하루 1~3시간"))
         assertFalse(result.generalText.contains("경험은 짧게 이어졌어요"))
@@ -1004,7 +1004,7 @@ class DraftAssessmentBankTest {
                 }
                 assertEquals("${test.route}/${rule.meaning}/${rule.metric}", count, domain.scoredCount)
                 if (questions.any { it.id == "OCD-13" }) {
-                    assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지한 시간"))
+                    assertTrue(result.generalText.contains("하루 중 반복 사고·행동이 차지하는 시간 부담"))
                     assertTrue(result.professionalText.contains("하루의 시간 사용량"))
                 } else {
                     assertTrue(
@@ -1013,7 +1013,7 @@ class DraftAssessmentBankTest {
                     )
                     assertTrue(
                         "${test.route}/${rule.meaning}/${rule.metric}: ${result.professionalText}",
-                        result.professionalText.contains("점수화된 ${metricLabel} 항목 ${count}개의 해석값")
+                        result.professionalText.contains("점수화된 ${metricLabel} 지표 ${count}개의 측정값은")
                     )
                 }
             }
@@ -1207,8 +1207,8 @@ class DraftAssessmentBankTest {
         assertEquals(2, result.answered)
         assertEquals(1, duration.scoredCount)
         assertEquals(0.0, duration.meanScore!!, 0.0001)
-        assertTrue(result.generalText.contains("판단이 어려운 항목을 경험이 없었던 것으로 간주하지 말고"))
-        assertTrue(result.professionalText.contains("미확정 응답을 부재로 간주하지 않고"))
+        assertTrue(result.generalText.contains("근거가 부족한 항목을 경험이 없었던 것으로 간주하지 말고"))
+        assertTrue(result.professionalText.contains("미확정 정보는 부재의 근거가 아니며"))
         assertFalse(result.generalText.contains("해당 시기가 없었다고 답했지만"))
         assertFalse(result.professionalText.contains("해당 시기가 없었다는 응답이 확인됐지만"))
         assertTrue(result.generalText.contains("점수화되지 않은 1개 항목은 점수에서 제외했어요."))
@@ -1270,7 +1270,7 @@ class DraftAssessmentBankTest {
         // 0, 4, 0 is a majority with one opposing response, not two concentrated groups.
         assertTrue(result.generalText.contains("다만 1개 세부 주제에서는"))
         assertFalse(result.professionalText.contains("양끝 집중형"))
-        assertTrue(result.professionalText.contains("평균만으로 세부 주제별 차이를 대표하기 어렵습니다"))
+        assertTrue(result.professionalText.contains("평균만으로 세부 양상의 차이를 대표하기 어렵습니다"))
         assertTrue(result.generalText.contains(finding.facetLabel))
     }
 
