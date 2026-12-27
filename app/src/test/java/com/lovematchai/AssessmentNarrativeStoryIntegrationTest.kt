@@ -117,8 +117,9 @@ class AssessmentNarrativeStoryIntegrationTest {
         }
     }
 
-    @Test fun allDraftAssessmentsDescribeRepeatedWithinFacetResponseContrasts() {
+    @Test fun draftAssessmentsWithRepeatedCoreFacetsDescribeWithinFacetResponseContrasts() {
         var reviewedAssessments = 0
+        val resourceLedAssessmentsWithoutCorePatternFacets = mutableSetOf<Int>()
 
         DraftAssessmentBank.tests.forEach { assessment ->
             val eligible = assessment.questions.filter { question ->
@@ -135,7 +136,11 @@ class AssessmentNarrativeStoryIntegrationTest {
                 val rule = DraftAssessmentEngine.ruleFor(assessment, question)
                 val tags = AssessmentEvidenceTagger.forDraft(assessment, question)
                 Triple(tags.facetId, rule.meaning, rule.metric)
-            }.values.firstOrNull { it.size >= 3 } ?: return@forEach
+            }.values.firstOrNull { it.size >= 3 }
+            if (targetGroup == null) {
+                resourceLedAssessmentsWithoutCorePatternFacets += assessment.route
+                return@forEach
+            }
             val targetQuestions = targetGroup.take(3)
             val targetPositions = targetQuestions.mapIndexed { index, question -> question.id to index }.toMap()
             val targetFacet = AssessmentEvidenceTagger.forDraft(assessment, targetQuestions.first())
@@ -198,7 +203,10 @@ class AssessmentNarrativeStoryIntegrationTest {
             reviewedAssessments++
         }
 
-        assertEquals("all ACTIVE Draft assessments need a repeated-response contrast fixture", 18,
+        assertEquals("resource-led assessments use dedicated story matching, not symptom/core-pattern contrast prose",
+            setOf(123, Theme2Routes.EMOTION_TEST, Theme2Routes.EMPATHY_TEST),
+            resourceLedAssessmentsWithoutCorePatternFacets)
+        assertEquals("all Draft assessments with repeated non-resource facets need a contrast fixture", 15,
             reviewedAssessments)
     }
 
