@@ -405,7 +405,7 @@ internal object ProfessionalReportQuestionCatalog {
             ids("EMO-", 1..20)
         ),
         134 to listOf(
-            ids("EMP-", 1..8, 13..16),
+            ids("EMP-", 1..8, 11..16, 19..20),
             ids("EMP-", 9..12, 17..23),
             ids("EMP-", 11..12, 19..23)
         ),
