@@ -22484,3 +22484,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: `$countPhrase입니다`, `$mean입니다`, `$mean로`를 중괄호 보간으로 교정해 각각 `${countPhrase}입니다`, `${mean}입니다`, `${mean}로`가 되도록 했다. 문장 내용과 점수 로직은 변경하지 않았다.
 - 결과 커밋: `5a2a8d126bbe901cf4cc689694e1693a8a86e65b`.
 - 검증 상태: run 4122 / `52134618825`는 위 컴파일 오류로 failed. 수정 커밋 CI 재실행 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:06:46 KST — 잔여 전문 측정 요약 테스트 기대값 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트(테스트 전용).
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `DraftAssessmentBankTest.lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessionalStory`, `limitedEvidenceNarrativesUseTheActiveDomainMeasurementMetric`, `professionalDraftNarrativesCompleteTheSceneBeforeTheMetricSummary`.
+- 사용자 요청/이유: 문장 구조 다양화에 따라 일부 오래된 고정 문형 기대값이 남아 있어, 문장 구조가 아니라 측정 근거·지표·범주 값의 보존을 검증하도록 정합화한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 blob: `63b26895ca9e52e5de66b3b598396d720c39a9e0`.
+- 변경: 저근거 테스트의 고정 “점수화된 경험 빈도 지표는…” 문형을 근거 수와 중앙 범주 검증으로 바꾸고, 자원 지표 테스트도 특정 평균 문형 대신 자원 지표명·평균·실제 수치 보존을 확인한다.
+- 결과 커밋: `3a175214827b1a50a47d42479397da9cce7ffaea`.
+- 검증 상태: 최신 CI run 4126은 앞선 보간 오류 수정 이후 실행 중이었으며, 이 테스트 후속 커밋의 CI 재확인이 필요하다. APK 패키징 없음.
