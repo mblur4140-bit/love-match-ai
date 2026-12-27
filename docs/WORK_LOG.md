@@ -22116,3 +22116,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 순서형 중앙 범주를 `중앙 응답 범주가 N으로/로 나타났습니다` 형태로 바꿔 수치 뒤 조사를 올바르게 처리한다. 통합 테스트는 새 metric 문장과 범주 표현을 검증하도록 갱신했다. 검사별 장면 테스트는 일반판의 기존 쉼표형 장면과 전문판의 완결형 장면을 각각 확인하도록 분리했다. 점수·측정값·척도·문항 매핑은 변경하지 않았다.
 - 결과 코드 커밋: `${dw.result.commit_sha}` (테스트 커밋; 생산 코드 커밋 `${sw.result.commit_sha}`, 통합 테스트 커밋 `${nw.result.commit_sha}`).
 - 검증 상태: 생산 코드·테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
+
+
+### 2026-12-28 00:09:14 KST — 순서형 중앙값 회귀 테스트의 문장 기대값 갱신
+
+- 작업자: ChatGPT.
+- 앱 페이지: 불안·걱정 반응 전문 리포트(119) 및 내 리포트(11).
+- 대형 기능 모듈: Draft 전문판 순서형 중앙값 문장 검증.
+- 작은 세부 모듈: `DraftAssessmentBankTest.sameScoreResponsesBecomeStableNarrativeWithoutRepeatingSelectedAnswers`.
+- 요청/이유: metric 요약을 완결형 문장으로 바꾼 뒤 기존 회귀 테스트 한 곳에 이전 `중앙 응답 범주는 N` 고정 문자열이 남아 있음을 전수 검색으로 확인했다.
+- 수정 파일: `${path}`.
+- 기준 SHA: `891cfd923845de59381bbc7e0b157fde058667c2`.
+- 변경: 중앙 범주 검증을 새 독자용 문장 `중앙 응답 범주가 2로 나타났습니다.`에 맞췄다. 중앙값 산출 및 근거 범위 검증은 그대로 유지했다.
+- 결과 커밋: `${tw.result.commit_sha}`.
+- 검증 상태: 테스트·WORK_LOG append-only 기록 완료. 최신 HEAD CI 재검증 대기. APK 패키징 없음.
