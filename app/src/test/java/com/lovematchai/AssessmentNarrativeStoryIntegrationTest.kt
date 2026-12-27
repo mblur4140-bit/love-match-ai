@@ -687,7 +687,9 @@ class AssessmentNarrativeStoryIntegrationTest {
             .substringAfter("잠들기와 수면 유지에서는")
             .substringBefore("\n\n")
 
-        assertTrue(facetNarrative.contains("이런 경험은 거의 나타나지 않았어요."))
+        assertTrue(facetNarrative.contains("측정 요약: 경험 빈도 지표의 점수화 근거는"))
+        assertTrue(facetNarrative.contains("중앙 응답 범주 0입니다."))
+        assertFalse(facetNarrative.contains("이런 경험은 거의 나타나지 않았어요."))
         assertFalse(facetNarrative.contains("이런 경험의 빈도는 중간 정도로 나타났어요."))
         assertTrue(result.professionalText.contains("동일한 5단계 경험 빈도 범주"))
         assertFalse(result.professionalText.contains("평균은"))
