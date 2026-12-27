@@ -1932,9 +1932,13 @@ class AssessmentNarrativeStoryIntegrationTest {
 
         val result = DraftAssessmentEngine.analyze(test, answers)
         val expectedScene = "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때는,"
+        val expectedProfessionalScene =
+            "상대의 감정과 내 감정을 구분하고, 필요한 도움의 범위를 판단해야 할 때의 경험을 살펴봅니다."
 
         assertTrue(result.generalText.contains("공감 상황의 감정 구분·대처 자원에서는\n$expectedScene"))
-        assertTrue(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는\n$expectedScene"))
+        assertTrue(result.professionalText.contains(
+            "공감 상황의 감정 구분·대처 자원에서는\n$expectedProfessionalScene"
+        ))
         assertFalse(result.generalText.contains("공감 상황의 감정 구분·대처 자원에서는\n잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"))
         assertFalse(result.professionalText.contains("공감 상황의 감정 구분·대처 자원에서는\n잠깐 멈추고 도움이나 회복 방법을 찾을 수 있을 때는,"))
     }
