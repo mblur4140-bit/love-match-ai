@@ -1789,7 +1789,9 @@ internal object DraftAssessmentEngine {
             last in '\uAC00'..'\uD7A3' && (last.code - 0xAC00) % 28 != 0
         val metricSubject = metric + if (hasFinalConsonant) "은" else "는"
         val valuePhrase = if (usesOrdinalMedian) {
-            "중앙 응답 범주 ${value.toInt()}로 나타났습니다."
+            val category = value.toInt()
+            val categoryParticle = if (category == 0 || category == 3) "으로" else "로"
+            "중앙 응답 범주가 ${category}${categoryParticle} 나타났습니다."
         } else {
             "평균 ${String.format(Locale.US, "%.2f", value)}로 산출됐습니다."
         }
