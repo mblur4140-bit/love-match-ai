@@ -355,7 +355,6 @@ private fun NeonReportNarrativeCard(index: Int, paragraph: String, accent: Color
 internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
     val n = NeonAssessmentDesign
     val accent = n.accent(record.art)
-    NeonReportDataVisual(record, professional)
     NeonPanel(accent = accent) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             NeonVectorMedallion(if(professional) "report_pro" else "book",Modifier.size(43.dp),accent)
@@ -367,6 +366,7 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     narrative.split("\n\n").forEachIndexed { index, paragraph ->
         NeonReportNarrativeCard(index, paragraph, accent)
     }
+    NeonReportDataVisual(record, professional)
     Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
         color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
     record.sections.forEachIndexed { index, section ->
