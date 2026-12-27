@@ -5,6 +5,30 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NeonAssessmentDesignTest {
+    @Test fun draftReportPresentationOmitsRepeatedTitleAndInstructions() {
+        val narrative = "기분과 흥미 검사\n지난 2주 동안의 경험을 살펴봅니다.\n\n기분과 흥미에서는\n일상에서의 변화가 다르게 나타납니다."
+        assertEquals(
+            listOf("기분과 흥미에서는\n일상에서의 변화가 다르게 나타납니다."),
+            reportDisplayParagraphs(118, "기분과 흥미 검사", narrative)
+        )
+    }
+
+    @Test fun oneStageReportPresentationKeepsItsOpeningDiscovery() {
+        val narrative = "나의 NBTI 성향 조합\n뚜렷한 선호 축 · IN??\n\n에너지를 얻는 방식은 장면에 따라 달라집니다."
+        assertEquals(
+            listOf("나의 NBTI 성향 조합\n뚜렷한 선호 축 · IN??", "에너지를 얻는 방식은 장면에 따라 달라집니다."),
+            reportDisplayParagraphs(114, "NBTI", narrative)
+        )
+    }
+
+    @Test fun draftReportPresentationKeepsNarrativeWithoutExactDuplicateHeader() {
+        val narrative = "특별한 발견\n첫 영역과 두 번째 영역의 차이가 뚜렷합니다."
+        assertEquals(
+            listOf(narrative),
+            reportDisplayParagraphs(118, "기분과 흥미 검사", narrative)
+        )
+    }
+
     @Test fun everyAssessmentHasADistinctArtworkKey() {
         val ids = Theme2Routes.assessmentRoutes
         assertEquals(21, ids.size)
