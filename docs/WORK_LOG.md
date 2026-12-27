@@ -23409,3 +23409,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `9b945e91e7807bf6ccbf99a93ebe93efd99dbeb9`.
 - 결과 테스트 커밋 SHA: `fe8c51a11e2e029e2f90efb62fdef4cb49f6544a`.
 - 검증 상태: 테스트 소스 저장 완료. CI 및 전체 테스트 실행 전. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 06:04:02 KST — 제한 근거 답변의 독자용 안내 문구 명료화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 전문 Q&A의 근거 충분성 안내
+- 작은 세부 모듈: `ProfessionalReportInsightBuilder.limitedEvidenceAnswer`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 회귀 테스트와 실제 사용자 안내에서 1~2개 근거가 충분하지 않다는 점을 명확히 표현하고, 응답 수가 0개인 경우도 구분한다.
+- 변경 내용: 직접 점수화된 응답이 0개 또는 1~2개일 때 근거 수와 부족 상태를 문장에 직접 표시하도록 다듬었다. 맥락·안전 항목의 별도 처리와 패턴 억제는 유지한다.
+- 기준 커밋 SHA: `b589e8b6b07c5261348752205b2fd65545d05ec5`.
+- 결과 소스 커밋 SHA: `153f0aba842545f0254530fa7fc63d6caac0309f`.
+- 검증 상태: 문구 변경 저장 완료. 테스트·CI 실행 전. APK·실기기 QA 미실시.
