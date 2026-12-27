@@ -20939,3 +20939,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `245cfb8a536400e2a1ad3aef2675bcd1096e75a7`.
 - 결과 커밋: `2e6e3c00e6cebe6417e5dbf8f0c5bd3d3bdd93b6`.
 - 검증 상태: 수정 저장 및 브랜치 HEAD 반영 확인. 이 커밋의 Theme 2 validation run `3853` 상태는 `in_progress`이며 결론 `미확인`. 118/119의 기존 10개 실패는 별도 해결 전까지 미완료로 유지한다.
+
+
+### 2026-12-27 19:38:41 KST — 118·119 순서형 빈도 중앙값 테스트 fixture·기대값 정합화
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 리포트 서술 엔진의 단위 테스트 보정, UI 미변경.
+- 세부 모듈: AssessmentNarrativeStoryIntegrationTest의 118/119 빈도 대비·중앙값 fixture, DraftAssessmentBankTest의 저근거·분포·범위 테스트.
+- 사용자 요청/이유: 저장소 최신 WORK_LOG에 기록된 118/119 비등간격 2주 빈도 범주 변경의 CI 실패를 이어서 조사한다. 기존 실패 테스트가 평균 기반 문구와 순서형 중앙값 문구를 혼용하고, MOOD-13 안전 문항을 점수화 선택지로 찾으려던 문제를 바로잡는다.
+- 변경: 두 테스트 fixture에서 CONTEXT_ONLY/SAFETY_CHECK 문항을 점수 선택지 검색 대상에서 제외하고 미응답으로 유지한다. 118/119의 전문 분포 기대값을 평균 문구에서 동일한 5단계 경험 빈도 범주 및 중앙 응답 범주 문구로 갱신했다. 저근거 테스트는 확인 가능한 중앙 범주와 근거 제한을 검증하고, 패턴 분포·범위 테스트는 순서형 범주 설명과 2~2 범주 범위를 검증한다. generic interval-scale 분포 집계에서 118/119를 ordinal route로 제외한다.
+- 기준 SHA: 8ac047769173be31257268dc0ad0439dac8067c3.
+- 결과 커밋: 43bf5e82a99c6f20a676cc3ee2e1b653adb2e93e.
+- 검증 상태: 테스트 소스 저장 및 브랜치 HEAD 반영 확인. 이 커밋의 Theme 2 validation run 3855 상태 in_progress, 결론 미확인. 기존 118/119 실패는 CI 결과 확인 전까지 미완료다.
