@@ -19457,3 +19457,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 소스 커밋 SHA: 9d50957212a3ee1c59f4a0f08cf0aac9ffcbfc27.
 - 테스트 커밋 SHA: 5b247f825d18aa1973aec1c0dc606d9dafb2d2b4.
 - 검증 상태: 이전 프로필 기능 HEAD 0a7db2fa의 #3534 / 52060223554 completed/success. 이번 동률 억제 보완 HEAD의 새 CI 결과 대기. APK·실기기 UI 검증 미수행.
+
+
+## 2026-12-27T14:06:43.154+09:00 KST — 전문 프로필 대비의 중복 수치 축약
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: ACTIVE 21개 검사 일반·전문 리포트.
+- 대형 기능 모듈: route 118/119 영역별 상대 빈도 발견의 전문 서술.
+- 작은 세부 모듈: AssessmentNarrativeInsightComposer.reviewedSymptomFrequencyFacetContrast 및 관련 통합 테스트 assertion.
+- 변경 이유: 전문 리포트의 기존 영역 내 분포 섹션이 이미 각 영역 평균·범위를 제공하므로, 새 영역 간 발견에서 네 영역의 수치 전체를 반복하지 않도록 개선.
+- 변경 요약: 전문 발견은 최고·최저 영역의 상대적 단계 차이와 해당 두 영역의 점수화 근거 수만 설명한다. 네 영역 전체의 평균·범위 반복을 제거하고 기존 영역 내 분포 섹션과 역할을 분리했다. 회귀 테스트 기대 문구를 갱신했다.
+- 기준 커밋 SHA: 54a8340d524f41e74adf38a09f218f4b3f300212.
+- 소스 커밋 SHA: e731d287272d8829a570f706bfbdc7e88b67bec2.
+- 테스트 커밋 SHA: 422da12201fda439ec7a1ec934433e63fdeaa9b6.
+- 검증 상태: 직전 동률 억제 구현의 #3537 CI는 이 문장 축약 전 기준이므로 최종 HEAD CI 확인 필요. APK·실기기 UI 검증 미수행.
