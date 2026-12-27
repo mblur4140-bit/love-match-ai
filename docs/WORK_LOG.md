@@ -17359,3 +17359,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `ac0a3b728fc58f8fd795c0d3c9dc16171e0f057b`.
 - 결과 커밋 SHA: `71b96ec7e6953c723dc32e9d38910e82bca9ef79`.
 - 검증 상태: migration 소스와 권한 assertion을 정적 검토했다. 운영 Supabase에 migration을 적용하거나 anon/authenticated 실 RPC 호출을 수행하지 않았으므로 실제 운영 반영 및 전문 리포트 UI 접근은 아직 검증 대기다. 기준 HEAD의 Android CI #3193은 기존 리포트 회귀 테스트 441건 중 21건 실패로 종료됐으며 이 SQL migration과는 별도다. APK·실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-27 10:03:13.139 KST — 전문 리포트 광고 게이트 회귀 테스트 추가
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 전문 리포트 접근 정책 단위 테스트
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 접근 제어
+- 작은 세부 모듈: assessmentReportCanOpen()
+- 변경 파일: `app/src/test/java/com/lovematchai/AssessmentReportAdGateTest.kt`.
+- 변경 내용: 광고 OFF + 서버 정책 확인 완료 시 보상 없이 전문 리포트를 열 수 있는 경로, 정책 미확정 상태의 fail-closed, 광고 ON일 때 보상 요구, 보상 완료 및 탭 요청 여부를 검증하는 4개 회귀 테스트를 추가했다.
+- 기준 HEAD SHA: `fb490751ff5795f32f8a18479a0ab80ed8f80352`.
+- 결과 커밋 SHA: `9a6cdbf6613e52bd43e291625246f06518e58f1a`.
+- 검증 상태: 테스트 소스 작성 및 기존 접근 정책 함수와의 연결을 정적 확인했다. CI 실행 결과는 대기 중이며 운영 Supabase migration 적용/실 RPC 호출/실기기 UI 검증은 수행하지 않았다.
