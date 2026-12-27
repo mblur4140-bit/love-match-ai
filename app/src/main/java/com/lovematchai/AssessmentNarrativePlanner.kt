@@ -334,6 +334,7 @@ internal object AssessmentNarrativeInsightComposer {
             else -> return null
         }
 
+        val patterns = AssessmentPatternAnalyzer.analyze(profile).facets
         val summaries = specs.map { spec ->
             val facet = profile.facets.singleOrNull {
                 it.facetId == spec.facetId &&
@@ -353,7 +354,7 @@ internal object AssessmentNarrativeInsightComposer {
                 .mapNotNull { it.interpretedSignal }
                 .toList()
             if (signals.size < 3 || signals.any { it !in 0.0..4.0 }) return null
-            val pattern = AssessmentPatternAnalyzer.analyze(profile).facets.singleOrNull {
+            val pattern = patterns.singleOrNull {
                 it.facetId == facet.facetId &&
                     it.meaning == facet.meaning &&
                     it.metric == facet.metric
@@ -366,6 +367,10 @@ internal object AssessmentNarrativeInsightComposer {
 
         val higher = summaries.maxByOrNull { it.mean } ?: return null
         val lower = summaries.minByOrNull { it.mean } ?: return null
+        // Do not select an arbitrary facet when the highest or lowest values are tied.
+        if (summaries.count { it.mean == higher.mean } != 1 ||
+            summaries.count { it.mean == lower.mean } != 1
+        ) return null
         val difference = higher.mean - lower.mean
         // One full response-category step is a reporting threshold, not a clinical cut-off.
         if (difference < 1.0) return null
@@ -380,7 +385,7 @@ internal object AssessmentNarrativeInsightComposer {
             val maximum = summary.signals.maxOrNull() ?: 0.0
             "${summary.facet.facetLabel} 평균 ${format(summary.mean)}단계 (${summary.signals.size}/${summary.facet.totalQuestions}, 범위 ${format(minimum)}~${format(maximum)})"
         }
-        return "영역별 빈도 프로필(탐색적 비교): $distribution. 최고·최저 영역의 평균 응답 단계 차이는 ${format(difference)}단계입니다. 네 영역 모두 최근 2주 동일한 5단계 빈도 범주를 사용하며, 각 영역에서 3개 이상의 점수화 응답이 있을 때만 비교합니다. 이 값은 검사 내부의 상대적 응답 프로필이지 표준화된 하위척도 점수나 임상적 심각도·진단·원인·인과를 뜻하지 않습니다."
+        return "영역별 빈도 프로필(탐색적 비교): $distribution. 최고·최저 영역의 평균 응답 단계 차이는 ${format(difference)}단계입니다. 네 영역 모두 최근 2주 동일한 5단계 빈도 범주를 사용하며, 각 영역에서 3개 이상의 점수화 응답이 있을 때만 비교합니다. 1.0단계 기준은 상대적 대비를 표시하기 위한 내부 보고 기준이며 임상적 절단점이 아닙니다. 이 값은 검사 내부의 상대적 응답 프로필이지 표준화된 하위척도 점수나 임상적 심각도·진단·원인·인과를 뜻하지 않습니다."
     }
 
     private data class ContextGroupSummary(
