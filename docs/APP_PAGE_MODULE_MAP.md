@@ -741,3 +741,16 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 동일 | 측정 그래프 및 전문 Q&A | NeonReportMetricTile, NeonReportMetricLabel, PreferenceSpectrum, NeonPreferenceHighlight, NeonReportDataVisual, NeonReportProfessionalQuestions | app/src/main/java/com/lovematchai/NeonReportVisuals.kt, app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt | 레이더 대응 번호 및 기존 측정값/단위/범례/근거/자료·비진단 경계 보존, 좁은 폭/큰 글자 값 가독성, 독립 평균 카드 중복 억제 |
 
 - 소스 f44d893b9b1fbabf261d17e4aa37af4bfc255c23, 3a07493396210ebababfc9a469fcda0c7235c547; #4435 success, #4437 in_progress. 실제 기기 렌더/글자 배율/스크롤/캡처 미검수, 중간 APK 없음.
+
+
+## ACTIVE 사용자 화면 시각 정돈 — 2026-12-28 08:26:07 KST
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 변경/경계 |
+|---|---|---|---|---|
+| 로그인, 홈(0), 허브(117), ACTIVE 21 검사, 결과, 보관함(11), 비교(136), 설정(16), 공지(5), 지원(4) | 공통 표시 | NeonAction, NeonPanel, NeonMenuRow, NeonFeaturedCard, NeonAssessmentIntro, NeonQuestionChoice, NeonQuestionPrompt, neonCardColumns | app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt | 공통 카드/버튼/문항 위계, 좁은 폭·큰 글자 상태 표시 |
+| 홈/허브/설정, 공통 하단바 | 탐색 | Theme2HomeScreen, Theme2TestHubScreen, Theme2TestCategoryRow, Theme2BottomBar, Theme2SettingsScreen | app/src/main/java/com/lovematchai/Theme2Screens.kt | 기존 네 메뉴·대표 검사/노출 정책 유지 |
+| 로그인·가입·재설정 | 인증 UI | AuthGate | app/src/main/java/com/lovematchai/AuthScreen.kt | 폼 최대 폭/여백, 인증 불변 |
+| 보관함/비교 | 기록 UI | AssessmentArchiveScreen, AssessmentComparisonScreen | app/src/main/java/com/lovematchai/AssessmentArchive.kt, app/src/main/java/com/lovematchai/AssessmentComparison.kt | 글자 배율 1열/기존 기록과 정책 유지 |
+| 공지/고객센터 | 서비스 UI | AnnouncementScreen, CustomerSupportScreen | app/src/main/java/com/lovematchai/AnnouncementCenter.kt, app/src/main/java/com/lovematchai/CustomerSupport.kt | 벡터/제목/여백, API·카테고리 유지 |
+
+- source/test 88e17deface9a3abdbdfb71bd375eb5575e450b9; CI #4443 in_progress; 실제 기기 미검증. 관리자 디자인과 비활성 메뉴 별도. APK 미생성.

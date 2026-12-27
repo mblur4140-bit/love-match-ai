@@ -23,6 +23,12 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 “문서 하나 읽어봐”, “재개 문서 읽어봐”는 현재 대화에서 이 저장소를 이미 알고 있을 때 사용하는 편의 별칭일 뿐, 새 계정·새 대화에서 보장되는 독립 명령은 아니다. 사용자가 다른 저장소나 특정 파일 경로를 명시하면 그 요청을 우선한다.
 
+## 최신 재개 포인터 — 2026-12-28 08:26:07 KST (이전 기록보다 우선)
+
+- 공식 브랜치 theme2-current; 사용자 요청으로 ACTIVE 디자인 개선 묶음. 상세 CURRENT_WORK_STATE 14-129. source/test 88e17deface9a3abdbdfb71bd375eb5575e450b9, CI #4443 / 52187799896 in_progress. 로그 HEAD 524b9abf362d9c6d52c551f914830ef9b4a18f8c. 최신 live HEAD/CI 재조회.
+- 8개 파일 공통 디자인·로그인·홈/허브·21 검사 문항 UI·보관함/비교·설정/공지/고객센터 보완. 테마·메뉴·기능 및 데이터 유지, 관리자/HOLD/RETIRED 불변, 중간 APK 없음.
+- NEXT ACTION: 최신 CI 성공 확인과 실제 기기 UI 검수는 별도. 기존 42개 실제 리포트 서술·전문 Q&A 반복 검수 계속.
+
 ## 최신 재개 포인터 — 2026-12-28 07:45:25 KST (아래 이전 기록보다 우선)
 
 - Repository: mblur4140-bit/love-match-ai / theme2-current. 활성 묶음 2026-12-27-active-report-completion-01. 상세 docs/CURRENT_WORK_STATE.md 14-121.
