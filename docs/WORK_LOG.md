@@ -19267,3 +19267,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: 067bc9cc548d9099f1fa58d506cbd494761fc1c6.
 - 상태 문서 커밋: 7e5224943dacbadcd9ebe550b5d9a685f1af1f9d.
 - 검증: 실패 로그와 현재 테스트 소스를 대조했다. 현재 보정 커밋 CI는 미완료. 앱 실행/실기기 검증 미수행.
+
+
+## 2026-12-27T13:39:10+09:00 KST — 테스트 보정 CI 대기 상태를 재개 문서에 반영
+
+- 작업자: ChatGPT / 공식 브랜치: theme2-current.
+- 앱 페이지: N/A — 작업 재개 인덱스.
+- 대형 기능 모듈: 감정 검사 리포트 검증 상태 관리.
+- 작은 세부 모듈: docs/RESUME.md.
+- 변경 파일: docs/RESUME.md.
+- 변경 내용: #3489/#3490/#3492 실패 원인(EMO 문항 ID 숫자를 facet 순번으로 오인)을 명시하고, domain별 순번 보정이 반영된 #3498과 상태 문서 #3499가 in_progress임을 기록했다.
+- 기준 HEAD: dd51a77e27784d9e807fd66fd71e40d44c3f892b.
+- 문서 커밋: abfd6d37a4c8dbf23c250cd24885e65ed825da9b.
+- 검증: 재개 문구 반영 확인. #3498/#3499의 CI 완료 결과는 후속 확인 필요.
