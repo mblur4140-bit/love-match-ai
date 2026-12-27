@@ -20223,3 +20223,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `d72208acdcd0edac583c883b55f779f685105a19`.
 - 결과 테스트 커밋: `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f`.
 - 검증 상태: 브랜치 반영 완료. 신규 CI 대기. 앞선 테스트 커밋 `c610a9fbdd4c8a2a1651d280e9f6d173a2b870cf`의 18개 고정 기대값은 범위 정합화 전이므로 최종 검증으로 인정하지 않는다.
+
+
+## 2026-12-27 17:22:14 KST — 혼합 응답 테스트 초안의 자원 중심 3개 검사 제외 기대값 실패 확인
+
+- CI run `52080505731`은 532 tests 중 1개 실패했다. 실패 테스트는 `allDraftAssessmentsDescribeRepeatedWithinFacetResponseContrasts`이며, 원인은 18개 모든 Draft 검사가 공통 비자원 CORE_PATTERN facet을 가진다고 잘못 가정한 출력 수 기대값이다.
+- 실패는 앱 코드나 점수 산출 실패가 아니라 테스트 범위 가정의 오류다. route 123(자기 수용 자원), EMOTION_TEST(감정 기술 자원), EMPATHY_TEST(자원 중심이며 공통 3문항 비자원 facet이 없음)는 별도 story/resource 매칭 검증 경로다.
+- 해당 범위를 15개 CORE_PATTERN 대상 검사 + 정확히 지정된 3개 자원 중심 검사로 분리한 수정 커밋 `971a4f1924bfaab4b4e4184a5c3e85b048f80e7f`에서 재검증 중이다. 실패 커밋은 최종 통과 근거로 인정하지 않는다.
