@@ -706,3 +706,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 최신 push CI: run `52047580614` (#3390), workflow `Theme 2 validation`, 현재 `in_progress`. validate job `160930757900`에서 checkout 진행 상태를 확인했다. 성공으로 간주하지 않는다.
 - 다음: run #3390의 Kotlin compile 및 `:app:testDebugUnitTest` 결과 확인. 실패 시 원인별 수정. 성공 후 실제 Android 화면 렌더링·큰 글꼴·스크롤·공유 캡처 검증은 별도 수행.
 - APK 패키징 및 실기기 검증은 수행하지 않았다.
+
+
+### 14-34. 2026-12-27 개인 측정 패턴 기반 시그니처 배경 연결
+
+- 시그니처 배경은 이제 검사별 고정 벡터 작품만 표시하지 않는다. `assessmentReportSignatureSeed`가 검사 route, 응답 수, 각 영역의 점수화 응답 수, 영역 신호 및 공통 측정 라벨로 안정적인 시드를 생성한다.
+- `NeonReportOverview`의 Canvas가 시드에 따라 곡선 궤적의 굴곡·위치와 미세 입자 배치를 변형한다. 검사별 기존 21종 벡터 실루엣은 유지한다.
+- 신규 결과 화면과 보관함 상세 모두 같은 기록에서 같은 시드를 사용한다. record ID/생성 시각은 제외한다.
+- Draft 18개, OneStage 3개 및 보관함 상세 호출에 연결했다. 점수·유형·응답 저장·광고 접근 정책은 변경하지 않았다.
+- 회귀 테스트: `NeonAssessmentDesignTest.reportSignatureSeedIsStableForSamePatternAndChangesWithMeasuredValues`.
+- 최신 코드/테스트 SHA: `64d3cce76872339fb8be70628d1d3df24244514e`. CI #3406 / `52047887065`는 마지막 확인 시 in_progress.
+- 미검증: CI 최종 성공, 실제 기기 렌더링, 공유 캡처 UI, APK 패키징.
