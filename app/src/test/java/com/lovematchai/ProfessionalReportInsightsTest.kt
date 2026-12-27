@@ -512,6 +512,55 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun alcoholQuestionThreeKeepsNextDayRecoveryAndLifeImpactItemsSeparate() {
+        val scored = listOf(
+            itemEvidence("ALC-10", "다음 날 영향과 생활 결과", 2.0)
+                .copy(metric = "FREQUENCY", selectedTexts = listOf("한 달에 1~3회")),
+            itemEvidence("ALC-19", "다음 날 영향과 생활 결과", 3.0)
+                .copy(metric = "FREQUENCY", selectedTexts = listOf("일주일에 1~2회")),
+            itemEvidence("ALC-11", "다음 날 영향과 생활 결과", 1.0)
+                .copy(metric = "OCCURRENCE_COUNT", selectedTexts = listOf("한 번 있었다")),
+            itemEvidence("ALC-20", "다음 날 영향과 생활 결과", 2.0)
+                .copy(metric = "OCCURRENCE_COUNT", selectedTexts = listOf("2~3회 있었다"))
+        )
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(127, emptyList()).copy(answerEvidence = scored)
+        )[2]
+
+        val expectedTitles = listOf(
+            "다음 날 피로·몸 상태·집중 영향",
+            "다음 날 회복에 더 시간이 필요했던 경험",
+            "생활 차질: 약속·업무·관계",
+            "생활 차질: 맡은 일·약속 수행"
+        )
+        assertEquals(4, insight.measures.size)
+        expectedTitles.forEach { title ->
+            assertTrue(
+                insight.measures.any {
+                    it.title == title && it.kind == ProfessionalMeasureKind.ORDINAL &&
+                        it.comparisonKey == null && it.numericValue == null
+                }
+            )
+        }
+        assertTrue(insight.personalAnswer.contains(
+            "다음 날 피로·몸 상태·집중 영향: 응답 범주: 한 달에 1~3회"
+        ))
+        assertTrue(insight.personalAnswer.contains(
+            "다음 날 회복에 더 시간이 필요했던 경험: 응답 범주: 일주일에 1~2회"
+        ))
+        assertTrue(insight.personalAnswer.contains(
+            "생활 차질: 약속·업무·관계: 응답 범주: 한 번 있었다"
+        ))
+        assertTrue(insight.personalAnswer.contains(
+            "생활 차질: 맡은 일·약속 수행: 응답 범주: 2~3회 있었다"
+        ))
+        assertTrue(insight.personalAnswer.contains(
+            "다음 날 경험 빈도와 생활 차질 발생 횟수는 서로 다른 단위"
+        ))
+        assertTrue(insight.evidenceNote.contains("점수화 근거 4개"))
+    }
+
+    @Test
     fun bipolarQuestionTwoUsesTheSelectedTimingContextWithoutTreatingItAsAScore() {
         val scored = listOf(
             itemEvidence("BIP-01", "기분 변화", 1.0),
