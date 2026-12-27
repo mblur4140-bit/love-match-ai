@@ -776,6 +776,49 @@ class ProfessionalReportInsightsTest {
     }
 
     @Test
+    fun selfEsteemQuestionsUseAllPositiveAndVulnerableSelfWorthFacets() {
+        val allIds = (1..20).map { "SE-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(123, 0))
+        assertEquals(allIds, ProfessionalReportQuestionCatalog.evidenceIds(123, 1))
+        assertEquals(
+            ((5..8) + (18..18)).map { "SE-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(123, 2)
+        )
+    }
+
+    @Test
+    fun sleepQuestionUsesSleepOnsetRecoveryAndDayFunctionNotUnmeasuredHours() {
+        val expectedQ2 = ((1..4) + (9..16) + (19..20))
+            .map { "SL-${it.toString().padStart(2, '0')}" }.toSet()
+        assertEquals(expectedQ2, ProfessionalReportQuestionCatalog.evidenceIds(126, 1))
+        assertEquals(
+            (1..20).map { "SL-${it.toString().padStart(2, '0')}" }.toSet(),
+            ProfessionalReportQuestionCatalog.evidenceIds(126, 2)
+        )
+        assertTrue(ProfessionalReportQuestionCatalog.byRoute[126]!![1].question.contains("잠들기·수면 유지"))
+        assertFalse(ProfessionalReportQuestionCatalog.byRoute[126]!![1].question.contains("잠을 잔 시간"))
+    }
+
+    @Test
+    fun sleepQuestionTwoShowsOnsetQualityAndDayFunctionAsSeparateFacets() {
+        val test = DraftAssessmentBank.tests.first { it.route == 126 }
+        val expected = ProfessionalReportQuestionCatalog.evidenceIds(126, 1)
+        val evidence = test.questions.filter { it.id in expected }.map { question ->
+            itemEvidence(question.id, question.domain, 2.0, metric = "FREQUENCY", timeframe = "최근 한 달")
+        }
+        val insight = ProfessionalReportInsightBuilder.build(
+            record(126, emptyList()).copy(answerEvidence = evidence)
+        )[1]
+
+        assertTrue(insight.measures.map { it.title }.containsAll(listOf(
+            "잠들기와 수면 유지",
+            "주관적 수면의 질과 회복감",
+            "낮 시간 기능과 졸림"
+        )))
+        assertEquals(3, insight.measures.size)
+    }
+
+    @Test
     fun burnoutQuestionMappingsCoverTheFacetsNamedByEachQuestion() {
         assertEquals(
             (1..20).map { "BO-${it.toString().padStart(2, '0')}" }.toSet(),
