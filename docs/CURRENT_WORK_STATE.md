@@ -1462,3 +1462,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 기존 안전 분기: `DraftAssessmentBankTest.kt`에서 우울감·음주·섭식 안전 문항의 우려 없음/우려 불확실/우려 안내 분리, 미응답·미확정 점수 제외, 맥락 전용 비합산 테스트가 이미 존재함을 재확인했다. 중복 테스트나 안전 로직 변경은 하지 않았다.
 - 제한: 합성 fixture와 전체 단위 테스트만 사용했다. 실제 회원 데이터, APK 패키징, Android 화면 QA는 수행하지 않았다.
 - 다음: 42개 실제 생성 문장의 검사별 의미·특별 발견·일반/전문 차별성·근거량을 검수하고, 그래프의 metric/축/범례와 본문 설명을 연결한다. 안전 3상태는 기존 테스트를 재사용한다.
+
+
+### 14-93. 2026-12-27 18:59:19 KST — 21개 출력 검증 현황 재대조 및 최신 문서 HEAD CI 확인
+
+- 앱 페이지: N/A — ACTIVE 21개 리포트 테스트·문서 인덱스 재대조.
+- 기준 HEAD: `57e8fdda8df345fcbb59ffb5ba3cac3c7dd4af7a`; 해당 HEAD의 Theme 2 validation run `52091272264` completed/success. canonical source 확인, Kotlin compile 및 전체 unit test task 성공. `BUILD SUCCESSFUL in 1m 41s`.
+- 변경 파일 범위 비교: 기준 커밋 `9190c82b771e80bc4467539c6d1cfbdc2445f4bf` 대비 7개 파일만 변경됨 — OneStage source 1, 통합 테스트 1, CURRENT_WORK_STATE/REPORT_21_EXECUTION_PLAN/REPORT_DISCOVERY_MATRIX/RESUME/WORK_LOG 문서 5. 앱 기능 범위를 넓히는 변경은 없다.
+- 기존 출력 품질 테스트 재대조: Draft 18개 검사 각각의 route-specific `ReportQualityAndGeneralProfessionalDistinctness` 테스트가 `DraftAssessmentBankTest.kt`에 존재한다. 공유 서사 분석 테스트 `AssessmentNarrativePlannerTest.kt` 26개, 패턴 분석 테스트 `AssessmentPatternAnalyzerTest.kt` 6개, 안전/맥락·미응답 테스트를 재사용한다. OneStage 3개는 `AssessmentNarrativeStoryIntegrationTest.kt`의 21개 전체 일반·전문 출력·응답 변화·무응답·단일/두 응답 회귀로 포함한다.
+- 신규 회귀 결과: 무응답 21개 CI run `52088522454` success, 단일 응답 21개 CI run `52089649439` success, 두 응답 21개 CI run `52090721211` success, 42개 출력 메타 표현 8종 가드 CI run `52088924825` success. 최신 문서 HEAD run `52091272264`도 success.
+- 주의: 이 테스트 인벤토리는 생성 경로·fixture 품질 가드가 있다는 뜻이지, 42개 문장을 사람이 읽고 의미·문체·특별 발견을 최종 승인했다는 뜻은 아니다. APK 패키징·실제 Android 화면 렌더링·카드 간격 QA도 미실시다.
+- 다음: 기존 18개 route-specific 품질 테스트와 3개 OneStage 생성 테스트가 어떤 구체 문장을 주장하는지 대조하고, 42개 출력에서 제목·본문·그래프가 동일한 측정 발견을 설명하는지 문장 단위로 검수한다. 테스트가 이미 충분한 항목은 중복 추가하지 않고, 누락된 측정 조합만 최소 보완한다.
