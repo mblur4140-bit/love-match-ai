@@ -22512,3 +22512,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: `$metric의`를 `${metric}의`로 명시해 Kotlin 보간 경계를 고쳤다. 문장 의미·수치 계산은 변경하지 않았다.
 - 결과 커밋: `1fa3ffd1646dc0f93ed1f9c8c3f6f12d6183558e`.
 - 검증 상태: run 4126 / `52134865154`는 해당 컴파일 오류로 failed. 최신 수정 커밋 CI 재실행 대기. APK 패키징 없음.
+
+
+### 2026-12-28 01:08:43 KST — 평균 지표 문장 조사 표현 정교화
+
+- 작업자: ChatGPT.
+- 앱 페이지: 검사 허브·Draft 18개 전문 리포트.
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 문장력 품질 게이트.
+- 작은 세부 모듈: `professionalDomainEvidenceSummary` evidence-first 평균 변형.
+- 사용자 요청/이유: 네 가지 요약 구조의 실제 한국어 문장 흐름을 다시 읽고 숫자 뒤 조사 표현을 자연스럽게 정돈한다.
+- 수정 파일: `app/src/main/java/com/lovematchai/DraftAssessmentScoring.kt`.
+- 기준 blob: `b24e2edce48112ba512d6f72e258eb98d19c1e5a`.
+- 변경: “평균이 2.00로 나타났습니다” 형태를 “평균값이 2.00으로 나타났습니다”로 교정했다. 계산값·분기·출력 범위는 변경하지 않았다.
+- 결과 커밋: `c9c4d62eb423cdcfc284863e141de05640784af9`.
+- 검증 상태: 최신 코드 CI 재실행 대기. APK 패키징 없음.
