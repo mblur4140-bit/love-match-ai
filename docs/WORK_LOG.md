@@ -20526,3 +20526,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `cb51d6052ad85eef5da0daf00c5ef51d2b16597c`.
 - 결과 코드 커밋: `3b430f006c59585118412636df4f415900d82f4f`.
 - 검증 상태: 저장 후 해당 두 문자열의 이스케이프를 재조회해 교정 확인. 최신 HEAD CI는 교정 커밋 이후 별도 확인한다.
+
+
+### 2026-12-27 18:34:57 KST — 일반·전문 42개 출력의 검사 과정 메타 서술 회귀 가드 추가
+
+- 작업자: ChatGPT.
+- 앱 페이지: N/A — ACTIVE 21개 검사 일반·전문 리포트 통합 단위 테스트.
+- 대형 기능 모듈: OneStage 3개 + Draft 18개 결과 문장 및 카드 분할.
+- 세부 모듈: `app/src/test/java/com/lovematchai/AssessmentNarrativeStoryIntegrationTest.kt` — `allTwentyOneAssessmentsProduceNonEmptyGeneralAndProfessionalNarrativeCards`.
+- 사용자 요청/이유: 리포트가 검사·질문·응답 과정을 다시 설명하거나 응답을 메타 방식으로 언급하지 않도록 전수 출력 회귀 기준을 강화한다.
+- 변경: 42개 일반·전문 출력 각각에 대해 ‘앞서 답한 내용’, ‘선택한 응답’, ‘질문에서 드러난’, ‘응답에서 드러난’ 등 금지 메타 문구 8종이 포함되지 않는지 검사한다. 실제 생성 문장과 카드 구조의 기존 검증은 유지했다.
+- 기준 커밋: `4f3f0895a4607fa7f54b1b07a13cf73b1ebceac7`.
+- 결과 테스트 커밋: `5c0442b61ff8732dcb6b57ac6454f242240f9659`.
+- 검증 상태: 테스트 소스 저장 성공. Kotlin 컴파일·전체 단위 테스트 및 최신 HEAD CI는 확인 전이다. APK 패키징·실기기 QA는 수행하지 않았다.
