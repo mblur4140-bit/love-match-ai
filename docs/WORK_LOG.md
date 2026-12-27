@@ -23742,3 +23742,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 결과 소스 커밋 SHA: `5862bc70714df46707a8f3626234192a2a517312`.
 - 결과 테스트 커밋 SHA: `828ae6f14240238b0bfa33b9bdb9568a0075f785`.
 - 검증 상태: 소스·회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
+
+
+### 2026-12-28 06:30:02 KST — Draft 18개 검사 54개 질문의 근거 누수 통합 회귀
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 추가 18개 검사 결과 → 전문 리포트
+- 대형 기능 모듈: 63개 질문 중 Draft 18개 × 3개의 question-level evidence isolation
+- 작은 세부 모듈: `ProfessionalReportInsightsTest.draftQuestionCardsNeverUseAnswersOutsideTheirMappedQuestionEvidence`
+- 변경 파일: `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 테스트는 63개 매핑 ID가 문항은행에 존재하는지만 확인했다. 실제 답변 생성에서 각 질문에 매핑되지 않은 다른 문항의 응답이 측정 카드나 개인 해석에 섞이지 않는지도 54개 Draft 질문 전체에서 확인해야 한다.
+- 변경 내용: 실제 Draft 질문은행과 채점 규칙으로 18개 검사 × 3개 질문의 fixture를 생성하고, 질문별 매핑 밖 distractor 응답이 evidenceIds·측정 카드에 유입되지 않는지 검증한다. 맥락·안전 문항은 비점수 응답으로 유지한다. NBTI·ADHD·사이코패시 OneStage 세 검사는 기존 특화 테스트 경로를 별도로 유지한다.
+- 기준 커밋 SHA: `828ae6f14240238b0bfa33b9bdb9568a0075f785`.
+- 결과 테스트 커밋 SHA: `65ed48d87522ddb968abc1d93958abde722850a7`.
+- 검증 상태: 통합 회귀 테스트 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
