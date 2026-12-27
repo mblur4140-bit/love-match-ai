@@ -224,7 +224,11 @@ internal fun reportNarrativeAlreadyExplainsSignalContrast(
     }
 }
 
-internal data class ReportSignalContrast(val higherTitle: String, val lowerTitle: String, val gap: Double)
+internal data class ReportSignalContrast(
+    val higherTitle: String, val higherMean: Double,
+    val lowerTitle: String, val lowerMean: Double,
+    val gap: Double
+)
 
 /** Only surface a descriptive contrast when each domain has enough evidence and the gap is clear. */
 internal fun reportSignalContrast(signals: List<ReportResponseSignal>): ReportSignalContrast? {
@@ -235,7 +239,11 @@ internal fun reportSignalContrast(signals: List<ReportResponseSignal>): ReportSi
     val highSignals = valid.filter { kotlin.math.abs(it.mean - highest) < 0.000001 }
     val lowSignals = valid.filter { kotlin.math.abs(it.mean - lowest) < 0.000001 }
     if (highSignals.size != 1 || lowSignals.size != 1 || highest - lowest < 1.0) return null
-    return ReportSignalContrast(highSignals.single().title, lowSignals.single().title, highest - lowest)
+    return ReportSignalContrast(
+        highSignals.single().title, highest,
+        lowSignals.single().title, lowest,
+        highest - lowest
+    )
 }
 
 @Composable
@@ -243,7 +251,7 @@ private fun ReportSignalContrastNote(group: ReportDraftIndexGroup, narrative: St
     val contrast = reportSignalContrast(group.signals) ?: return
     if (reportNarrativeAlreadyExplainsSignalContrast(narrative, contrast.higherTitle, contrast.lowerTitle)) return
     Text(
-        "같은 ${group.metric} 기준에서 ${contrast.higherTitle} 영역이 상대적으로 높고, ${contrast.lowerTitle} 영역이 낮습니다. 평균 차이는 ${String.format(java.util.Locale.US, "%.2f", contrast.gap)}점입니다.",
+        "같은 ${group.metric} 기준에서 ${contrast.higherTitle}의 평균 응답값은 ${String.format(java.util.Locale.US, "%.2f", contrast.higherMean)}점, ${contrast.lowerTitle}은 ${String.format(java.util.Locale.US, "%.2f", contrast.lowerMean)}점으로 ${String.format(java.util.Locale.US, "%.2f", contrast.gap)}점 차이가 납니다.",
         color = NeonAssessmentDesign.ink,
         fontSize = 12.sp,
         lineHeight = 18.sp,

@@ -147,6 +147,11 @@ class AssessmentNarrativeStoryIntegrationTest {
                 assessment,
                 frequencyContrastAnswers(assessment, higherDomain, lowerDomain)
             )
+            val signalContrast = requireNotNull(reportSignalContrast(result.domains.mapNotNull { domain ->
+                domain.meanScore?.let { ReportResponseSignal(domain.domain, it, domain.scoredCount) }
+            }))
+            assertEquals("route=$route higher", higherDomain, signalContrast.higherTitle)
+            assertEquals("route=$route lower", lowerDomain, signalContrast.lowerTitle)
             assertTrue(
                 "route=$route general",
                 reportNarrativeAlreadyExplainsSignalContrast(

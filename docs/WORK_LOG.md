@@ -20103,3 +20103,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀: 단순 수치 나열 및 `상대방` 문맥은 억제하지 않는지 테스트한다.
 - 기준 HEAD: `98a102e5523939b4219f60faeecef6cdcd4f716f`.
 - CI는 새 커밋 반영 후 확인한다. 실기기 화면 렌더링 미실시.
+
+
+## 2026-12-27 16:56:56 KST — 레이더 대비 문장에 양쪽 실제 평균 응답값 표시
+
+- 변경: `ReportSignalContrast`가 높은/낮은 영역 이름뿐 아니라 각 평균값도 보존한다. 그래프 보조 문장은 동일 metric·meaning 그룹 안에서 양쪽 평균 응답값과 차이를 명시한다.
+- 테스트: 대비 평균값 보존 테스트를 강화하고, route 118/119 fixture에서 실제 `DraftDomainResult.meanScore`와 `scoredCount`로 대비 영역을 산출한 뒤 일반·전문 본문이 해당 대비를 이미 설명해 보조 문장을 숨기는지 확인한다.
+- 해석 한계: 수치는 검사 내부의 동일 측정 기준에 따른 기술적 비교이며 좋음/나쁨, 원인, 진단으로 해석하지 않는다.
+- 기준 HEAD: `39a75faa67718a2c9e23f2ff1bc93446d4554416`. CI는 새 커밋 이후 실행 확인.

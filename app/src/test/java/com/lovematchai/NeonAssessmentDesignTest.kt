@@ -788,7 +788,9 @@ class NeonAssessmentDesignTest {
         )
         val contrast = requireNotNull(reportSignalContrast(signals))
         assertEquals("업무", contrast.higherTitle)
+        assertEquals(3.5, contrast.higherMean, .0001)
         assertEquals("관계", contrast.lowerTitle)
+        assertEquals(1.5, contrast.lowerMean, .0001)
         assertEquals(2.0, contrast.gap, .0001)
 
         assertNull(reportSignalContrast(signals.take(2)))
