@@ -1696,7 +1696,13 @@ internal object DraftAssessmentEngine {
         value: Double,
         usesOrdinalMedian: Boolean
     ): String {
-        val metric = metricLabel(domain.metric)
+        val metric = when {
+            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.FREQUENCY -> "자원 활용 빈도"
+            domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE && domain.metric == EvidenceMetric.AGREEMENT -> "자원 설명 동의"
+            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.FREQUENCY -> "패턴 빈도"
+            domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT && domain.metric == EvidenceMetric.AGREEMENT -> "특성·패턴 동의"
+            else -> metricLabel(domain.metric)
+        }
         val valueLabel = if (usesOrdinalMedian) {
             "중앙 응답 범주 ${value.toInt()}"
         } else {
@@ -1705,6 +1711,8 @@ internal object DraftAssessmentEngine {
         val boundary = when {
             domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
                 "자원 신호는 증상이나 기능 영향 지표와 별도로 해석합니다."
+            domain.metric == EvidenceMetric.FREQUENCY && domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
+                "해당 패턴이 나타난 빈도이며, 경험의 강도나 지속 기간과는 구분합니다."
             domain.metric == EvidenceMetric.FREQUENCY ->
                 "경험이 나타난 빈도이며, 경험의 강도나 지속 기간과는 구분합니다."
             domain.metric == EvidenceMetric.OCCURRENCE_COUNT ->
