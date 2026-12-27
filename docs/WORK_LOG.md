@@ -22204,3 +22204,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: “때는,”으로 끝나는 생활 장면 도입을 영역명 기반의 안정적인 4개 문장 구조(경험 구분·반응 확인·특징 정리·생활 영향)로 분산했다. 나머지 시간/상황/과정 도입 변환은 유지했다. 점수·문항·metric·meaning·안전 분기는 변경하지 않았다.
 - 결과 커밋: `a2286d33a1855a0990a87049de0a698c3fbee8b7`.
 - 검증 상태: 소스 저장 확인. 회귀 테스트 추가 및 최신 HEAD CI는 후속 진행.
+
+
+### 2026-12-28 00:28:11 KST — 전문 리포트 장면 문장 다양성 회귀 테스트
+
+- 작업자: ChatGPT.
+- 앱 페이지: 21개 검사 상세·질문·일반/전문 리포트(114–116, 118–135) 및 내 리포트 보관함(11).
+- 대형 기능 모듈: ACTIVE Draft 18개 전문 리포트 서술 회귀.
+- 작은 세부 모듈: `DraftAssessmentBankTest.professionalDraftSceneOpeningsUseDistinctSentenceStructures` 및 기존 장면 기대값.
+- 사용자 요청/이유: 전문 리포트 영역 도입 문형이 한 가지로 수렴하지 않는지 18개 검사 질문은행의 실제 facet 목록을 대상으로 회귀 보호한다.
+- 수정 파일: `app/src/test/java/com/lovematchai/DraftAssessmentBankTest.kt`.
+- 기준 SHA: `797d008b441457c00f09a56ef908c2fb3ef59cd6`.
+- 변경: 기존 route 119/120 및 EMPATHY 장면 기대값을 새 문장과 정합화하고, 18개 Draft 질문은행 전체의 고유 facet에서 최소 3종 문장 구조가 사용되며 기존 단일 종결형이 남지 않는지 검사한다.
+- 결과 커밋: `da15582e2c4c1bd5b800f2b4012f32d25edc1f41`.
+- 검증 상태: 테스트 저장 확인. CI 실행 결과 대기.
