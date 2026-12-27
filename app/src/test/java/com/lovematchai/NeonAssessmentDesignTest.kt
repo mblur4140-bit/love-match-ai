@@ -354,7 +354,7 @@ class NeonAssessmentDesignTest {
     }
 
     @Test fun ordinalCompositeRoutesNeverRenderStoredMeanSignalsInArchivedSections() {
-        listOf(121, 130, Theme2Routes.BPD_TEST).forEach { route ->
+        listOf(121, 123, 130, Theme2Routes.BPD_TEST).forEach { route ->
             val record = ArchivedAssessmentReport(
                 id = "ordinal-$route",
                 route = route,
@@ -434,7 +434,7 @@ class NeonAssessmentDesignTest {
             )
             val groups = reportDraftIndexGroups(record)
             val scoredDomains = result.domains.filter { it.meanScore != null }
-            val expectedSignals = if (route in setOf(121, 130, Theme2Routes.BPD_TEST)) {
+            val expectedSignals = if (route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) {
                 // These routes use composite ordinal categories, so mean-based graph signals are suppressed.
                 emptyList()
             } else scoredDomains.map {
