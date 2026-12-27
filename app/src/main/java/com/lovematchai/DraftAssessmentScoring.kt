@@ -1793,7 +1793,7 @@ internal object DraftAssessmentEngine {
             val categoryParticle = if (category == 0 || category == 3) "으로" else "로"
             "중앙 응답 범주가 ${category}${categoryParticle} 나타났습니다."
         } else {
-            "평균 ${String.format(Locale.US, "%.2f", value)}로 산출됐습니다."
+            "평균 ${String.format(Locale.US, "%.2f", value)}입니다."
         }
         val evidencePhrase = "점수화된 항목은 ${domain.scoredCount}/${domain.total}개입니다."
         val metricSummary = when {
@@ -1812,9 +1812,9 @@ internal object DraftAssessmentEngine {
             domain.meaning == DraftSignalMeaning.PERSONAL_RESOURCE ->
                 "자원 신호는 증상이나 기능 영향 지표와 별도로 해석합니다."
             domain.metric == EvidenceMetric.FREQUENCY && domain.meaning == DraftSignalMeaning.PATTERN_ENDORSEMENT ->
-                "이는 해당 패턴이 나타난 빈도이며, 경험의 강도나 지속 기간과는 다른 지표입니다."
+                "경험의 강도나 지속 기간과는 구분합니다."
             domain.metric == EvidenceMetric.FREQUENCY ->
-                "경험이 나타난 빈도이므로 강도나 지속 기간과는 구분합니다."
+                "강도나 지속 기간과는 다른 지표입니다."
             domain.metric == EvidenceMetric.OCCURRENCE_COUNT ->
                 "본인의 경험 횟수이며, 주변 관찰 횟수와는 구분합니다."
             domain.metric == EvidenceMetric.OBSERVATION_COUNT ->
