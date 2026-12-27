@@ -22899,3 +22899,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md` → `2c998c220e52df1a213ce64449a58776e5c23f06`
   - `docs/WORK_LOG.md` 본 항목 append-only.
 - 검증: 27개 기존 문항 ID·facet 및 metric/meaning 정적 대조, 신규 source SHA CI 대기. 63개 충족 전수·실기기·APK 미실시.
+
+
+### 2026-12-28 03:12:51 KST — 전문 리포트 대중 질문·기준치 비교 실행 인계
+
+- 작업자: ChatGPT. 앱 페이지: N/A — 재개 지시 문서. 대형 모듈: ACTIVE 21개 전문 리포트 확장; 세부: RESUME 최우선 재개 지시.
+- 사용자 요청: 전문판 전용 대중 질문 63개, 데이터 부족 시 전문가 해설, 적격 기준치 및 사용자 비교 벡터 그래프, 기존 문체 존중 및 적극 개선, 질문 없이 진행. 상세 5단계 구현 및 검증 계획을 RESUME 상단에 삽입했다.
+- 기준 SHA: 27ce7ffd336949674034f78be2ed7fc22a206484; 변경 경로 docs/RESUME.md; 결과 커밋 0fb1e308ce3e5d6fd664926f701d77ce83d7165a, blob eb86db85ac0161dd92ffac18a0073e5e4d83837f. docs/WORK_LOG.md 본 항목 append-only.
+- 검증: 기준 CI #4170 success. 문서 변경만 수행; 신규 코드/문항/점수/그래프/저장/APK 미변경. 신규 문서 CI 미확인.
