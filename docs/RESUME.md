@@ -26,7 +26,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 저장소 포인터
 - Repository: `mblur4140-bit/love-match-ai`
 - Branch: `theme2-current`
-- 마지막 확인 live HEAD: `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5` (2026-12-28 01:45:22 KST; CI #4153 두 실패 정합화). Theme 2 validation #4155 / `52139785245` queued. 직전 #4153 / 52139352320은 561 tests 중 2개 실패. 상세 CURRENT_WORK_STATE 14-104. 새 문서 HEAD는 live 조회. APK 패키징 없음.
+- 마지막 확인 live HEAD: `863d859dc983b50bfae715db43d69017fefbec62` (2026-12-28 01:48:35 KST; OneStage 3종 일반/전문 도입 및 전문 맥락 추정 수정). Theme 2 validation #4157 / `52140174231` queued. Draft 수정 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5` #4155 / 52139785245 completed/success. 상세 CURRENT_WORK_STATE 14-105. 새 문서 HEAD는 live 조회. APK 패키징 없음.
 - context-only 7문항 전체 회귀 SHA `d78ed9703f5b27b0c8797a9af18e01622a97b2eb`의 #3130 / `52029431273` completed/success.
 - ACTIVE Draft 18종 전체 그래프 metric·meaning·scored weight·weighted mean 회귀 SHA `089a26ff0aedbb2171cfec97d223f8e8c21c971e`의 #3144 / `52030422943` completed/success. OCD·음주 그래프 특화 SHA `6d679430f66c2d9c75ef73b0bd3977e7e40b2523`의 #3142 / `52030297114` completed/success.
 - 안전 확인 3종의 미우려·우려·미확정 분리, 관찰 기간 정합화, 안전 섹션 우선 배치 source/test SHA `f1b4ac5c8fcab698dae923e73182e72786ebf549`의 #3162 / `52031785007` completed/success.
@@ -38,7 +38,7 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 장기 계획: `docs/MASTER_WORK_PLAN.md`
 
 ## 마지막 작업 주제
-다섯 리포트 문장력 기준을 ACTIVE 21개에 적용 중. Draft 18개 일반 프레임 전개, 전문 측정 경계 중복, 감정 표현 4영역×5단계 고유 서술을 개선했다. #4153의 자폐 중립 특성/기능 영향 구분 표현 및 감정 표현 중간 단계 기대값 2건을 수정한 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`의 #4155 queued. 전체 42개 최신 본문 직접 검수, OneStage 3종, 그래프/실기기 QA는 미완료.
+다섯 리포트 문장력 기준을 ACTIVE 21개에 적용 중. Draft 18개 일반 프레임·전문 경계 중복과 감정 표현 4영역×5단계 고유 목소리, OneStage 3종 일반/전문 도입 및 근거 없는 맥락 추정 문구를 개선했다. Draft 수정 #4155 success; OneStage 신규 SHA `863d859dc983b50bfae715db43d69017fefbec62` #4157 queued. 42개 최신 실제 출력 전체 사람 검수 및 그래프/실기기 QA는 아직 미완료.
 
 ## 확인된 코드·DB 근거
 1. `backend/supabase/schema.sql`은 `public.profiles.id`를 `auth.users(id)`에 FK로 연결하고 RLS를 활성화한다. 인증 회원의 본인 프로필 insert/update 정책도 정의한다.
@@ -49,10 +49,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 ## 다음 실행 순서
 
-1. live `theme2-current` HEAD와 그 SHA의 CI를 재확인. #4153은 561 tests 중 2개 실패; 수정 소스 SHA `9b1ce9a89df9703a32e54cdba36a62a9dc2706f5`의 #4155 / `52139785245` queued. 문서 HEAD CI는 별도 확인한다.
-2. `docs/CURRENT_WORK_STATE.md` 14-104, `docs/WORK_LOG.md` 최신, `docs/REPORT_21_EXECUTION_PLAN.md` 단계 D에 따라 실패 원인 해소를 확인한다.
-3. 최신 42개 일반·전문 대표 본문 재수집 및 다섯 문장력 기준 직접 검수. OneStage 3종의 주제별 도입·전문 서술 및 근거 없는 상황 추정을 점검한다. Draft 영역별 고유 생활 서술은 검증된 근거에서만 확대한다.
-4. 발견·태그 충분성, 그래프/본문 정합성, 모든 회귀 검증을 이어간다. APK는 최종 요청 전 패키징하지 않는다.
+1. live `theme2-current` HEAD와 해당 CI 조회. Draft 수정 #4155 success; OneStage source SHA `863d859dc983b50bfae715db43d69017fefbec62` #4157 / `52140174231` queued. 실패 시 실제 원인 확인 및 최소 수정.
+2. CURRENT_WORK_STATE 14-105, 최신 WORK_LOG 및 REPORT_21_EXECUTION_PLAN 단계 D 확인.
+3. 최신 실제 생성 경로의 21개 일반·전문 42개 대표 본문 재수집 및 다섯 문장력 기준 직접 비교. 특히 Draft EMO 이외의 facet별 목소리, 근거에 맞춘 발견, 전문판 역할을 점검한다. 부분·상충 응답에서는 근거 한계를 유지한다.
+4. 발견·태그 충분성, 그래프/본문 정합성, 통합 회귀 및 완료 매트릭스까지 진행. 최종 요청 전 APK 패키징·실기기 QA 미수행.
 
 ## 최신 감사 추가 사항
 

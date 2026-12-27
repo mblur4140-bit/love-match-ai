@@ -22725,3 +22725,24 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_21_EXECUTION_PLAN.md` → `8f203fb926cd0d37711cb9e55a23079045c27757`
   - `docs/WORK_LOG.md` 본 두 항목 append-only.
 - 검증: 최신 소스 #4155 queued; 문서 포함 HEAD별 CI 확인 대기. 실제 화면/전체 42개 본문/최종 APK 미검증.
+
+
+### 2026-12-28 01:48:35 KST — OneStage 3종 리포트 고유 목소리와 근거 없는 상황 추정 제거
+
+- 작업자: ChatGPT. 앱 페이지: NBTI(114), ADHD(115), 사이코패스 성향(116) 일반/전문 결과, 내 리포트(11)의 새 결과.
+- 대형 기능 모듈: ACTIVE 21개 리포트 문장력 게이트. 세부 모듈: `OneStageScoring.analyze` / `oneStageDomainNarrative`, `OneStageNarrativeContextTest` 2개 신규 실제 생성 및 근거 분포 회귀.
+- 사용자 요청/이유: 관계·성격·정서·행동·발달 검사에서 고유한 목소리와 자연스러운 전개를 확장한다. 기존 전문 영역 표현은 점수 분산만으로 특정 상황 간 차이를 추정했다.
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 변경: 3개 일반/전문 도입을 각각 독립적 주제 흐름으로 재작성, NBTI 유형/축 첫 표시 보존. 전문가용 영역 문단에서 분산만으로 상황 대조를 만들던 고정 livedDetail 제거, 실제 분포와 planner의 근거 있는 대비 유지. 실제 질문은행 3개 도입 및 합성 분산 fixture 2종 테스트 추가. 질문·점수·안전·저장 불변.
+- 기준 커밋 `8a924f5c88e82632c666eb8f12e7bfd6c72762df`; 결과 커밋 `863d859dc983b50bfae715db43d69017fefbec62`. 검증: 이전 Draft 수정 #4155 / 52139785245 completed/success. 신규 #4157 / 52140174231 queued. APK 패키징 없음.
+
+### 2026-12-28 01:48:35 KST — OneStage 작업 후 재개 상태 갱신
+
+- 작업자: ChatGPT. 앱 페이지 N/A — 현재 작업 상태. 대형 기능 모듈: 리포트 우선 작업 게이트 추적. 세부 모듈: CURRENT_WORK_STATE 14-105, RESUME 상단 포인터/다음 단계, 실행계획 단계 D 하단.
+- 요청/이유: 이전 검증 성공 및 새 3종 리포트 변경·CI·미완료 42개 본문 직접 검수를 기록.
+- 기준 SHA `863d859dc983b50bfae715db43d69017fefbec62`; 정확한 결과 blob:
+  - `docs/CURRENT_WORK_STATE.md` → `752ef115ad907aa205432f0c184cf2e082e6a925`
+  - `docs/RESUME.md` → `d7bff0846277e7984ee03eebd89373073f52c210`
+  - `docs/REPORT_21_EXECUTION_PLAN.md` → `d910d020322cbaa17bf4b80b97c0a4f9a2683ea0`
+  - `docs/WORK_LOG.md` 본 두 항목 append-only.
+- 검증: source #4157 queued. 최종 HEAD CI 및 42개 보고서 전체 직접 검수·실기기·APK 미수행.
