@@ -21127,3 +21127,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 SHA: `e8914cad000c0c5279a7953b18609e60fd9e4a2d`.
 - 결과 커밋: composer `093bb3a4b311f603028245871642823aeec1aa70`, regression test `8886110bd1f718c792954b1711c50428e5ac78ed`.
 - 검증 상태: 생산 서술 및 회귀 테스트 저장 완료. 최신 HEAD 조회 결과: `{"ref":"refs/heads/theme2-current","node_id":"REF_kwDOWZyZurlyZWZzL2hlYWRzL3RoZW1lMi1jdXJyZW50","url":"https://api.github.com/repos/mblur4140-bit/love-match-ai/git/refs/heads/theme2-current","object":{"sha":"8886110bd1f718c792954b1711c50428e5ac78ed","type":"commit","url":"https://api.github.com/repos/mblur4140-bit/love-match-ai/git/commits/8886110bd1f718c792954b1711c50428e5ac78ed"}}`. 이 변경의 CI 결과는 아직 확인 전이다. 임시 42개 출력 harness와 Gradle standard-stream 설정은 감사 완료 후 제거 예정이며, APK 패키징은 하지 않는다.
+
+
+### 2026-12-27 21:33:53 KST — NBTI·ADHD 종합 서술 문장 결합 오류 수정
+
+- 작업자: ChatGPT
+- 요청/이유: 사용자의 “묻지 말고 계속” 지시에 따라 ACTIVE 21개 검사 실제 생성 리포트 42종을 감사하던 중 확인한 재현 가능한 조사 결합 및 문장 연결 오류를 수정한다.
+- App page: 검사 허브 및 검사 결과 리포트(라우트 114–116); UI 레이아웃 변경 없음.
+- 대형 기능 모듈: OneStage 단일 검사 결과 서술 엔진.
+- 작은 세부 모듈: `OneStageScoring`의 NBTI 축 조합 문장 및 ADHD 실행 단계 종합 문장, `OneStageNarrativeContextTest` 회귀 테스트.
+- 수정 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/test/java/com/lovematchai/OneStageNarrativeContextTest.kt`.
+- 기준 커밋: `fc83bc285e38b952decb57966487c86697236e02`.
+- 변경 내용: NBTI의 “방식가/시선가”가 생성되던 병렬 명사구를 목적격 조사와 동사 중심 문장으로 재구성했다. ADHD 종합 서술의 “범위 입니다” 및 쉼표로 끊긴 서술을 “범위입니다/범위이고/범위이며”로 자연스럽게 연결했다. 점수·질문·선택지·측정 구조는 변경하지 않았다. 두 문장군에 오탈자 재발 방지 테스트를 추가했다.
+- 소스 커밋: `ab046ff09fa1181a2ec5feaf24e9b2c82d546ff1`; 테스트 커밋: `12d82430dd2604e05f025b1be227c4715e36c50a`.
+- 검증 상태: 이전 기준 SHA `fc83bc2`의 CI 3884(run `52108420324`)는 success. 이번 변경 SHA의 신규 CI는 아직 미확인. 새 회귀 테스트는 신규 CI 실행 후 확인한다. APK 빌드 및 실기기 QA는 수행하지 않았다.
