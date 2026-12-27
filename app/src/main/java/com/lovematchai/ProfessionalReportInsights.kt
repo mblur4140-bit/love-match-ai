@@ -46,6 +46,17 @@ internal data class ProfessionalReportMeasure(
     val numericValue: Double? = null
 )
 
+/** Returns independent vector groups only when at least three measures share an exact scale key. */
+internal fun professionalQuestionVectorGroups(
+    measures: List<ProfessionalReportMeasure>
+): List<List<ProfessionalReportMeasure>> =
+    measures.filter {
+        it.comparisonKey != null && it.numericValue?.isFinite() == true && it.numericValue in 0.0..4.0
+    }.groupBy { it.comparisonKey }.values
+        .filter { it.size >= 3 }
+        .sortedBy { it.first().comparisonKey.orEmpty() }
+
+
 internal data class ProfessionalReportInsight(
     val questionNumber: Int,
     val question: String,
@@ -747,6 +758,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
             color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
     insights.forEach { insight ->
+        val vectorGroups = professionalQuestionVectorGroups(insight.measures)
         Column(
             Modifier.fillMaxWidth()
                 .background(Color(0xFF101F39), RoundedCornerShape(18.dp))
@@ -762,6 +774,7 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
             Text(insight.personalAnswer, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp)
             Text(insight.evidenceNote, color = n.muted, fontSize = 10.sp, lineHeight = 15.sp)
             if (insight.measures.isNotEmpty()) {
+                vectorGroups.forEach { group -> NeonQuestionVectorGraph(group, accent) }
                 insight.measures.forEachIndexed { index, measure ->
                     if (index > 0) HorizontalDivider(color = n.outline.copy(alpha = .55f))
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -770,11 +783,11 @@ internal fun NeonReportProfessionalQuestions(record: ArchivedAssessmentReport, a
                                 modifier = Modifier.weight(1f))
                             Text(measure.value, color = accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
-                        when (measure.kind) {
-                            ProfessionalMeasureKind.SCALE -> measure.fraction?.let { NeonVectorMeter(it, accent, cells = 14) }
-                            ProfessionalMeasureKind.ORDINAL -> measure.ordinal?.let { NeonOrdinalCategoryMeter(it, accent) }
-                            ProfessionalMeasureKind.SPECTRUM -> {
-                                measure.preferenceAxis?.let { PreferenceSpectrum(it) }
+                        if (vectorGroups.none { measure in it }) {
+                            when (measure.kind) {
+                                ProfessionalMeasureKind.SCALE -> measure.fraction?.let { NeonVectorMeter(it, accent, cells = 14) }
+                                ProfessionalMeasureKind.ORDINAL -> measure.ordinal?.let { NeonOrdinalCategoryMeter(it, accent) }
+                                ProfessionalMeasureKind.SPECTRUM -> measure.preferenceAxis?.let { PreferenceSpectrum(it) }
                             }
                         }
                         Text(measure.detail, color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)

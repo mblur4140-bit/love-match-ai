@@ -23353,3 +23353,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `b5da1a8bb5eb6109e31e6a981f5d1e019f6fb9ad`.
 - 결과 커밋 SHA: atomic test/log commit (아래 GitHub commit SHA).
 - 검증 상태: CI 대기. APK·실기기 QA 미실시.
+
+
+### 2026-12-28 05:44:44 KST — 63개 질문의 동일 척도 벡터 그래프 적용
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 21개 검사 전문 리포트
+- 대형 기능 모듈: 질문별 개인 측정 시각화
+- 작은 세부 모듈: `professionalQuestionVectorGroups`, `NeonQuestionVectorGraph`, metric·meaning·timeframe 동일성 회귀
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/main/java/com/lovematchai/NeonReportVisuals.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/WORK_LOG.md`
+- 변경 이유: 사용자가 요청한 벡터 그래프로 여러 측정 영역의 모양을 직관적으로 이해하도록 하되, 서로 다른 측정 기준을 하나의 도형으로 섞지 않는다.
+- 변경 내용: 질문별 측정값 중 동일한 metric·meaning·기간을 공유하고 0–4 범위 안에 있는 세 영역 이상만 레이더형 벡터 그래프로 표시한다. 그래프에 포함된 측정값은 기존 개별 막대를 중복 표시하지 않고 제목·수치·세부 설명은 유지한다. 조건에 맞지 않는 질문은 기존 단일 막대·순서형·NBTI 스펙트럼을 유지한다. 혼합 척도·두 영역 이하·범위 밖 값이 그래프에 섞이지 않는 테스트를 추가했다.
+- 기준 커밋 SHA: `7e4ea321ec1f190101e0cf751ef1b7a2fa258c54`.
+- 결과 커밋 SHA: atomic source/test/log commit (아래 GitHub commit SHA).
+- 검증 상태: CI 실행 대기. APK·Android 화면/실기기 그래프 QA 미실시.

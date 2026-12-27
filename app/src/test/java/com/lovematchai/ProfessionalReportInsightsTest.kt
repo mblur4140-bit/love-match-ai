@@ -274,6 +274,28 @@ class ProfessionalReportInsightsTest {
 
 
     @Test
+    fun questionVectorGroupsNeverMixDifferentMetricsOrMeanings() {
+        fun measure(title: String, key: String, value: Double) = ProfessionalReportMeasure(
+            title = title, value = "$value / 4", detail = "test", comparisonKey = key, numericValue = value
+        )
+        val sameScale = listOf(
+            measure("영역 A", "빈도 · 경험 · 최근 2주", 1.0),
+            measure("영역 B", "빈도 · 경험 · 최근 2주", 2.0),
+            measure("영역 C", "빈도 · 경험 · 최근 2주", 3.0)
+        )
+        val mixed = sameScale + measure("영역 D", "영향 · 기능 · 최근 2주", 4.0)
+        assertEquals(1, professionalQuestionVectorGroups(sameScale).size)
+        assertEquals(3, professionalQuestionVectorGroups(sameScale).single().size)
+        assertTrue(professionalQuestionVectorGroups(mixed).single().all {
+            it.comparisonKey == "빈도 · 경험 · 최근 2주"
+        })
+        assertTrue(professionalQuestionVectorGroups(sameScale.take(2)).isEmpty())
+        assertTrue(professionalQuestionVectorGroups(sameScale + measure("범위 밖", "빈도 · 경험 · 최근 2주", 5.0))
+            .single().none { it.title == "범위 밖" })
+    }
+
+
+    @Test
     fun sampleAndPreviewReportsDoNotExposeThePublicQuestionCards() {
         val section = ArchivedReportSection("영역", 4, 4, signal = 2.0)
         assertTrue(ProfessionalReportInsightBuilder.build(record(116, listOf(section), preview = true)).isEmpty())

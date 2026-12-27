@@ -485,6 +485,54 @@ private fun ResponseRadar(signals: List<ReportResponseSignal>) {
     }
 }
 
+/** Radar/vector plot for measures that share one exact metric, meaning and timeframe. */
+@Composable
+internal fun NeonQuestionVectorGraph(
+    measures: List<ProfessionalReportMeasure>,
+    accent: Color
+) {
+    val eligible = measures.filter { it.numericValue != null && it.numericValue in 0.0..4.0 }
+    if (eligible.size < 3 || eligible.map { it.comparisonKey }.distinct().size != 1) return
+    val n = NeonAssessmentDesign
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("같은 측정 기준 안의 벡터 비교", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+        Canvas(Modifier.fillMaxWidth().height(220.dp)) {
+            val count = eligible.size
+            val radius = minOf(size.width * .31f, size.height * .34f)
+            val center = Offset(size.width / 2f, size.height * .47f)
+            fun vertex(index: Int, fraction: Float): Offset {
+                val angle = -Math.PI / 2 + 2 * Math.PI * index / count
+                return center + Offset(cos(angle).toFloat() * radius * fraction, sin(angle).toFloat() * radius * fraction)
+            }
+            fun polygon(fraction: (Int) -> Float) = Path().apply {
+                eligible.indices.forEach { index ->
+                    val point = vertex(index, fraction(index))
+                    if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+                }
+                close()
+            }
+            for (level in 1..4) drawPath(polygon { level / 4f }, n.outline, style = Stroke(1.dp.toPx()))
+            eligible.indices.forEach { index ->
+                drawLine(n.outline.copy(alpha = .8f), center, vertex(index, 1f), .8.dp.toPx())
+            }
+            val profile = polygon { (eligible[it].numericValue!! / 4.0).toFloat() }
+            drawPath(profile, Brush.linearGradient(listOf(n.cyan.copy(alpha = .28f), n.violet.copy(alpha = .32f))))
+            drawPath(profile, Brush.linearGradient(listOf(n.cyan, accent)), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+            eligible.forEachIndexed { index, measure ->
+                val point = vertex(index, (measure.numericValue!! / 4.0).toFloat())
+                drawCircle(accent.copy(alpha = .25f), 7.dp.toPx(), point)
+                drawCircle(n.ink, 3.dp.toPx(), point)
+                val marker = vertex(index, 1.12f)
+                drawCircle(n.surfaceSoft, 7.dp.toPx(), marker)
+                drawCircle(accent, 7.dp.toPx(), marker, style = Stroke(1.2.dp.toPx()))
+            }
+        }
+        Text("축별 이름·값은 아래 측정 목록에서 확인하세요. 0–4 자체 척도이며 인구 백분위가 아닙니다.",
+            color = n.muted, fontSize = 10.sp, lineHeight = 14.sp)
+    }
+}
+
+
 private const val REPORT_INDEX_SCALE_NOTE = "0–100은 0–4 자기보고 평균의 단순 환산이며 백분위나 진단 점수가 아닙니다."
 
 @Composable
