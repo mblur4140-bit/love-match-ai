@@ -23942,3 +23942,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: a5be05d021da8f3afd920f97f180ed54d332f184.
 - 결과 상태 문서 커밋 SHA: 7fa14c16730aefc81e61020a1be43196cef797c5.
 - 검증 상태: 상태 문서 저장 완료. 최신 제품 코드 CI #4320 / 52175333059 진행 중. 본 문서 변경은 제품 코드·테스트 동작을 변경하지 않는다.
+
+
+### 2026-12-28 06:40:47 KST — 사회적 긴장 Q2/Q3 네 장면 근거 매핑 확장
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브 → 사회적 상황 긴장·회피 체크 → 전문 리포트
+- 대형 기능 모듈: 질문별 상황 facet 비교 및 일상 적용
+- 작은 세부 모듈: `evidenceIdsByRoute[121][1/2]`
+- 변경 파일: `app/src/main/java/com/lovematchai/ProfessionalReportInsights.kt`, `app/src/test/java/com/lovematchai/ProfessionalReportInsightsTest.kt`, `docs/REPORT_21_PUBLIC_QUESTIONS.md`, `docs/WORK_LOG.md`
+- 변경 이유: Q2는 참여·표현·회피를 묻지만 평가 걱정 문항 5개만 연결되어 있었고, Q3도 대화·발표 장면 일부만 연결해 회피·신체 반응 장면을 놓쳤다.
+- 변경 내용: Q2/Q3 모두 SOC-01~20 네 facet 전체를 연결해 평가 걱정·대화·발표·회피/신체 반응을 같은 복합 영향 척도 안에서 비교·적용하도록 수정했다. 영역 간 차이는 같은 metric·meaning·기간 조건 안에서만 비교한다.
+- 기준 커밋 SHA: `b9e3192f2a3cef363af45386c7663bc92f7e38e8`.
+- 결과 소스 커밋 SHA: `d787fedbe1636fc342b46d8a699a157b3f13f22c`.
+- 결과 테스트 커밋 SHA: `99d2851991bf1348c52ff850f071f0b0bc1b14d5`.
+- 결과 문서 커밋 SHA: `690a9a8e8630f0e5bfe0864d41656eb1996391b9`.
+- 검증 상태: 소스·테스트·공개 명세 저장 완료. CI 대기. APK 패키징·Android 화면/실기기 QA 미실시.
