@@ -17925,3 +17925,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `7d756a8f47bfc7960e05078ea5274b261f183c0b`.
 - 결과 커밋 SHA: `dd7ae043d30077b0dfbaebd223b439e672c5df4d`.
 - 검증 상태: 테스트 소스 반영. 실행 결과 미확인.
+
+
+## 2026-12-27T11:00:38+09:00 KST — 9개 검사별 일반 리포트 구성 상태 갱신
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 현재 작업 묶음 재개 상태
+- 대형 기능 모듈: ACTIVE 21개 일반·전문 리포트 품질 고도화
+- 작은 세부 모듈: docs/CURRENT_WORK_STATE.md 14-26
+- 변경 파일: `docs/CURRENT_WORK_STATE.md`
+- 사용자 요청/이유: 첫 3개 검사군의 설계·수정 결과, 미완료 검사, CI blocker 및 다음 실행 순서를 보존한다.
+- 변경 내용: route 118/119/130, 120/121/122, 123/124/125 총 9개 검사에 적용한 일반·전문 프레임과 회귀 테스트, #3305 실패 2건, #3312 진행 중 상태, 다음 route 126–128 계획을 기록했다.
+- 기준 HEAD SHA: `4e1d496d26cb028386db15b15f91ba2608e45316`.
+- 결과 커밋 SHA: `9522397002fce43444316949b6d8f1bfc0aa138e`.
+- 검증 상태: 상태 문서 반영. #3312 완료 결과 미확인.
