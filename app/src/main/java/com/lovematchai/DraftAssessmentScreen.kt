@@ -169,11 +169,11 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             answered = domain.answered, total = domain.total,
                             generalLines = listOfNotNull(
                                 domain.meanScore?.takeUnless {
-                                    test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)
+                                    test.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)
                                 }?.let {
                                     "점수화 가능한 응답 ${domain.scoredCount}개 · 평균 ${String.format(java.util.Locale.US, "%.2f", it)}/4"
                                 },
-                                if (test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST))
+                                if (test.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST))
                                     "응답 범주는 등간격 점수로 환산하지 않고 순서형으로 해석합니다."
                                 else null,
                                 "응답 문항 · ${domain.answered}/${domain.total}"
@@ -182,6 +182,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                                 when (test.route) {
                                     121, 130 -> "응답 ${domain.scoredCount}개를 동일한 5단계 복합 영향 범주로 정리했습니다."
                                     123 -> "응답 ${domain.scoredCount}개를 동일한 5단계 자기존중 자원 동의 범주로 정리했습니다."
+                                    125, 126, 129 -> "응답 ${domain.scoredCount}개를 동일한 5단계 순서형 경험 빈도 범주로 정리했습니다."
                                     Theme2Routes.BPD_TEST -> "응답 ${domain.scoredCount}개를 동일한 5단계 동의 범주로 정리했습니다."
                                     else -> "응답 ${domain.scoredCount}개를 ${metricName} 기준으로 종합했습니다."
                                 },
@@ -189,9 +190,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                             ),
                             commonLines = listOf("${metricName} · ${meaningName}"),
                             signal = domain.meanScore.takeUnless {
-                                test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)
+                                test.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)
                             },
-                            ordinalSignal = if (test.route in setOf(121, 123, 130, Theme2Routes.BPD_TEST)) {
+                            ordinalSignal = if (test.route in setOf(121, 123, 125, 126, 129, 130, Theme2Routes.BPD_TEST)) {
                                 ordinalDraftDomainMedian(domain)
                             } else null
                         )
