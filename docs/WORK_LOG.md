@@ -16829,3 +16829,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD SHA: `6cc26aba2683c901a3b65cb6db11eb7fc50c0e5b`.
 - 결과 커밋 SHA: `753fe3a29b552413344a3e58526b2f7130eae345`.
 - 검증 상태: source/test 원자적 커밋 반영 완료. 결과 SHA의 push CI는 아직 확인 전이다. APK 패키징·실기기 UI 검증은 수행하지 않았다.
+
+
+## 2026-12-27 09:00:29.554+09:00 KST — 공황 PAN-17 응답별 서술 분기 및 재개 상태 기록
+
+- 작업자: ChatGPT
+- 공식 브랜치: theme2-current
+- 앱 페이지: N/A — 빠른 세션 재개 인덱스 및 현재 작업 상태
+- 대형 기능 모듈: 2026-12-27-active-report-completion-01 / ACTIVE 리포트 전수 완결
+- 작은 세부 모듈: docs/RESUME.md / docs/CURRENT_WORK_STATE.md 14-8
+- 사용자 요청/이유: 새 세션에서도 PAN-17 응답별 서술 수정, 관련 회귀 테스트, CI 대기 상태 및 다음 행동을 정확히 이어갈 수 있어야 한다.
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 변경 내용: PAN-17의 미발생·미확정·실제 시간 응답별 분기와 자폐 부분 응답 fixture/assertion 수정, 관련 CI 결과 및 다음 행동을 CURRENT_WORK_STATE 14-8에 기록했다. RESUME의 live HEAD/CI 포인터를 갱신하고 전수 완료 미확정 상태를 유지했다.
+- 기준 HEAD SHA: `24434c1b37d4a50673e36f8ffc5fff91826734be`.
+- 결과 커밋 SHA: `86de68799c658a786c9dbd5974656036f952a2ca`.
+- 검증 상태: 문서 갱신 완료. PAN-17 코드 SHA `753fe3a29b552413344a3e58526b2f7130eae345`의 #3114와 자폐 테스트 SHA `9b538a9a76432d7c04b688dec233357e02d61a97`의 #3112는 마지막 확인 시 in_progress. 문서 커밋 이후 live HEAD CI를 재조회한다.
