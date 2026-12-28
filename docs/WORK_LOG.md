@@ -24923,3 +24923,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 두 `NeonMenuRow` 호출을 명시적 `onClick = { ... }` 인자로 변경하고 `TextButton` import를 추가했다. 화면 흐름과 질문 데이터는 변경하지 않았다.
 - 기준 HEAD: `95f17de439ef67247bbba7f586ef90094b48f326`; 수정 커밋: `e6fbf386ba9efdecce049f1d3808ba25ecb28a85`.
 - 검증: 수정 커밋의 push CI #4493 / 52361333803 실행 중. APK·실기기 QA 미실시.
+
+
+### 2026-12-29 03:47:12 KST — 사용자용 테스트검사 투명 헤더 계약 테스트 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137)
+- 대형 기능 모듈: 실제 사용자용 상세 화면 내비게이션
+- 작은 세부 모듈: `NeonAssessmentDesignTest.onlyActiveUserDetailRoutesUseTransparentHeader`
+- 변경 파일: `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt`
+- 사용자 요청/변경 이유: 137번 페이지가 관리자 전용 도구에서 일반 사용자용 테스트검사 페이지로 바뀌었으므로 기존 route 계약 테스트도 실제 페이지 정책과 일치시킨다.
+- 변경 내용: 투명 헤더를 사용하는 사용자 상세 페이지 집합에 `Theme2Routes.REPORT_TEST`를 추가했다. 다른 route의 헤더 정책은 변경하지 않았다.
+- 기준 HEAD: `7cafb0c694b1ecf3e958c1dd3ad4da2c563985b0`; 수정 커밋: `46542e72701607eed837b6f1ec609e6bda7b72f1`.
+- 검증: #4493은 직전 코드 SHA에서 실행 중이며, 이 테스트 변경을 포함한 새 SHA의 CI는 별도 확인한다. APK·실기기 QA 미실시.
