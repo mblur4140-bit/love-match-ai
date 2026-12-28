@@ -1917,3 +1917,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 공식 브랜치의 다음 수정에서 legacy 호출부에도 `isAdmin` 및 137번 리포트 테스트 메뉴 콜백을 연결한다. 이 수정 후 새 SHA CI에서 재검증한다.
 - 관련 CI: #4475 실패(컴파일 단계); 전문 리포트 테스트 전용 `testAccess` 보완 커밋 `ee1b8bc6434959ac28778b012ed6967f5fa31445`의 #4476 실행 상태는 별도 재조회 필요.
 - APK 및 실기기 검증 없음. NEXT ACTION: 호출부 수정 커밋 → 최신 SHA CI 전체 단위 테스트 성공 확인.
+
+
+### 15.4. 2026-12-29 00:56:05 KST — 신규 내부 페이지의 기존 route 계약 테스트 정합성 수정
+
+- CI #4478 / 52330672072는 Kotlin 컴파일까지 성공했고, 전체 638개 단위 테스트 중 2개만 실패했다.
+- 실패 1: `NeonAssessmentDesignTest.onlyActiveUserDetailRoutesUseTransparentHeader` — 신규 내부 도구 137번을 투명 헤더 허용 사용자 페이지 집합에 포함한 것이 기존 계약과 불일치했다. 내부 도구는 해당 사용자 페이지 집합에 포함하지 않도록 `usesTransparentHeader`에서 REPORT_TEST를 제거한다.
+- 실패 2: `Theme2DesignIsolationTest.newLandingIdsDoNotReplaceExistingFeatureRoutes` — `presentationOnly` 집합의 기대값이 기존 100..135 및 136만 포함했다. 신규 137번 내부 페이지를 기대 집합에 추가하고 ID/상위 페이지 회귀 assertion을 보강한다.
+- 두 실패는 새 route의 분류·기존 테스트 계약 불일치이며 검사 생성기/리포트 콘텐츠/광고 게이트의 결함은 아니다.
+- 기준 HEAD `b1215f04526caf59b85b0ee7a2556c14a18c7b49`; 수정 커밋 및 최신 CI 결과는 후속 기록. APK·실기기 검증 미실시.
+- NEXT ACTION: route 계약 최소 수정 커밋 → 최신 SHA의 전체 638개 이상 단위 테스트 성공 확인.

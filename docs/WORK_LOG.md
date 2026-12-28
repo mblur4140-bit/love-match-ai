@@ -24831,3 +24831,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: legacy route 1 호출에도 관리자 상태와 리포트 테스트 메뉴 콜백을 전달한다. 두 허브 진입 경로의 시그니처를 일치시킨다.
 - 기준 HEAD: `ee1b8bc6434959ac28778b012ed6967f5fa31445`; 이번 수정 커밋 SHA는 생성 후 확인. #4475 컴파일 실패 원인은 재현 로그로 특정됨. #4476 및 후속 CI는 최신 SHA에서 확인한다.
 - APK·실기기 검증 미실시.
+
+
+### 2026-12-29 00:56:05 KST — route 137 분류 계약 테스트 정합성 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 리포트 엔진 테스트(137)
+- 대형 기능 모듈: Theme 2 페이지 라우팅·시각 헤더 분류
+- 작은 세부 모듈: `Theme2Routes.usesTransparentHeader`, `Theme2Routes.presentationOnly`, `Theme2DesignIsolationTest`
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`, `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 변경 이유: CI #4478 / 52330672072에서 기존 계약 테스트 2건이 신규 내부 route 137 분류를 반영하지 않아 실패함.
+- 변경 내용: 내부 도구 페이지를 일반 사용자 상세 페이지용 투명 헤더 집합에서 제외하고, presentationOnly 기대값에 137번 route를 추가했다. 신규 route ID와 검사 허브 상위 페이지 관계도 테스트한다.
+- 기준 HEAD: `b1215f04526caf59b85b0ee7a2556c14a18c7b49`; 수정 커밋 SHA는 생성 후 확인. #4478 Kotlin 컴파일 성공, 638 tests 중 2 failed. 최신 수정 CI 대기.
+- APK·실기기 검증 미실시.
