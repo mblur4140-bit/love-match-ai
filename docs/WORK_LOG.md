@@ -24895,3 +24895,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `127453e5da9e334056da6b9e24ae20a0752de598`.
 - 질문 문서 결과 커밋: `983068046b8aa89e1baf75b8e8177aa9af47513b`; blob `bd8de556974da1978bb7b5568076a2ae0a189152`.
 - 검증 상태: 원본 질문 구간을 공식 설계 문서에서 직접 추출해 복원하고, 기존 데이터 근거 매핑을 보존했다. 문서 저장 후 최신 브랜치 HEAD와 CI는 후속 확인한다. 앱 테스트·APK·실기기 QA는 범위 밖이며 수행하지 않았다.
+
+
+### 2026-12-29 03:44:06 KST — 22번째 테스트검사 실제 탐색·리포트 진입 화면 구현
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 테스트검사(137)
+- 대형 기능 모듈: 21개 검사 주제 탐색 → 주제별 호기심 질문 목차 → 일반·전문 리포트 진입
+- 작은 세부 모듈: `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportQuestionPage`, `Theme2Routes.REPORT_TEST`, `AssessmentReportTabs`
+- 사용자 요청/변경 이유: 22번째 메뉴를 샘플 응답 생성기가 아닌 실제 클릭 화면으로 구성한다. 기존 21개 검사 엔진은 유지하고, 21개 검사별 6개씩 총 126개 호기심 질문을 리포트 목차로 사용한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/CuriosityReportCatalog.kt`(신규), `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/main/java/com/lovematchai/Theme2Screens.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`(신규), `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt`.
+- 변경 내용: 검사 허브 하단의 22번째 카드를 일반 사용자에게 표시하고 명칭을 '테스트검사'로 변경했다. 137번 화면을 21개 주제 카드 → 각 주제 6개 질문 → 선택 질문의 일반·전문 리포트 탭으로 전환했다. 기존 전문 리포트 접근 정책을 재사용하고, 내부 이동은 페이지 뒤로 가기로 처리한다. 일반 리포트/전문 리포트의 원고 내용은 이번 요청 범위인 레이아웃 변경에 포함하지 않았다.
+- 기존 엔진 보호: 21개 검사 질문은행·채점·분석·보관 기록·일반/전문 리포트 생성기는 변경하지 않았다. 137번은 질문 응답이나 샘플 채점을 수행하지 않는 탐색형 메뉴다.
+- 기준 HEAD: `e2db9da861e6cf1ea7398e9acac6645961390c2c`.
+- 결과 소스 커밋: `c378f34792910ba75d6bd34750bdbabd372090ff`, `96b03790508d287c5427a759f7cf3222bc441449`, `f8dbe28c1336220c1a875e9137ae258579eba054`.
+- 검증: 카탈로그 회귀 테스트에서 21개 영역·126개 질문·영역별 6개·고유 ID·기존 21개 route 순서를 확인하도록 추가했다. 정확한 최신 HEAD의 Kotlin 컴파일·전체 단위 테스트 CI는 확인 대기 중이다. APK 패키징·실기기 QA는 수행하지 않았다.
