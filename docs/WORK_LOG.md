@@ -24965,3 +24965,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `9a33ffcab57d39775ffc490e57968572a7352de1`.
 - 결과 소스 커밋: 3b999b869c742691a001add3f46edc2fa6b127da and 345748a8c1414e3f3220478c436d7b8403e07b18.
 - 검증: Kotlin 컴파일 및 전체 단위 테스트 CI 대기. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-29 04:29:46 KST — NBTI 일반 리포트 하단 샘플 리포트 목표 추가
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137) → NBTI(114) 통합 리포트
+- 대형 기능 모듈: NBTI 6개 호기심 주제의 일반 리포트 예시·문체 목표 표시
+- 작은 세부 모듈: `CuriosityReportCatalog.nbtiSampleGoals`, `NbtiSampleReportGoal`, `AssessmentReportContent` 호출 뒤 일반 탭 조건 분기
+- 사용자 요청/변경 이유: NBTI 6개 주제별로 합의한 약 150자 서술 샘플을 앱 일반 리포트 하단에 표시하되, 이를 확정된 실제 리포트가 아니라 ‘샘플 리포트 목표’라고 명확히 표현한다.
+- 변경 파일: `app/src/main/java/com/lovematchai/CuriosityReportCatalog.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 변경 내용: NBTI 6개 질문 ID에 연결된 주제별 서술·대표 지표 2개 및 예시 비율을 카탈로그에 추가했다. 테스트검사(137)에서 NBTI 일반 리포트가 끝난 뒤에만 별도 카드로 표시하며 전문 리포트에는 노출하지 않는다. 카드 제목은 ‘샘플 리포트 목표’이고, 비율은 가상 예시로 실제 검사 점수·결과·보관 데이터가 아님을 명시한다. 다른 20개 검사와 기존 질문·채점·실제 일반/전문 리포트 생성 및 광고 정책은 변경하지 않았다.
+- 기준 HEAD: `0dcd24e7cfa97d84bf7d25406471845176adb65e`; 소스·테스트·페이지 지도 커밋: `68d2421b66b550d5cb91541637288b530bf94f09`.
+- 검증 상태: 카탈로그 테스트에 6개 질문 ID 일치, 항목별 2개 지표, 비율 0–100, 본문 135–160자 범위 검증을 추가했다. 소스 SHA의 CI 실행 및 결과 확인 대기. APK 패키징 및 실제 Android 화면 QA 미실시.
