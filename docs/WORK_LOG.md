@@ -25203,3 +25203,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_DESIGN_RULES.md`: 62c17de7373989ee54d3d0cd6792b0a16622135d → df5d941b99cdc3fe05a8e4ca5e8bb7f7a224bf56
   - `docs/WORK_LOG.md`: 직전 blob c21b14c4e422b620ab3736c161c5cfff75ca3b9d에 이 항목만 append.
 - 직전 정확 SHA CI 52409169236 completed/success, job 162116613347, BUILD SUCCESSFUL 2m22s, 168마커 및 1번 직접 근거 출력 확인. 정적: 새 108 고유 ID, 36지표×3, 앞 72문항 동일. 새 JUnit 6영역·6쌍 5방향/결측/이전 근거와 대상 격리, 자기평가 교차 근거, 1,000 프로필 회귀 확장 및 LIFE_V3/LIFE_V3_COUNTER 추출 추가. 새 SHA CI·원문 및 실기기/실증 타당도는 별개 확인 필요. APK 없음.
+
+
+## 2026-12-29 08:53:39 KST — 137 NBTI 5·6번 답변 충돌 수정 및 재개 기록 (작업자 ChatGPT)
+
+- ACTIVE 테스트검사(137) NBTI 전문, `NbtiCuriosityProfessionalReport.fromVerifiedSignals`, `NbtiLifeContextNarrative`, `NbtiLifeContextDepthNarrative`, `NbtiLifeContextPersonalNarrative`. 사용자 요청: 4차 확장은 다음에, 지금은 5번과 6번 수정 및 재개 작업내역 기록. 3차 36지표/108문항 상태 고정, 원래 80문항, 고정 가상 목표, 저장/광고/기존 운영 보고서 불변. 직전 `18864814a176e99513c5190e175695f82197b502` CI 52410334864 completed/success(job 162120525585), 251 마커 중 83개 신규 생활 원문, 7항목 서로 다른 출력 확인. 기존 ACTUAL-05와 ACTUAL-06 준비 J64/P36·변화 J19/P81 반복을 실제 로그에서 재현.
+- Q5: 7개 준비·결정 JP 문항에서 원래 선택 문구에 맞춰 순서 먼저(+), 진행 중 조정(-1), 추가 정보 기다림(-2), 상황별 선택(0)을 분리해 직접 답하며 실제 행동 속도와 구별. 보강 숙고/작은 시도 있으면 직접 우선, 이후 시작/완료·약속만 있어도 첫 답 유지. Q6: 사회/개인 시간·계획/변화 대신 SN 도구/기억과 TF 원칙/관계 맥락 대비 또는 반복 신호, 근거 부족 분기. 감정 체감/표현 직접 근거 우선, 후속 갈등·부담 문단 통합. 반복 문장·혼합 분기 사례 개선. 새 원문 대조 회귀: 원래 선택 4방향, SN/TF 동일 총점 상이 맥락, EI·JP 격리, 선택형 부분 보강 및 말머리 유지.
+- 기준 `18864814a176e99513c5190e175695f82197b502`; 정확한 diff:
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`: 49e30c5311795a272149ab34fe7b308c960783d9 → e702e2af9150ff197a0ce8aa4d7b32ebd65d53cf
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextNarrative.kt`: 03fec9747be25bea688d47a8748c0c697e425fec → 4a3cb7d5767c2ef910efa9dd5f4c66b1b2b3f876
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextDepthNarrative.kt`: 18aac561ffa56fdefd3ea9b25a13ec542bb1cf9c → 3def8685a3f6c2558cad468541798b449b1afe0b
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextPersonalNarrative.kt`: 49857587c00110587af515e368d4b87067c5175d → c56d6d91eb4169842b8783ef75df897717d9204e
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: a0f957692d9f79b0ceff9c3187058d026f62fa0c → 8736e209f9d16e3c3e50a02aa3d8be43f6a0c158
+  - `app/src/test/java/com/lovematchai/NbtiLifeContextBankTest.kt`: 337a57e9eee2364473090d40d072d6d4bfc7844a → ca84b8024a633623a77e5872bc450a07d4520b24
+  - `docs/RESUME.md`: 6908a11cb2586d30deb28e85c2c21d7a4fc55531 → 3e638e0d1b245a4eab292e13feaa96d959c19200
+  - `docs/CURRENT_WORK_STATE.md`: a169fe761a0b6d8c1ad5b1f98e9fc59f64b85e1f → 93ad371447e382da6360797086dde97db7aafdcf
+  - `docs/REPORT_DESIGN_RULES.md`: df5d941b99cdc3fe05a8e4ca5e8bb7f7a224bf56 → f71787a0d7c4b1ff9a79d4fcb008febbf86e9561
+  - `docs/WORK_LOG.md`: 직전 31034bbcf44ee280aebbf2b85ec820ae2d02ed78 끝에 이 항목만 append.
+- 새 소스 CI 및 새 Q5/Q6 출력 검증 전, 실기기·실증 타당도 별개. 중간 APK 없음. 다음 접속 바로 행동은 RESUME 및 CURRENT_WORK_STATE 최신 절: 정확 SHA CI/원문 확인; 사용자 지시 전 4차 확장 금지.

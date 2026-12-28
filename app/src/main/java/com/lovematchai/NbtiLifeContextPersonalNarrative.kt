@@ -92,6 +92,9 @@ internal object NbtiLifeContextPersonalNarrative {
                     if (cross != null) current.add(current.lastIndex, cross)
                     current
                 }
+                // Keeping commitments is evidence of coordination, not proof that thoughts
+                // or actions come first. Preserve the existing Q5 lead in partial surveys.
+                story.section == 4 -> row.paragraphs + "$lead ${scene.life}"
                 story.earlier.any { (x,y) -> findings.containsKey(x) && findings.containsKey(y) } ->
                     row.paragraphs + "$lead ${scene.life}"
                 else -> listOf(lead, scene.life)

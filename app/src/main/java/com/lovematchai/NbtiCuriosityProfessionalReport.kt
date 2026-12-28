@@ -172,28 +172,95 @@ internal object NbtiCuriosityProfessionalReport {
             jpDifference <= -0.5 -> "준비할 때는 비교적 유연하고 변수가 생기는 상황에서는 오히려 순서를 정리하는 방향으로 이동합니다."
             else -> "준비할 때와 변수가 생겼을 때 일정에 대한 선호에 큰 차이는 없습니다. 상황별 예외가 있어도 큰 방향이 비슷합니다."
         }
-        val planningLine = preparation.choice(
-            "기한이 있는 일을 준비할 때 순서와 계획을 먼저 세우는 선택이 많습니다.",
-            "기한이 있는 일에서도 준비 순서를 유연하게 조정하는 선택이 많습니다.",
-            "기한이 있는 일을 준비할 때 계획과 유연한 선택이 균형에 가깝습니다."
-        )
+        // Question 5: distinguish the actual JP answer wording. The -2 choice waits for
+        // more information; it must not be mistaken for action-first simply because it is P.
+        val decisionIds = listOf(61, 65, 66, 69, 70, 74, 78)
+        val decisions = decisionIds.map { number ->
+            val key = id(number)
+            if (domains[key] != "JP") return null
+            scores[key] ?: return null
+        }
+        val planFirst = decisions.count { it > 0.0 }
+        val adjustWhileDoing = decisions.count { it < 0.0 && it > -1.5 }
+        val waitForInformation = decisions.count { it <= -1.5 }
+        val situational = decisions.size - planFirst - adjustWhileDoing - waitForInformation
+        val decisionEvidence = "준비·결정 7개 장면에서 미리 순서 정하기 ${planFirst}개 · 진행 중 조정 ${adjustWhileDoing}개 · 추가 정보 기다리기 ${waitForInformation}개 · 상황별 선택 ${situational}개입니다."
+        val q5Lead: String
+        val q5Scene: String
+        val q5Insight: String
+        when {
+            planFirst >= 4 -> {
+                q5Lead = "당신은 일을 시작하기 전에 목표와 순서를 정하는 쪽에 더 가깝습니다."
+                q5Scene = "새로운 과제를 맡았을 때 무엇부터 해야 할지 미리 정해 두면 다음 행동을 결정하기가 수월할 수 있습니다. 여행의 출발지와 목적지를 먼저 정하는 것처럼, 큰 줄기를 잡고 움직이는 방식입니다."
+                q5Insight = "생각이 먼저 정리되는 준비 선호가 확인되지만, 실제 행동 속도나 오래 고민하는 정도까지 측정한 것은 아닙니다. 사전 숙고와 작은 시도에 대한 생활 응답이 있으면 그 차이를 더 분명하게 설명할 수 있습니다."
+            }
+            adjustWhileDoing >= 4 -> {
+                q5Lead = "당신은 큰 방향을 잡은 뒤 진행하면서 세부 방법을 조정하는 쪽에 더 가깝습니다."
+                q5Scene = "새로운 과제를 앞두고 모든 절차를 미리 정하기보다 진행하는 과정에서 필요한 부분을 찾아 바꾸는 방식입니다. 처음부터 완성된 지도보다 길을 따라가며 채워 넣는 지도에 가깝습니다."
+                q5Insight = "이런 선택은 실행 과정에서 판단을 보완하는 선호입니다. 실제 행동 속도나 충동성을 뜻하지 않으며, 되돌릴 수 있는 작은 시도를 얼마나 자주 하는지는 별도의 생활 응답으로 구별할 수 있습니다."
+            }
+            waitForInformation >= 4 -> {
+                q5Lead = "당신은 결정을 서두르기보다 필요한 정보가 더 들어올 때까지 선택지를 열어 두는 쪽에 가깝습니다."
+                q5Scene = "물건을 비교하거나 새 과제를 맡았을 때 처음 보이는 방법을 곧바로 확정하기보다 다른 조건과 가능성을 살펴볼 수 있습니다. 유연하게 판단한다는 것이 반드시 먼저 행동한다는 의미는 아닙니다."
+                q5Insight = "결론을 늦추는 선호와 실제 행동 속도는 다른 정보입니다. 사전 숙고와 작은 시도의 생활 응답을 더하면 어떤 일에서는 신중하고 어떤 일에서는 실행이 먼저인지 구별할 수 있습니다."
+            }
+            else -> {
+                q5Lead = "당신은 모든 상황에서 생각이나 행동 중 한 가지를 먼저 택하기보다 준비 방식을 달리하는 편입니다."
+                q5Scene = "어떤 과제는 순서를 먼저 정하고, 방향이 바뀔 수 있는 일은 진행하면서 조정하거나 정보가 모일 때까지 기다릴 수 있습니다. 결정의 종류에 따라 선택하는 준비 방식에 차이가 있습니다."
+                q5Insight = "현재 정보는 일을 준비하는 선호를 설명하며 실제 행동 속도는 직접 측정하지 않습니다. 숙고와 작은 시도에 대한 생활 응답이 있으면 생각과 행동 중 무엇이 먼저인지 더 구체적으로 알 수 있습니다."
+            }
+        }
+
+        // Question 6: a new contextual discovery independent of the social/private and
+        // planning/change answers in Q4/Q5. SN/TF signals are preferences only.
+        val practical = context(listOf(21, 24, 31, 34), sn) ?: return null
+        val interpretation = context(listOf(23, 25, 28, 32), sn) ?: return null
+        val principles = context(listOf(44, 46, 47, 52, 54, 58), tf) ?: return null
+        val interpersonal = context(listOf(42, 50, 51, 55, 59, 60), tf) ?: return null
+        val informationGap = practical.mean - interpretation.mean
+        val judgementGap = principles.mean - interpersonal.mean
         val q6Lead: String
         val q6Scene: String
         val q6Insight: String
-        if (abs(eiDifference) >= 0.5 && abs(eiDifference) >= abs(jpDifference)) {
-            q6Lead = "미처 몰랐을 수 있는 특징은 교류하는 장면과 개인 시간을 다루는 선호의 차이입니다. 사회 상황 ${social.label}, 개인 시간 ${personal.label}입니다."
-            q6Scene = eiContrast + " 겉으로 보이는 사교성과 휴식을 선택하는 성향이 반드시 일치하지 않는 이유를 설명할 수 있습니다."
-            q6Insight = "친구들 앞에서의 모습만으로 자신을 정하지 않아도 됩니다. 힘이 생기는 환경과 힘이 소모되는 환경을 구분하면 자신의 관계 리듬을 더 잘 설계할 수 있습니다."
-        } else if (abs(jpDifference) >= 0.5) {
-            q6Lead = "의외의 특징은 일정을 준비할 때와 변화에 대응할 때 선호가 다르다는 점입니다. 준비 ${preparation.label}, 변화 상황 ${change.label}입니다."
-            q6Scene = jpContrast + " 계획을 즐기거나 싫어한다는 단순한 말보다 어떤 조건에서 태도가 달라지는지를 잘 보여 줍니다."
-            q6Insight = "두 방식은 모순이라기보다 서로 다른 상황에 대응하는 자원일 수 있습니다. 준비가 편한 일과 여백이 필요한 일을 나누어 자신에게 맞는 방법을 찾아 보세요."
-        } else {
-            q6Lead = if (equalStrength) "네 축의 선호 강도가 비슷합니다. ${ei.label}, ${jp.label}처럼 서로 다른 선택 방식에서 중앙으로부터 떨어진 정도가 같습니다." else "선호가 강한 축은 ${strongestAxes.joinToString("·") { it.key }}이며 약한 축은 ${weak.joinToString("·") { it.key }}입니다. 예를 들어 ${strongest.leadingLabel}, ${weakest.leadingLabel}입니다. 같은 유형에서도 축마다 선호의 강도가 다릅니다."
-            q6Scene = if (equalStrength)
-                "네 축의 선호 강도가 비슷하여 특정 축을 특별히 강하거나 유연하다고 분리하기 어렵습니다. 사회와 일정의 맥락별 차이 또한 뚜렷하지 않습니다."
-                else "$axisTip $weakestScenario 모든 성향이 같은 세기로 작동하지 않는다는 점이 특징입니다."
-            q6Insight = "다른 사람과 같은 네 글자를 받아도 세부 선호가 같을 필요는 없습니다. 자신에게 자연스러운 방식을 활용하고 덜 뚜렷한 축에서는 상황에 맞춰 선택을 시도할 수 있습니다."
+        when {
+            abs(informationGap) >= 0.5 && abs(informationGap) >= abs(judgementGap) -> {
+                q6Lead = if (informationGap > 0)
+                    "당신의 의외의 모습은 실제로 해야 할 일과 이야기를 이해할 때 정보에 접근하는 방식이 다르다는 점입니다. 도구·이동 ${practical.label} · 이야기·기억 ${interpretation.label}."
+                else "이야기나 기억보다 새로운 도구나 이동 방법을 알아볼 때 가능성과 연결을 더 먼저 살피는 면이 있습니다. 도구·이동 ${practical.label} · 이야기·기억 ${interpretation.label}."
+                q6Scene = if (informationGap > 0)
+                    "새 기기나 길을 알아볼 때는 구체적인 정보를 비교적 먼저 확인하되, 영화나 지난 경험을 떠올릴 때는 의미와 다음 가능성에 더 관심이 갈 수 있습니다."
+                else "경험담을 들을 때는 실제 무슨 일이 있었는지 비교적 먼저 확인하면서도 새로운 도구를 알아볼 때는 원리나 활용 가능성에 더 관심을 둘 수 있습니다."
+                q6Insight = "관심을 두는 정보가 장면에 따라 달라진다는 점이 새로운 발견입니다. 한 가지 방식으로 자신을 가두지 말고 필요한 정보와 관점을 함께 활용해 보세요."
+            }
+            abs(judgementGap) >= 0.5 -> {
+                q6Lead = if (judgementGap > 0)
+                    "당신은 공동 기준을 정할 때와 가까운 사람의 사정을 판단할 때 서로 다른 면을 보입니다. 원칙·배분 ${principles.label} · 관계·약속 ${interpersonal.label}."
+                else "당신은 공동의 선택을 할 때보다 가까운 사람과 약속이나 의견을 조율할 때 명확한 기준을 상대적으로 더 중요하게 여깁니다. 원칙·배분 ${principles.label} · 관계·약속 ${interpersonal.label}."
+                q6Scene = if (judgementGap > 0)
+                    "여럿의 시간이나 자원을 나눌 때 공통 기준을 더 살피더라도, 가까운 사람과 중요한 결정을 내릴 때는 상대의 사정을 더 고려할 수 있겠습니다."
+                else "여럿이 함께하는 결정에서는 각자의 사정을 살피지만 가까운 사람과의 약속에서는 서로 납득할 기준을 더 중요하게 여길 수 있습니다."
+                q6Insight = "원칙을 지키는 마음과 사람을 고려하는 마음이 언제나 같은 비중일 필요는 없습니다. 어떤 관계에서 어떤 판단 기준이 달라지는지가 당신만의 특징입니다."
+            }
+            practical.letter == interpretation.letter && practical.letter != '?' &&
+                abs(practical.mean) + abs(interpretation.mean) > abs(principles.mean) + abs(interpersonal.mean) -> {
+                q6Lead = "당신이 자연스럽게 해 온 정보 선택에는 낯선 도구와 오래된 기억에서도 이어지는 공통점이 있습니다. 도구·이동 ${practical.label} · 이야기·기억 ${interpretation.label}."
+                q6Scene = if (practical.letter == 'S')
+                    "새 기기를 알아볼 때는 작동하는 방법을 확인하고, 옛일을 떠올릴 때는 실제 장소나 사건부터 더듬을 수 있습니다."
+                else "새 기기를 만났을 때 활용 가능성을 먼저 떠올리고, 지난 경험을 이야기할 때는 사건들이 어떻게 연결되는지 생각할 수 있습니다."
+                q6Insight = "겉으로는 전혀 다른 활동에 같은 정보 선호가 이어집니다. 자신에게 자연스러운 그 관점을 새로운 분야를 배울 때에도 활용할 수 있겠습니다."
+            }
+            principles.letter == interpersonal.letter && principles.letter != '?' -> {
+                q6Lead = "당신이 미처 당연하게 여겼을 수 있는 점은 공동 결정과 가까운 관계에서 사용하는 판단 기준에 공통점이 있다는 것입니다. 원칙·배분 ${principles.label} · 관계·약속 ${interpersonal.label}."
+                q6Scene = if (principles.letter == 'T')
+                    "공동의 자원을 나눌 때도 친구의 약속을 조율할 때도 무엇을 기준으로 결정해야 납득할 수 있을지 먼저 살필 수 있겠습니다."
+                else "여럿의 시간과 자원을 나눌 때도 가까운 사람과 중요한 선택을 할 때도 결정이 각 사람에게 어떤 영향을 주는지 먼저 고려할 수 있겠습니다."
+                q6Insight = "서로 다른 역할에서도 반복되는 판단 기준이 있다는 점은 당신을 이해하는 하나의 열쇠입니다. 판단의 방식과 감정의 깊이는 별개의 정보입니다."
+            }
+            else -> {
+                q6Lead = "현재 정보에서는 정보 선택과 관계 판단 중 숨은 한 가지 특징을 확정할 만큼 큰 맥락 차이가 드러나지 않습니다."
+                q6Scene = "새로운 도구를 익힐 때와 이야기를 이해할 때, 공동 기준을 정할 때와 가까운 관계에서 판단할 때의 선택이 한쪽으로만 고정되지는 않습니다. 도구·이동 ${practical.label} · 원칙·배분 ${principles.label}."
+                q6Insight = "당신에게 놀랄 만한 차이가 없다는 뜻은 아닙니다. 감정의 체감과 전달, 갈등 이후 행동처럼 별도로 묻는 생활 지표가 있다면 아직 드러나지 않은 모습까지 발견할 수 있습니다."
+            }
         }
         val summaryLead = if (equalStrength) {
             "네 축의 선호 강도가 비슷하고 ${ei.label}, ${jp.label}로 나타납니다. 특정 축 하나를 자신의 결정적인 특징이라고 정할 이유는 없습니다."
@@ -291,11 +358,7 @@ internal object NbtiCuriosityProfessionalReport {
                 "$eiContrast 같은 사람도 모임을 즐긴 뒤 집에서 쉬고 싶을 수 있습니다.",
                 "어느 쪽이 진짜 모습인지 고를 필요는 없습니다. 사람들 앞의 모습과 혼자 회복하는 방식이 다르다면 에너지를 쓰는 환경도 다를 수 있습니다. 관계의 양보다 자신에게 편한 리듬을 찾아 보세요."
             )),
-            Item("NBTI-05", listOf(
-                "일정 관리와 준비 선호는 ${preparation.label}, 변화 상황은 ${change.label}입니다. $planningLine",
-                "$jpContrast 계획의 크기와 일을 처리하는 순서에서 이러한 차이가 드러날 수 있습니다.",
-                "다만 이 축은 실제 행동 속도나 충동성을 직접 측정하지 않습니다. 계획을 좋아해도 행동이 빠를 수 있고 유연한 사람도 오래 생각할 수 있습니다. 생각과 실행을 구별해서 이해하는 것이 중요합니다."
-            )),
+            Item("NBTI-05", listOf("$q5Lead $decisionEvidence", q5Scene, q5Insight)),
             Item("NBTI-06", listOf(q6Lead, q6Scene, q6Insight)),
             Item(null, listOf(
                 summaryLead,

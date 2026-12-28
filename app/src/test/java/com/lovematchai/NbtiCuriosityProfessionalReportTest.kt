@@ -74,7 +74,8 @@ class NbtiCuriosityProfessionalReportTest {
         assertTrue(second[0].body.startsWith("당신의 대표 유형은 INFP"))
         assertEquals(first[0].body, second[0].body)
         assertNotEquals(first[3].body, second[3].body)
-        assertNotEquals(first[5].body, second[5].body)
+        // Q6 must no longer recycle Q4's social/private contrast.
+        assertEquals(first[5].body, second[5].body)
         assertTrue(second[3].body.contains("외향적 선택이 더 많이"))
     }
 
@@ -91,6 +92,53 @@ class NbtiCuriosityProfessionalReportTest {
         assertTrue(first.paragraphs[1].contains("작은 영화관"))
         assertFalse(second.paragraphs[1].contains("작은 영화관"))
         assertEquals(first.paragraphs[2], second.paragraphs[2])
+    }
+
+    @Test fun questionFiveDistinguishesPlanningActingAndWaitingOnTheOriginalChoiceWording() {
+        fun row(jp: Double) = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(
+            signals(-1.0, -1.0, -1.0, jp), domains))[4].body
+        val plan = row(1.0)
+        val action = row(-1.0)
+        val wait = row(-2.0)
+        val situational = row(0.0)
+        assertTrue(plan.startsWith("당신은 일을 시작하기 전에 목표와 순서를 정하는"))
+        assertTrue(plan.contains("미리 순서 정하기 7개"))
+        assertTrue(action.startsWith("당신은 큰 방향을 잡은 뒤 진행하면서"))
+        assertTrue(action.contains("진행 중 조정 7개"))
+        assertTrue(wait.startsWith("당신은 결정을 서두르기보다 필요한 정보가 더 들어올 때까지"))
+        assertTrue(wait.contains("추가 정보 기다리기 7개"))
+        assertTrue(wait.contains("진행 중 조정 0개"))
+        assertTrue(situational.contains("상황별 선택 7개"))
+        assertEquals(4, listOf(plan,action,wait,situational).distinct().size)
+        assertTrue(listOf(plan,action,wait,situational).all { it.contains("행동 속도") })
+    }
+
+    @Test fun questionSixUsesIndependentInformationAndDecisionContextContrastNotQ4OrQ5() {
+        val base = signals(-1.0, -1.0, -1.0, -1.0)
+        fun rows(scores: Map<String,Double>) = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(scores, domains))
+        val original = rows(base)
+        val otherJp = rows(signals(-1.0, -1.0, -1.0, 1.0))
+        assertNotEquals(original[4], otherJp[4])
+        assertEquals(original[5], otherJp[5])
+
+        val snScene = base.toMutableMap()
+        listOf(21,24,31,34).forEach { snScene["NBTI-$it"] = 1.0 }
+        listOf(22,26,27,29,30,33,35,36).forEach { snScene["NBTI-$it"] = -2.0 }
+        val infoRows = rows(snScene)
+        assertEquals(original[0].paragraphs.first(), infoRows[0].paragraphs.first())
+        assertEquals(original[4], infoRows[4])
+        assertNotEquals(original[5], infoRows[5])
+        assertTrue(infoRows[5].body.contains("정보에 접근하는 방식이 다르다는 점"))
+        assertTrue(infoRows[5].body.contains("도구·이동 감각(S) 75%"))
+
+        val tfScene = base.toMutableMap()
+        listOf(44,46,47).forEach { tfScene["NBTI-$it"] = 1.0 }
+        listOf(41,43,45,48,49,53).forEach { tfScene["NBTI-$it"] = -2.0 }
+        val judgementRows = rows(tfScene)
+        assertEquals(original[0].paragraphs.first(), judgementRows[0].paragraphs.first())
+        assertNotEquals(original[5], judgementRows[5])
+        assertTrue(judgementRows[5].body.contains("공동 기준을 정할 때와 가까운 사람의 사정을 판단할 때"))
+        assertFalse(judgementRows[5].body.contains("일정을 준비할 때와 변화에 대응할 때"))
     }
 
     @Test fun supportsAllSixteenTypesAndDoesNotInventTiedOrBalancedResults() {

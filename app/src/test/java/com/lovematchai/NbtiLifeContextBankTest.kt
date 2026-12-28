@@ -227,6 +227,38 @@ class NbtiLifeContextBankTest {
         assertTrue(newText.contains("신뢰의 근거 확인하기 100%"))
     }
 
+    @Test fun partialLaterDataDoesNotReplaceQuestionFiveMainAnswer() {
+        val baseline = generate()[4]
+        val execution = fixture(Facet.TASK_START to 3, Facet.FOLLOW_THROUGH to 0)
+        val promise = fixture(Facet.PROMISE_TRACK to 3, Facet.PROMISE_UPDATE to 0)
+        for (answers in listOf(execution, promise, execution + promise)) {
+            val row = generate(answers)[4]
+            assertEquals(baseline.paragraphs.first(), row.paragraphs.first())
+            assertTrue(row.body.contains("행동 속도"))
+        }
+        val core = fixture(Facet.DELIBERATION to 3, Facet.TRIAL to 0)
+        val direct = generate(core)[4]
+        val with = generate(core + execution + promise)[4]
+        assertEquals(direct.paragraphs.first(), with.paragraphs.first())
+        assertTrue(with.body.contains("사전 숙고 행동 100%"))
+        assertTrue(with.body.contains("계획한 일 시작 100%"))
+        assertTrue(with.body.contains("다른 사람과의 약속 챙기기 100%"))
+    }
+
+    @Test fun questionSixKeepsDirectHiddenInsightWhenLaterContextIsAvailable() {
+        val core = fixture(Facet.FEELING to 3, Facet.EXPRESSION to 0)
+        val follow = fixture(Facet.EVENT_REVISIT to 3, Facet.REPAIR to 0,
+            Facet.PRESSURE_PLAN to 3, Facet.PRESSURE_PAUSE to 0)
+        val direct = generate(core)[5]
+        val with = generate(core + follow)[5]
+        assertEquals(direct.paragraphs.first(), with.paragraphs.first())
+        assertEquals(5, with.paragraphs.size)
+        assertTrue(with.body.contains("감정 체감 강도 100%"))
+        assertTrue(with.body.contains("지나간 갈등 돌아보기 100%"))
+        assertTrue(with.body.contains("부담을 작은 과제로 나누기 100%"))
+        assertFalse(with.body.contains("일정을 준비할 때와 변화에 대응할 때"))
+    }
+
     @Test fun exportV3ContextCounterfactualSample() {
         val profile = fixture(
             Facet.NARRATIVE to 3, Facet.MEANING to 2, Facet.INTEREST to 3,

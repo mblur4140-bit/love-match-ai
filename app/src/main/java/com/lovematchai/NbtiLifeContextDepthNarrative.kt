@@ -93,6 +93,11 @@ internal object NbtiLifeContextDepthNarrative {
                     listOf(lead, scene.detail, synthesis,
                         "자동 생성된 자기이해 해석으로, 답한 생활 장면의 빈도와 네 가지 선호 축을 구분해 읽습니다. 인구 백분위나 전문가 진단은 아닙니다.")
                 }
+                // Start/finish evidence enriches Q5 but cannot replace a direct answer about
+                // thought versus action. Combine later examples into one new paragraph.
+                story.index == 4 -> row.paragraphs + "$lead ${scene.detail}"
+                story.index == 5 && findings.containsKey(Facet.FEELING) && findings.containsKey(Facet.EXPRESSION) ->
+                    row.paragraphs + "$lead ${scene.detail}"
                 story.earlierA != null && story.earlierB != null && findings.containsKey(story.earlierA) && findings.containsKey(story.earlierB) ->
                     row.paragraphs + listOf(lead, scene.detail)
                 else -> listOf(lead, scene.detail)
