@@ -24951,3 +24951,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `06e3004a99148f39b60cf40bc3753925af5e9618`.
 - 결과 소스 커밋: `a39de3ec5c32f563d83cef2d25ca3d678a6e2884`.
 - 검증 상태: GitHub tree/commit/ref 업데이트 성공 확인. 정확한 결과 SHA의 Kotlin 컴파일·전체 단위 테스트 CI는 확인 대기 중. 실제 Android 화면·실기기 UI는 미검증.
+
+### 2026-12-29 03:59:24.366 KST — 테스트검사 6개 질문을 통합 리포트 구조로 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137)
+- 대형 기능 모듈: 검사별 6개 호기심 질문의 단일 일반·전문 리포트 통합
+- 작은 세부 모듈: `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `AssessmentReportContent`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/MENU_USAGE_STATUS.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 질문 하나를 선택해 독립 리포트를 여는 구조는 6개 질문의 결과를 통합할 때 분리·중복 문제가 생기므로, 질문 6개를 기존 일반·전문 리포트 하나에 함께 포함한다.
+- 변경 내용: 질문별 선택·개별 리포트 화면을 제거하고 검사 영역을 선택하면 해당 검사의 최신 실제 저장 결과와 기존 일반·전문 탭을 연다. 두 탭의 본문 안에 해당 영역의 질문 6개를 모두 표시한다. 결과가 없으면 임의 점수를 만들지 않고 6개 질문 목록과 검사 완료 안내를 표시한다. 일반·전문 본문은 기존 생성 결과를 그대로 사용하며, 별도 리포트나 새 점수는 만들지 않는다.
+- 보호 사항: 기존 검사 문항·선택지·채점·분석·보관 데이터·광고 정책은 변경하지 않는다.
+- 기준 HEAD: `9a33ffcab57d39775ffc490e57968572a7352de1`.
+- 결과 소스 커밋: 3b999b869c742691a001add3f46edc2fa6b127da and 345748a8c1414e3f3220478c436d7b8403e07b18.
+- 검증: Kotlin 컴파일 및 전체 단위 테스트 CI 대기. APK 패키징 및 실기기 QA 미실시.
