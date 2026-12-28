@@ -265,7 +265,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
             }
             LaunchedEffect(record.id) { if (!samplePreviewOnly && (record.answered > 0 || sample)) archive.add(record) }
             NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = sample, signatureSeed = assessmentReportSignatureSeed(record))
-            val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
+            val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent, testAccess = samplePreviewOnly)
             AssessmentReportContent(record, detail)
             Text(
                 if (sample) "예시 결과는 실제 검사 기록에 포함되지 않습니다."

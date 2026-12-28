@@ -64,6 +64,36 @@ class AssessmentReportAdGateTest {
         )
     }
     @Test
+    fun reportEngineTestAccessShowsProfessionalOutputWithoutAdOrRemotePolicy() {
+        assertTrue(
+            assessmentReportCanOpen(
+                requested = true,
+                visitRewardEarned = false,
+                policyConfirmed = false,
+                adsRequired = true,
+                testAccess = true
+            )
+        )
+        assertFalse(
+            assessmentReportCanOpen(
+                requested = false,
+                visitRewardEarned = false,
+                policyConfirmed = false,
+                adsRequired = true,
+                testAccess = true
+            )
+        )
+        assertFalse(
+            assessmentReportCanOpen(
+                requested = true,
+                visitRewardEarned = false,
+                policyConfirmed = false,
+                adsRequired = true
+            )
+        )
+    }
+
+    @Test
     fun expiredSessionIsRefreshedAndAdPolicyRequestIsRetried() = runBlocking {
         val attemptedTokens = mutableListOf<String>()
         var refreshCount = 0

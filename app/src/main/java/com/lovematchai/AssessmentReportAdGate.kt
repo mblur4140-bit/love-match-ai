@@ -28,8 +28,8 @@ import kotlinx.coroutines.delay
 private const val ASSESSMENT_TEST_REWARDED_UNIT = "ca-app-pub-3940256099942544/5224354917"
 
 /** Only an uninterrupted professional-report visit is authorized; stored report history is not a grant. */
-internal fun assessmentReportCanOpen(requested: Boolean, visitRewardEarned: Boolean, policyConfirmed: Boolean, adsRequired: Boolean): Boolean =
-    requested && (visitRewardEarned || (policyConfirmed && !adsRequired))
+internal fun assessmentReportCanOpen(requested: Boolean, visitRewardEarned: Boolean, policyConfirmed: Boolean, adsRequired: Boolean, testAccess: Boolean = false): Boolean =
+    requested && (testAccess || visitRewardEarned || (policyConfirmed && !adsRequired))
 
 /** Never generate live impressions from draft, sample or debug report testing. */
 internal fun assessmentReportAdUnitId(preview: Boolean, debug: Boolean, configured: String): String =
@@ -72,7 +72,8 @@ internal fun AssessmentReportTabs(
     preview: Boolean,
     accent: Color = NeonAssessmentDesign.cyan,
     initialProfessional: Boolean = false,
-    showTabs: Boolean = true
+    showTabs: Boolean = true,
+    testAccess: Boolean = false
 ): Boolean {
     val context = LocalContext.current
     val n = NeonAssessmentDesign
@@ -96,7 +97,7 @@ internal fun AssessmentReportTabs(
     }
 
     val adsRequired = AppFeatureFlags.reportAdsEnabled
-    val professional = assessmentReportCanOpen(requested, visitRewardEarned, policyConfirmed, adsRequired)
+    val professional = assessmentReportCanOpen(requested, visitRewardEarned, policyConfirmed, adsRequired, testAccess)
 
     fun refreshPolicy() {
         policyConfirmed = false
@@ -107,8 +108,14 @@ internal fun AssessmentReportTabs(
     }
 
     // Confirm the remote setting at the point of access, not from an uninitialized default.
-    LaunchedEffect(connection.accessToken, connection.baseUrl, resultId, requested, refreshRequest, visitRewardEarned) {
+    LaunchedEffect(connection.accessToken, connection.baseUrl, resultId, requested, refreshRequest, visitRewardEarned, testAccess) {
         if (!requested || visitRewardEarned) return@LaunchedEffect
+        if (testAccess) {
+            policyConfirmed = true
+            policyChecking = false
+            policyError = false
+            return@LaunchedEffect
+        }
         policyChecking = true
         policyConfirmed = false
         policyError = false
@@ -138,7 +145,7 @@ internal fun AssessmentReportTabs(
     }
 
     fun startAd() {
-        if (!active || !requested || visitRewardEarned || !policyConfirmed ||
+        if (!active || testAccess || !requested || visitRewardEarned || !policyConfirmed ||
             !AppFeatureFlags.reportAdsEnabled || policyChecking || loadingAd || showingAd) return
         val unit = assessmentReportAdUnitId(preview, BuildConfig.DEBUG, AppFeatureFlags.reportAdUnitId)
         if (unit.isBlank()) {

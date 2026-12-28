@@ -2180,7 +2180,7 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                 }
                 LaunchedEffect(record.id) { if (!samplePreviewOnly) archive.add(record) }
                 NeonReportOverview(record.title, art, record.answered, record.total, sample, signatureSeed = assessmentReportSignatureSeed(record))
-                val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
+                val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent, testAccess = samplePreviewOnly)
                 AssessmentReportContent(record, professional)
                 Text(if (sample) "예시 결과는 실제 검사 기록에 포함되지 않습니다." else
                     if (archive.warning) "보관함 저장 상태를 확인해 주세요." else "내 리포트 보관함에서 다시 열람할 수 있습니다.",

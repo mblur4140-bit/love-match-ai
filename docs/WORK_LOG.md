@@ -24806,3 +24806,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 이유/내용: 직전 구현 항목의 결과 SHA를 확정하고, 정확한 구현 커밋에 대한 CI 실행 및 현재 상태를 재조회해 재개 문서와 작업 원장에 반영했다.
 - 기준 HEAD: `55d44dab57aeb3da1c84ac41079af7a327a9d5ef`; 구현 커밋: `55d44dab57aeb3da1c84ac41079af7a327a9d5ef`; 이번 문서 커밋 SHA는 생성 후 확인.
 - 검증: 구현 커밋의 GitHub CI #4475 / 52330073719, job 161846566778은 00:50:57 KST 확인 시 in_progress. 실제 화면·APK 미검증/미생성.
+
+
+### 2026-12-29 00:51:59 KST — 내부 테스트 전문 리포트 접근 게이트 분리 보완
+
+- 작업자: ChatGPT
+- 앱 페이지: 리포트 엔진 테스트(137), ACTIVE 21개 검사 결과
+- 대형 기능 모듈: 일반·전문 리포트 탭 및 출력 접근
+- 작은 세부 모듈: `AssessmentReportTabs(testAccess)`, `assessmentReportCanOpen(testAccess)`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportAdGate.kt`, `app/src/main/java/com/lovematchai/OneStageAssessment.kt`, `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt`, `app/src/test/java/com/lovematchai/AssessmentReportAdGateTest.kt`, `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 변경 이유: 기존 preview=true는 테스트 광고 ID만 선택하고 전문판 접근은 원격 광고 정책 확인을 거쳤다. 내부 테스트에서 전문 리포트 화면만 바로 확인하도록 샘플 결과에 한정된 testAccess를 추가했다.
+- 변경 내용: testAccess=true일 때만 해당 세션의 전문판을 열고 광고 로드 및 원격 정책 조회를 건너뛴다. 운영 일반/전문 리포트, 실제 검사, 보관함 접근 규칙은 변경하지 않았다. 요청이 false인 상태에서 testAccess만으로 열리지 않는 회귀 assertion을 추가했다.
+- 기준 HEAD: `ab1971fddafa7374d6becf2c9f3b67784a03c3a3`; 결과 커밋 SHA는 생성 후 확인. 검증: 단위 테스트 추가, CI 실행 대기. APK 및 실기기 검증 미실시.

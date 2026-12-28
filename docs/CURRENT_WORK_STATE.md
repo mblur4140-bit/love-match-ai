@@ -1899,3 +1899,12 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 코드 정적 재조회: route 137, 21개 고유 검사 경로, 관리자/디버그 전용 허브 카드, 기존 OneStage 3개 및 Draft 18개 생성 경로 연결, 테스트 샘플 보관 제외 및 테스트 모드 전용 출력 버튼을 확인했다.
 - 아직 CI 성공, 실제 Android 화면, APK는 확인하지 않았다. 중간 APK 없음.
 - NEXT ACTION: run #4475 완료 결과 확인 → 실패 시 실패 원인만 최소 수정 및 재검증. CI 성공 후에도 실제 기기 UI 검증과 최종 APK는 별도 단계다.
+
+
+### 15.2. 2026-12-29 00:51:59 KST — 내부 테스트의 전문 리포트 접근 분리 보완
+
+- 코드 검토에서 기존 `AssessmentReportTabs(preview=true)`는 테스트 광고 단위 ID만 사용하고 전문 리포트 접근 자체는 운영 광고 정책/원격 설정을 확인하는 것을 확인했다. 사용자가 요구한 “일반·전문 리포트 보기만” 하는 내부 테스트 흐름에 광고 대기·실제 광고가 끼어들지 않도록 전용 `testAccess` 경로를 추가한다.
+- `testAccess`는 리포트 엔진 테스트 화면에서 생성한 샘플 결과에만 전달한다. 일반 검사 결과, 보관함, 실제 사용자 전문 리포트의 광고·정책 게이트는 그대로 유지한다.
+- 변경 파일: `AssessmentReportAdGate.kt`, `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AssessmentReportAdGateTest.kt`, `RESUME.md`, `CURRENT_WORK_STATE.md`, `WORK_LOG.md`.
+- 기존 구현 커밋 `55d44dab57aeb3da1c84ac41079af7a327a9d5ef`의 CI #4475 / 52330073719는 직전 확인 시 in_progress. 이번 보완 커밋의 CI는 새 SHA에서 확인한다.
+- NEXT ACTION: 보완 소스 CI 성공 확인 → 21개 리포트 탭 전환/결과 출력 경로 점검. 실제 Android 화면·APK는 아직 검증/생성하지 않았다.
