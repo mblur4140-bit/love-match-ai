@@ -462,7 +462,11 @@ internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, profess
 }
 
 @Composable
-internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
+internal fun AssessmentReportContent(
+    record: ArchivedAssessmentReport,
+    professional: Boolean,
+    curiosityQuestions: List<String> = emptyList()
+) {
     val n = NeonAssessmentDesign
     val context = LocalContext.current
     val accent = n.accent(record.art)
@@ -489,6 +493,14 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
     val narrative = if(professional) record.professionalText else record.generalText
     reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->
         NeonReportNarrativeCard(index, paragraph, accent)
+    }
+    if (curiosityQuestions.isNotEmpty()) {
+        NeonReportSectionFrame(accent) {
+            Text("하나의 리포트에서 함께 살펴보는 질문", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            curiosityQuestions.forEachIndexed { index, question ->
+                Text("${index + 1}. ${question}", color = n.muted, fontSize = 13.sp, lineHeight = 20.sp)
+            }
+        }
     }
     NeonReportDataVisual(record, professional)
     if (professional) NeonReportProfessionalQuestions(record, accent)
