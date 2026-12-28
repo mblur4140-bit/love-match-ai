@@ -769,3 +769,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 리포트 엔진 테스트 (137) | ACTIVE 21개 검사의 샘플 응답 기반 일반·전문 리포트 출력 검증 | `AssessmentReportTestMenuScreen`, `Theme2Routes.reportTestRoutes`, `OneStageAssessmentScreen(samplePreviewOnly)`, `DraftAssessmentScreen(samplePreviewOnly)` | `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`; `Theme2Design.kt`; `Theme2Screens.kt`; `MainActivity.kt`; `OneStageAssessment.kt`; `DraftAssessmentScreen.kt` | 검사 허브(117) 맨 아래 22번째 카드 → 137 → 21개 검사 카드 → 기존 검사 결과 생성 경로. 관리자 또는 디버그 빌드에서만 진입. 기존 분석 엔진을 사용하고 질문 흐름은 생략하며 테스트 샘플은 실제 보관함에 추가하지 않음. | 사용자 요청에 따른 신규 ACTIVE 내부 검증 페이지. 일반·전문 리포트 탭과 기존 결과 출력 컴포넌트를 재사용. CI 및 실제 화면 검증은 별도 기록. |
+
+
+## 테스트검사 (137) — 2026-12-29
+| 테스트검사 (137) | 21개 기존 검사 주제의 호기심 질문 목차 및 일반·전문 리포트 진입 | `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportQuestionPage`, `AssessmentReportTabs` | `app/src/main/java/com/lovematchai/CuriosityReportCatalog.kt`(신규), `AssessmentReportTestMenu.kt`, `Theme2Screens.kt`, `MainActivity.kt`, `Theme2Design.kt` | 검사 허브(117) 하단 22번째 카드 → 137 → 21개 주제 카드 → 주제별 6개 질문 → 선택 질문의 일반·전문 리포트 탭. 126개 질문은 탐색 목차로만 사용하며 검사 응답·점수·기록을 생성하지 않는다. 기존 21개 검사 엔진과 보관 데이터는 불변. 전문 리포트 접근은 기존 `AssessmentReportTabs` 정책을 재사용한다. |
