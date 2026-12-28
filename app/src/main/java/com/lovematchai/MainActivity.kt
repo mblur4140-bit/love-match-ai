@@ -1221,7 +1221,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onAssessment = { route -> playGameSound(); openTheme2(route) },
                                 onReportTest = { playGameSound(); openTheme2(Theme2Routes.REPORT_TEST) }
                             )
-                            Theme2Routes.REPORT_TEST -> AssessmentReportTestMenuScreen(connection)
+                            Theme2Routes.REPORT_TEST -> AssessmentReportTestMenuScreen(connection, reportArchive)
                             Theme2Routes.NBTI_TEST -> key(selectedTab, reportTestPreviewOnly) {
                                 OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
                             }

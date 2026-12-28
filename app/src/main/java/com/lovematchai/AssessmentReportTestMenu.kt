@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import java.util.UUID
 
 @Composable
-internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection) {
+internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection, archive: AssessmentArchiveSession) {
     val n = NeonAssessmentDesign
     var selectedAreaRoute by rememberSaveable { mutableIntStateOf(-1) }
     var selectedQuestionId by rememberSaveable { mutableStateOf("") }
@@ -45,7 +45,7 @@ internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection) {
     }
 
     if (question != null && activeArea != null) {
-        CuriosityReportQuestionPage(connection, activeArea, question)
+        CuriosityReportQuestionPage(connection, archive, activeArea, question)
         return
     }
 
@@ -100,18 +100,17 @@ internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection) {
 @Composable
 private fun CuriosityReportQuestionPage(
     connection: SupabaseConnection,
+    archive: AssessmentArchiveSession,
     area: CuriosityReportArea,
     question: CuriosityReportQuestion
 ) {
     val n = NeonAssessmentDesign
     val accent = n.accent(AssessmentMenuCatalog.entry(area.route).art)
-    val resultId = remember(question.id) { UUID.randomUUID().toString() }
-    val professional = AssessmentReportTabs(
-        connection = connection,
-        resultId = resultId,
-        preview = false,
-        accent = accent
-    )
+    val report = archive.records
+        .asSequence()
+        .filter { it.route == area.route && !it.preview && !it.sample }
+        .maxByOrNull { it.createdAt }
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -120,10 +119,33 @@ private fun CuriosityReportQuestionPage(
             Text(area.title, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text(question.title, color = n.ink, fontSize = 19.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
         }
-        NeonPanel(accent = if (professional) n.violet else n.cyan) {
-            Text(if (professional) "전문 리포트" else "일반 리포트",
-                color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text(question.title, color = n.muted, fontSize = 13.sp, lineHeight = 19.sp)
+
+        if (report != null) {
+            NeonReportOverview(
+                report.title,
+                report.art,
+                report.answered,
+                report.total,
+                sample = false,
+                signatureSeed = assessmentReportSignatureSeed(report)
+            )
+            val professional = AssessmentReportTabs(
+                connection = connection,
+                resultId = report.id,
+                preview = false,
+                accent = accent
+            )
+            AssessmentReportContent(report, professional)
+        } else {
+            NeonPanel(accent = n.cyan) {
+                Text("아직 저장된 검사 결과가 없습니다.", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    "해당 검사를 완료하면 이 화면에서 일반·전문 리포트를 확인할 수 있습니다.",
+                    color = n.muted,
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp
+                )
+            }
         }
     }
 }
