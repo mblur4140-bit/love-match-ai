@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,8 +70,9 @@ internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection) {
                     item.title,
                     item.subtitle,
                     entry.art,
-                    "질문 6개 보기 ›"
-                ) { selectedAreaRoute = item.route }
+                    "질문 6개 보기 ›",
+                    onClick = { selectedAreaRoute = item.route }
+                )
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -87,8 +89,9 @@ internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection) {
                     "질문 ${index + 1}. ${item.title}",
                     "선택한 주제의 리포트 보기",
                     AssessmentMenuCatalog.entry(area.route).art,
-                    "리포트 보기 ›"
-                ) { selectedQuestionId = item.id }
+                    "리포트 보기 ›",
+                    onClick = { selectedQuestionId = item.id }
+                )
             }
         }
     }
