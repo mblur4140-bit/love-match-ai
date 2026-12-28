@@ -24936,3 +24936,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 투명 헤더를 사용하는 사용자 상세 페이지 집합에 `Theme2Routes.REPORT_TEST`를 추가했다. 다른 route의 헤더 정책은 변경하지 않았다.
 - 기준 HEAD: `7cafb0c694b1ecf3e958c1dd3ad4da2c563985b0`; 수정 커밋: `46542e72701607eed837b6f1ec609e6bda7b72f1`.
 - 검증: #4493은 직전 코드 SHA에서 실행 중이며, 이 테스트 변경을 포함한 새 SHA의 CI는 별도 확인한다. APK·실기기 QA 미실시.
+
+
+### 2026-12-29 03:52:01.986 KST — 테스트검사 질문 선택 후 실제 저장 리포트 레이아웃 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 테스트검사(137)
+- 대형 기능 모듈: 21개 검사 주제 탐색 → 질문 선택 → 기존 일반·전문 결과 리포트 열람
+- 작은 세부 모듈: `AssessmentReportTestMenuScreen`, `CuriosityReportQuestionPage`, `AssessmentReportTabs`, `AssessmentReportContent`, `ArchivedAssessmentReport`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 21개 검사별 6개 질문 중 하나를 실제로 클릭했을 때, 제목만 있는 임시 패널이 아니라 해당 검사에 저장된 실제 일반·전문 리포트 화면이 열리도록 연결한다.
+- 변경 내용: 테스트검사 화면에 기존 암호화 보관함 세션을 전달하고, 선택한 주제의 실제 저장 결과 중 가장 최근 결과를 찾아 기존 `NeonReportOverview`, `AssessmentReportTabs`, `AssessmentReportContent`로 렌더링한다. 저장 결과가 없는 경우 가상 점수나 샘플을 만들지 않고 결과 미생성 안내를 표시한다. 기존 전문 리포트 광고/열람 정책을 그대로 사용한다.
+- 보호 사항: 126개 질문은 탐색 목차로만 유지한다. 기존 21개 검사 질문·선택지·채점·분석·보관 데이터 및 샘플/디버그 권한을 변경하지 않는다. APK 패키징 없음.
+- 기준 HEAD: `06e3004a99148f39b60cf40bc3753925af5e9618`.
+- 결과 소스 커밋: `a39de3ec5c32f563d83cef2d25ca3d678a6e2884`.
+- 검증 상태: GitHub tree/commit/ref 업데이트 성공 확인. 정확한 결과 SHA의 Kotlin 컴파일·전체 단위 테스트 CI는 확인 대기 중. 실제 Android 화면·실기기 UI는 미검증.
