@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 /** Original, experimental self-report items; independent of the four NBTI type axes. */
 internal object NbtiLifeContextBank {
-    const val VERSION = 2
+    const val VERSION = 3
 
     enum class Facet(val label: String, val area: String) {
         NARRATIVE("내적 이야기", "생각·상상"),
@@ -31,7 +31,19 @@ internal object NbtiLifeContextBank {
         EVENT_REVISIT("지나간 갈등 돌아보기", "갈등·회상"),
         REPAIR("관계 풀기 위한 행동", "갈등·회복"),
         AUTONOMY("선택의 자유에서 얻는 동기", "동기·자율"),
-        ACHIEVEMENT("진척과 완료에서 얻는 동기", "동기·성취");
+        ACHIEVEMENT("진척과 완료에서 얻는 동기", "동기·성취"),
+        VALUE_CONSISTENCY("중요한 기준 지키기", "가치관·선택"),
+        VALUE_REASSESS("판단 기준 다시 검토하기", "가치관·성찰"),
+        TRUST_GRANT("작은 신뢰 먼저 건네기", "관계·신뢰"),
+        TRUST_CHECK("신뢰의 근거 확인하기", "관계·신뢰"),
+        SHARED_TIME("가까운 사람과 함께할 시간 만들기", "친밀·교류"),
+        PRIVATE_TIME("나만의 시간 확보하기", "친밀·자율"),
+        PRESSURE_PLAN("부담을 작은 과제로 나누기", "부담·대응"),
+        PRESSURE_PAUSE("부담 속에서 잠시 쉬기", "부담·회복"),
+        PROMISE_TRACK("다른 사람과의 약속 챙기기", "책임·약속"),
+        PROMISE_UPDATE("약속 변경을 미리 알리기", "책임·조율"),
+        SELF_RECOGNITION("자신의 잘한 점 알아차리기", "자기평가·인정"),
+        SELF_CORRECTION("다음에 바꿀 점 찾기", "자기평가·개선");
     }
 
     data class Question(val id: String, val facet: Facet, val context: String, val prompt: String)
@@ -127,7 +139,43 @@ internal object NbtiLifeContextBank {
         Question("NLC-AUTONOMY-03", Facet.AUTONOMY, "취미", "다른 사람의 지시 없이 내 방식으로 진행할 수 있는 활동에 의욕이 생긴다."),
         Question("NLC-ACHIEVEMENT-01", Facet.ACHIEVEMENT, "일상", "해야 할 일을 하나 마칠 때 다음 일을 할 의욕이 생긴다."),
         Question("NLC-ACHIEVEMENT-02", Facet.ACHIEVEMENT, "학습", "실력이 어느 정도 늘었는지 확인하면 더 계속해 보고 싶어진다."),
-        Question("NLC-ACHIEVEMENT-03", Facet.ACHIEVEMENT, "개인 목표", "목표에 가까워지는 결과를 눈으로 확인하면 활동에 의욕이 생긴다.")
+        Question("NLC-ACHIEVEMENT-03", Facet.ACHIEVEMENT, "개인 목표", "목표에 가까워지는 결과를 눈으로 확인하면 활동에 의욕이 생긴다."),
+        Question("NLC-VALUE_CONSISTENCY-01", Facet.VALUE_CONSISTENCY, "소비", "값이 더 싸더라도 내가 중요하게 생각하는 기준에 어긋나는 물건이라면 다른 제품을 고른다."),
+        Question("NLC-VALUE_CONSISTENCY-02", Facet.VALUE_CONSISTENCY, "공동 결정", "여럿이 정한 선택이 내 중요한 기준과 어긋나면 그 기준에 맞는 대안을 찾는다."),
+        Question("NLC-VALUE_CONSISTENCY-03", Facet.VALUE_CONSISTENCY, "개인 시간", "다른 활동의 유혹이 있어도 내가 중요하게 여기는 일에 시간을 배정한다."),
+        Question("NLC-VALUE_REASSESS-01", Facet.VALUE_REASSESS, "새로운 정보", "기존에 중요하다고 생각했던 기준에 반대되는 근거를 접하면 그 기준을 다시 검토한다."),
+        Question("NLC-VALUE_REASSESS-02", Facet.VALUE_REASSESS, "경험", "내가 옳다고 믿었던 선택이 예상과 다른 결과를 냈을 때 판단 기준을 돌아본다."),
+        Question("NLC-VALUE_REASSESS-03", Facet.VALUE_REASSESS, "다른 관점", "나와 다른 가치관을 가진 사람의 이야기를 들을 때 내 기준 자체도 검토해 본다."),
+        Question("NLC-TRUST_GRANT-01", Facet.TRUST_GRANT, "새 동료", "처음 함께하는 사람에게 부담이 작은 일의 일부를 맡겨 본다."),
+        Question("NLC-TRUST_GRANT-02", Facet.TRUST_GRANT, "새 모임", "새로 만난 사람이 제안한 안전하고 부담이 작은 활동에 함께 참여해 본다."),
+        Question("NLC-TRUST_GRANT-03", Facet.TRUST_GRANT, "공동 약속", "처음 약속을 잡는 사람에게 작은 일정 조율을 맡겨 본다."),
+        Question("NLC-TRUST_CHECK-01", Facet.TRUST_CHECK, "협업", "상대에게 중요한 일을 맡기기 전에 이전에 비슷한 일을 어떻게 처리했는지 확인한다."),
+        Question("NLC-TRUST_CHECK-02", Facet.TRUST_CHECK, "약속", "새로 알게 된 사람에게 중요한 부탁을 하기 전 작은 약속을 지켰는지 돌아본다."),
+        Question("NLC-TRUST_CHECK-03", Facet.TRUST_CHECK, "정보", "낯선 사람의 중요한 조언을 따르기 전에 그 사람이 이전에 제공한 정보가 맞았는지 확인한다."),
+        Question("NLC-SHARED_TIME-01", Facet.SHARED_TIME, "여가", "쉬는 날 가까운 사람과 함께할 시간을 따로 마련한다."),
+        Question("NLC-SHARED_TIME-02", Facet.SHARED_TIME, "바쁜 주", "일정이 바쁜 주에도 가까운 사람과 대화할 시간을 마련한다."),
+        Question("NLC-SHARED_TIME-03", Facet.SHARED_TIME, "공동 관심", "가까운 사람과 같이 즐길 수 있는 활동을 계획한다."),
+        Question("NLC-PRIVATE_TIME-01", Facet.PRIVATE_TIME, "공동 일정", "가까운 사람과 함께 보내는 일정 중에도 혼자 하고 싶은 활동의 시간을 남긴다."),
+        Question("NLC-PRIVATE_TIME-02", Facet.PRIVATE_TIME, "주말", "가족이나 친구와 주말을 보내더라도 내 취미에 쓸 시간을 따로 정한다."),
+        Question("NLC-PRIVATE_TIME-03", Facet.PRIVATE_TIME, "일상", "가까운 사람과 자주 만나는 시기에도 개인적인 일을 할 시간을 확보한다."),
+        Question("NLC-PRESSURE_PLAN-01", Facet.PRESSURE_PLAN, "일정 겹침", "해야 할 일이 한꺼번에 몰릴 때 당장 할 일부터 작은 단계로 나눈다."),
+        Question("NLC-PRESSURE_PLAN-02", Facet.PRESSURE_PLAN, "어려운 과제", "과제가 부담스러울 때 완료 기준을 작은 단위로 나누어 정한다."),
+        Question("NLC-PRESSURE_PLAN-03", Facet.PRESSURE_PLAN, "돌발 문제", "예상치 못한 일이 생겨 부담이 커졌을 때 내가 당장 해결할 수 있는 부분을 따로 정리한다."),
+        Question("NLC-PRESSURE_PAUSE-01", Facet.PRESSURE_PAUSE, "업무", "부담이 큰 작업을 계속하기 힘들 때 잠시 멈춰 쉬는 시간을 갖는다."),
+        Question("NLC-PRESSURE_PAUSE-02", Facet.PRESSURE_PAUSE, "대화", "긴장되는 대화를 이어가기 어려울 때 잠깐의 휴식 시간을 갖는다."),
+        Question("NLC-PRESSURE_PAUSE-03", Facet.PRESSURE_PAUSE, "일정", "해야 할 일이 몰려 지칠 때 잠시 다른 휴식 활동을 한다."),
+        Question("NLC-PROMISE_TRACK-01", Facet.PROMISE_TRACK, "부탁", "다른 사람에게 하기로 한 부탁이 있다면 약속한 시점을 기록하거나 기억해 둔다."),
+        Question("NLC-PROMISE_TRACK-02", Facet.PROMISE_TRACK, "협업", "함께 맡은 일에서 내가 약속한 전달 시점을 따로 확인한다."),
+        Question("NLC-PROMISE_TRACK-03", Facet.PROMISE_TRACK, "만남", "시간을 정해 만날 때 잊지 않도록 일정을 챙긴다."),
+        Question("NLC-PROMISE_UPDATE-01", Facet.PROMISE_UPDATE, "일정 변경", "약속 시간을 지키기 어려워질 것 같으면 상대에게 미리 알린다."),
+        Question("NLC-PROMISE_UPDATE-02", Facet.PROMISE_UPDATE, "협업", "맡은 일을 약속한 시점까지 끝내기 어렵다고 판단하면 상대에게 먼저 상황을 알린다."),
+        Question("NLC-PROMISE_UPDATE-03", Facet.PROMISE_UPDATE, "부탁", "받아들였던 부탁을 원래대로 처리하기 어려워지면 상대와 가능한 방법을 다시 의논한다."),
+        Question("NLC-SELF_RECOGNITION-01", Facet.SELF_RECOGNITION, "과제", "일을 마친 뒤 내가 잘 처리한 부분을 구체적으로 떠올린다."),
+        Question("NLC-SELF_RECOGNITION-02", Facet.SELF_RECOGNITION, "일상", "하루를 돌아볼 때 내가 해낸 작은 일도 알아차린다."),
+        Question("NLC-SELF_RECOGNITION-03", Facet.SELF_RECOGNITION, "대화", "다른 사람이 내 행동의 좋은 점을 말해 주면 실제로 어떤 부분이 좋았는지 생각해 본다."),
+        Question("NLC-SELF_CORRECTION-01", Facet.SELF_CORRECTION, "과제", "일이 끝난 뒤 다음번에 다르게 해 볼 방법을 생각한다."),
+        Question("NLC-SELF_CORRECTION-02", Facet.SELF_CORRECTION, "실수", "실수를 한 뒤 같은 일이 생겼을 때 바꿀 행동을 구체적으로 정한다."),
+        Question("NLC-SELF_CORRECTION-03", Facet.SELF_CORRECTION, "피드백", "내 행동에 대한 구체적인 개선 의견을 들으면 다음에 적용할 수 있는 부분을 찾는다.")
     )
 
     data class Block(val title: String, val start: Int, val endExclusive: Int)
@@ -135,7 +183,9 @@ internal object NbtiLifeContextBank {
         Block("생각·관계·휴식", 0, 18),
         Block("상황·판단·감정", 18, 36),
         Block("생활 습관·관계 행동", 36, 54),
-        Block("실행·갈등·동기", 54, 72)
+        Block("실행·갈등·동기", 54, 72),
+        Block("가치관·신뢰·친밀감", 72, 90),
+        Block("부담 대응·약속·자기평가", 90, 108)
     )
     fun blockFor(index: Int): Block? = blocks.firstOrNull { index in it.start until it.endExclusive }
 

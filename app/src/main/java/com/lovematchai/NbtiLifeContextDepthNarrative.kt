@@ -99,7 +99,7 @@ internal object NbtiLifeContextDepthNarrative {
             }
             rows[story.index] = row.copy(paragraphs = paragraphs)
         }
-        return rows
+        return NbtiLifeContextPersonalNarrative.enrich(rows, findings)
     }
 
     private fun refreshPortrait(

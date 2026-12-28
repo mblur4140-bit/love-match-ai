@@ -21,10 +21,10 @@ class NbtiLifeContextBankTest {
         requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(scores, domains, answers))
 
     @Test fun bankHasDistinctStableQuestionIdsAndThreeDifferentContextsPerFacet() {
-        assertEquals(24, Facet.values().size)
-        assertEquals(72, questions.size)
-        assertEquals(72, questions.map { it.id }.distinct().size)
-        assertEquals(72, questions.map { it.prompt }.distinct().size)
+        assertEquals(36, Facet.values().size)
+        assertEquals(108, questions.size)
+        assertEquals(108, questions.map { it.id }.distinct().size)
+        assertEquals(108, questions.map { it.prompt }.distinct().size)
         assertTrue(questions.groupBy { it.facet }.values.all { it.size == 3 && it.map { q -> q.context }.distinct().size == 3 })
         assertEquals(listOf(0, 1, 2, 3, null), NbtiLifeContextBank.choices.map { it.score })
         assertEquals(80, baseBank.size)
@@ -113,15 +113,17 @@ class NbtiLifeContextBankTest {
     }
 
     @Test fun blocksCoverAllItemsAndPreserveV1Ids() {
-        assertEquals(2, NbtiLifeContextBank.VERSION)
+        assertEquals(3, NbtiLifeContextBank.VERSION)
         val blocks = NbtiLifeContextBank.blocks
-        assertEquals(4, blocks.size)
+        assertEquals(6, blocks.size)
         assertEquals(questions.indices.toList(), blocks.flatMap { it.start until it.endExclusive })
         assertTrue(blocks.all { it.endExclusive - it.start == 18 })
         assertEquals("NLC-NARRATIVE-01", questions[0].id)
         assertEquals("NLC-FLEXIBILITY-03", questions[35].id)
         assertEquals("NLC-ROUTINE-01", questions[36].id)
-        assertEquals("NLC-ACHIEVEMENT-03", questions.last().id)
+        assertEquals("NLC-ACHIEVEMENT-03", questions[71].id)
+        assertEquals("NLC-VALUE_CONSISTENCY-01", questions[72].id)
+        assertEquals("NLC-SELF_CORRECTION-03", questions.last().id)
         assertNull(NbtiLifeContextBank.blockFor(-1))
         assertNull(NbtiLifeContextBank.blockFor(questions.size))
     }
@@ -167,6 +169,91 @@ class NbtiLifeContextBankTest {
         assertTrue(results[0].body.contains("일에 손을 대는 시점은 예정과 달라질 수 있지만"))
         assertFalse(results[0].body.contains("새로운 과제의 큰 방향을 잡은 뒤 실제로 시작하며"))
         assertFalse(generate(fixture(Facet.AUTONOMY to 3, Facet.ACHIEVEMENT to 1))[6].body.contains("실제 시작하는 시점"))
+    }
+
+    @Test fun v3PairsProduceFiveDifferentDirectionsAndDoNotInventMissingEvidence() {
+        val pairs = listOf(
+            Triple(Facet.VALUE_CONSISTENCY, Facet.VALUE_REASSESS, 0),
+            Triple(Facet.TRUST_GRANT, Facet.TRUST_CHECK, 2),
+            Triple(Facet.SHARED_TIME, Facet.PRIVATE_TIME, 3),
+            Triple(Facet.PROMISE_TRACK, Facet.PROMISE_UPDATE, 4),
+            Triple(Facet.PRESSURE_PLAN, Facet.PRESSURE_PAUSE, 5),
+            Triple(Facet.SELF_RECOGNITION, Facet.SELF_CORRECTION, 6)
+        )
+        val baseline = generate()
+        for ((a,b,index) in pairs) {
+            val mixed = fixture(a to 3, b to 2).toMutableMap()
+            mixed[questions.first { it.facet == a }.id] = 0
+            val inputs = listOf(fixture(a to 3,b to 3), fixture(a to 3,b to 0),
+                fixture(a to 0,b to 3), fixture(a to 0,b to 0), mixed)
+            val bodies = inputs.map { input ->
+                val actual = generate(input)
+                assertEquals(baseline[0].paragraphs.first(), actual[0].paragraphs.first())
+                for (other in baseline.indices.filter { it != index }) assertEquals(baseline[other], actual[other])
+                assertTrue(actual[index].body.contains(a.label + " "))
+                assertTrue(actual[index].body.contains(b.label + " "))
+                assertNotEquals(baseline[index], actual[index])
+                actual[index].body
+            }
+            assertEquals(5, bodies.distinct().size)
+            assertTrue(bodies.last().contains("상황에 따른 차이"))
+            assertEquals(baseline, generate(fixture(a to 3)))
+            assertEquals(baseline, generate(fixture(b to 0)))
+            val unknown = fixture(a to 3,b to 3).toMutableMap()
+            unknown[questions.first { it.facet == b }.id] = null
+            assertEquals(baseline, generate(unknown))
+        }
+    }
+
+    @Test fun v3SelfEvaluationAndMotivationSynthesisKeepsExistingEvidence() {
+        val motivation = fixture(Facet.AUTONOMY to 1, Facet.ACHIEVEMENT to 3)
+        val self = fixture(Facet.SELF_RECOGNITION to 0, Facet.SELF_CORRECTION to 3)
+        val without = generate(motivation)
+        val with = generate(motivation + self)
+        assertEquals(without.take(6), with.take(6))
+        assertTrue(with[6].body.contains("진척과 완료에서 얻는 동기 100%"))
+        assertTrue(with[6].body.contains("자신의 잘한 점 알아차리기 0%"))
+        assertTrue(with[6].body.contains("눈에 보이는 진척에서 의욕을 얻는 모습과 자신의 잘한 점을 알아차리는 행동 사이에 차이가 있습니다."))
+        assertFalse(generate(self)[6].body.contains("눈에 보이는 진척에서"))
+    }
+
+    @Test fun v3TrustAndEarlierRelationshipEvidenceBothRemainVisible() {
+        val prior = fixture(Facet.CONSIDERATION to 3, Facet.ASSERTION to 0, Facet.HELP_OFFER to 3, Facet.HELP_SEEK to 0)
+        val added = fixture(Facet.TRUST_GRANT to 3, Facet.TRUST_CHECK to 3)
+        val oldText = generate(prior)[2].body
+        val newText = generate(prior + added)[2].body
+        assertTrue(newText.startsWith(oldText))
+        assertTrue(newText.contains("작은 신뢰 먼저 건네기 100%"))
+        assertTrue(newText.contains("신뢰의 근거 확인하기 100%"))
+    }
+
+    @Test fun exportV3ContextCounterfactualSample() {
+        val profile = fixture(
+            Facet.NARRATIVE to 3, Facet.MEANING to 2, Facet.INTEREST to 3,
+            Facet.CONSIDERATION to 3, Facet.ASSERTION to 1, Facet.RECOVERY to 3,
+            Facet.ADAPTATION to 2, Facet.DELIBERATION to 3, Facet.TRIAL to 0,
+            Facet.FEELING to 3, Facet.EXPRESSION to 1, Facet.FLEXIBILITY to 3,
+            Facet.ROUTINE to 1, Facet.NOVELTY to 3, Facet.HELP_OFFER to 3, Facet.HELP_SEEK to 0,
+            Facet.SOCIAL_START to 0, Facet.CLOSE_DISCLOSURE to 3, Facet.TASK_START to 0,
+            Facet.FOLLOW_THROUGH to 3, Facet.EVENT_REVISIT to 3, Facet.REPAIR to 0,
+            Facet.AUTONOMY to 3, Facet.ACHIEVEMENT to 1,
+            Facet.VALUE_CONSISTENCY to 3, Facet.VALUE_REASSESS to 2,
+            Facet.TRUST_GRANT to 0, Facet.TRUST_CHECK to 3,
+            Facet.SHARED_TIME to 3, Facet.PRIVATE_TIME to 3,
+            Facet.PRESSURE_PLAN to 3, Facet.PRESSURE_PAUSE to 0,
+            Facet.PROMISE_TRACK to 3, Facet.PROMISE_UPDATE to 0,
+            Facet.SELF_RECOGNITION to 0, Facet.SELF_CORRECTION to 3
+        )
+        val opposite = profile.mapValues { (_, v) -> v?.let { 3 - it } }
+        val encoder = java.util.Base64.getEncoder()
+        listOf("LIFE_V3" to generate(profile), "LIFE_V3_COUNTER" to generate(opposite)).forEach { (kind, rows) ->
+            rows.forEachIndexed { index, row ->
+                row.paragraphs.forEachIndexed { paragraph, body ->
+                    val encoded = encoder.encodeToString(body.toByteArray(Charsets.UTF_8))
+                    println("NBTI_AUDIT_V1|$kind|${index + 1}|${paragraph + 1}|$encoded")
+                }
+            }
+        }
     }
 
     @Test fun exportV2FullContextCounterfactualSample() {

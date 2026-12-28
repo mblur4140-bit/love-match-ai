@@ -25186,3 +25186,20 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/CURRENT_WORK_STATE.md`: 00bd1fa3565b65685410a21e60d5c494ab44a5ee → 90cf43c16c8ca69d6a8805b4d564f0e8e413b246
   - `docs/WORK_LOG.md`: 직전 blob 29931b9bbc2113130df57eb15a23df25cd5fd976 끝에 본 항목만 append.
 - 새로운 SHA CI 및 실제 1번 원문 재확인 필요. 실증 타당도, 기기 UI는 별개. APK 없음.
+
+
+## 2026-12-29 08:40:30 KST — 137 NBTI 생활 데이터 v3 / 2026-12-29-nbti-data-depth-01 (작업자 ChatGPT)
+
+- ACTIVE 테스트검사(137) NBTI 전문: 생활 세부 질문은행, 선택형 생활 조사, `NbtiLifeContextBank`, `NbtiLifeContextDepthNarrative.enrich`, `NbtiLifeContextPersonalNarrative.enrich`. 사용자 요청: 이전 24지표/72문항 확장에 이어 3차 가치관·신뢰·친밀감·스트레스 대응·책임감·자기평가 데이터 구축. 12개×3 새로운 맥락 문항, 6쌍×5상태 30개 별도 해석, 동기/실행과 자기평가 교차 3분기. 누적 36지표/108문항/6영역×18, 기존 동적 선택 UI 재사용. 1/3/4/5/6/7번 관련 항목에만 연동. 이전 72개 질문 원문과 ID 유지, 원래 80문항·대표 유형/축·승인 고정 샘플·운영 21개·저장/광고 불변. 137 메모리 내 실험용 자기보고 위치.
+- 기준 `4d9282ad8677d1cecee32d16b0192a834b8705e5`, 정확한 diff (기존 신규 Git blob):
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextBank.kt`: 6a068abe09d56bcd770366595233b21e6cd13522 → a8968ed4853b2ff41a80eee473528cdf1773082d
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextDepthNarrative.kt`: 47bef6f79efe75754e046196938d71ec18494611 → 18aac561ffa56fdefd3ea9b25a13ec542bb1cf9c
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextPersonalNarrative.kt`: 신규 → 49857587c00110587af515e368d4b87067c5175d
+  - `app/src/test/java/com/lovematchai/NbtiLifeContextBankTest.kt`: 1b3e2daefd3559c096e02c3122addfcfe8e277b2 → 337a57e9eee2364473090d40d072d6d4bfc7844a
+  - `docs/RESUME.md`: 077397bfc35b2ea3ccca95b70729b5c69c08abde → 6908a11cb2586d30deb28e85c2c21d7a4fc55531
+  - `docs/CURRENT_WORK_STATE.md`: 90cf43c16c8ca69d6a8805b4d564f0e8e413b246 → a169fe761a0b6d8c1ad5b1f98e9fc59f64b85e1f
+  - `docs/MENU_USAGE_STATUS.md`: 7cfc1bfdf32b350b315c8c4e52267d6314873930 → 1179cd3cc7eddcc14beceba9ca36790a84aa416a
+  - `docs/APP_PAGE_MODULE_MAP.md`: bb6979e567503f8ec4880adc8c16aefcd097c263 → eb7860538cc12b4cc20a56d8d54fef55162eef9e
+  - `docs/REPORT_DESIGN_RULES.md`: 62c17de7373989ee54d3d0cd6792b0a16622135d → df5d941b99cdc3fe05a8e4ca5e8bb7f7a224bf56
+  - `docs/WORK_LOG.md`: 직전 blob c21b14c4e422b620ab3736c161c5cfff75ca3b9d에 이 항목만 append.
+- 직전 정확 SHA CI 52409169236 completed/success, job 162116613347, BUILD SUCCESSFUL 2m22s, 168마커 및 1번 직접 근거 출력 확인. 정적: 새 108 고유 ID, 36지표×3, 앞 72문항 동일. 새 JUnit 6영역·6쌍 5방향/결측/이전 근거와 대상 격리, 자기평가 교차 근거, 1,000 프로필 회귀 확장 및 LIFE_V3/LIFE_V3_COUNTER 추출 추가. 새 SHA CI·원문 및 실기기/실증 타당도는 별개 확인 필요. APK 없음.
