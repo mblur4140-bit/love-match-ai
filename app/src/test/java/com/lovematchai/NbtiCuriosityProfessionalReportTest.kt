@@ -113,6 +113,22 @@ class NbtiCuriosityProfessionalReportTest {
         assertTrue(listOf(plan,action,wait,situational).all { it.contains("행동 속도") })
     }
 
+    @Test fun questionFiveMixedScenesNeverDescribeAChoiceWithZeroEvidence() {
+        val scores = signals(-1.0, -1.0, -1.0, 0.0).toMutableMap()
+        listOf(61,65,70).forEach { scores["NBTI-$it"] = 1.0 }
+        listOf(69,78).forEach { scores["NBTI-$it"] = -1.0 }
+        val row = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(scores, domains))[4]
+        assertTrue(row.paragraphs.first().contains("추가 정보 기다리기 0개"))
+        assertTrue(row.paragraphs[1].contains("목표와 순서를 먼저"))
+        assertTrue(row.paragraphs[1].contains("진행하면서 세부 방법"))
+        assertFalse(row.paragraphs[1].contains("기다"))
+        val balanced = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(
+            signals(-1.0,-1.0,-1.0,0.0), domains))[4]
+        assertFalse(balanced.paragraphs[1].contains("다른 일은 진행하면서"))
+        assertFalse(balanced.paragraphs[1].contains("기다"))
+        assertTrue(balanced.paragraphs[1].contains("일의 성격에 맞춰"))
+    }
+
     @Test fun questionSixUsesIndependentInformationAndDecisionContextContrastNotQ4OrQ5() {
         val base = signals(-1.0, -1.0, -1.0, -1.0)
         fun rows(scores: Map<String,Double>) = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(scores, domains))

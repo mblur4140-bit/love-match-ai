@@ -25221,3 +25221,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_DESIGN_RULES.md`: df5d941b99cdc3fe05a8e4ca5e8bb7f7a224bf56 → f71787a0d7c4b1ff9a79d4fcb008febbf86e9561
   - `docs/WORK_LOG.md`: 직전 31034bbcf44ee280aebbf2b85ec820ae2d02ed78 끝에 이 항목만 append.
 - 새 소스 CI 및 새 Q5/Q6 출력 검증 전, 실기기·실증 타당도 별개. 중간 APK 없음. 다음 접속 바로 행동은 RESUME 및 CURRENT_WORK_STATE 최신 절: 정확 SHA CI/원문 확인; 사용자 지시 전 4차 확장 금지.
+
+
+## 2026-12-29 08:58:25 KST — 137 NBTI 5·6번 실제 원문 확인 및 혼합 응답 0회 장면 제거 (작업자 ChatGPT)
+
+- ACTIVE 테스트검사(137) NBTI 전문 `NbtiCuriosityProfessionalReport.fromVerifiedSignals` Q5 및 회귀 테스트. 사용자 지시 5·6번 지금 수정, 4차 확장 보류·재개 기록. 기준 `8c0a68b549fdbed9040326b973b76668cfd8a662` CI 52412263781 completed/success(job 162126976572, BUILD SUCCESSFUL 1m42s), 243마커 확인. ACTUAL-05 준비/조정/대기/상황별 3/2/0/2회, ACTUAL-06 도구·이동 N69%, 이야기·기억 N75% 공통점으로 Q5 계획 반복 제거. LIFE_V3 및 반대 출력 Q5/6 직접 근거와 각 5문단 확인. 실제 0회 대기 범주에도 혼합 예시가 들어가는 잔여 결함 발견; 실제 범주 선택 수가 1 이상일 때만 문장 사용하도록 수정하고 0회 및 전부 상황별 회귀 테스트 추가. 36지표·108문항·80문항·627자 샘플 유지, 저장·광고·운영 보고서 불변.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`: e702e2af9150ff197a0ce8aa4d7b32ebd65d53cf → 8ef54bc9ece18f2b96cb1c3b3cc18133da4f91ac
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: 8736e209f9d16e3c3e50a02aa3d8be43f6a0c158 → b720351c4fad933c532d359a9de73d8c6aa2f9d8
+  - `docs/RESUME.md`: 3e638e0d1b245a4eab292e13feaa96d959c19200 → 055c83d864fa83c87675a52bf3b1c1ba82f2fb7f
+  - `docs/CURRENT_WORK_STATE.md`: 93ad371447e382da6360797086dde97db7aafdcf → c8191943458d99170e98d77ab85a6318ba4d60f3
+  - `docs/WORK_LOG.md`: 직전 blob 74304e7bc4748b0be44a898f6c8f6203de5fa7ce 끝에 이 항목만 append.
+- 신규 SHA CI·원문 재검증 전, 실제 기기 및 실증 타당도 별개. 중간 APK 없음. 다음 접속은 RESUME 최신 절 참조.

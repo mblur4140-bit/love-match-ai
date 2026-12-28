@@ -206,7 +206,12 @@ internal object NbtiCuriosityProfessionalReport {
             }
             else -> {
                 q5Lead = "당신은 모든 상황에서 생각이나 행동 중 한 가지를 먼저 택하기보다 준비 방식을 달리하는 편입니다."
-                q5Scene = "어떤 과제는 순서를 먼저 정하고, 방향이 바뀔 수 있는 일은 진행하면서 조정하거나 정보가 모일 때까지 기다릴 수 있습니다. 결정의 종류에 따라 선택하는 준비 방식에 차이가 있습니다."
+                val scenes = mutableListOf<String>()
+                if (planFirst > 0) scenes += "어떤 과제에서는 목표와 순서를 먼저 정합니다."
+                if (adjustWhileDoing > 0) scenes += "다른 일은 진행하면서 세부 방법을 조정하는 쪽을 택합니다."
+                if (waitForInformation > 0) scenes += "선택을 확정하기 전에 필요한 정보가 더 모이기를 기다리는 장면도 있습니다."
+                if (situational > 0) scenes += "일의 성격에 맞춰 미리 정할 부분과 열어 둘 부분을 나누는 모습도 있습니다."
+                q5Scene = scenes.joinToString(" ")
                 q5Insight = "현재 정보는 일을 준비하는 선호를 설명하며 실제 행동 속도는 직접 측정하지 않습니다. 숙고와 작은 시도에 대한 생활 응답이 있으면 생각과 행동 중 무엇이 먼저인지 더 구체적으로 알 수 있습니다."
             }
         }
