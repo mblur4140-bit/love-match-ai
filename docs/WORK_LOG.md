@@ -25135,3 +25135,23 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-29 08:13:38 KST — NBTI 신규 리포트 데이터 보강 묶음 시작
 
 - 작업자 ChatGPT. 앱 페이지 N/A(작업 상태), 모듈 137 생활 맥락 보강. 사용자 요청: 승인한 질문은행·데이터·추론·이야기형 리포트 계획 착수. 기준 커밋 `c0e5125ce33acfbb85ffdfa7d3e48d8a48812646` CI 52405227228 completed/success, 46개 마커 및 NBTI-01 실제 출력 확인. 정확한 diff: `docs/CURRENT_WORK_STATE.md` 첫 절 앞 최신 묶음 포인터 삽입, `docs/WORK_LOG.md` 끝에 본 항목만 append. 12지표/36문항 첫 묶음 선언, 기존 80문항·채점·데이터 불변, 아직 새 소스 수정 없음.
+
+
+## 2026-12-29 08:19:39 KST — 137 NBTI 1차 생활 데이터 보강과 상세 서사 연결
+
+- 작업자 ChatGPT, 앱 페이지 테스트검사(137) NBTI 전문 탭; 대형 모듈 생활 맥락 분석 및 시험 설문, 세부 `NbtiLifeContextBank`, `NbtiLifeContextNarrative`, `NbtiActualProfessionalReport`, `NbtiLifeContextSurvey`, `fromVerifiedSignals`. 사용자 요청: 질문은행/분석 데이터부터 보강하여 생활 속 모습을 풍부하게 추론하는 신규 리포트 최우선 계획 시작. 12개 직접 측정 facet, 36개 서로 다른 맥락 문항, 빈도 범위와 모름/결측/상충 분기, 3개 유효 근거, 25개 명시 조합 이야기 및 혼합 분기, 질문별 반사실 감사. 기존 80개/네 글자 점수·고정 샘플·다른 20개·저장/광고 정책 보호. 메모리 내 보강 응답, 화면 이탈 시 초기화.
+- 기준 `4071c738d3523505c44f10635b1fdf80616cdf79`; 정확한 diff(기존/신규 Git blob, 신규 파일 App page 헤더 포함):
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`: 9ed082cc24759ed1f86a3d0a60e810a3fd626060 → 49e30c5311795a272149ab34fe7b308c960783d9
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: 7bc4baf5009fd1afc4058301ce46069925b90c63 → b15b85b8468a856be3e6ecc145f2c134c3c78d02
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextBank.kt`: 신규 → 80a43fdbbdab97ab4b487c04655911affe0abb27
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextNarrative.kt`: 신규 → 21590286c95e05a5b99cb2233826c0fea9f14343
+  - `app/src/test/java/com/lovematchai/NbtiLifeContextBankTest.kt`: 신규 → 36abe1c89aaa0faf0df1c67140ad2309ebf02ed0
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: 9b50c2d7ec7d1755b97b9d4c8b38b8b8a3179c05 → a0f957692d9f79b0ceff9c3187058d026f62fa0c
+  - `docs/REPORT_DESIGN_RULES.md`: 5bd6467aa32e373dc885aa8600c36ff70e203660 → d565c5d7c42595f8624437c43f84e247c4d71bc6
+  - `docs/MENU_USAGE_STATUS.md`: 635c00b1b49d2072d7a3e816cfe25c7f99c4f765 → 1c5d3007d4cd97623f403ca6ffe50695e1129907
+  - `docs/APP_PAGE_MODULE_MAP.md`: fed2af93ce205433c56656d30438c636d0ee66ef → 67e9788517ccdf2038f71410306d5720483ff5d8
+  - `docs/MASTER_WORK_PLAN.md`: 3061e51c43873f5c79996e7f73c53a95efc5935e → 9cb8c4e77449abaa3b9d79794fa1e3e11296c126
+  - `docs/CURRENT_WORK_STATE.md`: 56f8c4b33b8ae414a26ac7be1e57f2b26666c5a0 → fbb85aa14007469ce535eeae6eba4cb3cba6cac4
+  - `docs/RESUME.md`: 0e22643816424803f1b2e0a95c0158bdcc3a8708 → b9b124c1e49633432ae5e1de1d5948b2225a4acb
+  - `docs/WORK_LOG.md`: 직전 blob 273cb59fee2f4dd50444f253952a3ae2de81d0a4 끝에 본 항목만 append. 이전 로그 유지. 새 파일 UI/비UI 모듈 매핑과 MASTER_WORK_PLAN 기록 포함.
+- 검증: 36개 고유 ID 및 문항, 3개 맥락×12개, 기존 80문항 및 목표 데이터 무변경 확인. 1,000개 합성 프로필 검증과 기존 보관 기록 검증 회귀를 추가했지만 새 단위 테스트는 아직 미실행. 직전 코드 CI 52405227228 성공/원문 마커 46개 확인; 새 HEAD CI·실기기·실증 타당도 미확인. APK 미생성.

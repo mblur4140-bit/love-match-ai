@@ -790,3 +790,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 세부 모듈 | 경계 |
 |---|---|---|---|
 | 테스트검사(137) | NBTI 실제 전문 분석·목표 대비 | `NbtiActualProfessionalReport` (`AssessmentReportTestMenu.kt`), `NbtiCuriosityProfessionalReport` (`app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`), `NbtiCuriosityProfessionalReportTest` | 기존 실제 저장된 NBTI 80개 응답의 읽기 전용 검증 및 7개 시험 문단 생성. 실제 본문과 가상 목표 길이 표시. 전문 탭만, 미확인 원본에는 새 응답 생성 없음. 기존 엔진/보관함/일반 탭/20개 검사 불변. |
+
+
+## 테스트검사 (137) — NBTI 생활 맥락 데이터 시험
+
+| 앱 페이지 | 대형 기능 모듈 | 세부 모듈/파일 | 진입 및 경계 |
+|---|---|---|---|
+| 테스트검사(137) NBTI 전문 탭 | 12개 세부 지표·36개 생활 문항과 독립 서술 | `NbtiLifeContextSurvey`, `NbtiLifeContextBank`, `NbtiLifeContextNarrative`, `NbtiCuriosityProfessionalReport.generate`; `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `NbtiLifeContextBank.kt`, `NbtiLifeContextNarrative.kt`, `NbtiCuriosityProfessionalReport.kt` | 기존 실제 저장 80개 응답 검증 성공 시 선택 보강 설문. 메모리 상태만 유지, 미응답 제외. 기존 21개·일반 탭·저장·스키마·광고 불변. |

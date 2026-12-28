@@ -1,0 +1,131 @@
+// App page: N/A — 테스트검사(137) 생활 지표 및 서술 검증
+package com.lovematchai
+
+import com.lovematchai.NbtiLifeContextBank.Facet
+import com.lovematchai.NbtiLifeContextBank.Level
+import org.junit.Assert.*
+import org.junit.Test
+import kotlin.random.Random
+
+class NbtiLifeContextBankTest {
+    private val questions = NbtiLifeContextBank.questions
+    private val baseBank = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+    private val domains = baseBank.associate { it.id to it.domain }
+    private val base = baseBank.associate { it.id to if (it.domain == "JP") -0.5 else -1.0 }
+
+    private fun fixture(vararg values: Pair<Facet, Int>): Map<String, Int?> {
+        val selected = values.toMap()
+        return questions.filter { it.facet in selected }.associate { it.id to selected[it.facet] }
+    }
+    private fun generate(answers: Map<String, Int?> = emptyMap(), scores: Map<String, Double> = base) =
+        requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(scores, domains, answers))
+
+    @Test fun bankHasDistinctStableQuestionIdsAndThreeDifferentContextsPerFacet() {
+        assertEquals(12, Facet.values().size)
+        assertEquals(36, questions.size)
+        assertEquals(36, questions.map { it.id }.distinct().size)
+        assertEquals(36, questions.map { it.prompt }.distinct().size)
+        assertTrue(questions.groupBy { it.facet }.values.all { it.size == 3 && it.map { q -> q.context }.distinct().size == 3 })
+        assertEquals(listOf(0, 1, 2, 3, null), NbtiLifeContextBank.choices.map { it.score })
+        assertEquals(80, baseBank.size)
+    }
+
+    @Test fun threeValidAnswersAreRequiredAndUnknownIsNotZero() {
+        val items = questions.filter { it.facet == Facet.DELIBERATION }
+        val partial = mapOf(items[0].id to 3, items[1].id to 3, items[2].id to null)
+        assertFalse(requireNotNull(NbtiLifeContextBank.analyze(partial)).containsKey(Facet.DELIBERATION))
+        assertEquals(generate(), generate(partial))
+        assertNull(NbtiLifeContextBank.analyze(mapOf("unknown-id" to 3)))
+        assertNull(NbtiLifeContextBank.analyze(mapOf(items[0].id to 4)))
+        assertEquals(generate(), generate(mapOf("unknown-id" to 3)))
+    }
+
+    @Test fun frequencyScoringAndOppositeExtremesDoNotInventAStableDirection() {
+        val items = questions.filter { it.facet == Facet.FEELING }
+        fun score(a: Int, b: Int, c: Int) = requireNotNull(NbtiLifeContextBank.analyze(
+            mapOf(items[0].id to a, items[1].id to b, items[2].id to c)
+        ))[Facet.FEELING]!!
+        assertEquals(100, score(3,3,3).percent)
+        assertEquals(Level.HIGH, score(3,2,2).level)
+        assertEquals(0, score(0,0,0).percent)
+        assertEquals(Level.LOW, score(0,1,1).level)
+        assertEquals(Level.MIXED, score(3,3,0).level)
+        assertEquals(Level.MIXED, score(0,0,3).level)
+    }
+
+    @Test fun sameTypeDifferentDirectBehaviorAnswersChangeTheRightQuestions() {
+        val first = generate(fixture(Facet.DELIBERATION to 3, Facet.TRIAL to 0,
+            Facet.FEELING to 3, Facet.EXPRESSION to 0, Facet.CONSIDERATION to 3, Facet.ASSERTION to 0))
+        val second = generate(fixture(Facet.DELIBERATION to 0, Facet.TRIAL to 3,
+            Facet.FEELING to 0, Facet.EXPRESSION to 3, Facet.CONSIDERATION to 0, Facet.ASSERTION to 3))
+        assertEquals(first[0].paragraphs.first(), second[0].paragraphs.first())
+        assertEquals(generate()[0], first[0])
+        assertEquals(generate()[1], first[1])
+        assertNotEquals(first[2].body, second[2].body)
+        assertTrue(first[2].body.contains("상대 입장 확인 100%"))
+        assertTrue(first[2].body.contains("자기 의견 표현 0%"))
+        assertTrue(first[4].body.startsWith("당신은 행동하기 전에 생각을 정리"))
+        assertTrue(second[4].body.startsWith("당신은 작게 행동해 보고"))
+        assertTrue(first[5].body.contains("간격"))
+        assertTrue(second[5].body.contains("표현 빈도"))
+        assertFalse(first[5].body.contains("일정을 준비할 때와 변화"))
+    }
+
+    @Test fun imaginationInterestAndPublicPrivateEvidenceChangeSeparateSections() {
+        val a = generate(fixture(Facet.NARRATIVE to 3, Facet.MEANING to 3, Facet.INTEREST to 3,
+            Facet.RECOVERY to 3, Facet.ADAPTATION to 3, Facet.FLEXIBILITY to 3))
+        val b = generate(fixture(Facet.NARRATIVE to 0, Facet.MEANING to 0, Facet.INTEREST to 0,
+            Facet.RECOVERY to 0, Facet.ADAPTATION to 0, Facet.FLEXIBILITY to 0))
+        assertEquals(a[0].paragraphs.first(), b[0].paragraphs.first())
+        assertTrue(a[0].body.contains("퇴근길"))
+        assertTrue(a[0].body.contains("흥미 기반 자발적 탐색 100%"))
+        assertTrue(b[0].body.contains("흥미 기반 자발적 탐색 0%"))
+        assertNotEquals(a[1].body, b[1].body)
+        assertNotEquals(a[3].body, b[3].body)
+        assertEquals(a[4], b[4])
+        assertEquals(a[5], b[5])
+    }
+
+    @Test fun oneThousandSyntheticProfilesKeepTypeAndNeverFabricateMissingScores() {
+        val r = Random(137)
+        val targets = listOf(null, 0, 1, 2, 3)
+        repeat(1000) {
+            val scores = baseBank.associate { q -> q.id to r.nextInt(-2, 3).toDouble() }
+            val baseline = generate(scores = scores)
+            val answers = questions.associate { q -> q.id to targets[r.nextInt(targets.size)] }
+            val findings = requireNotNull(NbtiLifeContextBank.analyze(answers))
+            val rows = generate(answers, scores)
+            assertEquals(7, rows.size)
+            assertEquals(baseline.map { it.questionId }, rows.map { it.questionId })
+            assertEquals(baseline[0].paragraphs.first(), rows[0].paragraphs.first())
+            assertTrue(rows.all { row -> row.paragraphs.all { it.isNotBlank() } })
+            val full = rows.joinToString("\n") { it.body }
+            for (facet in Facet.values()) {
+                val numeric = Regex(Regex.escape(facet.label) + " (\\d+)%").findAll(full).map { m -> m.groupValues[1].toInt() }.toList()
+                val actual = findings[facet]
+                if (actual == null) assertTrue(numeric.isEmpty())
+                else assertTrue(numeric.all { n -> n == actual.percent })
+            }
+        }
+    }
+
+    @Test fun exportLifeContextCounterfactualSample() {
+        val profile = fixture(
+            Facet.NARRATIVE to 3, Facet.MEANING to 2, Facet.INTEREST to 3,
+            Facet.CONSIDERATION to 3, Facet.ASSERTION to 1,
+            Facet.RECOVERY to 3, Facet.ADAPTATION to 2,
+            Facet.DELIBERATION to 3, Facet.TRIAL to 0, Facet.FEELING to 3, Facet.EXPRESSION to 1,
+            Facet.FLEXIBILITY to 3
+        )
+        val opposite = profile.mapValues { (_, v) -> v?.let { 3 - it } }
+        val encoder = java.util.Base64.getEncoder()
+        listOf("LIFE" to generate(profile), "LIFE_COUNTER" to generate(opposite)).forEach { (kind, rows) ->
+            rows.forEachIndexed { index, row ->
+                row.paragraphs.forEachIndexed { paragraph, text ->
+                    val encoded = encoder.encodeToString(text.toByteArray(Charsets.UTF_8))
+                    println("NBTI_AUDIT_V1|$kind|${index + 1}|${paragraph + 1}|$encoded")
+                }
+            }
+        }
+    }
+}

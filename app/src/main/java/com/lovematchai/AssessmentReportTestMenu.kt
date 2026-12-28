@@ -175,7 +175,16 @@ private fun ProfessionalSampleReportGoal(area: CuriosityReportArea) {
 @Composable
 private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
     val n = NeonAssessmentDesign
-    val actual = remember(report) { NbtiCuriosityProfessionalReport.generate(report) }
+    val baseline = remember(report) { NbtiCuriosityProfessionalReport.generate(report) }
+    val questionCount = NbtiLifeContextBank.questions.size
+    // Deliberately memory-only: the supplement belongs to the active trial view, not the archive.
+    var lifeAnswers by remember(report.id) { mutableStateOf<Map<String, Int?>>(emptyMap()) }
+    var lifeStep by remember(report.id) { mutableIntStateOf(-1) }
+    val actual = remember(report, lifeAnswers, lifeStep) {
+        if (lifeStep == questionCount && baseline != null)
+            NbtiCuriosityProfessionalReport.generate(report, lifeAnswers)
+        else baseline
+    }
     NeonPanel(accent = n.cyan) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("NBTI 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
@@ -187,6 +196,24 @@ private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area:
             } else {
                 Text("비율은 -2~2의 실제 선호 평균을 0~100의 상대적 축 위치로 환산한 값이며 인구 백분위나 유형 확률이 아닙니다.",
                     color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                NbtiLifeContextSurvey(
+                    step = lifeStep,
+                    answers = lifeAnswers,
+                    onStart = { lifeAnswers = emptyMap(); lifeStep = 0 },
+                    onAnswer = { answer ->
+                        val question = NbtiLifeContextBank.questions.getOrNull(lifeStep)
+                        if (question != null) {
+                            lifeAnswers = lifeAnswers + (question.id to answer)
+                            lifeStep += 1
+                        }
+                    },
+                    onPrevious = { if (lifeStep > 0) lifeStep -= 1 },
+                    onCancel = { lifeAnswers = emptyMap(); lifeStep = -1 }
+                )
+                if (lifeStep == questionCount) {
+                    Text("생활 지표 비율은 36개 보강 문항의 0~3 빈도 척도 위치입니다. 3개 유효 답이 있는 지표만 사용하며, 타인이 평가한 점수나 진단 기준은 아닙니다.",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                }
                 val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
                 actual.forEachIndexed { index, item ->
                     val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
@@ -203,6 +230,68 @@ private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area:
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+/** Optional experimental supplement. It does not create a saved assessment or change access. */
+@Composable
+private fun NbtiLifeContextSurvey(
+    step: Int,
+    answers: Map<String, Int?>,
+    onStart: () -> Unit,
+    onAnswer: (Int?) -> Unit,
+    onPrevious: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val n = NeonAssessmentDesign
+    val questions = NbtiLifeContextBank.questions
+    NeonPanel(accent = n.violet) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("생활 모습 심층 분석", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("12개 세부 지표 · 36개 생활 장면. 네 글자 유형과 별개로 실제 생활 모습을 더 자세히 분석합니다.",
+                color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
+            when {
+                step < 0 -> {
+                    Text("선택 사항입니다. 보강 응답은 이 시험 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
+                    TextButton(onClick = onStart) {
+                        Text("생활 모습 질문 시작", color = n.cyan, fontWeight = FontWeight.Bold)
+                    }
+                }
+                step >= questions.size -> {
+                    val findings = remember(answers) { NbtiLifeContextBank.analyze(answers).orEmpty() }
+                    Text("보강 질문 완료 · ${findings.size}/12개 지표 근거 확보",
+                        color = n.cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("아래 실제 전문 분석에 적용했습니다. 잘 모르는 장면은 점수에 포함하지 않습니다.",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = onPrevious) { Text("마지막 답 수정", color = n.violet) }
+                        TextButton(onClick = onCancel) { Text("보강 응답 지우기", color = n.muted) }
+                    }
+                }
+                else -> {
+                    val question = questions[step]
+                    Text("${step + 1} / ${questions.size} · ${question.facet.area} · ${question.context}",
+                        color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("최근 3개월에 해당 상황이 있었을 때 얼마나 자주 그랬나요?",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    Text(question.prompt, color = n.ink, fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold, lineHeight = 23.sp)
+                    NbtiLifeContextBank.choices.forEach { choice ->
+                        val selected = answers.containsKey(question.id) && answers[question.id] == choice.score
+                        TextButton(onClick = { onAnswer(choice.score) }, modifier = Modifier.fillMaxWidth()) {
+                            Text((if (selected) "✓ " else "") + choice.label,
+                                color = if (selected) n.cyan else n.ink, fontSize = 14.sp)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = onPrevious, enabled = step > 0) { Text("이전 질문", color = n.violet) }
+                        TextButton(onClick = onCancel) { Text("취소", color = n.muted) }
                     }
                 }
             }

@@ -53,7 +53,10 @@ internal object NbtiCuriosityProfessionalReport {
      * A [null] result means that the original current-bank answers cannot be verified.
      * It is not safe to recover them from prose, an old rounded average or fictional goals.
      */
-    fun generate(report: ArchivedAssessmentReport): List<Item>? {
+    fun generate(
+        report: ArchivedAssessmentReport,
+        lifeAnswers: Map<String, Int?> = emptyMap()
+    ): List<Item>? {
         if (report.route != 114 || report.preview || report.sample) return null
         val bank = OneStageQuestionBank.questions(OneStageTestId.NBTI)
         if (report.answered != bank.size || report.total != bank.size ||
@@ -71,11 +74,15 @@ internal object NbtiCuriosityProfessionalReport {
             ) return null
             scores[question.id] = value
         }
-        return fromVerifiedSignals(scores, bank.associate { it.id to it.domain })
+        return fromVerifiedSignals(scores, bank.associate { it.id to it.domain }, lifeAnswers)
     }
 
     /** Kept independently testable without touching local encrypted storage. */
-    internal fun fromVerifiedSignals(scores: Map<String, Double>, domains: Map<String, String>): List<Item>? {
+    internal fun fromVerifiedSignals(
+        scores: Map<String, Double>,
+        domains: Map<String, String>,
+        lifeAnswers: Map<String, Int?> = emptyMap()
+    ): List<Item>? {
         if (scores.keys != domains.keys || scores.values.any { !it.isFinite() || it !in -2.0..2.0 }) return null
         val axes = definitions.map { d ->
             val values = scores.filterKeys { domains[it] == d[0] }.values
@@ -261,7 +268,7 @@ internal object NbtiCuriosityProfessionalReport {
             storytelling == 'N' -> "한 가지 답에 머무르지 않고 다른 가능성을 찾는 시각이 당신의 개성이 될 수 있습니다. 아직 정답이 정해지지 않은 과제나 여러 설명이 가능한 장면에서 생각의 폭을 활용해 보세요."
             else -> "당신의 성격은 네 글자만으로 끝나지 않습니다. 생각을 정리하는 방식, 사람을 대하는 판단 기준, 일을 준비하는 리듬이 만나는 지점에서 자신의 방식이 드러납니다. 그중 편안하게 반복되는 방식을 자신의 자원으로 삼을 수 있습니다."
         }
-        return listOf(
+        val baseline = listOf(
             Item("NBTI-01", listOf(
                 "$typeLead $leading. $portraitCore",
                 portraitThought,
@@ -296,5 +303,6 @@ internal object NbtiCuriosityProfessionalReport {
                 "$axisTip 다음 일주일 동안 편하게 선택했던 순간과 부담이 컸던 순간을 비교해 보세요. 유형 이름보다 실제 경험과 선택이 자신을 더 구체적으로 설명합니다. 이 소견은 자동 생성된 자기이해 해석입니다."
             ))
         )
+        return NbtiLifeContextNarrative.enrich(baseline, lifeAnswers, weakest.key.takeIf { weak.size == 1 })
     }
 }

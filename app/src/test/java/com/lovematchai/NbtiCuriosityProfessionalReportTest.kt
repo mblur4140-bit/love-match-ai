@@ -125,6 +125,17 @@ class NbtiCuriosityProfessionalReportTest {
             listOf(report.answerEvidence.first().copy(interpretedScore = 2.0)) + report.answerEvidence.drop(1))))
     }
 
+    @Test fun supplementalAnswersNeverBypassArchiveVerificationOrChangeTheType() {
+        val report = archive(signals(-1.0, -1.0, -1.0, 0.0))
+        val life = NbtiLifeContextBank.questions.associate { it.id to 3 }
+        val original = requireNotNull(NbtiCuriosityProfessionalReport.generate(report))
+        val enriched = requireNotNull(NbtiCuriosityProfessionalReport.generate(report, life))
+        assertEquals(original[0].paragraphs.first(), enriched[0].paragraphs.first())
+        assertNotEquals(original[4].body, enriched[4].body)
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(sample = true), life))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(answerEvidence = emptyList()), life))
+    }
+
     /** Extract the exact texts from the same generator used by the route-137 screen. */
     @Test fun exportProfessionalComparisonFixture() {
         val profile = signals(-1.0, -1.0, -1.0, 0.0).toMutableMap()
