@@ -1127,8 +1127,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 coreReport = latestLoveReport
                             )
                             1 -> if (Theme2Design.active) Theme2TestHubScreen(
-                                visibility = assessmentVisibility, archive = reportArchive,
-                                onAssessment = { route -> playGameSound(); openTheme2(route) }
+                                visibility = assessmentVisibility, archive = reportArchive, isAdmin = isAdmin,
+                                onAssessment = { route -> playGameSound(); openTheme2(route) },
+                                onReportTest = { playGameSound(); openTheme2(Theme2Routes.REPORT_TEST) }
                             ) else AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion,
                                 onReportReady = { latestLoveReport = it },
                                 onOpenRelationship = { context, level ->

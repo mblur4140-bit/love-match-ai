@@ -24818,3 +24818,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 이유: 기존 preview=true는 테스트 광고 ID만 선택하고 전문판 접근은 원격 광고 정책 확인을 거쳤다. 내부 테스트에서 전문 리포트 화면만 바로 확인하도록 샘플 결과에 한정된 testAccess를 추가했다.
 - 변경 내용: testAccess=true일 때만 해당 세션의 전문판을 열고 광고 로드 및 원격 정책 조회를 건너뛴다. 운영 일반/전문 리포트, 실제 검사, 보관함 접근 규칙은 변경하지 않았다. 요청이 false인 상태에서 testAccess만으로 열리지 않는 회귀 assertion을 추가했다.
 - 기준 HEAD: `ab1971fddafa7374d6becf2c9f3b67784a03c3a3`; 결과 커밋 SHA는 생성 후 확인. 검증: 단위 테스트 추가, CI 실행 대기. APK 및 실기기 검증 미실시.
+
+
+### 2026-12-29 00:53:07 KST — 리포트 엔진 테스트 허브의 구형 진입점 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) 및 legacy 검사 route 1
+- 대형 기능 모듈: 검사 허브 진입 및 22번째 리포트 테스트 메뉴 이동
+- 작은 세부 모듈: `Theme2TestHubScreen(isAdmin, onReportTest)` 호출부 정합성
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`, `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 변경 이유: CI #4475에서 기존 Theme2 route 117 외에 legacy route 1 fallback도 같은 컴포저블을 호출하여 새 필수 인자를 누락한 사실이 확인됨.
+- 변경 내용: legacy route 1 호출에도 관리자 상태와 리포트 테스트 메뉴 콜백을 전달한다. 두 허브 진입 경로의 시그니처를 일치시킨다.
+- 기준 HEAD: `ee1b8bc6434959ac28778b012ed6967f5fa31445`; 이번 수정 커밋 SHA는 생성 후 확인. #4475 컴파일 실패 원인은 재현 로그로 특정됨. #4476 및 후속 CI는 최신 SHA에서 확인한다.
+- APK·실기기 검증 미실시.

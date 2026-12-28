@@ -1908,3 +1908,12 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 변경 파일: `AssessmentReportAdGate.kt`, `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AssessmentReportAdGateTest.kt`, `RESUME.md`, `CURRENT_WORK_STATE.md`, `WORK_LOG.md`.
 - 기존 구현 커밋 `55d44dab57aeb3da1c84ac41079af7a327a9d5ef`의 CI #4475 / 52330073719는 직전 확인 시 in_progress. 이번 보완 커밋의 CI는 새 SHA에서 확인한다.
 - NEXT ACTION: 보완 소스 CI 성공 확인 → 21개 리포트 탭 전환/결과 출력 경로 점검. 실제 Android 화면·APK는 아직 검증/생성하지 않았다.
+
+
+### 15.3. 2026-12-29 00:53:07 KST — CI 컴파일 오류 1건 원인 확인 및 수정
+
+- CI #4475 / 52330073719의 `:app:compileDebugKotlin` 로그에서 MainActivity.kt:1131 구형 route 1 진입점이 변경된 `Theme2TestHubScreen` 시그니처에 필요한 `isAdmin`, `onReportTest` 인자를 전달하지 않는 오류를 확인했다.
+- 신규 Theme2 route 117 호출은 이미 수정됐지만, Theme2 활성 시 legacy route 1 fallback도 같은 허브 컴포저블을 호출한다는 사실을 놓쳤다. 질문/검사 로직 문제가 아니라 호출부 인자 누락이다.
+- 공식 브랜치의 다음 수정에서 legacy 호출부에도 `isAdmin` 및 137번 리포트 테스트 메뉴 콜백을 연결한다. 이 수정 후 새 SHA CI에서 재검증한다.
+- 관련 CI: #4475 실패(컴파일 단계); 전문 리포트 테스트 전용 `testAccess` 보완 커밋 `ee1b8bc6434959ac28778b012ed6967f5fa31445`의 #4476 실행 상태는 별도 재조회 필요.
+- APK 및 실기기 검증 없음. NEXT ACTION: 호출부 수정 커밋 → 최신 SHA CI 전체 단위 테스트 성공 확인.
