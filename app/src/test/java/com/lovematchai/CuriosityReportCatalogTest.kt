@@ -78,4 +78,15 @@ class CuriosityReportCatalogTest {
         assertTrue(first.body.contains("인식(P) 58%"))
         assertTrue(!first.body.contains("INFP 78%"))
     }
+
+    @Test fun professionalNbtiSecondGoalComparesClosestTypesAndContextVariables() {
+        val second = CuriosityProfessionalReportGoals.forRoute(114)[1]
+        assertEquals("NBTI-02", second.questionId)
+        assertTrue(second.body.startsWith("당신에게 가장 가까운 유형은 INFP와 INFJ"))
+        assertTrue(second.body.contains("인식(P) 58%, 판단(J) 42%"))
+        listOf("직업", "관계", "생활환경", "스트레스", "기분").forEach {
+            assertTrue(second.body.contains(it))
+        }
+        assertTrue(second.body.contains("마지막 글자가 바뀔 수 있습니다"))
+    }
 }
