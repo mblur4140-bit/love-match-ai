@@ -103,4 +103,42 @@ class NbtiCuriosityProfessionalReportTest {
         assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(answerEvidence =
             listOf(report.answerEvidence.first().copy(interpretedScore = 2.0)) + report.answerEvidence.drop(1))))
     }
+
+    /** Extract the exact texts from the same generator used by the route-137 screen. */
+    @Test fun exportProfessionalComparisonFixture() {
+        val profile = signals(-1.0, -1.0, -1.0, 0.0).toMutableMap()
+        fun set(ids: List<Int>, value: Double) {
+            ids.forEach { number ->
+                profile["NBTI-${number.toString().padStart(2, '0')}"] = value
+            }
+        }
+        // Synthetic, valid current-bank scores. Context differences are intentional.
+        set(listOf(1, 4, 8), 0.0)
+        set(listOf(3, 13, 16, 17, 20), -2.0)
+        set(listOf(21, 22), 0.0)
+        set(listOf(42, 44, 45, 46, 47, 48, 50, 52), 0.0)
+        set(listOf(61, 65, 67, 68, 70), 1.0)
+        set(listOf(62, 63), -2.0)
+        set(listOf(64, 69, 73, 76, 77, 78, 80), -1.0)
+
+        val actual = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(profile)))
+        val goals = CuriosityProfessionalReportGoals.forRoute(114)
+        assertEquals(7, actual.size)
+        assertEquals(actual.map { it.questionId }, goals.map { it.questionId })
+        assertTrue(actual.first().body.startsWith("당신의 대표 유형은 INFP"))
+        assertTrue(actual[1].body.contains("INFJ"))
+        val encoder = java.util.Base64.getEncoder()
+        fun emit(kind: String, index: Int, paragraph: Int, body: String) {
+            val encoded = encoder.encodeToString(body.toByteArray(Charsets.UTF_8))
+            println("NBTI_AUDIT_V1|$kind|$index|$paragraph|$encoded")
+        }
+        actual.forEachIndexed { index, item ->
+            item.paragraphs.forEachIndexed { paragraph, body ->
+                emit("ACTUAL", index + 1, paragraph + 1, body)
+            }
+            goals[index].body.split("\n\n").forEachIndexed { paragraph, body ->
+                emit("GOAL", index + 1, paragraph + 1, body)
+            }
+        }
+    }
 }
