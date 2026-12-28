@@ -51,5 +51,31 @@ class CuriosityReportCatalogTest {
                 goal.body.length in 135..160
         })
     }
-}
 
+    @Test fun professionalGoalsCoverEveryAreaAndRetainQuestionOrderAndLength() {
+        val catalog = CuriosityReportCatalog.areas
+        assertEquals(147, catalog.sumOf { CuriosityProfessionalReportGoals.forRoute(it.route).size })
+        catalog.forEach { area ->
+            val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
+            assertEquals(7, goals.size)
+            assertEquals(area.questions.map { it.id }, goals.take(6).map { it.questionId })
+            assertEquals(null, goals.last().questionId)
+            goals.forEach { goal ->
+                assertEquals(3, goal.body.split("\n\n").size)
+                assertTrue(goal.body.replace("\n", "").length in 280..320)
+            }
+        }
+        assertTrue(CuriosityProfessionalReportGoals.forRoute(137).isEmpty())
+    }
+
+    @Test fun professionalNbtiFirstGoalLeadsWithValidRepresentativeType() {
+        val first = CuriosityProfessionalReportGoals.forRoute(114).first()
+        assertEquals("NBTI-01", first.questionId)
+        assertTrue(first.body.startsWith("당신의 대표 유형은 INFP"))
+        assertTrue(first.body.contains("내향(I) 78%"))
+        assertTrue(first.body.contains("직관(N) 72%"))
+        assertTrue(first.body.contains("감정(F) 65%"))
+        assertTrue(first.body.contains("인식(P) 58%"))
+        assertTrue(!first.body.contains("INFP 78%"))
+    }
+}

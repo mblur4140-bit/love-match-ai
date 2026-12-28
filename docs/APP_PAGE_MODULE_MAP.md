@@ -776,3 +776,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 | 진입 경로/근거 | 검증 상태 |
 |---|---|---|---|---|---|
 | 테스트검사 (137) | 21개 기존 검사 주제의 6개 질문을 하나의 일반·전문 리포트에 통합하고, NBTI 일반 리포트 하단에 샘플 리포트 목표를 별도 표시 | `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `NbtiSampleReportGoal`, `AssessmentReportContent` | `CuriosityReportCatalog.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt`, `CuriosityReportCatalogTest.kt` | 검사 허브(117) 하단 22번째 카드 → 137 → 21개 주제 카드 → 선택한 주제의 단일 리포트. 6개 질문은 일반·전문 탭에 통합한다. NBTI(114)는 일반 리포트 본문 하단에만 ‘샘플 리포트 목표’를 표시하며 가상 비율은 실제 검사 결과·점수·보관 데이터에 사용하지 않는다. 첫 샘플의 대표 유형 예시(INFP)는 축별 예시 비율과 분리하여 표시한다. 질문별 독립 리포트는 만들지 않는다. 기존 검사 엔진·보관 데이터·전문 광고 정책은 불변. 실제 비샘플·비미리보기 저장 결과가 없으면 6개 질문 목록과 검사 완료 안내만 표시. | 소스 `a177cf372727220f8ee2023fbb2f0398d51de6e6` #4507 success, 확인 HEAD `f1937e37d1831de75ef25f52ad1d77152c25b935` #4508 success. 전체 주제별 설명 및 실제 Android 화면 QA 미완료. |
+
+
+## 테스트검사 (137) — 전문 리포트 목표 임시 비교
+
+| 앱 페이지 | 대형 기능 모듈 | 세부 모듈/파일 | 진입 및 경계 |
+|---|---|---|---|
+| 테스트검사(137) | 전문 리포트 목표 비교 | `ProfessionalSampleReportGoal` (`app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`), `CuriosityProfessionalReportGoals` (`app/src/main/java/com/lovematchai/CuriosityProfessionalReportGoals.kt`), `CuriosityReportCatalogTest` | 저장된 실제 리포트의 전문 탭 하단만. 해당 route의 6개 질문 및 7번째 자동 생성 소견 예시. 가상 수치·유형 명시, 채점/저장 불가. 일반·실제 검사 경로 불변. |

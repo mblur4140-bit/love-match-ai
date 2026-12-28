@@ -86,7 +86,11 @@ private fun CuriosityReportAreaPage(
             val professional = AssessmentReportTabs(connection = connection, resultId = report.id,
                 preview = false, accent = accent)
             AssessmentReportContent(report, professional, area.questions.map { it.title })
-            if (!professional && area.route == 114) NbtiSampleReportGoal()
+            if (professional) {
+                ProfessionalSampleReportGoal(area)
+            } else if (area.route == 114) {
+                NbtiSampleReportGoal()
+            }
         } else {
             NeonPanel(accent = n.cyan) {
                 Text("아직 저장된 검사 결과가 없습니다.", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -129,6 +133,36 @@ private fun NbtiSampleReportGoal() {
                             color = n.cyan, fontSize = 11.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold
                         )
                         Text(goal.body, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Temporary reference, shown only under the saved report's professional tab in route 137. */
+@Composable
+private fun ProfessionalSampleReportGoal(area: CuriosityReportArea) {
+    val n = NeonAssessmentDesign
+    val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
+    if (goals.isEmpty()) return
+    NeonPanel(accent = n.violet) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("완성 리포트 목표", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text("임시 비교용 가상 예시 · 실제 나의 검사 결과가 아닙니다.", color = n.cyan,
+                fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+            Text("아래 유형·지표·비율은 문체와 구성 목표를 보여 주는 가상의 값입니다. 진단이나 인구 평균, 실제 전문가 검토 결과가 아니며 저장·채점에 사용하지 않습니다.",
+                color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+            goals.forEachIndexed { index, goal ->
+                val title = goal.questionId?.let { CuriosityReportCatalog.question(it)?.title }
+                    ?: "전문가 소견 (자동 생성 해석 예시)"
+                NeonPanel(accent = n.violet) {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text("${index + 1}. $title", color = n.ink,
+                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+                        goal.body.split("\n\n").forEach { paragraph ->
+                            Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                        }
                     }
                 }
             }
