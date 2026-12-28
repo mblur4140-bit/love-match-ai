@@ -25050,3 +25050,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/WORK_LOG.md`: 기존 `c8ef474642962d6fe0be3da226aa27ae12af20f8` 보존 후 이 항목만 append.
 - 검증: 소스 `858a53e9f8e9c71867bbf89664438794e1d7908f` Theme 2 validation #4510 / 52384339377 completed/success (job 162032644686, canonical source 및 Kotlin compile/unit tests 성공). 이전 문서 #4509도 성공. 새 문서 커밋 SHA의 CI는 별도 조회한다. 본 커밋은 계획/기록만 변경하며 전체 리포트 전환·APK 패키징·실기기 검증은 수행하지 않았다.
 - NEXT ACTION: 137번 테스트검사에서 NBTI 6개 질문별 기존 측정 근거와 실제 일반·전문 서술/시각 형식을 검증하고, 이후 나머지 20개 영역으로 시험을 확장한다. 성공 확인 후에만 기존 리포트 전환 절차를 진행한다.
+
+
+## 2026-12-29 06:56:07 KST — 137번 전문 리포트 임시 완성 목표 추가
+
+- 작업자: ChatGPT. 앱 페이지: 테스트검사(137). 대형 모듈: 전문 리포트 비교. 세부: CuriosityReportAreaPage/ProfessionalSampleReportGoal, CuriosityProfessionalReportGoals, CuriosityReportCatalogTest.
+- 사용자 요청: 기존 저장 리포트 전문 하단에 21개 검사별 목표 예시를 임시 배치, NBTI 1번은 사용자 유형 우선, 300자 내외 세 단락·지표 비교·쉬운 비유/통찰.
+- 변경 파일: `app/src/main/java/com/lovematchai/CuriosityProfessionalReportGoals.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`, `docs/REPORT_DESIGN_RULES.md`, `docs/APP_PAGE_MODULE_MAP.md`.
+- 기준 커밋 `b8e5298a38cf39c6accbef786bdc5ad80e11ff1f` → 결과 소스 커밋 `8c52f27f45865748b7d4af48f402cff86139958c`. 21개 route마다 기존 질문 ID에 맞는 6개 및 소견 1개(147개); 가상 값 표지 및 전문 탭에만 표시. NBTI 1번 INFP 우선, 네 축 가상 수치. 기존 실제 리포트/일반 샘플/광고 접근·저장·채점 불변. 디자인 규칙 16절과 페이지 모듈 연결 기록.
+- 검증: 생성 데이터 147개/126 질문 ID와 제목/21 소견/3단락/280~313자(개행 제외) 사전 확인; 원격 source exact content 3개와 commit 변경 파일 5개 일치. 기준 CI 52384961510 success. 신설 JUnit 테스트 미실행, 현재 환경 Android/Gradle 없음; 새 HEAD CI 및 실기기 미확인, APK 없음.
+
+## 2026-12-29 06:56:07 KST — 전문 목표 재개 상태 및 메뉴 문서 기록
+
+- 작업자: ChatGPT. 앱 페이지 N/A(작업 상태) 및 테스트검사(137) 문서. 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`.
+- 기준 `8c52f27f45865748b7d4af48f402cff86139958c`; 정확한 변경: CURRENT_WORK_STATE 및 RESUME 제목 뒤 최신 포인터 삽입, MENU_USAGE_STATUS 137 전문 탭 설명 추가, 본 WORK_LOG 두 항목 끝에 append. 이전 기록 유지. 검증은 GitHub 저장 반영 후 해당 HEAD 및 CI 조회, 실제 21개 전환 미실시.

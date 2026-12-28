@@ -6,6 +6,13 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 # RESUME — 빠른 작업 재개
 
+## 최신 재개 포인터 — 2026-12-29 06:56:07 KST
+
+- 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`, 묶음 `2026-12-29-curiosity-report-menu-01`. 확인 기준 HEAD `b8e5298a38cf39c6accbef786bdc5ad80e11ff1f` CI 52384961510 success; 새 소스 `8c52f27f45865748b7d4af48f402cff86139958c`. 최신 HEAD CI 별도 확인 필요.
+- 137번 테스트검사 전문 탭 하단 「완성 리포트 목표」 21개×7개(원본 126 질문+21 소견) 임시 가상 예시. NBTI 1번은 INFP 유형부터 직접 설명. 실제 저장 결과와 구분, 기존 일반/채점/엔진/기록/광고 정책 불변. 문서 규칙 16절, CURRENT_WORK_STATE 최신 포인터 참조.
+- NEXT ACTION: 최신 HEAD의 정확 SHA CI 확인 → 137번 목표와 실제 근거 기반 개인화 서술 비교 개선. 실제 UI/실기기 미검증, 중간 APK 금지. 기존 21개 전환은 시험 성공 확인 후.
+
+
 ## 최신 재개 포인터 — 2026-12-29 06:01:13 KST (이전 기록보다 우선)
 
 - 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`. 현재 묶음: `2026-12-29-curiosity-report-menu-01`.
