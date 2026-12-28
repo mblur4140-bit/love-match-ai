@@ -24632,3 +24632,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ### 2026-12-28 08:45:48 KST — 사용자 추가 메인 홈 고급 벡터 범위 선언
 
 - 작업자: ChatGPT; 앱 페이지: N/A (작업 상태); 대형 모듈: 홈·허브 UI; 작은 세부 모듈: CURRENT_WORK_STATE 14-134 추가 범위. 변경: docs/CURRENT_WORK_STATE.md, docs/WORK_LOG.md 끝 추가. 기준 3c8d331747e0a3b5bb449f29e3c48644ad0eb03e, 사용자 추가 요청으로 기존 대표 카드와 다중 궤도 보존하면서 홈 완료 바를 데이터 기반 회로 셀로 고도화. 새 소스 검증 미착수, APK 없음.
+
+
+### 2026-12-28 09:21:00 KST — 일반·전문 리포트 본문 글자 복사 기능
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과·내 리포트 보관함(11)
+- 대형 기능 모듈: 일반·전문 리포트 읽기 및 텍스트 복사
+- 작은 세부 모듈: `AssessmentReportContent`, `assessmentReportPlainText`, `ProfessionalReportInsightBuilder`, `AssessmentArchiveEvidenceTest.reportCopyContainsOnlyTheSelectedReportTextAndExcludesVisuals`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/test/java/com/lovematchai/AssessmentArchiveEvidenceTest.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/변경: 휴대폰에서 일반·전문 보고서 본문을 글자만 복사할 수 있도록 각 보고서에 “본문 글자 복사” 버튼 추가. 선택된 보고서의 제목·서술·영역별 텍스트·전문 Q&A 텍스트·참고 자료 설명·주의 문구를 순서대로 복사하며 그래프/벡터/아이콘/장식 UI는 제외. 일반/전문 간 본문 혼입 방지.
+- 기준 HEAD: 2cb604f62c1386eb64b7330cda97ef4c6e214f1e; 결과 커밋: 생성 후 기록 예정.
+- 검증: 일반·전문 텍스트 분리 및 시각 요소 제외를 확인하는 단위 테스트 추가. Kotlin CI 미실행, 실제 Android 클립보드/기기 확인 미실시. APK 빌드하지 않음.

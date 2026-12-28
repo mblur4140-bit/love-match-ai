@@ -2,6 +2,9 @@
 package com.lovematchai
 
 import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
+import android.widget.Toast
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
@@ -29,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -399,9 +403,68 @@ internal fun reportDisplayParagraphs(route: Int, title: String, narrative: Strin
     return if (leadingHeader.startsWith("$title\n")) paragraphs.drop(1) else paragraphs
 }
 
+/**
+ * Builds only the readable report copy. Vector graphs, meters, icons and decorative UI
+ * are intentionally excluded; all visible narrative and section text stays in order.
+ */
+internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, professional: Boolean): String {
+    val heading = if (professional) record.professionalHeading else record.generalHeading
+    val narrative = if (professional) record.professionalText else record.generalText
+    val parts = mutableListOf<String>()
+    parts += record.title
+    if (heading.isNotBlank()) parts += heading
+    parts += reportDisplayParagraphs(record.route, record.title, narrative)
+
+    parts += if (professional) "전문 영역별 해석" else "영역별 해석"
+    record.sections.forEach { section ->
+        parts += section.title
+        parts += section.commonLines.filter(String::isNotBlank)
+        val lines = if (professional) {
+            section.professionalLines.filterNot(::isRawAssessmentEvidenceLine)
+        } else section.generalLines
+        parts += lines.filter(String::isNotBlank)
+    }
+
+    if (professional) {
+        val insights = ProfessionalReportInsightBuilder.build(record)
+        if (insights.isNotEmpty()) parts += "궁금했던 3가지, 내 결과로 답하기"
+        insights.forEach { insight ->
+            parts += "질문 ${insight.questionNumber}. ${insight.question}"
+            parts += "나의 검사 데이터로 읽는 심리적 특징"
+            parts += insight.personalAnswer
+            if (insight.evidenceNote.isNotBlank()) parts += insight.evidenceNote
+            insight.measures.forEach { measure ->
+                parts += "${measure.title}: ${measure.value}"
+                parts += measure.detail
+            }
+            if (insight.comparison.isNotBlank()) {
+                parts += "본인 내부 비교"
+                parts += insight.comparison
+            }
+            parts += "연구·전문 자료에 기반한 해설"
+            parts += insight.expertNote
+        }
+        val sources = ProfessionalReportExpertSources.forRoute(record.route)
+        if (sources.isNotEmpty()) {
+            parts += "전문 해설 참고 자료"
+            sources.forEach { source ->
+                parts += "${source.publisher} · ${source.title}"
+                parts += source.scopeNote
+            }
+        }
+    }
+
+    if (record.disclaimer.isNotBlank()) {
+        parts += "알아둘 점"
+        parts += record.disclaimer
+    }
+    return parts.map(String::trim).filter(String::isNotBlank).joinToString("\\n\\n")
+}
+
 @Composable
 internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professional: Boolean) {
     val n = NeonAssessmentDesign
+    val context = LocalContext.current
     val accent = n.accent(record.art)
     NeonPanel(accent = accent) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -409,6 +472,19 @@ internal fun AssessmentReportContent(record: ArchivedAssessmentReport, professio
             Text(if (professional) record.professionalHeading else record.generalHeading,
                 color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,modifier=Modifier.weight(1f))
         }
+    }
+    OutlinedButton(
+        onClick = {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText(
+                if (professional) "전문 리포트 본문" else "일반 리포트 본문",
+                assessmentReportPlainText(record, professional)
+            ))
+            Toast.makeText(context, "보고서 글자를 복사했습니다.", Toast.LENGTH_SHORT).show()
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text("본문 글자 복사")
     }
     val narrative = if(professional) record.professionalText else record.generalText
     reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->

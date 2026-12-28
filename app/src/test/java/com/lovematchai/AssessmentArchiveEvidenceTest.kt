@@ -73,4 +73,41 @@ class AssessmentArchiveEvidenceTest {
         val section = ArchivedReportSection("영역", 1, 1)
         assertTrue(section.evidenceIds.isEmpty())
     }
+    @Test
+    fun reportCopyContainsOnlyTheSelectedReportTextAndExcludesVisuals() {
+        val record = report().copy(
+            generalHeading = "일반 리포트",
+            generalText = "일반에서만 보이는 본문",
+            professionalHeading = "전문 리포트",
+            professionalText = "전문에서만 보이는 본문",
+            sections = listOf(
+                ArchivedReportSection(
+                    title = "냉담성",
+                    answered = 2,
+                    total = 2,
+                    generalLines = listOf("일반 영역 설명"),
+                    professionalLines = listOf("전문 영역 설명"),
+                    commonLines = listOf("공통 설명")
+                )
+            )
+        )
+
+        val general = assessmentReportPlainText(record, professional = false)
+        val professional = assessmentReportPlainText(record, professional = true)
+
+        assertTrue(general.contains("일반에서만 보이는 본문"))
+        assertTrue(general.contains("일반 영역 설명"))
+        assertTrue(general.contains("공통 설명"))
+        assertTrue(general.contains("참고용"))
+        assertTrue(!general.contains("전문에서만 보이는 본문"))
+        assertTrue(!general.contains("전문 영역 설명"))
+
+        assertTrue(professional.contains("전문에서만 보이는 본문"))
+        assertTrue(professional.contains("전문 영역 설명"))
+        assertTrue(professional.contains("공통 설명"))
+        assertTrue(professional.contains("참고용"))
+        assertTrue(!professional.contains("일반에서만 보이는 본문"))
+        assertTrue(!professional.contains("일반 영역 설명"))
+    }
+
 }
