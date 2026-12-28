@@ -772,4 +772,4 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 
 ## 테스트검사 (137) — 2026-12-29
-| 테스트검사 (137) | 21개 기존 검사 주제의 6개 질문을 하나의 일반·전문 리포트에 통합 | `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `AssessmentReportContent` | `CuriosityReportCatalog.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt` | 검사 허브(117) 하단 22번째 카드 → 137 → 21개 주제 카드 → 선택한 주제의 단일 리포트. 일반·전문 탭 각각에 6개 질문을 모두 포함한다. 질문별 독립 리포트는 만들지 않는다. 기존 검사 엔진·보관 데이터·전문 광고 정책은 불변. |
+| 테스트검사 (137) | 21개 기존 검사 주제의 6개 질문을 하나의 일반·전문 리포트에 통합하고, NBTI 일반 리포트 하단에 샘플 리포트 목표를 별도 표시 | `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `NbtiSampleReportGoal`, `AssessmentReportContent` | `CuriosityReportCatalog.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt`, `CuriosityReportCatalogTest.kt` | 검사 허브(117) 하단 22번째 카드 → 137 → 21개 주제 카드 → 선택한 주제의 단일 리포트. 6개 질문은 일반·전문 탭에 통합한다. NBTI(114)는 일반 리포트 본문 하단에만 ‘샘플 리포트 목표’를 표시하며 가상 비율은 실제 검사 결과·점수·보관 데이터에 사용하지 않는다. 질문별 독립 리포트는 만들지 않는다. 기존 검사 엔진·보관 데이터·전문 광고 정책은 불변. |

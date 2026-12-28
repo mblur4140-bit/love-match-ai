@@ -29,4 +29,17 @@ class CuriosityReportCatalogTest {
             CuriosityReportCatalog.area(114)!!.questions[1].title
         )
     }
+    @Test fun nbtiSampleReportGoalsCoverAllSixQuestionsWithIllustrativePairedMetrics() {
+        val goals = CuriosityReportCatalog.nbtiSampleGoals
+        assertEquals(
+            CuriosityReportCatalog.area(114)!!.questions.map { it.id },
+            goals.map { it.questionId }
+        )
+        assertTrue(goals.all { goal ->
+            goal.metrics.size == 2 &&
+                goal.metrics.all { it.percent in 0..100 } &&
+                goal.body.length in 135..160
+        })
+    }
 }
+

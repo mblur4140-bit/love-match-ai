@@ -6,6 +6,13 @@ App page: 테스트검사 (137)
 package com.lovematchai
 
 internal data class CuriosityReportQuestion(val id: String, val title: String)
+internal data class CuriosityReportSampleMetric(val label: String, val percent: Int)
+internal data class CuriosityReportSampleGoal(
+    val questionId: String,
+    val metrics: List<CuriosityReportSampleMetric>,
+    val body: String
+)
+
 internal data class CuriosityReportArea(
     val route: Int,
     val title: String,
@@ -184,6 +191,34 @@ internal object CuriosityReportCatalog {
             CuriosityReportQuestion("AUT-05", "나는 좋아하는 것에 빠지면 다른 일은 신경 쓰이지 않을까?"),
             CuriosityReportQuestion("AUT-06", "나는 소리나 빛 같은 자극에 남들보다 예민할까?")
         ))
+    )
+
+    /** Illustrative copy targets only; percentages are fictional and never used as assessment results. */
+    val nbtiSampleGoals = listOf(
+        CuriosityReportSampleGoal("NBTI-01", listOf(
+            CuriosityReportSampleMetric("대표 유형 INSP", 78),
+            CuriosityReportSampleMetric("직관 성향", 72)
+        ), "당신은 정해진 답보다 자신만의 해석을 좋아합니다. 남들은 지나치는 장면에서도 의미를 찾고, 관심 없는 일에는 배터리 1%처럼 조용하지만 꽂힌 일에는 시간 가는 줄 모릅니다. 머릿속에서는 늘 남다른 상상이 이어지고, 가끔은 생각만으로도 하루가 꽉 찰 수 있죠."),
+        CuriosityReportSampleGoal("NBTI-02", listOf(
+            CuriosityReportSampleMetric("내향 성향", 58),
+            CuriosityReportSampleMetric("외향 성향", 42)
+        ), "당신은 혼자 있을 때 편안하지만 마음 맞는 사람 앞에서는 활발해집니다. 기분 좋은 날엔 먼저 약속을 잡다가도 지친 날엔 연락 하나가 숙제처럼 느껴질 수 있죠. 유형이 바뀌는 건 성격보다 컨디션, 최근 경험, 답할 때 떠올린 상황의 차이 때문일 수 있습니다."),
+        CuriosityReportSampleGoal("NBTI-03", listOf(
+            CuriosityReportSampleMetric("자기표현 성향", 68),
+            CuriosityReportSampleMetric("내면 사고 성향", 81)
+        ), "당신은 속으로 생각이 많아도 겉으로는 담담해 보일 수 있습니다. 주변은 무던하다고 여기지만 가까운 사람은 엉뚱한 상상과 깊은 고민을 발견하죠. 말수가 적다고 생각까지 조용한 건 아닙니다. 당신이 아는 나와 남들이 보는 나 사이에는 재미있는 간격이 있을 수 있습니다."),
+        CuriosityReportSampleGoal("NBTI-04", listOf(
+            CuriosityReportSampleMetric("혼자 있을 때 편안함", 76),
+            CuriosityReportSampleMetric("친밀한 관계의 표현력", 83)
+        ), "혼자 있을 때는 조용하지만 마음이 통하는 사람 앞에서는 이야기가 술술 나옵니다. 낯선 자리에서는 한발 물러서다가도 편한 사람들 사이에서는 유머 담당이 되기도 하죠. 사람에 따라 다른 가면을 쓰는 게 아니라, 안전하다고 느끼는 정도에 따라 표현이 달라지는 겁니다."),
+        CuriosityReportSampleGoal("NBTI-05", listOf(
+            CuriosityReportSampleMetric("사전 숙고 성향", 79),
+            CuriosityReportSampleMetric("즉흥 실행 성향", 46)
+        ), "당신은 시작 전에 머릿속으로 성공과 실패를 미리 시뮬레이션합니다. 변수까지 점검하다 보면 출발이 늦어질 수 있지만, 납득한 순간엔 빠르게 움직이죠. 생각이 많아 망설이는 때도 있지만, 그만큼 준비가 탄탄해지고 실제 행동의 실수를 줄이는 힘도 생길 수 있습니다."),
+        CuriosityReportSampleGoal("NBTI-06", listOf(
+            CuriosityReportSampleMetric("자기주도 성향", 82),
+            CuriosityReportSampleMetric("감정 민감성", 67)
+        ), "당신은 독립적인 사람처럼 보여도 주변의 말과 분위기에 섬세하게 반응할 수 있습니다. 다만 감정을 바로 드러내기보다 혼자 정리하느라 남들은 눈치채지 못하죠. 강한 자기주도성 뒤에 숨은 예민한 감각이, 사람과 상황을 세밀하게 읽는 능력으로 이어질 수도 있습니다.")
     )
 
     val questions: List<CuriosityReportQuestion> get() = areas.flatMap { it.questions }

@@ -86,6 +86,7 @@ private fun CuriosityReportAreaPage(
             val professional = AssessmentReportTabs(connection = connection, resultId = report.id,
                 preview = false, accent = accent)
             AssessmentReportContent(report, professional, area.questions.map { it.title })
+            if (!professional && area.route == 114) NbtiSampleReportGoal()
         } else {
             NeonPanel(accent = n.cyan) {
                 Text("아직 저장된 검사 결과가 없습니다.", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -96,6 +97,35 @@ private fun CuriosityReportAreaPage(
                 Text("하나의 리포트에서 다루는 질문", color = n.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 area.questions.forEachIndexed { index, item ->
                     Text("${index + 1}. ${item.title}", color = n.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun NbtiSampleReportGoal() {
+    val n = NeonAssessmentDesign
+    NeonReportSectionFrame(n.violet) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("샘플 리포트 목표", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                "아래는 NBTI 일반 리포트가 지향할 문체와 구성의 예시입니다. 비율은 형식 설명을 위한 가상 수치이며 실제 검사 결과가 아닙니다.",
+                color = n.muted, fontSize = 12.sp, lineHeight = 18.sp
+            )
+            CuriosityReportCatalog.nbtiSampleGoals.forEachIndexed { index, goal ->
+                val question = CuriosityReportCatalog.question(goal.questionId)
+                NeonPanel(accent = n.violet) {
+                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(question?.title ?: "주제 ${index + 1}", color = n.ink,
+                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            goal.metrics.joinToString("  ·  ") { "${it.label} ${it.percent}%" },
+                            color = n.cyan, fontSize = 11.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold
+                        )
+                        Text(goal.body, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                    }
                 }
             }
         }
