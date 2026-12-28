@@ -25010,3 +25010,24 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/WORK_LOG.md`: 기존 blob `0b58d82b154f47260b7a439f4d97ed59d4babedb`의 내용을 보존하고 이 항목만 append.
 - 검증: 통합 소스 `345748a8c1414e3f3220478c436d7b8403e07b18` #4500 / 52363662859 success. NBTI 초기 구현 #4505 failure의 private Composable 접근 오류는 수정 소스 `a177cf372727220f8ee2023fbb2f0398d51de6e6` #4507 / 52369727662 completed/success (job 161982497112)로 해소되었다. 기준 live HEAD의 #4508 / 52369764167 (job 161982619281) completed/success로 canonical source 및 compile/unit tests 성공을 확인했다. 이번 문서 커밋의 CI는 새 SHA에서 확인한다. 실기기 UI 및 APK 패키징 미실시.
 - NEXT ACTION: 최신 CI 확인 후 기존 6개 질문별 실제 리포트 측정 근거와 서술 목표 대응 확인, 미완료 126개 설명 및 42개 출력 감사 진행. 기존 사용자 합의 NBTI 예시 및 리포트 본문 보존.
+
+
+### 2026-12-29 05:58:33 KST — NBTI 샘플 유형 예시와 가상 축별 비율 분리
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137) → NBTI(114) 일반 리포트 하단
+- 대형 기능 모듈: NBTI 6개 호기심 주제 샘플 리포트 목표
+- 작은 세부 모듈: `CuriosityReportSampleGoal.exampleType`, `CuriosityReportCatalog.nbtiSampleGoals`, `NbtiSampleReportGoal`, `CuriosityReportCatalogTest.nbtiSampleTypeIsAValidFourAxisExampleAndNotAProbability`
+- 변경 파일: `app/src/main/java/com/lovematchai/CuriosityReportCatalog.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 사용자 요청/변경 이유: 공식 재개 후 실제 NBTI 측정/유형과 샘플 목표의 정합성 검사. `OneStageScoring.nbtiType`의 EI/SN/TF/JP 조합에 존재하지 않는 INSP와 유형 확률로 오인될 수 있는 '대표 유형 INSP 78%' 표기를 발견했다.
+- 변경 내용: 샘플 첫 주제에만 실제 엔진의 유효 네 글자 형태인 INFP를 가상 유형 예시로 별도 표시하며, 기존 예시 값 78%를 내향 축 지표로 표기하고 기존 직관 72%와 함께 구분한다. 실제 개인의 유형 확률이나 신뢰도로 표시하지 않는다. 합의한 샘플 6개 본문, 질문 제목/ID 126개, 다른 샘플 지표, 일반 탭 조건, 가상 예시 안내, 기존 검사 질문·채점·결과·암호화 저장·전문 광고는 변경하지 않았다.
+- 기준 커밋: `7500c79859be454c488685a012bb6921b59f5d51`. 다음은 원자적 변경에 포함한 재현 가능한 정확한 blob 쌍(전→후; Git diff로 확인 가능).
+  - `app/src/main/java/com/lovematchai/CuriosityReportCatalog.kt`: `5277f02bd720265b1ecf7dbde3b875f6a544b741` → `2a85dd5bd533710a5c07ad371e6a6a212bb30d02`
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: `c3b598f5fd36307d0ea92094fa818f1ae2ea2624` → `f76ab19c5f3917833c4e4998ff689bb173bb78e4`
+  - `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`: `1f7d48d44cdf9c73900ad2e67e0f4e8fc7d8c596` → `12bfe7989a2d402b4a7d00cff8731e2039679cd6`
+  - `docs/CURRENT_WORK_STATE.md`: `4d2df80e3504920f6a3f4b6a82dbd94af6b53d98` → `9c37447109b14e7427781402d0cd2d46bc77c8b5`
+  - `docs/RESUME.md`: `92bdc83c59b5e4a6cb726a39da2ab1ad8aaa5d35` → `0a13c9c99f53b78d9ae74ac78968512c3443bb6d`
+  - `docs/APP_PAGE_MODULE_MAP.md`: `e9ef5a190e076dc316aaa8501208418b97793709` → `a847eddc26faf75eb5b6ec4307fec93c78aea160`
+  - `docs/WORK_LOG.md`: 기존 blob `bf6b872b3d37a54f83e66209e09fe04a3939c7bc` 보존 후 이 항목만 append.
+- 검증: 126개 카탈로그 질문/ID 및 6개 샘플 본문 무변경, INFP 실제 엔진에 존재, INSP 제거, 기존 테스트 보존을 소스 정적 비교로 확인했다. 새 회귀 테스트는 네 축 유형 유효 형식·예시 위치·2개 지표 명칭·유형에 비율이 붙지 않음을 확인하도록 추가했다. 로컬 Gradle 환경이 없어 새 SHA의 Kotlin compile/unit test CI는 GitHub 실행 결과를 확인한다. APK 패키징 및 실제 Android UI QA 미실시.
+- 후속 감사 주의: 호기심 카탈로그의 NBTI-01~06 ID는 실제 질문은행의 동일 철자 ID와 별개이므로, 추후 질문별 개인화 연결 시 동일 ID라는 이유로 매핑하지 말고 실제 문항·영역 의미를 대조한다. 126개 설명 및 42개 실제 출력 감사 미완료.

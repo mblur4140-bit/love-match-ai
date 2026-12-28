@@ -29,6 +29,16 @@ class CuriosityReportCatalogTest {
             CuriosityReportCatalog.area(114)!!.questions[1].title
         )
     }
+    @Test fun nbtiSampleTypeIsAValidFourAxisExampleAndNotAProbability() {
+        val goals = CuriosityReportCatalog.nbtiSampleGoals
+        val exampleTypes = goals.mapNotNull { it.exampleType }
+        assertEquals(listOf("INFP"), exampleTypes)
+        assertTrue(exampleTypes.all { it.matches(Regex("[EI][SN][TF][JP]")) })
+        assertEquals("INFP", goals.first().exampleType)
+        assertEquals(listOf("내향 성향", "직관 성향"), goals.first().metrics.map { it.label })
+        assertTrue(goals.flatMap { it.metrics }.none { "대표 유형" in it.label })
+    }
+
     @Test fun nbtiSampleReportGoalsCoverAllSixQuestionsWithIllustrativePairedMetrics() {
         val goals = CuriosityReportCatalog.nbtiSampleGoals
         assertEquals(

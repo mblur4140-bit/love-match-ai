@@ -120,6 +120,10 @@ private fun NbtiSampleReportGoal() {
                     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(question?.title ?: "주제 ${index + 1}", color = n.ink,
                             fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+                        goal.exampleType?.let { type ->
+                            Text("대표 유형 예시 · $type", color = n.violet, fontSize = 12.sp,
+                                lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+                        }
                         Text(
                             goal.metrics.joinToString("  ·  ") { "${it.label} ${it.percent}%" },
                             color = n.cyan, fontSize = 11.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold

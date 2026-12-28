@@ -10,7 +10,8 @@ internal data class CuriosityReportSampleMetric(val label: String, val percent: 
 internal data class CuriosityReportSampleGoal(
     val questionId: String,
     val metrics: List<CuriosityReportSampleMetric>,
-    val body: String
+    val body: String,
+    val exampleType: String? = null
 )
 
 internal data class CuriosityReportArea(
@@ -196,9 +197,9 @@ internal object CuriosityReportCatalog {
     /** Illustrative copy targets only; percentages are fictional and never used as assessment results. */
     val nbtiSampleGoals = listOf(
         CuriosityReportSampleGoal("NBTI-01", listOf(
-            CuriosityReportSampleMetric("대표 유형 INSP", 78),
+            CuriosityReportSampleMetric("내향 성향", 78),
             CuriosityReportSampleMetric("직관 성향", 72)
-        ), "당신은 정해진 답보다 자신만의 해석을 좋아합니다. 남들은 지나치는 장면에서도 의미를 찾고, 관심 없는 일에는 배터리 1%처럼 조용하지만 꽂힌 일에는 시간 가는 줄 모릅니다. 머릿속에서는 늘 남다른 상상이 이어지고, 가끔은 생각만으로도 하루가 꽉 찰 수 있죠."),
+        ), "당신은 정해진 답보다 자신만의 해석을 좋아합니다. 남들은 지나치는 장면에서도 의미를 찾고, 관심 없는 일에는 배터리 1%처럼 조용하지만 꽂힌 일에는 시간 가는 줄 모릅니다. 머릿속에서는 늘 남다른 상상이 이어지고, 가끔은 생각만으로도 하루가 꽉 찰 수 있죠.", exampleType = "INFP"),
         CuriosityReportSampleGoal("NBTI-02", listOf(
             CuriosityReportSampleMetric("내향 성향", 58),
             CuriosityReportSampleMetric("외향 성향", 42)
