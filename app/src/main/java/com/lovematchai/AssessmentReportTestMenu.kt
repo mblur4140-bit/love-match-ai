@@ -107,7 +107,7 @@ private fun CuriosityReportAreaPage(
 @Composable
 private fun NbtiSampleReportGoal() {
     val n = NeonAssessmentDesign
-    NeonReportSectionFrame(n.violet) {
+    NeonPanel(accent = n.violet) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("샘플 리포트 목표", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
             Text(
