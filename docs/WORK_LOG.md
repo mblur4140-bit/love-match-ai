@@ -25075,3 +25075,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-29 07:02:12 KST — NBTI 2번 변경 재개 포인터 및 로그
 
 - 작업자: ChatGPT, 앱 페이지 N/A(문서). `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `1fbcbd77401cb9153542badd45b86c923861993e`; 정확한 변경: 두 상태 문서 제목 직후 최신 포인터 삽입, 본 로그 두 항목 끝에 append. 이전 기록 유지. 새 HEAD CI 별도 확인.
+
+
+## 2026-12-29 07:12:51 KST — NBTI 실제 전문 7항목 시험 분석/목표 대비
+
+- 작업자: ChatGPT. 앱 페이지: 테스트검사(137). 대형 기능 모듈: NBTI 전문 리포트 실제 분석 비교. 세부: NbtiCuriosityProfessionalReport.generate/fromVerifiedSignals, NbtiActualProfessionalReport, NbtiCuriosityProfessionalReportTest.
+- 사용자 요청: NBTI부터 샘플 지향 실제 분석 구현 후 비교. 기존 저장 80문항의 현재 은행 ID·문구·방향과 선택 일치 검증, E/I S/N T/F J/P 평균으로 기존 대표/중앙 기준, 경계 후보 분기, 맥락별 같은 축 비교, 비직접 측정 한계, 7개 3문단 및 글자수 실제/목표 표시. 가상 목표와 실제 완전 분리, 기존 엔진/기록/광고/일반 및 다른 20개 영역 유지. 근거 없으면 재검사 안내, 신규 저장 없음.
+- 변경 파일: `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`, `docs/REPORT_DESIGN_RULES.md`, `docs/APP_PAGE_MODULE_MAP.md`. 기준 `65c304174efce61466864bf384ea75b389994017` → 결과 `83317d61959b9b88ad7b4fbfcfcda5b1e63df921`.
+- 검증: 기존 은행/보관 형식 및 분류 규칙 소스 대조, 변경 5개 목록 및 원격 source 3개 exact content 확인; 대표 fixture 분량 추정(실행 아님), JUnit 회귀 추가. 기준 CI 52394949583 completed/success, 새 소스 컴파일/unit CI·실제 기기 및 개인 기록 검증 미수행, APK 없음.
+
+## 2026-12-29 07:12:51 KST — NBTI 실제 전문 시험 재개 상태 및 메뉴 문서 갱신
+
+- 작업자: ChatGPT. 앱 페이지 N/A(재개 기록) 및 테스트검사(137) 문서. 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`. 기준 `83317d61959b9b88ad7b4fbfcfcda5b1e63df921`; 정확한 변경: 두 재개 문서 제목 직후 최신 포인터 삽입, MENU_USAGE_STATUS에 NBTI 실제 전문 시험 설명 추가, 로그 두 항목 append. 과거 기록 유지. 새 HEAD CI 별도 확인.
