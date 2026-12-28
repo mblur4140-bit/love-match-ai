@@ -24718,3 +24718,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 11:47 항목 작성 시점에는 로그 append와 후속 커밋 검증이 진행 중이었으므로, 실제 저장소 재조회 결과를 별도 append-only 항목으로 확정한다.
 - 기준 HEAD: `db582d4cd817d6363b68d4bdf90c16c3f136e236`; 결과 HEAD: `64f5b35f3ccb2f3a8c8b631cb13fb83990bab8fd`.
 - 검증: 공식 브랜치 `theme2-current`에서 REPORT_DESIGN_RULES.md의 11절과 63개 질문 전체, WORK_LOG의 11:47 기록을 재조회해 확인했다. 최신 HEAD의 Theme 2 validation #4462 / run `52214065706`은 queued 상태이며, 규칙 문서 커밋 #4461 / run `52214037155`는 in_progress다. CI 성공으로 표시하지 않는다. 앱 코드·검사 문항·채점·APK는 변경하지 않았다.
+
+
+### 2026-12-28 12:08:00 KST — 우울감·기분 변화 검사 서사 목표 기록
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 디자인·콘텐츠 기준
+- 대형 기능 모듈: 우울감·기분 변화 검사 일반·전문 리포트 서사
+- 작은 세부 모듈: `docs/REPORT_DESIGN_RULES.md` 12절 — 우울감·기분 변화 검사 서사 목표
+- 변경 파일: `docs/REPORT_DESIGN_RULES.md`, `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 사용자가 직전 가상 우울 성향 리포트의 서사 방향을 “우울증서사목표”로 리포트 디자인 계획에 기록하도록 요청함.
+- 변경 내용: 상투적인 위로 문구가 아닌 개인의 감정·사고·행동·관계 패턴을 연결하는 분석 서사, 3단락 중심의 구체적 전개, 강점·자원과 회복 조건, 검사 근거 및 비진단·안전 경계를 추가했다. 예시 소제목과 문체 방향은 참고하되 고정 템플릿화하거나 근거 없이 개인 특성을 부여하지 않도록 명시했다.
+- 기준 HEAD: `64f5b35f3ccb2f3a8c8b631cb13fb83990bab8fd`; 규칙 문서 커밋: `c6886ab86d5e622bc5d7d17dcffa6f5807625629`; 로그 커밋: 생성 후 확인.
+- 검증: 공식 브랜치 `theme2-current`의 기준 HEAD에 연결된 Theme 2 validation #4462 / run `52214065706` completed/success 확인. 문서 업데이트 성공 응답 확인. WORK_LOG append 후 재조회 검증 예정. 앱 코드·검사 문항·채점·APK는 변경하지 않았다.
