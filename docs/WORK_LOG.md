@@ -25115,3 +25115,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 
 - 작업자 ChatGPT, 앱 페이지 N/A(137 시험 전문 리포트 작업 상태), 모듈 NBTI 전문 샘플 및 실제 엔진 1번. 사용자 요청: 승인한 인물상 예시를 고정하고 풍부한 생활 추론으로 개선. 기존 보고서 향후 미사용 확인.
 - 기준 `d03a6a4bf9171ca47cd450b3f77a77cd8d8028c7`. 정확한 diff: `docs/CURRENT_WORK_STATE.md` 첫 번째 절 앞에 묶음 시작 포인터 1개 삽입, `docs/WORK_LOG.md` 기존 기록 끝에 이 항목 추가. 기준 CI 52401987375 성공, 소스는 아직 변경하지 않음.
+
+
+## 2026-12-29 08:06:51 KST — NBTI 전문 1번 생활 인물상 기준 확정 및 실제 생성 개선
+
+- 작업자 ChatGPT. 앱 페이지 테스트검사(137) 전문 탭. 대형 모듈 전문 리포트 목표 및 실제 분석; 세부 `CuriosityProfessionalReportGoals` NBTI-01, `NbtiCuriosityProfessionalReport.fromVerifiedSignals`의 5개 문항군 반복 방향과 관련 축 결합. 사용자 요청: 앞서 승인한 627자/5단락 샘플 그대로 고정, 풍부한 개인화 추론, 출시 전 새 리포트 최우선 및 향후 기존 리포트 교체. 실제 엔진은 픽션의 복제가 아니라 방향/일관성/복합 조건에 따라 장면을 변경.
+- 기준 커밋 `60d117742c7aa9e929c7c07e2f83e462186000cc`; 정확한 diff(변경 파일별 기존/신규 Git blob):
+  - `app/src/main/java/com/lovematchai/CuriosityProfessionalReportGoals.kt`: 73abce35b51d024a77dfab8ab1eea75a7dad62e4 → 31db28809e76975dd02a999bb5e9e58ed1ef70c8
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`: d5af8929dda4828134baf6c57a1e49dd6455df7a → 9ed082cc24759ed1f86a3d0a60e810a3fd626060
+  - `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`: 6b929fc92f840b51ef13cd4be1c9ec7d47d8c2db → 807a0b40e71871d781ff113ebc90d53af717ce8c
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: b1d3d1df595eb3a5ff83f621a74f18c199a55d07 → 9b50c2d7ec7d1755b97b9d4c8b38b8b8a3179c05
+  - `docs/REPORT_DESIGN_RULES.md`: 21b22c778a4ea2d830b8f1789624c38e69932717 → 5bd6467aa32e373dc885aa8600c36ff70e203660
+  - `docs/CURRENT_WORK_STATE.md`: 884e77b90a6d2387c07ef0d0288fe9cfd11b407f → edbf8e10ab29a6c95454c8942c1e56ef6bb251da
+  - `docs/RESUME.md`: f503214c600cb652f33f961baad27da18417965a → 0e22643816424803f1b2e0a95c0158bdcc3a8708
+  - `docs/WORK_LOG.md`: 직전 blob bb3db96391321a456d30771d6f6289b39d1f2904 의 끝에 본 항목만 append. 상태와 재개 포인터도 위 한 커밋에 포함. 이전 로그 보존.
+- 검증: 목표 627자/5단락 및 SHA256 44685e3a9c82a7adbf58df4c93b8870e305579f2a1986854e9198933986ecfe7; NBTI-01 외 목표 원문 불변 확인. 5단락 실제/가상 구별, 기존 16유형·결측/오래된 기록 거절·2~7번 테스트 유지, 동일 총점 다른 문항군 반사실 검증 추가. 새 Kotlin/CI·실기기 출력 미검증, APK 미생성.

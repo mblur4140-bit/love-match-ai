@@ -61,8 +61,9 @@ class CuriosityReportCatalogTest {
             assertEquals(area.questions.map { it.id }, goals.take(6).map { it.questionId })
             assertEquals(null, goals.last().questionId)
             goals.forEach { goal ->
-                assertEquals(3, goal.body.split("\n\n").size)
-                val range = if (goal.questionId == area.questions.first().id) 280..370 else 280..320
+                val expanded = goal.questionId == "NBTI-01"
+                assertEquals(if (expanded) 5 else 3, goal.body.split("\n\n").size)
+                val range = if (expanded) 450..850 else if (goal.questionId == area.questions.first().id) 280..370 else 280..320
                 assertTrue(goal.body.replace("\n", "").length in range)
             }
         }
@@ -72,12 +73,17 @@ class CuriosityReportCatalogTest {
     @Test fun professionalNbtiFirstGoalLeadsWithValidRepresentativeType() {
         val first = CuriosityProfessionalReportGoals.forRoute(114).first()
         assertEquals("NBTI-01", first.questionId)
-        assertTrue(first.body.startsWith("당신의 대표 유형은 INFP"))
-        assertTrue(first.body.contains("내향(I) 78%"))
-        assertTrue(first.body.contains("직관(N) 72%"))
-        assertTrue(first.body.contains("감정(F) 65%"))
-        assertTrue(first.body.contains("인식(P) 58%"))
+        assertTrue(first.body.startsWith("당신의 대표 성격은 INFP"))
+        assertTrue(first.body.contains("내향성 78%"))
+        assertTrue(first.body.contains("직관 성향 72%"))
+        assertTrue(first.body.contains("감정 중심 판단 65%"))
+        assertTrue(first.body.contains("유연성 57%"))
         assertTrue(!first.body.contains("INFP 78%"))
+        // The user's accepted sample is the comparison baseline, not runtime copy.
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(first.body.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        assertEquals("44685e3a9c82a7adbf58df4c93b8870e305579f2a1986854e9198933986ecfe7", digest)
     }
 
     @Test fun professionalNbtiSecondGoalComparesClosestTypesAndContextVariables() {
@@ -99,7 +105,7 @@ class CuriosityReportCatalogTest {
             assertTrue(opening.isNotBlank())
             assertTrue(listOf("주목할 점수", "이번 응답", "두 항목을 비교하면", "응답에서", "이번 결과").none { opening.startsWith(it) })
             assertTrue(goal.body.split("\n\n").first().contains("%"))
-            assertTrue(goal.body.replace("\n", "").length in 280..370)
+            assertTrue(goal.body.replace("\n", "").length in (if (goal.questionId == "NBTI-01") 450..850 else 280..370))
         }
     }
 }

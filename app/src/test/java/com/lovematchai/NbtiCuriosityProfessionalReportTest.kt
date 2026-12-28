@@ -49,8 +49,14 @@ class NbtiCuriosityProfessionalReportTest {
         assertTrue(output[1].body.contains("스트레스"))
         assertTrue(output[2].body.contains("타인의 평가 자체를 조사한 점수는 아닙니다"))
         assertTrue(output[4].body.contains("행동 속도"))
-        assertTrue(output.all { it.paragraphs.size == 3 && it.paragraphs.all(String::isNotBlank) })
-        assertTrue(output.all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
+        assertEquals(5, output.first().paragraphs.size)
+        assertTrue(output.drop(1).all { it.paragraphs.size == 3 })
+        assertTrue(output.all { it.paragraphs.all(String::isNotBlank) })
+        assertTrue(output.first().body.replace("\n", "").length in 450..850)
+        assertTrue(output.drop(1).all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
+        assertTrue(output.first().body.contains("작은 영화관"))
+        assertTrue(output.first().body.contains("친구가 고민"))
+        assertTrue(output.first().body.contains("새로운 과제"))
         assertTrue(output.none { item ->
             CuriosityProfessionalReportGoals.forRoute(114).any { it.body == item.body }
         })
@@ -70,6 +76,21 @@ class NbtiCuriosityProfessionalReportTest {
         assertNotEquals(first[3].body, second[3].body)
         assertNotEquals(first[5].body, second[5].body)
         assertTrue(second[3].body.contains("외향적 선택이 더 많이"))
+    }
+
+    @Test fun equalTypeAndAxisTotalsStillRespondToLocalLifeContext() {
+        val base = signals(-1.0, -1.0, -1.0, -1.0)
+        val alternate = base.toMutableMap()
+        // Change two storytelling situations from -1 to +1; offset in four other SN questions.
+        for (id in listOf("NBTI-23", "NBTI-25")) alternate[id] = 1.0
+        for (id in listOf("NBTI-21", "NBTI-22", "NBTI-24", "NBTI-26")) alternate[id] = -2.0
+        val first = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(base))).first()
+        val second = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(alternate))).first()
+        assertEquals(first.paragraphs[0], second.paragraphs[0])
+        assertNotEquals(first.paragraphs[1], second.paragraphs[1])
+        assertTrue(first.paragraphs[1].contains("작은 영화관"))
+        assertFalse(second.paragraphs[1].contains("작은 영화관"))
+        assertEquals(first.paragraphs[2], second.paragraphs[2])
     }
 
     @Test fun supportsAllSixteenTypesAndDoesNotInventTiedOrBalancedResults() {

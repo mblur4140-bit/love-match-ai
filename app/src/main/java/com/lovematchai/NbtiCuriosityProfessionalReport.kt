@@ -108,7 +108,6 @@ internal object NbtiCuriosityProfessionalReport {
         val leading = axes.joinToString(" · ") { if (it.letter == '?') it.label else it.leadingLabel }
         val energy = ei.choice("사람들과 이야기를 나누며 생각이 선명해집니다.", "혼자 생각할 시간이 있어야 마음의 힘이 돌아옵니다.", "함께 이야기하는 시간과 혼자 정리하는 시간을 모두 활용합니다.")
         val perception = sn.choice("직접 보고 확인한 사실을 발판으로 삼는 편입니다.", "눈앞의 사실에서 가능성과 숨은 연결을 발견하는 편입니다.", "구체적인 사실과 새로운 가능성을 상황에 따라 오갑니다.")
-        val decision = tf.choice("결정의 일관성과 논리적 근거를 중시합니다.", "결정이 사람에게 어떤 의미인지도 중요하게 여깁니다.", "논리와 사람의 사정을 함께 고려하는 편입니다.")
         val schedule = jp.choice("계획을 세워야 마음이 편해지는 편입니다.", "가능성을 열어 두고 조정할 때 편안합니다.", "계획과 즉흥적인 조정 사이에서 어느 한쪽이 고정되지 않습니다.")
         val axisTip = if (equalStrength) "각 축에서 자신에게 편한 조건을 찾아 보세요." else strongest.choice(
             when (strongest.key) {
@@ -200,11 +199,75 @@ internal object NbtiCuriosityProfessionalReport {
             abs(jpDifference) >= 0.5 -> "$jpContrast 일을 잘해 내는 방법은 모든 상황에서 같은 순서를 지키는 것이 아닐 수 있습니다."
             else -> "$energy $schedule 두 방식이 함께 만드는 생활 리듬을 인정해 보세요."
         }
+        // Question 1: combine repeated signals in related life contexts before writing a portrait.
+        // Overall type alone never determines a specific scene; local contrary/mixed signals
+        // select a different scene. These are preference patterns, not observed behaviors.
+        fun repeatedDirection(ids: List<Int>, axis: Axis): Char {
+            val local = context(ids, axis) ?: return '?'
+            val direction = local.letter
+            val supporting = ids.count { number ->
+                val v = scores.getValue(id(number))
+                (direction == axis.positive && v > 0.0) || (direction == axis.negative && v < 0.0)
+            }
+            return if (supporting * 3 >= ids.size * 2) direction else '?'
+        }
+        val thinking = repeatedDirection(listOf(2, 7, 11, 14), ei)
+        val storytelling = repeatedDirection(listOf(23, 25, 28, 32), sn)
+        val values = repeatedDirection(listOf(41, 43, 49, 51, 55), tf)
+        val workStart = repeatedDirection(listOf(61, 65, 68, 70, 74), jp)
+        val openDay = repeatedDirection(listOf(62, 63, 64, 76, 77), jp)
+        val portraitCore = when {
+            ei.letter == 'I' && sn.letter == 'N' -> "혼자 생각을 키우고 눈앞의 일에서 새로운 의미를 찾는 쪽에 마음이 더 끌립니다."
+            ei.letter == 'I' && sn.letter == 'S' -> "혼자 차분히 정리하며 구체적인 사실과 익숙한 경험을 발판으로 삼는 사람입니다."
+            ei.letter == 'E' && sn.letter == 'N' -> "사람들과 생각을 나누며 새로운 가능성을 발견하는 탐색에 힘이 실립니다."
+            ei.letter == 'E' && sn.letter == 'S' -> "사람들과 활발히 교류하며 손에 잡히는 정보와 직접 경험을 중요하게 여깁니다."
+            else -> "$energy $perception"
+        }
+        val portraitThought = when {
+            thinking == 'I' && storytelling == 'N' -> "혼자 길을 걷다가 지나간 일을 떠올리거나, 영화 한 편을 보고 결말 너머의 이야기를 상상할지도 모릅니다. 누군가에게 설명하기 전 머릿속에서 여러 가능성을 연결합니다. 겉으로는 조용해도 생각 속에서는 작은 영화관이 열리는 셈입니다."
+            thinking == 'I' && storytelling == 'S' -> "새로운 일을 배울 때 혼자 메모를 정리하거나 실제로 해 본 경험을 되짚는 방식이 잘 맞겠습니다. 영화나 여행 이야기를 떠올릴 때도 구체적인 장소와 장면부터 기억을 더듬을 수 있습니다. 조용히 살핀 정보가 생각의 뼈대가 됩니다."
+            thinking == 'E' && storytelling == 'N' -> "흥미로운 이야기를 들으면 먼저 사람들에게 꺼내 놓고 서로의 아이디어를 이어 붙이고 싶을 수 있습니다. 영화의 결말을 두고 다른 해석을 토론하다가 처음과 전혀 다른 발상을 얻는 식입니다. 대화는 생각을 키우는 발판이 됩니다."
+            thinking == 'E' && storytelling == 'S' -> "새로운 도구나 일을 익힐 때 직접 써 본 사람과 이야기를 나누고 구체적인 사례를 확인하는 모습이 어울립니다. 혼자 추상적인 가정을 늘리기보다 경험을 공유하면서 바로 쓸 수 있는 정보를 정돈하는 편입니다."
+            storytelling == 'N' -> "이야기에서 사건 자체보다 등장인물의 선택이나 사건 사이의 연결이 더 오래 기억될 수 있습니다. 혼자 정리할 때도 누군가와 대화할 때도 눈앞의 사실에서 다음 가능성으로 생각을 뻗어 갑니다."
+            storytelling == 'S' -> "이야기를 들으면 어떤 일이 있었고 무엇을 실제로 했는지가 궁금할 수 있습니다. 혼자 고민하는 시간과 대화를 상황에 맞춰 이용하면서도, 구체적인 경험을 토대로 생각을 이어갑니다."
+            thinking == 'I' -> "복잡한 문제가 생기면 잠시 조용한 곳으로 물러나 생각을 정리하고 나서 설명할 내용을 고르는 방식이 어울립니다. 관심 주제에 따라 세부 내용부터 살필 때도, 큰 맥락을 먼저 보는 때도 있겠습니다."
+            thinking == 'E' -> "문제의 실마리가 보이지 않으면 다른 사람과 이야기하는 동안 새로운 생각이 정리될 수 있습니다. 의견을 주고받으면서 구체적인 사례와 넓은 가능성 중 필요한 관점을 선택하겠습니다."
+            else -> "어떤 주제는 혼자 정리해야 명확해지고 다른 일은 누군가와 이야기해야 실마리가 잡힐 수 있습니다. 모든 이야기를 같은 방식으로 받아들이기보다 필요한 정보와 상황에 맞춰 관점을 고르는 모습입니다."
+        }
+        val portraitPeople = when {
+            values == 'F' && ei.letter == 'I' -> "친구가 고민을 털어놓을 때 쉽게 결론을 내리기보다 그 사람의 입장에서 어떤 의미인지 생각할 수 있습니다. 여러 사람 앞에서 자신을 크게 드러내는 것보다 차분한 대화 속에서 진심을 나누는 일이 더 편안할지도 모릅니다."
+            values == 'F' && ei.letter == 'E' -> "친구의 고민을 들으면 대화를 이어 가며 상대가 받아들일 만한 답을 함께 찾는 모습이 자연스럽습니다. 여럿이 의견을 나눌 때도 관계에 미치는 영향을 함께 고려해 사람들을 잇는 역할을 맡을 수 있습니다."
+            values == 'T' && ei.letter == 'I' -> "누군가 고민을 말하면 잠깐 생각을 정리한 뒤 문제를 해결할 기준부터 제시하기 쉽습니다. 요란하게 위로하기보다 혼자 따져 본 해결책을 건네는 모습으로 성의를 나타낼지도 모릅니다."
+            values == 'T' && ei.letter == 'E' -> "친구와 의견이 부딪히면 대화를 통해 문제의 기준을 분명히 해 나가는 모습이 어울립니다. 필요한 근거를 바로 나누고 무엇을 바꿀 수 있을지 함께 논의하는 방식에 힘이 실립니다."
+            values == 'F' -> "사람들과 중요한 결정을 나눌 때 누가 어떤 영향을 받는지 살피며 받아들일 수 있는 방법을 찾는 편입니다. 대화의 양이나 말수가 많고 적은 것과는 별개로 관계의 의미를 판단 기준으로 삼습니다."
+            values == 'T' -> "친구들과 선택을 앞두면 누구에게나 적용할 수 있는 기준과 해결 가능성을 확인하려는 쪽입니다. 상대를 존중하는 동시에 결론이 납득되는지를 중요하게 볼 수 있습니다."
+            else -> "사람과의 선택에서는 상황에 따라 원칙을 세우기도 하고 상대의 사정을 더 살피기도 합니다. 관계를 중요하게 여기는 순간과 명확한 기준이 필요한 순간을 서로 다르게 다룰 수 있겠습니다."
+        }
+        val portraitWork = when {
+            workStart == 'J' && openDay == 'P' -> "중요한 과제를 받으면 마감부터 확인하고 큰 순서를 정해 두지만, 여유가 생긴 주말에는 갈 곳을 세세하게 정하지 않고 마음이 가는 대로 움직일 수 있습니다. 일의 조건에 맞춰 자신의 자유와 책임을 다르게 배치하는 사람입니다."
+            workStart == 'P' && openDay == 'J' -> "일을 시작할 때에는 방법을 열어 두고 실제로 해 보며 고치는 편이지만, 여행이나 쉬는 날에 오히려 정해 놓은 일정이 편할 수 있습니다. 자유롭게 일하는 방식과 생활에 필요한 질서를 별개로 고르는 모습입니다."
+            workStart == 'J' -> "새로운 과제가 생기면 맡을 일과 마감일을 먼저 정리하고 어떤 순서로 움직일지 밑그림을 그릴 수 있습니다. 여유가 있는 상황에서는 필요한 만큼 조정하면서도 중요한 약속의 틀은 지키는 방식이 잘 맞겠습니다."
+            workStart == 'P' -> "새로운 과제의 큰 방향을 잡은 뒤 실제로 시작하며 방법을 바꿔 가는 일이 자연스럽습니다. 모든 세부 사항을 정하고 출발하기보다 필요한 정보가 들어올 때 선택을 조정할 여지를 두는 편입니다."
+            openDay == 'P' -> "기한이 있는 일에서는 상황에 맞춰 준비 방식을 선택하지만, 특별히 정해진 일이 없는 날에는 일정을 비워 두고 새로운 기회를 맞이하는 편이 더 즐거울 수 있습니다."
+            openDay == 'J' -> "일을 처리하는 방법은 과제마다 달라져도 휴일이나 여행에서는 계획을 세워 놓는 편이 편안할 수 있습니다. 필요한 일정을 미리 정해 두면 그 안에서 다른 활동을 즐기기가 수월할지도 모릅니다."
+            else -> "일정에 대해서는 미리 정할 부분과 그때 결정해도 될 부분을 나누는 방식이 어울립니다. 마감과 환경에 따라 일의 틀을 먼저 잡거나 진행하면서 수정하는 두 가지 방식을 활용할 수 있습니다."
+        }
+        val portraitFinish = when {
+            thinking == 'I' && storytelling == 'N' && values == 'F' -> "당신의 매력은 조용한 생각 속에서 새로운 의미와 사람의 입장을 함께 엮어 낼 수 있다는 점입니다. 다른 사람들은 지나쳐 버린 이야기도 당신에게는 새로운 관점이 될 수 있습니다. 혼자 발견한 것을 나눌 때 그 색깔이 더 잘 드러날 것입니다."
+            thinking == 'E' && storytelling == 'N' -> "당신의 강점은 다른 사람의 생각을 새로운 발상으로 이어 가는 데 있습니다. 정답이 하나로 정해지지 않은 문제에서 서로의 관점을 연결하면 혼자서는 떠오르지 않았던 길을 발견할 가능성이 있습니다."
+            storytelling == 'S' && values == 'T' -> "당신의 강점은 구체적인 경험과 납득할 수 있는 기준을 연결하는 데 있습니다. 복잡한 상황에서도 무엇이 확인되었고 무엇이 아직 해결되지 않았는지 구분하는 시각이 실용적인 결과로 이어질 수 있습니다."
+            storytelling == 'S' && values == 'F' -> "구체적인 상황을 살피면서 사람에게 실제로 필요한 부분까지 고려하는 것이 당신의 강점으로 이어질 수 있습니다. 막연하게 좋을 것이라는 말보다 상대의 생활에 맞는 도움을 생각하는 모습입니다."
+            workStart == 'J' && storytelling == 'N' -> "새로운 가능성을 생각하면서도 중요한 일에는 틀을 먼저 잡을 수 있다는 조합이 눈에 띕니다. 머릿속 아이디어를 구체적인 다음 단계로 옮기는 데 이 두 방식을 함께 활용할 수 있습니다."
+            storytelling == 'N' -> "한 가지 답에 머무르지 않고 다른 가능성을 찾는 시각이 당신의 개성이 될 수 있습니다. 아직 정답이 정해지지 않은 과제나 여러 설명이 가능한 장면에서 생각의 폭을 활용해 보세요."
+            else -> "당신의 성격은 네 글자만으로 끝나지 않습니다. 생각을 정리하는 방식, 사람을 대하는 판단 기준, 일을 준비하는 리듬이 만나는 지점에서 자신의 방식이 드러납니다. 그중 편안하게 반복되는 방식을 자신의 자원으로 삼을 수 있습니다."
+        }
         return listOf(
             Item("NBTI-01", listOf(
-                "$typeLead $leading. 비율은 선호 축의 상대적 위치입니다.",
-                "$energy $perception 일상의 익숙한 장면에서 어떤 방식이 더 편안한지 이해하는 데 도움이 됩니다.",
-                "$decision $schedule 네 글자는 능력의 등급이 아닙니다. 당신에게 잘 맞는 생활 방식이 무엇인지 발견하기 위한 지도에 가깝습니다."
+                "$typeLead $leading. $portraitCore",
+                portraitThought,
+                portraitPeople,
+                portraitWork,
+                portraitFinish
             )),
             Item("NBTI-02", listOf(
                 candidateLead,
