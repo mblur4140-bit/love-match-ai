@@ -59,7 +59,10 @@ class NbtiLifeContextBankTest {
         val second = generate(fixture(Facet.DELIBERATION to 0, Facet.TRIAL to 3,
             Facet.FEELING to 0, Facet.EXPRESSION to 3, Facet.CONSIDERATION to 0, Facet.ASSERTION to 3))
         assertEquals(first[0].paragraphs.first(), second[0].paragraphs.first())
-        assertEquals(generate()[0], first[0])
+        assertNotEquals(generate()[0], first[0])
+        assertTrue(first[0].body.contains("정작 내 취향을 밝혀야 하는 순간"))
+        assertTrue(first[0].body.contains("머릿속으로 선택을 정리"))
+        assertTrue(second[0].body.contains("작은 실행으로 정보를 얻는"))
         assertEquals(generate()[1], first[1])
         assertNotEquals(first[2].body, second[2].body)
         assertTrue(first[2].body.contains("상대 입장 확인 100%"))
@@ -141,7 +144,8 @@ class NbtiLifeContextBankTest {
             val variant = profiles.map { input ->
                     val result = generate(input)
                     assertEquals(baseline[0].paragraphs.first(), result[0].paragraphs.first())
-                    for (other in baseline.indices.filter { it != index }) assertEquals(baseline[other], result[other])
+                    val portraitAlsoChanges = a == Facet.SOCIAL_START || a == Facet.TASK_START
+                    for (other in baseline.indices.filter { it != index && !(it == 0 && portraitAlsoChanges) }) assertEquals(baseline[other], result[other])
                     assertNotEquals(baseline[index].body, result[index].body)
                     val actual = result[index].body
                     assertTrue(actual.contains(a.label + " "))
@@ -160,6 +164,8 @@ class NbtiLifeContextBankTest {
         val results = generate(freeButLate)
         assertTrue(results[6].body.contains("하고 싶은 마음이 생기는 것과 실제 시작하는 시점"))
         assertTrue(results[4].body.contains("예정한 시점에 일을 시작하는 빈도는 낮지만"))
+        assertTrue(results[0].body.contains("일에 손을 대는 시점은 예정과 달라질 수 있지만"))
+        assertFalse(results[0].body.contains("새로운 과제의 큰 방향을 잡은 뒤 실제로 시작하며"))
         assertFalse(generate(fixture(Facet.AUTONOMY to 3, Facet.ACHIEVEMENT to 1))[6].body.contains("실제 시작하는 시점"))
     }
 

@@ -61,6 +61,9 @@ internal object NbtiLifeContextDepthNarrative {
         findings: Map<Facet, Finding>
     ): List<NbtiCuriosityProfessionalReport.Item> {
         val rows = baseline.toMutableList()
+        // Direct life answers take precedence over axis-derived portrait examples.
+        // Keep the representative type and original axis lead intact.
+        rows[0] = refreshPortrait(rows[0], findings)
         for (story in stories) {
             val a = findings[story.a] ?: continue
             val b = findings[story.b] ?: continue
@@ -97,6 +100,63 @@ internal object NbtiLifeContextDepthNarrative {
             rows[story.index] = row.copy(paragraphs = paragraphs)
         }
         return rows
+    }
+
+    private fun refreshPortrait(
+        row: NbtiCuriosityProfessionalReport.Item,
+        findings: Map<Facet, Finding>
+    ): NbtiCuriosityProfessionalReport.Item {
+        val paragraphs = row.paragraphs.toMutableList()
+        if (paragraphs.size < 5) return row
+        val consideration = findings[Facet.CONSIDERATION]
+        val assertion = findings[Facet.ASSERTION]
+        val social = findings[Facet.SOCIAL_START]
+        val disclosure = findings[Facet.CLOSE_DISCLOSURE]
+        val relationship = mutableListOf<String>()
+        if (consideration != null && assertion != null) {
+            relationship += when {
+                consideration.high && assertion.high -> "관계에서는 상대의 사정을 알아보면서도 내가 원하는 것을 함께 이야기하는 모습이 뚜렷합니다."
+                consideration.high && assertion.low -> "관계에서 다른 사람의 사정을 알아보는 일은 자연스럽지만, 정작 내 취향을 밝혀야 하는 순간에는 말이 줄어들 수 있습니다."
+                consideration.low && assertion.high -> "함께 결정을 내릴 때 상대의 사정을 먼저 확인하는 행동보다 자신의 선택이나 역할을 명확히 알리는 모습이 더 자주 나타납니다."
+                consideration.low && assertion.low -> "상대의 의견을 직접 묻거나 나의 입장을 명시하는 행동은 모두 자주 나타나지 않았습니다."
+                else -> "상대의 사정을 알아보거나 내 의견을 밝히는 모습은 상황마다 다르게 나타났습니다."
+            }
+        }
+        if (social != null && disclosure != null) {
+            relationship += when {
+                social.high && disclosure.high -> "낯선 자리에서도 대화를 열고, 가까워진 사람에게는 사적인 이야기까지 나눌 수 있겠습니다."
+                social.high && disclosure.low -> "처음 만난 사람과도 먼저 말을 나누지만 개인의 경험이나 가치관은 사적인 영역으로 남겨 두는 편입니다."
+                social.low && disclosure.high -> "처음에는 말을 아껴도 가까운 사람에게는 자신의 경험과 생각을 풍부하게 나누는 면이 있습니다."
+                social.low && disclosure.low -> "새로운 대화를 시작하거나 개인사를 나누기보다는 함께 지내는 다른 방식에서 편안함을 찾을 수도 있습니다."
+                else -> "대화를 여는 일과 개인 이야기를 나누는 일은 상대와 상황에 따라 달라집니다."
+            }
+        }
+        if (relationship.isNotEmpty()) paragraphs[2] = relationship.joinToString(" ")
+        val deliberation = findings[Facet.DELIBERATION]
+        val trial = findings[Facet.TRIAL]
+        val start = findings[Facet.TASK_START]
+        val finish = findings[Facet.FOLLOW_THROUGH]
+        val work = mutableListOf<String>()
+        if (deliberation != null && trial != null) {
+            work += when {
+                deliberation.high && trial.high -> "새로운 일을 앞두고 생각을 정리하는 행동과 작은 시도를 통해 알아보는 행동이 함께 나타납니다."
+                deliberation.high && trial.low -> "새로운 일을 앞두면 첫 행동부터 시도하기보다 머릿속으로 선택을 정리하는 시간이 자연스럽습니다."
+                deliberation.low && trial.high -> "새로운 일의 방법을 알아 갈 때에는 여러 가능성을 오래 검토하기보다 작은 실행으로 정보를 얻는 쪽이 두드러집니다."
+                deliberation.low && trial.low -> "새로운 선택에서 사전 숙고와 작은 탐색 행동은 모두 자주 나타나지 않았습니다."
+                else -> "일에 앞서 생각을 정리하는 과정과 직접 시도하는 과정의 비중은 상황에 따라 달라집니다."
+            }
+        }
+        if (start != null && finish != null) {
+            work += when {
+                start.high && finish.high -> "하기로 정한 시간에 손을 대고 목표했던 범위까지 진행하는 습관이 함께 보입니다."
+                start.high && finish.low -> "예정된 시점에 일을 시작하는 모습은 분명하지만 처음 정한 범위까지 이어 가는 빈도는 낮았습니다."
+                start.low && finish.high -> "일에 손을 대는 시점은 예정과 달라질 수 있지만, 시작한 뒤에는 정했던 범위까지 이어 가는 모습이 뚜렷합니다."
+                start.low && finish.low -> "처음 정한 시작 시간과 완료 범위를 지키는 행동은 두 가지 모두 드문 편입니다."
+                else -> "일을 시작하는 시점과 정해 둔 분량을 끝내는 방식은 과제마다 차이가 납니다."
+            }
+        }
+        if (work.isNotEmpty()) paragraphs[3] = work.joinToString(" ")
+        return row.copy(paragraphs = paragraphs)
     }
 
     private fun motivationSynthesis(findings: Map<Facet, Finding>, autonomy: Finding, achievement: Finding): String {

@@ -25173,3 +25173,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md`: b9b124c1e49633432ae5e1de1d5948b2225a4acb → c448d1f267df3c2bc0c282f3299fb3d72198431a
   - `docs/WORK_LOG.md`: 직전 blob 11b5c3b805dfeee00453824c7578c4ea2f3973f3 끝에 본 항목만 append.
 - 직전 CI 52407201970 completed/success, job 162110062350, 98개 마커 확인(ACTUAL23 GOAL23 LIFE26 LIFE_COUNTER26), 동일 INFP 축 점수의 반대 생활 응답 7개 항목 차이 확인. 정적: 기존 36개 원문 정확 일치, 72개 고유 ID와 24개 지표 각 3문항 확인. 새 JUnit 4영역/6쌍 5상태/누락/격리 및 동기·실행 교차 검증, 기존 1,000 합성 프로필을 전체 24지표로 확장, LIFE_V2/LIFE_V2_COUNTER 추출 마커 추가. 이 커밋의 CI/기기/실증 타당도 아직 미확인. APK 없음. 다음: 정확한 SHA CI 및 두 신규 출력 원문 확인.
+
+
+## 2026-12-29 08:32:36 KST — 137 NBTI v2 실제 출력 감사 및 1번 직접 근거 충돌 해소
+
+- ACTIVE 테스트검사(137) NBTI 전문, `NbtiLifeContextDepthNarrative.refreshPortrait`. 기준 `75a01f2e2aa545bd3906abc274f168c712938e8e` CI 52408601414 completed/success(job 162114744493, BUILD SUCCESSFUL 1m 19s). 168마커(2차 35+35, 1차 26+26, 기존 23+23) 추출, 동일 INFP의 7항목 다른 직접 해석 확인. 1번의 기존 축 기반 관계·실행 장면과 새 직접 응답이 어긋날 가능성을 실제 원문에서 발견. 배려/자기표현, 먼저 대화/개인 이야기, 숙고/작은 시도, 시작/마무리 유효 쌍의 직접 근거가 있는 문단만 우선 갱신. 사용자 고정 목표, 유형/축/기존 80+72 질문/저장/광고 불변. 1번과 관련 직접 근거 회귀 테스트 갱신.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextDepthNarrative.kt`: 09eff18f74aa14d5f6f2163b380753fbfcf511db → 47bef6f79efe75754e046196938d71ec18494611
+  - `app/src/test/java/com/lovematchai/NbtiLifeContextBankTest.kt`: e67cdce94169cca7826763f4822669da85a4b59d → 1b3e2daefd3559c096e02c3122addfcfe8e277b2
+  - `docs/REPORT_DESIGN_RULES.md`: 02ccb0bf344182c99f1a7e793f43148b140df3eb → 62c17de7373989ee54d3d0cd6792b0a16622135d
+  - `docs/RESUME.md`: c448d1f267df3c2bc0c282f3299fb3d72198431a → 077397bfc35b2ea3ccca95b70729b5c69c08abde
+  - `docs/CURRENT_WORK_STATE.md`: 00bd1fa3565b65685410a21e60d5c494ab44a5ee → 90cf43c16c8ca69d6a8805b4d564f0e8e413b246
+  - `docs/WORK_LOG.md`: 직전 blob 29931b9bbc2113130df57eb15a23df25cd5fd976 끝에 본 항목만 append.
+- 새로운 SHA CI 및 실제 1번 원문 재확인 필요. 실증 타당도, 기기 UI는 별개. APK 없음.
