@@ -33,26 +33,14 @@ import java.util.UUID
 internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection, archive: AssessmentArchiveSession) {
     val n = NeonAssessmentDesign
     var selectedAreaRoute by rememberSaveable { mutableIntStateOf(-1) }
-    var selectedQuestionId by rememberSaveable { mutableStateOf("") }
     val area = CuriosityReportCatalog.area(selectedAreaRoute)
-    val question = CuriosityReportCatalog.question(selectedQuestionId)
-    val questionArea = area?.takeIf { selectedQuestionId.isNotBlank() && it.questions.any { q -> q.id == selectedQuestionId } }
-    val activeArea = questionArea ?: area
-
-    Theme2InterceptBack(selectedQuestionId.isNotBlank() || selectedAreaRoute >= 0) {
-        if (selectedQuestionId.isNotBlank()) selectedQuestionId = ""
-        else selectedAreaRoute = -1
-    }
-
-    if (question != null && activeArea != null) {
-        CuriosityReportQuestionPage(connection, archive, activeArea, question)
+    Theme2InterceptBack(selectedAreaRoute >= 0) { selectedAreaRoute = -1 }
+    if (area != null) {
+        CuriosityReportAreaPage(connection, archive, area)
         return
     }
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(11.dp)
-    ) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)) {
         NeonPanel(accent = n.violet) {
             Text("나는 어떤 사람일까?", color = n.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Text("나도 몰랐던 내 마음의 작동 방식", color = n.muted, fontSize = 13.sp, lineHeight = 19.sp)
@@ -62,89 +50,53 @@ internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection, arch
                 Text("126개 호기심 질문", color = n.violet, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
-        if (area == null) {
-            Text("궁금한 주제를 선택해 주세요", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            CuriosityReportCatalog.areas.forEach { item ->
-                val entry = AssessmentMenuCatalog.entry(item.route)
-                NeonMenuRow(
-                    item.title,
-                    item.subtitle,
-                    entry.art,
-                    "질문 6개 보기 ›",
-                    onClick = { selectedAreaRoute = item.route }
-                )
-            }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeonVectorMedallion(AssessmentMenuCatalog.entry(area.route).art, Modifier.padding(end = 2.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(area.title, color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(area.subtitle, color = n.muted, fontSize = 12.sp)
-                }
-                TextButton(onClick = { selectedAreaRoute = -1 }) { Text("전체 주제", color = n.cyan) }
-            }
-            Text("궁금한 질문 6개", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            area.questions.forEachIndexed { index, item ->
-                NeonMenuRow(
-                    "질문 ${index + 1}. ${item.title}",
-                    "선택한 주제의 리포트 보기",
-                    AssessmentMenuCatalog.entry(area.route).art,
-                    "리포트 보기 ›",
-                    onClick = { selectedQuestionId = item.id }
-                )
-            }
+        Text("궁금한 주제를 선택해 주세요", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        CuriosityReportCatalog.areas.forEach { item ->
+            val entry = AssessmentMenuCatalog.entry(item.route)
+            NeonMenuRow(item.title, "질문 6개가 하나의 일반·전문 리포트에 포함됩니다",
+                entry.art, "리포트 보기 ›", onClick = { selectedAreaRoute = item.route })
         }
     }
 }
 
 @Composable
-private fun CuriosityReportQuestionPage(
+private fun CuriosityReportAreaPage(
     connection: SupabaseConnection,
     archive: AssessmentArchiveSession,
-    area: CuriosityReportArea,
-    question: CuriosityReportQuestion
+    area: CuriosityReportArea
 ) {
     val n = NeonAssessmentDesign
     val accent = n.accent(AssessmentMenuCatalog.entry(area.route).art)
-    val report = archive.records
-        .asSequence()
+    val report = archive.records.asSequence()
         .filter { it.route == area.route && !it.preview && !it.sample }
         .maxByOrNull { it.createdAt }
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        NeonPanel(accent = accent) {
-            Text(area.title, color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text(question.title, color = n.ink, fontSize = 19.sp, lineHeight = 27.sp, fontWeight = FontWeight.ExtraBold)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NeonVectorMedallion(AssessmentMenuCatalog.entry(area.route).art, Modifier.padding(end = 2.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(area.title, color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text(area.subtitle, color = n.muted, fontSize = 12.sp)
+            }
+            Text("6개 질문 통합", color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
-
         if (report != null) {
-            NeonReportOverview(
-                report.title,
-                report.art,
-                report.answered,
-                report.total,
-                sample = false,
-                signatureSeed = assessmentReportSignatureSeed(report)
-            )
-            val professional = AssessmentReportTabs(
-                connection = connection,
-                resultId = report.id,
-                preview = false,
-                accent = accent
-            )
-            AssessmentReportContent(report, professional)
+            NeonReportOverview(report.title, report.art, report.answered, report.total, sample = false,
+                signatureSeed = assessmentReportSignatureSeed(report))
+            val professional = AssessmentReportTabs(connection = connection, resultId = report.id,
+                preview = false, accent = accent)
+            AssessmentReportContent(report, professional, area.questions.map { it.title })
         } else {
             NeonPanel(accent = n.cyan) {
                 Text("아직 저장된 검사 결과가 없습니다.", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "해당 검사를 완료하면 이 화면에서 일반·전문 리포트를 확인할 수 있습니다.",
-                    color = n.muted,
-                    fontSize = 13.sp,
-                    lineHeight = 20.sp
-                )
+                Text("해당 검사를 완료하면 6개 질문이 함께 포함된 일반·전문 리포트를 확인할 수 있습니다.",
+                    color = n.muted, fontSize = 13.sp, lineHeight = 20.sp)
+            }
+            NeonPanel(accent = accent) {
+                Text("하나의 리포트에서 다루는 질문", color = n.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                area.questions.forEachIndexed { index, item ->
+                    Text("${index + 1}. ${item.title}", color = n.muted, fontSize = 13.sp, lineHeight = 19.sp)
+                }
             }
         }
     }
