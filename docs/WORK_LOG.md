@@ -25130,3 +25130,8 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md`: f503214c600cb652f33f961baad27da18417965a → 0e22643816424803f1b2e0a95c0158bdcc3a8708
   - `docs/WORK_LOG.md`: 직전 blob bb3db96391321a456d30771d6f6289b39d1f2904 의 끝에 본 항목만 append. 상태와 재개 포인터도 위 한 커밋에 포함. 이전 로그 보존.
 - 검증: 목표 627자/5단락 및 SHA256 44685e3a9c82a7adbf58df4c93b8870e305579f2a1986854e9198933986ecfe7; NBTI-01 외 목표 원문 불변 확인. 5단락 실제/가상 구별, 기존 16유형·결측/오래된 기록 거절·2~7번 테스트 유지, 동일 총점 다른 문항군 반사실 검증 추가. 새 Kotlin/CI·실기기 출력 미검증, APK 미생성.
+
+
+## 2026-12-29 08:13:38 KST — NBTI 신규 리포트 데이터 보강 묶음 시작
+
+- 작업자 ChatGPT. 앱 페이지 N/A(작업 상태), 모듈 137 생활 맥락 보강. 사용자 요청: 승인한 질문은행·데이터·추론·이야기형 리포트 계획 착수. 기준 커밋 `c0e5125ce33acfbb85ffdfa7d3e48d8a48812646` CI 52405227228 completed/success, 46개 마커 및 NBTI-01 실제 출력 확인. 정확한 diff: `docs/CURRENT_WORK_STATE.md` 첫 절 앞 최신 묶음 포인터 삽입, `docs/WORK_LOG.md` 끝에 본 항목만 append. 12지표/36문항 첫 묶음 선언, 기존 80문항·채점·데이터 불변, 아직 새 소스 수정 없음.
