@@ -1879,3 +1879,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 
 - 2026-12-28 08:45:48 KST 사용자 추가 요청: 메인 홈(0)에도 고급 기술 적용. 기존 다중 궤도와 대표 카드·메뉴는 보존하고 AssessmentHomeJourney의 기존 선형 완료 바를 실제 공개 검사 수 기반의 캐시된 그룹형 벡터 회로 셀로 개선. 범위에 홈 시각화만 추가, 다른 기능/데이터 불변.
+
+
+## 15. 2026-12-29 리포트 엔진 테스트 메뉴 구현
+
+- 사용자 요청: 검사 허브에 22번째 메뉴인 리포트 엔진 테스트를 추가하고, 하단에 기존 ACTIVE 21개 검사를 카드로 나열한다. 질문은 생략하며 각 검사 선택 시 기존 일반·전문 리포트 탭과 결과 출력만 표시한다.
+- 승인 범위: 관리자/디버그 전용 메뉴. 기존 21개 검사별 분석 생성기와 보고서 렌더러를 재사용한다. OneStage 3개 및 Draft 18개에 대해 기존 샘플 응답 규칙으로 자동 결과를 생성한다. 테스트 샘플은 암호화 보관함이나 사용자 검사 이력에 저장하지 않는다.
+- 신규 라우트: 137 (`REPORT_TEST`), 검사 허브(117)의 마지막 카드에서 진입. 뒤로 가기는 검사 허브로 복귀하며 하단 내비게이션은 숨긴다.
+- 변경 예정 파일: `AssessmentReportTestMenu.kt`, `Theme2Design.kt`, `Theme2Screens.kt`, `MainActivity.kt`, `OneStageAssessment.kt`, `DraftAssessmentScreen.kt`, `AssessmentVisibilityTest.kt`, `MENU_USAGE_STATUS.md`, `APP_PAGE_MODULE_MAP.md`, `CURRENT_WORK_STATE.md`, `RESUME.md`, `WORK_LOG.md`.
+- 기준 HEAD: `d81002df58e66e62950bd9e3adc71d89890a343d`. 구현 커밋과 CI 검증 결과는 완료 후 기록한다. 중간 APK는 생성하지 않는다.
+- NEXT ACTION: Kotlin 컴파일·전체 단위 테스트 CI 확인 → 실패 시 실제 원인만 최소 수정 → 21개 각 카드의 질문 없는 일반/전문 출력 경로를 코드·테스트로 확인. APK 및 실기기 UI 검증은 수행하지 않는다.

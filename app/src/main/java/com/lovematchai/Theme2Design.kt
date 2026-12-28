@@ -66,6 +66,7 @@ internal object Theme2Routes {
     const val PSYCHOPATHY_TEST = 116
     const val TESTS = 117
     const val REPORT_COMPARE = 136
+    const val REPORT_TEST = 137
 
     const val BPD_TEST = 132
     const val EMOTION_TEST = 133
@@ -80,14 +81,15 @@ internal object Theme2Routes {
         "생활 습관" to listOf(125,126,127,128)
     )
     val assessmentRoutes = setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) + draftRoutes
+    val reportTestRoutes get() = assessmentRoutes.sorted()
     fun usesNeon(tab:Int) = tab in 0..20 || tab in presentationOnly
     val primary = listOf(0, TESTS, 11, 16)
 
     // Only approved user-facing detail routes share the backdrop with their header.
     fun usesTransparentHeader(tab: Int): Boolean =
-        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE)
+        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE || tab == REPORT_TEST)
 
-    val presentationOnly = (100..AUTISM_TEST).toSet() + REPORT_COMPARE
+    val presentationOnly = (100..AUTISM_TEST).toSet() + REPORT_COMPARE + REPORT_TEST
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -108,6 +110,7 @@ internal object Theme2Routes {
     fun bottomSelected(tab: Int, history: List<Int> = emptyList(), pairMode: Boolean = false): Int {
         if (tab in primary) return tab
         if (tab == REPORT_COMPARE) return 11
+        if (tab == REPORT_TEST) return TESTS
         if (tab in assessmentRoutes && TESTS in history) return TESTS
         if ((tab == 1 || tab == 2) && 11 in history) return 11
         return when (tab) {
@@ -136,6 +139,7 @@ internal object Theme2Routes {
         PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
         TESTS -> "검사"
         REPORT_COMPARE -> "검사 기록 비교"
+        REPORT_TEST -> "리포트 엔진 테스트"
         BPD_TEST -> "경계선 성격 특성"
         in draftRoutes -> DraftAssessmentBank.byRoute(tab)?.title ?: "검사"
         1 -> "검사"
@@ -166,6 +170,7 @@ internal object Theme2Routes {
         PAIR, 8, 12, 13, 14, 15 -> ROMANCE
         11 -> 0
         REPORT_COMPARE -> 11
+        REPORT_TEST -> TESTS
         TESTS -> 0
         4, 5 -> 16
         TITLES, APPEARANCE, 17 -> RECORDS
@@ -220,6 +225,7 @@ internal fun themeScreenKey(tab: Int): String = when (tab) {
     Theme2Routes.PSYCHOPATHY_TEST -> "psychopathy_self_check"
     Theme2Routes.TESTS -> "test_hub"
     Theme2Routes.REPORT_COMPARE -> "assessment_report_compare"
+    Theme2Routes.REPORT_TEST -> "assessment_report_test"
     in Theme2Routes.draftRoutes -> "draft_assessment_${tab}"
     else -> "home"
 }

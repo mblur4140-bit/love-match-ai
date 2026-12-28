@@ -2070,7 +2070,7 @@ internal object OneStageScoring {
 
 @Composable
 internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: SupabaseConnection,
-    archive: AssessmentArchiveSession, onBack: () -> Unit) {
+    archive: AssessmentArchiveSession, samplePreviewOnly: Boolean = false, onBack: () -> Unit) {
     val questions = remember(test) { OneStageQuestionBank.questions(test) }
     var started by rememberSaveable(test) { mutableStateOf(false) }
     var finished by rememberSaveable(test) { mutableStateOf(false) }
@@ -2079,6 +2079,16 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
     var sample by rememberSaveable(test) { mutableStateOf(false) }
     var showProgress by rememberSaveable(test) { mutableStateOf(false) }
     var attemptAuthorized by rememberSaveable(test) { mutableStateOf(false) }
+    LaunchedEffect(test, samplePreviewOnly) {
+        if (samplePreviewOnly) {
+            answers = questions.mapIndexed { i, q -> i % q.choices.size.coerceAtLeast(1) }
+            attemptAuthorized = false
+            sample = true
+            started = true
+            finished = true
+            showProgress = false
+        }
+    }
     val route = when(test) {
         OneStageTestId.NBTI -> Theme2Routes.NBTI_TEST
         OneStageTestId.ADHD -> Theme2Routes.ADHD_TEST
@@ -2168,23 +2178,27 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                         disclaimer = OneStageScoring.disclaimerFor(test)
                     )
                 }
-                LaunchedEffect(record.id) { archive.add(record) }
+                LaunchedEffect(record.id) { if (!samplePreviewOnly) archive.add(record) }
                 NeonReportOverview(record.title, art, record.answered, record.total, sample, signatureSeed = assessmentReportSignatureSeed(record))
                 val professional = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
                 AssessmentReportContent(record, professional)
                 Text(if (sample) "예시 결과는 실제 검사 기록에 포함되지 않습니다." else
                     if (archive.warning) "보관함 저장 상태를 확인해 주세요." else "내 리포트 보관함에서 다시 열람할 수 있습니다.",
                     color = n.muted, fontSize = 12.sp)
-                AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
-                    firstLabel = "검사 시작하기", retakeLabel = if(sample) "예시 다시 보기" else "검사 다시 하기",
-                    onStart = {
-                        archive.add(record)
-                        val returnToIntro = sample
-                        attemptAuthorized = true; sample = false; finished = false
-                        started = !returnToIntro; index = 0; showProgress = false
-                        answers = List(questions.size) { -1 }
-                    })
-                NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
+                if (samplePreviewOnly) {
+                    NeonAction("테스트 메뉴로", onBack, Modifier.fillMaxWidth())
+                } else {
+                    AssessmentStartOrRetakeAction(connection, needsRetakeGate = true, preview = sample,
+                        firstLabel = "검사 시작하기", retakeLabel = if(sample) "예시 다시 보기" else "검사 다시 하기",
+                        onStart = {
+                            archive.add(record)
+                            val returnToIntro = sample
+                            attemptAuthorized = true; sample = false; finished = false
+                            started = !returnToIntro; index = 0; showProgress = false
+                            answers = List(questions.size) { -1 }
+                        })
+                    NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
+                }
             }
             showProgress -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 NeonProgressPage(test.title, art, answers.count { it >= 0 }, questions.size, onResume = { showProgress = false })

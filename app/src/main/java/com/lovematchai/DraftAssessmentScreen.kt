@@ -110,7 +110,7 @@ internal fun archivedDraftReportSection(route: Int, domain: DraftDomainResult): 
 /** Public self-understanding assessments; synthetic sample reports remain admin/debug-only. */
 @Composable
 internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:SupabaseConnection,
-    archive: AssessmentArchiveSession,onBack:()->Unit) {
+    archive: AssessmentArchiveSession,samplePreviewOnly:Boolean=false,onBack:()->Unit) {
     val n=NeonAssessmentDesign
     val canTakeTest = test?.let { DraftAssessmentBank.isPubliclyAvailable(it.route) } == true
     val canPreviewSample = DraftAssessmentBank.canPreviewSample(isAdmin, BuildConfig.DEBUG)
@@ -126,6 +126,22 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
     var showProgress by rememberSaveable(test?.route) { mutableStateOf(false) }
     var reportId by rememberSaveable(test?.route) { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var reportCreatedAt by rememberSaveable(test?.route) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(test?.route, samplePreviewOnly) {
+        if (samplePreviewOnly && test != null) {
+            answers = test.questions.map { question ->
+                val rule = DraftAssessmentEngine.ruleFor(test, question)
+                if (rule.mode == DraftAnswerMode.MULTI_SELECT)
+                    DraftAssessmentEngine.encodeSelection(test, question, setOf(0, 1))
+                else 0
+            }
+            reportId = java.util.UUID.randomUUID().toString()
+            reportCreatedAt = System.currentTimeMillis()
+            sample = true
+            finished = true
+            index = -1
+            showProgress = false
+        }
+    }
     LaunchedEffect(test?.route, test?.questions?.size, archive.loading) {
         val expectedCount = test?.questions?.size ?: 0
         if (test != null && !archive.loading && answers.size < expectedCount) {
@@ -247,7 +263,7 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     disclaimer = result.disclaimer
                 )
             }
-            LaunchedEffect(record.id) { if (record.answered > 0 || sample) archive.add(record) }
+            LaunchedEffect(record.id) { if (!samplePreviewOnly && (record.answered > 0 || sample)) archive.add(record) }
             NeonReportOverview(title, art, record.answered, record.total, sample, previewOnly = sample, signatureSeed = assessmentReportSignatureSeed(record))
             val detail = AssessmentReportTabs(connection, record.id, preview = sample, accent = accent)
             AssessmentReportContent(record, detail)
@@ -258,20 +274,24 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                 else "응답 결과는 내 리포트 보관함에서 다시 확인할 수 있습니다.",
                 color = n.muted, fontSize = 12.sp
             )
-            AssessmentStartOrRetakeAction(connection, needsRetakeGate = !sample && record.answered > 0, preview = sample,
-                firstLabel = "검사 시작하기", retakeLabel = if(sample) "예시 다시 보기" else "검사 다시 하기",
-                onStart = {
-                    if (record.answered > 0 || sample) archive.add(record)
-                    val returnToIntro = sample
-                    reportId = java.util.UUID.randomUUID().toString()
-                    reportCreatedAt = System.currentTimeMillis()
-                    sample = false; finished = false
-                    index = if (returnToIntro) -1 else 0
-                    context = if (returnToIntro) "" else context
-                    showProgress = false
-                    answers = List(test.questions.size) { -1 }
-                })
-            NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
+            if (samplePreviewOnly) {
+                NeonAction("테스트 메뉴로", onBack, Modifier.fillMaxWidth())
+            } else {
+                AssessmentStartOrRetakeAction(connection, needsRetakeGate = !sample && record.answered > 0, preview = sample,
+                    firstLabel = "검사 시작하기", retakeLabel = if(sample) "예시 다시 보기" else "검사 다시 하기",
+                    onStart = {
+                        if (record.answered > 0 || sample) archive.add(record)
+                        val returnToIntro = sample
+                        reportId = java.util.UUID.randomUUID().toString()
+                        reportCreatedAt = System.currentTimeMillis()
+                        sample = false; finished = false
+                        index = if (returnToIntro) -1 else 0
+                        context = if (returnToIntro) "" else context
+                        showProgress = false
+                        answers = List(test.questions.size) { -1 }
+                    })
+                NeonAction("검사 목록으로",onBack,Modifier.fillMaxWidth())
+            }
         } else if(test!=null && showProgress){
             NeonProgressPage(title, art, answers.count { it >= 0 }, test.questions.size,
                 onResume = { showProgress = false }, includesSkipped = true)

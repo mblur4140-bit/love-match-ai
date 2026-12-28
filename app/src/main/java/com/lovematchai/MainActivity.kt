@@ -779,7 +779,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
         val theme2BackRegistry = remember { Theme2BackRegistry() }
         fun openTheme2(target: Int, reset: Boolean = false, adminPreview: Boolean = false) {
             if (target in Theme2Routes.assessmentRoutes && target !in assessmentVisibility.visible &&
-                !(adminPreview && isAdmin && selectedTab == 7)) return
+                !(adminPreview && (isAdmin || BuildConfig.DEBUG) && selectedTab in setOf(7, Theme2Routes.REPORT_TEST))) return
             if (target == selectedTab && !reset) return
             theme2History = Theme2Routes.historyAfterOpen(selectedTab, target, theme2History, reset)
             selectedTab = target
@@ -792,6 +792,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 selectedTab = previous
             } else selectedTab = Theme2Routes.parent(selectedTab, theme2PairMode)
         }
+        val reportTestPreviewOnly = Theme2Routes.REPORT_TEST in theme2History
         BackHandler(enabled = Theme2Design.active && selectedTab != 0) {
             playGameSound()
             backTheme2()
@@ -1215,13 +1216,27 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             }
                             Theme2Routes.REPORT_COMPARE -> AssessmentComparisonScreen(reportArchive) { backTheme2() }
                             Theme2Routes.TESTS -> Theme2TestHubScreen(
-                                visibility = assessmentVisibility, archive = reportArchive,
-                                onAssessment = { route -> playGameSound(); openTheme2(route) }
+                                visibility = assessmentVisibility, archive = reportArchive, isAdmin = isAdmin,
+                                onAssessment = { route -> playGameSound(); openTheme2(route) },
+                                onReportTest = { playGameSound(); openTheme2(Theme2Routes.REPORT_TEST) }
                             )
-                            Theme2Routes.NBTI_TEST -> OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive) { backTheme2() }
-                            Theme2Routes.ADHD_TEST -> OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive) { backTheme2() }
-                            Theme2Routes.PSYCHOPATHY_TEST -> OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive) { backTheme2() }
-                            in Theme2Routes.draftRoutes -> DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive) { backTheme2() }
+                            Theme2Routes.REPORT_TEST -> AssessmentReportTestMenuScreen { route ->
+                                playGameSound()
+                                openTheme2(route, adminPreview = true)
+                            }
+                            Theme2Routes.NBTI_TEST -> key(selectedTab, reportTestPreviewOnly) {
+                                OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                            }
+                            Theme2Routes.ADHD_TEST -> key(selectedTab, reportTestPreviewOnly) {
+                                OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                            }
+                            Theme2Routes.PSYCHOPATHY_TEST -> key(selectedTab, reportTestPreviewOnly) {
+                                OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                            }
+                            in Theme2Routes.draftRoutes -> key(selectedTab, reportTestPreviewOnly) {
+                                DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive,
+                                    samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                            }
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onRelation = theme2OpenRelation,
                                 onInner = { playGameSound(); openTheme2(Theme2Routes.INNER) },
