@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 /** Original, experimental self-report items; independent of the four NBTI type axes. */
 internal object NbtiLifeContextBank {
-    const val VERSION = 1
+    const val VERSION = 2
 
     enum class Facet(val label: String, val area: String) {
         NARRATIVE("내적 이야기", "생각·상상"),
@@ -19,7 +19,19 @@ internal object NbtiLifeContextBank {
         TRIAL("작은 행동으로 탐색", "결정·실행"),
         FEELING("감정 체감 강도", "감정·내면"),
         EXPRESSION("감정 전달 행동", "감정·표현"),
-        FLEXIBILITY("변화에 따른 조정", "환경·계획");
+        FLEXIBILITY("변화에 따른 조정", "환경·계획"),
+        ROUTINE("반복 생활 정돈", "생활·습관"),
+        NOVELTY("새로운 경험 탐색", "생활·탐색"),
+        HELP_OFFER("자발적 도움 제안", "관계·도움"),
+        HELP_SEEK("필요한 도움 요청", "관계·도움"),
+        SOCIAL_START("먼저 대화 시작", "사회·교류"),
+        CLOSE_DISCLOSURE("가까운 사람과 개인 이야기 공유", "관계·친밀"),
+        TASK_START("계획한 일 시작", "실행·시작"),
+        FOLLOW_THROUGH("정한 분량 마무리", "실행·완료"),
+        EVENT_REVISIT("지나간 갈등 돌아보기", "갈등·회상"),
+        REPAIR("관계 풀기 위한 행동", "갈등·회복"),
+        AUTONOMY("선택의 자유에서 얻는 동기", "동기·자율"),
+        ACHIEVEMENT("진척과 완료에서 얻는 동기", "동기·성취");
     }
 
     data class Question(val id: String, val facet: Facet, val context: String, val prompt: String)
@@ -79,8 +91,53 @@ internal object NbtiLifeContextBank {
         Question("NLC-EXPRESSION-03", Facet.EXPRESSION, "부담", "부담스럽거나 긴장되는 상황에서 믿을 만한 사람에게 내 기분을 알린다."),
         Question("NLC-FLEXIBILITY-01", Facet.FLEXIBILITY, "일정", "계획한 일정이 바뀌면 대안을 찾아 새로운 일정으로 바꾸는 편이다."),
         Question("NLC-FLEXIBILITY-02", Facet.FLEXIBILITY, "업무", "새로운 정보가 기존 계획에 맞지 않으면 원래 방법을 다시 검토한다."),
-        Question("NLC-FLEXIBILITY-03", Facet.FLEXIBILITY, "여행", "예상했던 길이나 장소를 이용할 수 없을 때 다른 방법을 찾아 일정을 이어간다.")
+        Question("NLC-FLEXIBILITY-03", Facet.FLEXIBILITY, "여행", "예상했던 길이나 장소를 이용할 수 없을 때 다른 방법을 찾아 일정을 이어간다."),
+        Question("NLC-ROUTINE-01", Facet.ROUTINE, "아침", "평소의 아침 준비는 익숙한 순서대로 진행한다."),
+        Question("NLC-ROUTINE-02", Facet.ROUTINE, "물건", "자주 쓰는 물건을 정해 둔 자리에 다시 놓는다."),
+        Question("NLC-ROUTINE-03", Facet.ROUTINE, "하루", "매일 반복되는 일은 일정한 시간대에 처리한다."),
+        Question("NLC-NOVELTY-01", Facet.NOVELTY, "외출", "시간에 여유가 있을 때 익숙하지 않은 길이나 장소를 일부러 찾아간다."),
+        Question("NLC-NOVELTY-02", Facet.NOVELTY, "식사", "평소 즐기는 메뉴 외에 먹어 보지 않은 음식을 골라 본다."),
+        Question("NLC-NOVELTY-03", Facet.NOVELTY, "취미", "쉬는 날에 해 보지 않은 활동을 시도한다."),
+        Question("NLC-HELP_OFFER-01", Facet.HELP_OFFER, "친구", "친구가 어려운 일을 하고 있으면 필요한 도움을 먼저 제안한다."),
+        Question("NLC-HELP_OFFER-02", Facet.HELP_OFFER, "공동 과제", "함께 맡은 일에서 다른 사람이 힘들어하면 일부를 도울 수 있는지 먼저 묻는다."),
+        Question("NLC-HELP_OFFER-03", Facet.HELP_OFFER, "가족", "가족이 바쁜 모습을 보면 내가 할 수 있는 일을 먼저 제안한다."),
+        Question("NLC-HELP_SEEK-01", Facet.HELP_SEEK, "생활", "혼자 해결하기 어려운 생활 문제는 도움을 줄 수 있는 사람에게 부탁한다."),
+        Question("NLC-HELP_SEEK-02", Facet.HELP_SEEK, "과제", "어려운 과제에서 방법을 모르겠을 때 경험 있는 사람에게 질문한다."),
+        Question("NLC-HELP_SEEK-03", Facet.HELP_SEEK, "고민", "혼자 판단하기 어려운 개인 문제를 믿을 만한 사람에게 상의한다."),
+        Question("NLC-SOCIAL_START-01", Facet.SOCIAL_START, "첫 만남", "처음 만난 사람과 둘이 있을 때 내가 먼저 대화를 시작한다."),
+        Question("NLC-SOCIAL_START-02", Facet.SOCIAL_START, "모임", "여러 사람이 모였을 때 새로운 대화 주제를 먼저 꺼낸다."),
+        Question("NLC-SOCIAL_START-03", Facet.SOCIAL_START, "공동 활동", "새로운 공동 활동에서 아직 친하지 않은 사람에게 먼저 말을 건넨다."),
+        Question("NLC-CLOSE_DISCLOSURE-01", Facet.CLOSE_DISCLOSURE, "기억", "가까운 사람에게 내 어린 시절이나 지나간 개인 경험을 이야기한다."),
+        Question("NLC-CLOSE_DISCLOSURE-02", Facet.CLOSE_DISCLOSURE, "취향", "믿는 사람에게 평소 다른 사람에게는 잘 이야기하지 않는 개인적 취향을 말한다."),
+        Question("NLC-CLOSE_DISCLOSURE-03", Facet.CLOSE_DISCLOSURE, "가치", "친한 사람과 이야기할 때 내가 중요하게 여기는 삶의 기준을 나눈다."),
+        Question("NLC-TASK_START-01", Facet.TASK_START, "집안일", "스스로 정한 시간에 미루지 않고 집안일을 시작한다."),
+        Question("NLC-TASK_START-02", Facet.TASK_START, "개인 일정", "하기로 정한 개인 활동을 예정한 시간에 시작한다."),
+        Question("NLC-TASK_START-03", Facet.TASK_START, "업무·학습", "미리 정해 둔 과제의 시작 시점에 실제로 첫 작업을 시작한다."),
+        Question("NLC-FOLLOW_THROUGH-01", Facet.FOLLOW_THROUGH, "집안일", "시작한 집안일은 처음 정한 범위까지 마친다."),
+        Question("NLC-FOLLOW_THROUGH-02", Facet.FOLLOW_THROUGH, "개인 활동", "하기로 정한 개인 활동을 예정한 분량까지 수행한다."),
+        Question("NLC-FOLLOW_THROUGH-03", Facet.FOLLOW_THROUGH, "업무·학습", "맡은 과제는 시작할 때 목표로 삼은 단계까지 마무리한다."),
+        Question("NLC-EVENT_REVISIT-01", Facet.EVENT_REVISIT, "친구", "친구와 의견이 부딪힌 뒤 그때 나눈 말을 다시 떠올려 본다."),
+        Question("NLC-EVENT_REVISIT-02", Facet.EVENT_REVISIT, "가족", "가족과 불편한 대화를 마친 후 어떤 부분에서 말이 엇갈렸는지 돌아본다."),
+        Question("NLC-EVENT_REVISIT-03", Facet.EVENT_REVISIT, "공동 활동", "함께 일하다 오해가 생긴 뒤 어떤 일이 있었는지 혼자 다시 정리한다."),
+        Question("NLC-REPAIR-01", Facet.REPAIR, "친구", "친구와 의견 충돌이 끝난 뒤 관계를 풀기 위한 대화를 먼저 제안한다."),
+        Question("NLC-REPAIR-02", Facet.REPAIR, "가족", "가족과 오해가 생기면 서로의 뜻을 확인하기 위한 대화를 다시 시도한다."),
+        Question("NLC-REPAIR-03", Facet.REPAIR, "공동 활동", "함께 일하다 오해가 생겼을 때 해결 방법을 의논하는 자리를 제안한다."),
+        Question("NLC-AUTONOMY-01", Facet.AUTONOMY, "과제", "일하는 방법을 내가 선택할 수 있으면 과제를 더 적극적으로 해 보고 싶어진다."),
+        Question("NLC-AUTONOMY-02", Facet.AUTONOMY, "학습", "배우고 싶은 내용과 순서를 스스로 고를 때 학습 의욕이 높아진다."),
+        Question("NLC-AUTONOMY-03", Facet.AUTONOMY, "취미", "다른 사람의 지시 없이 내 방식으로 진행할 수 있는 활동에 의욕이 생긴다."),
+        Question("NLC-ACHIEVEMENT-01", Facet.ACHIEVEMENT, "일상", "해야 할 일을 하나 마칠 때 다음 일을 할 의욕이 생긴다."),
+        Question("NLC-ACHIEVEMENT-02", Facet.ACHIEVEMENT, "학습", "실력이 어느 정도 늘었는지 확인하면 더 계속해 보고 싶어진다."),
+        Question("NLC-ACHIEVEMENT-03", Facet.ACHIEVEMENT, "개인 목표", "목표에 가까워지는 결과를 눈으로 확인하면 활동에 의욕이 생긴다.")
     )
+
+    data class Block(val title: String, val start: Int, val endExclusive: Int)
+    val blocks = listOf(
+        Block("생각·관계·휴식", 0, 18),
+        Block("상황·판단·감정", 18, 36),
+        Block("생활 습관·관계 행동", 36, 54),
+        Block("실행·갈등·동기", 54, 72)
+    )
+    fun blockFor(index: Int): Block? = blocks.firstOrNull { index in it.start until it.endExclusive }
 
     private val knownIds = questions.map { it.id }.toSet()
 

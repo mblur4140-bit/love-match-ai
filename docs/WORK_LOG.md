@@ -25155,3 +25155,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md`: 0e22643816424803f1b2e0a95c0158bdcc3a8708 → b9b124c1e49633432ae5e1de1d5948b2225a4acb
   - `docs/WORK_LOG.md`: 직전 blob 273cb59fee2f4dd50444f253952a3ae2de81d0a4 끝에 본 항목만 append. 이전 로그 유지. 새 파일 UI/비UI 모듈 매핑과 MASTER_WORK_PLAN 기록 포함.
 - 검증: 36개 고유 ID 및 문항, 3개 맥락×12개, 기존 80문항 및 목표 데이터 무변경 확인. 1,000개 합성 프로필 검증과 기존 보관 기록 검증 회귀를 추가했지만 새 단위 테스트는 아직 미실행. 직전 코드 CI 52405227228 성공/원문 마커 46개 확인; 새 HEAD CI·실기기·실증 타당도 미확인. APK 미생성.
+
+
+## 2026-12-29 08:28:25 KST — 137 NBTI 생활 데이터 v2 확장 / 2026-12-29-nbti-data-depth-01
+
+- App page: ACTIVE 테스트검사(137) → NBTI 전문 탭, `NbtiLifeContextSurvey`, `NbtiLifeContextBank`, `NbtiLifeContextNarrative`, `NbtiLifeContextDepthNarrative`. 사용자 요청: 신규 출시 리포트의 근거 데이터 확장. 12개 지표와 36개 생활 질문, 6쌍×5 조합(30개) 및 동기/실행 교차 서사 추가. 누적 24지표/72문항. 기존 36개 ID/문구와 80개 원문·네 축·고정 샘플 보존. 18문항×4영역 선택·중간 적용·수정·이어 풀기, 적용/작성 응답 분리. 별도 저장, 전송, 광고, 기타 20개 검사 변경 없음.
+- 기준 `437ab37c5342ef2fcfc699aa0fdee5b65b7273f6`; 정확한 diff (기존/신규 Git blob):
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: b15b85b8468a856be3e6ecc145f2c134c3c78d02 → 2be04afeb4b9f7c4d6b9e4804e0817d596ac652a
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextBank.kt`: 80a43fdbbdab97ab4b487c04655911affe0abb27 → 6a068abe09d56bcd770366595233b21e6cd13522
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextNarrative.kt`: 21590286c95e05a5b99cb2233826c0fea9f14343 → 03fec9747be25bea688d47a8748c0c697e425fec
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextDepthNarrative.kt`: 신규 → 09eff18f74aa14d5f6f2163b380753fbfcf511db
+  - `app/src/test/java/com/lovematchai/NbtiLifeContextBankTest.kt`: 36abe1c89aaa0faf0df1c67140ad2309ebf02ed0 → e67cdce94169cca7826763f4822669da85a4b59d
+  - `docs/REPORT_DESIGN_RULES.md`: d565c5d7c42595f8624437c43f84e247c4d71bc6 → 02ccb0bf344182c99f1a7e793f43148b140df3eb
+  - `docs/APP_PAGE_MODULE_MAP.md`: 67e9788517ccdf2038f71410306d5720483ff5d8 → bb6979e567503f8ec4880adc8c16aefcd097c263
+  - `docs/MENU_USAGE_STATUS.md`: 1c5d3007d4cd97623f403ca6ffe50695e1129907 → 7cfc1bfdf32b350b315c8c4e52267d6314873930
+  - `docs/CURRENT_WORK_STATE.md`: fbb85aa14007469ce535eeae6eba4cb3cba6cac4 → 00bd1fa3565b65685410a21e60d5c494ab44a5ee
+  - `docs/RESUME.md`: b9b124c1e49633432ae5e1de1d5948b2225a4acb → c448d1f267df3c2bc0c282f3299fb3d72198431a
+  - `docs/WORK_LOG.md`: 직전 blob 11b5c3b805dfeee00453824c7578c4ea2f3973f3 끝에 본 항목만 append.
+- 직전 CI 52407201970 completed/success, job 162110062350, 98개 마커 확인(ACTUAL23 GOAL23 LIFE26 LIFE_COUNTER26), 동일 INFP 축 점수의 반대 생활 응답 7개 항목 차이 확인. 정적: 기존 36개 원문 정확 일치, 72개 고유 ID와 24개 지표 각 3문항 확인. 새 JUnit 4영역/6쌍 5상태/누락/격리 및 동기·실행 교차 검증, 기존 1,000 합성 프로필을 전체 24지표로 확장, LIFE_V2/LIFE_V2_COUNTER 추출 마커 추가. 이 커밋의 CI/기기/실증 타당도 아직 미확인. APK 없음. 다음: 정확한 SHA CI 및 두 신규 출력 원문 확인.

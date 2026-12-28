@@ -796,4 +796,4 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 | 앱 페이지 | 대형 기능 모듈 | 세부 모듈/파일 | 진입 및 경계 |
 |---|---|---|---|
-| 테스트검사(137) NBTI 전문 탭 | 12개 세부 지표·36개 생활 문항과 독립 서술 | `NbtiLifeContextSurvey`, `NbtiLifeContextBank`, `NbtiLifeContextNarrative`, `NbtiCuriosityProfessionalReport.generate`; `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `NbtiLifeContextBank.kt`, `NbtiLifeContextNarrative.kt`, `NbtiCuriosityProfessionalReport.kt` | 기존 실제 저장 80개 응답 검증 성공 시 선택 보강 설문. 메모리 상태만 유지, 미응답 제외. 기존 21개·일반 탭·저장·스키마·광고 불변. |
+| 테스트검사(137) NBTI 전문 탭 | 24개 세부 지표·72개 생활 문항(4영역)과 독립 서술 | `NbtiLifeContextSurvey`, `NbtiLifeContextBank`, `NbtiLifeContextNarrative`, `NbtiLifeContextDepthNarrative`, `NbtiCuriosityProfessionalReport.generate`; `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `NbtiLifeContextBank.kt`, `NbtiLifeContextNarrative.kt`, `NbtiLifeContextDepthNarrative.kt`, `NbtiCuriosityProfessionalReport.kt` | 기존 실제 저장 80개 응답 검증 성공 시 18문항×4영역 선택 보강·부분 적용 설문. 메모리 상태만 유지, 미응답 제외. 기존 21개·일반 탭·저장·스키마·광고 불변. |

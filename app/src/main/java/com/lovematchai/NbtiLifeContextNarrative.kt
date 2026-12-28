@@ -186,6 +186,6 @@ internal object NbtiLifeContextNarrative {
             paragraphs.add(paragraphs.lastIndex, "${story.answer} ${metric(a,b)} ${story.scene} ${story.meaning}")
             replace(6, paragraphs)
         }
-        return result
+        return NbtiLifeContextDepthNarrative.enrich(result, findings)
     }
 }
