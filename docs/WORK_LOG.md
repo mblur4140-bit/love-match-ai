@@ -24668,3 +24668,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 이유/변경: 앞선 두 항목에서 사후 확정으로 남겨 둔 결과 커밋을 실제 SHA로 명시한다. 09:21 기능 구현 커밋은 `7e9248c93ec0396f174f0ebca953b8131762e26e`, 09:23 개행 보정 및 테스트 강화 커밋은 `ae6e26bacfae2aa414c68256f9f92c651d31f141`.
 - 기준 HEAD: ae6e26bacfae2aa414c68256f9f92c651d31f141; 본 로그 보완 커밋: 생성 후 기록 예정.
 - 검증: 소스·테스트·로그를 지정 SHA에서 재조회해 존재 확인. 최신 SHA CI #4455 대기 중.
+
+
+### 2026-12-28 09:48:26 KST — 리포트 디자인 작업규칙 단일 문서화 및 AI 진입 규칙 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 공통 리포트 디자인·콘텐츠 규칙
+- 대형 기능 모듈: 리포트 디자인·서술 품질 기준
+- 작은 세부 모듈: `docs/REPORT_DESIGN_RULES.md`, `AI_WORK_RULES.md` 리포트 규칙 연결
+- 변경 파일: `docs/REPORT_DESIGN_RULES.md`, `AI_WORK_RULES.md`, `docs/WORK_LOG.md`
+- 사용자 요청/변경: 사용자가 이후 “리포트 디자인 작업규칙에 넣어”라고 말하면 언제든 동일한 기준 문서에 누적할 수 있도록 상세 규칙을 독립 문서로 생성. 사람 중심의 개인화 서술, 축 설명 반복 금지, 상단 백분율 지수와 벡터 그래프 보존, 일반/전문 차별화, 근거·수치 정합성, 실제 출력·화면 검증, 승인 설계 보호, 규칙 갱신 방식을 명시. AI_WORK_RULES에 필수 참조 및 사용자 추가 요청 시 문서에 실제 반영하도록 연결.
+- 기준 HEAD: b10c40fcf939f5790e1360212bfbec0b88239f20; 규칙 문서 커밋: `e6409b9d491123f63924387c37bc4bdf785d128d`; AI_WORK_RULES 연결 커밋: `6c5e54f5d3a8c1529c80140eee23a9c26df9b80d`.
+- 검증: GitHub 파일 생성 및 AI_WORK_RULES 업데이트 성공 응답 확인. WORK_LOG append 수행 중. CI, APK 빌드, 실기기 검증은 실행하지 않음(문서 변경).
