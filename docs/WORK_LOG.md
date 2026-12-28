@@ -25109,3 +25109,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-29 07:45:49 KST — 출력 추출 재개 상태 기록
 
 - 작업자 ChatGPT, N/A(기록). 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `3f56789e6ccc7332b2b5caf0c97bdb1e102f5629`; 정확한 변경은 두 포인터 제목 뒤 삽입과 이 두 로그 항목 append. 과거 기록 유지. 새 CI에서 실제 출력 수집 필요.
+
+
+## 2026-12-29 08:01:09 KST — NBTI 생활 속 인물상 고도화 묶음 시작
+
+- 작업자 ChatGPT, 앱 페이지 N/A(137 시험 전문 리포트 작업 상태), 모듈 NBTI 전문 샘플 및 실제 엔진 1번. 사용자 요청: 승인한 인물상 예시를 고정하고 풍부한 생활 추론으로 개선. 기존 보고서 향후 미사용 확인.
+- 기준 `d03a6a4bf9171ca47cd450b3f77a77cd8d8028c7`. 정확한 diff: `docs/CURRENT_WORK_STATE.md` 첫 번째 절 앞에 묶음 시작 포인터 1개 삽입, `docs/WORK_LOG.md` 기존 기록 끝에 이 항목 추가. 기준 CI 52401987375 성공, 소스는 아직 변경하지 않음.
