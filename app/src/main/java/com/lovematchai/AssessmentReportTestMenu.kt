@@ -87,6 +87,7 @@ private fun CuriosityReportAreaPage(
                 preview = false, accent = accent)
             AssessmentReportContent(report, professional, area.questions.map { it.title })
             if (professional) {
+                if (area.route == 114) NbtiActualProfessionalReport(report, area)
                 ProfessionalSampleReportGoal(area)
             } else if (area.route == 114) {
                 NbtiSampleReportGoal()
@@ -162,6 +163,45 @@ private fun ProfessionalSampleReportGoal(area: CuriosityReportArea) {
                             fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
                         goal.body.split("\n\n").forEach { paragraph ->
                             Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Trial result from the current user's verified saved NBTI answers; never persisted. */
+@Composable
+private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
+    val n = NeonAssessmentDesign
+    val actual = remember(report) { NbtiCuriosityProfessionalReport.generate(report) }
+    NeonPanel(accent = n.cyan) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("NBTI 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text("시험 출력 · 현재 보관 기록의 응답을 분석한 결과입니다. 아래 완성 리포트 목표와 항목별로 비교하세요.",
+                color = n.cyan, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+            if (actual == null) {
+                Text("이 저장 결과에서 현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 NBTI 검사를 완료하면 개인화 시험 분석을 확인할 수 있습니다.",
+                    color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+            } else {
+                Text("비율은 -2~2의 실제 선호 평균을 0~100의 상대적 축 위치로 환산한 값이며 인구 백분위나 유형 확률이 아닙니다.",
+                    color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
+                actual.forEachIndexed { index, item ->
+                    val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
+                        ?: "전문가 소견 (자동 생성 종합 해석)"
+                    val length = item.paragraphs.sumOf { it.length }
+                    val goalLength = goals.getOrNull(index)?.body?.replace("\n", "")?.length
+                    NeonPanel(accent = n.cyan) {
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("${index + 1}. $title", color = n.ink, fontSize = 14.sp,
+                                lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("실제 ${length}자" + (goalLength?.let { " · 목표 ${it}자" } ?: ""),
+                                color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            item.paragraphs.forEach { paragraph ->
+                                Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                            }
                         }
                     }
                 }

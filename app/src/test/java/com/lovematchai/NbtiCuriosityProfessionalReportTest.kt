@@ -1,0 +1,106 @@
+// App page: N/A — 테스트검사(137) NBTI 개인화 리포트 검증
+package com.lovematchai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class NbtiCuriosityProfessionalReportTest {
+    private val bank = OneStageQuestionBank.questions(OneStageTestId.NBTI)
+    private val domains = bank.associate { it.id to it.domain }
+    private fun signals(ei: Double, sn: Double, tf: Double, jp: Double): Map<String, Double> =
+        bank.associate { q ->
+            q.id to when (q.domain) { "EI" -> ei; "SN" -> sn; "TF" -> tf; else -> jp }
+        }
+
+    private fun archive(scores: Map<String, Double>): ArchivedAssessmentReport {
+        val evidence = bank.map { q ->
+            val v = scores.getValue(q.id)
+            val choice = q.choices.first { it.signal.toDouble() == v }
+            ArchivedAnswerEvidence(
+                questionId = q.id, domain = q.domain, prompt = q.prompt,
+                selectedTexts = listOf(choice.text), selectedScores = listOf(v), interpretedScore = v,
+                metric = EvidenceMetric.DIRECTIONAL_PREFERENCE.name, meaning = "PREFERENCE",
+                timeframe = "평소", facetId = q.domain, facetLabel = q.domain,
+                contextTags = emptyList(), semanticTags = emptyList(), polarity = "UNASSESSED",
+                evidenceWeight = 1.0, safetyConcern = false
+            )
+        }
+        return ArchivedAssessmentReport(
+            id = "fixture", route = 114, title = "NBTI", art = "nbti", createdAt = 0L,
+            answered = bank.size, total = bank.size, preview = false, sample = false,
+            generalHeading = "", generalText = "", professionalHeading = "", professionalText = "",
+            sections = emptyList(), disclaimer = "", answerEvidence = evidence
+        )
+    }
+
+    @Test fun generatesSevenSectionsFromRealBankScoresAndDisplaysNearestDifferentType() {
+        val scores = signals(-2.0, -2.0, -2.0, -1.0)
+        val output = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(scores)))
+        assertEquals(CuriosityReportCatalog.area(114)!!.questions.map { it.id } + listOf(null),
+            output.map { it.questionId })
+        assertTrue(output[0].body.startsWith("당신의 대표 유형은 INFP"))
+        assertTrue(output[1].body.contains("INFJ"))
+        assertTrue(output[1].body.contains("판단(J) 25%, 인식(P) 75%"))
+        assertTrue(output[1].body.contains("스트레스"))
+        assertTrue(output[2].body.contains("타인의 평가 자체를 조사한 점수는 아닙니다"))
+        assertTrue(output[4].body.contains("행동 속도"))
+        assertTrue(output.all { it.paragraphs.size == 3 && it.paragraphs.all(String::isNotBlank) })
+        assertTrue(output.all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
+        assertTrue(output.none { item ->
+            CuriosityProfessionalReportGoals.forRoute(114).any { it.body == item.body }
+        })
+    }
+
+    @Test fun sameFourLettersWithDifferentContextSignalsProduceDifferentInsight() {
+        val base = signals(-1.0, -1.0, -1.0, -1.0).toMutableMap()
+        val alternate = base.toMutableMap()
+        // Six social and private situations go in opposite directions; total EI unchanged.
+        for (id in listOf("NBTI-01", "NBTI-04", "NBTI-08")) alternate[id] = 0.0
+        for (id in listOf("NBTI-03", "NBTI-13", "NBTI-16")) alternate[id] = -2.0
+        val first = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(base)))
+        val second = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(alternate)))
+        assertTrue(first[0].body.startsWith("당신의 대표 유형은 INFP"))
+        assertTrue(second[0].body.startsWith("당신의 대표 유형은 INFP"))
+        assertEquals(first[0].body, second[0].body)
+        assertNotEquals(first[3].body, second[3].body)
+        assertNotEquals(first[5].body, second[5].body)
+        assertTrue(second[3].body.contains("외향적 선택이 더 많이"))
+    }
+
+    @Test fun supportsAllSixteenTypesAndDoesNotInventTiedOrBalancedResults() {
+        for (e in listOf(-1.0, 1.0)) for (s in listOf(-1.0, 1.0))
+            for (t in listOf(-1.0, 1.0)) for (j in listOf(-1.0, 1.0)) {
+                val expected = listOf(if (e > 0) "E" else "I", if (s > 0) "S" else "N",
+                    if (t > 0) "T" else "F", if (j > 0) "J" else "P").joinToString("")
+                val rows = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(signals(e, s, t, j), domains))
+                assertTrue(rows[0].body.startsWith("당신의 대표 유형은 $expected"))
+                assertTrue(rows[1].body.contains("두 번째 후보를 하나로 정할 근거가 없습니다"))
+            }
+        val oneBalanced = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(signals(-1.0, -1.0, -1.0, 0.0), domains))
+        assertTrue(oneBalanced[0].body.contains("INF?"))
+        assertTrue(oneBalanced[1].body.contains("INFJ와 INFP"))
+        val allBalanced = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(signals(0.0, 0.0, 0.0, 0.0), domains))
+        assertFalse(allBalanced[0].body.contains("대표 유형은"))
+        assertTrue(allBalanced[1].body.contains("두 유형만 골라낼 근거가 충분하지 않습니다"))
+    }
+
+    @Test fun rejectsMissingDuplicateOldAndFictionalArchiveEvidence() {
+        val report = archive(signals(-1.0, -1.0, -1.0, -1.0))
+        assertNotNull(NbtiCuriosityProfessionalReport.generate(report))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(sample = true)))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(preview = true)))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(route = 115)))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(answerEvidence = emptyList())))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(answerEvidence =
+            report.answerEvidence.dropLast(1) + report.answerEvidence.first())))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(answerEvidence =
+            listOf(report.answerEvidence.first().copy(prompt = "old version")) + report.answerEvidence.drop(1))))
+        assertNull(NbtiCuriosityProfessionalReport.generate(report.copy(answerEvidence =
+            listOf(report.answerEvidence.first().copy(interpretedScore = 2.0)) + report.answerEvidence.drop(1))))
+    }
+}

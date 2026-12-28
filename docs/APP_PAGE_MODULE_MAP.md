@@ -783,3 +783,10 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 세부 모듈/파일 | 진입 및 경계 |
 |---|---|---|---|
 | 테스트검사(137) | 전문 리포트 목표 비교 | `ProfessionalSampleReportGoal` (`app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`), `CuriosityProfessionalReportGoals` (`app/src/main/java/com/lovematchai/CuriosityProfessionalReportGoals.kt`), `CuriosityReportCatalogTest` | 저장된 실제 리포트의 전문 탭 하단만. 해당 route의 6개 질문 및 7번째 자동 생성 소견 예시. 가상 수치·유형 명시, 채점/저장 불가. 일반·실제 검사 경로 불변. |
+
+
+## 테스트검사 (137) — NBTI 실제 전문 분석 시험
+
+| 앱 페이지 | 대형 기능 모듈 | 세부 모듈 | 경계 |
+|---|---|---|---|
+| 테스트검사(137) | NBTI 실제 전문 분석·목표 대비 | `NbtiActualProfessionalReport` (`AssessmentReportTestMenu.kt`), `NbtiCuriosityProfessionalReport` (`app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`), `NbtiCuriosityProfessionalReportTest` | 기존 실제 저장된 NBTI 80개 응답의 읽기 전용 검증 및 7개 시험 문단 생성. 실제 본문과 가상 목표 길이 표시. 전문 탭만, 미확인 원본에는 새 응답 생성 없음. 기존 엔진/보관함/일반 탭/20개 검사 불변. |
