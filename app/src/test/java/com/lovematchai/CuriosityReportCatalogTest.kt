@@ -62,7 +62,8 @@ class CuriosityReportCatalogTest {
             assertEquals(null, goals.last().questionId)
             goals.forEach { goal ->
                 assertEquals(3, goal.body.split("\n\n").size)
-                assertTrue(goal.body.replace("\n", "").length in 280..320)
+                val range = if (goal.questionId == area.questions.first().id) 280..370 else 280..320
+                assertTrue(goal.body.replace("\n", "").length in range)
             }
         }
         assertTrue(CuriosityProfessionalReportGoals.forRoute(137).isEmpty())
@@ -88,5 +89,17 @@ class CuriosityReportCatalogTest {
             assertTrue(second.body.contains(it))
         }
         assertTrue(second.body.contains("마지막 글자가 바뀔 수 있습니다"))
+    }
+
+    @Test fun firstProfessionalGoalInEachAreaAnswersBeforePresentingMetrics() {
+        CuriosityReportCatalog.areas.forEach { area ->
+            val goal = CuriosityProfessionalReportGoals.forRoute(area.route).first()
+            assertEquals(area.questions.first().id, goal.questionId)
+            val opening = goal.body.substringBefore(".")
+            assertTrue(opening.isNotBlank())
+            assertTrue(listOf("주목할 점수", "이번 응답", "두 항목을 비교하면", "응답에서", "이번 결과").none { opening.startsWith(it) })
+            assertTrue(goal.body.split("\n\n").first().contains("%"))
+            assertTrue(goal.body.replace("\n", "").length in 280..370)
+        }
     }
 }
