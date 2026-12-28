@@ -24978,3 +24978,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: NBTI 6개 질문 ID에 연결된 주제별 서술·대표 지표 2개 및 예시 비율을 카탈로그에 추가했다. 테스트검사(137)에서 NBTI 일반 리포트가 끝난 뒤에만 별도 카드로 표시하며 전문 리포트에는 노출하지 않는다. 카드 제목은 ‘샘플 리포트 목표’이고, 비율은 가상 예시로 실제 검사 점수·결과·보관 데이터가 아님을 명시한다. 다른 20개 검사와 기존 질문·채점·실제 일반/전문 리포트 생성 및 광고 정책은 변경하지 않았다.
 - 기준 HEAD: `0dcd24e7cfa97d84bf7d25406471845176adb65e`; 소스·테스트·페이지 지도 커밋: `68d2421b66b550d5cb91541637288b530bf94f09`.
 - 검증 상태: 카탈로그 테스트에 6개 질문 ID 일치, 항목별 2개 지표, 비율 0–100, 본문 135–160자 범위 검증을 추가했다. 소스 SHA의 CI 실행 및 결과 확인 대기. APK 패키징 및 실제 Android 화면 QA 미실시.
+
+
+### 2026-12-29 04:34:00 KST — NBTI 샘플 리포트 목표 영역 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137) → NBTI(114) 통합 리포트
+- 대형 기능 모듈: 일반 리포트 하단의 샘플 리포트 목표 표시
+- 작은 세부 모듈: `NbtiSampleReportGoal`의 외부 컨테이너
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `docs/WORK_LOG.md`
+- 사용자 요청/변경 이유: 사용자가 컴파일 실패 수정을 요청함. CI에서 `NeonReportSectionFrame`이 `AssessmentArchive.kt` 파일 내부의 private 함수여서 다른 파일에서 호출할 수 없다는 오류를 확인함.
+- 변경 내용: 외부 파일의 private 함수 호출을 제거하고 동일 화면에서 사용 가능한 `NeonPanel(accent = n.violet)` 컨테이너로 교체했다. 샘플 제목·지표·본문·일반 탭 조건·실제 검사 데이터 분리는 변경하지 않았다.
+- 기준 HEAD: `f3a157880bb02c76f5ab4929292ae0a5c343d367`; 수정 소스 커밋: `a177cf372727220f8ee2023fbb2f0398d51de6e6`.
+- 검증 상태: GitHub 소스 업데이트 성공. 수정 SHA의 Kotlin 컴파일 및 전체 단위 테스트 CI는 실행·確認 대기. APK 패키징 및 실기기 QA 미실시.
