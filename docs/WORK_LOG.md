@@ -25087,3 +25087,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-29 07:12:51 KST — NBTI 실제 전문 시험 재개 상태 및 메뉴 문서 갱신
 
 - 작업자: ChatGPT. 앱 페이지 N/A(재개 기록) 및 테스트검사(137) 문서. 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`. 기준 `83317d61959b9b88ad7b4fbfcfcda5b1e63df921`; 정확한 변경: 두 재개 문서 제목 직후 최신 포인터 삽입, MENU_USAGE_STATUS에 NBTI 실제 전문 시험 설명 추가, 로그 두 항목 append. 과거 기록 유지. 새 HEAD CI 별도 확인.
+
+
+## 2026-12-29 07:39:46 KST — 전문 목표 21개 첫 질문 명쾌한 답·서사 개선
+
+- 작업자: ChatGPT. 앱 페이지 테스트검사(137), 대형 기능 전문 목표, 세부 CuriosityProfessionalReportGoals 각 route 01. 사용자 요청: 1번 먼저 결론, 점수 근거, 이야기/통찰 및 중복 우려 삭제, 신뢰도·한계는 7번에 집중하고 첫 항목 조금 긴 분량 허용. 임상 진단과 필요한 안전 구별 유지.
+- 파일: `app/src/main/java/com/lovematchai/CuriosityProfessionalReportGoals.kt`, `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`, `docs/REPORT_DESIGN_RULES.md`. 기준 `47f320d0485f3d57128030725bb113fcf111c7ec` → 결과 `2ecbd81e5ff9f05b785e0306b06d9d197eb89a5d`. 21개 첫 샘플만 교체(3단락 321~366자); 다른 126개 샘플과 기존 검사 및 실제 NBTI 시험 엔진, 저장 결과 불변. 1번 길이 별도 검사, 나머지 기존 범위 유지, 서사 설계 18절에 사용자 기준 기록.
+- 검증: 정확히 21개 첫 ID 행 변경 및 21개 글자 수/3단락 확인, 원격 변경 목록 및 3개 파일 내용 일치. 기준 CI 52396713249 completed/success, 새 JUnit/CI·실기기 미실행, APK 없음.
+
+## 2026-12-29 07:39:46 KST — 전문 목표 첫 질문 변경 재개 기록
+
+- 작업자 ChatGPT, 앱 페이지 N/A(문서). `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `2ecbd81e5ff9f05b785e0306b06d9d197eb89a5d`; 정확한 변경: 두 재개 문서 제목 뒤 최신 포인터 삽입, 로그 두 항목 append. 이전 기록 보존. 새 CI 확인 필요.
