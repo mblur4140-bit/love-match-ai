@@ -18,6 +18,7 @@ class Theme2DesignIsolationTest {
         assertEquals(136,Theme2Routes.REPORT_COMPARE)
         assertEquals(137,Theme2Routes.REPORT_TEST)
         assertEquals("테스트검사", Theme2Routes.title(Theme2Routes.REPORT_TEST))
+        assertTrue(Theme2Routes.usesTransparentHeader(Theme2Routes.REPORT_TEST))
         assertEquals(Theme2Routes.TESTS,Theme2Routes.parent(Theme2Routes.REPORT_TEST))
         assertFalse(Theme2Routes.REPORT_COMPARE in Theme2Routes.assessmentRoutes)
         assertEquals(11,Theme2Routes.parent(Theme2Routes.REPORT_COMPARE))

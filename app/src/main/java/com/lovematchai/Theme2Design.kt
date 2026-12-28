@@ -87,7 +87,7 @@ internal object Theme2Routes {
 
     // Only approved user-facing detail routes share the backdrop with their header.
     fun usesTransparentHeader(tab: Int): Boolean =
-        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE)
+        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE || tab == REPORT_TEST)
 
     val presentationOnly = (100..AUTISM_TEST).toSet() + REPORT_COMPARE + REPORT_TEST
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
