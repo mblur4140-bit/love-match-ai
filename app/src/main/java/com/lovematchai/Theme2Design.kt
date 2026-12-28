@@ -139,7 +139,7 @@ internal object Theme2Routes {
         PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
         TESTS -> "검사"
         REPORT_COMPARE -> "검사 기록 비교"
-        REPORT_TEST -> "리포트 엔진 테스트"
+        REPORT_TEST -> "테스트검사"
         BPD_TEST -> "경계선 성격 특성"
         in draftRoutes -> DraftAssessmentBank.byRoute(tab)?.title ?: "검사"
         1 -> "검사"

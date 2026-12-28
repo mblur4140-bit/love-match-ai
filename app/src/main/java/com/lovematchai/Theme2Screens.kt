@@ -581,7 +581,7 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:Assess
             }
         }
         Text("자체 제작 자기이해 검사입니다. 표준화된 임상검사나 전문 진단을 대신하지 않으며, 결과는 참고 자료로 활용해 주세요.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
-        if (isAdmin || BuildConfig.DEBUG) NeonMenuRow("리포트 엔진 테스트","21개 검사 결과를 질문 없이 생성·확인하는 내부 테스트 메뉴","report_pro","열기 ›",onReportTest)
+        NeonMenuRow("테스트검사","21개 심리 영역의 호기심 질문 126개와 일반·전문 리포트","report_pro","열기 ›",onReportTest)
     }
 }
 
