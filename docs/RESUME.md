@@ -9,9 +9,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 ## 최신 재개 포인터 — 2026-12-29 00:47:32 KST (이전 기록보다 우선)
 
 - 사용자 승인 신규 작업: 검사 허브(117)에 관리자/디버그 전용 22번째 카드 “리포트 엔진 테스트”를 추가하고, 137번 페이지에서 ACTIVE 21개 검사를 카드로 선택해 질문 없이 기존 분석 엔진의 샘플 응답으로 일반·전문 리포트를 출력한다.
-- 기준 공식 브랜치: `theme2-current`; 22번째 메뉴 구현 커밋 `55d44dab57aeb3da1c84ac41079af7a327a9d5ef`, 전문 리포트 테스트 전용 게이트 보완 커밋 `ee1b8bc6434959ac28778b012ed6967f5fa31445`, 구형 route 1 호출부 보완 커밋 `b1215f04526caf59b85b0ee7a2556c14a18c7b49`. CI #4478에서 기존 transparent-header 및 presentationOnly 계약 테스트 2건이 새 route 137 분류 업데이트를 요구해 최소 수정 중.
+- 기준 공식 브랜치: `theme2-current`; 최종 구현 소스 SHA `356d170582cecd77abd1df927ab335af5feba3fb`. Theme 2 validation #4479 / 52331215979 completed/success, job 161850505282의 `:app:testDebugUnitTest` 단계 BUILD SUCCESSFUL. CI는 APK 패키징을 수행하지 않았다.
 - 테스트 샘플은 실제 사용자 검사 기록·보관함에 저장하지 않는다. APK는 생성하지 않는다.
-- NEXT ACTION: 신규 소스 SHA의 Theme 2 validation CI 성공 확인 → 오류가 있으면 원인별 최소 수정 → 화면 동작/실기기 검증은 최종 APK 단계에서 별도 확인.
+- NEXT ACTION: 앱의 관리자/디버그 빌드에서 검사 허브(117) 맨 아래 22번째 카드 → 리포트 엔진 테스트(137) → 21개 검사 중 하나를 눌러 일반·전문 출력 확인. 실기기 화면 QA 및 APK는 사용자 승인된 최종 빌드 단계에서만 진행.
 
 
 > 새 세션은 이 파일을 먼저 읽고 live GitHub 상태와 대조한다. 이 문서는 인덱스이며, 상세 상태의 기준은 CURRENT_WORK_STATE다.

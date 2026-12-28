@@ -1927,3 +1927,14 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 두 실패는 새 route의 분류·기존 테스트 계약 불일치이며 검사 생성기/리포트 콘텐츠/광고 게이트의 결함은 아니다.
 - 기준 HEAD `b1215f04526caf59b85b0ee7a2556c14a18c7b49`; 수정 커밋 및 최신 CI 결과는 후속 기록. APK·실기기 검증 미실시.
 - NEXT ACTION: route 계약 최소 수정 커밋 → 최신 SHA의 전체 638개 이상 단위 테스트 성공 확인.
+
+
+### 15.5. 2026-12-29 00:59:14 KST — 22번째 리포트 엔진 테스트 메뉴 CI 성공
+
+- 최종 구현 HEAD: `356d170582cecd77abd1df927ab335af5feba3fb` on `theme2-current`.
+- Theme 2 validation #4479 / 52331215979: completed / success. Job 161850505282의 canonical source 검증 및 `:app:testDebugUnitTest` 단계 성공, 로그에 `BUILD SUCCESSFUL in 1m 33s` 확인.
+- 앞선 #4475 컴파일 실패는 legacy route 1의 누락 인자를 추가해 해결했다. #4478의 기존 route 계약 테스트 2건 실패는 내부 route 137을 투명 헤더 사용자 페이지 집합에서 제외하고 presentationOnly 기대값을 갱신해 해결했다.
+- 내부 테스트 전문판은 `testAccess`를 통해 해당 샘플 결과에서만 광고/원격 정책 게이트 없이 열리며, 운영 리포트의 광고 정책은 유지된다.
+- 21개 검사 경로 수, route 137의 상위 허브·하단바 정책, 전문판 테스트 접근을 위한 회귀 테스트를 추가했다.
+- 검증 범위: Kotlin compile + 전체 `:app:testDebugUnitTest`. APK 패키징 없음, 실제 Android 화면/실기기 QA 없음, 운영 광고 설정 변경 없음.
+- NEXT ACTION: 사용자 승인 후 디버그/관리자 빌드에서 실제 21개 카드와 일반·전문 리포트 출력 UI를 확인한다. 이 시점에는 APK를 만들지 않았다.

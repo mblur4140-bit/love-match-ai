@@ -24844,3 +24844,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 내부 도구 페이지를 일반 사용자 상세 페이지용 투명 헤더 집합에서 제외하고, presentationOnly 기대값에 137번 route를 추가했다. 신규 route ID와 검사 허브 상위 페이지 관계도 테스트한다.
 - 기준 HEAD: `b1215f04526caf59b85b0ee7a2556c14a18c7b49`; 수정 커밋 SHA는 생성 후 확인. #4478 Kotlin 컴파일 성공, 638 tests 중 2 failed. 최신 수정 CI 대기.
 - APK·실기기 검증 미실시.
+
+
+### 2026-12-29 00:59:14 KST — 리포트 엔진 테스트 메뉴 최종 CI 성공 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 리포트 엔진 테스트(137) → ACTIVE 21개 검사 출력
+- 대형 기능 모듈: 기존 21개 분석 엔진을 이용한 질문 없는 샘플 일반·전문 리포트 출력
+- 작은 세부 모듈: `AssessmentReportTestMenuScreen`, `Theme2Routes.REPORT_TEST`, `AssessmentReportTabs(testAccess)`, `OneStageAssessmentScreen(samplePreviewOnly)`, `DraftAssessmentScreen(samplePreviewOnly)`
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`
+- 변경 이유/내용: 앞선 컴파일/라우트 계약 테스트 실패의 원인과 교정, 최종 소스 SHA, 성공한 최신 CI 결과를 재개 문서 및 append-only 작업 로그에 확정 기록한다.
+- 최종 소스 HEAD: `356d170582cecd77abd1df927ab335af5feba3fb`; Theme 2 validation #4479 / 52331215979 completed/success, job 161850505282, `:app:testDebugUnitTest` BUILD SUCCESSFUL in 1m 33s.
+- 결과: 21개 카드 메뉴 및 결과 화면 코드/단위 테스트 통과. APK 패키징과 실제 Android 화면 검증은 하지 않았다. 후속 작업은 사용자가 승인한 실기기 QA/최종 APK 단계에서 수행한다.
+- 이번 문서 기록 커밋 SHA는 생성 후 확인.
