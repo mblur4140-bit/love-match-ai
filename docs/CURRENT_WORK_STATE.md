@@ -6,6 +6,13 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 
 # CURRENT_WORK_STATE — 현재 작업 묶음 및 재개 지점
 
+## 최신 재개 포인터 — 2026-12-29 07:45:49 KST
+
+- 공식 브랜치 `theme2-current`, 기존 묶음 137번 NBTI 전문 시험. 기준 HEAD `cccad04f0eb701c74a3dae7921816b79da3fd00e`의 CI 52401038303 completed/success. 텍스트 추출 전용 소스 `3f56789e6ccc7332b2b5caf0c97bdb1e102f5629`. 새 HEAD CI 별도 확인.
+- 사용자 요청: 실제 NBTI 분석 엔진의 전문 7항목 텍스트를 수정 없이 가상 목표와 대조. `exportProfessionalComparisonFixture`를 추가해 현재 80문항의 합성 유효 응답으로 실제 `NbtiCuriosityProfessionalReport.generate`를 실행하고 7×3 실제 문단 및 목표 문단 각각을 UTF-8 Base64 마커로 CI 로그에 출력한다. `app/build.gradle.kts` 테스트 출력 리스너는 지정 마커만 노출. 실제 개인 데이터/앱 제품 코드/샘플 내용/채점/저장/광고 불변. APK 패키징 금지.
+- 정적 검증: 원격 변경 두 파일 정확 일치. 새 CI 실행 및 42개 마커 수집 후 디코딩·글자수/서사 대조 필요. NEXT ACTION: 최신 정확 SHA CI 로그에서 NBTI_AUDIT_V1 마커 수집 및 실제 원문/목표 비교. 성공 전 실제 출력 검수 완료라고 하지 않는다.
+
+
 ## 최신 재개 포인터 — 2026-12-29 07:39:46 KST
 
 - 공식 브랜치 `theme2-current`, 묶음 `2026-12-29-curiosity-report-menu-01`. 기준 HEAD `47f320d0485f3d57128030725bb113fcf111c7ec` CI 52396713249 completed/success. 새 소스 `2ecbd81e5ff9f05b785e0306b06d9d197eb89a5d`; 새 HEAD CI 별도 확인 필요.

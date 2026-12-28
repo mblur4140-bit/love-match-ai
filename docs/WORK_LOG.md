@@ -25098,3 +25098,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-29 07:39:46 KST — 전문 목표 첫 질문 변경 재개 기록
 
 - 작업자 ChatGPT, 앱 페이지 N/A(문서). `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `2ecbd81e5ff9f05b785e0306b06d9d197eb89a5d`; 정확한 변경: 두 재개 문서 제목 뒤 최신 포인터 삽입, 로그 두 항목 append. 이전 기록 보존. 새 CI 확인 필요.
+
+
+## 2026-12-29 07:45:49 KST — NBTI 시험 전문 리포트 실제 원문 추출 도구
+
+- 작업자 ChatGPT, 앱 페이지 N/A(테스트검사137 출력 검증), 대형 모듈 실제/목표 전문 원문 비교, 세부 `exportProfessionalComparisonFixture`/테스트 출력 리스너. 사용자 요청: 실제 엔진에 가상 응답 입력 후 7항목을 수정 없이 출력·대조.
+- 변경 파일: `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`, `app/build.gradle.kts`. 기준 `cccad04f0eb701c74a3dae7921816b79da3fd00e` → 결과 `3f56789e6ccc7332b2b5caf0c97bdb1e102f5629`. 80개 현재 은행 합성 유효 응답, 실제 생성기와 목표의 42개 문단을 Base64 UTF-8 지정 마커로 CI 로그에 출력. 개인 기록이나 제품 로직/샘플/광고/저장 무변경, 중간 APK 없음.
+- 검증: 원격 변경 목록 및 두 파일 exact content 일치; 기준 CI 52401038303 success. 새 CI 및 실제 출력 수집 미확인.
+
+## 2026-12-29 07:45:49 KST — 출력 추출 재개 상태 기록
+
+- 작업자 ChatGPT, N/A(기록). 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `3f56789e6ccc7332b2b5caf0c97bdb1e102f5629`; 정확한 변경은 두 포인터 제목 뒤 삽입과 이 두 로그 항목 append. 과거 기록 유지. 새 CI에서 실제 출력 수집 필요.
