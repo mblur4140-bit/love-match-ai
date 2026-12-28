@@ -99,6 +99,8 @@ class AssessmentArchiveEvidenceTest {
         assertTrue(general.contains("일반 영역 설명"))
         assertTrue(general.contains("공통 설명"))
         assertTrue(general.contains("참고용"))
+        assertTrue(general.contains("\n\n"))
+        assertTrue(!general.contains("\\n\\n"))
         assertTrue(!general.contains("전문에서만 보이는 본문"))
         assertTrue(!general.contains("전문 영역 설명"))
 

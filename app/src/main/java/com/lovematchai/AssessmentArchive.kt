@@ -458,7 +458,7 @@ internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, profess
         parts += "알아둘 점"
         parts += record.disclaimer
     }
-    return parts.map(String::trim).filter(String::isNotBlank).joinToString("\\n\\n")
+    return parts.map(String::trim).filter(String::isNotBlank).joinToString("\n\n")
 }
 
 @Composable

@@ -24644,3 +24644,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 사용자 요청/변경: 휴대폰에서 일반·전문 보고서 본문을 글자만 복사할 수 있도록 각 보고서에 “본문 글자 복사” 버튼 추가. 선택된 보고서의 제목·서술·영역별 텍스트·전문 Q&A 텍스트·참고 자료 설명·주의 문구를 순서대로 복사하며 그래프/벡터/아이콘/장식 UI는 제외. 일반/전문 간 본문 혼입 방지.
 - 기준 HEAD: 2cb604f62c1386eb64b7330cda97ef4c6e214f1e; 결과 커밋: 생성 후 기록 예정.
 - 검증: 일반·전문 텍스트 분리 및 시각 요소 제외를 확인하는 단위 테스트 추가. Kotlin CI 미실행, 실제 Android 클립보드/기기 확인 미실시. APK 빌드하지 않음.
+
+
+### 2026-12-28 09:23:00 KST — 복사 본문 줄바꿈 직렬화 보정
+
+- 작업자: ChatGPT
+- 앱 페이지: ACTIVE 21개 검사 결과·내 리포트 보관함(11)
+- 대형 기능 모듈: 일반·전문 리포트 텍스트 복사
+- 작은 세부 모듈: `assessmentReportPlainText`, `AssessmentArchiveEvidenceTest.reportCopyContainsOnlyTheSelectedReportTextAndExcludesVisuals`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/test/java/com/lovematchai/AssessmentArchiveEvidenceTest.kt`, `docs/WORK_LOG.md`
+- 이유/변경: 소스 재검토에서 문단 구분자가 실제 개행 대신 백슬래시 문자로 출력될 수 있는 이스케이프 오류를 발견해 실제 빈 줄 두 개로 구분되도록 보정하고 회귀 단언 추가.
+- 기준 HEAD: 7e9248c93ec0396f174f0ebca953b8131762e26e; 결과 커밋: 생성 후 기록 예정.
+- 검증: 정적 소스 확인 완료. CI #4454 실행 중, 결과 대기. APK/실기기 클립보드 검증 없음.
