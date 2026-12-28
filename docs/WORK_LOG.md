@@ -24991,3 +24991,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: 외부 파일의 private 함수 호출을 제거하고 동일 화면에서 사용 가능한 `NeonPanel(accent = n.violet)` 컨테이너로 교체했다. 샘플 제목·지표·본문·일반 탭 조건·실제 검사 데이터 분리는 변경하지 않았다.
 - 기준 HEAD: `f3a157880bb02c76f5ab4929292ae0a5c343d367`; 수정 소스 커밋: `a177cf372727220f8ee2023fbb2f0398d51de6e6`.
 - 검증 상태: GitHub 소스 업데이트 성공. 수정 SHA의 Kotlin 컴파일 및 전체 단위 테스트 CI는 실행·確認 대기. APK 패키징 및 실기기 QA 미실시.
+
+
+### 2026-12-29 05:54:12 KST — 22번째 테스트검사·NBTI 샘플 목표 CI 성공 확인 및 재개 문서 동기화
+
+- 작업자: ChatGPT
+- 앱 페이지: 검사 허브(117) → 테스트검사(137) → NBTI(114) 통합 일반 리포트
+- 대형 기능 모듈: 21개 검사 통합 리포트 탐색 및 샘플 목표
+- 작은 세부 모듈: `CuriosityReportAreaPage`, `AssessmentReportContent`, `NbtiSampleReportGoal`; 재개 우선순위·페이지 매핑·메뉴 사용 상태
+- 변경 파일: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/MENU_USAGE_STATUS.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`.
+- 사용자 요청/변경 이유: 공식 재개 명령에 따른 최신 통합 화면 및 컴파일 수정 검증, 오래된 재개 포인터와 실제 코드 불일치 해소.
+- 변경 내용: 통합 6개 질문의 최신 실제 저장 리포트 진입, 미저장 시 질문 목록만 표시, NBTI 일반 하단의 6개 샘플 목표/가상 지표 구분, 이전 내부 도구 이력 표기, 미완료 주제별 개인화 서술·전문 설명 및 실제 기기 검증을 일치시켰다. 제품 소스·질문·점수·권한·기록·APK는 수정하지 않았다.
+- 기준 커밋: `f1937e37d1831de75ef25f52ad1d77152c25b935`. 아래는 한 원자적 문서/로그 커밋에 포함할 재현 가능한 정확한 변경 blob 쌍(전→후; Git diff로 확인 가능)이다.
+  - `docs/RESUME.md`: `e4fddb7eb2e46801744a1cf61ff6caacda00d350` → `92bdc83c59b5e4a6cb726a39da2ab1ad8aaa5d35`
+  - `docs/CURRENT_WORK_STATE.md`: `75ccd7ece88c9892f93cae312d2919f9b19c2653` → `4d2df80e3504920f6a3f4b6a82dbd94af6b53d98`
+  - `docs/MENU_USAGE_STATUS.md`: `d8fdab2ec744076470c2db60d8137f2b2e769f90` → `ecbf5b85dc5de2f3fe4f1a4d2e4ef898694bd641`
+  - `docs/APP_PAGE_MODULE_MAP.md`: `83bddb3b2d38e23ae928ff792be1eb7b9a4ad5c6` → `e9ef5a190e076dc316aaa8501208418b97793709`
+  - `docs/WORK_LOG.md`: 기존 blob `0b58d82b154f47260b7a439f4d97ed59d4babedb`의 내용을 보존하고 이 항목만 append.
+- 검증: 통합 소스 `345748a8c1414e3f3220478c436d7b8403e07b18` #4500 / 52363662859 success. NBTI 초기 구현 #4505 failure의 private Composable 접근 오류는 수정 소스 `a177cf372727220f8ee2023fbb2f0398d51de6e6` #4507 / 52369727662 completed/success (job 161982497112)로 해소되었다. 기준 live HEAD의 #4508 / 52369764167 (job 161982619281) completed/success로 canonical source 및 compile/unit tests 성공을 확인했다. 이번 문서 커밋의 CI는 새 SHA에서 확인한다. 실기기 UI 및 APK 패키징 미실시.
+- NEXT ACTION: 최신 CI 확인 후 기존 6개 질문별 실제 리포트 측정 근거와 서술 목표 대응 확인, 미완료 126개 설명 및 42개 출력 감사 진행. 기존 사용자 합의 NBTI 예시 및 리포트 본문 보존.

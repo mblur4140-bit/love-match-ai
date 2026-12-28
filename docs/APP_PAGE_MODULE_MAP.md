@@ -764,12 +764,15 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | ACTIVE 21개 일반·전문 결과 및 내 리포트 상세(11) | 표지 시그니처 | reportContourPaths, NeonResultContour, NeonReportOverview | app/src/main/java/com/lovematchai/NeonProceduralGraphics.kt, app/src/main/java/com/lovematchai/NeonAssessmentDesign.kt | 기존 assessmentReportSignatureSeed를 재사용한 캐시된 장식 문양, 기존 21개 벡터 및 측정/서술 보존. 진단·비교 척도 아님 |
 
 
-## 리포트 엔진 테스트 (137) — 2026-12-29
+## 리포트 엔진 테스트 (137) — 2026-12-29 (이전 내부 도구 이력, 현재 진입 경로 아님)
 
 | 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 전체 경로 | 진입 경로/근거 | 상태 |
 |---|---|---|---|---|---|
 | 리포트 엔진 테스트 (137) | ACTIVE 21개 검사의 샘플 응답 기반 일반·전문 리포트 출력 검증 | `AssessmentReportTestMenuScreen`, `Theme2Routes.reportTestRoutes`, `OneStageAssessmentScreen(samplePreviewOnly)`, `DraftAssessmentScreen(samplePreviewOnly)` | `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`; `Theme2Design.kt`; `Theme2Screens.kt`; `MainActivity.kt`; `OneStageAssessment.kt`; `DraftAssessmentScreen.kt` | 검사 허브(117) 맨 아래 22번째 카드 → 137 → 21개 검사 카드 → 기존 검사 결과 생성 경로. 관리자 또는 디버그 빌드에서만 진입. 기존 분석 엔진을 사용하고 질문 흐름은 생략하며 테스트 샘플은 실제 보관함에 추가하지 않음. | 사용자 요청에 따른 신규 ACTIVE 내부 검증 페이지. 일반·전문 리포트 탭과 기존 결과 출력 컴포넌트를 재사용. CI 및 실제 화면 검증은 별도 기록. |
 
 
-## 테스트검사 (137) — 2026-12-29
-| 테스트검사 (137) | 21개 기존 검사 주제의 6개 질문을 하나의 일반·전문 리포트에 통합하고, NBTI 일반 리포트 하단에 샘플 리포트 목표를 별도 표시 | `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `NbtiSampleReportGoal`, `AssessmentReportContent` | `CuriosityReportCatalog.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt`, `CuriosityReportCatalogTest.kt` | 검사 허브(117) 하단 22번째 카드 → 137 → 21개 주제 카드 → 선택한 주제의 단일 리포트. 6개 질문은 일반·전문 탭에 통합한다. NBTI(114)는 일반 리포트 본문 하단에만 ‘샘플 리포트 목표’를 표시하며 가상 비율은 실제 검사 결과·점수·보관 데이터에 사용하지 않는다. 질문별 독립 리포트는 만들지 않는다. 기존 검사 엔진·보관 데이터·전문 광고 정책은 불변. |
+## 테스트검사 (137) — 2026-12-29 (현재 구현)
+
+| 앱 페이지 | 대형 기능 모듈 | 작은 세부 모듈 | 구현 파일 | 진입 경로/근거 | 검증 상태 |
+|---|---|---|---|---|---|
+| 테스트검사 (137) | 21개 기존 검사 주제의 6개 질문을 하나의 일반·전문 리포트에 통합하고, NBTI 일반 리포트 하단에 샘플 리포트 목표를 별도 표시 | `CuriosityReportCatalog`, `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `NbtiSampleReportGoal`, `AssessmentReportContent` | `CuriosityReportCatalog.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt`, `CuriosityReportCatalogTest.kt` | 검사 허브(117) 하단 22번째 카드 → 137 → 21개 주제 카드 → 선택한 주제의 단일 리포트. 6개 질문은 일반·전문 탭에 통합한다. NBTI(114)는 일반 리포트 본문 하단에만 ‘샘플 리포트 목표’를 표시하며 가상 비율은 실제 검사 결과·점수·보관 데이터에 사용하지 않는다. 질문별 독립 리포트는 만들지 않는다. 기존 검사 엔진·보관 데이터·전문 광고 정책은 불변. 실제 비샘플·비미리보기 저장 결과가 없으면 6개 질문 목록과 검사 완료 안내만 표시. | 소스 `a177cf372727220f8ee2023fbb2f0398d51de6e6` #4507 success, 확인 HEAD `f1937e37d1831de75ef25f52ad1d77152c25b935` #4508 success. 전체 주제별 설명 및 실제 Android 화면 QA 미완료. |
