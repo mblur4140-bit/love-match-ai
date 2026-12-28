@@ -24910,3 +24910,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD: `e2db9da861e6cf1ea7398e9acac6645961390c2c`.
 - 결과 소스 커밋: `c378f34792910ba75d6bd34750bdbabd372090ff`, `96b03790508d287c5427a759f7cf3222bc441449`, `f8dbe28c1336220c1a875e9137ae258579eba054`.
 - 검증: 카탈로그 회귀 테스트에서 21개 영역·126개 질문·영역별 6개·고유 ID·기존 21개 route 순서를 확인하도록 추가했다. 정확한 최신 HEAD의 Kotlin 컴파일·전체 단위 테스트 CI는 확인 대기 중이다. APK 패키징·실기기 QA는 수행하지 않았다.
+
+
+### 2026-12-29 03:46:24 KST — 22번째 테스트검사 화면 클릭 핸들러 컴파일 오류 수정
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137) → 주제 카드 → 6개 질문 목차
+- 대형 기능 모듈: 21개 주제·126개 질문의 실제 클릭 탐색
+- 작은 세부 모듈: `AssessmentReportTestMenuScreen`의 `NeonMenuRow` 호출 인자 및 전체 주제 버튼
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`
+- CI 실패 원인: Theme 2 validation #4490 / 52360849194의 `compileDebugKotlin`에서 `NeonMenuRow`의 마지막 기본 인자 `enabled:Boolean`에 trailing lambda가 잘못 연결되어 `onClick` 누락/타입 불일치가 발생했고, `TextButton` import가 빠져 있었다.
+- 변경 내용: 두 `NeonMenuRow` 호출을 명시적 `onClick = { ... }` 인자로 변경하고 `TextButton` import를 추가했다. 화면 흐름과 질문 데이터는 변경하지 않았다.
+- 기준 HEAD: `95f17de439ef67247bbba7f586ef90094b48f326`; 수정 커밋: `e6fbf386ba9efdecce049f1d3808ba25ecb28a85`.
+- 검증: 수정 커밋의 push CI #4493 / 52361333803 실행 중. APK·실기기 QA 미실시.
