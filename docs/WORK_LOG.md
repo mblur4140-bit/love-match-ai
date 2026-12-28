@@ -25031,3 +25031,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/WORK_LOG.md`: 기존 blob `bf6b872b3d37a54f83e66209e09fe04a3939c7bc` 보존 후 이 항목만 append.
 - 검증: 126개 카탈로그 질문/ID 및 6개 샘플 본문 무변경, INFP 실제 엔진에 존재, INSP 제거, 기존 테스트 보존을 소스 정적 비교로 확인했다. 새 회귀 테스트는 네 축 유형 유효 형식·예시 위치·2개 지표 명칭·유형에 비율이 붙지 않음을 확인하도록 추가했다. 로컬 Gradle 환경이 없어 새 SHA의 Kotlin compile/unit test CI는 GitHub 실행 결과를 확인한다. APK 패키징 및 실제 Android UI QA 미실시.
 - 후속 감사 주의: 호기심 카탈로그의 NBTI-01~06 ID는 실제 질문은행의 동일 철자 ID와 별개이므로, 추후 질문별 개인화 연결 시 동일 ID라는 이유로 매핑하지 말고 실제 문항·영역 의미를 대조한다. 126개 설명 및 42개 실제 출력 감사 미완료.
+
+
+### 2026-12-29 06:01:13 KST — 테스트검사 성공 후 ACTIVE 21개 리포트 전환 방향 사용자 확인
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137), 이후 성공 확인 시 ACTIVE 21개 일반·전문 리포트
+- 대형 기능 모듈: 새 통합 리포트 방식 시험 및 단계적 제품 전환
+- 작은 세부 모듈: `docs/REPORT_DESIGN_RULES.md` 15절, 마스터 계획, 현재 상태 및 재개 포인터
+- 변경 파일: `docs/REPORT_DESIGN_RULES.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/MASTER_WORK_PLAN.md`, `docs/WORK_LOG.md`.
+- 사용자 요청/변경 이유: 사용자는 테스트검사에서 성공하면 기존 리포트를 모두 새 방식으로 바꿀 예정이라고 확인했다.
+- 변경 내용: 137번 시험 단계에서 21개×6개 질문의 통합 일반·전문 서술을 검증하고, 품질/근거·안전·실기기·회귀 및 사용자 성공 확인 후 기존 ACTIVE 21개 리포트 전체에 단계적으로 전환 적용할 방향을 기록했다. 이는 즉시 기존 리포트를 일괄 교체하거나 가상 샘플을 실제 결과로 사용하라는 승인으로 해석하지 않는다. 기존 채점·기록·광고 및 중간 APK 금지 원칙을 보호한다. NBTI 샘플 유형/가상 지표 분리 소스 검증 결과를 재개 문서에 동기화했다.
+- 기준 커밋: `858a53e9f8e9c71867bbf89664438794e1d7908f`. 원자적 문서 변경의 재현 가능한 정확한 blob 쌍(전→후):
+  - `docs/REPORT_DESIGN_RULES.md`: `951519df7be2777f2001013962b57048077ae87d` → `be2bdab9e83156feb5f74f603129bf3b7eb8ae5c`
+  - `docs/CURRENT_WORK_STATE.md`: `9c37447109b14e7427781402d0cd2d46bc77c8b5` → `418516b9d42f5d30f194dbc7caad5e795affea02`
+  - `docs/RESUME.md`: `0a13c9c99f53b78d9ae74ac78968512c3443bb6d` → `766c35c28e089a1c502ef92a846c43aa6f063e25`
+  - `docs/MASTER_WORK_PLAN.md`: `bcb2eac959854178eb07022692cc0840d8904ada` → `3061e51c43873f5c79996e7f73c53a95efc5935e`
+  - `docs/WORK_LOG.md`: 기존 `c8ef474642962d6fe0be3da226aa27ae12af20f8` 보존 후 이 항목만 append.
+- 검증: 소스 `858a53e9f8e9c71867bbf89664438794e1d7908f` Theme 2 validation #4510 / 52384339377 completed/success (job 162032644686, canonical source 및 Kotlin compile/unit tests 성공). 이전 문서 #4509도 성공. 새 문서 커밋 SHA의 CI는 별도 조회한다. 본 커밋은 계획/기록만 변경하며 전체 리포트 전환·APK 패키징·실기기 검증은 수행하지 않았다.
+- NEXT ACTION: 137번 테스트검사에서 NBTI 6개 질문별 기존 측정 근거와 실제 일반·전문 서술/시각 형식을 검증하고, 이후 나머지 20개 영역으로 시험을 확장한다. 성공 확인 후에만 기존 리포트 전환 절차를 진행한다.

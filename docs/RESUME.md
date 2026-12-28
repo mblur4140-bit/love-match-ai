@@ -6,14 +6,15 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 # RESUME — 빠른 작업 재개
 
-## 최신 재개 포인터 — 2026-12-29 05:54:12 KST (이전 기록보다 우선)
+## 최신 재개 포인터 — 2026-12-29 06:01:13 KST (이전 기록보다 우선)
 
 - 공식 저장소/브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`. 현재 묶음: `2026-12-29-curiosity-report-menu-01`.
-- 마지막 확인 live HEAD: `f1937e37d1831de75ef25f52ad1d77152c25b935`, Theme 2 validation #4508 / 52369764167 completed/success (job 161982619281, canonical source 및 compile/unit tests 성공). 문서 변경 후 live HEAD와 해당 SHA의 CI는 별도 확인한다.
+- 마지막 확인 live HEAD: `858a53e9f8e9c71867bbf89664438794e1d7908f`, Theme 2 validation #4510 / 52384339377 completed/success (job 162032644686, canonical source 및 compile/unit tests 성공). 문서 변경 후 live HEAD와 해당 SHA의 CI는 별도 확인한다.
 - 테스트검사(137)는 일반 사용자용 22번째 메뉴다. 21개 검사 카드 → 주제별 최신 실제 저장 리포트의 일반·전문 탭 하나에 6개 호기심 질문을 함께 표시한다. 저장 결과가 없으면 검사 완료 안내와 질문 목록만 표시한다. 질문별 독립 리포트·임의 채점·새 저장 기록은 만들지 않는다.
 - 통합 리포트 소스 `345748a8c1414e3f3220478c436d7b8403e07b18` #4500 success. NBTI 일반 탭 하단 6개 ‘샘플 리포트 목표’ 추가 `68d2421b66b550d5cb91541637288b530bf94f09`의 #4505는 private Composable 접근 오류로 실패했으나, 수정 소스 `a177cf372727220f8ee2023fbb2f0398d51de6e6` #4507 / 52369727662 completed/success (job 161982497112).
-- 후속 정합성 교정: NBTI 비지원 유형 `INSP`를 가상 대표 유형 `INFP`로 고치고 유형은 별도 표시, 비율은 실제 척도에 있는 내향·직관 예시로 분리했다. 새 소스/테스트의 CI는 후속 커밋 SHA에서 재조회한다.
+- 후속 정합성 교정: NBTI 비지원 유형 `INSP`를 가상 대표 유형 `INFP`로 고치고 유형은 별도 표시, 비율은 실제 척도에 있는 내향·직관 예시로 분리했다. 새 소스/테스트 SHA `858a53e9f8e9c71867bbf89664438794e1d7908f` #4510 completed/success.
 - NBTI 샘플 목표의 예시 비율은 가상 수치로 실제 결과가 아니다. 126개 질문은 현재 목차이며 전 주제별 별도 개인화 설명(일반 140~160자, 전문 약 300자)의 구현 완료를 의미하지 않는다. 기존 21개 검사 엔진·채점·암호화 기록·전문 광고 정책은 보존한다.
+- 사용자 확인: 137번 테스트검사는 새 리포트 방식의 독립 시험 무대다. 성공하면 기존 21개 일반·전문 리포트 전체에 검증된 방식을 전환 적용할 예정이며, 성공 확인 전 기존 보고서를 일괄 교체하지 않는다. `docs/REPORT_DESIGN_RULES.md` 15절.
 - NEXT ACTION: 새 live HEAD CI 재조회 → `docs/CURRENT_WORK_STATE.md` 최신 상태 및 `docs/REPORT_DESIGN_RULES.md` 14절에 따라 6개 질문별 서술 목표와 실제 측정 근거의 연결을 검토한다. 기존 21개 리포트 본문과 NBTI 합의 샘플을 훼손하지 않으며, 가상 비율과 실제 개인 데이터를 섞지 않는다. 전체 42개 실제 출력 감사와 Android 실기기 QA는 미완료; 중간 APK 금지.
 
 > 새 세션은 이 파일을 먼저 읽고 live GitHub 상태와 대조한다. 이 문서는 인덱스이며, 상세 상태의 기준은 CURRENT_WORK_STATE다.
