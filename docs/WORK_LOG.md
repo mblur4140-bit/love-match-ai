@@ -25064,3 +25064,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 
 - 작업자: ChatGPT. 앱 페이지 N/A(작업 상태) 및 테스트검사(137) 문서. 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/MENU_USAGE_STATUS.md`, `docs/WORK_LOG.md`.
 - 기준 `8c52f27f45865748b7d4af48f402cff86139958c`; 정확한 변경: CURRENT_WORK_STATE 및 RESUME 제목 뒤 최신 포인터 삽입, MENU_USAGE_STATUS 137 전문 탭 설명 추가, 본 WORK_LOG 두 항목 끝에 append. 이전 기록 유지. 검증은 GitHub 저장 반영 후 해당 HEAD 및 CI 조회, 실제 21개 전환 미실시.
+
+
+## 2026-12-29 07:02:12 KST — NBTI 2번 전문 목표 두 후보 유형 설명 보강
+
+- 작업자: ChatGPT. 앱 페이지 테스트검사(137), 대형 모듈 전문 목표 비교, 세부 NBTI-02. 변경 파일: `app/src/main/java/com/lovematchai/CuriosityProfessionalReportGoals.kt`, `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`, `docs/REPORT_DESIGN_RULES.md`.
+- 사용자 요청: 가장 가까운 두 성향과 여러 변수로 결과가 바뀔 수 있음을 설명. 가상 INFP/INFJ, P58/J42의 경계와 상황·관계·업무·스트레스·기분, 생활 예시를 연결한 309자 3단락으로 교체. 다른 목표와 실제 검사/채점/저장/광고 정책 유지. 샘플 복사 금지 및 실제 근거 조건을 설계 규칙에 추가. 회귀 테스트 추가.
+- 기준 `177fdab61d654cd430633e260350479c1cef9fc6` → 결과 `1fbcbd77401cb9153542badd45b86c923861993e`. 기준 CI 52393968262 success. 단일 샘플 행 변경 및 본문 글자수/3단락, 원격 source 파일과 commit 변경 목록 정적 확인. 새 CI·실기기 미확인, APK 미생성.
+
+## 2026-12-29 07:02:12 KST — NBTI 2번 변경 재개 포인터 및 로그
+
+- 작업자: ChatGPT, 앱 페이지 N/A(문서). `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `1fbcbd77401cb9153542badd45b86c923861993e`; 정확한 변경: 두 상태 문서 제목 직후 최신 포인터 삽입, 본 로그 두 항목 끝에 append. 이전 기록 유지. 새 HEAD CI 별도 확인.
