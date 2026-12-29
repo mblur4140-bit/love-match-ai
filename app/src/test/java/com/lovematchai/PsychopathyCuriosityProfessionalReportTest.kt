@@ -146,7 +146,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[5].paragraphs[1].contains("의견이 맞서 상대의 입장을 이해하기 어려운 순간"))
         assertTrue(a[5].paragraphs[2].contains("상대의 입장을 고려하려는 태도만으로 감정을 정확히 읽는 능력을 판단할 수는 없습니다"))
         assertTrue(a[6].paragraphs.first().startsWith("자기중심성 관련 선택"))
-        assertTrue(a[6].paragraphs.first().contains("잘못 뒤 미안함 0% · 책임 인정 100% · 피해 수습 행동 100%라는 조합이 드러나"))
+        assertTrue(a[6].paragraphs[1].contains("잘못 뒤 미안함 0% · 책임 인정 100% · 피해 수습 행동 100%라는 조합이 드러나"))
         assertFalse(a.any { row -> row.body.contains("측정된 생활 지표는") })
         assertTrue(a[1].body.contains("정서 함께 느끼기 0%") && a[1].body.contains("배려·실질적 도움 100%"))
         assertTrue(a[1].body.contains("같은 감정을 느끼지 않아도"))
