@@ -26530,3 +26530,25 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `88e244b48cd70761ce35263bbaaf2e2fda4f940b`.
 - 결과 소스/테스트 커밋 SHA: `588743fb0cdb02ba1f21132bc5d0d8989ce21f9b`.
 - 검증 상태: 기준 HEAD CI #4795 / 52617919000 completed/success. 새 테스트 커밋 CI는 실행·확인 대기 중이며, 성공 전 테스트 통과로 보고하지 않는다. APK 패키징 및 실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-30 06:59:37 KST — 혼합 프로필 분리 및 직접 진단 질문의 범위 보완
+- 작업자: ChatGPT
+- 앱 페이지: 실제 21개 검사 결과 및 리포트 보관함(11)
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 생성
+- 작은 세부 모듈: 114~118 전문 생성기 출력 감사, 125·126 Q1 직접 답변, 21개 검사 고·저·혼합 테스트 프로필
+- 변경 파일:
+  - `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt`
+  - `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`
+  - `app/src/test/java/com/lovematchai/MoodCuriosityProfessionalReportTest.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative125.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative126.kt`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`
+  - `docs/WORK_LOG.md`
+- 출력 감사 발견: ADHD와 사이코패스의 첫 MIXED 프로필이 기존 ACTUAL 응답과 동일해 세 가지 프로필 비교가 실질적으로 중복되었다. 두 테스트를 영역별로 높고 낮은 응답이 교차하는 별도 혼합 프로필로 교체하고, 세 출력이 서로 달라야 한다는 회귀 검증을 추가했다. NBTI·우울감에도 프로필 간 출력 고유성 검증을 추가했다.
+- 리포트 발견 및 수정: 125번 번아웃 및 126번 수면장애의 직접 질문 Q1에서 응답 해석 범위가 충분히 명시되지 않았다. 두 Q1의 첫 답변에 검사 응답만으로 상태를 확정·진단하지 않는다는 짧은 범위 문장을 추가해 일반·전문 리포트 모두에서 확인되도록 했다. 질문 원문, 선택지, 점수, 근거 ID, 안전 분기는 변경하지 않았다.
+- 이전 감사 테스트 커밋 `588743fb0cdb02ba1f21132bc5d0d8989ce21f9b`: CI #4796 / 52622199937 completed/success.
+- 기준 커밋 SHA: `f21b3a1b2bf1153b7a9b652fc1c3f5bf22e3f79f`.
+- 결과 소스/테스트 커밋 SHA: `ddfafd776de251544ae91cf45d153b98bb09be40`.
+- 검증 상태: 새 커밋 CI 실행·확인 대기 중. 성공 전 완료로 보고하지 않는다. APK 패키징 및 실기기 검증은 수행하지 않았다.
