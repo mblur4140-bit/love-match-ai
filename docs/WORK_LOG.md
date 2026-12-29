@@ -25420,3 +25420,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 3~6번의 원래 근거 문단을 가공하거나 불필요한 접두어를 붙이지 않고 그대로 이어 붙이도록 수정. 지표 수치와 해석, 원래 근거 문단은 유지. 회귀 테스트에 메타 라벨 부재 및 각 항목의 기존 지표 근거 보존을 추가.
 - 기준 커밋: 6116269af8c295da04ba611ddbf40faeea3f811e; 서술 수정: 9e4e61be719fceddad0c60b72ea733ec038954c5; 테스트 수정: 1c3baba2e6fdcb6090a0283ddcb6aa84a781401b.
 - 검증 상태: 직전 CI run 52425958855/job 162173391242 성공(Build successful, 단위 테스트 단계 success). 이번 변경 커밋에 대한 CI는 미확인.
+
+
+## 2026-12-29 10:38:13.577 KST — 사이코패스 Q2 메타 라벨 잔여 제거 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative.enrich` 및 `PsychopathyCuriosityProfessionalReportTest`.
+- 사용자 요청/이유: 샘플과 실제 출력의 문장 자연스러움 및 독자 관점 검수를 계속하던 중 Q3~Q6 메타 라벨 제거 후에도 Q2에 `기존 응답:` 접두어가 남아 있는 것을 소스 대조로 발견.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q2의 원래 근거 문단을 접두어 없이 그대로 이어 붙임. 회귀 테스트의 메타 라벨 부재 검사를 Q2~Q6 전체로 확장하고 Q2의 원래 지표 근거 보존도 확인. 점수·지표·질문·참고 샘플 원문·운영 리포트는 변경하지 않음.
+- 기준 커밋: `c51447de190240c26f7f7dd24bc5a14ad29f932b`; 서술 수정: `2ccc4db76cfb3425acd44089e899e2618cffe5b8`; 테스트 수정: `5247c1543764bfb06866019f79502d0cc3addaa4`.
+- 검증 상태: 소스 및 회귀 테스트 변경을 브랜치에 반영. 해당 커밋의 CI는 아직 완료 여부 미확인. 기존 진행 중 CI 로그는 테스트 단계가 실행 중이어서 로그 아카이브가 아직 조회되지 않음.
