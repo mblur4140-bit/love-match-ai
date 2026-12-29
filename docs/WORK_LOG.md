@@ -25920,3 +25920,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기존 MIXED fixture가 문항 순번 홀짝으로 고/저를 배정해 일부 질문별 evidenceIds 그룹(119의 2·3·4·6번 등)이 우연히 전부 고 또는 저로 채워졌다. 따라서 해당 항목은 혼합 분기 대신 HIGH/LOW 분기로 실행되어 실제 MIXED 서술 검수가 되지 않는 결함을 확인했다.
 - 변경: 각 route의 7개 섹션 evidenceIds를 먼저 확인하고, 질문 ID 해시 비트 후보 중 모든 evidence 그룹에 고·저가 함께 포함되는 결정적 MIXED 배정을 선택하도록 테스트 fixture를 개선했다. 운영 생성기·질문·점수·저장·광고·샘플 및 다른 검사 소스는 변경하지 않았다.
 - 검증: 코드 커밋 성공. 결과 SHA CI 및 119~135 감사 출력 재확인 대기. APK 미빌드.
+
+
+## 2026-12-30T01:58:42.937+09:00 KST — MIXED fixture 탐색 함수의 후보 충돌 보완 (ChatGPT)
+- 변경 경로: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`. 기준은 직전 fixture 수정 커밋 `8e7a9d593c27dad01996af465f12fd38bb5bb30d` 이후 HEAD.
+- 첫 후보 생성 방식은 단순 question ID hash bit를 사용했으나 119·120·123 등 일부 route에서 모든 7개 evidence 그룹을 혼합 상태로 만드는 후보를 찾지 못할 수 있음을 정적 검산으로 확인했다.
+- 변경: seeded FNV-1a + avalanche 해시로 최대 256개 결정적 후보를 탐색하고, 모든 narrative evidence 그룹에 해석상 고·저가 모두 포함되는 첫 후보를 선택하도록 개선했다. 후보가 없으면 테스트를 명시적으로 실패시켜 혼합 분기 누락을 숨기지 않는다.
+- 검증 상태: 코드 커밋 `de430d97b2457cfd6244fdfdbabbabd4cf140fe2` 성공. 정확 SHA CI 및 전체 감사 원문 재확인 대기. 운영 생성기·검사 문항·채점·저장·광고 변경 없음. APK 미빌드.
