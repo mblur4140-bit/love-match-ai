@@ -42,7 +42,7 @@ class DraftTrialNarrativeStructureTest {
         changed[0] = changed[0].copy(selectedTexts = listOf("not a recorded option"))
         assertNull(DraftTrialNarratives.generate(original.copy(answerEvidence = changed)))
     }
-}
+
 
     private fun profileFixture(test: DraftTest, profile: String, positiveSafety: Boolean = false): ArchivedAssessmentReport {
         val rows = test.questions.mapIndexed { index, q ->
@@ -113,3 +113,4 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(eatingSafe.last().paragraphs.joinToString("\n").contains("구토·하제 사용·장시간 식사 제한"))
         assertEquals(eatingBase.dropLast(1).map { it.paragraphs }, eatingSafe.dropLast(1).map { it.paragraphs })
     }
+}

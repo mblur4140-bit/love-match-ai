@@ -25897,3 +25897,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 이유: 신규 합성 생성 원문 감사 테스트가 출력하는 `TRIAL_NARRATIVE_AUDIT_V1` 태그를 기존 Gradle 테스트 출력 허용 목록에 추가해야 CI 로그에서 실제 문장을 회수할 수 있음.
 - 변경 내용: 테스트 출력 필터에 신규 태그 한 항목만 추가. 기존 NBTI/ADHD/PSY/MOOD 감사 태그 및 일반 출력 필터는 그대로 유지. 제품 실행·사용자 데이터 출력 경로는 변경하지 않음.
 - 검증 상태: 커밋 후 정확 HEAD CI 대기. APK 미빌드.
+
+
+## 2026-12-30T01:53:18 KST — 합성 서사 감사 테스트 클래스 경계 수정
+- 작업자 ChatGPT. 기준 HEAD `e1abdf9dad92622d310f691be73b4ddac80b7ac8`. 변경 경로 `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`, `docs/WORK_LOG.md`.
+- CI 52568027930에서 기존 712개 테스트에 더해 신규 파일 facade `DraftTrialNarrativeStructureTestKt`의 JUnit `initializationError`가 확인됨. 원인은 신규 감사 헬퍼와 테스트가 원래 테스트 클래스 닫는 괄호 뒤에 추가되어 top-level 함수가 된 것.
+- 변경 내용: 기존 클래스 닫는 괄호 위치를 옮겨 합성 프로필 헬퍼·감사 테스트를 기존 `DraftTrialNarrativeStructureTest` 클래스 안에 포함하고 마지막 클래스 괄호를 복원. 테스트를 삭제하거나 약화하지 않음.
+- 검증 상태: 코드 경계 수정 완료, 후속 CI에서 전체 단위 테스트 및 감사 태그 확인 대기.
