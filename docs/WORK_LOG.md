@@ -25530,3 +25530,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 정확 SHA `9fba19a9931dab2714f7be5b808561938fcb44f5`의 CI run 52428855012 completed/success, `:app:testDebugUnitTest` success, `BUILD SUCCESSFUL in 1m 38s`. LIFE_V1 감사 25개 조각을 7항목으로 재결합해 글자 수 확인: Q1 722, Q2 352, Q3 526, Q4 530, Q5 528, Q6 473, Q7 456. Q7은 수정 전 823자에서 456자로 줄어 권장 300~500자 범위에 들어오며, 교차 발견과 기존 진단·위험 판단 경계를 보존. Q5의 “보고했지만” 잔여 메타 표현 없음. ACTUAL 감사 마커 18개는 직전 성공 run 52428010773과 전량 동일. 승인 샘플 파일은 변경하지 않았고, 이번 diff에는 샘플 원문 파일이 포함되지 않음.
 - 기준 커밋: `9fba19a9931dab2714f7be5b808561938fcb44f5`; 정확한 diff: 본 검증 결과와 재개 포인터만 추가.
 - 검증 상태: 위 SHA CI 및 출력 대조 성공. APK 패키징·실기기 검증은 하지 않음.
+
+
+## 2026-12-29 11:04:14.991 KST — 사이코패스 Q3~Q6 생활 장면 중복 축소 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative.enrich.revise`의 Q3~Q6.
+- 사용자 요청/이유: 116번 승인 샘플과 LIFE_V1 실제 출력 대조를 이어가며, Q3~Q6에서 새 생활 지표 설명 뒤 기본 리포트의 장면과 의미가 겹치는 보강 장면이 반복되는 것을 확인. Q4의 공동 성과·공정성, Q5의 불리한 사실·약속, Q6의 감정 추측·직접 확인이 기존 본문과 중첩됨.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q3~Q6의 보강 문장 중 기존 본문과 겹치는 일반 장면/권고 문단을 제거하고, 독립 생활 지표의 구체적인 조합 설명 뒤에 기존 기본 리포트의 주제별 장면·실측 경계 문단을 한 번만 이어 붙임. Q2의 별도 친구 사례는 기존 마지막 문단이 수치 근거라 중복되지 않아 유지. 테스트는 기존 기본 장면 보존 및 중복 보강 문구 제거를 확인. 점수·질문·지표·조건·샘플 원문·운영 리포트 불변.
+- 기준 커밋: `f22027a94cfe4413e4128783decde95f94e6630a`; 소스·테스트 커밋: `63159f0eb1d314f41eb215ec888df9d226957a07`; 정확한 diff: `revise`의 장면 인자를 nullable로 바꾸고 Q3~Q6 중복 장면 인자를 null로 전환, 회귀 assertion 8개 추가.
+- 검증 상태: 변경 직후 Actions 실행 대기. 직전 HEAD `f22027a` CI run 52429321731 completed/success. 새 SHA CI 및 LIFE_V1 7항목 출력·분량 확인 예정. APK/실기기 검증 없음.
