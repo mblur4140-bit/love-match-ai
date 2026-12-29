@@ -21,7 +21,7 @@ internal object TrialNarrative130 {
         ) = e.item(
             id, ids,
             if (contextConfirmed) body else
-                "${topic}에 관한 불편이나 어려움이 있더라도 $contextGateMessage 해당 반응을 외상 관련 경험으로 단정하지 않습니다. 현재의 어려움 자체는 중요하지만 원인이나 진단을 이 결과만으로 단정하지 않습니다.",
+                "${topic}에 관한 불편이나 어려움이 있더라도 $contextGateMessage 해당 반응을 외상 관련 경험으로 단정하지 않습니다. 현재의 어려움 자체는 중요하지만 원인이나 진단을 단정하지 않습니다.",
             "$observation 사건의 성격과 현재의 반응은 구분해서 살펴야 합니다.",
             gaps,
             contextIds = (contextIds + "TR-00").distinct()
