@@ -93,16 +93,16 @@ internal object PsychopathyLifeContextNarrative {
             "기존 응답: " + base[1].paragraphs.last())
         revise(2,listOfNotNull(remorse,repair),
             "약속을 어긴 뒤 미안했는지, 내 책임을 인정했는지, 실제로 약속이나 행동을 수정했는지를 각각 떠올려 보세요.",
-            "기존 응답: " + base[2].paragraphs.last().substringAfter("나누어 생각할 필요가 있습니다. ").substringBefore("현재 자료는").trim())
+            base[2].paragraphs.last())
         revise(3,listOfNotNull(gain,consent),
             "공동의 성과를 정할 때 상대의 동의와 부담, 공정한 몫을 함께 확인할 수 있습니다. 이 수치는 응답에 관한 정보이며 실제 피해를 독립적으로 확인한 기록은 아닙니다.",
-            "기존 응답: " + base[3].paragraphs.last().substringAfter("좋은 기준이 됩니다. "))
+            base[3].paragraphs.last())
         revise(4,listOfNotNull(deception,honesty),
             "실수나 불리한 상황에서 중요한 사실을 어떻게 설명했는지, 상대와 합의한 약속을 어떻게 지켰는지 돌아보세요. 불편을 덜 느끼는 것 자체가 거짓말의 정당성을 뜻하지 않습니다.",
-            "기존 응답: " + base[4].paragraphs.last().substringAfter("알아볼 수 있습니다. "))
+            base[4].paragraphs.last())
         revise(5,listOfNotNull(perspective),
             "상대가 말을 멈췄을 때 어떤 감정인지 추측할 수 있지만, 직접 물어본 결과는 다를 수 있습니다. 이 추가 지표는 상대 관점을 살피고 확인한 행동의 자기보고이며 감정 파악의 정확도 검사는 아닙니다.",
-            "기존 응답: " + base[5].paragraphs.last().substringAfter("다를 수 있습니다. "))
+            base[5].paragraphs.last())
         val q1extra = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
                 "추가 생활 응답에서도 정서 함께 느끼기는 드물지만 배려 행동과 책임 인정은 자주 나타납니다. 감정 체감과 상대에게 주는 실제 영향을 하나의 성격 이름으로 묶기보다 구분하는 것이 이 결과의 핵심입니다."
