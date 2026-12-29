@@ -77,7 +77,14 @@ internal object NbtiLifeContextPersonalNarrative {
                 f.low -> "‘${f.facet.label}’: 드물게 나타나는 모습"
                 else -> "‘${f.facet.label}’: 상황에 따른 차이"
             }
-            val conclusion = if (branch == 4 && story.section == 5) scene.conclusion
+            fun pressureDirection(f: Finding, phrase: String): String = when {
+                f.high -> "${phrase}은 자주 나타납니다."
+                f.low -> "${phrase}은 드물게 나타납니다."
+                else -> "${phrase}에는 상황에 따른 차이가 있습니다."
+            }
+            val conclusion = if (branch == 4 && story.section == 5)
+                "당신은 일이 벅찰 때 상황에 따라 대응하는 방식이 달라집니다. " +
+                    pressureDirection(a, "일을 작게 나누는 모습") + " " + pressureDirection(b, "잠시 멈춰 쉬는 모습")
                 else if (branch == 4) "${direction(a)} / ${direction(b)}." else scene.conclusion
             val lead = "$conclusion ${a.metric} · ${b.metric}."
             val row = rows[story.section]

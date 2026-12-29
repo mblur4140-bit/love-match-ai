@@ -25266,3 +25266,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_DESIGN_RULES.md`: 40511163432af268f8cad320bf80750c7d98b823 → b37126573b0725bd0271d409501d8bf1a382caec
   - `docs/WORK_LOG.md`: 직전 blob 43ab8543bdc223acdad2ab3189c6742491b3c035 끝에 이 항목만 append.
 - 새 SHA CI 및 실제 감사 출력 확인 전. 실기기·실증 타당도는 별개, 중간 APK 없음. 다음 접속은 RESUME 최신 절 참조; 사용자 명시 전 4차 확장 금지.
+
+
+## 2026-12-29 09:25:05 KST — 137 NBTI Q6 혼합 부담 대응 방향 설명 복구 (작업자 ChatGPT)
+
+- 사용자 요청 6번 쉬운 서술. 기준 `42dfd789d4c6d221d2afc655f06662d1d3fe4693` CI 52416144219 실패: job 162140093425, compile 성공, 전체 단위 테스트 677개 중 1개 실패(`NbtiLifeContextBankTest.v3PairsProduceFiveDifferentDirectionsAndDoNotInventMissingEvidence` 199행; 혼합 부담 대응의 실제 방향별 “상황에 따른 차이” 서술 누락). 243 실제 감사 원문에서 Q6 21문단만 변경, 다른 6항목/가상 목표 완전 동일 확인.
+- 테스트검사(137) 실제 전문 리포트 선택 보강 Q6. 혼합 분기에서 일을 작게 나누는 모습, 잠시 멈춰 쉬는 모습 각각의 높음/낮음/혼합을 쉬운 말로 설명한다. 수치를 사례 뒤에 두는 원칙 및 테스트 기존 assertion 유지. 다른 섹션, 데이터/채점/저장/광고, 80문항·36지표/108문항 변경 없음.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextPersonalNarrative.kt`: bb47f0786e081d82875ea22191d84fbe88944843 → 556373dc64465bdf97136070d6924a676747b0a5
+  - `docs/RESUME.md`: b64a7413c838022a409ef063059cf3c31c326b9a → 4857d5b3b7e896aa47de66a5a3040fc5913ff14d
+  - `docs/CURRENT_WORK_STATE.md`: 971450fd81a7c46f9271f5b205a2c3a2074ac8ef → 6b8c2464cfa2cacb784a3a89832505a806032239
+  - `docs/WORK_LOG.md`: 직전 blob 4517130d79a48d92993316219b964e60ea9704f7 끝에 이 항목만 append.
+- 새 SHA CI 확인 전. 실제 기기 및 실증 타당도 미검증, APK 없음. 4차 확장 보류 유지.

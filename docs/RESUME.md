@@ -6,6 +6,11 @@ App page: N/A — 빠른 세션 재개 인덱스
 
 # RESUME — 빠른 작업 재개
 
+## 최신 재개 포인터 — 2026-12-29 09:25:05 KST
+
+- 137 NBTI Q6 수정 소스 `42dfd789d4c6d221d2afc655f06662d1d3fe4693` CI 52416144219(job 162140093425) compile 성공, 677개 중 676개 통과/1개 실패: `NbtiLifeContextBankTest.v3PairsProduceFiveDifferentDirectionsAndDoNotInventMissingEvidence` line199 혼합 압박 대응의 “상황에 따른 차이” 방향 설명 부재. 실제 감사 243마커는 Q6 21문단만 변경, 다른 6개 항목과 고정 가상 샘플 불변 확인. 단위 테스트 실패를 숨기지 않고 Q6 혼합 분기의 실제 높은/낮은/혼합 방향별 쉬운 문장만 복구.
+- 후속 최소 변경: 부담이 커질 때 일을 작게 나누는 모습/잠시 멈춰 쉬는 모습을 각각 실제 빈도에 맞게 설명하고 수치는 뒤에 유지. 원래 test assertion 보존. 4차 데이터 확장 보류; 80문항, 36지표·108문항, 기존 기록/채점/광고/다른 검사 불변. NEXT ACTION: 정확한 새 SHA CI 전체 성공 확인 및 실제 원문 검수. 실제 기기·실증 타당도 미검증, APK 없음.
+
 ## 최신 재개 포인터 — 2026-12-29 09:20:51 KST
 
 - 공식 `theme2-current`, 활성 묶음 `2026-12-29-nbti-data-depth-01`. 사용자 지시: 6번 설명이 어렵다 → 쉬운 일상 언어, 실제 생활에서 발견하는 숨은 특징, 구체적 사례, 수치는 뒤에서 근거로 보이는 형태로 변경. 4차 데이터 확장 계속 보류. 직전 HEAD `b09cf938abef449e8b2992ede6d298ebd09fb71b` CI 52414696152 completed/success(job 162135143738, BUILD SUCCESSFUL 2m18s), 243마커 대조에서 Q2만 21문단 변경, Q1/3~7 및 목표 동일. ACTUAL Q2 570자 INFP–INFJ, I78/N72/F65, J43/P57 14%p 확인.
