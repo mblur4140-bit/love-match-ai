@@ -52,7 +52,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[3].paragraphs.first().startsWith("공동의 이익과 부담을 나누는 장면은"))
         assertTrue(rows[4].paragraphs.first().startsWith("눈앞의 이익과 장기 신뢰가 맞서는 장면은"))
         assertTrue(rows[5].paragraphs.first().startsWith("다른 입장이나 곤란한 상대를 마주한 장면은"))
-        assertTrue(rows[6].paragraphs.first().startsWith("자기중심성 관련 선택"))
+        assertTrue(rows[6].paragraphs.first().startsWith("네 영역은"))
         assertFalse(rows.any { it.body.contains("측정된 생활 지표는") })
         assertTrue(rows[0].body.contains("자기중심성 관련 선택 42%"))
         assertTrue(rows[0].paragraphs.first().contains("물질·보상 지향 관련 선택 42%"))
@@ -74,7 +74,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[3].body.contains("친구와 여행 경비를 나누거나 팀 과제의 역할을 정할 때"))
         assertTrue(rows[4].body.contains("맡은 일을 제때 끝내기 어려워졌을 때"))
         assertTrue(rows[5].body.contains("회의에서 동료가 말수가 줄었을 때"))
-        assertTrue(rows[6].body.contains("범죄 성향 또는 위험도를 판정하지 않습니다"))
+        assertTrue(rows[6].body.contains("범죄·위험도를 판정하지 않습니다"))
         assertTrue(rows.none { row -> CuriosityProfessionalReportGoals.forRoute(116).any { it.body == row.body } })
     }
 
@@ -136,7 +136,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[3].paragraphs.first().startsWith("공동의 이익과 부담을 나누는 장면은"))
         assertTrue(a[3].paragraphs.first().contains("자기 이익 우선 100% · 상대 부담을 알면서 이득 취함 0%"))
         assertTrue(a[3].paragraphs[1].contains("친구와 여행 경비를 나누거나 팀 과제의 역할을 정할 때"))
-        assertTrue(a[3].paragraphs[2].contains("공정성은 결과를 똑같이 나누는 일만이 아니라"))
+        assertTrue(a[3].paragraphs[2].contains("공정성은 결과뿐 아니라 결정 전에 상대의 동의와 실제 부담을 확인하는 과정에서도 드러납니다"))
         assertTrue(a[4].paragraphs.first().startsWith("눈앞의 이익과 장기 신뢰가 맞서는 장면은"))
         assertTrue(a[4].paragraphs.first().contains("사실과 다른 말 100% · 거짓말 뒤 불편함 0%"))
         assertTrue(a[4].paragraphs[1].contains("예약을 바꾸거나 맡은 일을 제때 끝내기 어려워졌을 때"))
