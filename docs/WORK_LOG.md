@@ -26132,3 +26132,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 최종 test commit `5a2273f9855bcff120c8427b9fe6600e2e63311d`; CI run `52578026626` (#4733) completed/success. canonical source 확인과 `:app:testDebugUnitTest` 포함 전체 job이 성공했고 `BUILD SUCCESSFUL`을 확인했다. APK 패키징은 실행하지 않았다.
 - 최종 CI 출력 감사: 119~135 HIGH/LOW/MIXED 51개 조합, 1,183개 문단. 섹션별 마지막 안내 문단을 제외한 본문 826개 문단에서 완전 동일 문장 0건, 3회 이상 반복되는 동일 본문 첫 문장 패턴 0건. `undefined`/`nullnull`/`[object Object]` 0건, 지정 메타 표현 0건, 종합 소견 마지막 문단 중복 0건.
 - NBTI/ADHD 승인 자료 및 샘플 원문은 읽기 전용으로 유지했다. 운영 리포트·점수·질문·저장·광고 동작은 변경하지 않았다.
+
+
+## 2026-12-30 03:01:24 KST — 133~135 전문 서사 심화 및 추가 근거 매핑 반영 (저장소 커밋 기록 확인)
+- 사용자 요청: 기존 LOVE MATCH AI 리포트 검증 작업 계속 진행. 기준 브랜치 `theme2-current`; 기준 HEAD `59da4fb8def35db98a7fac41c052b6eba3c8f45d`, 현재 HEAD `fccde088261d6c1cb953591e5e9995dcdecca4bb`.
+- 저장소에 반영된 변경: `TrialNarrative133.kt`에서 감정 언어화·표현·상황별 소통 장면을 확장하고 EMO-07/08/09, EMO-14/16을 추가 근거로 연결 (commit `254a93cdc4c4e25d788417f470090b1aae4c6ef4`, parent `59da4fb`). `TrialNarrative134.kt`에서 관점 이해·정서적 반응·도움 행동·경계·회복의 차원을 확장하고 EMP-08/15/17/18을 추가 근거로 연결 (commit `1131306a2d79353cfd757d5fdaab621a9c73f493`, parent `254a93c`). `TrialNarrative135.kt`에서 발달력·대화·예측 가능성·관심/반복·감각·지원 필요의 생활 맥락을 확장하고 AUT-06/07/11/14를 추가 근거로 연결 (commit `d9a059e82c65b43bf1a1f9ba9f83c233f1c6d8a4`, parent `1131306`).
+- 회귀 테스트 `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 133~135의 추가 근거 ID 연결 확인을 보강 (commit `fccde088261d6c1cb953591e5e9995dcdecca4bb`, parent `d9a059e`). 새 질문·선택지·점수·채점·저장 로직은 변경하지 않았다.
+- CI: 134 source SHA의 Theme 2 validation #4736 / run `52580502575` completed/success. 133 source #4735 / `52580440323`, 135 source #4737 / `52580632495`, 최신 test HEAD #4738 / `52580677074`는 확인 시점 진행 중. #4736 성공은 최신 HEAD `fccde088261d6c1cb953591e5e9995dcdecca4bb` 검증을 대체하지 않는다.
+- 검증 상태: 최신 HEAD CI와 119~135 신규 실제 출력 재추출은 대기. APK 패키징·실기기 검증 미실시. NBTI/ADHD 승인 자료·샘플 및 기존 운영 리포트는 읽기 전용/불변.
