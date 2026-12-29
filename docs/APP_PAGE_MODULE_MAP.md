@@ -831,3 +831,6 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 기준 0d656342ea20228c48850c1be525f3f50c780179; 경로 `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`, `app/src/main/java/com/lovematchai/TrialNarrative119.kt`, `app/src/main/java/com/lovematchai/TrialNarrative120.kt`, `app/src/main/java/com/lovematchai/TrialNarrative121.kt`, `app/src/main/java/com/lovematchai/TrialNarrative122.kt`, `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`. 각 검사 6질문+종합 소견, 응답별 강/약/다양한 반응에 대한 개별 문장 및 생활 사례. 직접 측정 부족 항목은 proposedDirectQuestions(미실시·미채점)로 보존. 실제 저장 응답과 현재 질문/옵션/원점수/해석점수/안전 표식 일치 검증만 공유. 137 전문 탭 한정. 기존 21개 채점/보관/광고/기존 운영문장/114~118 독립 분석/그래프 무변경.
 - 작업 상태: 서사 4개 구현, 나머지 13개 진행 예정. 정적 질문 ID 확인. 사용자 요청대로 출력 검수·그래프·보강 문항 실시 연결 및 회귀 확인은 후속 AI 담당. 강/약은 실제 선택 범주의 서술 분기이며 진단 절단점 아님. 임상 진단·모수·실제 선택하지 않은 답 생성 금지.
 
+
+### 2026-12-30 01:26:25 KST — 테스트검사(137) → 123~126 독립 전문 시험
+- 앱 페이지: 테스트검사(137) → 자존감(123)·스트레스(124)·번아웃(125)·수면(126) → 검증된 실제 보관 결과 전문 탭. 대형 모듈: 검사별 독립 6질문·종합 서사/보강 질문 후보. 세부: `TrialNarrative123.kt`, `TrialNarrative124.kt`, `TrialNarrative125.kt`, `TrialNarrative126.kt`, `DraftTrialNarrativePage.kt`의 등록 분기. 기존 `DraftTrialEvidence` 검증 재사용, 운영 경로·채점·보관 불변. 그래프/실제 출력/보강 실시 검증 후속.

@@ -25851,3 +25851,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 0d656342ea20228c48850c1be525f3f50c780179; 경로 `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`, `app/src/main/java/com/lovematchai/TrialNarrative119.kt`, `app/src/main/java/com/lovematchai/TrialNarrative120.kt`, `app/src/main/java/com/lovematchai/TrialNarrative121.kt`, `app/src/main/java/com/lovematchai/TrialNarrative122.kt`, `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`. 각 검사 6질문+종합 소견, 응답별 강/약/다양한 반응에 대한 개별 문장 및 생활 사례. 직접 측정 부족 항목은 proposedDirectQuestions(미실시·미채점)로 보존. 실제 저장 응답과 현재 질문/옵션/원점수/해석점수/안전 표식 일치 검증만 공유. 137 전문 탭 한정. 기존 21개 채점/보관/광고/기존 운영문장/114~118 독립 분석/그래프 무변경.
 - 작업 상태: 서사 4개 구현, 나머지 13개 진행 예정. 정적 질문 ID 확인. 사용자 요청대로 출력 검수·그래프·보강 문항 실시 연결 및 회귀 확인은 후속 AI 담당. 강/약은 실제 선택 범주의 서술 분기이며 진단 절단점 아님. 임상 진단·모수·실제 선택하지 않은 답 생성 금지.
 
+
+
+## 2026-12-30 01:26:25 KST — 137 자존감·스트레스·번아웃·수면 독립 전문 서사 1차
+- 작업자 ChatGPT. 사용자 요청: 서사 골격·일상생활 표현과 부족한 직접 측정 질문부터 확장하고 샘플링·그래프 검수는 후속 AI에 맡김.
+- 기준 `679747293318a5d3784d592d6e11ee80e499fdc9` / CI 52562599341 completed/success. 123·124·125·126의 각 6질문 및 종합 소견 총 28항목, 강/약/혼합별 서사와 생활 사례, 직접 미측정 질문 후보를 신규 독립 파일에 작성. 기존 읽기 전용 근거 검증·표시 경로만 재사용. 123 역채점 자기존중 자원, 124 부담과 긍정 대처 자원, 125 선택 역할, 126 수면 회복·낮 기능을 구분. 실제 진단 및 미측정 원인 추정 금지.
+- 변경 소스 blob: `app/src/main/java/com/lovematchai/TrialNarrative123.kt` 574c1b39e001a36ccc359613d93409ebeeee058e; `app/src/main/java/com/lovematchai/TrialNarrative124.kt` a172bb3a77887eb4196cde69a0dea25102021a5c; `app/src/main/java/com/lovematchai/TrialNarrative125.kt` 12b757b7906e418549684741a237392aaadf1e78; `app/src/main/java/com/lovematchai/TrialNarrative126.kt` 64f9f19d817316772829556385e494c5576df6ca; `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt` 358cbe5abecdcd86e57334e2a6435299fac8dd0d. 정적 검사: 카탈로그 질문 ID·순서·종합 및 4개 은행의 참조 ID 전부 일치 확인(각 20개 은행/7개 항목). 최신 CI·실제 출력·세부 검수·그래프·보강문항 실행 연결 미검증. 기존 승인 샘플·운영 리포트·채점·저장·광고·114~122 독립 서사 불변. APK 없음.
+- NEXT ACTION: 127 음주부터 나머지 9개 독립 서사 및 문항 후보 확장. 123~126 실제 출력의 고/저/혼합 분기·문장 분량·근거 표시, 후보 보강 설문 실행 연결 및 그래프는 후속 AI 검증 대상. 
+
+- 앱 페이지 137, 모듈: 독립 실제 전문 서사; 변경 추적 문서 `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`. 기존 상태/재개 포인터 앞 위 내용 삽입, 페이지 매핑 및 원장 append. 원장 포함 원자적 커밋. 신규 코드 검증은 CI 대기.
