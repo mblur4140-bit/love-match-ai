@@ -25340,3 +25340,23 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: fdcb27bc04a07e15ff18708a080b9072637f7a4d → 6d29787f41d7ba6b9ea07226b07a5fee9311c004
   - `docs/WORK_LOG.md`: 직전 blob c4fb0fb15a21613bc7bc932d436ac05a98e2d002 끝에 이 항목만 append.
 - 재개: 최신 RESUME/CURRENT_WORK_STATE의 다음 단계 그대로. 실기기·실증 미검증, APK 없음.
+
+
+## 2026-12-29 09:55:16 KST — ADHD 137 실제 전문 생활 데이터 v1·7항목 서술 확장 (작업자 ChatGPT)
+
+- 사용자 지시 “바로 개선해”. 페이지 137 테스트검사→ADHD(115)→검증된 보관 기록 전문 탭, 생활 모습 심층 분석 선택형 설문 및 7개 실제 분석, 기존 참고 샘플 비교. 기존 30문항과 운영 기록/점수/보관/광고/다른 20검사 및 153개 원문 그대로.
+- 4영역 48개 고유 장면/16 독립 지표(각 3문항), 0~3 빈도·모름 제외, 지표별 3개 유효 응답 때만 사용. 착수 지연/마감 착수·의욕/실제 착수·관심/반복 집중·외부/내부 분산·물건/일정 실수·복귀/마무리·생활 영향·기분/수면 조건·구조화 활용. 독립 측정과 네 방향+혼합 서술, 부분 응답·초기화·메모리 한정. Q1 생활 인물상, Q7 기본 종합 확장 및 보강 교차 해석. Q2~6 직접 측정이 유효하면 해당 구문을 교체하고 기존 원래 근거 보존. 비율은 자기보고 척도 위치이며 진단/인구규준 아님. 구체적인 시간을 재거나 임상 타당도를 확보한 것이 아님. 새 FAQ/지표 데이터의 자세한 기준 §28. 사용자 요청에 따라 자동 길이 제한 없음.
+- 기준 `theme2-current` / `fff2366e44e6a97e54817a4ea3cda74214fa7646`; CI 52419506067(job 162151546129) completed/success, BUILD SUCCESSFUL 2m23s. 직전 기준 합성 ADHD 21/NBTI 243 감사 마커 전량 동일. 이번 정적 확인 및 새 테스트 설계(48/16/4·5방향·누락·변조·단독·무관 답·1,000개 결합 프로필·기존 500개 기본·LIFE_V1 감사), 새 SHA CI 대기.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/AdhdLifeContextBank.kt`: 신규 → d4374e284070995026214acab74e98f790349ed2
+  - `app/src/main/java/com/lovematchai/AdhdLifeContextNarrative.kt`: 신규 → de66d52ae7cff4083aeb1c3a97b58406db264252
+  - `app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt`: 2e4971dd9631f5185bc45a7d4ad6318db6b45c16 → 312263b37534a42c7542639d4ea9fbe654679c4b
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: 79d946d42dd9f5582025359d0d5a36c0a5a27a53 → f4859e95ed4f3e6dae88345589b4af84ed4d1e95
+  - `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt`: 6a2cc7f30ff8d9eabbf6f7a238bb88ea6c67a753 → 7cb81f6883d862f86fead4e5559ecb076a0bf094
+  - `docs/REPORT_DESIGN_RULES.md`: d04ef25bbb181bc5c01ad1507c39099784aad9fa → bccdfc427420c1f7ce3fdb10b89feaad65948a13
+  - `docs/RESUME.md`: d52c98a398c72cb0d6db13394402e8ee2758bb34 → 8093db361df0163c369c768dda2cd885c17db950
+  - `docs/CURRENT_WORK_STATE.md`: 8898863d9564ef0005f87e4be471d09aa3a204a7 → 0fe5066e0af2b53d4aa3b19737dcc66e70c4af30
+  - `docs/APP_PAGE_MODULE_MAP.md`: f76ff8b8829ca3a03debcc7e07c47caf11ea8dae → 3df7b160aa3c59b9375e68dde7da7bbb9f789108
+  - `docs/MENU_USAGE_STATUS.md`: 25050a82076fd56dbb53ececf4c685990f6704ea → c4d441aa57b1f9dcae6b29dda7df3883ea30c2fa
+  - `docs/WORK_LOG.md`: 직전 blob 14e4c167150c951b7b75fc6a20442f3c90ebcd54 끝에 이 항목만 append.
+- NEXT: 새 정확 SHA CI 및 실제 기본/보강 출력·NBTI 243마커 비교, 사용자 검토. 실기기/실증 검증 없음, APK 없음, NBTI 4차 확장 보류.

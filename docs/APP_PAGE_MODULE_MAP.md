@@ -809,3 +809,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 ### 2026-12-29 — 137번 테스트검사 참고 샘플 표시 (최신)
 - 페이지: 테스트검사(137) → 각 검사 선택 → 일반/전문 탭 → 일반/전문 리포트 참고 샘플. 전문 21개 검사 공통, 일반은 현재 NBTI만. NBTI·ADHD 실제 전문 비교에 실제/참고 샘플/권장 분량 분리. `AssessmentReportTestMenu.kt`와 `CuriosityReportCatalog.kt`의 공통 `CuriosityReportSamplePolicy`. 원문 및 운영 리포트 유지. 강제 글자 수·단락 수 금지, `docs/REPORT_DESIGN_RULES.md` §27 우선.
+
+
+### 2026-12-29 — 137 ADHD 생활 데이터 v1
+- 테스트검사(137) → ADHD(115) → 검증된 보관 기록 전문 탭 → 생활 모습 심층 분석. 16개 독립 지표/48문항, 4개 선택 영역 및 부분 적용·초기화. `AdhdLifeContextSurvey`, `AdhdLifeContextBank`, `AdhdLifeContextNarrative`, `AdhdCuriosityProfessionalReport`. 페이지 내부 세부 모듈만 추가, 기존 운영 및 저장/광고/샘플 불변. §28 참고.

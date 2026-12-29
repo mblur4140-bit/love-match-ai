@@ -1,6 +1,7 @@
 // App page: N/A — 테스트검사(137) ADHD 실제 전문 분석 검증
 package com.lovematchai
 
+import com.lovematchai.AdhdLifeContextBank.Facet
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -101,6 +102,125 @@ class AdhdCuriosityProfessionalReportTest {
             val focus = listOf(1,2,3,19,20).sumOf { s.getValue(id(it)) } * 5
             assertTrue(rows[0].body.contains("집중 유지 ${focus}%"))
         }
+    }
+
+    private fun life(vararg values: Pair<Facet, Int>): Map<String, Int?> {
+        val byFacet = values.toMap()
+        return AdhdLifeContextBank.questions.filter { it.facet in byFacet }
+            .associate { it.id to byFacet.getValue(it.facet) }
+    }
+
+    @Test fun lifeBankHasSixteenIndependentFacetsAndFortyEightDistinctScenes() {
+        val questions = AdhdLifeContextBank.questions
+        assertEquals(48, questions.size)
+        assertEquals(48, questions.map { it.id }.distinct().size)
+        assertEquals(48, questions.map { it.prompt }.distinct().size)
+        assertEquals(16, Facet.values().size)
+        assertEquals(Facet.values().toSet(), questions.map { it.facet }.toSet())
+        assertTrue(questions.groupBy { it.facet }.values.all { it.size == 3 })
+        assertEquals(4, AdhdLifeContextBank.blocks.size)
+        assertEquals((0..47).toList(), AdhdLifeContextBank.blocks.flatMap { (it.start until it.endExclusive).toList() })
+        assertEquals(listOf(0,1,2,3,null), AdhdLifeContextBank.choices.map { it.score })
+        val desire = life(Facet.DESIRE to 3)
+        assertEquals(100, AdhdLifeContextBank.analyze(desire)!!.getValue(Facet.DESIRE).percent)
+        assertTrue(AdhdLifeContextBank.analyze(desire - desire.keys.first())!!.isEmpty())
+        assertTrue(AdhdLifeContextBank.analyze(desire + (desire.keys.first() to null))!!.isEmpty())
+        assertNull(AdhdLifeContextBank.analyze(desire + ("unknown" to 3)))
+        assertNull(AdhdLifeContextBank.analyze(desire + (desire.keys.first() to 4)))
+    }
+
+    @Test fun measuredInterestDistractionAndMotivationProduceDistinctReversedAnswers() {
+        val r = archive(profile())
+        val baseline = requireNotNull(AdhdCuriosityProfessionalReport.generate(r))
+        val forward = life(Facet.INTEREST to 3, Facet.ROUTINE to 0, Facet.EXTERNAL to 3, Facet.INTERNAL to 0,
+            Facet.DESIRE to 3, Facet.INITIATION to 0)
+        val reverse = life(Facet.INTEREST to 0, Facet.ROUTINE to 3, Facet.EXTERNAL to 0, Facet.INTERNAL to 3,
+            Facet.DESIRE to 0, Facet.INITIATION to 3)
+        val a = requireNotNull(AdhdCuriosityProfessionalReport.generate(r, forward))
+        val b = requireNotNull(AdhdCuriosityProfessionalReport.generate(r, reverse))
+        assertTrue(a[2].body.contains("관심 활동 집중 유지 100%"))
+        assertTrue(a[2].body.contains("반복 과제 집중 유지 0%"))
+        assertTrue(a[2].body.contains("단조로운 일에서는"))
+        assertTrue(b[2].body.contains("오히려 반복 과제"))
+        assertTrue(b[2].body.contains("반복 과제 집중 유지 100%"))
+        assertTrue(a[4].body.contains("외부 자극 분산 100%"))
+        assertTrue(b[4].body.contains("내부 생각 분산 100%"))
+        assertTrue(b[4].body.contains("조용한 상태에서도"))
+        assertTrue(a[5].body.contains("수행 의욕 100%"))
+        assertTrue(a[5].body.contains("실제 착수 0%"))
+        assertTrue(a[5].body.contains("마음은 있는데 행동이 늦어지는"))
+        assertTrue(b[5].body.contains("실제 착수 100%"))
+        assertTrue(a[2].body.contains("직접 측정하지 않았습니다"))
+        assertFalse(a[4].body.contains("별도 점수로 나눌 수는 없습니다"))
+        assertFalse(a[5].body.contains("의욕이나 게으름을 직접 평가한 자료는 아니므로"))
+        listOf(2,4,5).forEach { assertNotEquals(a[it],b[it]) }
+        listOf(0,1,3).forEach { assertEquals(baseline[it],a[it]); assertEquals(baseline[it],b[it]) }
+        assertEquals(baseline, AdhdCuriosityProfessionalReport.generate(r, forward.mapValues { null }))
+        assertEquals(baseline, AdhdCuriosityProfessionalReport.generate(r, forward + ("unknown" to 3)))
+        assertNull(AdhdCuriosityProfessionalReport.generate(r.copy(sample=true), forward))
+        assertNull(AdhdCuriosityProfessionalReport.generate(r.copy(answerEvidence=emptyList()), forward))
+    }
+
+    @Test fun independentFacetEvidenceAndPairsDoNotLeakToUnrelatedAnswers() {
+        val base = requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(profile()))
+        val target = mapOf(Facet.DELAY to 1, Facet.URGENCY to 1, Facet.DESIRE to 5, Facet.INITIATION to 5,
+            Facet.INTEREST to 2, Facet.ROUTINE to 2, Facet.EXTERNAL to 4, Facet.INTERNAL to 4,
+            Facet.BELONGINGS to 3, Facet.SCHEDULE to 3, Facet.RESUME to 6, Facet.COMPLETION to 6,
+            Facet.IMPACT to 0, Facet.MOOD to 0, Facet.SLEEP to 0, Facet.STRUCTURE to 6)
+        Facet.values().forEach { facet ->
+            val rows = requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(profile(), life(facet to 3)))
+            val index = target.getValue(facet)
+            assertTrue(rows[index].body.contains("${facet.label} 100%"))
+            assertNotEquals(base[index], rows[index])
+            (0..6).filter { it != index }.forEach { assertEquals(base[it], rows[it]) }
+        }
+        val pairs = listOf(Facet.DELAY to Facet.URGENCY, Facet.INTEREST to Facet.ROUTINE,
+            Facet.EXTERNAL to Facet.INTERNAL, Facet.DESIRE to Facet.INITIATION,
+            Facet.BELONGINGS to Facet.SCHEDULE, Facet.RESUME to Facet.COMPLETION, Facet.MOOD to Facet.SLEEP)
+        pairs.forEach { (a,b) ->
+            val index = target.getValue(a)
+            val shapes = listOf(3 to 3,3 to 0,0 to 3,0 to 0,3 to 1)
+            val bodies = shapes.map { (first,second) ->
+                val answers = life(a to first,b to second)
+                requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(profile(),answers))[index].body
+            }
+            // In addition to the four directional cases, a within-facet mixed context changes the narrative.
+            val mixed = life(a to 3,b to 0).toMutableMap().apply {
+                this[AdhdLifeContextBank.questions.first { it.facet == a }.id] = 0
+            }
+            val mixedBody = requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(profile(),mixed))[index].body
+            assertEquals(4, bodies.take(4).distinct().size)
+            assertFalse(mixedBody in bodies.take(4))
+        }
+    }
+
+    @Test fun combinedProfilesKeepOriginalScoresAndActualFrequencyEvidence() {
+        val random = kotlin.random.Random(20261229)
+        repeat(1000) {
+            val original = bank.associate { it.id to random.nextInt(5) }
+            val extra = AdhdLifeContextBank.questions.associate { it.id to random.nextInt(5).takeIf { v -> v < 4 } }
+            val rows = requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(original, extra))
+            assertEquals(7, rows.size)
+            assertTrue(rows.all { row -> row.paragraphs.all(String::isNotBlank) })
+            val focus = listOf(1,2,3,19,20).sumOf { original.getValue(id(it)) } * 5
+            assertTrue(rows[0].body.contains("집중 유지 ${focus}%"))
+            assertTrue(rows[0].body.contains("진단 확률이 아닙니다") || rows[0].body.contains("판단할 수는 없습니다"))
+            assertTrue(rows[6].body.contains("어린 시절"))
+            val findings = AdhdLifeContextBank.analyze(extra).orEmpty()
+            findings.values.forEach { assertTrue(rows.any { row -> row.body.contains(it.evidence) }) }
+        }
+    }
+
+    @Test fun exportSupplementedProfessionalFixture() {
+        val extra = life(Facet.DELAY to 3, Facet.URGENCY to 3, Facet.DESIRE to 3, Facet.INITIATION to 0,
+            Facet.INTEREST to 3, Facet.ROUTINE to 0, Facet.EXTERNAL to 3, Facet.INTERNAL to 0,
+            Facet.BELONGINGS to 3, Facet.SCHEDULE to 0, Facet.RESUME to 2, Facet.COMPLETION to 3,
+            Facet.IMPACT to 2, Facet.MOOD to 1, Facet.SLEEP to 2, Facet.STRUCTURE to 3)
+        val rows = requireNotNull(AdhdCuriosityProfessionalReport.generate(archive(profile()),extra))
+        val encoder = java.util.Base64.getEncoder()
+        rows.forEachIndexed { index,row -> row.paragraphs.forEachIndexed { paragraph,body ->
+            println("ADHD_AUDIT_V1|LIFE_V1|${index+1}|${paragraph+1}|${encoder.encodeToString(body.toByteArray(Charsets.UTF_8))}")
+        } }
     }
 
     @Test fun exportActualProfessionalFixture() {

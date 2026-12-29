@@ -26,7 +26,7 @@ internal object AdhdCuriosityProfessionalReport {
     private val bank get() = OneStageQuestionBank.questions(OneStageTestId.ADHD)
     private fun id(n: Int) = "ADHD-${n.toString().padStart(2, '0')}"
 
-    fun generate(report: ArchivedAssessmentReport): List<Item>? {
+    fun generate(report: ArchivedAssessmentReport, lifeAnswers: Map<String, Int?> = emptyMap()): List<Item>? {
         if (report.route != 115 || report.preview || report.sample) return null
         val questions = bank
         if (questions.size != 30 || report.answered != questions.size || report.total != questions.size ||
@@ -44,11 +44,11 @@ internal object AdhdCuriosityProfessionalReport {
             ) return null
             signals[q.id] = raw.toInt()
         }
-        return fromVerifiedSignals(signals)
+        return fromVerifiedSignals(signals, lifeAnswers)
     }
 
     /** Exact question ids, not guessed percentages or a type selected from sample prose. */
-    internal fun fromVerifiedSignals(signals: Map<String, Int>): List<Item>? {
+    internal fun fromVerifiedSignals(signals: Map<String, Int>, lifeAnswers: Map<String, Int?> = emptyMap()): List<Item>? {
         if (signals.keys != (1..30).map(::id).toSet() || signals.values.any { it !in 0..4 }) return null
         fun group(label: String, vararg ids: Int) = Group(label, ids.map { signals.getValue(id(it)) })
         val focus = group("집중 유지", 1,2,3,19,20)
@@ -77,6 +77,18 @@ internal object AdhdCuriosityProfessionalReport {
             difficult.isNotEmpty() -> "하루가 복잡할 때 어려운 순간이 이어진다면 어느 과정에서 일이 멈추는지 따로 살펴보세요. 할 일을 정하는 순간, 시작하는 순간, 끝내는 순간은 서로 다른 과정입니다."
             easy.size == domains.size -> "읽고 듣는 일부터 필요한 정보를 챙기고 다음 일로 넘어가는 과정까지 비교적 수월한 장면이 많습니다. 현재 자신의 리듬을 만드는 데 도움이 되는 조건도 함께 기억해 두면 좋겠습니다."
             else -> "어떤 날은 일을 끝까지 이어 가기 쉽고 다른 날은 같은 일이 유난히 버거울 수 있습니다. 그 차이가 어떤 상황에서 생기는지를 찾는 것이 한 가지 큰 이름으로 자신을 설명하는 것보다 도움이 됩니다."
+        }
+        val q1Integrated = when {
+            focus.pattern == Pattern.DIFFICULT && memory.high > 0 ->
+                "생활에서는 긴 설명을 듣고 나서 필요한 내용을 다시 확인하거나, 한 가지 일에 집중하던 중 필요한 물건을 챙기는 순서를 놓치는 일이 생길 수 있습니다. 집중을 이어 가는 어려움과 정리·기억의 부담이 함께 나타난 응답이 있기 때문에, 한 번에 모든 정보를 기억하려 하기보다 중요한 순서를 표시해 두는 방법을 살펴볼 만합니다."
+            focus.pattern == Pattern.DIFFICULT && memory.pattern == Pattern.EASY ->
+                "긴 설명이나 읽을 내용에서 주의가 끊기는 경험과 필요한 물건을 잘 챙기는 경험은 같은 사람이 충분히 함께 겪을 수 있습니다. 집중이 부담스럽다는 말이 기억과 정리까지 모두 어렵다는 뜻은 아닙니다. 잘 되는 장면의 조건을 다른 과제에도 적용할 수 있는지 돌아볼 만합니다."
+            focus.pattern == Pattern.EASY && memory.high > 0 ->
+                "한 가지 일에 집중하는 데 큰 어려움이 없더라도 필요한 물건이나 일정을 챙기는 순간은 다를 수 있습니다. 집중 유지와 생활 정보를 제때 떠올리는 행동을 분리해서 보면 어느 과정에 도움이 필요한지 더 정확히 찾을 수 있습니다."
+            easy.size == domains.size ->
+                "기존 생활 장면에서 일상의 여러 과정이 수월하게 나타났다는 점이 중요합니다. 잘 익숙해진 순서, 작업 방식이나 환경이 자신과 잘 맞았는지도 생각해 볼 수 있습니다. 현재의 자기보고만으로 과거의 발달 경험이나 다른 환경에서의 모습을 판단하지는 않습니다."
+            else ->
+                "하나의 점수만으로는 읽기, 물건 챙기기, 과제 시작, 기다리기의 모습을 모두 설명할 수 없습니다. 예컨대 대화를 잘 따라가는 날에도 외출 준비는 복잡하게 느껴질 수 있습니다. 현재 응답에서 수월했던 장면과 어려웠던 장면을 구별하는 것이 자신의 생활 방식을 이해하는 출발점입니다."
         }
         val q2Lead = when (start.pattern) {
             Pattern.DIFFICULT -> "해야 할 일을 알아도 첫발을 떼기까지 시간이 걸리는 쪽입니다. 흥미가 적은 일이나 마감까지 여유가 있는 일을 시작할 때 반복적인 부담이 나타납니다."
@@ -136,22 +148,36 @@ internal object AdhdCuriosityProfessionalReport {
             else -> "일을 하기 전 마음이 어떤지와 실제로 어느 단계에서 어려움이 생기는지를 나누어 돌아보세요. 머릿속 계획을 행동으로 옮기는 순간에 필요한 도움과 하던 일을 유지하는 데 필요한 도움은 다를 수 있습니다."
         }
         val q6Insight = "착수 세 장면의 반복 부담은 ${start.high}개, 수월한 선택은 ${start.low}개입니다. 주의 유지 다섯 장면은 각각 ${focus.high}개와 ${focus.low}개입니다. 의욕이나 게으름을 직접 평가한 자료는 아니므로 자신을 그런 말로 단정하지 않는 것이 좋겠습니다."
-        val q7Lead = "하루의 움직임을 돌아보면 생각과 행동을 조절하는 과정에도 다른 특징이 있습니다. ${movement.labelPercent} · ${impulse.labelPercent} · ${switching.labelPercent}. 각각 움직임과 휴식, 반응하기 전 기다리기, 다음 순서로 옮기는 상황의 응답을 나타냅니다."
+        val q7Core = when {
+            start.pattern == Pattern.DIFFICULT && finish.pattern == Pattern.EASY ->
+                "당신의 결과에서 특히 눈에 띄는 것은 첫발을 떼기까지의 부담과 시작한 일을 마무리하는 수월함이 함께 나타난다는 점입니다. 해야 할 일을 해내는 힘과 일을 시작하게 만드는 조건은 별개입니다."
+            start.pattern == Pattern.EASY && focus.pattern == Pattern.DIFFICULT ->
+                "일단 시작하는 것은 비교적 수월하지만 이미 시작한 일에 주의를 붙들어 두기 어려운 장면이 많습니다. 시작을 독려하기보다 중간에 흐름을 어떻게 유지할지에 초점을 맞추는 편이 더 구체적입니다."
+            start.pattern == Pattern.DIFFICULT && focus.pattern == Pattern.DIFFICULT ->
+                "일을 시작하는 순간과 진행하는 과정에 모두 부담이 나타났습니다. 하루를 하나의 큰 과제가 아니라 시작·유지·마무리의 작은 과정으로 나누면 필요한 도움을 찾기 쉽습니다."
+            easy.size == domains.size ->
+                "전반적으로 일상의 주의와 행동 조절이 수월한 장면이 많습니다. 지금 활용하는 습관과 환경을 유지하면서, 생활에 실제 지장이 생기는 상황이 있는지 살펴보는 것이 좋겠습니다."
+            else ->
+                "주의·기억·착수와 행동 조절의 경험이 일관되게 어렵거나 쉽지만은 않습니다. 서로 다른 생활 조건에서 나타나는 자신의 대응을 구별하는 것이 종합적인 자기 이해에 더 의미가 있습니다."
+        }
+        val q7Lead = "${movement.labelPercent} · ${impulse.labelPercent} · ${switching.labelPercent}. 움직임과 휴식, 즉각 반응, 다음 순서로 넘어가는 상황의 실제 응답 부담을 각각 보여 줍니다."
         val q7Scene = when {
             impulse.pattern == Pattern.DIFFICULT -> "말이나 결정을 바로 내리고 싶은 순간에 부담이 반복되는 모습입니다. 먼저 집중하기 어려운 시간을 살피고, 중요한 선택은 잠깐 멈춘 뒤 확인하는 방법을 별도로 시도할 수 있습니다."
             switching.pattern == Pattern.DIFFICULT -> "하던 일을 멈추고 새 일로 넘어가는 상황에서 어려움이 반복되는 모습입니다. 다음 단계가 미리 보이는 환경과 마무리 표시 등이 자신에게 도움이 되는지 살펴볼 만합니다."
             movement.pattern == Pattern.DIFFICULT -> "조용히 앉거나 쉬어야 할 때 활동을 조절하는 부담이 반복됩니다. 활동과 휴식의 균형을 자신에게 맞게 정해 보는 것이 유용할 수 있습니다."
             else -> "어려움이 크지 않은 장면에서 이미 활용하는 리듬을 기억하면 좋겠습니다. 모든 사람에게 같은 방법이 맞지는 않으므로 도움이 되는 조건을 구체적으로 찾아 보세요."
         }
-        return listOf(
-            Item("ADHD-01", listOf(q1Lead,q1Scene,"현재 30개 생활 응답의 척도 내 위치는 ${domains.joinToString(" · ") { it.labelPercent }}입니다. 각 점수는 해당 영역에서 선택한 어려움의 정도를 나타내며 서로 다른 행동을 합산한 진단 확률이 아닙니다.")),
+        val base = listOf(
+            Item("ADHD-01", listOf(q1Lead,q1Scene,q1Integrated,"현재 30개 생활 응답의 척도 내 위치는 ${domains.joinToString(" · ") { it.labelPercent }}입니다. 각 점수는 해당 영역에서 선택한 어려움의 정도를 나타내며 서로 다른 행동을 합산한 진단 확률이 아닙니다.")),
             Item("ADHD-02", listOf(q2Lead,q2Scene,q2Insight)),
             Item("ADHD-03", listOf(q3Lead,q3Scene,q3Insight)),
             Item("ADHD-04", listOf(q4Lead,q4Scene,q4Insight)),
             Item("ADHD-05", listOf(q5Lead,q5Scene,q5Insight)),
             Item("ADHD-06", listOf(q6Lead,q6Scene,q6Insight)),
-            Item(null, listOf(q7Lead,q7Scene,
+            Item(null, listOf(q7Core,q7Lead,q7Scene,
                 "이 소견은 30개 생활 응답에서 자동 생성한 자기이해 자료입니다. ADHD 진단은 어린 시절의 어려움, 지속 기간, 집·학교·직장 등 여러 환경에서의 생활 영향과 함께 판단합니다. 수면 문제, 스트레스, 불안이나 우울 등도 비슷한 어려움을 일으킬 수 있습니다. 생활에 반복적으로 지장이 있으면 구체적인 경험을 정리해 정신건강 전문가와 상담하세요."))
         )
+        val findings = AdhdLifeContextBank.analyze(lifeAnswers).orEmpty()
+        return AdhdLifeContextNarrative.enrich(base, findings)
     }
 }

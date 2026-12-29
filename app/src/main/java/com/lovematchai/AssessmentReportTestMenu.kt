@@ -182,7 +182,17 @@ private fun ProfessionalSampleReportGoal(area: CuriosityReportArea) {
 @Composable
 private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
     val n = NeonAssessmentDesign
-    val actual = remember(report) { AdhdCuriosityProfessionalReport.generate(report) }
+    val baseline = remember(report) { AdhdCuriosityProfessionalReport.generate(report) }
+    val questionCount = AdhdLifeContextBank.questions.size
+    // Trial only; optional answers never enter the original report archive.
+    var lifeAnswers by remember(report.id) { mutableStateOf<Map<String, Int?>>(emptyMap()) }
+    var appliedAnswers by remember(report.id) { mutableStateOf<Map<String, Int?>>(emptyMap()) }
+    var lifeStep by remember(report.id) { mutableIntStateOf(-1) }
+    val actual = remember(report, appliedAnswers) {
+        if (appliedAnswers.isNotEmpty() && baseline != null)
+            AdhdCuriosityProfessionalReport.generate(report, appliedAnswers)
+        else baseline
+    }
     NeonPanel(accent = n.cyan) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("ADHD 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
@@ -192,8 +202,41 @@ private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area:
                 Text("이 저장 결과에서 현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 ADHD 검사를 완료하면 개인화 시험 분석을 확인할 수 있습니다.",
                     color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
             } else {
-                Text("각 비율은 0~4 응답의 척도 내 위치입니다. ADHD 진단 확률이나 일반 인구 백분위가 아닙니다.",
+                Text("기존 비율은 0~4 응답의 척도 내 위치입니다. ADHD 진단 확률이나 일반 인구 백분위가 아닙니다.",
                     color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                AdhdLifeContextSurvey(
+                    step = lifeStep,
+                    answers = lifeAnswers,
+                    appliedAnswers = appliedAnswers,
+                    appliedHasChanges = actual != baseline,
+                    onStartBlock = { block ->
+                        lifeStep = (block.start until block.endExclusive).firstOrNull {
+                            !lifeAnswers.containsKey(AdhdLifeContextBank.questions[it].id)
+                        } ?: block.start
+                    },
+                    onAnswer = { answer ->
+                        val question = AdhdLifeContextBank.questions.getOrNull(lifeStep)
+                        val block = AdhdLifeContextBank.blockFor(lifeStep)
+                        if (question != null && block != null) {
+                            lifeAnswers = lifeAnswers + (question.id to answer)
+                            if (lifeStep + 1 >= block.endExclusive) {
+                                appliedAnswers = lifeAnswers
+                                lifeStep = questionCount
+                            } else lifeStep += 1
+                        }
+                    },
+                    onPrevious = {
+                        val block = AdhdLifeContextBank.blockFor(lifeStep)
+                        if (block != null && lifeStep > block.start) lifeStep -= 1
+                    },
+                    onChooseBlock = { lifeStep = -1 },
+                    onApply = { appliedAnswers = lifeAnswers; lifeStep = questionCount },
+                    onCancel = { lifeAnswers = emptyMap(); appliedAnswers = emptyMap(); lifeStep = -1 }
+                )
+                if (appliedAnswers.isNotEmpty()) {
+                    Text("추가 생활지표는 최근 3개월의 0~3 빈도 응답을 최대점 대비 비율로 나타냅니다. 각 지표에 유효 응답 3개가 필요하며 모름·해당 없음은 제외합니다. 높은 비율이 항상 어려움을 뜻하지 않습니다.",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                }
                 val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
                 actual.forEachIndexed { index, item ->
                     val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
@@ -363,6 +406,89 @@ private fun NbtiLifeContextSurvey(
                     Text(question.prompt, color = n.ink, fontSize = 15.sp,
                         fontWeight = FontWeight.Bold, lineHeight = 23.sp)
                     NbtiLifeContextBank.choices.forEach { choice ->
+                        val selected = answers.containsKey(question.id) && answers[question.id] == choice.score
+                        TextButton(onClick = { onAnswer(choice.score) }, modifier = Modifier.fillMaxWidth()) {
+                            Text((if (selected) "✓ " else "") + choice.label,
+                                color = if (selected) n.cyan else n.ink, fontSize = 14.sp)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        TextButton(onClick = onPrevious, enabled = step > block.start) { Text("이전 질문", color = n.violet) }
+                        TextButton(onClick = onChooseBlock) { Text("영역 선택", color = n.muted) }
+                    }
+                    TextButton(onClick = onApply, enabled = answers.isNotEmpty()) {
+                        Text("현재까지 적용 · 근거 ${findings.size}개", color = n.cyan)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Optional experimental supplement. It does not create a saved assessment or change access. */
+@Composable
+private fun AdhdLifeContextSurvey(
+    step: Int,
+    answers: Map<String, Int?>,
+    appliedAnswers: Map<String, Int?>,
+    appliedHasChanges: Boolean,
+    onStartBlock: (AdhdLifeContextBank.Block) -> Unit,
+    onAnswer: (Int?) -> Unit,
+    onPrevious: () -> Unit,
+    onChooseBlock: () -> Unit,
+    onApply: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val n = NeonAssessmentDesign
+    val questions = AdhdLifeContextBank.questions
+    val totalFacets = AdhdLifeContextBank.Facet.values().size
+    val findings = remember(answers) { AdhdLifeContextBank.analyze(answers).orEmpty() }
+    val appliedFindings = remember(appliedAnswers) { AdhdLifeContextBank.analyze(appliedAnswers).orEmpty() }
+    NeonPanel(accent = n.violet) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("ADHD 생활 모습 심층 분석", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("${totalFacets}개 세부 지표 · ${questions.size}개 생활 장면. 원하는 영역만 골라 응답하세요.",
+                color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
+            if (appliedAnswers.isNotEmpty()) {
+                Text("유효 생활지표 ${appliedFindings.size}/${totalFacets}개",
+                    color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            }
+            when {
+                step < 0 -> {
+                    Text("선택 사항입니다. 최근 3개월의 생활 상황을 떠올려 답하세요. 보강 응답은 이 시험 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
+                    AdhdLifeContextBank.blocks.forEach { block ->
+                        val answered = (block.start until block.endExclusive).count { answers.containsKey(questions[it].id) }
+                        TextButton(onClick = { onStartBlock(block) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("${block.title} · ${answered}/${block.endExclusive - block.start} 문항",
+                                color = n.cyan, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (answers.isNotEmpty()) {
+                        TextButton(onClick = onApply) { Text("현재 응답 분석에 적용 · 근거 ${findings.size}개", color = n.cyan) }
+                        TextButton(onClick = onCancel) { Text("보강 응답 지우기", color = n.muted) }
+                    }
+                }
+                step >= questions.size -> {
+                    Text(when {
+                        appliedHasChanges -> "근거가 충족된 해석을 실제 전문 분석에 적용했습니다."
+                        appliedFindings.isNotEmpty() -> "확인한 지표를 비교했지만 추가 해석할 내용은 아직 없습니다."
+                        else -> "유효 응답 3개를 확보한 지표가 없어 기존 분석을 유지합니다."
+                    },
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    TextButton(onClick = onChooseBlock) { Text("다른 영역 추가 / 답 수정", color = n.cyan) }
+                    TextButton(onClick = onCancel) { Text("보강 응답 지우기", color = n.muted) }
+                }
+                else -> {
+                    val question = questions[step]
+                    val block = requireNotNull(AdhdLifeContextBank.blockFor(step))
+                    Text("${block.title} · ${step - block.start + 1}/${block.endExclusive - block.start} · ${question.context}",
+                        color = n.cyan, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("최근 3개월에 해당 상황이 있었을 때 얼마나 자주 그랬나요?",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    Text(question.prompt, color = n.ink, fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold, lineHeight = 23.sp)
+                    AdhdLifeContextBank.choices.forEach { choice ->
                         val selected = answers.containsKey(question.id) && answers[question.id] == choice.score
                         TextButton(onClick = { onAnswer(choice.score) }, modifier = Modifier.fillMaxWidth()) {
                             Text((if (selected) "✓ " else "") + choice.label,
