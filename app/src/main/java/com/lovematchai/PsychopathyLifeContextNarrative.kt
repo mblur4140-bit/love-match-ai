@@ -84,24 +84,24 @@ internal object PsychopathyLifeContextNarrative {
             "상대 입장을 살펴보거나 직접 확인하는 경험이 모두 적습니다. 상대가 무엇을 느끼거나 원하는지 판단하기 전에 묻는 경험을 늘려볼 만합니다",
             "상대의 관점을 살피는 행동과 직접 묻는 행동이 장면마다 달라집니다. 감정의 정확한 인식 능력 자체는 평가하지 않았습니다")
         val rows = base.toMutableList()
-        fun revise(index: Int, direct: List<String>, scene: String, originalEvidence: String) {
+        fun revise(index: Int, direct: List<String>, scene: String?, originalEvidence: String) {
             if (direct.isEmpty()) return
-            rows[index] = base[index].copy(paragraphs = direct + listOf(scene, originalEvidence))
+            rows[index] = base[index].copy(paragraphs = direct + listOfNotNull(scene) + originalEvidence)
         }
         revise(1,listOfNotNull(resonance),
             "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.",
             base[1].paragraphs.last())
         revise(2,listOfNotNull(remorse,repair),
-            "약속을 어긴 뒤 미안했는지, 내 책임을 인정했는지, 실제로 약속이나 행동을 수정했는지를 각각 떠올려 보세요.",
+            null,
             base[2].paragraphs.last())
         revise(3,listOfNotNull(gain,consent),
-            "공동의 성과를 정할 때 상대의 동의와 부담, 공정한 몫을 함께 확인할 수 있습니다. 이 수치는 자기보고된 생활 경험을 나타내며 실제 피해를 독립적으로 확인한 기록은 아닙니다.",
+            null,
             base[3].paragraphs.last())
         revise(4,listOfNotNull(deception,honesty),
-            "실수나 불리한 상황에서 중요한 사실을 어떻게 설명했는지, 상대와 합의한 약속을 어떻게 지켰는지 돌아보세요. 불편을 덜 느끼는 것 자체가 거짓말의 정당성을 뜻하지 않습니다.",
+            null,
             base[4].paragraphs.last())
         revise(5,listOfNotNull(perspective),
-            "상대가 말을 멈췄을 때 어떤 감정인지 추측할 수 있지만, 직접 물어본 결과는 다를 수 있습니다. 이 추가 지표는 상대 관점을 살피고 확인한 행동의 자기보고이며 감정 파악의 정확도 검사는 아닙니다.",
+            null,
             base[5].paragraphs.last())
         val q1extra = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
