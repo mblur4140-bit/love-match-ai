@@ -26183,3 +26183,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `TrialNarrative122.kt`에서 관계 안의 개인 관심사와 애정의 차이를 직접 설명; `TrialNarrative126.kt`에서 수면장애 평가·실제 수면 시간·생체 리듬·수면 후 기분 변화를 수면 및 생활 맥락으로 직접 설명; `TrialNarrative127.kt`에서 금단 위험과 취중 행동·기억 공백을 실제 음주 후 변화 및 의료진 상담 기준으로 직접 설명. 총 8개 소스 문구를 교체하고 `DraftTrialNarrativeStructureTest.kt`에 122/126/127 HIGH·LOW·MIXED 회귀 테스트 추가.
 - CI: 직전 code/test HEAD `ccd00b5`의 #4744 / run `52582322474` completed/success; 123~125 잔여 측정 메타 문구 0건. 새 HEAD `0c9a051`의 #4747 / run `52582816163`는 기록 시점 in_progress.
 - 새 질문·선택지·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트 불변. APK·실기기 검증 미실시.
+
+
+## 2026-12-30 03:12:45 KST — 122·126·127 재개 상태 문서 동기화 기록 (ChatGPT)
+- 기준 code/test HEAD `0c9a05125f0acde1df1b121a9180ac4d610c8840`; 문서 commit `83332fd43f577ebd962711e107d2526d5e5dd5a8`.
+- 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 122/126/127 변경 근거, #4747 진행 상태, 다음 검수 대상 129/131/134를 append-only 기록했다.
+- 앱 소스·테스트 추가 변경 없음. 정확한 diff: 세 문서에 2026-12-30 03:11 KST 최신 재개 포인터 추가.
