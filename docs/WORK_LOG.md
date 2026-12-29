@@ -26155,3 +26155,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 파일: `app/src/main/java/com/lovematchai/TrialNarrative128.kt`에서 식사량·속도는 신체 신호·건강 상태·식사 환경에 따라 달라진다는 영역 직접 설명으로 교체; `TrialNarrative132.kt`에서 상대의 관계 의도는 추측으로 알 수 없으며 말과 행동을 확인해야 한다는 직접 설명으로 교체; `DraftTrialNarrativeStructureTest.kt`의 119~135 금지 메타 표현 목록에 `검사에서`를 추가하고 HIGH/LOW/MIXED 128·132 회귀 테스트를 추가했다.
 - CI: 기존 133/134/135 source 및 evidence-ID test run #4735 `52580440323`, #4736 `52580502575`, #4737 `52580632495`, #4738 `52580677074` 모두 completed/success. 새 변경 HEAD `36ed60a`의 Theme 2 validation #4741 / run `52581534396`는 기록 시점 queued이며 아직 검증 대기.
 - 질문·선택지·채점·점수·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트는 불변. APK 패키징·실기기 검증 미실시.
+
+
+## 2026-12-30 03:05:26 KST — 128·132 변경 후 재개 상태 문서 동기화 (ChatGPT)
+- 기준 code/test HEAD `36ed60a6041394f3896da0bfe164cb77527a9f0d`; 상태·재개·작업 로그 문서 commit `484ec57c79601710ae5fe58fff020cf0914d8679`.
+- 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 128/132 메타 표현 수정, 전역 회귀 테스트, 최신 CI #4741 queued 상태와 다음 재검증 절차를 기록했다.
+- 변경은 문서 기록뿐이며 앱 소스·테스트에는 추가 변경이 없다. 정확한 diff: 세 문서에 2026-12-30 03:04 KST 재개 포인터 및 검증 상태를 append-only 추가.
