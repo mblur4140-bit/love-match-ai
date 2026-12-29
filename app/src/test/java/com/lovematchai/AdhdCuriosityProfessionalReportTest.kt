@@ -44,7 +44,7 @@ class AdhdCuriosityProfessionalReportTest {
         val report = archive(profile())
         val rows = requireNotNull(AdhdCuriosityProfessionalReport.generate(report))
         assertEquals(CuriosityReportCatalog.area(115)!!.questions.map { it.id } + listOf(null), rows.map { it.questionId })
-        assertTrue(rows.all { it.paragraphs.size == 3 && it.paragraphs.all(String::isNotBlank) })
+        assertTrue(rows.all { it.paragraphs.isNotEmpty() && it.paragraphs.all(String::isNotBlank) })
         assertTrue(rows[0].body.contains("집중 유지 65%"))
         assertTrue(rows[0].body.contains("정리·기억 55%"))
         assertTrue(rows[0].body.contains("시작·마무리 65%"))
@@ -97,7 +97,7 @@ class AdhdCuriosityProfessionalReportTest {
             val s = bank.associate { it.id to random.nextInt(5) }
             val rows = requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(s))
             assertEquals(7, rows.size)
-            assertTrue(rows.all { it.paragraphs.size == 3 })
+            assertTrue(rows.all { it.paragraphs.isNotEmpty() && it.paragraphs.all(String::isNotBlank) })
             val focus = listOf(1,2,3,19,20).sumOf { s.getValue(id(it)) } * 5
             assertTrue(rows[0].body.contains("집중 유지 ${focus}%"))
         }

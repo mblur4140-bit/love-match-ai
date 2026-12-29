@@ -25309,3 +25309,24 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/WORK_LOG.md`: 직전 blob 102c438f5f341559140c21cc219c33c1b68c8449 끝에 이 항목만 append.
 - 신규 SHA CI/21개 ADHD 원문 확인 전. 기존 30문항/운영/광고/저장/NBTI 고정 목표 불변. 실제 기기·실증 검증 없음, APK 미생성. NBTI 4차 확장 보류.
 
+
+
+## 2026-12-29 09:43:51 KST — 21개 검사 참고 샘플 분량 정책·137 페이지 표기 (작업자 ChatGPT)
+
+- 사용자 지시: “그래 수정해놓자 모든 샘플링에”, “샘플링 페이지도 명시하든지 해야되는거 아닌가”. 기존 운영 리포트 아닌 137 테스트검사 새 리포트가 출시 전 최우선. 앱 페이지 137 테스트검사, 일반/전문 탭, NBTI 일반 6개 및 전 검사 전문 147개 공통 샘플, NBTI·ADHD 실제 전문 비교.
+- 승인된 샘플 원문 유지. 일반 150~250자, 전문 1번 500~800자, 2~6번 300~600자, 7번 300~500자 권장(제목/개행 제외). 강제 분량·단락 수·자동 삭제/축소/늘리기 금지. 실제 길이/참고 샘플 길이/권장 길이 별도 UI 표기. 이전 문서 범위는 역사적 지침으로 표시. 원문 지문 검증으로 길이 기반 테스트를 대체하고 실제 결과의 질문 순서와 근거 검증 유지. 지문은 명시 승인된 샘플 변경에 한해 갱신. 기존 운영 엔진·응답·점수·저장·광고·샘플 본문 불변.
+- 기준 브랜치 `theme2-current` / `50277b00035a28b959bebbb4c41bfc2bdf9c1b9b`. 기준 CI 52418299314(job 162147445578) completed/success, BUILD SUCCESSFUL 1m23s. 합성 ADHD 실제 21문단, NBTI 243마커 추출 확인. 이번 변경 소스/샘플 원문 정적 확인, 정확 새 SHA CI 및 합성 감사 출력 대조 대기.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/CuriosityReportCatalog.kt`: 2a85dd5bd533710a5c07ad371e6a6a212bb30d02 → e378703be732b719304cd59929de4893e1209f8e
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: 7ed0b616f5470ade214cee79644f1428b0510227 → 79d946d42dd9f5582025359d0d5a36c0a5a27a53
+  - `app/src/test/java/com/lovematchai/CuriosityReportCatalogTest.kt`: 807a0b40e71871d781ff113ebc90d53af717ce8c → b1f1bc54828088287d2f8755db05beaa27f1b1b8
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: 373e6e878d2ebef651bf599ec68b3494135c0b9d → fdcb27bc04a07e15ff18708a080b9072637f7a4d
+  - `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt`: f2141d895f5a843d442cae3e01823c2172c76eb9 → 6a2cc7f30ff8d9eabbf6f7a238bb88ea6c67a753
+  - `AI_WORK_RULES.md`: b0b103307b44eb6cdd0f105ebc90d17e2f11dda7 → 725e1b601d8e2a57c652878a781b610bcb68b875
+  - `docs/REPORT_DESIGN_RULES.md`: 0034978a45bc8bdd035e12d908babdda2edece72 → d04ef25bbb181bc5c01ad1507c39099784aad9fa
+  - `docs/RESUME.md`: ab81d1d4a1a5deaec8e328cbdac2e408a32fad46 → d52c98a398c72cb0d6db13394402e8ee2758bb34
+  - `docs/CURRENT_WORK_STATE.md`: 105ddc4a6616cdc9a3b4cf0627e419c14c458c2a → 8898863d9564ef0005f87e4be471d09aa3a204a7
+  - `docs/MENU_USAGE_STATUS.md`: f6e922b49b114755a57906c2b89d66c9338256a9 → 25050a82076fd56dbb53ececf4c685990f6704ea
+  - `docs/APP_PAGE_MODULE_MAP.md`: 390cbf497341bfba25c4933cdc089efdf24f3574 → f76ff8b8829ca3a03debcc7e07c47caf11ea8dae
+  - `docs/WORK_LOG.md`: 직전 blob 5b3df2f24de558250064eeb84a4e07c16fc5a090 끝에 이 항목만 append.
+- NEXT: 정확 새 SHA CI 성공 여부 및 기존 감사 마커 243/21 동일성 확인 후 ADHD 실제/참고 샘플 7항목 비교와 필요한 데이터 보강. NBTI 4차 데이터 확장 보류. 실기기·실증 검증 없음, APK 없음.

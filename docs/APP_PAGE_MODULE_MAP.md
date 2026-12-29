@@ -805,3 +805,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 |---|---|---|---|
 | 테스트검사(137) ADHD 전문 탭 | 기존 30개 응답 기반 독립 전문 리포트 및 목표 대비 | `AdhdActualProfessionalReport` (`app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`), `AdhdCuriosityProfessionalReport` (`app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt`), `AdhdCuriosityProfessionalReportTest` | 검사 허브→137→ADHD(115)→실제 보관 결과 전문 탭. 현재 질문은행·원래 유효 응답 검증 후 6개 질문+7번째 자동 소견, 미확인 기록은 기존 리포트만. 가상 목표/기존 운영 엔진·기록/채점·광고 불변. |
 
+
+
+### 2026-12-29 — 137번 테스트검사 참고 샘플 표시 (최신)
+- 페이지: 테스트검사(137) → 각 검사 선택 → 일반/전문 탭 → 일반/전문 리포트 참고 샘플. 전문 21개 검사 공통, 일반은 현재 NBTI만. NBTI·ADHD 실제 전문 비교에 실제/참고 샘플/권장 분량 분리. `AssessmentReportTestMenu.kt`와 `CuriosityReportCatalog.kt`의 공통 `CuriosityReportSamplePolicy`. 원문 및 운영 리포트 유지. 강제 글자 수·단락 수 금지, `docs/REPORT_DESIGN_RULES.md` §27 우선.

@@ -21,6 +21,23 @@ internal data class CuriosityReportArea(
     val questions: List<CuriosityReportQuestion>
 )
 
+/** Shared reference guidance only: never enforce length or replace approved sample text. */
+internal object CuriosityReportSamplePolicy {
+    val generalGuide = 150..250
+    fun professionalGuide(index: Int): IntRange = when (index) {
+        0 -> 500..800
+        6 -> 300..500
+        else -> 300..600
+    }
+    fun bodyLength(body: String): Int = body.count { it != '\n' && it != '\r' }
+    fun guideLabel(range: IntRange) = "권장 ${range.first}~${range.last}자"
+    const val advisoryNotice = "권장 분량은 참고 기준입니다. 근거와 내용에 따라 늘리거나 줄일 수 있으며 기존 샘플 원문을 글자 수에 맞춰 축소하지 않습니다."
+    fun sampleLabel(body: String, range: IntRange) =
+        "참고 샘플 ${bodyLength(body)}자 · ${guideLabel(range)}"
+    fun actualLabel(length: Int, sampleLength: Int?, range: IntRange) =
+        "실제 ${length}자" + (sampleLength?.let { " · 참고 샘플 ${it}자" } ?: "") + " · ${guideLabel(range)}"
+}
+
 /** The 22nd menu is a report navigator, not a scored assessment. */
 internal object CuriosityReportCatalog {
     val areas = listOf(
