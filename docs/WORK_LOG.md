@@ -25773,3 +25773,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-30 00:17:06 KST — 116 서술 개선 재개 포인터 (ChatGPT)
 
 - 앱 페이지: N/A — 작업 추적. 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`; 기준 `7b5b3d3ad0d7609b1a4d0d8d2a6bf42fb307f3ca`. 정확 변경: 두 문서의 첫 포인터 앞 2026-12-30 00:17:06 116 변경/보존/NEXT ACTION 3항목 삽입, 이 두 원장 항목 append.
+
+
+## 2026-12-30 00:21:25 KST — 116 사이코패스 전문 서술 최신 CI·실제 출력 검증 (ChatGPT)
+
+- 앱 페이지: 137/116 전문 실제 결과 및 보관함. 기능 모듈: 사례·서술·종합; 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`; 기준 커밋 `4059b284b4e4c4918c7f56a2ca75e7ac4a04d95b`. 정확 변경: 두 재개 문서 첫 포인터 앞 2026-12-30 00:21:25 검증 결과, 보존 및 NEXT ACTION 4항목 삽입 및 이 로그 append; 제품 코드 미변경.
+- 검증: CI 52550479154/job 162591185965 completed/success, BUILD SUCCESSFUL 2m21s. 실제 감사 44문단 검수, ACTUAL 509/309/382/370/279/404/397자, LIFE_V1 704/487/577/595/607/543/478자(개행 제외). 기본 반복 제거·보강 마침표·생활 사례·동시 관계 어려움 조합 회귀 확인. Q5 길이는 참고 범위보다 약간 벗어나지만 비강제 규칙에 맞게 보존. NBTI 243 및 ADHD 47 감사 마커 전량 동일, 승인된 샘플·생활문항 SHA 동일. 실기기/실증·사용자 최종 검토 미실시, APK 없음. 기록 커밋의 별도 CI는 후속 확인.
