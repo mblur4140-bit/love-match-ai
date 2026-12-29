@@ -2304,3 +2304,9 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 테스트 변경 SHA의 GitHub Actions run #4705 / run ID `52574593353`는 확인 시점에 `in_progress`이며 `Compile and run unit tests (no APK packaging)` 단계가 진행 중이다. 성공/실패를 추정하지 않는다.
 - 119와 126 본문을 재열람해 회귀 테스트가 찾는 문구가 본문에 있고 마지막 문단은 별도 관찰/한계 안내임을 확인했다. `DraftTrialEvidence.item`의 구현도 본문 문단 뒤에 관찰 문단을 추가하는 구조임을 재확인했다.
 - 다음: run #4705 완료 및 로그 확인 → 119~135 전체의 실제 HIGH/LOW/MIXED 생성 출력 감사와 남은 품질 결함만 최소 수정 → 관련 회귀 테스트 및 CI 재확인. APK 미빌드. NBTI/ADHD 및 승인 샘플은 읽기 전용.
+
+
+## 최신 재개 포인터 — 2026-12-30 (119 CI 실패 분석 후)
+- CI #4705 / run `52574593353`는 완료·실패했고, 720개 중 1개 실패가 `DraftTrialNarrativeStructureTest.kt:222`에서 발생했다. 실패는 SUMMARY 본문에 Q1 관찰 문구를 기대한 테스트 데이터 불일치였다. 실제 HIGH 출력에서 Q1 관찰과 SUMMARY 관찰은 다르고, SUMMARY 본문은 “걱정이 머무는 시간뿐 아니라”로 시작함을 확인했다.
+- 테스트 assertion을 SUMMARY의 실제 고유 본문 문구를 확인하도록 수정한 commit `773777f0ef1683667b8bfd8f510688c592f31afa`. WORK_LOG에 원인과 검증 상태를 append-only 기록한 commit `92dfa3202813d63d1c8acb10e4366acd8b6e0061`.
+- 해당 test SHA의 새 CI run은 아직 조회되지 않아 검증 대기. 다음: CI run 확인 → 720개 전체 테스트 결과 및 출력 감사. APK 미빌드. NBTI/ADHD는 읽기 전용.
