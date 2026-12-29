@@ -2339,3 +2339,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - CI 상태: #4736 / run `52580502575` (134 source SHA) success. #4735 / `52580440323`, #4737 / `52580632495`, 최신 HEAD #4738 / `52580677074`는 확인 시점 진행 중. 최신 HEAD 성공으로 간주하지 않는다.
 - 다음: (1) 네 CI run의 최종 상태 및 실패 step 확인, 특히 #4738 최신 HEAD 전체 unit test 성공 확인, (2) 최신 CI 실제 출력 119~135 HIGH/LOW/MIXED 재추출, 133~135 확장 문구·추가 근거·문단 중복·placeholder·메타 표현·진단/안전 경계 검수, (3) 119~132의 질문 의도·근거 ID·생활 장면·특별 발견·해석 한계 심층 검수 지속.
 - 새 질문·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 및 승인 샘플 원문과 기존 운영 리포트는 읽기 전용. APK·실기기 QA 미실시.
+
+
+## 최신 재개 포인터 — 2026-12-30 03:04 KST (128·132 메타 표현 정리)
+- 최신 코드/test HEAD `36ed60a6041394f3896da0bfe164cb77527a9f0d` (`reports: remove residual questionnaire meta language`). 128/132 본문에서 `검사에서` 메타 문구를 영역 직접 설명으로 교체하고, `DraftTrialNarrativeStructureTest`에 119~135 전역 금지어와 128/132 HIGH·LOW·MIXED 회귀 테스트를 추가했다.
+- 직전 코드/test HEAD `fccde088261d6c1cb953591e5e9995dcdecca4bb` CI #4738 / run `52580677074` completed/success. 133/134/135 source CI #4735 `52580440323`, #4736 `52580502575`, #4737 `52580632495`도 모두 completed/success.
+- 최신 HEAD #4741 / run `52581534396` queued; 성공으로 간주하지 않는다. 다음: #4741의 compile/unit test 결과 확인 → 새 실제 출력 119~135 HIGH/LOW/MIXED에서 검사 과정 메타 표현 0건, 중복·placeholder·안전 경계 확인 → 119~132 질문 의도·근거·생활 장면·특별 발견 심층 검수 지속.
+- 기존 운영 리포트·문항·선택지·점수·채점·저장·광고, NBTI/ADHD 승인 자료 및 샘플은 수정하지 않았다. APK·실기기 QA 미실시.

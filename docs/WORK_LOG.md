@@ -26147,3 +26147,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 133~135 서사 확장·추가 evidence ID 회귀 테스트의 실제 커밋, CI별 상태, 다음 검증 순서를 append-only로 기록하고 재개 포인터를 동기화했다.
 - 변경 근거/범위: 사용자 요청에 따라 기존 137번 테스트검사 리포트 검증을 계속한다. 운영 리포트·질문·선택지·채점·저장·광고, NBTI/ADHD 승인 자료는 수정하지 않았다.
 - 결과: 상태/재개/로그 문서의 추가 기록 완료. 이후의 WORK_LOG 단독 기록은 본 항목의 정확한 diff(해당 3개 문서에 최신 재개 정보 추가)로 남긴다. 코드 CI는 #4736만 success이며 최신 test HEAD #4738은 진행 중이다. APK·실기기 검증 미실시.
+
+
+## 2026-12-30 03:04:32 KST — 128·132 잔여 검사 과정 메타 표현 제거 및 회귀 테스트 (ChatGPT)
+- 기준 코드/test HEAD `5f9e4b82f6cb3bcca0ecd7d7190a0a4101a66fa3`; 변경 commit `36ed60a6041394f3896da0bfe164cb77527a9f0d` (parent `5f9e4b8`).
+- 실제 출력 근거: CI #4738 / run `52580677074`의 119~135 HIGH/LOW/MIXED 1,184문단을 재검수했다. 본문 827문단 완전 중복 0건, 반복 첫 문장 패턴 0건, placeholder 0건. 다만 128번 3개 프로필의 식사량·속도 안내와 132번 3개 프로필의 상대 의도 한계 문장에 각각 `검사에서`/ `이번 검사에서`가 남아 총 6건 확인됐다.
+- 변경 파일: `app/src/main/java/com/lovematchai/TrialNarrative128.kt`에서 식사량·속도는 신체 신호·건강 상태·식사 환경에 따라 달라진다는 영역 직접 설명으로 교체; `TrialNarrative132.kt`에서 상대의 관계 의도는 추측으로 알 수 없으며 말과 행동을 확인해야 한다는 직접 설명으로 교체; `DraftTrialNarrativeStructureTest.kt`의 119~135 금지 메타 표현 목록에 `검사에서`를 추가하고 HIGH/LOW/MIXED 128·132 회귀 테스트를 추가했다.
+- CI: 기존 133/134/135 source 및 evidence-ID test run #4735 `52580440323`, #4736 `52580502575`, #4737 `52580632495`, #4738 `52580677074` 모두 completed/success. 새 변경 HEAD `36ed60a`의 Theme 2 validation #4741 / run `52581534396`는 기록 시점 queued이며 아직 검증 대기.
+- 질문·선택지·채점·점수·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트는 불변. APK 패키징·실기기 검증 미실시.
