@@ -341,4 +341,22 @@ class NbtiCuriosityProfessionalReportTest {
             }
         }
     }
+
+    @Test fun exportHighLowMixedProfilesForCrossReview() {
+        val profiles = listOf(
+            "HIGH" to signals(1.0, 1.0, 1.0, 1.0),
+            "LOW" to signals(-1.0, -1.0, -1.0, -1.0),
+            "MIXED" to signals(1.0, -1.0, 1.0, -1.0)
+        )
+        val encoder = java.util.Base64.getEncoder()
+        profiles.forEach { (kind, scores) ->
+            val rows = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(scores)))
+            rows.forEachIndexed { index, item ->
+                item.paragraphs.forEachIndexed { paragraph, body ->
+                    val encoded = encoder.encodeToString(body.toByteArray(Charsets.UTF_8))
+                    println("NBTI_AUDIT_V1|${kind}|${index+1}|${paragraph+1}|$encoded")
+                }
+            }
+        }
+    }
 }

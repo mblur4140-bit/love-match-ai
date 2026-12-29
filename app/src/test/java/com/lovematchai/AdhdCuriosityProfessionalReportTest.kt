@@ -288,4 +288,18 @@ class AdhdCuriosityProfessionalReportTest {
             }
         }
     }
+
+    @Test fun exportHighLowMixedProfilesForCrossReview() {
+        val profiles = listOf("HIGH" to uniform(4), "LOW" to uniform(0), "MIXED" to profile())
+        val encoder = java.util.Base64.getEncoder()
+        profiles.forEach { (kind, scores) ->
+            val rows = requireNotNull(AdhdCuriosityProfessionalReport.generate(archive(scores)))
+            rows.forEachIndexed { index, item ->
+                item.paragraphs.forEachIndexed { paragraph, body ->
+                    val encoded = encoder.encodeToString(body.toByteArray(Charsets.UTF_8))
+                    println("ADHD_AUDIT_V1|${kind}|${index+1}|${paragraph+1}|$encoded")
+                }
+            }
+        }
+    }
 }

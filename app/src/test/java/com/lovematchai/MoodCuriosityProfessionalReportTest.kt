@@ -139,4 +139,22 @@ class MoodCuriosityProfessionalReportTest {
             } }
         }
     }
+
+    @Test fun exportHighLowMixedProfilesForCrossReview() {
+        val profiles = listOf(
+            "HIGH" to signals(default = 4),
+            "LOW" to signals(default = 0),
+            "MIXED" to signals(1 to 4, 2 to 1, 6 to 3, 12 to 4, 14 to 0, 15 to 3, 19 to 1)
+        )
+        val encoder = java.util.Base64.getEncoder()
+        profiles.forEach { (kind, scores) ->
+            val rows = requireNotNull(MoodCuriosityProfessionalReport.generate(archive(scores))).items
+            rows.forEachIndexed { index, item ->
+                item.paragraphs.forEachIndexed { paragraph, body ->
+                    val encoded = encoder.encodeToString(body.toByteArray(Charsets.UTF_8))
+                    println("MOOD_AUDIT_V1|${kind}|${index+1}|${paragraph+1}|$encoded")
+                }
+            }
+        }
+    }
 }
