@@ -9,6 +9,11 @@ internal object PsychopathyLifeContextNarrative {
     private class Evidence(private val findings: Map<Facet, Finding>) {
         fun high(f: Facet) = findings[f]?.frequency == Frequency.HIGH
         fun low(f: Facet) = findings[f]?.frequency == Frequency.LOW
+        fun metrics(vararg facets: Facet): String? {
+            val measured = facets.mapNotNull { findings[it] }.distinctBy { it.facet }
+            if (measured.isEmpty()) return null
+            return "측정된 생활 지표는 ${measured.joinToString(" · ") { it.evidence }}입니다."
+        }
         fun pair(a: Facet, b: Facet, hh: String, hl: String, lh: String, ll: String, mixed: String): String? {
             val first = findings[a]
             val second = findings[b]
@@ -20,7 +25,7 @@ internal object PsychopathyLifeContextNarrative {
                     Frequency.LOW -> "드물게 나타난"
                     Frequency.MIXED -> "장면마다 달랐던"
                 }
-                return "${valid.facet.label}은(는) 일상에서 ${frequency} 경험이 나타납니다 (${valid.evidence}). 두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다."
+                return "${valid.facet.label}은(는) 일상에서 ${frequency} 경험이 나타납니다. 두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다."
             }
             val interpretation = when {
                 high(a) && high(b) -> hh
@@ -29,7 +34,7 @@ internal object PsychopathyLifeContextNarrative {
                 low(a) && low(b) -> ll
                 else -> mixed
             }
-            return "$interpretation (생활 지표: ${first.evidence} · ${second.evidence})."
+            return interpretation
         }
     }
     fun enrich(base: List<PsychopathyCuriosityProfessionalReport.Item>, findings: Map<Facet, Finding>): List<PsychopathyCuriosityProfessionalReport.Item> {
@@ -88,19 +93,19 @@ internal object PsychopathyLifeContextNarrative {
             if (direct.isEmpty()) return
             rows[index] = base[index].copy(paragraphs = direct + listOfNotNull(scene) + originalEvidence)
         }
-        revise(1,listOfNotNull(resonance),
+        revise(1,listOfNotNull(e.metrics(Facet.RESONANCE, Facet.CARE), resonance),
             "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.",
             base[1].paragraphs.last())
-        revise(2,listOfNotNull(remorse,repair),
+        revise(2,listOfNotNull(e.metrics(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT), remorse, repair),
             null,
             base[2].paragraphs.last())
-        revise(3,listOfNotNull(gain,consent),
+        revise(3,listOfNotNull(e.metrics(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS), gain, consent),
             null,
             base[3].paragraphs.last())
-        revise(4,listOfNotNull(deception,honesty),
+        revise(4,listOfNotNull(e.metrics(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST), deception, honesty),
             null,
             base[4].paragraphs.last())
-        revise(5,listOfNotNull(perspective),
+        revise(5,listOfNotNull(e.metrics(Facet.PERSPECTIVE, Facet.VERIFY), perspective),
             null,
             base[5].paragraphs.last())
         val q1extra = when {
@@ -111,26 +116,42 @@ internal object PsychopathyLifeContextNarrative {
             else -> null
         }
         if (q1extra != null) rows[0] = base[0].copy(paragraphs = base[0].paragraphs + q1extra)
+        val q7MetricFacets = linkedSetOf<Facet>()
         val q7extra = buildList {
             // Cross-topic findings, only where evidence exists in all mentioned facets.
-            if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR))
+            if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR)) {
+                q7MetricFacets.addAll(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR))
                 add("미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 감정과 책임 행동은 별개입니다.")
-            if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR))
+            }
+            if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR)) {
+                q7MetricFacets.addAll(listOf(Facet.UNFAIR, Facet.CONSENT, Facet.REPAIR))
                 add("상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고, 선택권 존중과 피해 수습 행동은 드물게 나타납니다. 상대에게 돌아가는 부담을 줄이고 거절하거나 조건을 바꿀 권리를 보장하며, 이미 생긴 영향을 바로잡는 행동을 우선 확인해야 합니다.")
-            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST))
+            }
+            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST)) {
+                q7MetricFacets.addAll(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.TRUST))
                 add("사실과 다른 말 뒤 불편함은 적지만, 신뢰를 지키는 행동도 드뭅니다. 중요한 사실과 합의 조건을 분명히 해야 합니다.")
-            if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE))
+            }
+            if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE)) {
+                q7MetricFacets.addAll(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE))
                 add("상대 관점을 살피고 직접 확인하며 필요한 도움을 주는 행동이 함께 나타납니다.")
-            if (e.high(Facet.GAIN) && e.low(Facet.UNFAIR) && e.high(Facet.CONSENT) && e.high(Facet.FAIRNESS))
+            }
+            if (e.high(Facet.GAIN) && e.low(Facet.UNFAIR) && e.high(Facet.CONSENT) && e.high(Facet.FAIRNESS)) {
+                q7MetricFacets.addAll(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS))
                 add("자기 이익을 먼저 고려해도 상대의 부담을 줄이고 선택권과 공정성을 지키는 모습입니다.")
-            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.high(Facet.HONESTY) && e.high(Facet.TRUST))
+            }
+            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.high(Facet.HONESTY) && e.high(Facet.TRUST)) {
+                q7MetricFacets.addAll(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST))
                 add("사실과 다른 말을 한 경험과 달리, 불리한 사실을 전하고 약속을 지키는 행동도 자주 나타납니다.")
-            if (e.high(Facet.PERSPECTIVE) && e.low(Facet.VERIFY) && e.high(Facet.CARE))
+            }
+            if (e.high(Facet.PERSPECTIVE) && e.low(Facet.VERIFY) && e.high(Facet.CARE)) {
+                q7MetricFacets.addAll(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE))
                 add("상대의 입장을 살피고 돕지만, 실제 감정이나 필요를 직접 확인하는 행동은 드뭅니다.")
+            }
         }
         if (q7extra.isNotEmpty()) {
             val item = base[6]
             val synthesis = buildString {
+                e.metrics(*q7MetricFacets.toTypedArray())?.let { append(it); append(" ") }
                 append("여러 생활 장면을 함께 보면 한 가지 성격 이름으로 묶기 어려운 차이가 나타납니다. ")
                 append(q7extra.joinToString(" "))
                 append(" 감정의 크기나 개인의 목표만으로 책임과 타인 대우를 단정하지 말고, 실제 행동과 상대에게 미친 영향을 함께 살펴보세요.")
