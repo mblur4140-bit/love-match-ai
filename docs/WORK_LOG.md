@@ -25996,3 +25996,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - TR-00에서 '예'가 확인된 경우에만 적용되는 기존 사건 맥락 gate를 유지하면서 Q1~Q7의 고/저/혼합 서사를 확장했다. 원치 않는 기억·꿈·자극 반응, 신뢰·관계, 회피와 활동 선택, 즐거움·경계·생활 회복, 종합 영향으로 구분했다.
 - 사건 세부 설명을 요구하거나 강제하지 않고, 실제 위험을 피하는 보호 행동과 불편 회피를 구분한다. 시간에 따른 호전·악화는 과거 기록 없이 추정하지 않으며, 진단을 단정하지 않는다.
 - 결과 commit `191382f47dce9e435decad1de8e1462a196e0b8c`. 정확 SHA CI 및 실제 생성 원문 재검수 대기. APK 미빌드.
+
+
+## 2026-12-30T02:09:11.830+09:00 KST — 외상 서사 gate의 topic 문자열 보간 컴파일 오류 수정 (ChatGPT)
+- CI 52571060254에서 `TrialNarrative130.kt`의 `$topic에`가 Kotlin 변수명으로 해석되는 컴파일 오류를 확인했다.
+- 변경: `${topic}에`로 명시해 조사 앞 문자열 보간을 수정했다. 사건 맥락 gate와 서사 내용은 변경하지 않았다.
+- 수정 commit `2c8b76b9aae5b180393adcf8c6e1380d3e19d3cc`. 후속 정확 SHA CI 대기. APK 미빌드.
