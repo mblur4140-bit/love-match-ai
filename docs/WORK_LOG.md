@@ -26261,3 +26261,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 문서 정리 commit `39b677861d8dade8fcbf16fe0ee2d20428d0944a`는 이 결과 및 124~135 정적/출력 감사를 WORK_LOG/CURRENT_WORK_STATE/RESUME에 기록했다. 해당 문서 HEAD의 CI #4776 / run `52592478329`는 기록 시점 in_progress이며 최종 상태는 후속 확인한다.
 - 앱 페이지/대형 모듈/세부 파일: 테스트검사(137) → 애착(122) 전문 시험 / 독립 서사 / `TrialNarrative122.kt`, `DraftTrialNarrativeStructureTest.kt`.
 - 기존 운영 리포트·질문·선택지·점수·채점·저장·광고, NBTI/ADHD 및 승인 참고 샘플 불변. APK·실기기 QA 미실시.
+
+ 
+## 2026-12-30 04:05:00 KST — 외상·양극성 전문 안내 중복 최소화 (ChatGPT)
+- 기준 `487348a8536ebe80df0050edd27d6a807a5783fa`, 결과 code/test commit `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`.
+- 사용자 요청에 따른 실제 출력 품질검사에서 route 130의 사건 맥락 주의문과 현재 반응·원인 구분 문장이 7개 섹션마다 반복되고, route 131 첫 섹션의 양극성 전문 평가 안내가 유사 문장으로 연속 반복되는 점을 확인했다.
+- route 130: TR-00 미확인/아니오인 경우 사건 맥락 게이트는 첫 섹션에서만 명시하고, 나머지 섹션은 해당 영역의 어려움을 원인과 구분하도록 짧고 서로 다른 안내로 대체했다. 관찰 문장에 7회 반복되던 동일 suffix를 제거했다. TR-00 응답에 따른 전문 해석 차단과 원인·진단 비단정은 유지.
+- route 131: 첫 섹션의 동일한 전문 평가 안내 두 문장 중복을 하나로 정리했다. 지속기간·동시성·저하 시기·생활 영향의 별도 해석은 유지.
+- 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative130.kt`, `app/src/main/java/com/lovematchai/TrialNarrative131.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`. 새 회귀 테스트는 TR-00 미확인/불인정/확인 분기에서 맥락 안내가 중복되지 않는지, BIP 전문 평가 문구가 중복되지 않는지 확인한다.
+- CI 검증: 최신 source/test HEAD `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`의 Actions 결과 대기 중. 성공으로 간주하지 않는다. APK 미빌드.
+- 앱 페이지: 테스트검사(137) → 외상 관련(130)·양극성 관련(131) 전문 시험. 대형 모듈: 검사별 독립 서사/안전 경계. 세부: 위 3개 파일. 기존 운영 리포트·문항·선택지·점수·채점·저장·광고, NBTI/ADHD·승인 샘플 불변.
