@@ -109,7 +109,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         val partial = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile(), one))
         assertTrue(partial[1].body.contains("두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다"))
         assertFalse(partial[1].body.contains("유효 응답"))
-        val partialRemorse = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r, life(Facet.REMORSE to 3)))
+        val partialRemorse = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile(), life(Facet.REMORSE to 3)))
         assertTrue(partialRemorse[2].body.contains("잘못 뒤 미안함 100%"))
         assertFalse(partialRemorse.any { it.body.contains("null") })
         assertTrue(PsychopathyLifeContextBank.analyze(one+(one.keys.first() to null))!!.isEmpty())
