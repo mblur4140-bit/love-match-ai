@@ -20,7 +20,7 @@ internal object PsychopathyLifeContextNarrative {
         }
         fun withMetric(facets: List<Facet>, interpretation: String): String {
             val lead = metricLead(*facets.toTypedArray()) ?: return interpretation
-            return "$lead, ${interpretation.replaceFirstChar { it.lowercase() }}"
+            return "$lead, ${interpretation.trim().trimEnd('.').replaceFirstChar { it.lowercase() }}."
         }
         fun withMetricOrNull(facets: List<Facet>, interpretation: String?): String? =
             interpretation?.let { withMetric(facets, it) }
@@ -35,11 +35,11 @@ internal object PsychopathyLifeContextNarrative {
             if (first == null || second == null) {
                 val valid = first ?: second!!
                 val frequency = when (valid.frequency) {
-                    Frequency.HIGH -> "자주 나타난"
-                    Frequency.LOW -> "드물게 나타난"
-                    Frequency.MIXED -> "장면마다 달랐던"
+                    Frequency.HIGH -> "높은 편입니다"
+                    Frequency.LOW -> "낮은 편입니다"
+                    Frequency.MIXED -> "장면마다 다릅니다"
                 }
-                return "${valid.facet.label}은(는) 일상에서 ${frequency} 경험이 나타납니다. 두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다."
+                return "${valid.facet.label} 경험의 빈도는 $frequency. 두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다."
             }
             val interpretation = when {
                 high(a) && high(b) -> hh
@@ -112,13 +112,25 @@ internal object PsychopathyLifeContextNarrative {
             ) + scenes + original.paragraphs.last())
         }
         revise(1, e.withMetricOrNull(listOf(Facet.RESONANCE, Facet.CARE), resonance),
-            "가까운 친구가 이별 이야기를 꺼냈을 때, 마음이 똑같이 가라앉지 않더라도 식사를 챙기거나 필요한 연락을 함께 정리해 줄 수 있습니다. 지금은 이야기를 들어 주는 편이 좋은지, 해결 방법을 함께 찾는 편이 좋은지 묻는 행동은 감정의 크기와 별개로 상대를 배려하는 방식입니다.")
+            when {
+                e.low(Facet.RESONANCE) && e.high(Facet.CARE) ->
+                    "가까운 친구가 이별 이야기를 꺼냈을 때, 마음이 똑같이 가라앉지 않더라도 식사를 챙기거나 필요한 연락을 함께 정리해 줄 수 있습니다. 지금은 이야기를 들어 주는 편이 좋은지, 해결 방법을 함께 찾는 편이 좋은지 묻는 행동은 감정의 크기와 별개로 상대를 배려하는 방식입니다."
+                e.high(Facet.RESONANCE) && e.low(Facet.CARE) ->
+                    "가까운 친구가 이별 이야기를 꺼냈을 때 마음이 함께 무거워지더라도, 그 친구가 어떤 도움을 원하는지 묻거나 실제로 곁에 있어 주는 행동은 적을 수 있습니다. 마음이 움직이는 것에서 한 걸음 더 나아가 상대가 원하는 도움을 확인하는 방식도 있습니다."
+                e.high(Facet.RESONANCE) && e.high(Facet.CARE) ->
+                    "가까운 친구가 이별 이야기를 꺼냈을 때 마음이 함께 가라앉고, 친구가 필요로 하는 것을 물어 실질적인 도움을 주는 모습이 함께 나타날 수 있습니다. 상대가 원하는 속도와 방식에 맞춰 배려를 표현하는 데 활용할 수 있는 경험입니다."
+                e.low(Facet.RESONANCE) && e.low(Facet.CARE) ->
+                    "가까운 친구가 이별 이야기를 꺼냈을 때 내 마음이 크게 흔들리지 않고 무엇을 해야 할지도 선뜻 떠오르지 않을 수 있습니다. 감정을 억지로 흉내 내기보다 이야기를 들어 주길 원하는지, 구체적인 도움이 필요한지 직접 물어볼 수 있습니다."
+                else ->
+                    "가까운 친구가 이별 이야기를 꺼냈을 때 같은 감정을 느끼는 일과 필요한 도움을 주는 일은 다른 경험입니다. 어느 쪽이 자주 나타나는지 충분한 근거가 없는 상황에서는 친구가 원하는 반응을 확인하는 것이 좋습니다."
+            })
         revise(2, e.withMetricOrNull(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT),
             e.combine(remorse, repair)))
         revise(3, e.withMetricOrNull(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS),
             e.combine(gain, consent)))
         revise(4, e.withMetricOrNull(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST),
-            e.combine(deception, honesty)))
+            e.combine(deception, honesty, if (e.high(Facet.DECEPTION) && e.high(Facet.HONESTY))
+                "사실과 다른 말을 하는 때와 불리한 사실도 그대로 전하는 때가 함께 존재하므로, 어떤 상황에서 정보 전달 방식이 달라지는지 구별해 볼 만합니다" else null)))
         revise(5, e.withMetricOrNull(listOf(Facet.PERSPECTIVE, Facet.VERIFY), perspective))
         val q1MetricFacets = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
@@ -129,7 +141,7 @@ internal object PsychopathyLifeContextNarrative {
         }
         val q1extra = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
-                "가까운 가족이 힘든 일을 털어놓을 때 같은 감정에 깊이 잠기지 않더라도 필요한 일을 묻고 도울 수 있고, 공동 생활에서 자신의 몫이 부족했다는 사실을 알게 되면 미안함의 크기와 별개로 빠진 일을 채우는 방식으로 책임을 보일 수 있습니다. 감정 체감과 책임 행동을 구분하는 것이 이 결과의 핵심입니다."
+                "가까운 가족이 힘든 일을 털어놓을 때 감정을 깊이 함께 느끼지 않더라도 필요한 일을 묻고 도울 수 있고, 공동 생활에서 자신의 몫이 부족했다는 사실을 알게 되면 책임을 인정할 수 있습니다. 감정 체감과 관계에서 취하는 행동을 구분하는 것이 중요합니다."
             e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) ->
                 "상대가 부당한 부담을 지는 것을 알면서도 선택을 유지한 경험이 자주 나타나고 선택권 존중 행동은 드물게 나타납니다. 이 조합은 실제 공동 결정에서 상대의 의사와 부담을 확인하고 필요한 수정을 살펴볼 중요한 이유입니다."
             else -> null
@@ -140,19 +152,22 @@ internal object PsychopathyLifeContextNarrative {
                 "${base[0].paragraphs.first()} $integrated"
             ) + base[0].paragraphs.drop(1))
         }
+        val unfairConcern = e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR)
+        val trustConcern = e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST)
         val q7extra = buildList {
-            // Cross-topic findings, only where evidence exists in all mentioned facets.
-            if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR)) {
-                add(e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR),
-                    "미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 공동 작업에서 일정에 차질을 만든 뒤 오래 자책하지 않더라도, 밀린 일을 맡아 처리하고 새 마감 시간을 합의하는 식으로 책임을 행동으로 보여 줄 수 있습니다. 감정의 크기와 수습 행동은 별개입니다."))
-            }
-            if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR)) {
+            // Address concrete burdens and trust first when supported, rather than selecting a positive pattern first.
+            // These are self-reported life patterns, not predictions or a risk/severity rank.
+            if (unfairConcern) {
                 add(e.withMetric(listOf(Facet.UNFAIR, Facet.CONSENT, Facet.REPAIR),
                     "상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고, 선택권 존중과 피해 수습 행동은 드물게 나타납니다. 상대에게 돌아가는 부담을 줄이고 거절하거나 조건을 바꿀 권리를 보장하며, 이미 생긴 영향을 바로잡는 행동을 우선 확인해야 합니다."))
             }
-            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST)) {
+            if (trustConcern) {
                 add(e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.TRUST),
                     "사실과 다른 말 뒤 불편함은 적지만, 신뢰를 지키는 행동도 드뭅니다. 중요한 사실과 합의 조건을 분명히 해야 합니다."))
+            }
+            if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR)) {
+                add(e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR),
+                    "미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 공동 작업에서 일정에 차질을 만든 뒤 수습을 했다면, 그 다음 관계에서 같은 문제가 줄었는지를 함께 확인하는 것이 중요합니다. 실수를 인정한 시점과 이후 실제 변화까지 이어지는지 살펴볼 만합니다."))
             }
             if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE)) {
                 add(e.withMetric(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE),
@@ -173,11 +188,12 @@ internal object PsychopathyLifeContextNarrative {
         }
         if (q7extra.isNotEmpty()) {
             val item = base[6]
-            // The synthesis selects the strongest evidence-backed cross-pattern; Q2–Q6
-            // already retain the other domain-specific findings without repeating them here.
+            // When both distinct concerns occur, retain both; otherwise select one cross-pattern.
+            // Q2–Q6 already contain the individual measured facets.
             val boundary = item.paragraphs.last()
                 .replace("35문항의 자기보고", "기본 검사와 생활 지표의 자기보고")
-            rows[6] = item.copy(paragraphs = listOf(item.paragraphs.first(), q7extra.first(), boundary))
+            val synthesis = q7extra.take(if (unfairConcern && trustConcern) 2 else 1).joinToString(" ")
+            rows[6] = item.copy(paragraphs = listOf(item.paragraphs.first(), synthesis, boundary))
         }
         return rows
     }

@@ -263,6 +263,40 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertFalse(copied.contains("의견이 엇갈리는 장면에서 목표를 판단하는 경험"))
     }
 
+    @Test fun empathyScenesFollowMeasuredDirectionsAndHaveCompleteSentences() {
+        fun row(resonance: Int, care: Int) = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(
+            profile(), life(Facet.RESONANCE to resonance, Facet.CARE to care)))[1]
+        val lowFeelingHighCare = row(0, 3)
+        val highFeelingLowCare = row(3, 0)
+        val bothHigh = row(3, 3)
+        val bothLow = row(0, 0)
+        assertTrue(lowFeelingHighCare.paragraphs[1].contains("마음이 똑같이 가라앉지 않더라도"))
+        assertTrue(highFeelingLowCare.paragraphs[1].contains("마음이 함께 무거워지더라도"))
+        assertTrue(bothHigh.paragraphs[1].contains("실질적인 도움을 주는 모습이 함께"))
+        assertTrue(bothLow.paragraphs[1].contains("감정을 억지로 흉내 내기보다"))
+        assertEquals(4, listOf(lowFeelingHighCare, highFeelingLowCare, bothHigh, bothLow).map { it.paragraphs[1] }.distinct().size)
+        assertTrue(listOf(lowFeelingHighCare, highFeelingLowCare, bothHigh, bothLow).all { it.paragraphs.first().endsWith(".") })
+    }
+
+    @Test fun synthesisKeepsSpecificUnfairnessAndTrustConcernsEvenWithPositiveEvidence() {
+        val mixed = life(Facet.REMORSE to 0, Facet.RESPONSIBILITY to 3, Facet.REPAIR to 3,
+            Facet.DECEPTION to 3, Facet.DISCOMFORT to 0, Facet.TRUST to 0)
+        fun synthesis(extra: Map<String, Int?>) = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile(), extra))[6]
+        val one = synthesis(mixed)
+        assertTrue(one.body.contains("신뢰를 지키는 행동도 드뭅니다"))
+        assertFalse(one.body.contains("미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다"))
+        val two = synthesis(life(Facet.UNFAIR to 3, Facet.CONSENT to 0, Facet.REPAIR to 0,
+            Facet.DECEPTION to 3, Facet.DISCOMFORT to 0, Facet.TRUST to 0,
+            Facet.PERSPECTIVE to 3, Facet.VERIFY to 3, Facet.CARE to 3))
+        assertTrue(two.body.contains("선택권 존중과 피해 수습 행동은 드물게 나타납니다"))
+        assertTrue(two.body.contains("신뢰를 지키는 행동도 드뭅니다"))
+        assertTrue(two.body.contains("범죄·위험도를 판정하지 않습니다"))
+        assertEquals(3, two.paragraphs.size)
+        val repaired = synthesis(life(Facet.REMORSE to 0, Facet.RESPONSIBILITY to 3, Facet.REPAIR to 3))
+        assertTrue(repaired.body.contains("이후 실제 변화"))
+        assertFalse(repaired.body.contains("신뢰를 지키는 행동도 드뭅니다"))
+    }
+
     @Test fun exportProfessionalFixtures() {
         val r = archive(profile())
         val extra = life(Facet.RESONANCE to 0,Facet.CARE to 3,Facet.PERSPECTIVE to 3,Facet.VERIFY to 0,
