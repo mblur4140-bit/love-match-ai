@@ -43,3 +43,57 @@ class DraftTrialNarrativeStructureTest {
         assertNull(DraftTrialNarratives.generate(original.copy(answerEvidence = changed)))
     }
 }
+
+    private fun profileFixture(test: DraftTest, profile: String): ArchivedAssessmentReport {
+        val rows = test.questions.mapIndexed { index, q ->
+            val rule = DraftAssessmentEngine.ruleFor(test, q)
+            val scored = rule.options.filter { it.score != null }
+            val chosen = if (scored.isEmpty() || rule.polarity == DraftScorePolarity.NONE) {
+                rule.options.first()
+            } else {
+                val highRaw = when (profile) {
+                    "HIGH" -> rule.polarity != DraftScorePolarity.REVERSE
+                    "LOW" -> rule.polarity == DraftScorePolarity.REVERSE
+                    else -> (index % 2 == 0) != (rule.polarity == DraftScorePolarity.REVERSE)
+                }
+                if (highRaw) scored.maxBy { it.score!! } else scored.minBy { it.score!! }
+            }
+            val scores = if (rule.polarity == DraftScorePolarity.NONE) emptyList()
+                else listOfNotNull(chosen.score?.toDouble())
+            val interpreted = scores.firstOrNull()?.let {
+                if (rule.polarity == DraftScorePolarity.REVERSE) 4.0 - it else it
+            }
+            ArchivedAnswerEvidence(q.id, q.domain, q.prompt, listOf(chosen.text), scores, interpreted,
+                rule.metric.name, rule.meaning.name, test.instructions, "", "", emptyList(), emptyList(),
+                rule.polarity.name, 1.0, chosen.safetyConcern)
+        }
+        return ArchivedAssessmentReport("trial-audit-$profile", test.route, test.title, test.art, 0L,
+            rows.size, rows.size, false, false, "", "", "", "", emptyList(), "",
+            answerEvidence = rows, selectedContext = test.contextOptions.firstOrNull())
+    }
+
+    @Test fun auditAllSeventeenRoutesAcrossHighLowAndMixedSyntheticSavedEvidence() {
+        for (route in 119..135) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val outputs = listOf("HIGH", "LOW", "MIXED").associateWith { profile ->
+                requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, profile)))
+            }
+            for ((profile, sections) in outputs) {
+                assertEquals("route=$route profile=$profile", 7, sections.size)
+                assertTrue("route=$route profile=$profile has blank text",
+                    sections.all { section -> section.paragraphs.isNotEmpty() && section.paragraphs.all(String::isNotBlank) })
+                assertTrue("route=$route profile=$profile has missing evidence",
+                    sections.all { section -> section.evidenceIds.isNotEmpty() && section.evidenceLabels.isNotEmpty() })
+                sections.forEachIndexed { index, section ->
+                    section.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
+                        val encoded = java.util.Base64.getEncoder()
+                            .encodeToString(paragraph.toByteArray(Charsets.UTF_8))
+                        println("TRIAL_NARRATIVE_AUDIT_V1|$route|$profile|${index + 1}|${paragraphIndex + 1}|$encoded")
+                    }
+                }
+            }
+            assertNotEquals("route=$route high and low profiles must not collapse to identical output",
+                outputs.getValue("HIGH").map { it.paragraphs },
+                outputs.getValue("LOW").map { it.paragraphs })
+        }
+    }
