@@ -20,7 +20,7 @@ internal object PsychopathyLifeContextNarrative {
                     Frequency.LOW -> "드물게 나타난"
                     Frequency.MIXED -> "장면마다 달랐던"
                 }
-                return "${valid.facet.label}은(는) 추가 생활 장면에서 ${frequency} 경험입니다 (${valid.evidence}). 두 번째 지표는 유효 응답이 부족하여 비교하지 않습니다."
+                return "${valid.facet.label}은(는) 일상에서 ${frequency} 경험이 나타납니다 (${valid.evidence}). 두 번째 지표는 유효 응답이 부족하여 비교하지 않습니다."
             }
             val interpretation = when {
                 high(a) && high(b) -> hh
@@ -29,7 +29,7 @@ internal object PsychopathyLifeContextNarrative {
                 low(a) && low(b) -> ll
                 else -> mixed
             }
-            return "$interpretation (추가 생활 응답: ${first.evidence} · ${second.evidence})."
+            return "$interpretation (생활 지표: ${first.evidence} · ${second.evidence})."
         }
     }
     fun enrich(base: List<PsychopathyCuriosityProfessionalReport.Item>, findings: Map<Facet, Finding>): List<PsychopathyCuriosityProfessionalReport.Item> {
@@ -105,7 +105,7 @@ internal object PsychopathyLifeContextNarrative {
             base[5].paragraphs.last())
         val q1extra = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
-                "추가 생활 응답에서도 정서 함께 느끼기는 드물지만 배려 행동과 책임 인정은 자주 나타납니다. 감정 체감과 상대에게 주는 실제 영향을 하나의 성격 이름으로 묶기보다 구분하는 것이 이 결과의 핵심입니다."
+                "일상에서는 정서 함께 느끼기는 드물지만 배려 행동과 책임 인정은 자주 나타납니다. 감정 체감과 상대에게 주는 실제 영향을 하나의 성격 이름으로 묶기보다 구분하는 것이 이 결과의 핵심입니다."
             e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) ->
                 "상대가 부당한 부담을 지는 것을 알면서도 선택을 유지한 경험이 자주 나타나고 선택권 존중 행동은 드물게 나타납니다. 이 조합은 실제 공동 결정에서 상대의 의사와 부담을 확인하고 필요한 수정을 살펴볼 중요한 이유입니다."
             else -> null
@@ -121,11 +121,17 @@ internal object PsychopathyLifeContextNarrative {
                 add("사실과 다른 말의 경험은 많고 이후 불편함과 신뢰 유지 행동은 드문 조합입니다. 상대의 판단에 중요한 사실을 명확히 알리고 합의한 조건을 지키는 행동을 돌아볼 만합니다.")
             if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE))
                 add("상대 관점을 살피고 직접 확인하며 실제 도움을 주는 세 행동이 함께 자주 나타났습니다. 이러한 구체적인 행동을 관계 속에서 유지하는 것이 자기 이해에 의미가 있습니다.")
+            if (e.high(Facet.GAIN) && e.low(Facet.UNFAIR) && e.high(Facet.CONSENT) && e.high(Facet.FAIRNESS))
+                add("자기 이익을 먼저 고려하는 모습은 자주 나타나지만, 상대가 부당한 부담을 지는 선택은 드물고 선택권과 공정성을 지키는 행동은 자주 나타납니다. 자신의 목표를 우선하는 것과 상대의 권리를 침해하는 것은 같은 성향이 아닙니다.")
+            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.high(Facet.HONESTY) && e.high(Facet.TRUST))
+                add("사실과 다른 말을 한 경험은 자주 있지만 그 뒤 불편함은 적은 반면, 불리한 사실을 전달하고 약속을 지키는 행동은 자주 나타납니다. 말이 달라진 장면과 중요한 사실을 정직하게 알리고 신뢰를 지킨 장면을 나누어 살펴야 합니다.")
+            if (e.high(Facet.PERSPECTIVE) && e.low(Facet.VERIFY) && e.high(Facet.CARE))
+                add("상대의 입장을 생각하고 필요한 도움을 주는 행동은 자주 나타나지만, 짐작한 감정이 맞는지 직접 확인하는 행동은 드뭅니다. 배려의 의도와 상대가 실제로 원하는 도움을 확인하는 과정은 함께할 때 더 정확해집니다.")
         }
         if (q7extra.isNotEmpty()) {
             val item = base[6]
             rows[6] = item.copy(paragraphs = item.paragraphs.dropLast(1) + q7extra +
-                item.paragraphs.last().replace("35문항의 자기보고", "35문항과 추가 생활 응답의 자기보고"))
+                item.paragraphs.last().replace("35문항의 자기보고", "기본 검사와 생활 지표의 자기보고"))
         }
         return rows
     }

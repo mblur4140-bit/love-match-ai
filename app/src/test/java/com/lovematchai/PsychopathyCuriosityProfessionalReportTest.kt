@@ -46,6 +46,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         val rows = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(archive(profile())))
         assertEquals(CuriosityReportCatalog.area(116)!!.questions.map { it.id } + listOf(null), rows.map { it.questionId })
         assertTrue(rows.all { it.paragraphs.isNotEmpty() && it.paragraphs.all(String::isNotBlank) })
+        assertTrue(rows[0].body.contains("네 영역의 척도 내 위치는"))
         assertTrue(rows[0].body.contains("자기중심성 관련 선택 42%"))
         assertTrue(rows[0].body.contains("물질·보상 지향 관련 선택 42%"))
         assertTrue(rows[0].body.contains("냉담성 관련 선택 69%"))
@@ -117,7 +118,12 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[4].body.contains("사실과 다른 말 100%") && a[4].body.contains("거짓말 뒤 불편함 0%"))
         assertTrue(b[4].body.contains("사실과 다른 말을 한 경험은 적지만"))
         assertTrue(a[5].body.contains("추측이 맞는지 직접 확인하는 경험은 적습니다"))
-        assertTrue((1..5).all { index -> !a[index].body.contains("기존 응답:") })
+        assertTrue(a.none { row -> row.body.contains("기존 응답:") || row.body.contains("추가 생활 응답") || row.body.contains("35개 기존 응답") })
+        assertTrue(a[6].body.contains("자기 이익을 먼저 고려하는 모습은 자주 나타나지만"))
+        assertTrue(a[6].body.contains("사실과 다른 말을 한 경험은 자주 있지만"))
+        assertTrue(a[6].body.contains("짐작한 감정이 맞는지 직접 확인하는 행동은 드뭅니다"))
+        assertNotEquals(base[6],a[6])
+        assertNotEquals(base[6],b[6])
         assertTrue(a[1].body.contains("속상함·곤란·도움 요청 장면"))
         assertTrue(a[2].body.contains("상처·불편을 알게 된 장면"))
         assertTrue(a[3].body.contains("공정성·상대 부담 장면"))
@@ -125,8 +131,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[5].body.contains("다른 입장·곤란한 상대 장면"))
         assertTrue(b[5].body.contains("상대에게 직접 묻고 확인하는 행동은 많습니다"))
         (1..5).forEach { assertNotEquals(a[it],b[it]) }
-        assertEquals(base[6],a[6])
-        assertEquals(base[6],b[6])
+
     }
 
     @Test fun everyFacetChangesOnlyItsTargetUnlessAnEvidenceBasedCombinationExists() {

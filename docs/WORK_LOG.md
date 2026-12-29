@@ -25430,3 +25430,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q2의 원래 근거 문단을 접두어 없이 그대로 이어 붙임. 회귀 테스트의 메타 라벨 부재 검사를 Q2~Q6 전체로 확장하고 Q2의 원래 지표 근거 보존도 확인. 점수·지표·질문·참고 샘플 원문·운영 리포트는 변경하지 않음.
 - 기준 커밋: `c51447de190240c26f7f7dd24bc5a14ad29f932b`; 서술 수정: `2ccc4db76cfb3425acd44089e899e2618cffe5b8`; 테스트 수정: `5247c1543764bfb06866019f79502d0cc3addaa4`.
 - 검증 상태: 소스 및 회귀 테스트 변경을 브랜치에 반영. 해당 커밋의 CI는 아직 완료 여부 미확인. 기존 진행 중 CI 로그는 테스트 단계가 실행 중이어서 로그 아카이브가 아직 조회되지 않음.
+
+
+## 2026-12-29 10:40:48.794 KST — 사이코패스 Q7 교차 발견 및 메타 서술 정리 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 실제 전문·생활 맥락 보강 서술; 작은 모듈: `PsychopathyCuriosityProfessionalReport.generate`, `PsychopathyLifeContextNarrative.enrich`, `PsychopathyCuriosityProfessionalReportTest`.
+- 사용자 요청/이유: 승인된 116번 전문 참고 샘플과 실제 출력 7항목 대조를 계속하고, Q7이 각 지표의 단순 재진술이 아니라 여러 영역의 의미 있는 조합을 발견하도록 보완. CI 로그의 합성 LIFE_V1 fixture에서 Q7이 미안함-책임-수습 조합만 반영하고, 자기 이익-공정성/선택권, 사실과 다른 말-불편함-정직/신뢰, 관점 살피기-직접 확인-배려 조합은 놓치는 점을 확인. Q1의 `35개 기존 응답` 및 생활 지표 서술의 `추가 생활 응답` 등 내부 과정 메타 표현도 제거.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q7에 실제 유효 지표가 모두 있을 때만 3가지 교차 발견을 추가(자기 이익 고려와 부당한 부담/동의/공정성 구분, 사실과 다른 말·불편함과 정직·신뢰의 차이, 관점 고려·배려와 직접 확인의 차이). 기존 미안함-책임-수습 발견은 유지. Q1의 `35개 기존 응답` 문구와 보강 서술의 `추가 생활 응답` 라벨을 독자 관점의 자연스러운 표현으로 정리. 점수·질문·지표·샘플 원문·운영 리포트 불변.
+- 기준 커밋: `76b85e23f2b7008814148df65a0e18a1bcb6bd45`; 정확한 변경 diff: Q1 숫자/메타 라벨 문구 1곳 교체, 생활 서술 메타 라벨 4곳 교체, Q7의 독립 조건부 교차 발견 3개 추가, 해당 회귀 테스트에서 메타 표현 부재·Q7 발견 검증 추가.
+- 검증 상태: 변경 후 CI 미실행/미확인. 이전 기준 run 52426433567 (SHA c51447d) completed/success, ACTUAL/LIFE_V1 출력 7개 추출. 최신 HEAD `76b85e23f2b7008814148df65a0e18a1bcb6bd45` CI는 실행 중.
