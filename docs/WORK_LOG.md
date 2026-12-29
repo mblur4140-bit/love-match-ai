@@ -26297,3 +26297,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 내용: RESUME 최신 포인터 추가, CURRENT_WORK_STATE 및 WORK_LOG에 51개 리포트/357개 섹션/1,183개 문단의 재감사 결과, 짧은 섹션의 내용 기준 판정, 미완료 작업을 append-only 기록.
 - 검증: source/test CI #4780 / run `52594336196` success, 문서 기준 HEAD CI #4781 / run `52595069901` success. APK 패키징·실기기 검증은 실행하지 않음.
 - 결과 SHA 대신 정확한 diff를 기록: 위 두 상태 문서에 동일 감사 결과를 반영하고 WORK_LOG에 본 항목을 새로 append. 앱 소스/테스트 변경 없음.
+
+
+## 2026-12-30 05:02:58 KST — 137 스트레스·번아웃·수면 혼합 응답별 직접 해석 개선 (ChatGPT)
+- 요청: 직전 AI의 04:21 인수 기록 이어서 남은 전문 리포트 개인화 및 질문 의도 검수. 기준 `theme2-current` `31d78109240722028f9c8c4742a9664de0d67105`, CI #4782/run 52596344605 completed/success.
+- 앱 페이지: 테스트검사(137) → 124~126 전문 리포트. 대형 모듈: 검사별 독립 서사. 작은 모듈: 각 TrialNarrative.generate 및 구조 회귀.
+- 변경 소스: `app/src/main/java/com/lovematchai/TrialNarrative124.kt` Q3 도움 자원/활동 여유 두 반대 조합 분리, Q5 화 표현 미확인 직접 답변, Q6 긴장 완화 가능/회복 시간 부족 및 역조합 분리. `app/src/main/java/com/lovematchai/TrialNarrative125.kt` Q2 참여 의욕 유지/에너지 부족과 역조합, Q5 에너지 회복과 대인요구 대응 여유 역조합 분리 및 과도한 희생 직접 미측정 명시. `app/src/main/java/com/lovematchai/TrialNarrative126.kt` Q2 회복감/낮 졸림과 Q3 수면 걱정/잠들기 전 생각 역조합 각각 분리, Q6 기분 방향·원인이 직접 식별되지 않음 설명. 기존 all-high/all-low 및 주제별 보강 후보와 기본 해석 유지.
+- 변경 테스트: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 14개 명시적 혼합 조합·직접 답변 assertion 신규. 실제 질문은행과 채점 규칙을 기준으로 비교; 정적 분기 시뮬레이션 14/14 및 문자열 구문 확인. Android 컴파일/단위 테스트는 새 SHA의 CI 대기.
+- 정확한 diff: 위 3개 파일 when에 총 12개 상반 분기 추가, 124 Q3/5, 125 Q5, 126 Q6 혼합 fallback의 직접 답 보강, 기존 테스트 유지하고 신규 테스트 1개 추가. `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`에 본 작업 기록 반영. 기존 운영 리포트·질문·채점·저장·광고·승인 샘플 변경 없음. APK/실기기 미실시.
+- 다음: 새 HEAD CI 및 실제 HIGH/LOW/MIXED 내용 확인 → 127~129 및 132~135 남은 개인화 검토 → 그래프·보강 질문 연결 → 일반 126항목 검수. 권장 분량은 강제하지 않음.

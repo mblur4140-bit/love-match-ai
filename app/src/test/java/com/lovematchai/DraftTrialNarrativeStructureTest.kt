@@ -413,6 +413,31 @@ class DraftTrialNarrativeStructureTest {
 
 
 
+    @Test fun stressBurnoutAndSleepMixedProfilesDistinguishOppositeEvidence() {
+        fun first(route: Int, section: Int, vararg highIds: String): String {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            return requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(bank, "MIXED", mixedHighIds = highIds.toSet())
+            ))[section - 1].paragraphs.first()
+        }
+
+        assertTrue(first(124, 3, "STR-09", "STR-19").contains("생활을 지탱하는 자원"))
+        assertTrue(first(124, 3, "STR-16").contains("혼자 감당하는 부담"))
+        assertTrue(first(124, 6, "STR-11").contains("쉴 틈이 부족한"))
+        assertTrue(first(124, 6, "STR-12").contains("시간이 있는 것과 실제로 편안해지는"))
+        assertTrue(first(124, 5, "STR-13").contains("화를 참는 편인지 한 번에 터뜨리는 편인지는 아직 구별하기 어렵습니다"))
+
+        assertTrue(first(125, 2, "BO-01", "BO-03").contains("의욕보다 에너지 부족"))
+        assertTrue(first(125, 2, "BO-07").contains("참여 의욕의 변화"))
+        assertTrue(first(125, 5, "BO-03", "BO-04").contains("타인에게 반응할 여유와 자기 회복"))
+        assertTrue(first(125, 5, "BO-16").contains("대인 상황의 부담"))
+        assertTrue(first(126, 2, "SL-09", "SL-19").contains("아침의 회복감 부족"))
+        assertTrue(first(126, 2, "SL-13").contains("낮 졸림이 더 두드러집니다"))
+        assertTrue(first(126, 3, "SL-11").contains("잠을 못 잘까 하는 걱정이 더 눈에 띕니다"))
+        assertTrue(first(126, 3, "SL-17").contains("잠들기 전 생각이 이어지는 경험"))
+        assertTrue(first(126, 6, "SL-14").contains("기분을 망치고 있는지는 아직 직접 판단하기 어렵습니다"))
+    }
+
     @Test fun traumaAndMoodNarrativesCoverRemainingQuestionEvidence() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         val traumaSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(trauma, "HIGH")))
