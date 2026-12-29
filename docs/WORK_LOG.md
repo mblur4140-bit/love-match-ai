@@ -25360,3 +25360,24 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/MENU_USAGE_STATUS.md`: 25050a82076fd56dbb53ececf4c685990f6704ea → c4d441aa57b1f9dcae6b29dda7df3883ea30c2fa
   - `docs/WORK_LOG.md`: 직전 blob 14e4c167150c951b7b75fc6a20442f3c90ebcd54 끝에 이 항목만 append.
 - NEXT: 새 정확 SHA CI 및 실제 기본/보강 출력·NBTI 243마커 비교, 사용자 검토. 실기기/실증 검증 없음, APK 없음, NBTI 4차 확장 보류.
+
+
+## 2026-12-29 10:04:33 KST — 사이코패스 성향 137 독립 실제 전문 및 생활 데이터 v1 (작업자 ChatGPT)
+
+- 사용자 지시 “다음 검사로 넘어가자”. 다음 카탈로그 116번 사이코패스 성향. 페이지 137 테스트검사→검증된 ADHD 다음 검사 보관 기록 전문 탭(116), 7개 답변과 선택 생활 설문/참고 샘플 비교. 기존 35개 원래 문항/선택지/채점/보관/광고 및 기존 153 가상 샘플·다른 20개 검사는 불변. 비임상 자체 검사.
+- 현재 35개 4영역 9/9/9/8의 선택 맥락/텍스트/신호를 확인. 선택지는 영역별 공통 응답 문구, 기존 문항에서 미안함·거짓말·정서 체감·감정 판별 정확도·부당한 이용을 직접 점수로 추정 불가. 16개 독립 빈도 지표와 48개 서로 다른 생활 장면/4영역을 추가(§29). 정서 체감/배려/관점/확인·미안함/책임/수습/반복·이익/부당한 부담/선택권/공정성·사실과 다른 말/불편함/솔직한 전달/신뢰. 각 지표 3개 0~3 유효 응답, 모름/해당 없음 제외, 짝 있을 때만 4방향+혼합 비교. Q1 대표 생활 모습, Q2~6 해당 직접 답/근거/생활 장면, Q7 교차 해석과 실제 책임·행동. 임상 확률·범죄 위험·인구 규준·성격 낙인/미화 금지. 선택 보강은 메모리 한정, 기존 기록 변경 없음.
+- 기준 `theme2-current` / `0c98ea90fafc6ee84816a38a8c4c6cbdbd3c9277`, CI 52420820609(job 162156024769) completed/success, BUILD SUCCESSFUL 2m14s. NBTI 243마커 이전과 동일, ADHD 기본 23/보강 30 출력 추출 및 1,500개 합성 프로필 성공. 이번 정적 검토, 신규 1,000 합성/유효 자료/누락/변조·반전/단독/고유 자료 검사 및 PSY_AUDIT_V1 필터, 새 SHA CI 대기.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/PsychopathyLifeContextBank.kt`: 신규 → cb3180363ce34c21dc3be096346cdadf37147882
+  - `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`: 신규 → 9a989626c7a29c0239b07445cb75771a74355e5e
+  - `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`: 신규 → 7845d4f39626cfa54590051d1320b8a28075b847
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: f4859e95ed4f3e6dae88345589b4af84ed4d1e95 → 72d85c152fdb4481cb5c3c38b5758ece8d7c4b91
+  - `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`: 신규 → f7a4f7426784d63bfdd3d2a0e83a43fb43b01db4
+  - `app/build.gradle.kts`: d8aefaa8f964ac44f4d3bdcdf64adb5b0bb10ba4 → f1289b5dcb8e0510b818554f08cabfa2e51a898d
+  - `docs/REPORT_DESIGN_RULES.md`: bccdfc427420c1f7ce3fdb10b89feaad65948a13 → 8e901acb1362c0bbe764e797354a184496c3bac8
+  - `docs/RESUME.md`: 8093db361df0163c369c768dda2cd885c17db950 → cacada834bde0d997a535620aa78e68b46d4555a
+  - `docs/CURRENT_WORK_STATE.md`: 0fe5066e0af2b53d4aa3b19737dcc66e70c4af30 → ba48394dee9a6eb085b96fa0cc42f759a4ac14b3
+  - `docs/APP_PAGE_MODULE_MAP.md`: 3df7b160aa3c59b9375e68dde7da7bbb9f789108 → 24f25d1628c2df5895d25dfbc3167dd5886b21be
+  - `docs/MENU_USAGE_STATUS.md`: c4d441aa57b1f9dcae6b29dda7df3883ea30c2fa → c2077481b6a42138530a8fea7539c148f46288d3
+  - `docs/WORK_LOG.md`: 직전 blob 8f22aeeb05f8110bedfd7166221c5c9f7455d1e9 끝에 이 항목만 append.
+- NEXT: 새 정확 SHA CI 및 사이코패스 7항목 기본/보강 출력 확인, NBTI 243/ADHD 53 마커 불변 비교, 사용자 검토. 실제 기기·실증 검증 없음, APK 없음.

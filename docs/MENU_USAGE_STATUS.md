@@ -87,3 +87,7 @@ App page: N/A — 앱 메뉴 작업 범위 및 사용 상태의 공식 기준
 
 ### 2026-12-29 — 137 ADHD 생활 데이터 v1
 - 테스트검사(137) → ADHD(115) → 검증된 보관 기록 전문 탭 → 생활 모습 심층 분석. 16개 독립 지표/48문항, 4개 선택 영역 및 부분 적용·초기화. `AdhdLifeContextSurvey`, `AdhdLifeContextBank`, `AdhdLifeContextNarrative`, `AdhdCuriosityProfessionalReport`. 페이지 내부 세부 모듈만 추가, 기존 운영 및 저장/광고/샘플 불변. §28 참고.
+
+
+### 2026-12-29 — 137 사이코패스 성향 실제 전문·생활 데이터 v1
+- 테스트검사(137) → 사이코패스 성향(116) → 검증된 보관 기록 전문 탭 → 독립 7항목/48 선택 보강 문항/16지표/4영역. `PsychopathyActualProfessionalReport`, `PsychopathyLifeContextSurvey`, `PsychopathyCuriosityProfessionalReport`, `PsychopathyLifeContextBank`, `PsychopathyLifeContextNarrative`. 기존 운영 검사 및 기록·채점·광고·가상 샘플·타검사 불변. §29 참고.

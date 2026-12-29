@@ -1,0 +1,132 @@
+// App page: 테스트검사 (137) — 사이코패스 관련 생활 지표의 독립 서술
+package com.lovematchai
+
+import com.lovematchai.PsychopathyLifeContextBank.Facet
+import com.lovematchai.PsychopathyLifeContextBank.Finding
+import com.lovematchai.PsychopathyLifeContextBank.Frequency
+
+internal object PsychopathyLifeContextNarrative {
+    private class Evidence(private val findings: Map<Facet, Finding>) {
+        fun high(f: Facet) = findings[f]?.frequency == Frequency.HIGH
+        fun low(f: Facet) = findings[f]?.frequency == Frequency.LOW
+        fun pair(a: Facet, b: Facet, hh: String, hl: String, lh: String, ll: String, mixed: String): String? {
+            val first = findings[a]
+            val second = findings[b]
+            if (first == null && second == null) return null
+            if (first == null || second == null) {
+                val valid = first ?: second!!
+                val frequency = when (valid.frequency) {
+                    Frequency.HIGH -> "자주 나타난"
+                    Frequency.LOW -> "드물게 나타난"
+                    Frequency.MIXED -> "장면마다 달랐던"
+                }
+                return "${valid.facet.label}은(는) 추가 생활 장면에서 ${frequency} 경험입니다 (${valid.evidence}). 두 번째 지표는 유효 응답이 부족하여 비교하지 않습니다."
+            }
+            val interpretation = when {
+                high(a) && high(b) -> hh
+                high(a) && low(b) -> hl
+                low(a) && high(b) -> lh
+                low(a) && low(b) -> ll
+                else -> mixed
+            }
+            return "$interpretation (추가 생활 응답: ${first.evidence} · ${second.evidence})."
+        }
+    }
+    fun enrich(base: List<PsychopathyCuriosityProfessionalReport.Item>, findings: Map<Facet, Finding>): List<PsychopathyCuriosityProfessionalReport.Item> {
+        if (findings.isEmpty()) return base
+        val e = Evidence(findings)
+        val resonance = e.pair(Facet.RESONANCE, Facet.CARE,
+            "다른 사람이 힘들어할 때 마음이 함께 무거워지는 경험도 많고 필요한 도움을 주는 경험도 많습니다. 정서 반응이 실제 배려 행동과 함께 나타나는 장면입니다",
+            "다른 사람의 아픔이 마음에 와닿는 경험은 많지만 실질적인 도움을 제안하거나 실행하는 경험은 적습니다. 함께 슬퍼하는 마음과 상대가 필요로 하는 행동은 다른 과정입니다",
+            "상대의 슬픔이 내 마음에 그대로 번지는 경험은 적지만 필요한 도움을 주는 행동은 자주 나타납니다. 같은 감정을 느끼지 않아도 상대의 상황을 존중하는 행동을 선택하는 모습입니다",
+            "상대의 아픔을 함께 느끼는 경험과 필요한 도움을 실행하는 경험이 모두 드문 편입니다. 관계에서 상대가 요구하는 반응을 확인하는 연습을 해볼 만합니다",
+            "아픔을 느끼는 정도와 배려 행동이 상황마다 달라집니다. 감정의 크기 하나만으로 상대에게 어떻게 행동하는지 설명할 수는 없습니다")
+        val remorse = e.pair(Facet.REMORSE, Facet.RESPONSIBILITY,
+            "자신의 잘못이 상대에게 영향을 주었을 때 미안함을 느끼는 경험과 내 책임을 인정하는 경험이 모두 많습니다. 감정과 책임의 인식이 함께 나타나는 모습입니다",
+            "잘못 뒤 미안함이 자주 느껴지지만 자신의 몫을 명확히 인정하는 경험은 적습니다. 마음이 힘든 것과 책임을 말하고 확인하는 행동은 구별됩니다",
+            "잘못 뒤 마음이 무거운 경험은 적지만 자신의 책임을 인정하는 행동은 자주 나타납니다. 죄책감의 강도가 낮게 응답되었다고 책임감까지 낮다고 판단할 수는 없습니다",
+            "미안함을 느끼고 자신의 책임을 인정하는 경험이 모두 드문 편입니다. 실수의 영향을 구체적으로 확인하고 필요한 책임을 말로 명확히 하는 경험이 중요할 수 있습니다",
+            "상대에게 미안함을 느끼는 정도와 자신의 책임을 인정하는 모습이 장면별로 달라집니다. 두 경험을 나누어 살펴볼 만합니다")
+        val repair = e.pair(Facet.REPAIR, Facet.REPEAT,
+            "잘못을 수습하는 행동도 나타나지만 이전에 지적받은 일이 반복되는 경험도 많습니다. 사과와 개선이 실제로 지속되는지 확인할 부분입니다",
+            "필요한 사과와 수습을 실제로 하는 경험이 많고 같은 실수의 반복은 적습니다. 감정만이 아니라 후속 행동으로 관계를 조정한 경험이 드러납니다",
+            "수습 행동은 드문데 이전에 지적받은 일이 반복되는 경험이 많습니다. 상대에게 발생한 영향을 확인하고 같은 문제가 다시 생기지 않도록 행동을 조정하는 과정에 주목할 만합니다",
+            "수습 행동과 같은 실수의 반복 경험이 드뭅니다. 실수 자체가 적었는지, 수습할 상황이 있었는지는 별도 맥락을 확인할 필요가 있습니다",
+            "수습과 재발 경험이 장면별로 다릅니다. 미안함을 느끼는지뿐 아니라 실제로 행동이 바뀌었는지를 살펴보세요")
+        val gain = e.pair(Facet.GAIN, Facet.UNFAIR,
+            "자기 이익을 먼저 고려하는 경험뿐 아니라 상대가 부당한 부담을 진다는 사실을 알면서 선택을 유지한 경험도 자주 나타납니다. 이 둘이 함께 응답된 장면에서는 상대의 권리와 실제 부담을 확인하고 수정하는 것이 중요합니다",
+            "자기 이익을 우선 고려하는 경험은 많지만 상대가 부당한 부담을 진다는 것을 알면서 이득을 취한 경험은 적습니다. 목표 지향과 부당한 이용을 구분하는 단서입니다",
+            "평소 내 이익을 먼저 고려하는 경험은 적지만 상대의 부당한 부담을 알고도 선택을 유지한 경험은 많습니다. 일상에서 실제 어떤 결과가 상대에게 돌아갔는지 각각 확인하는 것이 필요합니다",
+            "자기 이익 우선과 상대가 부당하게 부담하는 선택을 유지한 경험이 모두 적습니다. 공동 판단에서 지키는 조건을 돌아볼 수 있는 결과입니다",
+            "자기 이익을 먼저 생각하는 모습과 상대에게 돌아가는 부담을 받아들이는 모습이 상황별로 달라집니다. 어떤 공동 선택에서 실제 불공정이 생겼는지 확인해 보세요")
+        val consent = e.pair(Facet.CONSENT, Facet.FAIRNESS,
+            "상대가 거절하거나 조건을 바꿀 여지를 존중하고 공동의 몫을 공정하게 고려한 행동이 모두 많습니다",
+            "상대의 선택권을 존중하는 경험은 많지만 공동의 부담과 기여를 공평하게 나누는 경험은 적습니다. 동의와 분배의 공정성은 각각 확인할 부분입니다",
+            "공동의 몫을 공정하게 고려하는 경험은 많지만 상대가 거절하거나 조건을 바꿀 여지를 존중한 경험은 적습니다. 결과뿐 아니라 결정 과정의 자율성도 중요합니다",
+            "상대의 선택권을 존중하는 행동과 공정한 분담을 고려하는 행동이 모두 드문 편입니다. 협력할 때 자발적 동의와 공정한 조건을 먼저 확인할 만합니다",
+            "상대의 선택권과 공정한 분담에 관한 행동이 상황별로 다릅니다")
+        val deception = e.pair(Facet.DECEPTION, Facet.DISCOMFORT,
+            "사실과 다른 말을 한 경험도 많고 그 뒤 마음이 불편했던 경험도 많습니다. 거짓말을 했다는 행동과 그 뒤 느끼는 감정은 함께 나타날 수 있습니다",
+            "사실과 다른 말을 한 경험은 자주 보고했지만 그 뒤 마음이 불편했던 경험은 적습니다. 이 조합에서는 편안함과 별개로 상대에게 중요한 사실을 제대로 전달했는지 확인하는 일이 필요합니다",
+            "사실과 다른 말을 한 경험은 적지만 해당 상황에서 마음이 불편했던 경험은 많습니다. 드문 행동이라도 불편하게 느꼈던 장면이 있었을 수 있습니다",
+            "사실과 다른 말을 한 경험과 그 뒤 마음이 불편했던 경험이 모두 적습니다. 거짓말할 기회가 없었는지 여부와 마음의 편안함을 동일하게 해석하지 않습니다",
+            "사실과 다른 말을 한 빈도와 그 뒤의 불편함이 장면에 따라 섞여 있습니다. 행동과 감정은 별도로 확인할 수 있습니다")
+        val honesty = e.pair(Facet.HONESTY, Facet.TRUST,
+            "내게 불리한 정보도 사실대로 전하고 합의한 약속이나 조건을 지키는 경험이 많습니다. 사실 전달과 신뢰 유지가 함께 나타난 행동입니다",
+            "불리한 사실을 전달하는 경험은 많지만 약속이나 합의 조건을 유지하는 경험은 적습니다. 정직하게 말하는 일과 약속을 이행하는 일은 별개입니다",
+            "약속을 지키거나 다시 협의하는 경험은 많지만 불리한 사실을 솔직하게 전하는 경험은 적습니다. 중요한 정보를 전달하는 순간을 별도로 돌아볼 만합니다",
+            "불리한 정보의 사실 전달과 신뢰를 지키는 행동이 모두 드문 편입니다. 상대가 중요한 결정을 내리는 데 필요한 사실과 합의 조건을 우선 확인하는 것이 필요합니다",
+            "사실 전달과 약속을 지키는 행동이 상황에 따라 다릅니다")
+        val perspective = e.pair(Facet.PERSPECTIVE, Facet.VERIFY,
+            "상대의 관점을 생각하는 경험과 이해한 내용이 맞는지 직접 확인하는 경험이 모두 많습니다. 감정을 추측하는 데 그치지 않고 확인하려는 행동이 나타납니다",
+            "상대의 입장을 생각하는 경험은 많지만 추측이 맞는지 직접 확인하는 경험은 적습니다. 자신의 해석과 상대의 실제 생각이 다를 수 있으므로 확인하는 대화가 도움이 될 수 있습니다",
+            "상대 입장을 혼자 생각하는 경험은 적지만 상대에게 직접 묻고 확인하는 행동은 많습니다. 짐작보다 실제 대화를 통해 상대의 입장을 알아가는 모습입니다",
+            "상대 입장을 살펴보거나 직접 확인하는 경험이 모두 적습니다. 상대가 무엇을 느끼거나 원하는지 판단하기 전에 묻는 경험을 늘려볼 만합니다",
+            "상대의 관점을 살피는 행동과 직접 묻는 행동이 장면마다 달라집니다. 감정의 정확한 인식 능력 자체는 평가하지 않았습니다")
+        val rows = base.toMutableList()
+        fun revise(index: Int, direct: List<String>, scene: String, originalEvidence: String) {
+            if (direct.isEmpty()) return
+            rows[index] = base[index].copy(paragraphs = direct + listOf(scene, originalEvidence))
+        }
+        revise(1,listOfNotNull(resonance),
+            "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.",
+            "기존 응답: " + base[1].paragraphs.last())
+        revise(2,listOfNotNull(remorse,repair),
+            "약속을 어긴 뒤 미안했는지, 내 책임을 인정했는지, 실제로 약속이나 행동을 수정했는지를 각각 떠올려 보세요.",
+            "기존 응답: " + base[2].paragraphs.last().substringAfter("나누어 생각할 필요가 있습니다. ").substringBefore("현재 자료는").trim())
+        revise(3,listOfNotNull(gain,consent),
+            "공동의 성과를 정할 때 상대의 동의와 부담, 공정한 몫을 함께 확인할 수 있습니다. 이 수치는 응답에 관한 정보이며 실제 피해를 독립적으로 확인한 기록은 아닙니다.",
+            "기존 응답: " + base[3].paragraphs.last().substringAfter("좋은 기준이 됩니다. "))
+        revise(4,listOfNotNull(deception,honesty),
+            "실수나 불리한 상황에서 중요한 사실을 어떻게 설명했는지, 상대와 합의한 약속을 어떻게 지켰는지 돌아보세요. 불편을 덜 느끼는 것 자체가 거짓말의 정당성을 뜻하지 않습니다.",
+            "기존 응답: " + base[4].paragraphs.last().substringAfter("알아볼 수 있습니다. "))
+        revise(5,listOfNotNull(perspective),
+            "상대가 말을 멈췄을 때 어떤 감정인지 추측할 수 있지만, 직접 물어본 결과는 다를 수 있습니다. 이 추가 지표는 상대 관점을 살피고 확인한 행동의 자기보고이며 감정 파악의 정확도 검사는 아닙니다.",
+            "기존 응답: " + base[5].paragraphs.last().substringAfter("다를 수 있습니다. "))
+        val q1extra = when {
+            e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
+                "추가 생활 응답에서도 정서 함께 느끼기는 드물지만 배려 행동과 책임 인정은 자주 나타납니다. 감정 체감과 상대에게 주는 실제 영향을 하나의 성격 이름으로 묶기보다 구분하는 것이 이 결과의 핵심입니다."
+            e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) ->
+                "상대가 부당한 부담을 지는 것을 알면서도 선택을 유지한 경험이 자주 나타나고 선택권 존중 행동은 드물게 나타납니다. 이 조합은 실제 공동 결정에서 상대의 의사와 부담을 확인하고 필요한 수정을 살펴볼 중요한 이유입니다."
+            else -> null
+        }
+        if (q1extra != null) rows[0] = base[0].copy(paragraphs = base[0].paragraphs + q1extra)
+        val q7extra = buildList {
+            // Cross-topic findings, only where evidence exists in all mentioned facets.
+            if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR))
+                add("미안함을 강하게 느끼는 경험은 적더라도 자신의 책임을 인정하고 수습하는 행동은 자주 나타났습니다. 합의와 실질적 수습은 감정의 크기와 독립적으로 확인할 수 있는 행동입니다.")
+            if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR))
+                add("상대의 부당한 부담을 알면서 선택을 유지하는 경험, 낮은 선택권 존중, 드문 수습 행동이 함께 응답되었습니다. 실제 관계에서 상대가 원하지 않는 조건을 중단하고 발생한 영향을 인정·수습하는 과정이 우선적으로 중요합니다.")
+            if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST))
+                add("사실과 다른 말의 경험은 많고 이후 불편함과 신뢰 유지 행동은 드문 조합입니다. 상대의 판단에 중요한 사실을 명확히 알리고 합의한 조건을 지키는 행동을 돌아볼 만합니다.")
+            if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE))
+                add("상대 관점을 살피고 직접 확인하며 실제 도움을 주는 세 행동이 함께 자주 나타났습니다. 이러한 구체적인 행동을 관계 속에서 유지하는 것이 자기 이해에 의미가 있습니다.")
+        }
+        if (q7extra.isNotEmpty()) {
+            val item = base[6]
+            rows[6] = item.copy(paragraphs = item.paragraphs.dropLast(1) + q7extra +
+                item.paragraphs.last().replace("35문항의 자기보고", "35문항과 추가 생활 응답의 자기보고"))
+        }
+        return rows
+    }
+}

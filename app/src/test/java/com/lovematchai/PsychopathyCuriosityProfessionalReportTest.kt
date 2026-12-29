@@ -1,0 +1,180 @@
+// App page: N/A — 테스트검사(137) PSYCHOPATHY 실제 전문 분석 검증
+package com.lovematchai
+
+import com.lovematchai.PsychopathyLifeContextBank.Facet
+import org.junit.Assert.*
+import org.junit.Test
+
+class PsychopathyCuriosityProfessionalReportTest {
+    private val bank = OneStageQuestionBank.questions(OneStageTestId.PSYCHOPATHY)
+    private fun id(n: Int) = "PSY-${n.toString().padStart(2, '0')}"
+    private fun uniform(value: Int) = bank.associate { it.id to value }
+    private fun profile(): Map<String, Int> = uniform(1).toMutableMap().apply {
+        listOf(5,8,11,15,16,18,20,28,29,31,32).forEach { this[id(it)] = 3 }
+        listOf(17,33).forEach { this[id(it)] = 4 }
+    }
+
+    private fun archive(scores: Map<String, Int>): ArchivedAssessmentReport {
+        val answers = bank.map { q -> q.choices.indexOfFirst { it.signal == scores.getValue(q.id) } }
+        val result = OneStageScoring.analyze(OneStageTestId.PSYCHOPATHY, bank, answers)
+        val evidence = result.domains.flatMap { it.evidence }.map {
+            val raw = it.choiceTags.rawSignal!!.toDouble()
+            ArchivedAnswerEvidence(
+                questionId = it.questionId, domain = it.questionTags.facetLabel, prompt = it.prompt,
+                selectedTexts = listOf(it.selectedText), selectedScores = listOf(raw), interpretedScore = raw,
+                metric = it.choiceTags.metric.name, meaning = "SELF_REPORT", timeframe = it.questionTags.timeframe,
+                facetId = it.questionTags.facetId, facetLabel = it.questionTags.facetLabel,
+                contextTags = it.questionTags.contextTags.sorted(),
+                semanticTags = (it.questionTags.semanticTags + it.choiceTags.semanticTags).distinct().sorted(),
+                polarity = it.questionTags.polarity.name, evidenceWeight = it.questionTags.evidenceWeight, safetyConcern = false
+            )
+        }
+        return ArchivedAssessmentReport(id = "psy-fixture", route = 116, title = "사이코패스 성향", art = "psych",
+            createdAt = 0L, answered = bank.size, total = bank.size, preview = false, sample = false,
+            generalHeading = "", generalText = result.generalText, professionalHeading = "",
+            professionalText = result.professionalText, sections = emptyList(), disclaimer = "",
+            answerEvidence = evidence)
+    }
+
+    private fun life(vararg values: Pair<Facet, Int>): Map<String, Int?> {
+        val byFacet = values.toMap()
+        return PsychopathyLifeContextBank.questions.filter { it.facet in byFacet }
+            .associate { it.id to byFacet.getValue(it.facet) }
+    }
+    @Test fun originalArchiveIsVerifiedAndSevenQuestionsUseActualResponseSignals() {
+        assertEquals(35, bank.size)
+        val rows = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(archive(profile())))
+        assertEquals(CuriosityReportCatalog.area(116)!!.questions.map { it.id } + listOf(null), rows.map { it.questionId })
+        assertTrue(rows.all { it.paragraphs.isNotEmpty() && it.paragraphs.all(String::isNotBlank) })
+        assertTrue(rows[0].body.contains("자기중심성 관련 선택 42%"))
+        assertTrue(rows[0].body.contains("물질·보상 지향 관련 선택 42%"))
+        assertTrue(rows[0].body.contains("냉담성 관련 선택 69%"))
+        assertTrue(rows[0].body.contains("충동성 관련 선택 25%"))
+        assertTrue(rows[0].body.contains("사이코패스 여부를 판정할 수는 없습니다"))
+        assertTrue(rows[1].body.contains("타인의 실제 감정을 함께 느낀 강도가 아니라"))
+        assertTrue(rows[2].body.contains("죄책감 자체를 별도 측정하지 않았습니다"))
+        assertTrue(rows[3].body.contains("실제 피해나 이용 행위를 확인한 기록이 아닙니다"))
+        assertTrue(rows[4].body.contains("거짓말 빈도나 심리적 부담 점수가 아닙니다"))
+        assertTrue(rows[5].body.contains("감정의 정확한 인식은 별개"))
+        assertTrue(rows[6].body.contains("범죄 성향 또는 위험도를 판정하지 않습니다"))
+        assertTrue(rows.none { row -> CuriosityProfessionalReportGoals.forRoute(116).any { it.body == row.body } })
+    }
+
+    @Test fun rejectsWrongIncompleteOrTamperedArchiveAndInvalidSupplement() {
+        val r = archive(profile())
+        val extras = life(Facet.RESONANCE to 3)
+        val baseline = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r))
+        assertNull(PsychopathyCuriosityProfessionalReport.generate(r.copy(sample=true),extras))
+        assertNull(PsychopathyCuriosityProfessionalReport.generate(r.copy(preview=true),extras))
+        assertNull(PsychopathyCuriosityProfessionalReport.generate(r.copy(route=115),extras))
+        assertNull(PsychopathyCuriosityProfessionalReport.generate(r.copy(answerEvidence=r.answerEvidence.dropLast(1)),extras))
+        assertNull(PsychopathyCuriosityProfessionalReport.generate(r.copy(answerEvidence=r.answerEvidence.dropLast(1)+r.answerEvidence.first()),extras))
+        assertNull(PsychopathyCuriosityProfessionalReport.generate(r.copy(answerEvidence=listOf(r.answerEvidence.first().copy(prompt="old"))+r.answerEvidence.drop(1)),extras))
+        assertNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(uniform(5)))
+        assertNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(uniform(1)-id(1)))
+        assertEquals(baseline,PsychopathyCuriosityProfessionalReport.generate(r,extras + ("unknown" to 3)))
+        assertEquals(baseline,PsychopathyCuriosityProfessionalReport.generate(r,extras.mapValues { null }))
+    }
+
+    @Test fun lifeBankHasSixteenIndependentFacetsFortyEightScenesAndCompleteEvidenceOnly() {
+        val q = PsychopathyLifeContextBank.questions
+        assertEquals(48, q.size)
+        assertEquals(48, q.map { it.id }.distinct().size)
+        assertEquals(48, q.map { it.prompt }.distinct().size)
+        assertEquals(16,Facet.values().size)
+        assertTrue(q.groupBy { it.facet }.values.all { it.size == 3 })
+        assertEquals((0..47).toList(),PsychopathyLifeContextBank.blocks.flatMap { (it.start until it.endExclusive).toList() })
+        assertEquals(listOf(0,1,2,3,null),PsychopathyLifeContextBank.choices.map { it.score })
+        val one = life(Facet.RESONANCE to 3)
+        assertEquals(100,PsychopathyLifeContextBank.analyze(one)!!.getValue(Facet.RESONANCE).percent)
+        assertTrue(PsychopathyLifeContextBank.analyze(one-one.keys.first())!!.isEmpty())
+        assertTrue(PsychopathyLifeContextBank.analyze(one+(one.keys.first() to null))!!.isEmpty())
+        assertNull(PsychopathyLifeContextBank.analyze(one+(one.keys.first() to 4)))
+        assertNull(PsychopathyLifeContextBank.analyze(one+("bad" to 3)))
+    }
+
+    @Test fun reversingTheIndependentFeelingsAndActionsChangesOnlyRelevantAnswers() {
+        val r = archive(profile())
+        val base = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r))
+        val first = life(Facet.RESONANCE to 0,Facet.CARE to 3,Facet.REMORSE to 0,Facet.RESPONSIBILITY to 3,
+            Facet.GAIN to 3,Facet.UNFAIR to 0,Facet.DECEPTION to 3,Facet.DISCOMFORT to 0,
+            Facet.PERSPECTIVE to 3,Facet.VERIFY to 0)
+        val reverse = first.mapValues { 3-it.value!! }
+        val a = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r,first))
+        val b = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r,reverse))
+        assertTrue(a[1].body.contains("정서 함께 느끼기 0%") && a[1].body.contains("배려·실질적 도움 100%"))
+        assertTrue(a[1].body.contains("같은 감정을 느끼지 않아도"))
+        assertTrue(b[1].body.contains("실질적인 도움을 제안하거나 실행하는 경험은 적습니다"))
+        assertTrue(a[2].body.contains("잘못 뒤 미안함 0%") && a[2].body.contains("책임 인정 100%"))
+        assertTrue(b[2].body.contains("자신의 몫을 명확히 인정하는 경험은 적습니다"))
+        assertTrue(a[3].body.contains("목표 지향과 부당한 이용을 구분"))
+        assertTrue(b[3].body.contains("상대가 부당하게 부담") || b[3].body.contains("상대의 부당한 부담"))
+        assertTrue(a[4].body.contains("사실과 다른 말 100%") && a[4].body.contains("거짓말 뒤 불편함 0%"))
+        assertTrue(b[4].body.contains("사실과 다른 말을 한 경험은 적지만"))
+        assertTrue(a[5].body.contains("추측이 맞는지 직접 확인하는 경험은 적습니다"))
+        assertTrue(b[5].body.contains("상대에게 직접 묻고 확인하는 행동은 많습니다"))
+        (1..5).forEach { assertNotEquals(a[it],b[it]) }
+        assertEquals(base[6],a[6])
+        assertEquals(base[6],b[6])
+    }
+
+    @Test fun everyFacetChangesOnlyItsTargetUnlessAnEvidenceBasedCombinationExists() {
+        val base = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile()))
+        val target = mapOf(Facet.RESONANCE to 1,Facet.CARE to 1,Facet.PERSPECTIVE to 5,Facet.VERIFY to 5,
+            Facet.REMORSE to 2,Facet.RESPONSIBILITY to 2,Facet.REPAIR to 2,Facet.REPEAT to 2,
+            Facet.GAIN to 3,Facet.UNFAIR to 3,Facet.CONSENT to 3,Facet.FAIRNESS to 3,
+            Facet.DECEPTION to 4,Facet.DISCOMFORT to 4,Facet.HONESTY to 4,Facet.TRUST to 4)
+        target.forEach { (f,index) ->
+            val rows = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile(), life(f to 3)))
+            assertTrue(rows[index].body.contains("${f.label} 100%"))
+            assertNotEquals(base[index],rows[index])
+            (0..6).filter { it != index }.forEach { assertEquals(base[it],rows[it]) }
+        }
+        val pairs = listOf(Facet.RESONANCE to Facet.CARE,Facet.PERSPECTIVE to Facet.VERIFY,
+            Facet.REMORSE to Facet.RESPONSIBILITY,Facet.REPAIR to Facet.REPEAT,
+            Facet.GAIN to Facet.UNFAIR,Facet.CONSENT to Facet.FAIRNESS,
+            Facet.DECEPTION to Facet.DISCOMFORT,Facet.HONESTY to Facet.TRUST)
+        pairs.forEach { (a,b) ->
+            val index = target.getValue(a)
+            val bodies = listOf(3 to 3,3 to 0,0 to 3,0 to 0).map { (x,y) ->
+                requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile(),life(a to x,b to y)))[index].body
+            }
+            assertEquals(4,bodies.distinct().size)
+            val mixed = life(a to 3,b to 0).toMutableMap().apply { this[PsychopathyLifeContextBank.questions.first { it.facet == a }.id] = 0 }
+            assertFalse(requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(profile(),mixed))[index].body in bodies)
+        }
+    }
+
+    @Test fun syntheticProfilesRetainOriginalScoresAndAllCompleteSupplementEvidence() {
+        val random = kotlin.random.Random(116)
+        repeat(1000) {
+            val original = bank.associate { it.id to random.nextInt(5) }
+            val extra = PsychopathyLifeContextBank.questions.associate { it.id to random.nextInt(5).takeIf { v -> v < 4 } }
+            val rows = requireNotNull(PsychopathyCuriosityProfessionalReport.fromVerifiedSignals(original,extra))
+            assertEquals(7,rows.size)
+            assertTrue(rows.all { row -> row.paragraphs.isNotEmpty() && row.paragraphs.all(String::isNotBlank) })
+            val self = kotlin.math.round((listOf(1,2,3,4,5,6,7,28,29).map { original.getValue(id(it)) }.average()*25)).toInt()
+            assertTrue(rows[0].body.contains("자기중심성 관련 선택 ${self}%"))
+            assertTrue(rows[0].body.contains("임상 확률이나 일반 인구 순위가 아닙니다"))
+            assertTrue(rows[6].body.contains("범죄 성향 또는 위험도를 판정하지 않습니다"))
+            PsychopathyLifeContextBank.analyze(extra).orEmpty().values.forEach { finding ->
+                assertTrue(rows.any { row -> row.body.contains(finding.evidence) })
+            }
+        }
+    }
+
+    @Test fun exportProfessionalFixtures() {
+        val r = archive(profile())
+        val extra = life(Facet.RESONANCE to 0,Facet.CARE to 3,Facet.PERSPECTIVE to 3,Facet.VERIFY to 0,
+            Facet.REMORSE to 0,Facet.RESPONSIBILITY to 3,Facet.REPAIR to 3,Facet.REPEAT to 0,
+            Facet.GAIN to 3,Facet.UNFAIR to 0,Facet.CONSENT to 3,Facet.FAIRNESS to 3,
+            Facet.DECEPTION to 3,Facet.DISCOMFORT to 0,Facet.HONESTY to 2,Facet.TRUST to 3)
+        val encoder = java.util.Base64.getEncoder()
+        listOf("ACTUAL" to requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r)),
+            "LIFE_V1" to requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r,extra))).forEach { (kind,rows) ->
+            rows.forEachIndexed { index,row -> row.paragraphs.forEachIndexed { paragraph,body ->
+                println("PSY_AUDIT_V1|$kind|${index+1}|${paragraph+1}|${encoder.encodeToString(body.toByteArray(Charsets.UTF_8))}")
+            } }
+        }
+    }
+}
