@@ -66,7 +66,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[0].body.contains("사이코패스 여부를 판정할 수는 없습니다"))
         assertTrue(rows[1].body.contains("타인의 실제 감정을 함께 느낀 강도가 아니라"))
         assertTrue(rows[2].body.contains("죄책감 자체를 측정한 결과는 아닙니다"))
-        assertTrue(rows[3].body.contains("실제 피해나 이용 행위를 확인한 기록이 아닙니다"))
+        assertTrue(rows[3].body.contains("이 결과만으로 실제 피해나 이용 행위를 단정하지 않습니다"))
         assertTrue(rows[4].body.contains("거짓말 빈도나 심리적 부담 점수가 아닙니다"))
         assertTrue(rows[5].body.contains("감정을 정확히 읽는 능력 검사"))
         // Each answer should add a concrete, question-specific scene rather than padding to a fixed length.
@@ -177,11 +177,11 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertFalse(a[4].body.contains("보고했지만"))
         assertNotEquals(base[6],a[6])
         assertNotEquals(base[6],b[6])
-        assertTrue(a[1].body.contains("속상함·곤란·도움 요청 장면"))
-        assertTrue(a[2].body.contains("상처·불편을 알게 된 장면"))
-        assertTrue(a[3].body.contains("공정성·상대 부담 장면"))
-        assertTrue(a[4].body.contains("눈앞의 이익과 장기 신뢰 선택"))
-        assertTrue(a[5].body.contains("다른 입장·곤란한 상대 장면"))
+        assertTrue(a[1].body.contains("속상하거나 곤란한 사람을 마주한 장면은"))
+        assertTrue(a[2].body.contains("내 말이나 선택이 상대에게 상처나 불편을 주었다는 사실을 알게 된 장면은"))
+        assertTrue(a[3].body.contains("공동의 이익과 부담을 나누는 장면은"))
+        assertTrue(a[4].body.contains("눈앞의 이익과 장기 신뢰가 맞서는 장면은"))
+        assertTrue(a[5].body.contains("다른 입장이나 곤란한 상대를 마주한 장면은"))
         assertTrue(b[5].body.contains("상대에게 직접 묻고 확인하는 행동은 많습니다"))
         (1..5).forEach { assertNotEquals(a[it],b[it]) }
 
