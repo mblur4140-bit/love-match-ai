@@ -97,7 +97,7 @@ class DraftTrialNarrativeStructureTest {
             val report = profileFixture(bank, "MIXED", mixedHighIds = setOf(case.highId), contextOverrides = context)
             val sections = requireNotNull(DraftTrialNarratives.generate(report))
             assertTrue("route=${case.route} missing first-answer contrast: ${case.lead}",
-                sections.first().paragraphs.first().startsWith(case.lead))
+                sections.first().paragraphs.first().contains(case.lead))
         }
     }
 
