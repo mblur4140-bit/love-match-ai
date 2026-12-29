@@ -25733,3 +25733,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`.
 - 기준 커밋: `e764f8301ca486fc1f0b171977554e95b036d33b`; 정확 변경: 두 재개 문서의 첫 최신 포인터 앞에 `2026-12-29 23:59:40` 묶음 2026-12-29-adhd-narrative-review-02 포인터 4개 항목 삽입, 이 로그 항목 append.
 - 검증 상태: 기준 CI 52459899652 success. 신규 코드·테스트 아직 변경 전. 기존 포인터 및 로그 보존.
+
+
+## 2026-12-30 00:05:14 KST — 137 ADHD 실제 전문 시험판 서술 보완 (ChatGPT)
+
+- 앱 페이지: 테스트검사(137) → ADHD(115); 대형 기능 모듈: 실제 전문 리포트·생활 맥락 심층 분석; 세부 모듈: `AdhdCuriosityProfessionalReport.fromVerifiedSignals`, `AdhdLifeContextNarrative.enrich`, ADHD 회귀 테스트.
+- 사용자 요청: “응 개선” — 직전 실제 53문단/샘플 대조 결과에 따른 보완.
+- 변경 경로: `app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/AdhdLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q1 실제 부담 영역/수월 영역 수치 우선, Q3 방향별 구체적 집중 생활 예, Q4 원래 일정/물건 장면과 보강 빈도가 엇갈릴 때 다른 측정 범위를 명시(양방향·일치·누락), Q5 외부/내부 조건별 생활 사례, Q6 의욕과 실제 착수 별도 설명 및 명시적 근거 수, Q7 기존 내용을 반복하지 않고 복귀/완성/환경 자원 통합. Q2 본문, 원래 질문·모든 지표와 채점, 153개 승인 샘플, 타검사·운영 기록·광고 유지. 안전 경계와 근거 부족 분기 유지.
+- 기준 커밋: `28f4067d910356fe0b7d5c51c59a7792b05789e5`; 소스·테스트 결과 커밋: `e27bf5f26db7bbaf11d8302977a9d1f5fbee1a97`. 검증 상태: 코드 및 두 회귀 테스트 추가, 기존 테스트 보존; 최종 통합 HEAD CI 미확인, APK/실기기/실증 검증 미실시.
+
+## 2026-12-30 00:05:14 KST — ADHD 수정 상태 및 검증 재개 포인터 (ChatGPT)
+
+- 앱 페이지: N/A — 감사 추적; 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`.
+- 기준 커밋: `e27bf5f26db7bbaf11d8302977a9d1f5fbee1a97`. 정확 변경: 두 재개 문서의 첫 최신 포인터 앞에 `2026-12-30 00:05:14` 묶음 2026-12-29-adhd-narrative-review-02 소스 SHA·보존·검증·NEXT ACTION 4항목 삽입 및 위 두 로그 항목 append. 기존 과거 기록 불변. CI 확인 전.
