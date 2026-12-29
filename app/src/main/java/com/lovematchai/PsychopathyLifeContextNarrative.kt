@@ -90,7 +90,7 @@ internal object PsychopathyLifeContextNarrative {
         }
         revise(1,listOfNotNull(resonance),
             "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.",
-            "기존 응답: " + base[1].paragraphs.last())
+            base[1].paragraphs.last())
         revise(2,listOfNotNull(remorse,repair),
             "약속을 어긴 뒤 미안했는지, 내 책임을 인정했는지, 실제로 약속이나 행동을 수정했는지를 각각 떠올려 보세요.",
             base[2].paragraphs.last())
