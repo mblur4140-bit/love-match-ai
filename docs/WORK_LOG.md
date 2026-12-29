@@ -25620,3 +25620,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q5의 실제 생성 사례는 `예약 변경이나 업무 지연이 생겼을 때`, Q7 실제 첫 문장은 `네 영역은`임을 확인하고 세 assertion만 정정. 이전 테스트 수정에서 남아 있던 과거 문구 기대값을 제거함. 생성 로직·점수·질문·샘플은 변경하지 않음.
 - 기준 커밋: `3bb5c43e9ef5df523c6f3518a54db5c561d74f2e`; 코드 변경 커밋: `328517fc5ed9277dfe339b301c09f9b47ec20988`.
 - 검증 상태: 직전 CI 52441407514 및 52441446281은 697개 중 2개 실패(Q5 문구, Q7 첫 문장 기대값). 새 커밋 CI 대기. APK·실기기 검증 없음.
+
+
+## 2026-12-29 12:53 KST — 사이코패스 전문 리포트 CI 최종 통과 및 보호 파일 변경 범위 감사
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트.
+- 사용자 요청/이유: 직전 CI 실패의 마지막 회귀 assertion을 실제 생성 문구와 정합화한 뒤, 최신 CI 결과와 변경 범위를 확인.
+- 변경 파일: `docs/WORK_LOG.md` (이번 커밋은 검증 기록만 추가).
+- 변경 요약: 소스·테스트 커밋 `2e3af80048242c2380a722874f9337080265a3d1`의 GitHub Actions run `52443173519`가 completed/success. `:app:testDebugUnitTest` 단계 및 `BUILD SUCCESSFUL` 로그 확인. 해당 run의 `validate` job 모든 단계 성공. 기준 커밋 `e2c76d4187f825d6296bd829d6673cebda84a1f4`부터 비교 시 변경 파일은 사이코패스 전문 리포트 생성기, 생활 맥락 서술, 사이코패스 회귀 테스트, 작업 로그 4개뿐임. NBTI/ADHD 소스·테스트 및 승인 샘플 `CuriosityProfessionalReportGoals.kt`, 테스트 메뉴 `AssessmentReportTestMenu.kt`는 변경 파일 목록에 없고, 샘플 SHA `31db28809e76975dd02a999bb5e9e58ed1ef70c8`, 메뉴 SHA `72d85c152fdb4481cb5c3c38b5758ece8d7c4b91`도 기존 기준과 동일함. 마지막 수정은 생성 로직이 아닌 Q5 실제 생성 문구와 테스트 기대 문자열의 정합화.
+- 검증 상태: run `52443173519` 성공, 빌드 및 단위 테스트 성공. CI 로그에 LIFE_V1 7항목 감사 출력 존재. APK 패키징·실기기 검증은 수행하지 않음.
