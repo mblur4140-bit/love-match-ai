@@ -26161,3 +26161,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 code/test HEAD `36ed60a6041394f3896da0bfe164cb77527a9f0d`; 상태·재개·작업 로그 문서 commit `484ec57c79601710ae5fe58fff020cf0914d8679`.
 - 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 128/132 메타 표현 수정, 전역 회귀 테스트, 최신 CI #4741 queued 상태와 다음 재검증 절차를 기록했다.
 - 변경은 문서 기록뿐이며 앱 소스·테스트에는 추가 변경이 없다. 정확한 diff: 세 문서에 2026-12-30 03:04 KST 재개 포인터 및 검증 상태를 append-only 추가.
+
+
+## 2026-12-30 03:08:46 KST — 123~125 측정 메타 표현을 생활 영역의 직접 해석으로 교체 (ChatGPT)
+- 기준 code/test HEAD `760077a52476ce23c6e49ba4172dd5997530e38a`; 변경 commit `ccd00b53534e70caa30d6d8622bfa6c9c7942b07` (parent `760077a`).
+- 실제 출력 근거: #4741 / run `52581534396` 성공 로그의 119~135 HIGH/LOW/MIXED 1,184문단에서 placeholder 0건, 본문 완전 중복 0건을 확인했다. 확장 메타 검색에서 123의 기분 지속·외모 만족, 124의 기분/신체 변화·감정 숨김·스트레스 초기 신호·분노 표현, 125의 피로 원인·역할 밖 흥미·타인 기대 관련 문구가 `측정하지 않았습니다`/ `직접 측정`/ `여기서 분명히` 등으로 3개 프로필마다 반복되어 총 27개 출력 문단에 남아 있었다.
+- 변경 경로: `TrialNarrative123.kt`, `TrialNarrative124.kt`, `TrialNarrative125.kt`의 9개 한계 문장을, 측정 과정 언급 없이 실제 생활 영역의 구분·관찰·대처 조건을 설명하는 문장으로 교체. `DraftTrialNarrativeStructureTest.kt`에 123~125 HIGH/LOW/MIXED 전체에서 해당 메타 문구를 금지하고 새 영역 직접 문구를 확인하는 회귀 테스트 추가.
+- CI: 직전 128/132 변경 HEAD `36ed60a`의 #4741 / run `52581534396` completed/success. 새 HEAD `ccd00b5`의 workflow는 기록 시점 아직 조회되지 않아 대기 상태이며 성공으로 표시하지 않는다.
+- 질문·선택지·채점·점수·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트는 불변. APK·실기기 검증 미실시.
