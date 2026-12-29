@@ -25500,3 +25500,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 감정·책임·이익·부담·수습의 실제 생활 경험을 직접 서술하도록 4개 문구를 교체. 기본 및 반전 합성 출력 전체에서 “응답” 및 질문 과정 메타 표현이 나오지 않는지 회귀 검증 추가. 근거 수준·점수·지표·질문·참고 샘플 원문 불변.
 - 기준 커밋: `e9c6196bf354949adab12faa270e71207239db4e`; 정확한 diff: 생활 서술 문장 4곳 교체, 회귀 assertion 2개 추가.
 - 검증 상태: 변경 후 CI 대기. 이전 수정 묶음의 CI 진행 중이며, 실패 run은 테스트 fixture 불일치로 확인되어 후속 fixture 수정 커밋 `e9c6196bf354949adab12faa270e71207239db4e`에 반영.
+
+
+## 2026-12-29 10:48:00.139 KST — 사이코패스 Q7 반전 fixture의 책임·수습 근거 보완 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: Q7 교차 영역 합성 검증; 작은 모듈: `PsychopathyCuriosityProfessionalReportTest.reversingTheIndependentFeelingsAndActionsChangesOnlyRelevantAnswers`.
+- 사용자 요청/이유: CI run 52427583786에서 696개 중 1개 실패(line 131). 반전 fixture의 Q7이 기준 출력과 달라야 한다는 assertion에서, 반전 데이터가 기존 UNFAIR/CONSENT/REPAIR 조합의 필수 수습 지표 REPAIR를 포함하지 않아 Q7 조건이 성립하지 않는 점을 확인.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`, `docs/WORK_LOG.md`.
+- 변경 요약: 원본 fixture에 `REPAIR=3`, `REPEAT=0`을 추가하여 정방향·반전 모두 책임/수습/반복의 독립 근거가 완전한 상태에서 Q7 교차 발견을 검증. 제품 로직 변경 없음.
+- 기준 커밋: `0754908d9ab4379977d07fa6e3ed10ece3714e42`; 정확한 diff: 테스트 fixture에 `REPAIR=3`, `REPEAT=0` 추가.
+- 검증 상태: 수정 후 CI 대기. run 52427583786은 해당 fixture의 Q7 assertion 1건만 실패(696개 중 1개).
