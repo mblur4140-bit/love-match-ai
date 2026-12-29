@@ -26098,3 +26098,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - `docs/CURRENT_WORK_STATE.md`와 `docs/RESUME.md`의 오래된 HEAD 포인터를 최신 후속 작업으로 갱신했다. test commit `bc2b5200327cd7a6b1f55db14d1a6342374d1ef4`, WORK_LOG commit `55312e6721369be60c8e7eb72de99a9349c5f97a`를 반영했다.
 - 119·126 소스 및 `DraftTrialEvidence.item`을 재검토해 테스트가 본문과 마지막 관찰/한계 문단을 구분하도록 한 수정이 구현 구조와 일치함을 확인했다. 보고서 생성 로직은 추가 변경하지 않았다.
 - test commit의 CI #4705 / run `52574593353`는 이 기록 시점에도 진행 중이며 성공으로 간주하지 않는다. APK 미빌드.
+
+
+## 2026-12-30 — 불안(119) 종합 서사 회귀 assertion의 기대 문구 정정 (ChatGPT)
+- CI #4705 / run `52574593353` 결과: 720개 테스트 중 1개 실패. 실패 위치는 `DraftTrialNarrativeStructureTest.kt:222`이며, 앞선 수정에서 본문 위치를 바로잡았지만 여전히 Q1 관찰 문구인 “회복에 도움이 되는 조건”을 SUMMARY 본문에 기대하고 있었다.
+- 실제 119 HIGH 출력 로그를 확인한 결과 해당 문구는 Q1 관찰 문단에 있고 SUMMARY 본문은 “걱정이 머무는 시간뿐 아니라”로 시작하는 별도 통찰을 담고 있었다. Q1과 SUMMARY 관찰 문단은 서로 달랐으며 중복 방지 assertion은 통과했다.
+- 수정: `anxietySummaryDoesNotRepeatQ1CautionVerbatim`의 SUMMARY 본문 확인 문구를 실제 SUMMARY 서사의 고유 문구 “걱정이 머무는 시간뿐 아니라”로 교체했다. 리포트 소스나 생성 로직은 변경하지 않았다.
+- test commit `773777f0ef1683667b8bfd8f510688c592f31afa`. 해당 SHA의 CI run은 기록 시점에 조회되지 않아 재검증 대기. APK 미빌드.
