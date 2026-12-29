@@ -387,10 +387,10 @@ internal object NbtiCuriosityProfessionalReport {
             Item("NBTI-02", listOf(
                 candidateLead,
                 candidateScene,
-                "$candidateInsight 직업이나 관계, 생활환경의 변화, 스트레스, 피로, 검사 당시의 기분과 떠올린 장면도 응답에 영향을 줄 수 있습니다. 다른 결과가 나오면 유형 이름만 비교하지 말고 어떤 축의 선호가 움직였는지 살펴보세요. 성격 전체가 바뀌었다는 뜻은 아닙니다."
+                "$candidateInsight 직업이나 관계, 생활환경의 변화, 스트레스, 피로, 검사 당시의 기분과 떠올린 장면도 응답에 영향을 줄 수 있습니다. 다른 결과가 나오면 유형 이름만 비교하지 말고 어떤 축의 선호가 움직였는지 살펴보세요. "
             )),
             Item("NBTI-03", listOf(
-                "사회적인 상황에서는 ${social.label}, 상대의 입장을 고려하는 대인 판단에서는 ${interaction.label}입니다. 타인이 볼 법한 모습은 이 두 방향으로 설명할 수 있습니다.",
+                "사회적인 상황에서는 ${social.label}, 상대의 입장을 고려하는 대인 판단에서는 ${interaction.label}입니다. 사람들과 지낼 때 드러나는 교류 방식과 판단 기준이 당신의 인상을 설명하는 핵심입니다.",
                 "$socialLine $interpersonalLine",
                 "다만 타인의 평가 자체를 조사한 점수는 아닙니다. 상대가 본 모습과 당신이 마음속으로 느낀 것이 다를 수도 있으니, 가까운 사람에게 자신의 말과 행동이 어떻게 느껴졌는지 물어보면 더욱 흥미롭습니다."
             )),
@@ -404,7 +404,7 @@ internal object NbtiCuriosityProfessionalReport {
             Item(null, listOf(
                 summaryLead,
                 summaryScene,
-                "$axisTip 다음 일주일 동안 편하게 선택했던 순간과 부담이 컸던 순간을 비교해 보세요. 유형 이름보다 실제 경험과 선택이 자신을 더 구체적으로 설명합니다. 이 소견은 자동 생성된 자기이해 해석입니다."
+                "$axisTip 유형 결과에 차이가 생겨도 성격 전체가 바뀌었다고 볼 수는 없습니다. 다음 일주일 동안 편하게 선택했던 순간과 부담이 컸던 순간을 비교해 보세요. 유형 이름보다 실제 경험과 선택이 자신을 더 구체적으로 설명합니다. 이 소견은 자동 생성된 자기이해 해석입니다."
             ))
         )
         fun axisValue(axis: Axis, context: String? = null, count: Int? = null) = TrialReferenceValue(

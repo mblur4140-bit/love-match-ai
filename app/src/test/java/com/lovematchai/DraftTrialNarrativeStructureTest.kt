@@ -72,6 +72,56 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+    @Test fun mixedFirstAnswersIdentifyContrastingEvidenceRatherThanOnlyListingPossibilities() {
+        data class Case(val route: Int, val highId: String, val lead: String)
+        val cases = listOf(
+            Case(119, "ANX-01", "걱정이 다른 문제로 번지는 일은 잦지만"),
+            Case(120, "OCD-05", "확인한 일에 의심이 남는 부담은 크지만"),
+            Case(121, "SOC-02", "사람들의 평가를 의식하는 부담은 크지만"),
+            Case(122, "ATT-A01", "관계가 멀어질까 걱정은 크지만"),
+            Case(123, "SE-01", "자신의 부족한 면도 받아들이지만"),
+            Case(124, "STR-02", "중요한 일을 처리할 시간이나 기운이 부족한 날은 잦았지만"),
+            Case(125, "BO-02", "쉬어도 기운이 돌아오지 않는 날은 잦았지만"),
+            Case(126, "SL-01", "잠들기까지 오래 걸리는 경험은 잦았지만"),
+            Case(127, "ALC-08", "그만 마시기로 정한 뒤에도 음주를 이어간 경험은 잦았지만"),
+            Case(128, "ATE-07", "지루할 때 음식을 찾는 경험은 잦았지만"),
+            Case(129, "PAN-01", "불안이나 공포가 갑자기 강해지는 경험은 잦았지만"),
+            Case(130, "TR-01", "원치 않는 기억이 떠오르는 부담은 크지만"),
+            Case(131, "BIP-03", "활동성이 평소보다 크게 높아진 시기는 여러 차례 있었지만"),
+            Case(132, "BPD-07", "실망 뒤 상대를 바라보는 마음이 크게 달라지는 편이지만"),
+            Case(134, "EMP-01", "상대의 입장에서 생각하는 태도는 강하지만")
+        )
+        for (case in cases) {
+            val bank = DraftAssessmentBank.tests.single { it.route == case.route }
+            val context = if (case.route == 130) mapOf("TR-00" to "예") else emptyMap()
+            val report = profileFixture(bank, "MIXED", mixedHighIds = setOf(case.highId), contextOverrides = context)
+            val sections = requireNotNull(DraftTrialNarratives.generate(report))
+            assertTrue("route=${case.route} missing first-answer contrast: ${case.lead}",
+                sections.first().paragraphs.first().startsWith(case.lead))
+        }
+    }
+
+    @Test fun generalInterpretationCautionsAreConcentratedInProfessionalSummary() {
+        val cases = mapOf(
+            122 to "답장의 속도만으로 상대의 사랑이나 관계 상태가 증명되는 것은 아닙니다.",
+            124 to "최근 한 달 동안의 생활 부담은 스트레스 내성의 우열을 뜻하지 않습니다.",
+            133 to "침묵이 곧 상대가 알아주길 바란다는 뜻은 아닙니다.",
+            134 to "공감의 한 부분이 낮다고 해서 타인을 배려하지 않는 사람이라는 뜻은 아닙니다.",
+            135 to "어떤 특징이 두드러져도 그것만으로 진단할 수 없고"
+        )
+        for ((route, caution) in cases) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, profile,
+                    mixedHighIds = mixedHighIds(bank))))
+                assertFalse("route=$route profile=$profile repeated general caution in questions",
+                    sections.take(6).flatMap { it.paragraphs }.any { it.contains(caution) })
+                assertTrue("route=$route profile=$profile summary missing caution",
+                    sections.last().paragraphs.any { it.contains(caution) })
+            }
+        }
+    }
+
     @Test fun questionGraphsForEveryDraftRouteUseExactComparableRawChoices() {
         for (route in DraftTrialNarratives.routes) {
             val test = DraftAssessmentBank.tests.single { it.route == route }
