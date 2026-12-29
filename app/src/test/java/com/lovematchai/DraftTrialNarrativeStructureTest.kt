@@ -874,11 +874,17 @@ class DraftTrialNarrativeStructureTest {
             126 to "여기서 드러난 경험만으로 수면장애를 진단할 수는 없지만, 수면에서 나타난 부담은 살펴볼 수 있습니다."
         )
         for ((route, phrase) in expected) {
-            val record = fixture(DraftAssessmentBank.tests.single { it.route == route })
-            val general = requireNotNull(ActiveAssessmentReports.items(record, false))
-            val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
-            assertTrue("general route=$route", general.first().paragraphs.joinToString(" ").contains(phrase))
-            assertTrue("professional route=$route", professional.first().paragraphs.joinToString(" ").contains(phrase))
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(bank)
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val record = profileFixture(bank, profile, mixedHighIds = mixedHigh)
+                val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+                val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+                assertTrue("general route=$route profile=$profile",
+                    general.first().paragraphs.joinToString(" ").contains(phrase))
+                assertTrue("professional route=$route profile=$profile",
+                    professional.first().paragraphs.joinToString(" ").contains(phrase))
+            }
         }
     }
 }
