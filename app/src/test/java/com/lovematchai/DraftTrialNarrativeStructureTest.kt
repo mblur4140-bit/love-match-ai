@@ -213,4 +213,13 @@ class DraftTrialNarrativeStructureTest {
         assertFalse(lowText.contains("조절에 어려움이 있어도"))
     }
 
+
+    @Test fun anxietySummaryDoesNotRepeatQ1CautionVerbatim() {
+        val anxiety = DraftAssessmentBank.tests.single { it.route == 119 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(anxiety, "HIGH")))
+
+        assertNotEquals(sections.first().paragraphs.last(), sections.last().paragraphs.last())
+        assertTrue(sections.last().paragraphs.last().contains("회복에 도움이 되는 조건"))
+    }
+
 }
