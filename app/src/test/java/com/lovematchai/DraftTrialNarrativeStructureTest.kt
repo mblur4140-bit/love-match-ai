@@ -468,6 +468,27 @@ class DraftTrialNarrativeStructureTest {
         assertEquals(1, safety.split("상의하세요").size - 1)
     }
 
+    @Test fun emotionEmpathyAndAutisticTraitsKeepMixedEvidenceDistinct() {
+        fun first(route: Int, section: Int, vararg highIds: String): String {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            return requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(bank, "MIXED", mixedHighIds = highIds.toSet())
+            ))[section - 1].paragraphs.first()
+        }
+        assertTrue(first(132, 4, "BPD-01").contains("마음의 흔들림과 행동 조절"))
+        assertTrue(first(132, 4, "BPD-03", "BPD-21", "BPD-23").contains("그 순간의 행동 선택"))
+        assertTrue(first(133, 1, "EMO-05").contains("상대에게 건네는 과정"))
+        assertTrue(first(133, 1, "EMO-10", "EMO-17").contains("필요한 말은 할 수 있는"))
+        assertTrue(first(133, 2, "EMO-20").contains("상황에 따라 침묵을 선택"))
+        assertTrue(first(133, 2, "EMO-12").contains("감정을 숨기지 않는 것"))
+        assertTrue(first(134, 5, "EMP-21").contains("감정 인식보다 회복 과정"))
+        assertTrue(first(134, 5, "EMP-22", "EMP-23").contains("실제 회복할 조건"))
+        assertTrue(first(135, 1, "AUT-15", "AUT-16").contains("특징의 지속성과 생활 지원 필요"))
+        assertTrue(first(135, 1, "AUT-17").contains("현재의 지원 필요에 관한 근거"))
+        assertTrue(first(135, 5, "AUT-10").contains("주변 상황을 놓칠 정도의 몰입"))
+        assertTrue(first(135, 5, "AUT-09", "AUT-20").contains("체계적인 탐구 선호와 몰입의 깊이"))
+    }
+
     @Test fun traumaAndMoodNarrativesCoverRemainingQuestionEvidence() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         val traumaSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(trauma, "HIGH")))

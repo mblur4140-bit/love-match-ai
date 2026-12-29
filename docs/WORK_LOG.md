@@ -26315,3 +26315,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 기존 테스트 보존하고 상반 조합 10건·중복 방지 1건·안전 안내 2건 assertion을 가진 회귀 테스트 1개 추가. 정적 분기 10/10, 새 문장 금지 메타 표현 0. Android 단위 테스트는 CI에 의존.
 - 정확한 diff: 위 3개 서사에 10개의 상반 분기 추가, 127 Q4 혼합 첫문장 수정, 128 종합 LOW 의미 중복/안전 양분 문구 정리, 129 Q4 LOW 동일 문장 삭제. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`에 본 작업 기록. 기존 운영·질문은행·채점·저장·광고·승인 샘플 불변, APK/실기기 미실시.
 - 다음: 최신 CI 및 두 묶음 실제 생성 원문 확인 → 132~135 남은 개인화 검토 → 119~135 그래프/보강 문항 → 일반 126항목 전수. 분량 강제 없음.
+
+
+## 2026-12-30 05:09:38 KST — 137 관계·감정표현·공감·자폐 특성 혼합 응답 분리 (ChatGPT)
+- 요청: 인수인계 후 전문 개인화 계속. 기준 `theme2-current` `753247e0a1fabfc2ebd50c31251bc1e7dc050caf` CI #4784/run 52603256862 completed/success. 앞선 124~126 CI #4783/run 52602745633 completed/success (BUILD SUCCESSFUL 2m27s, 실제 1,183문단/357섹션 확인). 이 변경의 CI 별도 확인.
+- 앱 페이지: 테스트검사(137) → 132~135 전문. 대형 모듈: 독립 서사. 작은 모듈: 검사별 generate/혼합 회귀.
+- `app/src/main/java/com/lovematchai/TrialNarrative132.kt` Q4 감정 흔들림(BPD-01 맥락 근거 추가)과 행동적 충동 상반 조합. `app/src/main/java/com/lovematchai/TrialNarrative133.kt` Q1 감정 명명/직접 전달, Q2 역채점 EMO-12 갈등 회피 표현과 균형 전달의 상반 조합. `app/src/main/java/com/lovematchai/TrialNarrative134.kt` Q5 감정 인식과 회복 방법·시간의 상반 조합. `app/src/main/java/com/lovematchai/TrialNarrative135.kt` Q1 발달·다환경의 지속과 현재 지원 필요, Q5 세부 탐구 선호/깊은 몰입 상반 조합. 임의 진단·미측정 원인 단정 금지, 기존 안전 및 승인 샘플 유지.
+- `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` 새 혼합 프로필 12개 assertion 추가. 실제 질문·역채점 방향 대조 및 정적 분기 12/12, 지정 메타 표현 없음. Kotlin/Android 단위 테스트 통합 CI 대기.
+- 정확한 diff: 4개 독립 서사에 12개 상반 조합 분기 추가, 132 Q4 근거 목록 BPD-01 추가. 기존 전체 high/low 및 일반 fallback 유지. 기존 테스트 보존하고 테스트 1개 추가. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md` 상태 기록. 기존 운영·질문·채점·저장·광고 및 승인 샘플 불변, APK·실기기 미실시.
+- 다음: 새 HEAD CI 및 132~135 실제 생성 원문과 기존 감사 마커 확인 → 119~135 질문별 그래프 및 보강 질문 실행 연결(미완료) → 21개 일반 전수 검사. 문장 길이 강제 없음.
