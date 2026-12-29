@@ -22,6 +22,12 @@ internal object PsychopathyLifeContextNarrative {
             val lead = metricLead(*facets.toTypedArray()) ?: return interpretation
             return "$lead, ${interpretation.replaceFirstChar { it.lowercase() }}"
         }
+        fun withMetricOrNull(facets: List<Facet>, interpretation: String?): String? =
+            interpretation?.let { withMetric(facets, it) }
+        fun combine(vararg narratives: String?): String? {
+            val parts = narratives.filterNotNull().map { it.trim().trimEnd('.') }
+            return parts.takeIf { it.isNotEmpty() }?.joinToString(". ")
+        }
         fun pair(a: Facet, b: Facet, hh: String, hl: String, lh: String, ll: String, mixed: String): String? {
             val first = findings[a]
             val second = findings[b]
@@ -97,19 +103,23 @@ internal object PsychopathyLifeContextNarrative {
             "상대 입장을 살펴보거나 직접 확인하는 경험이 모두 적습니다. 상대가 무엇을 느끼거나 원하는지 판단하기 전에 묻는 경험을 늘려볼 만합니다",
             "상대의 관점을 살피는 행동과 직접 묻는 행동이 장면마다 달라집니다. 감정의 정확한 인식 능력 자체는 평가하지 않았습니다")
         val rows = base.toMutableList()
-        fun revise(index: Int, measuredInterpretation: String, scene: String? = null) {
+        fun revise(index: Int, measuredInterpretation: String?, scene: String? = null) {
+            if (measuredInterpretation == null) return
             val original = base[index]
             val scenes = scene?.let(::listOf) ?: original.paragraphs.drop(1).dropLast(1)
             rows[index] = original.copy(paragraphs = listOf(
                 listOf(original.paragraphs.first(), measuredInterpretation).joinToString(" ")
             ) + scenes + original.paragraphs.last())
         }
-        revise(1, e.withMetric(listOf(Facet.RESONANCE, Facet.CARE), resonance),
+        revise(1, e.withMetricOrNull(listOf(Facet.RESONANCE, Facet.CARE), resonance),
             "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.")
-        revise(2, e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT), "$remorse. $repair"))
-        revise(3, e.withMetric(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS), "$gain. $consent"))
-        revise(4, e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST), "$deception. $honesty"))
-        revise(5, e.withMetric(listOf(Facet.PERSPECTIVE, Facet.VERIFY), perspective))
+        revise(2, e.withMetricOrNull(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT),
+            combine(remorse, repair)))
+        revise(3, e.withMetricOrNull(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS),
+            combine(gain, consent)))
+        revise(4, e.withMetricOrNull(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST),
+            combine(deception, honesty)))
+        revise(5, e.withMetricOrNull(listOf(Facet.PERSPECTIVE, Facet.VERIFY), perspective))
         val q1MetricFacets = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
                 listOf(Facet.RESONANCE, Facet.CARE, Facet.RESPONSIBILITY)
