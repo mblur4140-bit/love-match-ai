@@ -26169,3 +26169,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `TrialNarrative123.kt`, `TrialNarrative124.kt`, `TrialNarrative125.kt`의 9개 한계 문장을, 측정 과정 언급 없이 실제 생활 영역의 구분·관찰·대처 조건을 설명하는 문장으로 교체. `DraftTrialNarrativeStructureTest.kt`에 123~125 HIGH/LOW/MIXED 전체에서 해당 메타 문구를 금지하고 새 영역 직접 문구를 확인하는 회귀 테스트 추가.
 - CI: 직전 128/132 변경 HEAD `36ed60a`의 #4741 / run `52581534396` completed/success. 새 HEAD `ccd00b5`의 workflow는 기록 시점 아직 조회되지 않아 대기 상태이며 성공으로 표시하지 않는다.
 - 질문·선택지·채점·점수·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트는 불변. APK·실기기 검증 미실시.
+
+
+## 2026-12-30 03:09:39 KST — 123~125 변경의 상태·재개 문서 동기화 기록 (ChatGPT)
+- 기준 code/test HEAD `ccd00b53534e70caa30d6d8622bfa6c9c7942b07`; 문서 commit `2585935a005915eb4a574a173e7e02a2f5f37e23`.
+- 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 123~125 변경 근거, 직전 CI 성공과 새 HEAD CI 미조회 상태, 다음 검수 대상을 append-only로 반영했다.
+- 앱 소스·테스트 추가 변경 없음. 정확한 diff: 세 문서에 2026-12-30 03:08 KST 최신 재개 포인터를 추가.
