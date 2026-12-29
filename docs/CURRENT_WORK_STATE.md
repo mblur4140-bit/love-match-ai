@@ -4,6 +4,19 @@ Policy ID: MANDATORY_AI_CHANGE_LOG_POLICY
 App page: N/A — 현재 작업 묶음의 재개 상태 기록
 -->
 
+
+## 최신 재개 포인터 — 2026-12-29 14:36:17 KST
+
+- 사용자 보고: 최신 APK에서도 137번 테스트검사 → 116번 사이코패스 성향 → ‘실제 검사하기’를 눌렀을 때 새 검사 대신 이전 샘플 리포트가 열림.
+- 실제 원인 확인: `MainActivity.kt`의 `reportTestPreviewOnly = REPORT_TEST in theme2History`가 137번 메뉴에서 들어온 모든 검사 라우트에 샘플 전용 상태를 전달했다. `OneStageAssessmentScreen`은 `samplePreviewOnly=true`일 때 응답을 채우고 `finished=true`로 설정해 실제 시작 화면을 건너뛰었다. 기존 fresh-start token 수정만으로는 이 분기를 막지 못했다.
+- 수정: `Theme2Routes.samplePreviewOnlyForRoute`를 추가해 116번 사이코패스 실제 진입에서는 샘플 미리보기를 비활성화하고, NBTI·ADHD 및 Draft 내부 샘플 미리보기 정책은 유지. 회귀 테스트 `Theme2RouteTest.reportDiscoveryStartsTheRealPsychopathyAssessment` 추가.
+- 소스·테스트 커밋: `295454699657c69b108a3373ed789d795dd46067`; WORK_LOG 기록 커밋: `2bc60930ea19eb6fff6655d7eb99824ccc8852e0`; 현재 브랜치 HEAD는 문서 갱신 커밋 후 다시 확인한다.
+- CI: source SHA `2954546`의 Theme 2 validation run `52457618942` (#4615) in_progress. 성공으로 간주하지 않는다.
+- 보존: 검사 문항·선택지·채점·저장·광고, 운영 리포트 내용, NBTI·ADHD 리포트/샘플 불변.
+- 미검증: 새 APK·Android 실기기 UI 동작. APK는 최신 CI 확인 후 사용자의 최종 빌드 지시에 따라 생성한다.
+- NEXT ACTION: run `52457618942` 완료와 `:app:testDebugUnitTest` 결과 확인 → 필요 시 실패 원인만 수정 → 최종 HEAD/WORK_LOG/RESUME 재검증. 사용자가 빌드를 요청하면 최신 HEAD로 수동 APK 빌드 후 APK 내부 파일과 provenance 확인.
+
+
 ## 최신 재개 포인터 — 2026-12-29 11:08:19.172 KST
 
 - 현재 활성 작업: 137 테스트검사 → 116 사이코패스 성향 전문 리포트. 승인된 하단 참고 샘플 원문은 불변, 시험용 출력만 개선.
