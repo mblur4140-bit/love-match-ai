@@ -1538,3 +1538,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 - CI #4798 / run `52622807740` 실패 원인 특정: 125·126 Q1 범위 안내의 “응답”이 메타 표현 금지 목록과 충돌. 또한 일반 리포트는 첫 단락만 보여 주는데 안내 문장이 별도 후속 단락에 있어 노출되지 않았음.
 - 수정: “여기서 드러난 경험만으로…”로 직접화하고 Q1 첫 단락에 배치. 회귀 테스트 기대값도 갱신. 질문·선택지·점수·근거 ID·안전 분기 변경 없음.
 - 다음: 새 HEAD CI 실행 결과 확인 → 통과하면 21개 검사 63개 합성 프로필의 실제 출력 품질 감사 계속. APK 패키징·실기기 QA 보류.
+
+
+## 최신 재개 포인터 — 2026-12-30 (CI #4802 실패 교정)
+- CI #4802 / run `52623572424` completed/failure: 758 tests completed, 1 failed. 실패는 `directDiagnosisQuestionsStateScopeInBothReportModes`, `DraftTrialNarrativeStructureTest.kt:880`의 일반 리포트 첫 단락 범위 문구 assertion.
+- 실제 원인은 문구가 Q1 문자열 뒤쪽 단락에 있어 일반 리포트에 표시되지 않은 것. 125·126 Q1의 첫 단락 안으로 이동했다.
+- 수정 HEAD 커밋: 125 `d9454bfe95dda1a788773e7aa40c81cc6f8247d2`, 126 `13b42681f739a23628df346d1e7caf5e66f50efc`. 새 CI 결과 확인 필요. APK 미패키징.
