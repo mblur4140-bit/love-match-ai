@@ -26047,3 +26047,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: 133~135의 주제별 해석 경계 문구가 실제 생성 결과에 포함되는지 확인하는 `routes133To135KeepTheirDistinctInterpretiveBoundaries`를 추가했다. 기존 7항목·근거 ID·고/저/혼합 검증은 유지했다.
 - 검증: 기준 HEAD `c2b074d`의 CI #4687 / run `52572340277`는 completed/success, `:app:testDebugUnitTest` 로그에 `BUILD SUCCESSFUL` 확인. 이 성공은 새 변경 SHA의 검증이 아니다. 결과 HEAD `d4fa548`의 CI #4688 / run `52572856668`은 이 기록 시점 in_progress이며 성공으로 간주하지 않는다.
 - 범위: 137 내부 시험판의 133~135 전문 서사 및 구조 테스트만 변경. 기존 NBTI/ADHD 승인 샘플, 운영 리포트·질문·채점·저장·광고, 타 검사 데이터는 변경하지 않았다. APK 미빌드·실기기 검증 미실시.
+
+
+## 2026-12-30 02:20:07.197 KST — 음주 리포트의 낮은 반응 서술을 중립화하고 회귀 테스트 추가 (ChatGPT)
+- 기준 브랜치: `theme2-current`. 수정 대상은 137번 내부 시험판의 127번 음주 전문 리포트만.
+- 실제 출력 검수에서 LOW 프로필에도 공통 관찰 문장이 “조절에 어려움이 있어도”라고 시작해, 낮은 조절 어려움 응답과 어감이 맞지 않는 점을 확인했다.
+- `TrialNarrative127.kt`: 해당 관찰 문장을 “음주 계획이 달라지는 경험은 의지나 성격의 문제로 단정할 수 없습니다”로 중립화했다. 강/약/혼합 분기, 점수·근거·안전 안내는 변경하지 않았다.
+- `DraftTrialNarrativeStructureTest.kt`: LOW 프로필 실제 생성 결과가 중립 문구를 포함하고 이전의 어려움 전제 문구를 포함하지 않는 회귀 테스트를 추가했다.
+- source commit: `d9c44ee66f0b84935e776e0021ebc5193f3aeb80`; test commit: `df4822950ba3f0567084eeacfccafbfff8417d8c`.
+- 검증 상태: 변경 SHA CI 대기. APK·실기기 검증 미실시. 기존 운영 리포트, NBTI·ADHD 승인 자료 및 샘플 원문 불변.
