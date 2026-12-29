@@ -119,7 +119,7 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     addTestOutputListener(org.gradle.api.tasks.testing.TestOutputListener { _, event ->
         event.message.lineSequence().filter {
-            it.startsWith("NBTI_AUDIT_V1|") || it.startsWith("ADHD_AUDIT_V1|") || it.startsWith("PSY_AUDIT_V1|") || it.startsWith("MOOD_AUDIT_V1|")
+            it.startsWith("NBTI_AUDIT_V1|") || it.startsWith("ADHD_AUDIT_V1|") || it.startsWith("PSY_AUDIT_V1|") || it.startsWith("MOOD_AUDIT_V1|") || it.startsWith("TRIAL_NARRATIVE_AUDIT_V1|")
         }.forEach {
             logger.lifecycle(it)
         }

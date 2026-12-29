@@ -25890,3 +25890,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 작업자 ChatGPT. 기준 HEAD `78fac176c7e6c47c794dbfb351bd060455897204`. 변경 경로 `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`, `docs/WORK_LOG.md`.
 - 안전 분기 테스트에서 섹션 본문 데이터 모델에 존재하는 `paragraphs`를 사용하도록 단언을 교정. `DraftTrialSection`에 없는 `body` 속성 참조를 제거했다. 검증은 후속 CI에서 확인.
 - 정확 변경 diff: 두 안전 문구 검증을 `section.paragraphs.joinToString("\\n").contains(...)`로 변경하고 본 로그를 append-only 추가. 기존 안전 분기 구현은 변경하지 않음.
+
+
+## 2026-12-30T01:52:41 KST — 119~135 실제 생성 원문 감사 태그 CI 출력 허용
+- 작업자 ChatGPT. 기준 HEAD `7d5d1104f0c10f7472c8d652cef629919f452240`. 변경 경로 `app/build.gradle.kts`, `docs/WORK_LOG.md`.
+- 변경 이유: 신규 합성 생성 원문 감사 테스트가 출력하는 `TRIAL_NARRATIVE_AUDIT_V1` 태그를 기존 Gradle 테스트 출력 허용 목록에 추가해야 CI 로그에서 실제 문장을 회수할 수 있음.
+- 변경 내용: 테스트 출력 필터에 신규 태그 한 항목만 추가. 기존 NBTI/ADHD/PSY/MOOD 감사 태그 및 일반 출력 필터는 그대로 유지. 제품 실행·사용자 데이터 출력 경로는 변경하지 않음.
+- 검증 상태: 커밋 후 정확 HEAD CI 대기. APK 미빌드.
