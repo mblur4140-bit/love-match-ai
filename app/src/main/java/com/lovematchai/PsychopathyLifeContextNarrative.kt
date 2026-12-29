@@ -67,7 +67,7 @@ internal object PsychopathyLifeContextNarrative {
             "상대의 선택권과 공정한 분담에 관한 행동이 상황별로 다릅니다")
         val deception = e.pair(Facet.DECEPTION, Facet.DISCOMFORT,
             "사실과 다른 말을 한 경험도 많고 그 뒤 마음이 불편했던 경험도 많습니다. 거짓말을 했다는 행동과 그 뒤 느끼는 감정은 함께 나타날 수 있습니다",
-            "사실과 다른 말을 한 경험은 자주 보고했지만 그 뒤 마음이 불편했던 경험은 적습니다. 이 조합에서는 편안함과 별개로 상대에게 중요한 사실을 제대로 전달했는지 확인하는 일이 필요합니다",
+            "사실과 다른 말을 한 경험은 많지만 그 뒤 마음이 불편했던 경험은 적습니다. 이 조합에서는 편안함과 별개로 상대에게 중요한 사실을 제대로 전달했는지 확인하는 일이 필요합니다",
             "사실과 다른 말을 한 경험은 적지만 해당 상황에서 마음이 불편했던 경험은 많습니다. 드문 행동이라도 불편하게 느꼈던 장면이 있었을 수 있습니다",
             "사실과 다른 말을 한 경험과 그 뒤 마음이 불편했던 경험이 모두 적습니다. 거짓말할 기회가 없었는지 여부와 마음의 편안함을 동일하게 해석하지 않습니다",
             "사실과 다른 말을 한 빈도와 그 뒤의 불편함이 장면에 따라 섞여 있습니다. 행동과 감정은 별도로 확인할 수 있습니다")
@@ -114,24 +114,30 @@ internal object PsychopathyLifeContextNarrative {
         val q7extra = buildList {
             // Cross-topic findings, only where evidence exists in all mentioned facets.
             if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR))
-                add("미안함을 강하게 느끼는 경험은 적더라도 자신의 책임을 인정하고 수습하는 행동은 자주 나타났습니다. 합의와 실질적 수습은 감정의 크기와 독립적으로 확인할 수 있는 행동입니다.")
+                add("미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 감정과 책임 행동은 별개입니다.")
             if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR))
-                add("상대의 부당한 부담을 알면서 선택을 유지하는 경험, 낮은 선택권 존중, 드문 수습 행동이 함께 나타났습니다. 실제 관계에서 상대가 원하지 않는 조건을 중단하고 발생한 영향을 인정·수습하는 과정이 우선적으로 중요합니다.")
+                add("상대의 부당한 부담을 알면서 선택을 유지하는 일은 드물고, 선택권·공정성은 자주 지켜집니다.")
             if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST))
-                add("사실과 다른 말의 경험은 많고 이후 불편함과 신뢰 유지 행동은 드문 조합입니다. 상대의 판단에 중요한 사실을 명확히 알리고 합의한 조건을 지키는 행동을 돌아볼 만합니다.")
+                add("사실과 다른 말 뒤 불편함은 적지만, 신뢰를 지키는 행동도 드뭅니다. 중요한 사실과 합의 조건을 분명히 해야 합니다.")
             if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE))
-                add("상대 관점을 살피고 직접 확인하며 실제 도움을 주는 세 행동이 함께 자주 나타났습니다. 이러한 구체적인 행동을 관계 속에서 유지하는 것이 자기 이해에 의미가 있습니다.")
+                add("상대 관점을 살피고 직접 확인하며 필요한 도움을 주는 행동이 함께 나타납니다.")
             if (e.high(Facet.GAIN) && e.low(Facet.UNFAIR) && e.high(Facet.CONSENT) && e.high(Facet.FAIRNESS))
-                add("자기 이익을 먼저 고려하는 모습은 자주 나타나지만, 상대가 부당한 부담을 지는 선택은 드물고 선택권과 공정성을 지키는 행동은 자주 나타납니다. 자신의 목표를 우선하는 것과 상대의 권리를 침해하는 것은 같은 성향이 아닙니다.")
+                add("자기 이익을 먼저 고려해도 상대의 부담을 줄이고 선택권과 공정성을 지키는 모습입니다.")
             if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.high(Facet.HONESTY) && e.high(Facet.TRUST))
-                add("사실과 다른 말을 한 경험은 자주 있지만 그 뒤 불편함은 적은 반면, 불리한 사실을 전달하고 약속을 지키는 행동은 자주 나타납니다. 말이 달라진 장면과 중요한 사실을 정직하게 알리고 신뢰를 지킨 장면을 나누어 살펴야 합니다.")
+                add("사실과 다른 말을 한 경험과 달리, 불리한 사실을 전하고 약속을 지키는 행동도 자주 나타납니다.")
             if (e.high(Facet.PERSPECTIVE) && e.low(Facet.VERIFY) && e.high(Facet.CARE))
-                add("상대의 입장을 생각하고 필요한 도움을 주는 행동은 자주 나타나지만, 짐작한 감정이 맞는지 직접 확인하는 행동은 드뭅니다. 배려의 의도와 상대가 실제로 원하는 도움을 확인하는 과정은 함께할 때 더 정확해집니다.")
+                add("상대의 입장을 살피고 돕지만, 실제 감정이나 필요를 직접 확인하는 행동은 드뭅니다.")
         }
         if (q7extra.isNotEmpty()) {
             val item = base[6]
-            rows[6] = item.copy(paragraphs = item.paragraphs.dropLast(1) + q7extra +
-                item.paragraphs.last().replace("35문항의 자기보고", "기본 검사와 생활 지표의 자기보고"))
+            val synthesis = buildString {
+                append("여러 생활 장면을 함께 보면 한 가지 성격 이름으로 묶기 어려운 차이가 나타납니다. ")
+                append(q7extra.joinToString(" "))
+                append(" 감정의 크기나 개인의 목표만으로 책임과 타인 대우를 단정하지 말고, 실제 행동과 상대에게 미친 영향을 함께 살펴보세요.")
+            }
+            val boundary = item.paragraphs.last()
+                .replace("35문항의 자기보고", "기본 검사와 생활 지표의 자기보고")
+            rows[6] = item.copy(paragraphs = listOf(synthesis, boundary))
         }
         return rows
     }
