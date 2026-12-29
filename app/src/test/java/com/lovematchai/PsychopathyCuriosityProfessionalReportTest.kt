@@ -56,6 +56,11 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[3].body.contains("실제 피해나 이용 행위를 확인한 기록이 아닙니다"))
         assertTrue(rows[4].body.contains("거짓말 빈도나 심리적 부담 점수가 아닙니다"))
         assertTrue(rows[5].body.contains("감정의 정확한 인식은 별개"))
+        // Each answer should add a concrete, question-specific scene rather than padding to a fixed length.
+        assertTrue(rows[2].body.contains("상대의 일정이나 일이 더 어려워졌다는 말을 들었을 때"))
+        assertTrue(rows[3].body.contains("내 기여만큼 상대의 수고와 동의"))
+        assertTrue(rows[4].body.contains("약속을 지키기 어려워졌을 때"))
+        assertTrue(rows[5].body.contains("의견이 맞서 상대의 입장을 이해하기 어려운 순간"))
         assertTrue(rows[6].body.contains("범죄 성향 또는 위험도를 판정하지 않습니다"))
         assertTrue(rows.none { row -> CuriosityProfessionalReportGoals.forRoute(116).any { it.body == row.body } })
     }
