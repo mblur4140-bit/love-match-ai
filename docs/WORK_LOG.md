@@ -25968,3 +25968,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 이유: CI 합성 원문에서 두 검사 모두 Q1~Q7 항목이 대체로 110~200자에 머물러 권장 분량보다 짧았음.
 - 변경 내용: 기존 HIGH/LOW/MIXED 세 분기와 문항 근거를 보존하면서 각 분기에 검사 특성에 맞는 독립 생활 장면·해석 한계·실행 가능한 구분점을 추가. 123은 자기 가치·비판·인정·자기효능감·자기비판·비교를, 124는 요구와 자원·생활 영향·지원·휴식·변화 적응·회복 조건을 구체화했다. 123~126 대체 초안의 내용은 실제 부족한 항목에만 선택적으로 참고.
 - 검증 상태: 커밋 후 CI 및 실제 생성 문단 길이/분기 검수 대기. 운영 리포트·채점·보관함·광고·NBTI/ADHD 승인 자료 변경 없음. APK 미빌드.
+
+
+## 2026-12-30T02:06:37.764+09:00 KST — 외상 반응(130) 사건 맥락 gate를 137 전문 서사에 적용 (ChatGPT)
+- 변경 경로: `DraftTrialEvidence.kt`, `TrialNarrative130.kt`, `DraftTrialNarrativeStructureTest.kt`.
+- 확인된 결함: TR-00은 비점수화 사건 맥락 질문(예/아니오/판단하기 어려움)이지만 기존 137 전문 서사는 해당 선택과 무관하게 외상 관련 서사를 생성했다.
+- 변경: 저장된 정확 선택지를 읽는 `selected` 조회를 추가했다. TR-00이 '예'일 때만 기존 외상 관련 고/저/혼합 서사를 적용한다. '아니오' 또는 미확정이면 7개 항목 모두 사건 맥락과 증상 반응을 연결하지 않는 중립 안내로 대체한다. TR-00은 점수에 합산하지 않고 근거 라벨로만 남긴다.
+- 테스트: fixture에 contextOverrides를 추가하고 '예'는 외상 서사를 유지하며 '아니오'·'판단하기 어렵다'는 외상 특이 서술을 적용하지 않는 회귀 테스트를 추가했다.
+- 결과 commits: evidence helper `85588b78fcb27604f5d81c28844e0b58d74aeb35`, fixture/test `1acf3ca766c22f3c3c311fcb257996408d54a62e`, narrative gate `90dafd0a99f823dbf7eb17459c903bb7d0c6dd43`. 정확 SHA CI 대기. APK 미빌드.
