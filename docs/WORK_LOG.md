@@ -25708,3 +25708,19 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 두 문서 상단에 최신 재개 포인터를 추가하고, 원인·수정 범위·회귀 테스트·보존 항목·미검증 APK/실기기 항목을 기록했다. 기존 재개 이력은 보존.
 - 기준 커밋: `2bc60930ea19eb6fff6655d7eb99824ccc8852e0`; 문서 갱신 결과 커밋: `ec3c6dd16063d0fb09ff3059945b01bf72cb04ec`.
 - 검증 상태: 문서 2개 갱신 및 브랜치 ref 갱신 성공. source SHA `295454699657c69b108a3373ed789d795dd46067` CI run `52457618942`는 마지막 확인 시 in_progress. 문서 갱신 HEAD CI 및 최종 결과는 후속 확인.
+
+
+## 2026-12-29 14:52:30 KST — 사이코패스 실제 검사 결과에 승인된 7항목 전문 리포트 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사(137), 사이코패스 성향 검사(116), 내 리포트 보관함(11)
+- 대형 기능 모듈: 사이코패스 실제 검사 결과의 전문 리포트 생성·표시·복사 연결
+- 작은 세부 모듈: `AssessmentReportContent`, `assessmentReportPlainText`, `PsychopathyActualProfessionalReport`, `PsychopathyCuriosityProfessionalReport.generate`
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`, `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`
+- 사용자 보고/이유: 최신 APK에서 실제 검사 문항은 진행되지만 완료 후 이전 리포트가 연결됨. 진입 문제 수정 이후에도 결과 화면은 공통 `OneStageScoring.professionalText`를 계속 표시하고 있었음.
+- 원인: 승인된 137번 미리보기의 7항목 전용 생성기 `PsychopathyCuriosityProfessionalReport.generate(report)`가 137번 전용 UI에서만 호출되고, 실제 검사 결과/보관함의 공통 `AssessmentReportContent`에는 연결되지 않았음.
+- 변경 요약: 실제 사이코패스 전문 결과(route 116)에서는 동일한 검증된 7항목 생성기와 생활 맥락 추가 질문 UI를 사용하도록 공통 전문 리포트 표시 경로에 연결. 본문 복사도 같은 7항목 출력을 사용하도록 변경하고, 이 경로에서는 기존 공통 전문 인사이트 중복 출력을 억제. 다른 검사 경로는 기존 렌더링 유지.
+- 보존 사항: 승인된 샘플 원문, NBTI·ADHD 리포트/샘플·문항·선택지·채점·생성 로직, 사이코패스 문항·선택지·점수·저장 구조·광고 설정은 변경하지 않음. 실제 응답 증거 검증 및 35개 응답 완결 조건은 기존 생성기 그대로 적용.
+- 회귀 테스트: 실제 route 116의 전문 본문 복사가 7개 리포트 항목을 포함하고 공통 구형 서론을 대체하는지 확인하는 테스트 추가.
+- 기준 브랜치: `theme2-current`; 기준 HEAD: `2317387ac9d9cdae3417cfba6cb73864324421ab`.
+- 검증 상태: 소스·테스트 변경 후 CI 실행 및 결과 확인 전. APK 재빌드·실기기 확인 전.

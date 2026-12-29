@@ -1,3 +1,14 @@
+## 최신 재개 포인터 — 2026-12-29 14:52:30 KST
+
+- 저장소/공식 브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`.
+- 실기기 결과: 3456번 APK는 137번에서 실제 검사 문항까지 진행되지만, 완료 후 예전 전문 리포트를 표시.
+- 실제 원인: 공통 `AssessmentReportContent`가 구형 `OneStageScoring.professionalText`를 표시하고, 승인된 137번 7항목 생성기 `PsychopathyCuriosityProfessionalReport.generate`를 호출하지 않음.
+- 수정: route 116 전문 결과/보관함에 7항목 생성기 및 추가 생활 맥락 질문 UI 연결. 본문 복사도 동일한 결과 사용. 다른 route 렌더링 불변.
+- 변경된 파일: `AssessmentArchive.kt`, `AssessmentReportTestMenu.kt`, `PsychopathyCuriosityProfessionalReportTest.kt`, WORK_LOG/CURRENT_WORK_STATE/RESUME.
+- 기준 HEAD: `2317387ac9d9cdae3417cfba6cb73864324421ab`; 새 CI/APK는 아직 미실시.
+- 보존: NBTI·ADHD 리포트와 샘플 불변. 승인된 사이코패스 참고 샘플 원문, 질문·점수·저장·광고 설정 불변.
+- NEXT ACTION: 소스/테스트 커밋 → CI 성공 확인 → APK 3457+ 빌드 → 실기기에서 새 7항목 리포트 및 보관함 연결 검증.
+
 ## 최신 재개 포인터 — 2026-12-29 14:36:17 KST
 
 - 저장소/공식 브랜치: `mblur4140-bit/love-match-ai` / `theme2-current`.

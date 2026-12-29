@@ -413,7 +413,19 @@ internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, profess
     val parts = mutableListOf<String>()
     parts += record.title
     if (heading.isNotBlank()) parts += heading
-    parts += reportDisplayParagraphs(record.route, record.title, narrative)
+    val psychopathyItems = if (professional && record.route == 116) {
+        PsychopathyCuriosityProfessionalReport.generate(record)
+    } else null
+    if (psychopathyItems != null) {
+        parts += "사이코패스 성향 실제 전문 분석"
+        psychopathyItems.forEach { item ->
+            parts += item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
+                ?: "전문가 소견 (자동 생성 종합 해석)"
+            parts += item.paragraphs
+        }
+    } else {
+        parts += reportDisplayParagraphs(record.route, record.title, narrative)
+    }
 
     parts += if (professional) "전문 영역별 해석" else "영역별 해석"
     record.sections.forEach { section ->
@@ -425,7 +437,7 @@ internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, profess
         parts += lines.filter(String::isNotBlank)
     }
 
-    if (professional) {
+    if (professional && record.route != 116) {
         val insights = ProfessionalReportInsightBuilder.build(record)
         if (insights.isNotEmpty()) parts += "궁금했던 3가지, 내 결과로 답하기"
         insights.forEach { insight ->
@@ -491,8 +503,13 @@ internal fun AssessmentReportContent(
         Text("본문 글자 복사")
     }
     val narrative = if(professional) record.professionalText else record.generalText
-    reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->
-        NeonReportNarrativeCard(index, paragraph, accent)
+    val psychopathyArea = if (professional && record.route == 116) CuriosityReportCatalog.area(116) else null
+    if (psychopathyArea != null) {
+        PsychopathyActualProfessionalReport(record, psychopathyArea)
+    } else {
+        reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->
+            NeonReportNarrativeCard(index, paragraph, accent)
+        }
     }
     if (curiosityQuestions.isNotEmpty()) {
         NeonReportSectionFrame(accent) {

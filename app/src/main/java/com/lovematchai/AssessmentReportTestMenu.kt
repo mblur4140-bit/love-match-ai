@@ -278,7 +278,7 @@ private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area:
 }
 
 @Composable
-private fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
+internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
     val n = NeonAssessmentDesign
     val baseline = remember(report) { PsychopathyCuriosityProfessionalReport.generate(report) }
     val questionCount = PsychopathyLifeContextBank.questions.size

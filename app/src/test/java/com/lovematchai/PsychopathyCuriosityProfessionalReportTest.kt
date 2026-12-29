@@ -251,6 +251,18 @@ class PsychopathyCuriosityProfessionalReportTest {
         }
     }
 
+    @Test fun actualAssessmentProfessionalCopyUsesTheSevenItemDiscoveryReport() {
+        val report = archive(profile())
+        val expected = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(report))
+        val copied = assessmentReportPlainText(report, professional = true)
+
+        assertTrue(copied.contains("사이코패스 성향 실제 전문 분석"))
+        expected.forEachIndexed { index, item ->
+            assertTrue("missing discovery report item ${index + 1}", item.paragraphs.all(copied::contains))
+        }
+        assertFalse(copied.contains("의견이 엇갈리는 장면에서 목표를 판단하는 경험"))
+    }
+
     @Test fun exportProfessionalFixtures() {
         val r = archive(profile())
         val extra = life(Facet.RESONANCE to 0,Facet.CARE to 3,Facet.PERSPECTIVE to 3,Facet.VERIFY to 0,
