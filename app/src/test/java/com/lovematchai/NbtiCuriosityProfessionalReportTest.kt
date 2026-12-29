@@ -53,13 +53,71 @@ class NbtiCuriosityProfessionalReportTest {
         assertTrue(output.drop(1).all { it.paragraphs.size == 3 })
         assertTrue(output.all { it.paragraphs.all(String::isNotBlank) })
         assertTrue(output.first().body.replace("\n", "").length in 450..850)
-        assertTrue(output.drop(1).all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
+        assertTrue(output[1].paragraphs.sumOf { it.length } in 350..650)
+        assertTrue(output.drop(2).all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
         assertTrue(output.first().body.contains("작은 영화관"))
         assertTrue(output.first().body.contains("친구가 고민"))
         assertTrue(output.first().body.contains("새로운 과제"))
         assertTrue(output.none { item ->
             CuriosityProfessionalReportGoals.forRoute(114).any { it.body == item.body }
         })
+    }
+
+    @Test fun questionTwoComparesEachClosestAxisWithMeasuredCommonPreferencesAndDifferentScenes() {
+        data class Fixture(val values: List<Double>, val other: String, val axisLabel: String,
+            val shared: String, val difference: String, val scene: String)
+        val cases = listOf(
+            Fixture(listOf(-0.4,-1.0,-1.0,-1.0), "ENFP", "외향(E) 40%, 내향(I) 60%",
+                "직관(N) 75% · 감정(F) 75% · 인식(P) 75%", "에너지를 얻는 방식", "익숙한 동료"),
+            Fixture(listOf(-1.0,-0.4,-1.0,-1.0), "ISFP", "감각(S) 40%, 직관(N) 60%",
+                "내향(I) 75% · 감정(F) 75% · 인식(P) 75%", "정보를 받아들이는 방식", "새 프로젝트"),
+            Fixture(listOf(-1.0,-1.0,-0.4,-1.0), "INTP", "사고(T) 40%, 감정(F) 60%",
+                "내향(I) 75% · 직관(N) 75% · 인식(P) 75%", "무엇을 먼저 고려하느냐", "업무의 분담"),
+            Fixture(listOf(-1.0,-1.0,-1.0,-0.4), "INFJ", "판단(J) 40%, 인식(P) 60%",
+                "내향(I) 75% · 직관(N) 75% · 감정(F) 75%", "일정을 다루는 방식", "쉬는 날의 나들이")
+        )
+        cases.forEach { f ->
+            val (e,s,t,j) = f.values
+            val row = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(signals(e,s,t,j), domains))[1]
+            assertEquals(3, row.paragraphs.size)
+            assertTrue(row.paragraphs[0].contains("INFP 유형이 현재 대표"))
+            assertTrue(row.paragraphs[0].contains(f.other))
+            assertTrue(row.paragraphs[0].contains(f.axisLabel))
+            assertTrue(row.paragraphs[0].contains("차이 20%p"))
+            assertTrue(row.paragraphs[0].contains(f.shared))
+            assertTrue(row.paragraphs[0].contains(f.difference))
+            assertTrue(row.paragraphs[1].contains(f.scene))
+            assertTrue(row.paragraphs[2].contains("글자가 바뀔 수 있습니다"))
+            listOf("직업", "관계", "생활환경", "스트레스", "피로", "기분").forEach {
+                assertTrue(row.paragraphs[2].contains(it))
+            }
+        }
+    }
+
+    @Test fun questionTwoDistinguishesStrongGapsCentralAxesAndTiedAlternatives() {
+        fun row(e: Double,s: Double,t: Double,j: Double) =
+            requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(signals(e,s,t,j), domains))[1]
+        val strong = row(-2.0,-2.0,-2.0,-1.0)
+        assertTrue(strong.body.contains("차이 50%p"))
+        assertTrue(strong.body.contains("현재 선호 차이는 상당합니다"))
+        assertFalse(strong.body.contains("현재는 양쪽 선호의 차이가 작아"))
+        val positive = row(1.0,1.0,1.0,0.4)
+        assertTrue(positive.body.contains("ESTJ 유형이 현재 대표"))
+        assertTrue(positive.body.contains("ESTP"))
+        assertTrue(positive.body.contains("판단(J) 60%, 인식(P) 40%"))
+        val tied = row(-0.4,-1.0,-1.0,-0.4)
+        assertTrue(tied.body.contains("ENFP · INFJ"))
+        assertTrue(tied.body.contains("두 번째 후보를 하나로 정할 근거가 없습니다"))
+        assertTrue(tied.body.contains("직관(N) 75% · 감정(F) 75%"))
+        val balanced = row(-1.0,-1.0,-1.0,0.0)
+        assertTrue(balanced.body.contains("INFJ와 INFP"))
+        assertTrue(balanced.body.contains("차이 0%p"))
+        assertFalse(balanced.body.contains("현재 대표"))
+        val multiple = row(0.0,-1.0,-1.0,0.0)
+        assertTrue(multiple.body.contains("중앙에 가까운 축이 2개"))
+        assertTrue(multiple.body.contains("두 유형만 골라낼 근거가 충분하지 않습니다"))
+        assertTrue(multiple.body.contains("직관(N) 75% · 감정(F) 75%"))
+        assertFalse(multiple.body.contains("현재 대표"))
     }
 
     @Test fun sameFourLettersWithDifferentContextSignalsProduceDifferentInsight() {

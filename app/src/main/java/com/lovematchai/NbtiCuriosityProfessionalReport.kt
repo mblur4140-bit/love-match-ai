@@ -133,26 +133,52 @@ internal object NbtiCuriosityProfessionalReport {
         )
         fun flip(index: Int, replacement: Char): String =
             code.toCharArray().apply { this[index] = replacement }.concatToString()
+        // Q2: candidates are a comparison of measured axis preferences, not type probabilities.
+        // A displayed gap of at most 25 percentage points is an editorial distinction for this
+        // trial narrative only; it is not a validated threshold for predicting a retest.
+        fun gap(axis: Axis): Int = abs(axis.positivePercent - axis.negativePercent)
+        fun common(excluded: List<Axis>): String = axes.filter { it !in excluded && it.letter != '?' }
+            .joinToString(" · ") { it.leadingLabel }
+        fun alternate(axis: Axis): String = flip(axes.indexOf(axis),
+            if (axis.letter == axis.positive) axis.negative else axis.positive)
+        fun scene(axis: Axis): String = when (axis.key) {
+            "EI" -> "익숙한 동료와 아이디어를 나누는 회의에서는 대화로 생각을 정리하고, 낯선 자리나 피곤한 날에는 혼자 충분히 정리한 뒤 의견을 내는 쪽이 편할 수 있습니다. 이처럼 에너지를 쓰고 회복하는 환경에 따라 E와 I의 응답이 달라질 수 있습니다."
+            "SN" -> "정확한 처리가 필요한 업무에서는 실제 자료와 경험을 먼저 확인하지만, 새 프로젝트를 구상할 때는 아이디어의 연결과 앞으로의 가능성에 더 관심이 갈 수 있습니다. 무엇을 해결해야 하는 상황인지에 따라 S와 N의 응답이 달라질 수 있습니다."
+            "TF" -> "공동 업무의 분담이나 판단에서는 일관된 기준과 결과를 먼저 살피지만, 가까운 사람과 의견이 엇갈릴 때는 상대의 사정과 관계에 미칠 영향을 더 중요하게 여길 수도 있습니다. 결정의 대상과 관계가 달라질 때 T와 F의 응답도 달라질 수 있습니다."
+            else -> "마감이 있는 업무나 중요한 약속에서는 일정을 미리 잡고 움직이지만, 쉬는 날의 나들이에서는 선택을 열어 두고 현장에서 조정하는 쪽이 편할 수 있습니다. 정해진 책임이 있는 상황과 자유롭게 움직이는 상황에서 J와 P의 응답이 달라질 수 있습니다."
+        }
+        fun difference(axis: Axis): String = when (axis.key) {
+            "EI" -> "차이는 생각을 정리하고 에너지를 얻는 방식입니다. E는 상호작용을, I는 혼자 정리하는 시간을 더 선호하는 방향입니다."
+            "SN" -> "차이는 정보를 받아들이는 방식입니다. S는 확인할 수 있는 사실과 경험을, N은 연결과 가능성을 더 선호하는 방향입니다."
+            "TF" -> "차이는 결정을 내릴 때 무엇을 먼저 고려하느냐입니다. T는 일관된 기준을, F는 가치와 사람에게 미치는 영향을 더 중시하는 방향입니다."
+            else -> "차이는 일정을 다루는 방식입니다. J는 미리 정하고 진행하는 것을, P는 선택지를 열어 두고 조정하는 것을 더 선호하는 방향입니다."
+        }
+        val central = axes.filter { it.letter == '?' }
+        val compared = if (central.isNotEmpty()) central else weak
         val candidateLead = when {
             balance == 0 && weak.size == 1 -> {
-                val index = axes.indexOf(weakest)
-                val opposite = if (weakest.letter == weakest.positive) weakest.negative else weakest.positive
-                val other = flip(index, opposite)
-                "$code 유형이 대표이고, 비교할 다음 후보는 ${other}입니다. 다른 축을 그대로 두면 ${weakest.label}로 이 방향의 선호 차이가 가장 작습니다."
+                val other = alternate(weakest)
+                "$code 유형이 현재 대표이고, 다음으로 가까운 비교 후보는 ${other}입니다. 두 유형의 공통 성향은 ${common(listOf(weakest))}입니다. 달라지는 축은 ${weakest.label}(차이 ${gap(weakest)}%p)로 네 축 중 선호 차이가 가장 작습니다. ${difference(weakest)}"
             }
             balance == 1 -> {
-                val a = axes.first { it.letter == '?' }
+                val a = central.single()
                 val i = axes.indexOf(a)
-                "가장 가까운 후보는 ${flip(i, a.positive)}와 ${flip(i, a.negative)}입니다. 나머지 세 축은 같지만 ${a.label}로 이 축은 중앙 범위에 있습니다."
+                "가장 가까운 후보는 ${flip(i, a.positive)}와 ${flip(i, a.negative)}입니다. 두 유형의 공통 성향은 ${common(listOf(a))}입니다. ${a.label}(차이 ${gap(a)}%p)로 이 축은 중앙 범위에 있어 어느 쪽을 대표로 확정하기 어렵습니다. ${difference(a)}"
             }
-            balance > 1 -> "$code 조합에는 중앙에 가까운 축이 $balance 개 있어 두 유형만 골라낼 근거가 충분하지 않습니다. 한 가지 성격 이름으로 묶기보다 각 축을 살피는 것이 정확합니다."
-            else -> "$code 유형이 대표입니다. ${weak.joinToString("·") { it.key }} 축의 선호 강도가 같아 두 번째 후보를 하나로 정할 근거가 없습니다. 유형을 억지로 순위화하지 않겠습니다."
+            balance > 1 -> {
+                val shared = common(central)
+                val fixed = if (shared.isNotEmpty()) "비교적 뚜렷한 공통 성향은 ${shared}입니다." else "네 축 모두 중앙 범위에 있습니다."
+                "$code 조합에는 중앙에 가까운 축이 ${balance}개 있어 두 유형만 골라낼 근거가 충분하지 않습니다. $fixed ${central.joinToString(" · ") { "${it.label}(차이 ${gap(it)}%p)" }}."
+            }
+            else -> "$code 유형이 현재 대표입니다. 다음으로 가까운 비교 후보는 ${weak.joinToString(" · ") { alternate(it) }}입니다. ${weak.joinToString(" · ") { "${it.label}(차이 ${gap(it)}%p)" }}의 선호 강도가 같아 두 번째 후보를 하나로 정할 근거가 없습니다. ${common(weak).let { if (it.isNotEmpty()) "모든 후보가 공유하는 성향은 ${it}입니다." else "후보별로 대표 유형과 나머지 세 글자를 공유합니다." }}"
         }
-        val weakestScenario = when (weakest.key) {
-            "EI" -> "편한 친구와 모임에서는 대화가 즐겁지만 지친 날에는 혼자 쉬고 싶을 수 있습니다."
-            "SN" -> "업무에서는 구체적인 자료를 살피다가 새로운 관심사를 만날 때는 가능성을 상상할 수 있습니다."
-            "TF" -> "일을 결정할 때는 논리를 중시하다가 가까운 사람과의 갈등에서는 감정과 사정을 먼저 볼 수도 있습니다."
-            else -> "쉬는 날에는 자유롭게 움직이지만 업무나 중요한 약속에서는 계획을 꼼꼼히 세울 수도 있습니다."
+        val candidateScene = if (compared.size == 1) scene(compared.single()) else
+            "예를 들어 " + compared.take(2).joinToString(" ") { scene(it) }
+        val candidateInsight = when {
+            balance > 0 || compared.all { gap(it) <= 25 } ->
+                "현재는 양쪽 선호의 차이가 작아, 같은 경향을 가진 사람이라도 상황에 대한 응답이 달라지면 유형의 글자가 바뀔 수 있습니다."
+            else ->
+                "다음으로 가까운 후보가 있더라도 현재 선호 차이는 상당합니다. 환경에 따라 다른 모습을 보일 수 있지만, 이번 점수만으로 유형이 쉽게 바뀐다고 말할 수는 없습니다."
         }
         val socialLine = social.choice("사람들 앞에서 먼저 말을 꺼내거나 함께 의견을 키우는 모습이 드러날 수 있습니다.",
             "사람들 앞에서 먼저 관찰하고 생각을 정리하는 차분한 모습으로 비칠 수 있습니다.",
@@ -350,8 +376,8 @@ internal object NbtiCuriosityProfessionalReport {
             )),
             Item("NBTI-02", listOf(
                 candidateLead,
-                "$weakestScenario 직업, 관계, 생활환경, 스트레스, 당시의 기분이나 떠올린 상황에 따라 선택이 달라질 수도 있습니다.",
-                "다른 글자가 나왔다고 성격 전체가 달라진 것은 아닙니다. 현재 선호의 강도와 과거 기록을 직접 비교하는 것이 더 정확합니다. 후보는 축을 비교한 결과이지 유형 확률이나 다음 검사 예측이 아닙니다."
+                candidateScene,
+                "$candidateInsight 직업이나 관계, 생활환경의 변화, 스트레스, 피로, 검사 당시의 기분과 떠올린 장면도 응답에 영향을 줄 수 있습니다. 다른 결과가 나오면 유형 이름만 비교하지 말고 어떤 축의 선호가 움직였는지 살펴보세요. 성격 전체가 바뀌었다는 뜻은 아닙니다."
             )),
             Item("NBTI-03", listOf(
                 "사회적인 상황에서는 ${social.label}, 상대의 입장을 고려하는 대인 판단에서는 ${interaction.label}입니다. 타인이 볼 법한 모습은 이 두 방향으로 설명할 수 있습니다.",

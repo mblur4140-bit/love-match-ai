@@ -25233,3 +25233,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/CURRENT_WORK_STATE.md`: 93ad371447e382da6360797086dde97db7aafdcf → c8191943458d99170e98d77ab85a6318ba4d60f3
   - `docs/WORK_LOG.md`: 직전 blob 74304e7bc4748b0be44a898f6c8f6203de5fa7ce 끝에 이 항목만 append.
 - 신규 SHA CI·원문 재검증 전, 실제 기기 및 실증 타당도 별개. 중간 APK 없음. 다음 접속은 RESUME 최신 절 참조.
+
+
+## 2026-12-29 09:10:32 KST — 137 NBTI 2번 가까운 유형·생활 조건 보강 (작업자 ChatGPT)
+
+- 사용자 지시: 2번 두 대표 성향이 비슷할 때 검사 측정치에 따른 유형 변화 가능성과 기타 다른 결과를 만드는 조건을 풍부하게 포함. 테스트검사(137) NBTI 전문판 한정, 데이터 4차 확장 보류. 기준 `9a4cc1528c3bed1f9c2beb0ffde265d3a13343f7` CI 52412859480 completed/success(job 162128966700, BUILD SUCCESSFUL 2m11s), 243마커 검수: ACTUAL Q5 혼합 3/2/0/2에서 기다리기 설명 제거, ACTUAL Q6 도구·이동 N69%·이야기·기억 N75% 독립 정보 해석 유지.
+- Q2 실제 80문항 네 축 선호 값의 가장 약한 축으로 대표/다음 비교 후보, 공유 세 축의 %와 변화 축 양방향 %·%p 차이, 각 축의 의미와 생활 조건을 설명한다. 중앙 하나·복수·동률 및 강한 차이 분기. 표시 차이 ≤25%p는 서술 분기 전용, 실제 재검사 확률/임상/실증 기준이 아니다. 직장·관계·생활환경·스트레스·피로·기분·떠올린 상황에 따라 응답이 달라질 수 있는 가능한 장면. 자유롭게 조정하는 생활 지표의 혼합 문구가 J/P 차이가 큰 경우에도 가깝다고 단정하지 않도록 조정. Q2 3문단 분량 확대 및 4개 축/큰 차이/동률/복수 중앙 회귀. 고정 목표 7항목/627자 Q1, 80문항/36지표 108문항, Q1·3~7, 운영 기록·채점·광고·20개 타검사 불변.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`: 8ef54bc9ece18f2b96cb1c3b3cc18133da4f91ac → 42f04d791aadcd9717038f177b9ab6cd8909d637
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: b720351c4fad933c532d359a9de73d8c6aa2f9d8 → f58c364f04ba208d9578b0199ef4e39ac164febb
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextNarrative.kt`: 4a3cb7d5767c2ef910efa9dd5f4c66b1b2b3f876 → 411c72f7c71edc896088bd041ebdca581bd06469
+  - `docs/CURRENT_WORK_STATE.md`: c8191943458d99170e98d77ab85a6318ba4d60f3 → e3bae8f30d9ece51572854d0d344bba72ec894e6
+  - `docs/RESUME.md`: 055c83d864fa83c87675a52bf3b1c1ba82f2fb7f → b9895f9422d4b5ff17492605dd4b12f70ff7cab8
+  - `docs/REPORT_DESIGN_RULES.md`: f71787a0d7c4b1ff9a79d4fcb008febbf86e9561 → 40511163432af268f8cad320bf80750c7d98b823
+  - `docs/WORK_LOG.md`: 직전 blob addfaa5d520e12d9ee1bbc860e0e6a98f94b815d 끝에 이 항목만 append.
+- CI 및 실제 원문은 정확한 신규 SHA에서 재확인 예정. 실기기 및 실증 타당도 미검증. 중간 APK 없음. 다음 접속은 RESUME 최신 절 참조; 사용자 지시 전 4차 데이터 확장 금지.
