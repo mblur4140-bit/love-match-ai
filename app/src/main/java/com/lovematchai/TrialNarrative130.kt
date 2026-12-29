@@ -17,12 +17,14 @@ internal object TrialNarrative130 {
             body: String,
             observation: String,
             gaps: List<String> = emptyList(),
-            contextIds: List<String> = emptyList()
+            contextIds: List<String> = emptyList(),
+            showContextGate: Boolean = false
         ) = e.item(
             id, ids,
-            if (contextConfirmed) body else
-                "${topic}에 관한 불편이나 어려움이 있더라도 $contextGateMessage 해당 반응을 외상 관련 경험으로 단정하지 않습니다. 현재의 어려움 자체는 중요하지만 원인이나 진단을 단정하지 않습니다.",
-            "$observation 사건의 성격과 현재의 반응은 구분해서 살펴야 합니다.",
+            if (contextConfirmed) body else if (showContextGate)
+                "${topic}에 관한 불편이나 어려움이 있더라도 $contextGateMessage 해당 반응을 외상 관련 경험으로 단정하지 않습니다. 현재의 어려움 자체는 중요하지만 원인이나 진단을 단정하지 않습니다."
+            else "${topic}에 관한 불편이나 어려움은 현재의 반응과 원인을 구분해 살펴보는 것이 중요합니다.",
+            observation,
             gaps,
             contextIds = (contextIds + "TR-00").distinct()
         )
@@ -36,7 +38,8 @@ internal object TrialNarrative130 {
                     else ->
                         "기억이 저절로 떠오르는 경험과 주변을 경계하는 상태, 생활을 유지하는 데 드는 부담은 서로 다른 정도일 수 있습니다. 어떤 기억은 불편해도 일상 기능은 유지될 수 있고, 기억이 자주 떠오르지 않아도 특정 상황에서 긴장이 오래 남을 수 있습니다.\n\n불편의 종류와 일상에 미치는 영향을 한 덩어리로 보지 말고, 무엇이 언제 나타나는지 구분해 살펴보세요."
                 },
-                "외상 관련 진단은 경험의 종류와 경과·현재 어려움을 함께 평가해야 합니다. 사건을 자세히 설명하거나 다시 떠올릴 필요는 없습니다."),
+                "외상 관련 진단은 경험의 종류와 경과·현재 어려움을 함께 평가해야 합니다. 사건을 자세히 설명하거나 다시 떠올릴 필요는 없습니다.",
+                showContextGate = true),
             section("TRAUMA-02", listOf("TR-02", "TR-04", "TR-18"), "꿈과 현재의 실감",
                 when {
                     e.high("TR-02", "TR-04", "TR-18") ->

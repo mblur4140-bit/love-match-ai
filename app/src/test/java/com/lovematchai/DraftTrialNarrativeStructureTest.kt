@@ -437,6 +437,25 @@ class DraftTrialNarrativeStructureTest {
     }
 
 
+
+    @Test fun traumaAndBipolarSafetyNotesAreNotRepeatedAcrossSections() {
+        val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
+        fun traumaText(answer: String) = requireNotNull(DraftTrialNarratives.generate(
+            profileFixture(trauma, "HIGH", contextOverrides = mapOf("TR-00" to answer))))
+            .flatMap { it.paragraphs }.joinToString("\n")
+        val notConfirmed = traumaText("아니오")
+        val uncertain = traumaText("판단하기 어렵다")
+        val confirmed = traumaText("예")
+        assertEquals(1, notConfirmed.split("해당 경험은 외상 사건으로 단정하기 어렵습니다").size - 1)
+        assertEquals(1, uncertain.split("사건의 성격이 외상 맥락에 해당하는지는 판단하기 어렵습니다").size - 1)
+        assertFalse(confirmed.contains("사건의 성격과 현재의 반응은 구분해서 살펴야 합니다."))
+
+        val bipolar = DraftAssessmentBank.tests.single { it.route == 131 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bipolar, "HIGH")))
+        val first = sections.first().paragraphs.joinToString("\n")
+        assertEquals(1, first.split("양극성 장애 여부는 발생 시기").size - 1)
+    }
+
     @Test fun attachmentNarrativeMapsBothAnxietyAndAvoidanceDimensions() {
         val bank = DraftAssessmentBank.tests.single { it.route == 122 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
