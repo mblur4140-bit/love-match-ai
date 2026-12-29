@@ -1330,3 +1330,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 후속 source/test/log commit: 127 `d9c44ee` / `df48229` / `2ee9a80`; 119 `bd895a9` / `523e762` / `83b0de2`; 126 `fe8bef0` / `4249f09` / `55b821d`.
 - 최신 공식 브랜치 HEAD: `55b821d088212ecf399596f8c0f256abe991fd17`. 해당 SHA에 연결된 새 workflow run/status는 아직 조회되지 않아 검증 대기이며 성공으로 표시하지 않는다. 직전 #4688 성공을 후속 SHA 검증으로 대체하지 않는다.
 - 다음: 최신 HEAD에 대한 Theme 2 validation 실행/결과 확인 → 새 회귀 테스트와 119~135 출력 재추출 → 남은 실제 출력 품질·근거·특별 발견 검수. APK·실기기 검증 미실시. NBTI/ADHD 승인 자료와 운영 리포트는 읽기 전용.
+
+
+## 최신 재개 포인터 — 2026-12-30 02:22:35.005 KST
+- 문서 갱신 후 공식 브랜치 `theme2-current`의 현재 HEAD는 `94ca454766d9dba3d58580ebb080388aaa096c9f`이다. 직전 코드/테스트/WORK_LOG 변경은 `55b821d088212ecf399596f8c0f256abe991fd17`까지이며, 이후 커밋은 재개 문서만 갱신했다.
+- 세 코드 수정은 `TrialNarrative119.kt`, `TrialNarrative126.kt`, `TrialNarrative127.kt`에 한정되며 회귀 테스트 3개를 추가했다. 비교 기준 `3fa29cd` 대비 변경 파일은 위 3개 소스, `DraftTrialNarrativeStructureTest.kt`, `WORK_LOG.md`, 본 재개 문서 2개뿐이다.
+- 최신 코드 SHA의 workflow run/status는 아직 조회되지 않았다. 직전 source HEAD `d4fa548`의 CI #4688 성공만 확인되며, 새 변경은 CI 미검증 상태다. Actions 실행이 연결되지 않으면 사용자가 GitHub Actions에서 `Theme 2 validation`을 수동 실행해야 한다.
+- 다음: 최신 HEAD `94ca454` 기준 CI 실행·확인 → 3개 신규 회귀 테스트 통과 및 출력 재추출 → 남은 검사별 문체·근거·특별 발견 감사. APK·실기기 검증 미실시.
