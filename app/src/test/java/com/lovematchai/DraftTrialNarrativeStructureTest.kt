@@ -219,7 +219,7 @@ class DraftTrialNarrativeStructureTest {
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(anxiety, "HIGH")))
 
         assertNotEquals(sections.first().paragraphs.last(), sections.last().paragraphs.last())
-        assertTrue(sections.last().paragraphs.dropLast(1).joinToString("\n").contains("회복에 도움이 되는 조건"))
+        assertTrue(sections.last().paragraphs.dropLast(1).joinToString("\n").contains("걱정이 머무는 시간뿐 아니라"))
     }
 
 
