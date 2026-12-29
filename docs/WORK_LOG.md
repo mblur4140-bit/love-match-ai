@@ -25390,3 +25390,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 실제 질문의 측정 범위를 유지하며 Q3~Q6에 주제별 생활 장면과 해석 차이를 보강했다: Q3 상대에게 생긴 영향과 후회 감정의 구분, Q4 공동 작업의 기여·동의·부담과 부당한 이용의 구분, Q5 약속 변경 시 사전 설명·재협의와 단기 이익/장기 신뢰의 차이, Q6 의견 충돌과 타인의 곤란 상황에서 관점 고려가 다르게 작동하는 맥락. 기존 점수·지표·질문·저장·광고 및 승인 샘플 원문은 불변.
 - 회귀 테스트는 고정 글자 수를 강제하지 않고 Q3~Q6의 해당 주제별 장면 문구가 실제 출력에 존재하는지 확인한다. 변경 source SHA: `89974c836f0d19ac08158cdfb5c24f9069cac416`; test SHA: `2de992b8e6fdce8d7bd903db0adaa37c8ef5963e`. 이 기록 시점에는 새 HEAD CI 및 최신 감사 출력 재확인 전이므로 검증 성공으로 표시하지 않는다.
 - 다음: 최종 HEAD CI 확인 → PSY_AUDIT_V1 ACTUAL/LIFE_V1 최신 출력 재추출 → 7항목을 승인 샘플과 질문·근거·문체·특별 발견·중복 관점에서 재검수. NBTI 243/ADHD 53 감사 마커 보존도 함께 확인. 실기기·실증 타당도·APK는 미실시.
+
+
+## 2026-12-29 10:29:39.409 KST — 사이코패스 Q3 회귀 assertion 정합성 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 전문 리포트(116 사이코패스 성향); 대형 모듈: 전문 리포트 시험 출력; 작은 모듈: `PsychopathyCuriosityProfessionalReportTest` 회귀 테스트.
+- 사용자 요청/이유: 최신 샘플·브랜치 분량 기준을 확인하며 진행하던 중, 최신 CI에서 696개 테스트 중 1개가 Q3의 이전 문구를 기대해 실패한 사실을 확인함. 실제 생성 문구와 테스트 기대값의 불일치를 바로잡음.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q3 assertion을 이전 문구 “죄책감 자체를 별도 측정하지 않았습니다”에서 현재 실제 출력 문구 “죄책감 자체를 측정한 결과는 아닙니다”로 정합화. 리포트 본문·질문·점수·샘플 원문은 변경하지 않음.
+- 기준 커밋: 55b78e8e57524d02031a14fac12af05fe6770b34; 결과 커밋: 55b78e8e57524d02031a14fac12af05fe6770b34.
+- 검증 상태: 수정 커밋 생성 완료. 수정 후 CI 및 전체 테스트는 아직 미확인. 이전 HEAD `cf85af8865c7a7d525b53922d68cf4bd88f204f9` CI는 696개 중 1개 실패(해당 assertion)였음.
