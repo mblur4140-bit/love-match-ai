@@ -26579,3 +26579,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 수정: 두 안내 문장을 분기문 바깥의 공통 첫 문장으로 이동해 HIGH/LOW/MIXED 모든 결과에서 첫 단락에 포함되도록 변경. 126 Q1의 중복된 구절 “잠자리에 있는 시간만이 아니라 잠들기 시작하는”도 한 번으로 정리.
 - 소스 커밋: `cdcd00fd968fd934ee1a5f0ec1524607f8232ddf` (125), `13d19fa33ad9566de3646517fab967b1ff8d1474` (126). 질문 원문·선택지·점수·근거 ID·안전 분기 변경 없음.
 - 검증: 새 소스 커밋에 대한 CI 실행 결과 확인 필요. APK 패키징 및 실기기 QA 미실시.
+
+
+## 2026-12-30 — 125·126 프로필별 범위 안내 회귀 검증 강화
+- CI #4807 실패 원인을 반영해 `DraftTrialNarrativeStructureTest.directDiagnosisQuestionsStateScopeInBothReportModes`를 HIGH·LOW·MIXED 각 프로필을 모두 생성해 확인하도록 강화.
+- 일반·전문 리포트 각각 첫 항목에서 번아웃/수면 범위 문구를 검증. 소스/테스트 커밋 `1aa464f3de6c335b9e7eca6df0c30f4bd716a76d`.
+- 질문·선택지·점수·근거 ID·안전 분기 불변. 새 CI 결과 확인 중. APK 패키징·실기기 QA 미실시.
