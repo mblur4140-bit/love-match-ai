@@ -412,6 +412,26 @@ class DraftTrialNarrativeStructureTest {
     }
 
 
+
+    @Test fun traumaAndMoodNarrativesCoverRemainingQuestionEvidence() {
+        val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
+        val traumaSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(trauma, "HIGH")))
+        val traumaMapped = traumaSections.flatMap { it.evidenceIds }.toSet()
+        val traumaMissing = trauma.questions.map { it.id }.toSet() - traumaMapped
+        assertTrue("route=130 unmapped question IDs: $traumaMissing", traumaMissing.isEmpty())
+
+        val multi = DraftAssessmentBank.tests.single { it.route == 131 }
+        val evidence = requireNotNull(DraftTrialEvidence.read(profileFixture(multi, "HIGH")))
+        val bipolar = TrialNarrative131.generate(evidence)
+        val bipolarIds = multi.questions.map { it.id }.filter { it.startsWith("BIP-") }.toSet()
+        val bipolarMissing = bipolarIds - bipolar.flatMap { it.evidenceIds }.toSet()
+        assertTrue("BIP unmapped question IDs: $bipolarMissing", bipolarMissing.isEmpty())
+        val bpd = TrialNarrative132.generate(evidence)
+        val bpdIds = multi.questions.map { it.id }.filter { it.startsWith("BPD-") }.toSet()
+        val bpdMissing = bpdIds - bpd.flatMap { it.evidenceIds }.toSet()
+        assertTrue("BPD unmapped question IDs: $bpdMissing", bpdMissing.isEmpty())
+    }
+
     @Test fun selfEsteemNarrativeCoversJudgmentAndGrowthBelief() {
         val bank = DraftAssessmentBank.tests.single { it.route == 123 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
