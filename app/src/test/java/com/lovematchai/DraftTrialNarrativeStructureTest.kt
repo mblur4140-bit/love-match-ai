@@ -138,7 +138,7 @@ class DraftTrialNarrativeStructureTest {
             "응답", "답변", "문항", "자기보고", "보고되었습니다", "보고했습니다",
             "보고된", "기록되어", "기록된 역할", "이번 기록", "기록에서",
             "별도 맥락 질문", "현재 지표", "이 검사는", "검사에서", "이번 결과",
-            "선택한 방법", "표시되었습니다", "표시되어", "시험판", "직접 측정", "측정해야 합니다", "측정하지 않았습니다", "여기서 측정", "별도 측정", "이 결과만으로", "이 결과가", "이 결과는", "이 내용만으로"
+            "선택한 방법", "표시되었습니다", "표시되어", "시험판", "직접 측정", "측정해야 합니다", "측정하지 않았습니다", "여기서 측정", "별도 측정", "별도로 묻는 것이 정확합니다", "기기로 측정한", "실제 원인을 판정하지 않습니다", "직접 확인하는 편이 더 정확합니다", "생각의 실제 내용이나 원인은 아직 확인하지 않았습니다", "별도 확인이 필요합니다", "이 결과만으로", "이 결과가", "이 결과는", "이 내용만으로"
         )
         for (route in 119..135) {
             val bank = DraftAssessmentBank.tests.single { it.route == route }
@@ -383,6 +383,31 @@ class DraftTrialNarrativeStructureTest {
 
 
 
+
+
+    @Test fun stressBurnoutAndSleepNarrativesCoverAdditionalQuestionDimensions() {
+        val stress = DraftAssessmentBank.tests.single { it.route == 124 }
+        val stressSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(stress, "HIGH")))
+        assertTrue(stressSections[0].evidenceIds.containsAll(listOf("STR-07", "STR-17")))
+        assertTrue(stressSections[3].evidenceIds.contains("STR-08"))
+
+        val burnout = DraftAssessmentBank.tests.single { it.route == 125 }
+        val burnoutSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(burnout, "HIGH")))
+        assertTrue(burnoutSections[5].evidenceIds.containsAll(listOf("BO-13", "BO-19", "BO-20")))
+
+        val sleep = DraftAssessmentBank.tests.single { it.route == 126 }
+        val sleepSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(sleep, "HIGH")))
+        assertTrue(sleepSections[0].evidenceIds.contains("SL-04"))
+        assertTrue(sleepSections[3].evidenceIds.contains("SL-07"))
+        assertTrue(sleepSections[4].evidenceIds.containsAll(listOf("SL-10", "SL-12")))
+
+        val text = stressSections.flatMap { it.paragraphs }.joinToString(" ") +
+            burnoutSections.flatMap { it.paragraphs }.joinToString(" ") +
+            sleepSections.flatMap { it.paragraphs }.joinToString(" ")
+        assertTrue(text.contains("우선순위를 정하고 한 번에 하나씩 처리"))
+        assertTrue(text.contains("간단한 판단이나 순서 정리"))
+        assertTrue(text.contains("이른 아침에 깬 뒤 다시 잠들기 어려운지"))
+    }
 
     @Test fun anxietyNarrativeIncludesRestlessnessHypervigilanceAndSleepCarryover() {
         val bank = DraftAssessmentBank.tests.single { it.route == 119 }
