@@ -25976,3 +25976,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경: 저장된 정확 선택지를 읽는 `selected` 조회를 추가했다. TR-00이 '예'일 때만 기존 외상 관련 고/저/혼합 서사를 적용한다. '아니오' 또는 미확정이면 7개 항목 모두 사건 맥락과 증상 반응을 연결하지 않는 중립 안내로 대체한다. TR-00은 점수에 합산하지 않고 근거 라벨로만 남긴다.
 - 테스트: fixture에 contextOverrides를 추가하고 '예'는 외상 서사를 유지하며 '아니오'·'판단하기 어렵다'는 외상 특이 서술을 적용하지 않는 회귀 테스트를 추가했다.
 - 결과 commits: evidence helper `85588b78fcb27604f5d81c28844e0b58d74aeb35`, fixture/test `1acf3ca766c22f3c3c311fcb257996408d54a62e`, narrative gate `90dafd0a99f823dbf7eb17459c903bb7d0c6dd43`. 정확 SHA CI 대기. APK 미빌드.
+
+
+## 2026-12-30T02:07:09.481+09:00 KST — 음주 안전 분기 기존 회귀 테스트 문구 호환 수정 (ChatGPT)
+- CI 52570509662에서 714개 테스트 중 `alcoholAndEatingSafetyAnswersAreSeparatedFromScoresAndShownInTheirOwnNarrative` 1건 실패를 확인했다. 안전 분기 의미는 유지됐지만 기존 회귀 테스트가 확인하는 정확 문구에서 '안전' 단어가 누락됐다.
+- 변경: 127번 안전 확인 문구를 기존 계약과 동일한 `음주 관련 안전 우려 경험`으로 복원했다. 다른 문장·분기·안전 처리에는 변경 없음.
+- 수정 commit `c1bfad614dd41dd6d5559e8abbff48bec2bf424d`. 후속 정확 SHA CI 대기. APK 미빌드.
