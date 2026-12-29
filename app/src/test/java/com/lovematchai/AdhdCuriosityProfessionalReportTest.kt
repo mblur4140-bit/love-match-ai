@@ -211,6 +211,51 @@ class AdhdCuriosityProfessionalReportTest {
         }
     }
 
+    @Test fun narrativeExplainsDivergentMemoryEvidenceWithoutReplacingOriginalScores() {
+        fun rows(s: Map<String, Int>, vararg extra: Pair<Facet, Int>) =
+            requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(s, life(*extra)))
+        val conflicting = rows(profile(), Facet.BELONGINGS to 3, Facet.SCHEDULE to 0)
+        val q4 = conflicting[3].body
+        assertTrue(q4.contains("일정 기억 한 장면은 3/4"))
+        assertTrue(q4.contains("일정·약속 기억 실수 0%"))
+        assertTrue(q4.contains("방향이 다릅니다"))
+        assertTrue(q4.contains("같은 측정이 아닙니다"))
+        val reverse = rows(uniform(0), Facet.BELONGINGS to 3, Facet.SCHEDULE to 3)[3].body
+        assertTrue(reverse.contains("일정 기억 한 장면은 0/4"))
+        assertTrue(reverse.contains("일정·약속 기억 실수 100%"))
+        assertTrue(reverse.contains("물건 위치·준비 실수의 방향이 다릅니다"))
+        assertTrue(reverse.contains("일정·약속 지표는 방향이 다릅니다"))
+        val consistent = rows(profile(), Facet.BELONGINGS to 3, Facet.SCHEDULE to 3)[3].body
+        assertFalse(consistent.contains("방향이 다릅니다"))
+        val missing = rows(profile(), Facet.BELONGINGS to 3)[3].body
+        assertFalse(missing.contains("보강 일정·약속 지표는 방향이 다릅니다"))
+    }
+
+    @Test fun supplementedNarrativeAddsDistinctScenesAndCompactResourceSynthesis() {
+        val lifeAnswers = life(Facet.DELAY to 3, Facet.URGENCY to 3, Facet.DESIRE to 3, Facet.INITIATION to 0,
+            Facet.INTEREST to 3, Facet.ROUTINE to 0, Facet.EXTERNAL to 3, Facet.INTERNAL to 0,
+            Facet.BELONGINGS to 3, Facet.SCHEDULE to 0, Facet.RESUME to 2, Facet.COMPLETION to 3,
+            Facet.IMPACT to 2, Facet.MOOD to 1, Facet.SLEEP to 2, Facet.STRUCTURE to 3)
+        val rows = requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(profile(), lifeAnswers))
+        assertTrue(rows[0].paragraphs.first().contains("집중 유지 65%"))
+        assertTrue(rows[0].paragraphs.first().contains("즉각 반응 조절 25%"))
+        assertTrue(rows[2].body.contains("끝이 잘 보이지 않는 서류 작업"))
+        assertTrue(rows[4].body.contains("읽던 줄을 다시 찾아야"))
+        assertTrue(rows[5].body.contains("의욕은 목적지를 정하는 나침반"))
+        assertFalse(rows[5].body.contains("마감"))
+        assertTrue(rows[6].body.contains("중단 후 복귀 67%"))
+        assertTrue(rows[6].body.contains("마무리 행동 100%"))
+        assertTrue(rows[6].body.contains("구조화 환경 활용 100%"))
+        assertTrue(rows[6].body.contains("어린 시절"))
+        assertFalse(rows[6].body.contains("관심 활동 집중 유지"))
+        assertFalse(rows[6].body.contains("활동 조절 25%"))
+        assertFalse(rows[6].body.contains("해내고 싶은 마음과 첫 행동은 엇갈리지만"))
+        assertEquals(1, rows[6].paragraphs.count { it.contains("어린 시절") })
+        // The same question order and unaffected Q2 baseline are retained without length gates.
+        assertEquals(requireNotNull(AdhdCuriosityProfessionalReport.fromVerifiedSignals(profile())).map { it.questionId },
+            rows.map { it.questionId })
+    }
+
     @Test fun exportSupplementedProfessionalFixture() {
         val extra = life(Facet.DELAY to 3, Facet.URGENCY to 3, Facet.DESIRE to 3, Facet.INITIATION to 0,
             Facet.INTEREST to 3, Facet.ROUTINE to 0, Facet.EXTERNAL to 3, Facet.INTERNAL to 0,

@@ -68,12 +68,12 @@ internal object AdhdCuriosityProfessionalReport {
         val difficult = domains.filter { it.pattern == Pattern.DIFFICULT }
         val easy = domains.filter { it.pattern == Pattern.EASY }
         val q1Lead = when {
-            difficult.isNotEmpty() -> "ADHD와 관련해 살펴볼 만한 생활 어려움이 반복적으로 나타납니다. 특히 ${difficult.joinToString("·") { it.label }}에 해당하는 여러 장면에서 부담스러운 선택이 이어졌습니다. 다만 이 결과만으로 ADHD 여부를 판단할 수는 없습니다."
+            difficult.isNotEmpty() -> "당신은 ADHD와 겹칠 수 있는 생활 특징 중 ${difficult.joinToString("·") { it.label }}에서 반복적인 어려움을 겪는 편입니다. ${difficult.joinToString(" · ") { it.labelPercent }}${if (easy.isNotEmpty()) "로 나타났습니다. 반면 상대적으로 수월한 영역은 ${easy.joinToString(" · ") { it.labelPercent }}입니다." else "로 나타났습니다."} ADHD 여부를 이 점수만으로 판단할 수는 없습니다."
             easy.size == domains.size -> "현재의 생활 응답에서는 주의나 행동을 조절하는 어려움이 전반적으로 낮게 나타납니다. 그렇지만 낮은 점수만으로 ADHD가 없다고 확정할 수는 없습니다."
             else -> "매번 같은 어려움이 나타나기보다는 일의 종류나 상황에 따라 차이가 있는 편입니다. 일부 장면에서 ADHD와 겹치는 경험이 나타날 수 있지만, 이 결과만으로 ADHD 여부를 판단할 수는 없습니다."
         }
         val q1Scene = when {
-            difficult.isNotEmpty() && easy.isNotEmpty() -> "모든 일이 어렵다는 뜻은 아닙니다. ${easy.joinToString("·") { it.label }}에서는 비교적 수월하게 선택한 장면이 많습니다. 어려운 부분과 잘 이어 가는 부분이 한 사람 안에 같이 존재합니다."
+            difficult.isNotEmpty() && easy.isNotEmpty() -> "한 사람 안에서도 어떤 생활 영역은 힘들고 다른 영역은 수월할 수 있습니다. 집중력, 기억, 움직임이나 행동 조절을 모두 하나의 문제로 묶는 대신, 반복적으로 어려움을 느끼는 순간과 비교적 잘 다루는 순간을 구별하는 것이 중요합니다."
             difficult.isNotEmpty() -> "하루가 복잡할 때 어려운 순간이 이어진다면 어느 과정에서 일이 멈추는지 따로 살펴보세요. 할 일을 정하는 순간, 시작하는 순간, 끝내는 순간은 서로 다른 과정입니다."
             easy.size == domains.size -> "읽고 듣는 일부터 필요한 정보를 챙기고 다음 일로 넘어가는 과정까지 비교적 수월한 장면이 많습니다. 현재 자신의 리듬을 만드는 데 도움이 되는 조건도 함께 기억해 두면 좋겠습니다."
             else -> "어떤 날은 일을 끝까지 이어 가기 쉽고 다른 날은 같은 일이 유난히 버거울 수 있습니다. 그 차이가 어떤 상황에서 생기는지를 찾는 것이 한 가지 큰 이름으로 자신을 설명하는 것보다 도움이 됩니다."
@@ -103,7 +103,7 @@ internal object AdhdCuriosityProfessionalReport {
         }
         val q2Insight = "${start.evidence}. 마무리는 별개의 두 장면에서 반복 부담 ${finish.high}개, 수월한 선택 ${finish.low}개, 조건별 선택 ${finish.conditional}개였습니다. 시작을 미루는 것과 끝내지 못하는 것을 구분하면 어떤 순간에 도움이 필요한지 더 명확해집니다."
         val q3Lead = when {
-            focus.conditional > 0 -> "집중이 언제나 같은 수준은 아닌 모습이 드러납니다. 주의 유지 다섯 장면 중 ${focus.conditional}개에서 흥미나 과제 방식에 따라 집중이 달라지는 응답을 골랐습니다."
+            focus.conditional > 0 -> "당신의 집중은 모든 과제에서 같은 모습으로 나타나지 않습니다. 주의 유지 다섯 장면 중 ${focus.conditional}개에서는 흥미나 과제 방식에 따라 달라지는 특징이 나타납니다."
             routine.high > 0 -> "특히 반복되거나 오래 이어지는 일을 붙잡는 데에 부담스러운 선택이 나타납니다. 단조로운 일에서 집중이 어렵다고 좋아하는 일에서도 반드시 같은 어려움이 생기는 것은 아닙니다."
             focus.pattern == Pattern.EASY -> "현재 주의 유지 장면에서는 집중을 비교적 수월하게 이어 가는 응답이 많습니다. 좋아하는 일과 다른 일의 차이가 크다는 근거는 아직 확인되지 않습니다."
             else -> "과제마다 주의를 이어 가는 모습이 섞여 있습니다. 흥미가 집중에 미치는 영향이나 좋아하는 일에 얼마나 오래 몰입하는지는 이 자료만으로 명확하지 않습니다."
@@ -112,11 +112,16 @@ internal object AdhdCuriosityProfessionalReport {
             "관심 있는 영상이나 취미는 다음 내용을 자연스럽게 궁금해할 수 있지만, 같은 내용을 반복하는 서류 작업에서는 다음 단계가 잘 보이지 않을 수 있습니다. 이런 장면에서 목표를 작게 나누거나 중간에 진행한 분량을 확인해 보는 것이 한 가지 선택입니다."
             else "책 읽기나 취미와 반복 작업을 각각 해 볼 때 시작부터 끝까지 집중이 이어지는 조건이 같은지 살펴보세요. 재미, 시간, 주변 자극을 따로 기록하면 자신에게 맞는 조건을 구체적으로 구별할 수 있습니다."
         val q3Insight = "반복·장시간 과제 두 장면에서 부담스러운 선택 ${routine.high}개, 수월한 선택 ${routine.low}개, 조건별 선택 ${routine.conditional}개였습니다. 좋아하는 일에서 실제 몇 시간씩 몰입하는지, 단조로운 일과 집중 시간이 얼마나 다른지는 직접 측정하지 않았습니다."
-        val q4Lead = when (memory.pattern) {
+        val q4Lead = when {
+            belongings.high == belongings.values.size && schedule.high == 1 -> "물건을 챙기는 일과 약속·일정을 기억하는 일 모두 부담이 나타납니다. 물건의 위치를 확인하는 순간과 정해 둔 시간을 떠올리는 순간은 서로 다른 기억 과정입니다."
+            belongings.high == belongings.values.size && schedule.low == 1 -> "물건을 챙기는 데는 어려움이 반복되지만 일정 기억은 상대적으로 수월한 장면이 있습니다. 무엇을 어디에 두었는지 떠올리는 일과 약속 시간을 기억하는 일은 구별됩니다."
+            belongings.low == belongings.values.size && schedule.high == 1 -> "물건을 챙기는 두 장면은 수월하지만 일정을 기억하는 한 장면에는 부담이 나타납니다. 물건보다 시간이나 해야 할 일을 기억하는 과정에 주목할 만합니다."
+            else -> when (memory.pattern) {
             Pattern.DIFFICULT -> "필요한 물건과 할 일을 챙기거나 중단된 일을 다시 이어 갈 때 확인할 것이 많아지는 편입니다. 기억을 붙들어 두는 과정에서 반복적인 부담이 나타납니다."
             Pattern.EASY -> "현재 자료에서는 물건을 챙기고 할 일을 기억하는 상황이 비교적 수월합니다. 일정이나 물건을 반복해서 잊는다고 단정할 근거는 없습니다."
             Pattern.CONDITIONAL -> "일이 겹치거나 흐름이 끊길 때 정리와 기억이 흔들릴 수 있는 모습입니다. 여유가 있는 상황과 급하게 처리할 때의 차이를 구별해 볼 만합니다."
-            Pattern.MIXED -> "물건을 챙기는 일과 할 일을 기억하는 일에서 서로 다른 모습이 나타날 수 있습니다. 익숙한 상황에서는 수월하지만 중간에 일이 바뀌면 다시 확인할 수도 있습니다."
+            Pattern.MIXED -> "물건을 챙기는 일과 할 일을 기억하는 경험이 일정하지 않습니다. 수월한 장면과 어려운 장면을 구별하면, 기억 전체보다 어떤 생활 조건에서 부담이 생기는지 이해하기 좋습니다."
+            }
         }
         val q4Scene = when {
             belongings.high > 0 -> "예를 들어 외출 전에 열쇠나 지갑을 챙겼는지 한 번 더 확인해야 할 수 있습니다. 출입문 근처에 필요한 물건의 자리를 정하거나 외출 목록을 두는 것은 기억 부담을 줄이기 위한 방법입니다."
@@ -147,7 +152,7 @@ internal object AdhdCuriosityProfessionalReport {
             start.pattern == Pattern.EASY && focus.pattern == Pattern.DIFFICULT -> "첫 페이지는 바로 펼쳐도 긴 내용을 따라가다 흐름이 끊길 수 있습니다. 해야 할 분량을 나누고 다시 시작할 지점을 남겨 두면 어떤 방식이 자신에게 맞는지 확인할 수 있습니다."
             else -> "일을 하기 전 마음이 어떤지와 실제로 어느 단계에서 어려움이 생기는지를 나누어 돌아보세요. 머릿속 계획을 행동으로 옮기는 순간에 필요한 도움과 하던 일을 유지하는 데 필요한 도움은 다를 수 있습니다."
         }
-        val q6Insight = "착수 세 장면의 반복 부담은 ${start.high}개, 수월한 선택은 ${start.low}개입니다. 주의 유지 다섯 장면은 각각 ${focus.high}개와 ${focus.low}개입니다. 의욕이나 게으름을 직접 평가한 자료는 아니므로 자신을 그런 말로 단정하지 않는 것이 좋겠습니다."
+        val q6Insight = "착수 세 장면의 반복 부담은 ${start.high}개, 수월한 선택은 ${start.low}개입니다. 주의 유지 다섯 장면에서는 반복 부담 ${focus.high}개, 비교적 수월 ${focus.low}개, 조건별 선택 ${focus.conditional}개입니다. 의욕이나 게으름을 직접 평가한 자료는 아니므로 자신을 그런 말로 단정하지 않는 것이 좋겠습니다."
         val q7Core = when {
             start.pattern == Pattern.DIFFICULT && finish.pattern == Pattern.EASY ->
                 "당신의 결과에서 특히 눈에 띄는 것은 첫발을 떼기까지의 부담과 시작한 일을 마무리하는 수월함이 함께 나타난다는 점입니다. 해야 할 일을 해내는 힘과 일을 시작하게 만드는 조건은 별개입니다."
@@ -178,6 +183,6 @@ internal object AdhdCuriosityProfessionalReport {
                 "이 소견은 30개 생활 응답에서 자동 생성한 자기이해 자료입니다. ADHD 진단은 어린 시절의 어려움, 지속 기간, 집·학교·직장 등 여러 환경에서의 생활 영향과 함께 판단합니다. 수면 문제, 스트레스, 불안이나 우울 등도 비슷한 어려움을 일으킬 수 있습니다. 생활에 반복적으로 지장이 있으면 구체적인 경험을 정리해 정신건강 전문가와 상담하세요."))
         )
         val findings = AdhdLifeContextBank.analyze(lifeAnswers).orEmpty()
-        return AdhdLifeContextNarrative.enrich(base, findings)
+        return AdhdLifeContextNarrative.enrich(base, findings, belongings.values, schedule.values.single())
     }
 }
