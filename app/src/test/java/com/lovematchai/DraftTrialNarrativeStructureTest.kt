@@ -451,6 +451,34 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(socialSections[2].paragraphs.joinToString(" ").contains("질문하거나 부탁하고 반대 의견을 말할 때"))
     }
 
+
+    @Test fun alcoholEatingAndPanicNarrativesMapEveryQuestionToEvidence() {
+        for (route in listOf(127, 128, 129)) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+            val mapped = sections.flatMap { it.evidenceIds }.toSet()
+            val missing = bank.questions.map { it.id }.toSet() - mapped
+            assertTrue("route=$route unmapped question IDs: $missing", missing.isEmpty())
+        }
+        val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
+        val alcoholSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "HIGH")))
+        assertTrue(alcoholSections[1].evidenceIds.containsAll(listOf("ALC-07", "ALC-14")))
+        assertTrue(alcoholSections[3].evidenceIds.contains("ALC-04"))
+        assertTrue(alcoholSections[5].evidenceIds.contains("ALC-19"))
+
+        val eating = DraftAssessmentBank.tests.single { it.route == 128 }
+        val eatingSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(eating, "HIGH")))
+        assertTrue(eatingSections[0].evidenceIds.containsAll(listOf("ATE-11", "ATE-19")))
+        assertTrue(eatingSections[2].evidenceIds.containsAll(listOf("ATE-01", "ATE-02", "ATE-03", "ATE-17")))
+        assertTrue(eatingSections[5].evidenceIds.contains("ATE-18"))
+
+        val panic = DraftAssessmentBank.tests.single { it.route == 129 }
+        val panicSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(panic, "HIGH")))
+        assertTrue(panicSections[0].evidenceIds.contains("PAN-04"))
+        assertTrue(panicSections[4].evidenceIds.containsAll(listOf("PAN-10", "PAN-11", "PAN-22", "PAN-23")))
+        assertTrue(panicSections[6].evidenceIds.containsAll(listOf("PAN-13", "PAN-15")))
+    }
+
     @Test fun ocdNarrativeConnectsIntrusionResponsibilityAndTimeBurden() {
         val bank = DraftAssessmentBank.tests.single { it.route == 120 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
