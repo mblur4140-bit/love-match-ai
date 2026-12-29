@@ -26585,3 +26585,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI #4807 실패 원인을 반영해 `DraftTrialNarrativeStructureTest.directDiagnosisQuestionsStateScopeInBothReportModes`를 HIGH·LOW·MIXED 각 프로필을 모두 생성해 확인하도록 강화.
 - 일반·전문 리포트 각각 첫 항목에서 번아웃/수면 범위 문구를 검증. 소스/테스트 커밋 `1aa464f3de6c335b9e7eca6df0c30f4bd716a76d`.
 - 질문·선택지·점수·근거 ID·안전 분기 불변. 새 CI 결과 확인 중. APK 패키징·실기기 QA 미실시.
+
+
+## 2026-12-30 — Mixed-profile first-paragraph assertion
+- CI #4819 completed with 758 tests and one failure: `mixedFirstAnswersIdentifyContrastingEvidenceRatherThanOnlyListingPossibilities` at the assertion requiring the mixed-evidence lead to start the paragraph.
+- The first paragraph can now correctly begin with the shared scope/disclaimer sentence before presenting the contrasting mixed-profile evidence. The regression assertion was narrowed to require the mixed-evidence lead to be present in that paragraph, rather than requiring it to be the opening text.
+- No question wording, answer choices, scoring rules, evidence IDs, or safety branches were changed. No APK was packaged.
