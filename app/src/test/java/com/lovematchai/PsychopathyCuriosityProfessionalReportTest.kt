@@ -140,7 +140,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[4].paragraphs.first().startsWith("눈앞의 이익과 장기 신뢰가 맞서는 장면은"))
         assertTrue(a[4].paragraphs.first().contains("사실과 다른 말 100% · 거짓말 뒤 불편함 0%"))
         assertTrue(a[4].paragraphs[1].contains("예약을 바꾸거나 맡은 일을 제때 끝내기 어려워졌을 때"))
-        assertTrue(a[4].paragraphs[2].contains("당장의 이익을 택한 장면이 곧 사실과 다른 말을 했다는 뜻은 아닙니다"))
+        assertTrue(a[4].paragraphs[2].contains("눈앞의 이익을 택한 것만으로 거짓말을 단정할 수는 없습니다"))
         assertTrue(a[5].paragraphs.first().startsWith("다른 입장이나 곤란한 상대를 마주한 장면은"))
         assertTrue(a[5].paragraphs.first().contains("상대 관점 살피기 100% · 감정 직접 확인 0%"))
         assertTrue(a[5].paragraphs[1].contains("회의에서 동료가 말수가 줄었을 때"))
