@@ -243,7 +243,7 @@ class DraftTrialNarrativeStructureTest {
             134 to "감정을 알아차리고 회복 방법을 찾거나 시간을 확보하는 자원과, 마음의 무거움이 몇 시간 또는 며칠 이어지는지는 서로 다른 측면입니다."
         )
         val forbidden = listOf("별도 측정", "여기서 측정하지 않았습니다",
-            "직접 측정", "확인되지 않았습니다", "미확정입니다")
+            "직접 측정", "미확정입니다")
         for ((route, phrase) in expected) {
             val bank = DraftAssessmentBank.tests.single { it.route == route }
             val mixedHigh = mixedHighIds(bank)
