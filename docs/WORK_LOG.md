@@ -25961,3 +25961,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 52570027053에서 `TrialNarrative122.kt`의 `$contextLabel에서는` 및 `$contextLabel에서`가 Kotlin 변수명으로 해석되어 컴파일 실패한 것을 확인했다.
 - 변경: 조사 앞의 지역 변수 보간을 `${contextLabel}에서는`, `${contextLabel}에서`로 명시했다. 서사 내용·분기·근거·범위는 변경하지 않았다.
 - 수정 commit `40f999cae9dd8bd869220681d41366b01a50825d`. 후속 정확 SHA CI 대기. APK 미빌드.
+
+
+## 2026-12-30T02:05:13 KST — 123 자존감·124 스트레스 실제 출력 보강 문단 추가
+- 작업자 ChatGPT. 기준 HEAD `f521d157998e7155aa2bd32bdc605a581cc162f4`. 변경 경로 `app/src/main/java/com/lovematchai/TrialNarrative123.kt`, `app/src/main/java/com/lovematchai/TrialNarrative124.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: CI 합성 원문에서 두 검사 모두 Q1~Q7 항목이 대체로 110~200자에 머물러 권장 분량보다 짧았음.
+- 변경 내용: 기존 HIGH/LOW/MIXED 세 분기와 문항 근거를 보존하면서 각 분기에 검사 특성에 맞는 독립 생활 장면·해석 한계·실행 가능한 구분점을 추가. 123은 자기 가치·비판·인정·자기효능감·자기비판·비교를, 124는 요구와 자원·생활 영향·지원·휴식·변화 적응·회복 조건을 구체화했다. 123~126 대체 초안의 내용은 실제 부족한 항목에만 선택적으로 참고.
+- 검증 상태: 커밋 후 CI 및 실제 생성 문단 길이/분기 검수 대기. 운영 리포트·채점·보관함·광고·NBTI/ADHD 승인 자료 변경 없음. APK 미빌드.
