@@ -44,7 +44,7 @@ class DraftTrialNarrativeStructureTest {
     }
 
 
-    private fun profileFixture(test: DraftTest, profile: String, positiveSafety: Boolean = false): ArchivedAssessmentReport {
+    private fun profileFixture(test: DraftTest, profile: String, positiveSafety: Boolean = false, mixedHighIds: Set<String> = emptySet()): ArchivedAssessmentReport {
         val rows = test.questions.mapIndexed { index, q ->
             val rule = DraftAssessmentEngine.ruleFor(test, q)
             val scored = rule.options.filter { it.score != null }
@@ -56,7 +56,11 @@ class DraftTrialNarrativeStructureTest {
                 val highRaw = when (profile) {
                     "HIGH" -> rule.polarity != DraftScorePolarity.REVERSE
                     "LOW" -> rule.polarity == DraftScorePolarity.REVERSE
-                    else -> (index % 2 == 0) != (rule.polarity == DraftScorePolarity.REVERSE)
+                    else -> if (q.id in mixedHighIds) {
+                        rule.polarity != DraftScorePolarity.REVERSE
+                    } else {
+                        rule.polarity == DraftScorePolarity.REVERSE
+                    }
                 }
                 if (highRaw) scored.maxBy { it.score!! } else scored.minBy { it.score!! }
             }
@@ -74,11 +78,26 @@ class DraftTrialNarrativeStructureTest {
             answerEvidence = rows, selectedContext = test.contextOptions.firstOrNull())
     }
 
+    private fun mixedHighIds(test: DraftTest): Set<String> {
+        val groups = requireNotNull(DraftTrialNarratives.generate(profileFixture(test, "HIGH")))
+            .map { it.evidenceIds }
+        val ids = test.questions.map { it.id }
+        for (bit in 0 until 31) {
+            val candidate = ids.filter { ((it.hashCode() ushr bit) and 1) == 0 }.toSet()
+            if (groups.all { group ->
+                    group.any(candidate::contains) && group.any { it !in candidate }
+                }) return candidate
+        }
+        error("route=${test.route} has no deterministic mixed profile across all narrative evidence groups")
+    }
+
     @Test fun auditAllSeventeenRoutesAcrossHighLowAndMixedSyntheticSavedEvidence() {
         for (route in 119..135) {
             val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(bank)
             val outputs = listOf("HIGH", "LOW", "MIXED").associateWith { profile ->
-                requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, profile)))
+                requireNotNull(DraftTrialNarratives.generate(
+                    profileFixture(bank, profile, mixedHighIds = mixedHigh)))
             }
             for ((profile, sections) in outputs) {
                 assertEquals("route=$route profile=$profile", 7, sections.size)
