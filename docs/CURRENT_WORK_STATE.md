@@ -2524,3 +2524,9 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - 앱 페이지 137 → 외상 전문. 대형 모듈: 130 독립 서사. 작은 모듈: Q5 회피·활동 선택 LOW 본문, `app/src/main/java/com/lovematchai/TrialNarrative130.kt` 안전 문장 반복 2회→1회. 본문은 유지되는 일상 조건을 찾는 내용으로 수정하고 공통 실제 위험 회피/강제 노출 금지 안내와 TR-00 게이트 그대로 보존.
 - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 TR-00 확인 LOW Q5의 주의 문장 1회 및 강제 노출 금지 보존 assertion 2개 추가. 정적 문장 확인 완료; 새 Android CI 대기. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`에 변경 및 검증 상태 기록. 그 외 운영·문항·채점·저장·광고·승인 샘플 불변, APK/실기기 미실시.
 - NEXT ACTION: 최신 SHA CI/실제 출력 감사(132~135 신규 조합 포함) → 119~135 질문별 실측 그래프/보강 설문 연결 → 일반 126항목 검수. 기존 리포트 정식 전환 금지.
+
+
+## 2026-12-30 07:04:05 KST — CI #4798 실패 교정 및 재검증 대기
+- 기준 HEAD `a667af8deff066b3eacdad70fda4f901ed03fe3a`; 125·126 범위 문구 및 회귀 테스트 변경 커밋 `72a92c63bbb018648beec4c3a97478a4e6bb0e61`, `6927993693a9295fb1f486ed6605f62660643e9b`, `13aae709777c54098343cb7ffe730bd76b9e94b3`.
+- CI #4798은 두 테스트 실패. 원인은 125·126 범위 문구의 “응답” 메타 표현 및 일반 리포트 첫 단락 미노출. 문구를 직접화하고 첫 단락에 이동, 테스트 기대값 갱신.
+- 새 HEAD 기준 CI는 아직 확인 전. APK 미패키징, 실기기 미검증. 다음: 새 CI 확인 후 실제 21개 검사 리포트 감사 재개.
