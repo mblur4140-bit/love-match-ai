@@ -26064,3 +26064,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - `DraftTrialNarrativeStructureTest.kt`: HIGH 합성 응답에서 Q1과 종합 소견의 마지막 문장이 동일하지 않고 새 종합 관찰 문장이 출력되는지 확인하는 회귀 테스트를 추가했다.
 - source commit: `bd895a904f3fc39371696b8a1d23bcead9d103bb`; test commit: `523e7628adfe42f12e4e34872c3808836e99791c`.
 - 검증 상태: 변경 SHA CI 대기. APK·실기기 검증 미실시. 기존 운영 리포트, NBTI·ADHD 승인 자료 및 샘플 원문 불변.
+
+
+## 2026-12-30 02:21:39.250 KST — 수면 종합 서사의 undefined 자리표시자 제거 (ChatGPT)
+- 119~135 실제 출력 로그의 길이·중복 검사에서 126번 MIXED 종합 소견의 두 번째 문단이 문자 그대로 `undefined`로 출력되는 결함을 확인했다.
+- `TrialNarrative126.kt`: 누락된 문단을 수면 기회 부족, 회복감 저하, 취침·기상 시각, 밤중 각성, 낮 졸림을 구분하는 생활 맥락으로 교체했다.
+- `DraftTrialNarrativeStructureTest.kt`: 126번 HIGH/LOW/MIXED 출력 어디에도 `undefined`가 나타나지 않고 MIXED 종합 소견에 새 문단이 포함되는지 검증하는 회귀 테스트를 추가했다.
+- source commit: `fe8bef0bde5bce857ab6fccbd25a0f46ec535a45`; test commit: `4249f0953b88a5fe5924fe2f56e8df15fa6af7c5`.
+- 검증 상태: 변경 SHA CI 대기. APK·실기기 검증 미실시. 기존 운영 리포트, NBTI·ADHD 승인 자료 및 샘플 원문 불변.
