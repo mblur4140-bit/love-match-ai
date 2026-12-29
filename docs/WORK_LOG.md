@@ -26036,3 +26036,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 52571481621에서 새 gate 테스트의 정상 '예' 분기 assertion이 실제 서사에 없는 예전 문구를 찾는 문제를 확인했다. '아니오'·미확정 gate 검증은 통과했다.
 - 변경: 정상 분기 확인 문자열을 현재 작성된 Q1 문장에 맞췄다. 테스트 범위와 운영 서사에는 변경 없음.
 - 수정 commit `af6d041e3f39e6a8e4e2a4090c0ee3460a6dea2f`. 후속 정확 SHA CI 대기.
+
+
+## 2026-12-30T02:16:38+09:00 KST — 133~135 전문 서술의 해석 경계·생활 맥락 보강 (ChatGPT)
+- 기준 HEAD: `c2b074dfe8662b088c78c03cce580e5a90391190`. 결과 source/test commit: `d4fa548acde752f2fd235a40e3999e713c182b57`.
+- 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative133.kt`, `TrialNarrative134.kt`, `TrialNarrative135.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`.
+- 133 감정 표현: 감정 인식·구체적 언어화·표현 시점·상대 반응 확인을 분리하고, 침묵이나 표현 지연의 이유를 근거 없이 단정하지 않도록 보강했다. 분노만의 직접 측정이 아니라는 한계와 약해 보일 두려움/상대가 알아주길 기대하는 정도의 미측정 경계를 유지했다.
+- 134 공감 능력: 관점 이해·정서적 반응·도움 행동·경계·회복을 분리했다. 비언어 단서가 상대의 속마음을 확정하지 않으며, 정서적 부담과 공감 전체를 동일시하지 않는 생활 맥락을 추가했다.
+- 135 자폐 스펙트럼 특성: 발달력과 여러 환경의 반복, 대화 차례·암묵적 의미·변화 적응·관심 몰입·감각 환경을 구체화했다. 관심의 깊이와 전환 곤란을 구분하고, 높은 점수의 진단화 및 낮은 점수의 완전 배제 모두 금지하는 경계를 명시했다.
+- 회귀 테스트: 133~135의 주제별 해석 경계 문구가 실제 생성 결과에 포함되는지 확인하는 `routes133To135KeepTheirDistinctInterpretiveBoundaries`를 추가했다. 기존 7항목·근거 ID·고/저/혼합 검증은 유지했다.
+- 검증: 기준 HEAD `c2b074d`의 CI #4687 / run `52572340277`는 completed/success, `:app:testDebugUnitTest` 로그에 `BUILD SUCCESSFUL` 확인. 이 성공은 새 변경 SHA의 검증이 아니다. 결과 HEAD `d4fa548`의 CI #4688 / run `52572856668`은 이 기록 시점 in_progress이며 성공으로 간주하지 않는다.
+- 범위: 137 내부 시험판의 133~135 전문 서사 및 구조 테스트만 변경. 기존 NBTI/ADHD 승인 샘플, 운영 리포트·질문·채점·저장·광고, 타 검사 데이터는 변경하지 않았다. APK 미빌드·실기기 검증 미실시.
