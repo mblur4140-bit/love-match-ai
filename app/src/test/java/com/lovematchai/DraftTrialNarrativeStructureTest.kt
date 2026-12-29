@@ -181,4 +181,26 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(eatingSafe.last().paragraphs.joinToString("\n").contains("구토·하제 사용·장시간 식사 제한"))
         assertEquals(eatingBase.dropLast(1).map { it.paragraphs }, eatingSafe.dropLast(1).map { it.paragraphs })
     }
+
+    @Test fun routes133To135KeepTheirDistinctInterpretiveBoundaries() {
+        val emotion = DraftAssessmentBank.tests.single { it.route == 133 }
+        val emotionText = requireNotNull(DraftTrialNarratives.generate(profileFixture(emotion, "HIGH")))
+            .joinToString("\n") { it.paragraphs.joinToString("\n") }
+        assertTrue(emotionText.contains("감정 인식, 구체적인 언어화, 표현 시점의 선택"))
+        assertTrue(emotionText.contains("침묵이 곧 상대가 알아주길 바란다는 뜻은 아닙니다"))
+
+        val empathy = DraftAssessmentBank.tests.single { it.route == 134 }
+        val empathyText = requireNotNull(DraftTrialNarratives.generate(profileFixture(empathy, "HIGH")))
+            .joinToString("\n") { it.paragraphs.joinToString("\n") }
+        assertTrue(empathyText.contains("표정과 말투는 이해를 돕는 단서이지 마음을 확정하는 증거는 아닙니다"))
+        assertTrue(empathyText.contains("공감은 관점 이해, 정서적 반응, 도움 행동, 경계 설정"))
+
+        val autism = DraftAssessmentBank.tests.single { it.route == 135 }
+        val autismText = requireNotNull(DraftTrialNarratives.generate(profileFixture(autism, "HIGH")))
+            .joinToString("\n") { it.paragraphs.joinToString("\n") }
+        assertTrue(autismText.contains("높은 점수만으로 진단할 수 없고"))
+        assertTrue(autismText.contains("관심의 깊이와 몰입을 멈추기 어려운 정도는 같은 정보가 아닙니다"))
+        assertTrue(autismText.contains("진단 여부와 별개로"))
+    }
+
 }
