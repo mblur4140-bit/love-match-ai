@@ -25470,3 +25470,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 해당 문구를 “조정·확인을 선택하는 경우가 많습니다”로 바꾸어 생활 속 행동 묘사로 정리. 측정값·분기·샘플 원문·운영 리포트 불변.
 - 기준 커밋: `178d2a804db0cd8368f9057fa4a5df69b01eae04`; 정확한 diff: 위 문구 1곳 교체.
 - 검증 상태: 변경 후 CI 대기. 이전 commit `178d2a804db0cd8368f9057fa4a5df69b01eae04`의 CI 진행 여부 미확인.
+
+
+## 2026-12-29 10:43:58.766 KST — 사이코패스 부분 생활 지표 안내의 메타 표현 정리 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative.Evidence.pair` 및 부분 지표 회귀 테스트.
+- 사용자 요청/이유: 검사 과정 메타 표현을 제거하는 회귀 점검에서 부분 지표 안내의 “유효 응답이 부족” 문구를 발견. 사용자에게는 수집 과정 대신 해석 가능한 생활 정보가 부족하다는 점을 자연스럽게 안내하도록 수정.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: “두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다”로 교체하고 부분 응답 fixture에서 해당 표현 및 기존 메타 문구 부재를 검증. 점수·지표·유효성 기준·샘플 원문 불변.
+- 기준 커밋: `fc667fc64c8317ed06296d34187944c2d44fc19a`; 정확한 diff: 부분 지표 안내 문장 1곳 교체 및 회귀 assertion 2개 추가.
+- 검증 상태: 변경 후 CI 대기.

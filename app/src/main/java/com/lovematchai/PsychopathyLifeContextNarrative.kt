@@ -20,7 +20,7 @@ internal object PsychopathyLifeContextNarrative {
                     Frequency.LOW -> "드물게 나타난"
                     Frequency.MIXED -> "장면마다 달랐던"
                 }
-                return "${valid.facet.label}은(는) 일상에서 ${frequency} 경험이 나타납니다 (${valid.evidence}). 두 번째 지표는 유효 응답이 부족하여 비교하지 않습니다."
+                return "${valid.facet.label}은(는) 일상에서 ${frequency} 경험이 나타납니다 (${valid.evidence}). 두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다."
             }
             val interpretation = when {
                 high(a) && high(b) -> hh
