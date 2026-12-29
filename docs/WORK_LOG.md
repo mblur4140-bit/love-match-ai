@@ -25982,3 +25982,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 52570509662에서 714개 테스트 중 `alcoholAndEatingSafetyAnswersAreSeparatedFromScoresAndShownInTheirOwnNarrative` 1건 실패를 확인했다. 안전 분기 의미는 유지됐지만 기존 회귀 테스트가 확인하는 정확 문구에서 '안전' 단어가 누락됐다.
 - 변경: 127번 안전 확인 문구를 기존 계약과 동일한 `음주 관련 안전 우려 경험`으로 복원했다. 다른 문장·분기·안전 처리에는 변경 없음.
 - 수정 commit `c1bfad614dd41dd6d5559e8abbff48bec2bf424d`. 후속 정확 SHA CI 대기. APK 미빌드.
+
+
+## 2026-12-30T02:08:02.573+09:00 KST — 137 공황 반응(129) 서사 확장 및 신체 증상 안전 경계 (ChatGPT)
+- 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative129.kt`.
+- Q1~Q7의 고/저/혼합 서사를 갑작스러운 신체·공포 반응, 통제 상실 우려, 심장 박동 해석과 확인, 재발 걱정과 실제 회피, 혼잡 장소·도움 접근, 신체 감각 확인, 이후 회복과 생활 영향으로 확장했다.
+- 걱정과 실제 회피, 신체 감각과 해석, 합리적인 건강 확인과 불안에 따른 반복 확인을 분리했다. PAN-16 촉발 맥락 및 PAN-17 최고조 시점은 비점수화 맥락으로 유지하고 추정하지 않는다. 신규·심한 흉통·호흡곤란·실신은 공황으로 단정하지 않고 즉시 의료 도움을 안내한다.
+- 결과 commit `51f1b9533d118844c7242f1bd79fd206af067706`. 정확 SHA CI 및 실제 생성 원문 재검수 대기. APK 미빌드.
