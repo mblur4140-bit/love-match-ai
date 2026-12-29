@@ -26023,3 +26023,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 정적 검토에서 `$subject은`이 한글 조사까지 변수명으로 해석될 수 있음을 확인했다.
 - 변경: 6개 기간 문구를 `${subject}은`으로 명시했다. 문장 의미와 기간 구분은 변경하지 않았다.
 - 수정 commit `03895dcecd253816a0a5bf25fb66c4da15be3ebf`. 후속 정확 SHA CI 대기.
+
+
+## 2026-12-30T02:13:07.597+09:00 KST — 137 정서·관계 패턴(132) 서사 확장 및 회복 맥락 분리 (ChatGPT)
+- 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative132.kt`.
+- Q1~Q7 고/저/혼합 서사를 관계 평가 변화, 감정 강도와 회복, 관계 불안과 거리, 즉각 행동과 후회, 자기 이미지·가치, 갈등 뒤 회복, 종합 패턴으로 확장했다. 감정 반응과 행동, 자기 이미지와 상대 평가, 후회와 실제 관계 손상을 구분한다.
+- BPD-25의 회복에 도움이 되는 방법은 비점수화 회복 맥락으로 명시하고 성격 특성 점수에 합산하지 않는다. 경계선 성격장애 진단이나 낙인 표현을 하지 않는다.
+- 결과 commit `25cc2925b1e46578665c6cd7f7e837ec215e289a`. 정확 SHA CI 및 실제 생성 원문 재검수 대기. APK 미빌드.
