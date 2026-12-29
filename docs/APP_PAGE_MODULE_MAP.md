@@ -817,3 +817,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 ### 2026-12-29 — 137 사이코패스 성향 실제 전문·생활 데이터 v1
 - 테스트검사(137) → 사이코패스 성향(116) → 검증된 보관 기록 전문 탭 → 독립 7항목/48 선택 보강 문항/16지표/4영역. `PsychopathyActualProfessionalReport`, `PsychopathyLifeContextSurvey`, `PsychopathyCuriosityProfessionalReport`, `PsychopathyLifeContextBank`, `PsychopathyLifeContextNarrative`. 기존 운영 검사 및 기록·채점·광고·가상 샘플·타검사 불변. §29 참고.
+
+
+### 2026-12-30 00:36:10 KST — 137 전문 질문별 응답 근거
+- 앱 페이지: 테스트검사(137) → 114/115/116 실제 전문 탭 → 각 Q1~6 첫 답변 아래 실측 참조. 대형 모듈: 질문별 분석 시각화. 세부: `TrialQuestionReference.kt` (표시 전용 모델·벡터), `NbtiCuriosityProfessionalReport.kt`, `AdhdCuriosityProfessionalReport.kt`, `PsychopathyCuriosityProfessionalReport.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt`, `TrialQuestionReferenceTest.kt`. 7번 기존 종합 유지. 116 실제 결과 및 보관함의 기존 기본 렌더링 불변; 137에서만 신규 그래프 노출. CI 대기.

@@ -25784,3 +25784,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-30 00:30:43 KST — 3개 테스트 전문 질문별 참조 그래프 착수 (ChatGPT)
 
 - 앱 페이지 137, 모듈 전문 시험판/질문별 시각 근거. 사용자 승인: 각 질문 그래프 보강 및 중복 점검. 기준 4458832e00a4841477207ed5525a797c70cba518, CI success. 변경: CURRENT_WORK_STATE/RESUME 첫 최신 포인터 앞 위 묶음 선언 삽입, WORK_LOG append. 코드·테스트 착수 전, APK 없음.
+
+
+## 2026-12-30 00:36:10 KST — 137 3개 전문 질문별 실측 참조 그래프 구현 (ChatGPT)
+
+- 앱 페이지: 137 NBTI/ADHD/사이코패스 전문, 공유 116 실제/보관 결과는 기본 인자를 유지. 세부: `TrialQuestionReference`, `TrialReferenceValue`, `TrialQuestionReferences`, 3개 검증된 생성기, 전용 패널 및 중복 호출 경로, 회귀 테스트. 사용자 승인: 질문별 시각화 보강. 변경 경로: `app/src/main/java/com/lovematchai/TrialQuestionReference.kt`, `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/main/java/com/lovematchai/AssessmentArchive.kt`, `app/src/test/java/com/lovematchai/TrialQuestionReferenceTest.kt`.
+- 기준 `113624e62cb714f044d071eef7d09d94f1709f95`; 결과 `fbc68346eacd58273d486eeac0ca523755652a70`. Q1~6 첫 답변 다음에 검증된 값·양극·개수·독립 응답 척도 그래프, 7번 종합 서술 유지. 보강 지표 완전 근거만, 기본/보강 척도 분리. 116 중복 호출 제거, 실제 화면/보관함 기본 표시 유지. 기존 7항목 문장, 문항·채점·샘플·기록·광고·타검사 보존. 신규 회귀 3개. 검증: 소스 커밋 및 정적 검사, CI 52553890658 queued. APK/실기기 미실시.
+
+## 2026-12-30 00:36:10 KST — 질문별 그래프 작업 상태 및 페이지 매핑 (ChatGPT)
+
+- 변경: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`. 기준 `fbc68346eacd58273d486eeac0ca523755652a70`; 정확 변경: 두 재개 문서 첫 최신 포인터 앞 위 묶음 상태 삽입, 페이지 매핑에 137 질문별 실측 참조 그래프 연결 추가, 두 로그 append. 검증 결과 미확정.
