@@ -25683,3 +25683,16 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `32cb5b7b33f6bfc79d85ea2bd8ca7d8fa7ac83c6`.
 - 결과 커밋: `9d27aa03d0c94d4e6930f4db84bfb9b32669d3bf`.
 - 검증 상태: 두 변경 파일 저장 확인. 전체 CI 및 APK·실기기 검증 대기.
+
+
+## 2026-12-29 14:35:46 KST — 137번 사이코패스 실제 검사 진입 시 샘플 리포트 강제 노출 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 테스트검사(137) → 사이코패스 성향 검사(116)
+- 대형 기능 모듈: 실제 검사 진입과 내부 샘플 미리보기 라우팅 분리
+- 작은 세부 모듈: `Theme2Routes.samplePreviewOnlyForRoute`, `LoveMatchApp`의 `REPORT_TEST`/ `PSYCHOPATHY_TEST` 분기, `Theme2RouteTest` 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/Theme2Design.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`, `app/src/test/java/com/lovematchai/theme2/Theme2RoutesTest.kt`
+- 사용자 요청/이유: 직전 APK에서 137번의 ‘실제 검사하기’를 눌러도 새 검사 대신 예전 샘플 리포트가 표시되는 문제를 해결.
+- 원인: `REPORT_TEST`가 내비게이션 이력에 있다는 사실만으로 `reportTestPreviewOnly`가 참이 되고, 이 값이 116번 실제 검사 화면에도 전달되어 `OneStageAssessmentScreen`의 샘플 전용 완료 상태를 강제로 활성화하고 있었다.
+- 변경 요약: 검사 라우트별 샘플 미리보기 정책을 분리했다. 116번 사이코패스 성향은 137번에서 진입할 때 실제 검사 시작 화면을 표시하고, 기존 NBTI·ADHD 및 Draft 내부 샘플 미리보기 동작은 유지한다. 회귀 테스트는 137번 진입 맥락에서 사이코패스만 샘플 미리보기가 꺼지고 NBTI·ADHD·Draft는 기존 샘플 미리보기 정책을 유지하는지 확인한다. 검사 문항·채점·저장·광고·리포트 본문 및 NBTI/ADHD 리포트는 수정하지 않음.
+- 기준 커밋: `7884782a986e4cd394ac72153517a7c5a82efd27`; 소스·테스트 결과 커밋: `295454699657c69b108a3373ed789d795dd46067`.
+- 검증 상태: GitHub 공식 브랜치에 3개 파일 커밋 및 ref 갱신 성공. 해당 SHA CI/단위 테스트는 실행 결과 확인 대기. APK 재빌드 및 실기기 UI 검증 전.
