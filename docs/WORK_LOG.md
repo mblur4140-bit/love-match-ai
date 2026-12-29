@@ -25410,3 +25410,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q6 assertion의 이전 기대 문구 “감정의 정확한 인식은 별개”를 현재 실제 출력에 존재하는 “감정을 정확히 읽는 능력 검사”로 정합화. 전문 리포트 본문·문항·점수·참고 샘플 원문은 변경하지 않음.
 - 기준 커밋: 98db86bd3940c679f7d636011c85185ae20b3704; 결과 커밋: 1caabea31430c0748157a91e036a1aff84d5f516.
 - 검증 상태: 수정 커밋 생성 완료. 이전 CI run 52425507702/job 162171903576 실패 원인은 이 Q6 assertion(테스트 58행)으로 확인. 수정 후 CI 미확인.
+
+
+## 2026-12-29 10:36:21.742 KST — 사이코패스 생활 보강 리포트의 메타 라벨 제거 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative.enrich` 및 `PsychopathyCuriosityProfessionalReportTest`.
+- 사용자 요청/이유: 참고 샘플과 실제 출력 대조를 계속 진행. 48개 생활 장면을 추가한 출력에서 3~6번의 근거 문단 앞에 “기존 응답:”이라는 메타 라벨이 붙어 독자에게 내부 생성 구조를 노출하고, 이미 답한 검사를 다시 설명하는 듯한 인상을 주는 점을 확인.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: 3~6번의 원래 근거 문단을 가공하거나 불필요한 접두어를 붙이지 않고 그대로 이어 붙이도록 수정. 지표 수치와 해석, 원래 근거 문단은 유지. 회귀 테스트에 메타 라벨 부재 및 각 항목의 기존 지표 근거 보존을 추가.
+- 기준 커밋: 6116269af8c295da04ba611ddbf40faeea3f811e; 서술 수정: 9e4e61be719fceddad0c60b72ea733ec038954c5; 테스트 수정: 1c3baba2e6fdcb6090a0283ddcb6aa84a781401b.
+- 검증 상태: 직전 CI run 52425958855/job 162173391242 성공(Build successful, 단위 테스트 단계 success). 이번 변경 커밋에 대한 CI는 미확인.
