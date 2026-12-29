@@ -12,7 +12,7 @@ internal object PsychopathyLifeContextNarrative {
         fun metrics(vararg facets: Facet): String? {
             val measured = facets.mapNotNull { findings[it] }.distinctBy { it.facet }
             if (measured.isEmpty()) return null
-            return "측정된 생활 지표는 ${measured.joinToString(" · ") { it.evidence }}입니다."
+            return "${measured.joinToString(" · ") { it.evidence }}로 나타났습니다."
         }
         fun pair(a: Facet, b: Facet, hh: String, hl: String, lh: String, ll: String, mixed: String): String? {
             val first = findings[a]
@@ -108,6 +108,13 @@ internal object PsychopathyLifeContextNarrative {
         revise(5,listOfNotNull(e.metrics(Facet.PERSPECTIVE, Facet.VERIFY), perspective),
             null,
             base[5].paragraphs.last())
+        val q1MetricFacets = when {
+            e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
+                listOf(Facet.RESONANCE, Facet.CARE, Facet.RESPONSIBILITY)
+            e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) ->
+                listOf(Facet.UNFAIR, Facet.CONSENT)
+            else -> emptyList()
+        }
         val q1extra = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
                 "일상에서는 정서 함께 느끼기는 드물지만 배려 행동과 책임 인정은 자주 나타납니다. 감정 체감과 상대에게 주는 실제 영향을 하나의 성격 이름으로 묶기보다 구분하는 것이 이 결과의 핵심입니다."
@@ -115,7 +122,11 @@ internal object PsychopathyLifeContextNarrative {
                 "상대가 부당한 부담을 지는 것을 알면서도 선택을 유지한 경험이 자주 나타나고 선택권 존중 행동은 드물게 나타납니다. 이 조합은 실제 공동 결정에서 상대의 의사와 부담을 확인하고 필요한 수정을 살펴볼 중요한 이유입니다."
             else -> null
         }
-        if (q1extra != null) rows[0] = base[0].copy(paragraphs = base[0].paragraphs + q1extra)
+        if (q1extra != null) {
+            val metricLead = e.metrics(*q1MetricFacets.toTypedArray())
+            val first = listOfNotNull(metricLead, base[0].paragraphs.first()).joinToString(" ")
+            rows[0] = base[0].copy(paragraphs = listOf(first) + base[0].paragraphs.drop(1) + q1extra)
+        }
         val q7MetricFacets = linkedSetOf<Facet>()
         val q7extra = buildList {
             // Cross-topic findings, only where evidence exists in all mentioned facets.
