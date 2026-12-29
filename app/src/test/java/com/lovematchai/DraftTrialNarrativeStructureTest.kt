@@ -133,14 +133,14 @@ class DraftTrialNarrativeStructureTest {
     }
 
 
-    @Test fun narrativesAvoidQuestionnaireMetaLanguageAcross122To135() {
+    @Test fun narrativesAvoidQuestionnaireMetaLanguageAcross119To135() {
         val forbidden = listOf(
             "응답", "답변", "문항", "자기보고", "보고되었습니다", "보고했습니다",
             "보고된", "기록되어", "기록된 역할", "이번 기록", "기록에서",
             "별도 맥락 질문", "현재 지표", "이 검사는", "이번 결과", "이 결과",
-            "선택한 방법", "표시되었습니다", "표시되어", "시험판"
+            "선택한 방법", "표시되었습니다", "표시되어", "시험판", "이 결과만으로", "이 결과가", "이 결과는", "이 내용만으로"
         )
-        for (route in 122..135) {
+        for (route in 119..135) {
             val bank = DraftAssessmentBank.tests.single { it.route == route }
             val mixedHigh = mixedHighIds(bank)
             for (profile in listOf("HIGH", "LOW", "MIXED")) {
