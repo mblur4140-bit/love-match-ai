@@ -146,6 +146,10 @@ class MoodCuriosityProfessionalReportTest {
             "LOW" to signals(default = 0),
             "MIXED" to signals(1 to 4, 2 to 1, 6 to 3, 12 to 4, 14 to 0, 15 to 3, 19 to 1)
         )
+        val outputs = profiles.map { (_, scores) ->
+            requireNotNull(MoodCuriosityProfessionalReport.generate(archive(scores))).items.map { it.paragraphs.joinToString("\n") }
+        }
+        assertEquals(3, outputs.distinct().size)
         val encoder = java.util.Base64.getEncoder()
         profiles.forEach { (kind, scores) ->
             val rows = requireNotNull(MoodCuriosityProfessionalReport.generate(archive(scores))).items

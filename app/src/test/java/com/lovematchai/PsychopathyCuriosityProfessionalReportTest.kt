@@ -324,7 +324,18 @@ class PsychopathyCuriosityProfessionalReportTest {
     }
 
     @Test fun exportHighLowMixedProfilesForCrossReview() {
-        val profiles = listOf("HIGH" to uniform(4), "LOW" to uniform(0), "MIXED" to profile())
+        val mixed = uniform(2).toMutableMap().apply {
+            listOf(8,9,10,11,12,13,14,30,31).forEach { this[id(it)] = 0 }
+            listOf(15,16,17,18,19,20,21,32,33).forEach { this[id(it)] = 4 }
+        }
+        val profiles = listOf("HIGH" to uniform(4), "LOW" to uniform(0), "MIXED" to mixed)
+        val outputs = profiles.map { (_, scores) ->
+            requireNotNull(PsychopathyCuriosityProfessionalReport.generate(archive(scores))).map { it.paragraphs.joinToString("\n") }
+        }
+        assertEquals(3, outputs.distinct().size)
+        val mixedRows = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(archive(mixed)))
+        assertTrue(mixedRows[0].paragraphs.joinToString(" ").contains("냉담성 관련 선택 100%"))
+        assertTrue(mixedRows[0].paragraphs.joinToString(" ").contains("물질·보상 지향 관련 선택 0%"))
         val encoder = java.util.Base64.getEncoder()
         profiles.forEach { (kind, scores) ->
             val rows = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(archive(scores)))

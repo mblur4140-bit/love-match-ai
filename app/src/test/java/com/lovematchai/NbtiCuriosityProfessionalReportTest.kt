@@ -348,6 +348,10 @@ class NbtiCuriosityProfessionalReportTest {
             "LOW" to signals(-1.0, -1.0, -1.0, -1.0),
             "MIXED" to signals(1.0, -1.0, 1.0, -1.0)
         )
+        val outputs = profiles.map { (_, scores) ->
+            requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(scores))).map { it.paragraphs.joinToString("\n") }
+        }
+        assertEquals(3, outputs.distinct().size)
         val encoder = java.util.Base64.getEncoder()
         profiles.forEach { (kind, scores) ->
             val rows = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(scores)))

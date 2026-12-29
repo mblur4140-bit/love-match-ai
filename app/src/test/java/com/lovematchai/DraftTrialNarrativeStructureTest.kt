@@ -867,4 +867,18 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun directDiagnosisQuestionsStateScopeInBothReportModes() {
+        val expected = mapOf(
+            125 to "이 응답만으로 번아웃 여부를 확정할 수는 없지만, 선택한 역할에서의 소진 경험은 살펴볼 수 있습니다.",
+            126 to "이 응답만으로 수면장애를 진단할 수는 없지만, 수면에서 나타난 부담은 살펴볼 수 있습니다."
+        )
+        for ((route, phrase) in expected) {
+            val record = fixture(DraftAssessmentBank.tests.single { it.route == route })
+            val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+            val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+            assertTrue("general route=$route", general.first().paragraphs.joinToString(" ").contains(phrase))
+            assertTrue("professional route=$route", professional.first().paragraphs.joinToString(" ").contains(phrase))
+        }
+    }
 }

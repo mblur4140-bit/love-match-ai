@@ -290,7 +290,19 @@ class AdhdCuriosityProfessionalReportTest {
     }
 
     @Test fun exportHighLowMixedProfilesForCrossReview() {
-        val profiles = listOf("HIGH" to uniform(4), "LOW" to uniform(0), "MIXED" to profile())
+        val mixed = uniform(2).toMutableMap().apply {
+            listOf(1,2,3,19,20,16,17,18,29,30).forEach { this[id(it)] = 4 }
+            listOf(4,5,6,21,22,10,11,12,25,26).forEach { this[id(it)] = 0 }
+        }
+        val profiles = listOf("HIGH" to uniform(4), "LOW" to uniform(0), "MIXED" to mixed)
+        val outputs = profiles.map { (_, scores) ->
+            requireNotNull(AdhdCuriosityProfessionalReport.generate(archive(scores))).map { it.paragraphs.joinToString("\n") }
+        }
+        assertEquals(3, outputs.distinct().size)
+        val mixedRows = requireNotNull(AdhdCuriosityProfessionalReport.generate(archive(mixed)))
+        assertTrue(mixedRows[0].paragraphs.joinToString(" ").contains("집중 유지"))
+        assertTrue(mixedRows[0].paragraphs.joinToString(" ").contains("기다림·전환"))
+        assertTrue(mixedRows[0].paragraphs.joinToString(" ").contains("정리·기억"))
         val encoder = java.util.Base64.getEncoder()
         profiles.forEach { (kind, scores) ->
             val rows = requireNotNull(AdhdCuriosityProfessionalReport.generate(archive(scores)))
