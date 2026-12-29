@@ -25644,3 +25644,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 소스 커밋: 앞선 변경 직전 브랜치 파일 상태(AssessmentReportTestMenu blob `72d85c152fdb4481cb5c3c38b5758ece8d7c4b91`, MainActivity blob `906f67e4c68c6292a5b6d4a0c68773fbeed6d865`).
 - 결과 커밋: `bf7e753ce0fbac1a99a1515e980fd63bbdefe81b` (화면 진입 패널), `5129a6b2ba2bb7b428cb98ecbb12bbfeb4fe7290` (라우트 연결).
 - 검증 상태: GitHub 저장 성공 및 두 변경 커밋 확인. 해당 커밋의 push workflow run은 아직 반환되지 않았으며 Android 컴파일·단위 테스트·실기기 동작은 미검증. 빌드 성공으로 간주하지 않는다.
+
+### 2026-12-29 13:44:42 KST — 재개 포인터 갱신
+
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 세션 재개 문서
+- 변경 파일: `docs/RESUME.md`
+- 변경 이유: 137→116 실제 검사 바로가기 구현과 아직 남은 검증 상태를 다음 세션에서 정확히 이어가기 위해 기록.
+- 변경 내용: 최신 재개 포인터에 두 소스 커밋, 보존 범위, CI/컴파일/실기기 미검증 및 다음 확인 항목을 추가했다. 기존 이력은 append-only로 유지했다.
+- 기준 커밋: `76938164c01c703a6e9769578d9bd1d191b69385`.
+- 결과 커밋: `acc35ecda152b08cccdb4109bb622237e0372f1d`.
+- 검증 상태: 문서 저장 성공. 소스 검증 상태는 변경 없음(컴파일·단위 테스트·실기기 미검증).
