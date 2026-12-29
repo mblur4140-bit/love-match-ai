@@ -25629,3 +25629,18 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 파일: `docs/WORK_LOG.md` (이번 커밋은 검증 기록만 추가).
 - 변경 요약: 소스·테스트 커밋 `2e3af80048242c2380a722874f9337080265a3d1`의 GitHub Actions run `52443173519`가 completed/success. `:app:testDebugUnitTest` 단계 및 `BUILD SUCCESSFUL` 로그 확인. 해당 run의 `validate` job 모든 단계 성공. 기준 커밋 `e2c76d4187f825d6296bd829d6673cebda84a1f4`부터 비교 시 변경 파일은 사이코패스 전문 리포트 생성기, 생활 맥락 서술, 사이코패스 회귀 테스트, 작업 로그 4개뿐임. NBTI/ADHD 소스·테스트 및 승인 샘플 `CuriosityProfessionalReportGoals.kt`, 테스트 메뉴 `AssessmentReportTestMenu.kt`는 변경 파일 목록에 없고, 샘플 SHA `31db28809e76975dd02a999bb5e9e58ed1ef70c8`, 메뉴 SHA `72d85c152fdb4481cb5c3c38b5758ece8d7c4b91`도 기존 기준과 동일함. 마지막 수정은 생성 로직이 아닌 Q5 실제 생성 문구와 테스트 기대 문자열의 정합화.
 - 검증 상태: run `52443173519` 성공, 빌드 및 단위 테스트 성공. CI 로그에 LIFE_V1 7항목 감사 출력 존재. APK 패키징·실기기 검증은 수행하지 않음.
+
+### 2026-12-29 13:44:10 KST — 137번에서 116번 사이코패스 실제 검사로 바로 진입
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사 (137), 사이코패스 성향 검사 (116)
+- 대형 기능 모듈: 137번 주제별 리포트 탐색 및 실제 검사 라우팅
+- 작은 세부 모듈: `AssessmentReportTestMenuScreen`, `CuriosityReportAreaPage`, `Theme2Routes.REPORT_TEST` 분기
+- 변경 파일: `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 변경 이유: 사용자가 22번째 테스트검사에서 116번 사이코패스 성향 검사의 실제 검사 화면으로 바로 이동해 검사를 완료하고 저장된 개인 리포트를 확인할 수 있도록 요청함.
+- 변경 내용: 137번의 116번 영역 페이지에 '실제 검사하기' 진입 패널을 추가하고 기존 `Theme2Routes.PSYCHOPATHY_TEST` 화면으로 연결했다. 검사 완료 후 기존 '검사 목록으로' 복귀 동작을 이용해 137번의 선택 영역과 저장된 결과를 확인하도록 했다.
+- 보존 사항: 기존 검사 문항·선택지·채점·결과 생성·저장·광고 게이트, NBTI/ADHD 화면과 리포트, 참고 샘플 원문은 변경하지 않았다.
+- 기준 브랜치: `theme2-current`.
+- 기준 소스 커밋: 앞선 변경 직전 브랜치 파일 상태(AssessmentReportTestMenu blob `72d85c152fdb4481cb5c3c38b5758ece8d7c4b91`, MainActivity blob `906f67e4c68c6292a5b6d4a0c68773fbeed6d865`).
+- 결과 커밋: `bf7e753ce0fbac1a99a1515e980fd63bbdefe81b` (화면 진입 패널), `5129a6b2ba2bb7b428cb98ecbb12bbfeb4fe7290` (라우트 연결).
+- 검증 상태: GitHub 저장 성공 및 두 변경 커밋 확인. 해당 커밋의 push workflow run은 아직 반환되지 않았으며 Android 컴파일·단위 테스트·실기기 동작은 미검증. 빌드 성공으로 간주하지 않는다.
