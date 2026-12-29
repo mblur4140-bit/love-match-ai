@@ -383,6 +383,28 @@ class DraftTrialNarrativeStructureTest {
 
 
 
+
+    @Test fun anxietyNarrativeIncludesRestlessnessHypervigilanceAndSleepCarryover() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 119 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+        assertTrue(sections[0].evidenceIds.containsAll(listOf("ANX-07", "ANX-08")))
+        assertTrue(sections[2].evidenceIds.contains("ANX-15"))
+        assertTrue(sections[5].evidenceIds.containsAll(listOf("ANX-14", "ANX-16")))
+        val text = sections.flatMap { it.paragraphs }.joinToString(" ")
+        assertTrue(text.contains("가만히 앉아 있기 어렵거나 작은 소리와 일정 변화"))
+        assertTrue(text.contains("잠자리에 들기 전과 잠에서 깬 직후"))
+    }
+
+    @Test fun socialAnxietyNarrativeCoversPerformanceAndPhysicalSafetyBehaviors() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 121 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+        assertTrue(sections[1].evidenceIds.containsAll(listOf("SOC-09", "SOC-17")))
+        assertTrue(sections[5].evidenceIds.containsAll(listOf("SOC-11", "SOC-20")))
+        val text = sections.flatMap { it.paragraphs }.joinToString(" ")
+        assertTrue(text.contains("다른 사람이 지켜보는 가운데 글쓰기나 식사"))
+        assertTrue(text.contains("얼굴이 달아오르거나 목소리가 떨리는 신체 반응"))
+    }
+
     @Test fun ocdNarrativeConnectsIntrusionResponsibilityAndTimeBurden() {
         val bank = DraftAssessmentBank.tests.single { it.route == 120 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
