@@ -168,7 +168,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertFalse(a[2].body.contains("약속을 어긴 뒤 미안했는지"))
         assertTrue(a[3].body.contains("친구와 여행 경비를 나누거나 팀 과제의 역할을 정할 때"))
         assertFalse(a[3].body.contains("공동의 성과를 정할 때 상대의 동의와 부담"))
-        assertTrue(a[4].body.contains("예약을 바꾸거나 맡은 일을 제때 끝내기 어려워졌을 때"))
+        assertTrue(a[4].body.contains("예약 변경이나 업무 지연이 생겼을 때"))
         assertFalse(a[4].body.contains("실수나 불리한 상황에서 중요한 사실을 어떻게 설명했는지"))
         assertTrue(a[5].body.contains("회의에서 동료가 말수가 줄었을 때"))
         assertFalse(a[5].body.contains("상대가 말을 멈췄을 때 어떤 감정인지 추측할 수 있지만"))
