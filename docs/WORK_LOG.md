@@ -26253,3 +26253,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 정적 근거 커버리지: 124~129 각 20/20(129는 24/24), 130은 23/24이며 TR-00은 사건 맥락 확인 게이트로 별도 처리되어 일반 점수/서사 근거 집합에서 제외됨. 131 BIP 24/24, 132 BPD 25/25, 133 EMO 20/20, 134 EMP 23/23, 135 AUT 23/23. 이 결과는 ID 참조 정적 점검이며 실제 응답·임상 타당도 검증을 뜻하지 않는다.
 - CI #4773 출력에서 124~126 HIGH/LOW/MIXED 21개 섹션·검사별, 총 196개 문단을 분석: 0 placeholder, 0 메타 금지 표현, 각 리포트 내부 완전 중복 문단 0. 권장 분량 하한 미만은 route 124 2/21, 125 6/21, 126 8/21이며 강제 최소가 아니므로 기계적 문장 늘리기는 하지 않는다. 짧은 항목은 근거·중복·생활 통찰을 개별 검토 대상으로 남긴다.
 - 기존 운영 리포트·문항·선택지·점수·채점·저장·광고, NBTI/ADHD 승인 자료·샘플은 수정하지 않았다. APK·실기기 QA 미실시.
+
+ 
+## 2026-12-30 04:01:00 KST — 122 애착 서사 회귀 교정 및 CI #4775 성공 (ChatGPT)
+- 기준 source/test commit `dacbea26829488c0085361908a6663c98f9233d0`, 회귀 assertion 교정 commit `a89848880434742a26364e3e3f8e975c1a08ec89`. 기존 문구를 고정 확인하던 테스트를 실제 개선된 문장으로 갱신했으며 서사 본문을 과거 문구로 되돌리지 않았다.
+- CI #4775 / run `52592174822`, source SHA `a89848880434742a26364e3e3f8e975c1a08ec89`: completed/success; `:app:testDebugUnitTest` 및 Gradle 작업 성공(`BUILD SUCCESSFUL in 2m 24s`). APK 패키징 없음.
+- 문서 정리 commit `39b677861d8dade8fcbf16fe0ee2d20428d0944a`는 이 결과 및 124~135 정적/출력 감사를 WORK_LOG/CURRENT_WORK_STATE/RESUME에 기록했다. 해당 문서 HEAD의 CI #4776 / run `52592478329`는 기록 시점 in_progress이며 최종 상태는 후속 확인한다.
+- 앱 페이지/대형 모듈/세부 파일: 테스트검사(137) → 애착(122) 전문 시험 / 독립 서사 / `TrialNarrative122.kt`, `DraftTrialNarrativeStructureTest.kt`.
+- 기존 운영 리포트·질문·선택지·점수·채점·저장·광고, NBTI/ADHD 및 승인 참고 샘플 불변. APK·실기기 QA 미실시.
