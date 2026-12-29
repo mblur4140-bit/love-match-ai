@@ -25490,3 +25490,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 해당 교차 발견 테스트 fixture에 선택권 존중·공정성·불리해도 사실 전달·신뢰/약속 지키기 지표를 추가하여, Q7 조건과 실제 LIFE_V1 감사 fixture가 동일한 근거 범위를 사용하도록 정합화. 제품 서술 로직은 변경하지 않음.
 - 기준 커밋: `c7fe5065f38c8295b6e7eb89c2776969196c73fe`; 정확한 diff: fixture에 `CONSENT=3`, `FAIRNESS=3`, `HONESTY=2`, `TRUST=3` 추가.
 - 검증 상태: 수정 후 CI 대기. 실패 run 52427109951은 fixture assertion 1건만 실패(696개 중 1개); 다른 테스트는 통과.
+
+
+## 2026-12-29 10:46:38.685 KST — 사이코패스 생활 보강 문장 내 잔여 메타 표현 제거 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative`의 지표 조합 문구 및 통합 회귀 테스트.
+- 사용자 요청/이유: 생활 보강 서술 전체를 검사 과정 언급 없이 읽히는지 재검색한 결과 “응답되었다/응답에 관한 정보” 등 메타 표현 4곳이 남아 있는 것을 확인.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: 감정·책임·이익·부담·수습의 실제 생활 경험을 직접 서술하도록 4개 문구를 교체. 기본 및 반전 합성 출력 전체에서 “응답” 및 질문 과정 메타 표현이 나오지 않는지 회귀 검증 추가. 근거 수준·점수·지표·질문·참고 샘플 원문 불변.
+- 기준 커밋: `e9c6196bf354949adab12faa270e71207239db4e`; 정확한 diff: 생활 서술 문장 4곳 교체, 회귀 assertion 2개 추가.
+- 검증 상태: 변경 후 CI 대기. 이전 수정 묶음의 CI 진행 중이며, 실패 run은 테스트 fixture 불일치로 확인되어 후속 fixture 수정 커밋 `e9c6196bf354949adab12faa270e71207239db4e`에 반영.

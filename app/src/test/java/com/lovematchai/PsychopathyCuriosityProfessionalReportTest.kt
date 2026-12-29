@@ -124,6 +124,8 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(b[4].body.contains("사실과 다른 말을 한 경험은 적지만"))
         assertTrue(a[5].body.contains("추측이 맞는지 직접 확인하는 경험은 적습니다"))
         assertTrue(a.none { row -> row.body.contains("기존 응답:") || row.body.contains("추가 생활 응답") || row.body.contains("35개 기존 응답") })
+        assertTrue(a.none { row -> row.body.contains("응답") || row.body.contains("질문에서") || row.body.contains("별도의 질문") })
+        assertTrue(b.none { row -> row.body.contains("응답") || row.body.contains("질문에서") || row.body.contains("별도의 질문") })
         assertTrue(a[6].body.contains("자기 이익을 먼저 고려하는 모습은 자주 나타나지만"))
         assertTrue(a[6].body.contains("사실과 다른 말을 한 경험은 자주 있지만"))
         assertTrue(a[6].body.contains("짐작한 감정이 맞는지 직접 확인하는 행동은 드뭅니다"))
