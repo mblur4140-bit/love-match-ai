@@ -25669,3 +25669,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `4f1fa44d588a37fdd1e718afa059840d14accf75`.
 - 결과 커밋: `5fefa5bf1a921a3a48332f2acdf7a9e961213d14`.
 - 검증 상태: 소스 수정 저장 확인. 진입 토큰 연결 및 CI 검증은 후속 작업 대기. APK·실기기 검증 없음.
+
+
+## 2026-12-29 14:04:30.989 KST — 137번 실제 검사 진입 토큰 연결
+
+- 작업자: ChatGPT
+- 앱 페이지: 테스트검사 (137) → 사이코패스 성향 검사 (116)
+- 대형 기능 모듈: 테스트검사 메뉴에서 단일 검사로 이동하는 내비게이션
+- 작은 세부 모듈: `LoveMatchApp`의 137번 진입 콜백 및 `PSYCHOPATHY_TEST` 화면 인자 전달
+- 변경 파일: `app/src/main/java/com/lovematchai/MainActivity.kt`
+- 변경 이유: 이전 완료/예시 결과 화면이 재사용되지 않도록 137번에서 새로 진입할 때 검사 상태 초기화 토큰을 발급하고 실제 검사 화면에 전달.
+- 변경 내용: 137번 '실제 검사하기' 콜백에서 저장 가능한 진입 토큰을 증가시키고, 사이코패스 단일 검사 화면의 `freshStartToken`에 전달한다. 일반 검사 허브의 기존 진입 동작은 변경하지 않았다.
+- 기준 커밋: `32cb5b7b33f6bfc79d85ea2bd8ca7d8fa7ac83c6`.
+- 결과 커밋: `9d27aa03d0c94d4e6930f4db84bfb9b32669d3bf`.
+- 검증 상태: 두 변경 파일 저장 확인. 전체 CI 및 APK·실기기 검증 대기.
