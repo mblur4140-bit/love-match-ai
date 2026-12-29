@@ -26002,3 +26002,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 52571060254에서 `TrialNarrative130.kt`의 `$topic에`가 Kotlin 변수명으로 해석되는 컴파일 오류를 확인했다.
 - 변경: `${topic}에`로 명시해 조사 앞 문자열 보간을 수정했다. 사건 맥락 gate와 서사 내용은 변경하지 않았다.
 - 수정 commit `2c8b76b9aae5b180393adcf8c6e1380d3e19d3cc`. 후속 정확 SHA CI 대기. APK 미빌드.
+
+
+## 2026-12-30T02:10:15 KST — 125 번아웃·126 수면 전문 서사 실제 출력 보강
+- 작업자 ChatGPT. 기준 HEAD `f71d0e1c4aeba3fba893fde639db3dd919665284`. 변경 경로 `app/src/main/java/com/lovematchai/TrialNarrative125.kt`, `app/src/main/java/com/lovematchai/TrialNarrative126.kt`, `docs/WORK_LOG.md`.
+- 변경 이유: 실제 합성 출력에서 125/126 Q1~Q7이 대체로 110~240자에 머물러 권장 분량보다 짧았음. 123~126 대체 초안의 내용은 이 결함이 확인된 항목에 한해 참고.
+- 변경 내용: 기존 문항 ID·HIGH/LOW/MIXED 분기·관찰 한계를 보존하면서 각 분기에 역할의 요구와 회복, 에너지·의미·참여의 차이, 수면 단계별 부담, 낮 기능과 안전 조건에 관한 독립 설명을 추가. 미측정 원인이나 건강 상태는 단정하지 않음.
+- 검증 상태: 커밋 후 CI 및 실제 생성 문단 길이/분기 검수 대기. 기존 운영 리포트·채점·보관함·광고·NBTI/ADHD 승인 자료 불변. APK 미빌드.
