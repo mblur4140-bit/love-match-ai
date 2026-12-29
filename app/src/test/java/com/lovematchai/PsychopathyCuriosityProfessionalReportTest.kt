@@ -179,6 +179,20 @@ class PsychopathyCuriosityProfessionalReportTest {
         }
     }
 
+    @Test fun q7UnfairBurdenCrossFindingMatchesTheMeasuredDirection() {
+        val r = archive(profile())
+        val unfair = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(
+            r, life(Facet.UNFAIR to 3, Facet.CONSENT to 0, Facet.REPAIR to 0)
+        ))[6].body
+        assertTrue(unfair.contains("상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고"))
+        assertTrue(unfair.contains("선택권 존중과 피해 수습 행동은 드물게 나타납니다"))
+        assertFalse(unfair.contains("선택권·공정성은 자주 지켜집니다"))
+
+        val fair = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(
+            r, life(Facet.UNFAIR to 0, Facet.CONSENT to 3, Facet.REPAIR to 3)
+        ))[6].body
+        assertFalse(fair.contains("상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고"))
+    }
     @Test fun syntheticProfilesRetainOriginalScoresAndAllCompleteSupplementEvidence() {
         val random = kotlin.random.Random(116)
         repeat(1000) {
