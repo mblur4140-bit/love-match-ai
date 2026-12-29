@@ -67,7 +67,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[1].body.contains("타인의 실제 감정을 함께 느낀 강도가 아니라"))
         assertTrue(rows[2].body.contains("죄책감 자체를 측정한 결과는 아닙니다"))
         assertTrue(rows[3].body.contains("이 결과만으로 실제 피해나 이용 행위를 단정하지 않습니다"))
-        assertTrue(rows[4].body.contains("거짓말 빈도나 심리적 부담 점수가 아닙니다"))
+        assertTrue(rows[4].body.contains("사실과 다른 말을 얼마나 자주 하는지"))
         assertTrue(rows[5].body.contains("감정을 정확히 읽는 능력 검사"))
         // Each answer should add a concrete, question-specific scene rather than padding to a fixed length.
         assertTrue(rows[2].body.contains("상대의 일정이나 일이 더 어려워졌다는 말을 들었을 때"))
