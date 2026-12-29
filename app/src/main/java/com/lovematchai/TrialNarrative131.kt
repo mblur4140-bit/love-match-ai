@@ -5,12 +5,12 @@ package com.lovematchai
 internal object TrialNarrative131 {
     fun generate(e: DraftTrialEvidence): List<DraftTrialSection> {
         fun durationNote(id: String, subject: String): String = when {
-            e.selected(id, "해당 시기가 없었다") -> "${subject}은 별도의 변화 시기가 없었습니다."
+            e.selected(id, "해당 시기가 없었다") -> "${subject}은 해당 시기가 없었습니다."
             e.selected(id, "하루 이내") -> "${subject}은 하루 이내였습니다."
-            e.selected(id, "2~3일") -> "${subject}은 며칠 이어졌습니다."
-            e.selected(id, "4~6일") -> "${subject}은 여러 날 이어졌습니다."
-            e.selected(id, "일주일 이상") -> "${subject}은 일주일 이상 이어졌습니다."
-            else -> "${subject}의 기간은 특정하기 어렵습니다."
+            e.selected(id, "2~3일") -> "${subject}은 2~3일이었습니다."
+            e.selected(id, "4~6일") -> "${subject}은 4~6일이었습니다."
+            e.selected(id, "일주일 이상") -> "${subject}은 일주일 이상이었습니다."
+            else -> "${subject}은 특정하기 어렵습니다."
         }
         val simultaneity = when {
             e.selected("BIP-17", "여러 변화가 같은 시기에 함께 나타났다") ->
