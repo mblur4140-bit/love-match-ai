@@ -432,6 +432,19 @@ class DraftTrialNarrativeStructureTest {
         assertTrue("BPD unmapped question IDs: $bpdMissing", bpdMissing.isEmpty())
     }
 
+
+    @Test fun attachmentNarrativeMapsBothAnxietyAndAvoidanceDimensions() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 122 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+        val mapped = sections.flatMap { it.evidenceIds }.toSet()
+        val missing = bank.questions.map { it.id }.toSet() - mapped
+        assertTrue("route=122 unmapped question IDs: $missing", missing.isEmpty())
+        val text = sections.flatMap { it.paragraphs }.joinToString(" ")
+        assertTrue(text.contains("상대가 나를 중요하게 여기는지 확신이 서지 않아"))
+        assertTrue(text.contains("도움을 부탁하면 부담을 주거나 약해 보일까"))
+        assertTrue(text.contains("중요한 결정을 다른 사람과 상의하거나 의지할 때"))
+    }
+
     @Test fun selfEsteemNarrativeCoversJudgmentAndGrowthBelief() {
         val bank = DraftAssessmentBank.tests.single { it.route == 123 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
