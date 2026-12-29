@@ -52,7 +52,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[0].body.contains("충동성 관련 선택 25%"))
         assertTrue(rows[0].body.contains("사이코패스 여부를 판정할 수는 없습니다"))
         assertTrue(rows[1].body.contains("타인의 실제 감정을 함께 느낀 강도가 아니라"))
-        assertTrue(rows[2].body.contains("죄책감 자체를 별도 측정하지 않았습니다"))
+        assertTrue(rows[2].body.contains("죄책감 자체를 측정한 결과는 아닙니다"))
         assertTrue(rows[3].body.contains("실제 피해나 이용 행위를 확인한 기록이 아닙니다"))
         assertTrue(rows[4].body.contains("거짓말 빈도나 심리적 부담 점수가 아닙니다"))
         assertTrue(rows[5].body.contains("감정의 정확한 인식은 별개"))
