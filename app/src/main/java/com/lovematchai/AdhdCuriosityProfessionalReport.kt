@@ -176,10 +176,10 @@ internal object AdhdCuriosityProfessionalReport {
         val base = listOf(
             Item("ADHD-01", listOf(q1Lead,q1Scene,q1Integrated,"현재 30개 생활 응답의 척도 내 위치는 ${domains.joinToString(" · ") { it.labelPercent }}입니다. 각 점수는 해당 영역에서 선택한 어려움의 정도를 나타내며 서로 다른 행동을 합산한 진단 확률이 아닙니다.")),
             Item("ADHD-02", listOf(q2Lead,q2Scene,q2Insight)),
-            Item("ADHD-03", listOf(q3Lead,q3Scene,q3Insight)),
+            Item("ADHD-03", listOf("$q3Lead 실제로 좋아하는 일에 몇 시간씩 몰입하는지는 알 수 없습니다.",q3Scene,q3Insight)),
             Item("ADHD-04", listOf(q4Lead,q4Scene,q4Insight)),
             Item("ADHD-05", listOf(q5Lead,q5Scene,q5Insight)),
-            Item("ADHD-06", listOf(q6Lead,q6Scene,q6Insight)),
+            Item("ADHD-06", listOf("$q6Lead 게으름이나 의지 부족 자체를 평가한 것은 아닙니다.",q6Scene,q6Insight)),
             Item(null, listOf(q7Core,q7Lead,q7Scene,
                 "이 소견은 30개 생활 응답에서 자동 생성한 자기이해 자료입니다. ADHD 진단은 어린 시절의 어려움, 지속 기간, 집·학교·직장 등 여러 환경에서의 생활 영향과 함께 판단합니다. 수면 문제, 스트레스, 불안이나 우울 등도 비슷한 어려움을 일으킬 수 있습니다. 생활에 반복적으로 지장이 있으면 구체적인 경험을 정리해 정신건강 전문가와 상담하세요."))
         )

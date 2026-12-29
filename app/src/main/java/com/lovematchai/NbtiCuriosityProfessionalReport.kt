@@ -390,16 +390,16 @@ internal object NbtiCuriosityProfessionalReport {
                 "$candidateInsight 직업이나 관계, 생활환경의 변화, 스트레스, 피로, 검사 당시의 기분과 떠올린 장면도 응답에 영향을 줄 수 있습니다. 다른 결과가 나오면 유형 이름만 비교하지 말고 어떤 축의 선호가 움직였는지 살펴보세요. "
             )),
             Item("NBTI-03", listOf(
-                "사회적인 상황에서는 ${social.label}, 상대의 입장을 고려하는 대인 판단에서는 ${interaction.label}입니다. 사람들과 지낼 때 드러나는 교류 방식과 판단 기준이 당신의 인상을 설명하는 핵심입니다.",
+                "사회적인 상황에서는 ${social.label}, 상대의 입장을 고려하는 대인 판단에서는 ${interaction.label}입니다. 사람들에게 어떤 인상을 줄 수 있는지 설명하는 자기 이해 자료이며, 타인의 실제 평가를 조사한 것은 아닙니다.",
                 "$socialLine $interpersonalLine",
-                "다만 타인의 평가 자체를 조사한 점수는 아닙니다. 상대가 본 모습과 당신이 마음속으로 느낀 것이 다를 수도 있으니, 가까운 사람에게 자신의 말과 행동이 어떻게 느껴졌는지 물어보면 더욱 흥미롭습니다."
+                "상대가 본 모습과 당신이 마음속으로 느낀 것이 다를 수 있습니다. 가까운 사람에게 실제로 어떤 인상을 받았는지 물으면 차이를 알아볼 수 있습니다."
             )),
             Item("NBTI-04", listOf(
-                "사람들과 어울리는 장면의 교류 선호는 ${social.label}, 개인 시간의 선호는 ${personal.label}입니다. 모두 같은 E–I 축 안에서 비교한 값입니다.",
-                "$eiContrast 같은 사람도 모임을 즐긴 뒤 집에서 쉬고 싶을 수 있습니다.",
+                "사람들과 어울리는 장면의 교류 선호는 ${social.label}, 개인 시간의 선호는 ${personal.label}입니다. $eiContrast",
+                "같은 사람도 모임을 즐긴 뒤 집에서 쉬고 싶을 수 있습니다.",
                 "어느 쪽이 진짜 모습인지 고를 필요는 없습니다. 사람들 앞의 모습과 혼자 회복하는 방식이 다르다면 에너지를 쓰는 환경도 다를 수 있습니다. 관계의 양보다 자신에게 편한 리듬을 찾아 보세요."
             )),
-            Item("NBTI-05", listOf("$q5Lead $decisionEvidence", q5Scene, q5Insight)),
+            Item("NBTI-05", listOf("$q5Lead $decisionEvidence 실제 행동 속도나 생각하는 시간과는 별개의 선호입니다.", q5Scene, q5Insight)),
             Item("NBTI-06", listOf(q6Lead, q6Scene, q6Insight)),
             Item(null, listOf(
                 summaryLead,

@@ -26475,3 +26475,34 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `app/src/main/java/com/lovematchai/TrialNarrative129.kt` → `7946e5f7eaf91fcee8c354e9dac0e0633e9a4a0c`
   - `app/src/main/java/com/lovematchai/TrialNarrative131.kt` → `effd8a80644b10ac7403639026113417cc701ffc`
   - `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt` → `48cbc73825345e4f755ce7c9bdeb81fcfade7a3f`
+
+
+## 2026-12-30 06:28:39 KST — 21개 실제 리포트 질문 답변 직접성 재검수
+- 기준 `ae3f391a1f4188ea6f49c8108a5a2e648222cbdb`, CI #4793 / 52615434284 completed/success (752개). 21개 신규 전문 생성기를 질문 1~6의 실제 근거와 대조. 119~135의 102개 첫 단락 및 중복 설명 일부, 114/115/116/118의 질문별 첫 답변·불완전한 추가 지표·혼합 지표를 수정. 원인·시기·비교 집단·타인의 감정 등 근거가 없는 부분은 질문에 필요한 범위에서만 명료하게 구별. 일반 리포트의 첫 단락에서도 측정된 성향을 바로 제시.
+- 스트레스·번아웃 등 질문 3~5의 반복 해석 축소, 양극성 성향 개별 빈도를 동시 발생으로 오해하는 표현 정정, 기분 추가 지표 불완전/중간 범주에 확인된 값과 누락 방향을 표시. 7번 일반 우려 통합 및 즉시 안전 안내 보존. 원문 문항, 채점, 근거 ID, 그래프, 저장, 광고, 137 폐기 경로 불변.
+- 정적 검토: 17개 근거 ID 순서 동일, 신규 금지 메타 문구 없음, 문자열 및 기존 주요 회귀 문구 검토. 8개 검사 10개 질문×고/저의 일반·전문 첫 단락 일치 및 질문 직접 범위 회귀 추가. 새 CI/실기기 출력 검증 대기. APK 및 참고 샘플 변경 없음.
+- NEXT: CI 결과와 실제 고/저/혼합 출력의 문장 기승전결·측정 부분 중복 및 추가 생활 응답 분기를 검수.
+  - `app/src/main/java/com/lovematchai/TrialNarrative119.kt` → `83f65b1b50788042fb3b028e8b93197fe099283d`
+  - `app/src/main/java/com/lovematchai/TrialNarrative120.kt` → `5c899cc0279fb70dc54214fa35b6a632494fc3ab`
+  - `app/src/main/java/com/lovematchai/TrialNarrative121.kt` → `8b5c067565ef9489fe8de23f3a8a8e541210b56a`
+  - `app/src/main/java/com/lovematchai/TrialNarrative122.kt` → `e024bba44c3455f35b467917232e94295402bea3`
+  - `app/src/main/java/com/lovematchai/TrialNarrative123.kt` → `98b4d536ff5b0f4b2774199c3bb8a78cb8d12e87`
+  - `app/src/main/java/com/lovematchai/TrialNarrative124.kt` → `44dfaaf4bbf614a52024789900c4d7b15c8acb2f`
+  - `app/src/main/java/com/lovematchai/TrialNarrative125.kt` → `4287cefec1cd53c15231ef067ed47220684d5ee5`
+  - `app/src/main/java/com/lovematchai/TrialNarrative126.kt` → `ac38ef053e4986d147d6ad33b8408a1836a93803`
+  - `app/src/main/java/com/lovematchai/TrialNarrative127.kt` → `a7d468c4166d0c5c0b9a5392f707ca903dba020d`
+  - `app/src/main/java/com/lovematchai/TrialNarrative128.kt` → `7ca381d99f6847c0333c9055357b09eae99b3902`
+  - `app/src/main/java/com/lovematchai/TrialNarrative129.kt` → `4fdc6fb7412932cc026850e8b6f2bdd11c3e87cf`
+  - `app/src/main/java/com/lovematchai/TrialNarrative130.kt` → `2c6d118adcbf2ac91fb9b86f38d4d7066029c972`
+  - `app/src/main/java/com/lovematchai/TrialNarrative131.kt` → `cb20ebf5fb2a7d4a770b89c5b4023259b223614b`
+  - `app/src/main/java/com/lovematchai/TrialNarrative132.kt` → `22f16365b82796a020fdb1365a5b03c7ee85c6ea`
+  - `app/src/main/java/com/lovematchai/TrialNarrative133.kt` → `4c94f278939ba98b7a0df7da83c635fc9a164f62`
+  - `app/src/main/java/com/lovematchai/TrialNarrative134.kt` → `60af1904d22099bdb09e1e0e7dc4134b5b41be52`
+  - `app/src/main/java/com/lovematchai/TrialNarrative135.kt` → `925da251b2548ef0806ae38cc5074d6c1b62110c`
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt` → `149911594ec1d36eb360ea59aa7c3f56894f10d0`
+  - `app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt` → `bf8e67df6cc137812e0b81b41545b8fbf1533bd9`
+  - `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt` → `7e6662cfa20f308f7eaac70a6cb334cecd4c6ce1`
+  - `app/src/main/java/com/lovematchai/MoodCuriosityProfessionalReport.kt` → `06cd03ceed81419eefd2f48076cfd1a6e10dabe8`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `73ccaf17a814d053d8817dbcb76c7e53b9c31a3b`
+  - `docs/RESUME.md` → `0cc4d01c0b7218166c2045726ea2a8432f8b5b82`
+  - `docs/CURRENT_WORK_STATE.md` → `1bd4b7148254be67e9701bf9ce74834f6f0a0e64`

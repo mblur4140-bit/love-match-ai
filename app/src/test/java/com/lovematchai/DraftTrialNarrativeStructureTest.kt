@@ -839,4 +839,32 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(mixed.last().paragraphs.dropLast(1).joinToString("\n").contains("취침·기상 시각, 밤중 각성, 낮 졸림"))
     }
 
+
+    @Test fun directAnswersKeepQuestionSpecificScopeInGeneralAndProfessional() {
+        data class Case(val route: Int, val question: Int, val high: String, val low: String)
+        val cases = listOf(
+            Case(121, 5, "실제 교류를 어렵게 하는 긴장", "사람을 얼마나 만나고 싶은지"),
+            Case(124, 3, "괜찮은 척하는지", "괜찮은 척하는지"),
+            Case(124, 4, "휴식에 남은 영향", "얼마나 빨리 알아차리는지"),
+            Case(124, 5, "화를 참거나 터뜨리는 방식", "화를 참는 편인지 터뜨리는"),
+            Case(125, 5, "부탁을 거절하지 못해", "자신의 한계를 넘어서"),
+            Case(126, 6, "낮의 활동에 남는 부담", "기분이 나빠지는지"),
+            Case(127, 5, "성격이 바뀌는지", "성격 변화"),
+            Case(129, 5, "그 장소에서 실제 호흡 곤란", "특정 장소에서 실제로 호흡 곤란"),
+            Case(134, 6, "감정을 얼마나 정확히", "실제 감정을 맞히는 정확도"),
+            Case(135, 6, "다른 사람보다 예민한지는 비교 자료가 없습니다", "다른 사람보다 덜 예민한지는 비교 자료가 없습니다")
+        )
+        for (case in cases) {
+            val bank = DraftAssessmentBank.tests.single { it.route == case.route }
+            for ((profile, marker) in listOf("HIGH" to case.high, "LOW" to case.low)) {
+                val report = profileFixture(bank, profile)
+                val general = requireNotNull(ActiveAssessmentReports.items(report, false))
+                val professional = requireNotNull(ActiveAssessmentReports.items(report, true))
+                val lead = professional[case.question - 1].paragraphs.first()
+                assertEquals(lead, general[case.question - 1].paragraphs.first())
+                assertTrue("route=${case.route} profile=$profile question=${case.question}: $lead", lead.contains(marker))
+            }
+        }
+    }
+
 }

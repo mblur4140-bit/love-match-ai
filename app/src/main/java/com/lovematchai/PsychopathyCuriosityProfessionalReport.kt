@@ -91,7 +91,7 @@ internal object PsychopathyCuriosityProfessionalReport {
         val q2Lead = "속상하거나 곤란한 사람을 마주한 장면은 ${responseToDistress.percent}%로, " + when (responseToDistress.pattern) {
             Pattern.HIGH -> "상대가 힘든 모습을 보았을 때 감정이나 불편을 우선 살피기보다는 사실·해결 방법 또는 자신의 일을 앞세우는 방향의 선택이 반복되었습니다. 그렇다고 상대의 아픔을 실제로 느끼지 않는다고 단정할 수는 없습니다."
             Pattern.LOW -> "속상하거나 곤란한 상대를 마주했을 때 감정 신호를 알아차리고 가능한 범위에서 반응하는 방향의 선택이 많았습니다. 상대와 같은 슬픔을 얼마나 체감하는지는 이 자료만으로 확인할 수 없습니다."
-            Pattern.MIXED -> "힘든 상대에게 반응하는 방식이 상황에 따라 달라집니다. 친구의 이야기를 들어 주는 때와 해결책을 먼저 찾는 때를 구별해 보는 것이 좋겠습니다."
+            Pattern.MIXED -> "힘든 상대에게 반응하는 방식이 상황에 따라 달라집니다. 상대의 아픔을 실제로 얼마나 함께 느끼는지는 알 수 없습니다."
         }
         val q3Lead = "내 말이나 선택이 상대에게 상처나 불편을 주었다는 사실을 알게 된 장면은 ${harmResponse.percent}%로, " + when (harmResponse.pattern) {
             Pattern.HIGH -> "상대에게 생긴 영향을 뒤로 미루는 방향의 반응이 반복되었습니다. 그 뒤 느끼는 미안함의 크기나 죄책감 자체를 측정한 결과는 아닙니다."
@@ -101,7 +101,7 @@ internal object PsychopathyCuriosityProfessionalReport {
         val q4Lead = "공동의 이익과 부담을 나누는 장면은 ${fairness.percent}%로, " + when(fairness.pattern) {
             Pattern.HIGH -> "자신에게 좋은 결과와 공동의 공정한 조건이 충돌할 때 상대의 부담보다 자신의 목표나 편의를 우선하는 방향의 선택이 나타났습니다. 실제로 사람을 이용했거나 부당하게 이득을 취했다고 추정하지는 않습니다."
             Pattern.LOW -> "공동의 부담이나 이익을 나눌 때 상대의 여건과 공정한 조건을 고려하는 방향의 선택이 많습니다. 이익에 관심을 갖는 사실과 다른 사람의 권리를 무시하는 행동은 구별됩니다."
-            Pattern.MIXED -> "공동의 이익과 내 목표 사이에서 선택이 상황별로 달라지는 모습입니다. 이익을 얼마나 원하는지보다 상대가 감수하는 부담과 선택권을 함께 고려하는지를 구체적으로 살펴볼 만합니다."
+            Pattern.MIXED -> "공동의 이익과 내 목표 사이에서 선택이 상황별로 달라지는 모습입니다. 실제로 다른 사람을 이용했는지는 알 수 없으며 상대가 감수할 부담과 선택권을 고려하는 태도를 보여 줍니다."
         }
         val q5Lead = "눈앞의 이익과 장기 신뢰가 맞서는 장면은 ${trust.percent}%로, " + when (trust.pattern) {
             Pattern.HIGH -> "빠른 이익 쪽에 가까운 선택이 나타났습니다. 실제로 사실과 다른 말을 얼마나 자주 하는지, 그 뒤 마음이 얼마나 불편한지는 이 결과만으로 알 수 없습니다."

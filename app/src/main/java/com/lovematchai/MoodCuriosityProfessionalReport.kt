@@ -137,8 +137,8 @@ internal object MoodCuriosityProfessionalReport {
             masking?.high == true && disclosure?.high == true -> "힘든 마음을 숨기는 때와 실제로 마음을 알리는 때가 모두 자주 나타났습니다. 누구에게나 같은 모습을 보이는 것이 아니라 상대나 상황에 따라 표현이 달라질 수 있습니다."
             masking?.low == true && disclosure?.high == true -> "힘든 마음을 숨기는 행동은 드물고 스스로 상태를 알리는 행동은 자주 나타났습니다. 부담을 혼자만 감당하려 하지 않는 방식이 확인됩니다."
             masking?.low == true && disclosure?.low == true -> "숨기거나 다른 사람에게 알린 행동 모두 드물었습니다. 힘든 일이 적었는지, 표현할 기회가 적었는지는 이 빈도만으로 단정하기 어렵습니다."
-            masking != null && disclosure != null -> "감정을 숨기거나 알리는 방식은 여러 장면에서 섞여 나타났습니다. 상대와 상황에 따라 표현이 달라지는지 살펴볼 만합니다."
-            masking != null || disclosure != null -> "추가로 응답한 표현 행동은 확인했지만, 숨김과 알림의 두 방향을 비교하기 위한 다른 지표는 아직 없습니다."
+            masking != null && disclosure != null -> "힘든 마음을 숨기는 행동과 알리는 행동은 ${evidence(masking, disclosure)}입니다. 양쪽 행동의 빈도가 어느 한쪽으로 뚜렷하게 갈리는 조합은 아닙니다."
+            masking != null || disclosure != null -> "확인된 표현 행동은 ${evidence(masking, disclosure)}입니다. ${if (masking == null) "힘든 마음을 숨기는 행동의 빈도는" else "다른 사람에게 알리는 행동의 빈도는"} 아직 알 수 없습니다."
             else -> "기분 저하 ${freq(1)}, 감정적으로 버거웠던 날 ${freq(3)}이었습니다. 다만 기본 검사는 마음을 숨겼는지, 주변에서 알아차렸는지를 직접 묻지 않았습니다. 괜찮은 척한다고 단정할 수는 없습니다."
         }
         val q4Scene = if (masking?.high == true && disclosure?.low == true)
@@ -152,8 +152,8 @@ internal object MoodCuriosityProfessionalReport {
             smile?.low == true && joy?.high == true -> "사람들 앞에서 웃는 행동은 드물지만 마음으로 느끼는 즐거움은 자주 나타났습니다. 표현의 빈도와 실제 기쁨이 꼭 같은 모습일 필요는 없습니다."
             smile?.high == true && joy?.high == true -> "사람들 앞에서 웃는 모습과 마음으로 느낀 즐거움이 모두 여러 장면에서 자주 나타났습니다. 기쁨을 경험하고 표현하는 날이 현재에도 있음을 보여 줍니다."
             smile?.low == true && joy?.low == true -> "사람들 앞에서 웃는 모습과 마음으로 기뻐하는 경험이 모두 드물었습니다. 감정 경험뿐 아니라 만남의 기회도 함께 돌아볼 필요가 있습니다."
-            smile != null && joy != null -> "웃는 행동과 실제 기쁨이 나타나는 빈도는 장면별로 달랐습니다. 어떤 때 웃고 어떤 활동에서 속으로 즐거워지는지 나누어 읽어 보세요."
-            smile != null || joy != null -> "추가 응답에서 확인된 한 방향은 있지만 겉웃음과 실제 기쁨의 차이를 비교하는 데 필요한 다른 근거는 아직 없습니다."
+            smile != null && joy != null -> "웃는 행동과 실제 기쁨은 ${evidence(smile, joy)}입니다. 두 빈도가 뚜렷하게 엇갈리는 조합은 아닙니다."
+            smile != null || joy != null -> "확인된 경험은 ${evidence(smile, joy)}입니다. ${if (smile == null) "사람들 앞에서 웃은 빈도는" else "마음으로 기쁨을 느낀 빈도는"} 아직 알 수 없습니다."
             high(15) -> "좋은 일이 생겨도 기쁨이 오래 이어지지 않은 날은 ${freq(15)}이었습니다. 흥미·만족 감소 ${freq(2)}과 함께 보되 실제 웃음의 빈도는 기본 검사에서 직접 측정하지 않았습니다."
             else -> "기쁨이 오래 이어지지 않은 날은 ${freq(15)}, 평소 활동에서 만족이 줄어든 날은 ${freq(2)}이었습니다. 마음에서 느끼는 즐거움의 변화를 보여 주지만 실제 웃음의 빈도는 별도로 확인해야 합니다."
         }
@@ -165,8 +165,8 @@ internal object MoodCuriosityProfessionalReport {
             lonely?.high == true && relief?.low == true -> "외로움을 느낀 날은 자주 있었지만 교류한 뒤 마음이 편해지는 경험은 드물었습니다. 사람을 만나는 일 자체와 정서적으로 연결되는 경험이 다를 수 있습니다."
             lonely?.low == true && relief?.high == true -> "외로움은 드물었고 교류 후 마음이 편해지는 경험은 자주 나타났습니다. 관계 안에서 편안함을 얻는 장면이 확인됩니다."
             lonely?.low == true && relief?.low == true -> "외로움과 교류 뒤 편안해진 경험 모두 드물었습니다. 만남이 적었는지, 혼자 있는 시간이 편했는지는 해당 응답만으로 단정하지 않습니다."
-            lonely != null && relief != null -> "외로움과 교류 뒤에 느끼는 편안함은 상황에 따라 다르게 나타났습니다. 어떤 관계에서 마음이 풀리는지 살펴볼 단서입니다."
-            lonely != null || relief != null -> "직접 확인된 추가 지표는 있지만, 외로움과 실제 교류 뒤의 편안함을 함께 해석할 자료는 아직 충분하지 않습니다."
+            lonely != null && relief != null -> "외로움과 교류 뒤 편안함은 ${evidence(lonely, relief)}입니다. 두 경험이 뚜렷하게 엇갈리는 조합은 아닙니다."
+            lonely != null || relief != null -> "확인된 경험은 ${evidence(lonely, relief)}입니다. ${if (lonely == null) "외로움을 느낀 빈도는" else "교류 뒤 마음이 편해진 빈도는"} 아직 알 수 없습니다."
             else -> "연락이나 만남을 미루고 싶었던 날은 ${freq(10)}, 함께 있는 시간이 부담스럽거나 말수가 줄었던 날은 ${freq(19)}, 기분 저하는 ${freq(1)}이었습니다. 만남이 부담스럽다는 말과 외로움은 같은 뜻이 아닙니다. 기본 문항은 외로움을 직접 측정하지 않았습니다."
         }
         val q6Scene = when {
