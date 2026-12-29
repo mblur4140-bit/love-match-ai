@@ -235,6 +235,32 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun healthMoodEmpathyBoundariesUseEverydayLanguage() {
+        val expected = mapOf(
+            129 to "건강에 대한 걱정이 반복되는 양상과 실제 신체 증상은 구분해서 살펴야 합니다.",
+            131 to "수면 시간이 짧았다는 사실과 수면 욕구가 줄어든 상태는 다릅니다.",
+            134 to "감정을 알아차리고 회복 방법을 찾거나 시간을 확보하는 자원과, 마음의 무거움이 몇 시간 또는 며칠 이어지는지는 서로 다른 측면입니다."
+        )
+        val forbidden = listOf("별도 측정", "여기서 측정하지 않았습니다",
+            "직접 측정", "확인되지 않았습니다", "미확정입니다")
+        for ((route, phrase) in expected) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(bank)
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val text = requireNotNull(DraftTrialNarratives.generate(
+                    profileFixture(bank, profile, mixedHighIds = mixedHigh)))
+                    .flatMap { it.paragraphs }.joinToString("\n")
+                assertTrue("route=$route profile=$profile missing direct domain explanation",
+                    text.contains(phrase))
+                for (item in forbidden) {
+                    assertFalse("route=$route profile=$profile contains meta phrase: $item",
+                        text.contains(item))
+                }
+            }
+        }
+    }
+
     @Test fun traumaNarrativeRequiresConfirmedEventContext() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         fun output(contextAnswer: String) = requireNotNull(DraftTrialNarratives.generate(
