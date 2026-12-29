@@ -25884,3 +25884,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD `fe0cc4ddc2c4c9d280d736c83e74bc0e5e1a0844`. 변경 경로: `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`, `app/src/main/java/com/lovematchai/TrialNarrative127.kt`, `app/src/main/java/com/lovematchai/TrialNarrative128.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` 및 본 로그.
 - 변경 내용: 안전 확인 응답의 `safetyConcern`을 점수와 분리해 읽는 접근자를 추가. 127 음주 안전 우려와 128 섭식 보상행동 안전 응답이 양성일 때만 해당 전문 항목에 별도 안내를 출력하고, 일반 빈도 점수·다른 질문 해석은 바꾸지 않도록 회귀 테스트 추가.
 - 검증 상태: 소스/테스트 변경을 한 원자적 커밋으로 반영 예정, CI 대기. 사용자 개인정보·실제 응답 미사용. 기존 운영 리포트/채점/보관함/광고 및 NBTI·ADHD 승인 자료 불변. APK 미빌드.
+
+
+## 2026-12-30T01:52:09 KST — 안전 분기 회귀 테스트 단언 표현 수정
+- 작업자 ChatGPT. 기준 HEAD `78fac176c7e6c47c794dbfb351bd060455897204`. 변경 경로 `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`, `docs/WORK_LOG.md`.
+- 안전 분기 테스트에서 섹션 본문 데이터 모델에 존재하는 `paragraphs`를 사용하도록 단언을 교정. `DraftTrialSection`에 없는 `body` 속성 참조를 제거했다. 검증은 후속 CI에서 확인.
+- 정확 변경 diff: 두 안전 문구 검증을 `section.paragraphs.joinToString("\\n").contains(...)`로 변경하고 본 로그를 append-only 추가. 기존 안전 분기 구현은 변경하지 않음.
