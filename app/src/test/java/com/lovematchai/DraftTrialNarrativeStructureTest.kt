@@ -444,7 +444,7 @@ class DraftTrialNarrativeStructureTest {
         val missing = bank.questions.map { it.id }.toSet() - mapped
         assertTrue("route=122 unmapped question IDs: $missing", missing.isEmpty())
         val text = sections.flatMap { it.paragraphs }.joinToString(" ")
-        assertTrue(text.contains("상대가 나를 중요하게 여기는지 확신이 서지 않아"))
+        assertTrue(text.contains("연락이 늦거나 의견이 엇갈리는 순간에는 관계 전체가 달라졌다고 느끼며 마음이 급해질 수 있습니다."))
         assertTrue(text.contains("도움을 부탁하면 부담을 주거나 약해 보일까"))
         assertTrue(text.contains("중요한 결정을 다른 사람과 상의하거나 의지할 때"))
     }
