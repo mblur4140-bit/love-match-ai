@@ -2485,3 +2485,10 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` 새 혼합 프로필 12개 assertion 추가. 실제 질문·역채점 방향 대조 및 정적 분기 12/12, 지정 메타 표현 없음. Kotlin/Android 단위 테스트 통합 CI 대기.
 - 정확한 diff: 4개 독립 서사에 12개 상반 조합 분기 추가, 132 Q4 근거 목록 BPD-01 추가. 기존 전체 high/low 및 일반 fallback 유지. 기존 테스트 보존하고 테스트 1개 추가. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md` 상태 기록. 기존 운영·질문·채점·저장·광고 및 승인 샘플 불변, APK·실기기 미실시.
 - 다음: 새 HEAD CI 및 132~135 실제 생성 원문과 기존 감사 마커 확인 → 119~135 질문별 그래프 및 보강 질문 실행 연결(미완료) → 21개 일반 전수 검사. 문장 길이 강제 없음.
+
+
+## 2026-12-30 05:11:24 KST — 137 외상 Q5 문장 단위 중복 제거 및 124~129 실제 출력 재감사 (ChatGPT)
+- 요청: 직전 리포트 작업 이어서 실제 중복 결함 최소 수정. 기준 `theme2-current` `02cb27e461f645924f14d5af86124a3e93843233` CI #4785/run 52603908027 in_progress/pending. 선행 #4784/run 52603256862 completed/success (BUILD SUCCESSFUL 1m28s). #4784의 1,183문단/357섹션 실제 출력을 문장 단위로 재감사: placeholder 0, 길이 27자 이상 정규화 동일 문장 반복은 130 LOW Q5 1건. 129 LOW Q4의 기존 중복은 제거 확인.
+- 앱 페이지 137 → 외상 전문. 대형 모듈: 130 독립 서사. 작은 모듈: Q5 회피·활동 선택 LOW 본문, `app/src/main/java/com/lovematchai/TrialNarrative130.kt` 안전 문장 반복 2회→1회. 본문은 유지되는 일상 조건을 찾는 내용으로 수정하고 공통 실제 위험 회피/강제 노출 금지 안내와 TR-00 게이트 그대로 보존.
+- `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 TR-00 확인 LOW Q5의 주의 문장 1회 및 강제 노출 금지 보존 assertion 2개 추가. 정적 문장 확인 완료; 새 Android CI 대기. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`에 변경 및 검증 상태 기록. 그 외 운영·문항·채점·저장·광고·승인 샘플 불변, APK/실기기 미실시.
+- NEXT ACTION: 최신 SHA CI/실제 출력 감사(132~135 신규 조합 포함) → 119~135 질문별 실측 그래프/보강 설문 연결 → 일반 126항목 검수. 기존 리포트 정식 전환 금지.

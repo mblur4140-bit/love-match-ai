@@ -489,6 +489,16 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(first(135, 5, "AUT-09", "AUT-20").contains("체계적인 탐구 선호와 몰입의 깊이"))
     }
 
+    @Test fun traumaLowAvoidanceRetainsOneSafetyStatementWithoutRepeatingIt() {
+        val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(
+            profileFixture(trauma, "LOW", contextOverrides = mapOf("TR-00" to "예"))))
+        val text = sections[4].paragraphs.joinToString(" ")
+        val caution = "실제로 안전하지 않은 장소를 피하는 것은 적절한 보호 행동입니다."
+        assertEquals(1, text.split(caution).size - 1)
+        assertTrue(text.contains("억지로 마주할 필요는 없습니다."))
+    }
+
     @Test fun traumaAndMoodNarrativesCoverRemainingQuestionEvidence() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         val traumaSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(trauma, "HIGH")))
