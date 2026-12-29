@@ -825,3 +825,9 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 ### 2026-12-30 00:48:55 KST — 137 우울감·기분 변화 전문 시험 (118)
 - 앱 페이지: 테스트검사(137) → 118 저장된 실제 검사 전문 탭. 모듈: 독립 실제 전문 7항목, 24개 선택 보강 문항(8×3), Q1~6 직접 근거 순서 범주 그래프. 세부: `MoodActualProfessionalReport.kt`, `MoodCuriosityProfessionalReport.kt`, `MoodLifeContextBank.kt`, `TrialQuestionReference.kt`, `AssessmentReportTestMenu.kt`, `MoodCuriosityProfessionalReportTest.kt`. 기존 실제 19문항·안전·보관·채점·광고·운영 판 유지, 신규 읽기 전용 시험. CI 대기.
+
+
+## 2026-12-30 01:21:14 KST — 137 불안·강박·사회적 긴장·애착 독립 서사 1차
+- 기준 0d656342ea20228c48850c1be525f3f50c780179; 경로 `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`, `app/src/main/java/com/lovematchai/TrialNarrative119.kt`, `app/src/main/java/com/lovematchai/TrialNarrative120.kt`, `app/src/main/java/com/lovematchai/TrialNarrative121.kt`, `app/src/main/java/com/lovematchai/TrialNarrative122.kt`, `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`. 각 검사 6질문+종합 소견, 응답별 강/약/다양한 반응에 대한 개별 문장 및 생활 사례. 직접 측정 부족 항목은 proposedDirectQuestions(미실시·미채점)로 보존. 실제 저장 응답과 현재 질문/옵션/원점수/해석점수/안전 표식 일치 검증만 공유. 137 전문 탭 한정. 기존 21개 채점/보관/광고/기존 운영문장/114~118 독립 분석/그래프 무변경.
+- 작업 상태: 서사 4개 구현, 나머지 13개 진행 예정. 정적 질문 ID 확인. 사용자 요청대로 출력 검수·그래프·보강 문항 실시 연결 및 회귀 확인은 후속 AI 담당. 강/약은 실제 선택 범주의 서술 분기이며 진단 절단점 아님. 임상 진단·모수·실제 선택하지 않은 답 생성 금지.
+
