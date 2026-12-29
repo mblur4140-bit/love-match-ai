@@ -408,7 +408,7 @@ class DraftTrialNarrativeStructureTest {
             sleepSections.flatMap { it.paragraphs }.joinToString(" ")
         assertTrue(text.contains("우선순위를 정하고 한 번에 하나씩 처리"))
         assertTrue(text.contains("간단한 판단이나 순서 정리"))
-        assertTrue(text.contains("예정한 시간보다 일찍 깬 뒤 다시 잠들기 어려운지도"))
+        assertTrue(text.contains("이른 아침에 깬 뒤 다시 잠들기 어려운지도"))
     }
 
 
