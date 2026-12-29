@@ -70,7 +70,7 @@ internal object PsychopathyCuriosityProfessionalReport {
             low.size == domains.size ->
                 "${domainScores}라는 결과에서는 네 영역 모두 높은 방향의 선택이 드물게 나타납니다. 각 비율은 서로 다른 상황에서의 자기보고 선택을 나타내며, 낮은 값만으로 특정 성향의 유무나 사람의 가치를 판단할 수는 없습니다."
             else ->
-                "${domainScores}입니다. $distressSummary 사이코패스 여부가 아니라 관계와 행동에서 나타나는 선택의 방향을 설명합니다."
+                "${domainScores}입니다. $distressSummary 관계와 행동에서 나타나는 선택의 방향을 설명합니다. 사이코패스 여부를 판정할 수는 없습니다."
         }
         val q1Scene = when {
             self.pattern == Pattern.HIGH && reward.pattern == Pattern.LOW ->

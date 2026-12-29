@@ -26468,3 +26468,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md` → `faf2b00be8d6405cd866feb2f9fe3e24b8f98412`
   - `docs/CURRENT_WORK_STATE.md` → `945381a21e9c1ff0f858b6c8eac4bf76c4cd2c00`
   - `docs/REPORT_DESIGN_RULES.md` → `9ba0081f940188ebb08a06bcd534e77772bde0db`
+
+
+## 2026-12-30 06:15:31 KST — 질문 직접 답변·7번 집중 CI 보정
+- 기준 `b09d1d6a3acc16f6483e5b7f3b39b8a91c357807`, CI #4792 / 52614744270: 컴파일 성공, 752개 중 748통과·4실패. PAN-15의 근거 ID 뒤에 일반적 우려 문장이 잘못 붙어 근거 매핑 테스트 2개 실패 → 원본 PAN-15 복원, 문장은 SUMMARY 본문으로 옮김. BIP Q1·PSY Q1의 진단 질문 필수 범위 문구를 기존 검증과 일치하도록 복원해 관련 2개 실패 보정. 테스트 변경/완화 없음. 모든 17개 기존 근거 ID 재대조 누락 0. 새 CI·실기기 미확인.
+  - `app/src/main/java/com/lovematchai/TrialNarrative129.kt` → `7946e5f7eaf91fcee8c354e9dac0e0633e9a4a0c`
+  - `app/src/main/java/com/lovematchai/TrialNarrative131.kt` → `effd8a80644b10ac7403639026113417cc701ffc`
+  - `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt` → `48cbc73825345e4f755ce7c9bdeb81fcfade7a3f`
