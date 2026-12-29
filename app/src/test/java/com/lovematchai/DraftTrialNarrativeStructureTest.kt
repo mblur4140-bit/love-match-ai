@@ -179,6 +179,36 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun selfWorthStressAndBurnoutBoundariesUseDomainLanguage() {
+        for (route in 123..125) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(bank)
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val text = requireNotNull(DraftTrialNarratives.generate(
+                    profileFixture(bank, profile, mixedHighIds = mixedHigh)))
+                    .flatMap { it.paragraphs }.joinToString("\n")
+                assertFalse("route=$route profile=$profile contains measurement meta-language",
+                    listOf("측정하지 않았습니다", "직접 측정", "별도 측정", "여기서 분명히", "확인되지 않았습니다")
+                        .any { text.contains(it) })
+                when (route) {
+                    123 -> {
+                        assertTrue(text.contains("비판을 들은 뒤 불편함이 얼마나 오래 이어지는지는"))
+                        assertTrue(text.contains("외모에 대한 만족은 능력이나 자기존중감과는 다른 주제입니다."))
+                    }
+                    124 -> {
+                        assertTrue(text.contains("집중과 생활 리듬의 변화만으로 기분이나 신체 상태 전체를 설명할 수는 없습니다."))
+                        assertTrue(text.contains("화를 참는 정도와 감정이 격해졌을 때 표현이 커지는 정도는 같은 특성이 아닙니다."))
+                    }
+                    125 -> {
+                        assertTrue(text.contains("피로는 역할 부담뿐 아니라 수면, 신체 건강, 휴식 여건과도 함께 살펴야 합니다."))
+                        assertTrue(text.contains("역할을 계속 맡는 이유가 자신의 선택인지"))
+                    }
+                }
+            }
+        }
+    }
+
     @Test fun traumaNarrativeRequiresConfirmedEventContext() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         fun output(contextAnswer: String) = requireNotNull(DraftTrialNarratives.generate(
