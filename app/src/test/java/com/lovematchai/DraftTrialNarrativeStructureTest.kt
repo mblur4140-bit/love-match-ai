@@ -51,6 +51,27 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+    @Test fun everydayExamplesRemainInHighAndLowProfilesOfEmotionEmpathyAndAutism() {
+        val cases = mapOf(
+            133 to (listOf("약속이 갑자기 취소", "친구가 무심하게", "회의 뒤 어깨", "가족과 말다툼", "짧은 메시지", "지금은 해결책보다") to
+                listOf("퇴근 후 마음이 무거운데", "가족 모임에서", "친구와 통화를 마치고", "대화가 끝난 후", "가족이 도와줄 수", "평소처럼 행동하는")),
+            134 to (listOf("이직을 고민하는", "동료의 대답이 짧아졌을", "가족이 격하게", "다른 업무 방식을", "조용히 차를", "혼자 있고 싶어") to
+                listOf("문제를 고치는 방법", "친구가 평소보다", "평소 즐기던 저녁", "자신이 기다린 시간", "친구와 통화를 끝내고", "오늘은 좀 지쳤어")),
+            135 to (listOf("학창 시절 단체 활동", "식탁에서 빠르게", "여기 좀 춥네", "변경된 장소의 주소", "식사 시간이 지나갔다는", "조명이 강한 매장") to
+                listOf("혼자 하는 익숙한 업무", "친구가 말을 멈췄을", "오늘 일이 많네", "교통편을 바꿔", "식사 시간이 되면", "밝은 매장"))
+        )
+        for ((route, pair) in cases) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            for ((profile, markers) in listOf("HIGH" to pair.first, "LOW" to pair.second)) {
+                val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, profile)))
+                for ((index, marker) in markers.withIndex()) {
+                    assertTrue("route=$route profile=$profile question=${index+1} missing concrete example: $marker",
+                        sections[index].paragraphs.joinToString(" ").contains(marker))
+                }
+            }
+        }
+    }
+
     @Test fun questionGraphsForEveryDraftRouteUseExactComparableRawChoices() {
         for (route in DraftTrialNarratives.routes) {
             val test = DraftAssessmentBank.tests.single { it.route == route }

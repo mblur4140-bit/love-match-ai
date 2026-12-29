@@ -26397,3 +26397,35 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_DESIGN_RULES.md` → `7d069d1353ab0c8df166e8576fb89981eaeb9c4c`
   - `docs/APP_PAGE_MODULE_MAP.md` → `8eebec1902b44e232f450caa8c5fbaf16f23b4d4`
 - 정적 검사: 17개×6질문 제목 102개, primary 원본 ID 239개 라벨, 미매핑 0개·은행 미존재 0개. 실제 Kotlin/Android CI 대기. 문항, 원래 채점, 데이터, 본문 변경 없음. 실기기/APK 없음.
+
+
+## 2026-12-30 05:54:12 KST — 21개 실제 리포트 생활 서술 1차 개선
+- 기준 `708b785c3612211142163bdcffd200e371bc0703`, CI #4789 / 52609553903 success. 21개 신규 생성기의 고/저/혼합 분기를 확인하여 97개 서술 위치 수정(감정표현·공감·자폐 성향의 18질문 집중, 나머지 18검사 선별). 수치·지표 설명을 생활 예시로 보강하고, 감정표현 Q6의 반복 주의문 통합 및 번아웃 Q3의 저점 회복 설명을 질문에 맞게 정정.
+- 기존 문항·근거 ID·채점·그래프·137 폐기·전문/일반 첫 단락 연동을 유지. 일반/전문 결과 고유한 사례를 사실로 단정하지 않음. 133~135 고/저 36개 문장 회귀 추가. 정적 변경 행·따옴표·근거 ID 검증 완료; 새 CI/실기기 미확인.
+- NEXT: CI 확인 후 21개 고/저/혼합 실제 출력에서 단락 길이·사례 중복·추상적 첫 문장·혼합 분기를 계속 검수. 기존 리포트 재활성화 금지. APK는 별도 요청 시.
+
+- 정확한 변경 파일/결과 blob (WORK_LOG 자체는 현재 append):
+  - `app/src/main/java/com/lovematchai/TrialNarrative119.kt` → `c9917d8d5464c01aee5d71c19c3d2e49c5189368`
+  - `app/src/main/java/com/lovematchai/TrialNarrative120.kt` → `d6d89d74af5b73774b9285008c5df13a9b0f92f5`
+  - `app/src/main/java/com/lovematchai/TrialNarrative121.kt` → `85bdef7bcf2b44dba33e748ceb6860b1fd17312f`
+  - `app/src/main/java/com/lovematchai/TrialNarrative122.kt` → `bf9232cefda0e2f8fe5ec7e3493540559b4de9ec`
+  - `app/src/main/java/com/lovematchai/TrialNarrative123.kt` → `76dc3c11b44a5462737af23b78ed6b4cfe1bd01d`
+  - `app/src/main/java/com/lovematchai/TrialNarrative124.kt` → `8efbfb391ad46bd87e1aa86570b7b9555efbca0e`
+  - `app/src/main/java/com/lovematchai/TrialNarrative125.kt` → `930a389872704f67b9c870e450319f99bf37c5c9`
+  - `app/src/main/java/com/lovematchai/TrialNarrative126.kt` → `9025d6878a9dfcc0bd8bb50c9d5172fdd21dcc82`
+  - `app/src/main/java/com/lovematchai/TrialNarrative127.kt` → `d5e38d281ea41a3ec913443bd13c90a01386ab74`
+  - `app/src/main/java/com/lovematchai/TrialNarrative128.kt` → `e57deaa2b4c0318de0f621c3b65741935a6a9e6c`
+  - `app/src/main/java/com/lovematchai/TrialNarrative129.kt` → `da841ac3ffe68238a655b0390153eff0a1c11bf9`
+  - `app/src/main/java/com/lovematchai/TrialNarrative130.kt` → `a07119a4c2266856a49dc5013454d0b21ba7beca`
+  - `app/src/main/java/com/lovematchai/TrialNarrative131.kt` → `c65e501824c43bb46ee963418c185876839e0dee`
+  - `app/src/main/java/com/lovematchai/TrialNarrative132.kt` → `eeda36905f2f4f3acd7f35ae1e6941433a5c171d`
+  - `app/src/main/java/com/lovematchai/TrialNarrative133.kt` → `8a379b33b84c89ceb9ad317f89c2bf19fcbede01`
+  - `app/src/main/java/com/lovematchai/TrialNarrative134.kt` → `6e097a8ee3991e299b1de2871b129bbe6ba5d61c`
+  - `app/src/main/java/com/lovematchai/TrialNarrative135.kt` → `618ee0bd4dc8845eb9a46c007861d352bcd1d1f4`
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt` → `dbd4045c73eba16cbbcd4b2cb9298c016dc89b64`
+  - `app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt` → `ad3fa44738bb4f47bfee19591aa550daa01b879d`
+  - `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt` → `dbccdd086a1600ba744e9b5fa1fd49ad7bfc14c5`
+  - `app/src/main/java/com/lovematchai/MoodCuriosityProfessionalReport.kt` → `623020a139cd768bd0d147fba4f7ad2bec99fd8c`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `21741d4ee1881ab5ddbd4e59c00b21022db35140`
+  - `docs/RESUME.md` → `7086db85248122e6bd8447fe210192b7ea25e061`
+  - `docs/CURRENT_WORK_STATE.md` → `6f1685e92cce46d26657eb0aac7cd280d775a471`

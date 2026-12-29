@@ -191,13 +191,13 @@ internal object NbtiCuriosityProfessionalReport {
         val eiContrast = when {
             eiDifference >= 0.5 -> "사람을 만나는 상황에서는 외향적 선택이 더 많이 나타나고 혼자 쉬는 상황에서는 내향 쪽으로 이동합니다."
             eiDifference <= -0.5 -> "사회적인 자리에서는 내향적 선택이 더 많고 개인 시간 관련 선택에서는 상대적으로 외향 쪽으로 이동합니다."
-            else -> "사회적인 장면과 개인 시간의 선택 방향 사이에 큰 간격은 없습니다. 생활 속 다른 모습이 있어도 전체적인 선호는 비슷한 편입니다."
+            else -> "사회적인 장면과 개인 시간의 선택 방향 사이에 큰 간격은 없습니다. 생활 속 다른 모습이 있어도 전체적인 선호는 비슷한 편입니다. 친구들과 시간을 보낸 뒤 혼자 쉬는 주말처럼, 사람을 만나는 선택과 혼자 있을 때의 편안함을 함께 떠올려 보면 됩니다."
         }
         val jpDifference = preparation.mean - change.mean
         val jpContrast = when {
             jpDifference >= 0.5 -> "준비해야 하는 일에서는 계획을 선호하지만 변수가 많은 상황에서는 선택을 더 열어 두는 경향이 나타납니다."
             jpDifference <= -0.5 -> "준비할 때는 비교적 유연하고 변수가 생기는 상황에서는 오히려 순서를 정리하는 방향으로 이동합니다."
-            else -> "준비할 때와 변수가 생겼을 때 일정에 대한 선호에 큰 차이는 없습니다. 상황별 예외가 있어도 큰 방향이 비슷합니다."
+            else -> "준비할 때와 변수가 생겼을 때 일정에 대한 선호에 큰 차이는 없습니다. 상황별 예외가 있어도 큰 방향이 비슷합니다. 가령 여행 계획을 세우는 방식과 당일 비가 와서 다른 장소를 찾는 방식이 서로 크게 어긋나지 않을 수 있습니다."
         }
         // Question 5: distinguish the actual JP answer wording. The -2 choice waits for
         // more information; it must not be mistaken for action-first simply because it is P.
