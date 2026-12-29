@@ -25655,3 +25655,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋: `76938164c01c703a6e9769578d9bd1d191b69385`.
 - 결과 커밋: `acc35ecda152b08cccdb4109bb622237e0372f1d`.
 - 검증 상태: 문서 저장 성공. 소스 검증 상태는 변경 없음(컴파일·단위 테스트·실기기 미검증).
+
+
+## 2026-12-29 14:04:10.876 KST — 137번 진입 시 사이코패스 검사 이전 결과 화면 초기화
+
+- 작업자: ChatGPT
+- 앱 페이지: 21개 검사 상세·질문·진행률·일반/전문 테스트 리포트 (116 사이코패스 성향)
+- 대형 기능 모듈: 단일 검사 시작·재검사 상태 관리
+- 작은 세부 모듈: `OneStageAssessmentScreen`의 `rememberSaveable` 상태 키
+- 변경 파일: `app/src/main/java/com/lovematchai/OneStageAssessment.kt`
+- 변경 이유: 137번의 '실제 검사하기' 진입 시 이전에 저장된 완료/예시 결과 화면 상태가 복원되어 새 검사를 시작하지 않고 결과 화면으로 바로 이동하는 현상을 방지.
+- 변경 내용: `freshStartToken`을 검사 화면의 모든 진행/완료 상태 저장 키에 포함할 수 있도록 매개변수를 추가했다. 토큰이 바뀌면 이전 검사 화면 상태만 새로 생성하고, 동일 토큰에서는 화면 회전 등 구성 변경 시 진행 상태를 유지한다.
+- 기준 커밋: `4f1fa44d588a37fdd1e718afa059840d14accf75`.
+- 결과 커밋: `5fefa5bf1a921a3a48332f2acdf7a9e961213d14`.
+- 검증 상태: 소스 수정 저장 확인. 진입 토큰 연결 및 CI 검증은 후속 작업 대기. APK·실기기 검증 없음.
