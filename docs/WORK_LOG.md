@@ -25934,3 +25934,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 일부 127~132 서사에서 `evidenceIds`에는 문장 조건에 사용하지 않는 contextIds가 포함된다. 단순 evidenceIds 혼합 판정은 실제 `e.high/e.low` 조건이 혼합인지 완전히 보장하지 못함을 확인했다.
 - 변경: HIGH/LOW 기준 출력을 먼저 만들고, seeded hash 후보별 MIXED 출력을 생성해 7개 모든 항목의 문단이 HIGH 및 LOW 어느 쪽과도 같지 않은 후보만 채택하도록 변경했다. 따라서 contextIds 포함 여부와 무관하게 각 항목의 실제 else(혼합) 서사 분기를 검증한다.
 - 결과 commit `a7d7a3d1b48af8eadb3209fc1e6631825acbb398`. CI 및 전체 감사 원문 재확인 대기. 운영 서사/채점/문항/기록/광고 및 승인 샘플 불변. APK 미빌드.
+
+
+## 2026-12-30T02:01:39.431+09:00 KST — 137 애착 패턴(122) 독립 2축 서사 확장 (ChatGPT)
+- 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative122.kt`. 기준 HEAD는 앞선 119~121 서사 확장 및 혼합 감사 fixture 수정 이후.
+- 실제 문항의 두 축(관계 불안 ATT-A, 친밀감 회피 ATT-V)을 하나의 애착 유형이나 합성 점수로 합치지 않도록 Q1~Q6 각 고/저/혼합 생활 서사를 확장했다. 선택한 관계 맥락을 반영하고, 연락 변화·안심 확인·취약함 공유·정서적 관여·갈등 후 확인·개인 계획을 구체적 일상 장면으로 구분했다.
+- Q7 종합은 두 축을 독립 판정해 고/고·고/저·저/고·저/저 네 조합과 기타 혼합을 별도 서술한다. 측정하지 않은 자기희생·관계 상대 의도·다른 관계의 모습은 추정하지 않는다. 제안 직접 질문은 기존 후보를 유지한다.
+- 결과 commit `ad95f4eb3168d98277a8dc936cd73f8c182fd9f4`. CI 및 실제 생성 원문 재검수 대기. 137 전문 시험판 전용; NBTI·ADHD 및 승인 샘플, 운영 리포트·문항·채점·저장·광고 불변. APK 미빌드.
