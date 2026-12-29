@@ -25297,3 +25297,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/WORK_LOG.md`: 직전 blob 18a2fad334a80236262134a806602ee20b01b557 끝에 이 항목만 append.
 - 실기기·실증 타당도 미검증, 중간 APK 없음. 새 SHA CI 및 기존 NBTI 감사 원문 대조 후 사용자와 ADHD 첫 실제 출력 및 가상 목표 검토. 4차 NBTI 확장·ADHD 추가 문항은 별도 후속.
 
+
+
+## 2026-12-29 09:36:38 KST — ADHD 137 1차 CI 통과 및 합성 감사 로그 출력 보완 (작업자 ChatGPT)
+
+- 기준 `36446ba1bc857d179ed942e60d5826754d6aafd3` CI 52417713918(job 162145462399) completed/success, BUILD SUCCESSFUL 2m22s. NBTI 감사 243마커 전부 이전과 동일. ADHD 신규 생성 및 500개 합성 단위 테스트 성공. 원문 추출에서 Gradle 필터가 NBTI marker만 출력하는 것을 확인(ADHD marker 0건). 테스트검사(137) ADHD 시험 문장 검증의 합성 감사 출력만 `ADHD_AUDIT_V1|` 허용. 운영 앱, 사용자 데이터, 다른 표준 출력과 APK 패키징은 바꾸지 않음.
+- 정확한 diff:
+  - `app/build.gradle.kts`: 177a4d029d30e779da78da4d0b0aecbd875babc1 → d8aefaa8f964ac44f4d3bdcdf64adb5b0bb10ba4
+  - `docs/RESUME.md`: 6d6d2332afa077b193fcefac32b14a8a394fc931 → ab81d1d4a1a5deaec8e328cbdac2e408a32fad46
+  - `docs/CURRENT_WORK_STATE.md`: 542652714d4b714516c5b0b55747e0b822200a2c → 105ddc4a6616cdc9a3b4cf0627e419c14c458c2a
+  - `docs/WORK_LOG.md`: 직전 blob 102c438f5f341559140c21cc219c33c1b68c8449 끝에 이 항목만 append.
+- 신규 SHA CI/21개 ADHD 원문 확인 전. 기존 30문항/운영/광고/저장/NBTI 고정 목표 불변. 실제 기기·실증 검증 없음, APK 미생성. NBTI 4차 확장 보류.
+

@@ -114,11 +114,13 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 
 
 
-// Surface only the explicit synthetic NBTI audit markers from the unit-test output.
+// Surface only explicitly tagged synthetic NBTI and ADHD audit markers from unit-test output.
 // Production app, user records, and other tests' standard streams are unchanged.
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     addTestOutputListener(org.gradle.api.tasks.testing.TestOutputListener { _, event ->
-        event.message.lineSequence().filter { it.startsWith("NBTI_AUDIT_V1|") }.forEach {
+        event.message.lineSequence().filter {
+            it.startsWith("NBTI_AUDIT_V1|") || it.startsWith("ADHD_AUDIT_V1|")
+        }.forEach {
             logger.lifecycle(it)
         }
     })
