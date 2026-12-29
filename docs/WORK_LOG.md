@@ -26084,3 +26084,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 상태 문서 갱신 커밋 이후의 정확한 HEAD `94ca454766d9dba3d58580ebb080388aaa096c9f`를 `CURRENT_WORK_STATE.md` 및 `RESUME.md`에 추가했다.
 - workflow run/status 미조회 상태와 수동 `Theme 2 validation` 실행 필요 조건을 명시했다. 코드 변경이나 기존 운영 데이터는 추가 수정하지 않았다.
 - state commit: `e499c8e8502105a5e9e218df02637f9f17f6a8ed`; resume commit: `0a3e4496ed03c22b88e32a9a3e31642728dbcd5b`.
+
+
+## 2026-12-30 02:26:11 KST — 119·126 전문 서사 회귀 테스트의 문단 범위 정합성 수정 (ChatGPT)
+- 기준 HEAD: `94ca454766d9dba3d58580ebb080388aaa096c9f`; 직전 CI #4701 / run `52573892837`에서 720개 테스트 중 2개가 실패했다.
+- 실패 원인 확인: `DraftTrialEvidence.item`은 본문 문단 뒤에 별도 관찰/한계 안내를 마지막 문단으로 추가한다. 119 테스트는 본문 중간에 있는 “회복에 도움이 되는 조건”을 마지막 문단에서 찾았고, 126 테스트도 종합 본문에 있는 취침·기상 시각/밤중 각성/낮 졸림 문구를 마지막 안내 문단에서 찾고 있었다. 생성 서사 자체의 결함이 아니라 테스트가 본문과 별도 안내 문단의 경계를 잘못 가정한 것이다.
+- 변경 경로: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`. 두 assertion을 `paragraphs.dropLast(1).joinToString("\\n")`로 변경해 별도 관찰 문단을 제외한 실제 서사 본문 전체에서 핵심 문구를 확인한다. 126의 HIGH/LOW/MIXED 전체 본문에서 undefined placeholder를 차단하는 assertion은 유지했다.
+- 결과 test commit: `bc2b5200327cd7a6b1f55db14d1a6342374d1ef4`. 소스 서사·운영 리포트·질문·점수·샘플은 수정하지 않았다.
+- 검증 상태: 변경 SHA의 새 CI 결과 대기. APK 미빌드·실기기 검증 미실시.
