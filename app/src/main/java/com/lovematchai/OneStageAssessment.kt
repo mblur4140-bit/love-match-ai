@@ -2070,15 +2070,18 @@ internal object OneStageScoring {
 
 @Composable
 internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: SupabaseConnection,
-    archive: AssessmentArchiveSession, samplePreviewOnly: Boolean = false, onBack: () -> Unit) {
+    archive: AssessmentArchiveSession, samplePreviewOnly: Boolean = false,
+    freshStartToken: Int = 0, onBack: () -> Unit) {
     val questions = remember(test) { OneStageQuestionBank.questions(test) }
-    var started by rememberSaveable(test) { mutableStateOf(false) }
-    var finished by rememberSaveable(test) { mutableStateOf(false) }
-    var index by rememberSaveable(test) { mutableIntStateOf(0) }
-    var answers by rememberSaveable(test) { mutableStateOf(List(questions.size) { -1 }) }
-    var sample by rememberSaveable(test) { mutableStateOf(false) }
-    var showProgress by rememberSaveable(test) { mutableStateOf(false) }
-    var attemptAuthorized by rememberSaveable(test) { mutableStateOf(false) }
+    // A new token is supplied only when entering from the report-discovery menu.
+    // This discards a previously saved result screen without losing state on rotation.
+    var started by rememberSaveable(test, freshStartToken) { mutableStateOf(false) }
+    var finished by rememberSaveable(test, freshStartToken) { mutableStateOf(false) }
+    var index by rememberSaveable(test, freshStartToken) { mutableIntStateOf(0) }
+    var answers by rememberSaveable(test, freshStartToken) { mutableStateOf(List(questions.size) { -1 }) }
+    var sample by rememberSaveable(test, freshStartToken) { mutableStateOf(false) }
+    var showProgress by rememberSaveable(test, freshStartToken) { mutableStateOf(false) }
+    var attemptAuthorized by rememberSaveable(test, freshStartToken) { mutableStateOf(false) }
     LaunchedEffect(test, samplePreviewOnly) {
         if (samplePreviewOnly) {
             answers = questions.mapIndexed { i, q -> i % q.choices.size.coerceAtLeast(1) }
