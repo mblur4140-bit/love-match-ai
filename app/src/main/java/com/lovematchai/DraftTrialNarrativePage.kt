@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 internal object DraftTrialNarratives {
-    val routes = setOf(119, 120, 121, 122, 123, 124, 125, 126)
+    val routes = (119..135).toSet()
     fun generate(report: ArchivedAssessmentReport): List<DraftTrialSection>? {
         val e = DraftTrialEvidence.read(report) ?: return null
         return when (report.route) {
@@ -23,6 +23,15 @@ internal object DraftTrialNarratives {
             124 -> TrialNarrative124.generate(e)
             125 -> TrialNarrative125.generate(e)
             126 -> TrialNarrative126.generate(e)
+            127 -> TrialNarrative127.generate(e)
+            128 -> TrialNarrative128.generate(e)
+            129 -> TrialNarrative129.generate(e)
+            130 -> TrialNarrative130.generate(e)
+            131 -> TrialNarrative131.generate(e)
+            132 -> TrialNarrative132.generate(e)
+            133 -> TrialNarrative133.generate(e)
+            134 -> TrialNarrative134.generate(e)
+            135 -> TrialNarrative135.generate(e)
             else -> null
         }
     }

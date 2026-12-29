@@ -25860,3 +25860,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - NEXT ACTION: 127 음주부터 나머지 9개 독립 서사 및 문항 후보 확장. 123~126 실제 출력의 고/저/혼합 분기·문장 분량·근거 표시, 후보 보강 설문 실행 연결 및 그래프는 후속 AI 검증 대상. 
 
 - 앱 페이지 137, 모듈: 독립 실제 전문 서사; 변경 추적 문서 `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`. 기존 상태/재개 포인터 앞 위 내용 삽입, 페이지 매핑 및 원장 append. 원장 포함 원자적 커밋. 신규 코드 검증은 CI 대기.
+
+
+## 2026-12-30 01:35:33 KST — 137 남은 17개 검사 독립 서사 골격 전부 연결
+- 기준 `b3073ad067f9a62fc544ca958505abffff6dcc9f` (동시 반영된 123~126 독립 서사 보존). 신규 `app/src/main/java/com/lovematchai/TrialNarrative127.kt`~`app/src/main/java/com/lovematchai/TrialNarrative135.kt` (9개), 변경 `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`, `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt`, 신규 `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`, `docs/TRIAL_NARRATIVE_123_126_AUTHORING_ALTERNATIVES.md`. 119~135 총 17검사/119개 주제 및 종합 소견 연결. 119~122/127~135에서 직접 작성한 13검사 × 7항목 = 91개 주제, 선택 범주별 273개 독립 문장/생활 예시 분기 및 67개 직접 측정 후보; 123~126 선반영본은 덮어쓰지 않으며 추가 작성한 28항목 대체 문장을 별도 인수 문서에 보존했다.
+- 실제 원응답 검증 및 표시용 연결만 공유. 137 전문 탭 한정. 기존 운영 엔진·질문은행·채점·저장·광고·그래프·샘플 무변경. 강·약 분기는 응답 범주이며 임상 절단점 아님. 
+- 후속 AI 인수 우선순위: ① CI 구조/빌드 결과 및 실제 저장값 매핑·역방향 검증. ② 개별 6질문+종합 소견 실제 출력 검수 및 문체/길이/중립·혼합 데이터 분기 조정 (현재는 핵심 골격). ③ proposedDirectQuestions 실시 연결: 문항 ID·척도·기간·방향·부분 적용을 확정하고 선택 보강 응답에 맞는 실제 문장 추가. 현 상태는 제안만 있으며 미실시·미채점. ④ evidenceIds 기반 질문별 그래프: 의미/분모/단위 구분, 맥락·안전·불명은 수치화 금지. 특히 127/128 안전, 129 신체 증상/발생 시점, 130 TR-00 사건 맥락, 131 BIP-13/24 기간·BIP-17 동시성·BIP-16 별도 저하, 132 BPD-25 회복 맥락은 별개 해석. 135 발달력과 지원 필요 별도 해석 필수. ⑤ 일반 결과 및 실제 운영 전환 별도 검토. 사용자 승인 전 운영 대체 금지.
+- 정적 질문 ID 존재 확인, 구조·위조·가상 응답 차단용 테스트 추가. 사용자의 시간 배분 지시에 따라 결과 검수·그래프·CI 완료 대기·APK 생략.
+
