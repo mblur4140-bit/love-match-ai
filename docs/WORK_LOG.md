@@ -25761,3 +25761,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 앱 페이지: 테스트검사(137) 및 실제 전문 결과/보관함의 사이코패스 검사(116). 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`.
 - 사용자 요청: 다음 검사로 이동. 최신 44개 PSY 생성 문단 대조에서 도입·해석 반복과 보강 문장 마침표, 다중 조합 종합 우선순위 확인. 변경 범위: 116 전용 생성 및 회귀, 실제 검사·보관함 연결 유지. 기존 표본·질문·채점·저장·광고·타 검사 불변.
 - 기준 커밋: `e9aa1608e61cfc5554d7711910859c998642f911`. 정확 변경: 두 재개 문서 첫 포인터 앞 2026-12-30 00:13:24 116 작업 선언 3항목 삽입 및 이 로그 append. 기준 제품 CI success, 신규 검증 미실시.
+
+
+## 2026-12-30 00:17:06 KST — 116 사이코패스 전문 실제 서술 개선 (ChatGPT)
+
+- 앱 페이지: 137 테스트검사 및 116 실제 전문/보관함. 세부: `PsychopathyCuriosityProfessionalReport.fromVerifiedSignals`, `PsychopathyLifeContextNarrative.enrich`, 회귀 테스트.
+- 사용자 요청: ADHD 다음 검사로 이동. 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q1 실제 정서 대응·행동 결정 방향을 구체화, Q3/Q5 문장 반복 제거, Q6 사례 중복 완화, Q7 기존에 사용되지 않던 실제 조합별 요약 활용. 보강 Q2 네 방향별 구체적 사례, Q5 사실 전달 동시 존재 상황 구분, 보강 마침표/단독 지표 문법, Q7 구체적 관계 부담과 신뢰에 관한 서로 다른 두 우선 조합이 긍정적 조합에 가려지지 않게 우선 표시. 진단/위험 판정 금지, 개인에게 실제로 생긴 피해를 추정하지 않음. 기존 테스트/샘플/채점/문항/기록/광고/라우팅 보존, 2개 회귀 추가.
+- 기준 커밋: `bdcc52b0902735891174f21ff2bf8231874fa61d`; 결과 소스 커밋: `7b5b3d3ad0d7609b1a4d0d8d2a6bf42fb307f3ca`. 검증: 소스 저장 및 정적 확인, 최종 통합 SHA CI 미확인. APK·실기기·실증 미실시.
+
+## 2026-12-30 00:17:06 KST — 116 서술 개선 재개 포인터 (ChatGPT)
+
+- 앱 페이지: N/A — 작업 추적. 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`; 기준 `7b5b3d3ad0d7609b1a4d0d8d2a6bf42fb307f3ca`. 정확 변경: 두 문서의 첫 포인터 앞 2026-12-30 00:17:06 116 변경/보존/NEXT ACTION 3항목 삽입, 이 두 원장 항목 append.
