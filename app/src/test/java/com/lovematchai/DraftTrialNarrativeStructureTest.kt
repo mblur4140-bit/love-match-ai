@@ -411,6 +411,17 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(text.contains("예정한 시간보다 일찍 깬 뒤 다시 잠들기 어려운지도"))
     }
 
+
+    @Test fun selfEsteemNarrativeCoversJudgmentAndGrowthBelief() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 123 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+        assertTrue(sections[1].evidenceIds.contains("SE-05"))
+        assertTrue(sections[3].evidenceIds.contains("SE-07"))
+        val text = sections.flatMap { it.paragraphs }.joinToString(" ")
+        assertTrue(text.contains("마지막에는 자신의 생각과 판단을 존중할 수 있는지"))
+        assertTrue(text.contains("배우고 나아질 수 있다고 보는 태도"))
+    }
+
     @Test fun anxietyNarrativeIncludesRestlessnessHypervigilanceAndSleepCarryover() {
         val bank = DraftAssessmentBank.tests.single { it.route == 119 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
