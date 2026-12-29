@@ -26056,3 +26056,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - `DraftTrialNarrativeStructureTest.kt`: LOW 프로필 실제 생성 결과가 중립 문구를 포함하고 이전의 어려움 전제 문구를 포함하지 않는 회귀 테스트를 추가했다.
 - source commit: `d9c44ee66f0b84935e776e0021ebc5193f3aeb80`; test commit: `df4822950ba3f0567084eeacfccafbfff8417d8c`.
 - 검증 상태: 변경 SHA CI 대기. APK·실기기 검증 미실시. 기존 운영 리포트, NBTI·ADHD 승인 자료 및 샘플 원문 불변.
+
+
+## 2026-12-30 02:20:58.880 KST — 불안 리포트 종합 소견의 반복 문장 제거 (ChatGPT)
+- 실제 HIGH/LOW/MIXED 출력 로그의 문장 중복 검사에서 119번 Q1과 종합 소견의 마지막 관찰 문장이 세 프로필 모두 동일하게 반복되는 것을 확인했다.
+- `TrialNarrative119.kt`: 종합 소견의 관찰 문장을 수면·업무·관계 중 부담이 오래 남는 영역과 회복 조건을 구분하는 내용으로 교체했다. 개별 Q1 문장과 안전 안내, 점수·근거는 변경하지 않았다.
+- `DraftTrialNarrativeStructureTest.kt`: HIGH 합성 응답에서 Q1과 종합 소견의 마지막 문장이 동일하지 않고 새 종합 관찰 문장이 출력되는지 확인하는 회귀 테스트를 추가했다.
+- source commit: `bd895a904f3fc39371696b8a1d23bcead9d103bb`; test commit: `523e7628adfe42f12e4e34872c3808836e99791c`.
+- 검증 상태: 변경 SHA CI 대기. APK·실기기 검증 미실시. 기존 운영 리포트, NBTI·ADHD 승인 자료 및 샘플 원문 불변.
