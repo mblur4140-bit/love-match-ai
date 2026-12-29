@@ -26222,3 +26222,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 119~135 HIGH/LOW/MIXED 출력 1,184문단, 51개 route/profile 묶음을 재분석했다. route 129/131/133/134의 측정 메타 금지 표현 0건, placeholder 0건, 동일 리포트 내부 완전 중복 문단 0건. 전체 서로 다른 프로필 간에는 공통 안전·안내 문장이 반복될 수 있으므로 중복은 리포트 내부 단위로 판정.
 - #4752도 #4750/#4751/#4753과 동일하게 `healthMoodEmpathyBoundariesUseEverydayLanguage` 테스트 1건만 실패(727 tests 중 1); 원인은 이미 수정한 과도한 `확인되지 않았습니다` 금지 조건. #4754 / run `52584196594`는 교정된 테스트를 포함하며 기록 시점 compile/unit test in_progress.
 - 최신 HEAD는 문서 기록 commit `42c9740`. 새 테스트 교정 소스 HEAD `63b3cfd`의 #4754 검증은 대기 중이며, 성공으로 간주하지 않는다.
+
+
+## 2026-12-30 03:28 KST — 120 강박 관련 해석 확장 및 132 관계 영향 표현 정리 (ChatGPT)
+- 기준 code/test HEAD `ce3e705cec91fbe0c4f3d25f9a87fefa54bc034b` (`reports: deepen OCD dimensions and relationship impact`).
+- 120번: 누락되어 있던 OCD-09(생각 자체에 대한 불편), OCD-13(반복이 차지하는 시간), OCD-15(낮은 위험을 알아도 남는 접촉·청결 불편), OCD-17(타인의 안전·결과에 대한 과도한 책임감)을 각 해석 영역에 context evidence로 연결. 생활 장면과 멈추기 어려운 정도, 일정 지연, 실제 책임 범위를 설명하도록 본문을 확장했다. 20개 질문 ID 전부가 리포트 근거 또는 맥락 근거에 연결됨.
+- 132번: `직접 측정해야 합니다` 메타 문구를 감정이 격해진 뒤 실제 관계에서 나타나는 행동과 상대 반응을 구분해 살피는 안내로 교체.
+- 회귀 테스트: 120의 추가 근거 4개와 생활 해석 문구, 132의 관계 영향 문구 확인. 119~135 전역 금지 표현에 `직접 측정`, `측정해야 합니다`, `측정하지 않았습니다`, `여기서 측정`, `별도 측정`을 추가.
+- CI #4757 / run `52584969074` completed/success; `:app:testDebugUnitTest` 성공, `BUILD SUCCESSFUL`. APK 패키징은 실행하지 않았다.
+- 최신 실제 출력 119~135 HIGH/LOW/MIXED 51개 조합, 1,184문단(본문 827문단) 감사: 지정 메타 표현 0건, placeholder 0건, 동일 리포트 내부 완전 중복 0건, 3회 이상 반복되는 동일 본문 첫 문장 패턴 0건. 120번은 7개 섹션 모두 HIGH/LOW/MIXED 전부 분량 가이드 하한 충족(첫 섹션 537~569자, 나머지 337~424자).
+- 전체 357개 섹션 중 83개는 여전히 권장 분량 하한보다 짧다. 권장 범위는 절대 합격선이 아니므로 문장 늘리기보다 근거와 해석 가치가 충분한지 검사별로 계속 검수한다.
+- 점수·질문·선택지·채점·저장·광고 로직은 변경하지 않았다. NBTI/ADHD 및 승인 샘플 원문은 읽기 전용. APK·실기기 QA 미실시.
