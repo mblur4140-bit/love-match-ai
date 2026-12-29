@@ -106,9 +106,9 @@ internal object PsychopathyLifeContextNarrative {
         }
         revise(1, e.withMetric(listOf(Facet.RESONANCE, Facet.CARE), resonance),
             "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.")
-        revise(2, e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT), "$remorse $repair"))
-        revise(3, e.withMetric(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS), "$gain $consent"))
-        revise(4, e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST), "$deception $honesty"))
+        revise(2, e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT), "$remorse. $repair"))
+        revise(3, e.withMetric(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS), "$gain. $consent"))
+        revise(4, e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST), "$deception. $honesty"))
         revise(5, e.withMetric(listOf(Facet.PERSPECTIVE, Facet.VERIFY), perspective))
         val q1MetricFacets = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
