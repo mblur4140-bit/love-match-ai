@@ -25912,3 +25912,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD `4e6b47e231b7b77423b47bb7de29ed399f1f0c2f`. 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative119.kt`, `app/src/main/java/com/lovematchai/TrialNarrative120.kt`, `app/src/main/java/com/lovematchai/TrialNarrative121.kt` 및 `docs/WORK_LOG.md`.
 - 변경 내용: 실제 합성 HIGH/LOW/MIXED 생성 출력에서 문장 분량이 각 주제 약 120~240자 수준으로 권장 분량보다 짧고, '응답/질문/이번 검사'를 되짚는 메타 표현이 포함된 점을 확인했다. 119 불안은 걱정-집중-행동 제한-기다림-재확인 관계, 120 강박은 생각/행동/완료감/생활시간 구분, 121 사회적 긴장은 만남 전·중·후와 회피/회복 구분을 중심으로 각 7항목의 HIGH/LOW/MIXED 서사를 독립 확장했다. 실제로 측정하지 않은 내용은 단정하지 않고 별도 생활 확인 후보 또는 해석 한계로 유지.
 - 검증 상태: 수정 소스와 기존 감사 테스트 유지. 정확 결과 SHA CI 및 출력 길이·분기 재검수 대기. 기존 운영 리포트·채점·저장·광고·NBTI/ADHD 승인 자료 불변. APK 미빌드.
+
+
+## 2026-12-30T01:57:55.982+09:00 KST — 119~135 혼합 프로필 감사 fixture의 evidence 그룹 정합성 보강 (ChatGPT)
+- 앱 페이지 137, 전문 독립 서사 합성 출력 감사. 변경 경로: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`.
+- 기준 HEAD `4e6b47e231b7b77423b47bb7de29ed399f1f0c2f`; 결과 commit `8e7a9d593c27dad01996af465f12fd38bb5bb30d`.
+- 기존 MIXED fixture가 문항 순번 홀짝으로 고/저를 배정해 일부 질문별 evidenceIds 그룹(119의 2·3·4·6번 등)이 우연히 전부 고 또는 저로 채워졌다. 따라서 해당 항목은 혼합 분기 대신 HIGH/LOW 분기로 실행되어 실제 MIXED 서술 검수가 되지 않는 결함을 확인했다.
+- 변경: 각 route의 7개 섹션 evidenceIds를 먼저 확인하고, 질문 ID 해시 비트 후보 중 모든 evidence 그룹에 고·저가 함께 포함되는 결정적 MIXED 배정을 선택하도록 테스트 fixture를 개선했다. 운영 생성기·질문·점수·저장·광고·샘플 및 다른 검사 소스는 변경하지 않았다.
+- 검증: 코드 커밋 성공. 결과 SHA CI 및 119~135 감사 출력 재확인 대기. APK 미빌드.
