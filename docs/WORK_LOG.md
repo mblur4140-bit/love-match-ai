@@ -25440,3 +25440,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q7에 실제 유효 지표가 모두 있을 때만 3가지 교차 발견을 추가(자기 이익 고려와 부당한 부담/동의/공정성 구분, 사실과 다른 말·불편함과 정직·신뢰의 차이, 관점 고려·배려와 직접 확인의 차이). 기존 미안함-책임-수습 발견은 유지. Q1의 `35개 기존 응답` 문구와 보강 서술의 `추가 생활 응답` 라벨을 독자 관점의 자연스러운 표현으로 정리. 점수·질문·지표·샘플 원문·운영 리포트 불변.
 - 기준 커밋: `76b85e23f2b7008814148df65a0e18a1bcb6bd45`; 정확한 변경 diff: Q1 숫자/메타 라벨 문구 1곳 교체, 생활 서술 메타 라벨 4곳 교체, Q7의 독립 조건부 교차 발견 3개 추가, 해당 회귀 테스트에서 메타 표현 부재·Q7 발견 검증 추가.
 - 검증 상태: 변경 후 CI 미실행/미확인. 이전 기준 run 52426433567 (SHA c51447d) completed/success, ACTUAL/LIFE_V1 출력 7개 추출. 최신 HEAD `76b85e23f2b7008814148df65a0e18a1bcb6bd45` CI는 실행 중.
+
+
+## 2026-12-29 10:41:32.133 KST — 사이코패스 통합 검증 트리거 보완 (작업자 ChatGPT)
+
+- 앱 페이지: N/A — GitHub Actions 검증 트리거 및 작업 기록 보완.
+- 사용자 요청/이유: Q7 교차 발견 서술·메타 표현 정리 source/test 변경을 반영한 뒤, Git Data API의 commit/ref 갱신 경로에서는 해당 SHA의 push Actions run이 생성되지 않은 것을 확인. 수정된 동일 소스를 CI에서 검증하기 위해 기록 전용 push를 발생시킴.
+- 변경 파일: `docs/WORK_LOG.md` (append-only).
+- 변경 요약: CI 트리거 경로와 기준 source SHA `3ad4e4ec2c0d270407d6de228d6c3123ef89dba5`를 추가 기록. 소스·테스트 동작 변경 없음.
+- 기준 커밋: `3ad4e4ec2c0d270407d6de228d6c3123ef89dba5`; 정확한 diff: 본 항목을 WORK_LOG 끝에 추가.
+- 검증 상태: CI 트리거용 기록 변경. 새 SHA의 Actions 실행 여부 및 결과는 후속 확인 필요.
