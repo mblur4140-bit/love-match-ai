@@ -25868,3 +25868,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 후속 AI 인수 우선순위: ① CI 구조/빌드 결과 및 실제 저장값 매핑·역방향 검증. ② 개별 6질문+종합 소견 실제 출력 검수 및 문체/길이/중립·혼합 데이터 분기 조정 (현재는 핵심 골격). ③ proposedDirectQuestions 실시 연결: 문항 ID·척도·기간·방향·부분 적용을 확정하고 선택 보강 응답에 맞는 실제 문장 추가. 현 상태는 제안만 있으며 미실시·미채점. ④ evidenceIds 기반 질문별 그래프: 의미/분모/단위 구분, 맥락·안전·불명은 수치화 금지. 특히 127/128 안전, 129 신체 증상/발생 시점, 130 TR-00 사건 맥락, 131 BIP-13/24 기간·BIP-17 동시성·BIP-16 별도 저하, 132 BPD-25 회복 맥락은 별개 해석. 135 발달력과 지원 필요 별도 해석 필수. ⑤ 일반 결과 및 실제 운영 전환 별도 검토. 사용자 승인 전 운영 대체 금지.
 - 정적 질문 ID 존재 확인, 구조·위조·가상 응답 차단용 테스트 추가. 사용자의 시간 배분 지시에 따라 결과 검수·그래프·CI 완료 대기·APK 생략.
 
+
+
+## 2026-12-30T01:50:30 KST — 137 전문 독립 서사 119~135 합성 실제 생성 원문 감사 추가
+- 작업자 ChatGPT. 사용자 요청: 후속 AI 인수인계 순서에 따라 119~135 실제 생성 원문 검수의 재현 가능한 감사 경로를 추가.
+- 앱 페이지 137, 대형 모듈 독립 전문 서사 검증, 작은 모듈 `DraftTrialNarrativeStructureTest`. 변경 경로: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`.
+- 기준 HEAD `76684ae7687653ef76b4eb325ae32b4ed9b2f636`, 기준 blob `48263e3d3d6a45bfda970241eebbf96a0c383d0e`; 결과 commit `6c8a7888a47225d93c5be6ad4f1dc826baa3eb84`.
+- 변경 내용: 119~135 모든 17개 검사에 대해 저장 응답 구조를 따르는 합성 HIGH/LOW/MIXED 프로필을 만들고, 7개 섹션의 비어 있지 않은 문장·근거 라벨·고저 프로필 출력 차이를 검사. 실제 생성된 문단을 `TRIAL_NARRATIVE_AUDIT_V1` 태그로 Base64 출력하여 CI에서 개인정보 없이 원문 검수 가능하도록 함. 기존 테스트는 유지.
+- 검증: 소스 쓰기 성공. 결과 커밋의 최신 CI 및 테스트 실행은 아직 확인 전. 운영 리포트·질문·채점·저장·광고·NBTI/ADHD/기존 승인 샘플 변경 없음. APK 미빌드.
