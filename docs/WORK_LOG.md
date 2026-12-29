@@ -26175,3 +26175,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 code/test HEAD `ccd00b53534e70caa30d6d8622bfa6c9c7942b07`; 문서 commit `2585935a005915eb4a574a173e7e02a2f5f37e23`.
 - 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 123~125 변경 근거, 직전 CI 성공과 새 HEAD CI 미조회 상태, 다음 검수 대상을 append-only로 반영했다.
 - 앱 소스·테스트 추가 변경 없음. 정확한 diff: 세 문서에 2026-12-30 03:08 KST 최신 재개 포인터를 추가.
+
+
+## 2026-12-30 03:11:55 KST — 122·126·127 한계 설명의 측정 메타 표현 제거 (ChatGPT)
+- 기준 code/test HEAD `1c08c33ff6c6d37bf1aaf57cc46e6f1d7c8c7fba`; 변경 commit `0c9a05125f0acde1df1b121a9180ac4d610c8840` (parent `1c08c33`).
+- 이전 실제 출력 #4744 / run `52582322474`에서 122·126·127의 HIGH/LOW/MIXED 공통 안내에 `직접 측정하지 않았으므로`, `검사만으로`, `측정하지 않았습니다`, `현재 내용만으로 판단하지 않습니다` 등 측정 과정 중심 문구가 남아 있음을 확인했다.
+- 변경 경로: `TrialNarrative122.kt`에서 관계 안의 개인 관심사와 애정의 차이를 직접 설명; `TrialNarrative126.kt`에서 수면장애 평가·실제 수면 시간·생체 리듬·수면 후 기분 변화를 수면 및 생활 맥락으로 직접 설명; `TrialNarrative127.kt`에서 금단 위험과 취중 행동·기억 공백을 실제 음주 후 변화 및 의료진 상담 기준으로 직접 설명. 총 8개 소스 문구를 교체하고 `DraftTrialNarrativeStructureTest.kt`에 122/126/127 HIGH·LOW·MIXED 회귀 테스트 추가.
+- CI: 직전 code/test HEAD `ccd00b5`의 #4744 / run `52582322474` completed/success; 123~125 잔여 측정 메타 문구 0건. 새 HEAD `0c9a051`의 #4747 / run `52582816163`는 기록 시점 in_progress.
+- 새 질문·선택지·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트 불변. APK·실기기 검증 미실시.
