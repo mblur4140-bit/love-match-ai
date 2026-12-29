@@ -1357,3 +1357,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 실제 출력 로그 1,183개 문단 검사에서 undefined placeholder는 없었고, 120/MIXED 및 121/MIXED의 SUMMARY 본문 마지막 문장과 별도 주의 문장이 각각 완전히 중복됨을 발견했다. 두 본문 문장을 별도 주의 문구와 겹치지 않게 교체하고, MIXED 출력에서 중복을 막는 테스트를 추가했다.
 - 최신 source/test commits: 120 `caffe38c8df0f9aa2e6512ca3ee0c793023cdec9`; 121 `0f39cec7a8381d92cdc06ef0f6ee7db53451fd15`; test `b9918bd1fd8dc4e3816c65e7f20902bfcf728ccd`; WORK_LOG `2016f22958ec092e26a3008309dc13abc2d9e033`.
 - 다음: `b9918bd`의 CI run 확인 → 신규 테스트 및 전체 unit test 결과 확인 → 다른 route/profile 중복·길이·해석 경계 감사. APK 미빌드. NBTI/ADHD 및 승인 샘플은 읽기 전용.
+
+
+## 최신 재개 포인터 — 2026-12-30 (122~135 실제 출력 감사 완료)
+- 브랜치 `theme2-current`; 감사 기준 코드/test SHA `b9918bd1fd8dc4e3816c65e7f20902bfcf728ccd`; CI run `52575426713` completed/success. `:app:testDebugUnitTest` 및 job 성공, APK 미빌드.
+- CI 출력 122~135 HIGH/LOW/MIXED 42개 조합 934문단을 검사했다. 섹션별 마지막 안내 문단 제외 본문 640문단에서 검사 간·프로필 간 완전 중복 0건, 3회 이상 같은 본문 첫 문장 패턴 0건. placeholder 및 응답 재진술 메타 표현 미발견.
+- 공통 한계/안전 안내로 인한 프로필 간 동일 문장 97건은 정상 공통 문구로 분류했다. 검사 간 본문 중복은 없으며, 이 감사 범위에서는 소스 변경하지 않았다.
+- 다음: 122~135 각 항목의 질문 의도·근거 ID·생활 장면·특별 발견·해석 한계를 원문 및 승인 샘플과 대조해 심층 검수한다. NBTI/ADHD와 승인 샘플 원문은 읽기 전용. 운영 리포트·점수·질문·광고·저장 로직은 변경 금지. APK 및 실기기 QA는 전체 리포트 작업 완료 전 보류.

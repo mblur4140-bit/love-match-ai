@@ -26114,3 +26114,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - `DraftTrialNarrativeStructureTest.kt`: 120·121 MIXED 실제 생성 결과에서 SUMMARY 본문 마지막 문장과 추가 주의 문장이 중복되지 않는 회귀 테스트를 추가했다.
 - commits: 120 source `caffe38c8df0f9aa2e6512ca3ee0c793023cdec9`; 121 source `0f39cec7a8381d92cdc06ef0f6ee7db53451fd15`; test `b9918bd1fd8dc4e3816c65e7f20902bfcf728ccd`.
 - 검증: 이전 테스트 보정 commit `773777f`의 CI #4706 / run `52575239223`은 기록 시점 진행 중이다. 위 120·121 변경 및 신규 테스트는 그 run 이후이므로 별도 CI 결과 대기. APK 미빌드.
+
+
+## 2026-12-30 — 122~135 실제 출력 품질 감사 및 CI 확인 (ChatGPT)
+- `theme2-current`의 120·121 중복 문장 수정 및 회귀 테스트 commit `b9918bd1fd8dc4e3816c65e7f20902bfcf728ccd`에 연결된 CI run `52575426713` completed/success. `:app:testDebugUnitTest`를 포함한 job이 `BUILD SUCCESSFUL`로 끝났다. APK 패키징은 수행하지 않았다.
+- 동일 CI 실제 출력에서 122~135 HIGH/LOW/MIXED 42개 조합, 934개 문단을 재검수했다. 섹션별 마지막 안내 문단을 제외한 본문 640개 문단 사이에 검사 간·프로필 간 완전 동일 문장 0건, 3회 이상 동일한 본문 첫 문장 패턴 0건이었다.
+- 122~135 출력에서 `undefined`, `nullnull`, `[object Object]`, 앞서 답변/선택 응답을 되풀이하는 메타 표현은 확인되지 않았다. `검사에서` 표현 6건은 128번의 식사량·속도를 검사로 정하지 않는다는 범위 한계 안내로, 3개 프로필 공통의 의도된 문장이다.
+- 프로필 간 동일 문장 97개는 동일 검사·동일 항목의 공통 한계/안전 안내 문장으로 반복되는 패턴이며, 서로 다른 검사 간 본문 중복은 0건이다. 따라서 이번 감사 범위에서 추가 소스 수정은 하지 않았다.
+- 최신 감사 근거: CI run `52575426713`, job `162678218152`, `TRIAL_NARRATIVE_AUDIT_V1` 출력. NBTI/ADHD 및 승인 샘플 원문은 열람·수정 범위에서 제외했고, 운영 리포트·점수·질문·광고·저장 동작은 변경하지 않았다.
