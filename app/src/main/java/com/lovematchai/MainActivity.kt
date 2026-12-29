@@ -794,6 +794,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
             } else selectedTab = Theme2Routes.parent(selectedTab, theme2PairMode)
         }
         val reportTestPreviewOnly = Theme2Routes.REPORT_TEST in theme2History
+        val samplePreviewOnly = Theme2Routes.samplePreviewOnlyForRoute(selectedTab, reportTestPreviewOnly)
         BackHandler(enabled = Theme2Design.active && selectedTab != 0) {
             playGameSound()
             backTheme2()
@@ -1228,19 +1229,19 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 openTheme2(Theme2Routes.PSYCHOPATHY_TEST)
                             }
                             Theme2Routes.NBTI_TEST -> key(selectedTab, reportTestPreviewOnly) {
-                                OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                                OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive, samplePreviewOnly = samplePreviewOnly) { backTheme2() }
                             }
                             Theme2Routes.ADHD_TEST -> key(selectedTab, reportTestPreviewOnly) {
-                                OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                                OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive, samplePreviewOnly = samplePreviewOnly) { backTheme2() }
                             }
                             Theme2Routes.PSYCHOPATHY_TEST -> key(selectedTab, reportTestPreviewOnly) {
                                 OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive,
-                                    samplePreviewOnly = reportTestPreviewOnly,
+                                    samplePreviewOnly = samplePreviewOnly,
                                     freshStartToken = psychopathyTestLaunchToken) { backTheme2() }
                             }
                             in Theme2Routes.draftRoutes -> key(selectedTab, reportTestPreviewOnly) {
                                 DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive,
-                                    samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                                    samplePreviewOnly = samplePreviewOnly) { backTheme2() }
                             }
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onRelation = theme2OpenRelation,

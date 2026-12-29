@@ -82,6 +82,9 @@ internal object Theme2Routes {
     )
     val assessmentRoutes = setOf(NBTI_TEST, ADHD_TEST, PSYCHOPATHY_TEST) + draftRoutes
     val reportTestRoutes get() = assessmentRoutes.sorted()
+    // The 137 discovery menu opens the real psychopathy assessment, not its sample preview.
+    fun samplePreviewOnlyForRoute(route: Int, reportTestPreviewOnly: Boolean): Boolean =
+        reportTestPreviewOnly && route != PSYCHOPATHY_TEST
     fun usesNeon(tab:Int) = tab in 0..20 || tab in presentationOnly
     val primary = listOf(0, TESTS, 11, 16)
 

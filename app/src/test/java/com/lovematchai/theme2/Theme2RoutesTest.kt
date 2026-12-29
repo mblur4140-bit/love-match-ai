@@ -6,6 +6,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Theme2RouteTest {
+    @Test fun reportDiscoveryStartsTheRealPsychopathyAssessment() {
+        assertFalse(Theme2Routes.samplePreviewOnlyForRoute(Theme2Routes.PSYCHOPATHY_TEST, true))
+        assertFalse(Theme2Routes.samplePreviewOnlyForRoute(Theme2Routes.PSYCHOPATHY_TEST, false))
+        assertTrue(Theme2Routes.samplePreviewOnlyForRoute(Theme2Routes.NBTI_TEST, true))
+        assertTrue(Theme2Routes.samplePreviewOnlyForRoute(Theme2Routes.ADHD_TEST, true))
+        assertTrue(Theme2Routes.samplePreviewOnlyForRoute(118, true))
+    }
+
     @Test fun routeIdsAreUniqueAndRoundTrip() {
         val routes = Theme2Route.values()
         assertEquals(routes.size, routes.map { it.tabId }.distinct().size)
