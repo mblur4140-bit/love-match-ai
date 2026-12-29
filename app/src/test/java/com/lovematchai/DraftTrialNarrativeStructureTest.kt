@@ -405,6 +405,25 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(text.contains("얼굴이 달아오르거나 목소리가 떨리는 신체 반응"))
     }
 
+
+    @Test fun anxietyAndSocialAnxietyNarrativesMapEveryQuestionToEvidence() {
+        for (route in listOf(119, 121)) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+            val mapped = sections.flatMap { it.evidenceIds }.toSet()
+            val missing = bank.questions.map { it.id }.toSet() - mapped
+            assertTrue("route=$route unmapped question IDs: $missing", missing.isEmpty())
+        }
+        val anxiety = DraftAssessmentBank.tests.single { it.route == 119 }
+        val anxietySections = requireNotNull(DraftTrialNarratives.generate(profileFixture(anxiety, "HIGH")))
+        assertTrue(anxietySections[0].paragraphs.joinToString(" ").contains("생각을 마친 뒤에도 같은 걱정이 다시 이어지는지"))
+        assertTrue(anxietySections[2].paragraphs.joinToString(" ").contains("몸의 긴장이나 쉬는 시간에도 가라앉지 않는 초조"))
+        val social = DraftAssessmentBank.tests.single { it.route == 121 }
+        val socialSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(social, "HIGH")))
+        assertTrue(socialSections[0].paragraphs.joinToString(" ").contains("여러 사람이 함께 있는 자리에서 대화에 끼거나 의견을 말할 때"))
+        assertTrue(socialSections[2].paragraphs.joinToString(" ").contains("질문하거나 부탁하고 반대 의견을 말할 때"))
+    }
+
     @Test fun ocdNarrativeConnectsIntrusionResponsibilityAndTimeBurden() {
         val bank = DraftAssessmentBank.tests.single { it.route == 120 }
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
