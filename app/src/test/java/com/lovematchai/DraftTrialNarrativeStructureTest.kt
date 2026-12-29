@@ -213,11 +213,20 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(emotionText.contains("감정 인식, 구체적인 언어화, 표현 시점의 선택"))
         assertTrue(emotionText.contains("침묵이 곧 상대가 알아주길 바란다는 뜻은 아닙니다"))
 
+        val emotionSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(emotion, "HIGH")))
+        assertTrue(emotionSections[0].evidenceIds.containsAll(listOf("EMO-07", "EMO-08", "EMO-09")))
+        assertTrue(emotionSections[2].evidenceIds.containsAll(listOf("EMO-14", "EMO-16")))
+
         val empathy = DraftAssessmentBank.tests.single { it.route == 134 }
         val empathyText = requireNotNull(DraftTrialNarratives.generate(profileFixture(empathy, "HIGH")))
             .joinToString("\n") { it.paragraphs.joinToString("\n") }
         assertTrue(empathyText.contains("표정과 말투는 이해를 돕는 단서이지 마음을 확정하는 증거는 아닙니다"))
         assertTrue(empathyText.contains("공감은 관점 이해, 정서적 반응, 도움 행동, 경계 설정"))
+
+        val empathySections = requireNotNull(DraftTrialNarratives.generate(profileFixture(empathy, "HIGH")))
+        assertTrue(empathySections[0].evidenceIds.contains("EMP-08"))
+        assertTrue(empathySections[2].evidenceIds.containsAll(listOf("EMP-17", "EMP-18")))
+        assertTrue(empathySections[3].evidenceIds.contains("EMP-15"))
 
         val autism = DraftAssessmentBank.tests.single { it.route == 135 }
         val autismText = requireNotNull(DraftTrialNarratives.generate(profileFixture(autism, "HIGH")))
@@ -225,6 +234,12 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(autismText.contains("어떤 특징이 두드러져도 그것만으로 진단할 수 없고"))
         assertTrue(autismText.contains("관심의 깊이와 몰입을 멈추기 어려운 정도는 같은 정보가 아닙니다"))
         assertTrue(autismText.contains("진단 여부와 별개로"))
+
+        val autismSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(autism, "HIGH")))
+        assertTrue(autismSections[1].evidenceIds.contains("AUT-06"))
+        assertTrue(autismSections[3].evidenceIds.contains("AUT-07"))
+        assertTrue(autismSections[4].evidenceIds.contains("AUT-11"))
+        assertTrue(autismSections[5].evidenceIds.contains("AUT-14"))
     }
 
 
