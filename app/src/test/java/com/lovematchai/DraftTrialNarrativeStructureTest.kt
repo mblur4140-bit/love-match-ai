@@ -147,7 +147,7 @@ class DraftTrialNarrativeStructureTest {
                 val sections = requireNotNull(DraftTrialNarratives.generate(
                     profileFixture(bank, profile, positiveSafety = route == 127 || route == 128,
                         mixedHighIds = mixedHigh)))
-                val text = sections.flatMap { it.paragraphs }.joinToString("\\n")
+                val text = sections.flatMap { it.paragraphs }.joinToString("\n")
                 for (phrase in forbidden) {
                     assertFalse("route=$route profile=$profile contains meta phrase: $phrase",
                         text.contains(phrase))
