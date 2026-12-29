@@ -25794,3 +25794,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-30 00:36:10 KST — 질문별 그래프 작업 상태 및 페이지 매핑 (ChatGPT)
 
 - 변경: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`. 기준 `fbc68346eacd58273d486eeac0ca523755652a70`; 정확 변경: 두 재개 문서 첫 최신 포인터 앞 위 묶음 상태 삽입, 페이지 매핑에 137 질문별 실측 참조 그래프 연결 추가, 두 로그 append. 검증 결과 미확정.
+
+
+## 2026-12-30 00:38:27 KST — 3개 전문 질문별 그래프 CI 및 본문 불변 검증 (ChatGPT)
+
+- 앱 페이지 137 NBTI/ADHD/사이코패스, 모듈 전문 질문 시각 근거. 변경 경로: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `3f43b9f6bf6f529485e821ec1bb5b7a80defa6e8`; 정확 변경: 두 재개 문서 최신 포인터 앞 검증 결과 3항목 삽입 및 이 로그 append.
+- 소스 `fbc68346eacd58273d486eeac0ca523755652a70`, CI 52553890658/job 162603071586 completed/success; BUILD SUCCESSFUL 1m46s, 전체 단위 테스트 및 신규 3개 통과. 이전 CI 52550479154와 비교한 감사 마커 NBTI 243/ADHD 47/PSY 44 전량 동일. 코드 변경 7파일 diff 범위 확인; 샘플·질문·채점·보관·광고 미변경. 실기기/실증 및 APK 없음. 최신 문서 HEAD CI 별도 조회.
