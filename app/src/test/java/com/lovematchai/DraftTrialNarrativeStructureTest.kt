@@ -261,6 +261,21 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun emotionExpressionAvoidsMeasurementMetaLanguage() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 133 }
+        val mixedHigh = mixedHighIds(bank)
+        for (profile in listOf("HIGH", "LOW", "MIXED")) {
+            val text = requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(bank, profile, mixedHighIds = mixedHigh)))
+                .flatMap { it.paragraphs }.joinToString("\n")
+            assertTrue("profile=$profile missing direct explanation of silence and expectation",
+                text.contains("상대가 먼저 알아주기를 바라는 마음과 혼자 생각을 정리하려는 시간은 서로 다릅니다."))
+            assertFalse("profile=$profile retains measurement meta language",
+                text.contains("별도로 측정해야 합니다"))
+        }
+    }
+
     @Test fun traumaNarrativeRequiresConfirmedEventContext() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         fun output(contextAnswer: String) = requireNotNull(DraftTrialNarratives.generate(
