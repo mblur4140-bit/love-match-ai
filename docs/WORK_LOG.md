@@ -25580,3 +25580,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q3·Q4·Q5의 기존 생활 사례 문자열 assertion 세 곳을 새로 작성한 공동 작업 일정, 여행 경비/역할 분담, 마감 변경 사례와 일치하도록 갱신. 제품 생성 로직과 측정 규칙은 변경하지 않음. NBTI·ADHD 및 승인 샘플 원문 불변.
 - 기준 커밋: `07d3c897d03ef4d8ae66190a3d1345438108afd2`; 결과 커밋: `af66bc3a70baf438f79f87514d4fa325eef9e9f4`.
 - 검증 상태: 변경한 assertion 문자열의 단일 치환 및 브랜치 HEAD 확인. 새 SHA의 CI 결과 대기.
+
+
+## 2026-12-29 12:18:31 KST — 사이코패스 전문 리포트 중복 서술 정리 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: Q1·Q3·Q4·Q5·Q7 서술; 작은 모듈: `PsychopathyCuriosityProfessionalReport`, `PsychopathyLifeContextNarrative`, `PsychopathyCuriosityProfessionalReportTest`.
+- 사용자 요청/이유: 생활영역 사례를 활용한 서술을 유지하면서 실제 생성문을 재검수해 반복되는 설명과 과도하게 긴 단락을 정리하고, 직접적인 해석과 생활 맥락의 밀도를 높임.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q1의 일반 설명 중복을 역할·약속·도움 상황의 해석으로 압축. Q3의 미안함/책임 및 수습/반복 해석 중복을 줄이되 감정과 행동의 구분 유지. Q4 공정성 해설, Q5 상황 예시와 해석 한계, Q7 종합 도입·안내를 간결하게 다듬음. Q5 문구 변경에 맞춰 회귀 assertion 갱신. 측정·분기·점수·질문 변경 없음. NBTI·ADHD 및 승인 샘플 원문 불변.
+- 기준 커밋: `e12961b676f2043698c1da20d8972c27ef1b3fbf`; 결과 커밋: `6645d0a5ab39da9afd56a42e6f1782b1a6f4e992`.
+- 검증 상태: 문자열 단일 치환 및 브랜치 갱신. 새 SHA의 GitHub Actions 단위 테스트와 LIFE_V1 7항목 출력·분량 확인 대기. APK/실기기 검증 없음.
