@@ -25833,3 +25833,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-30 00:57:50 KST — 118 실제 감사 결과와 재검증 계획 기록 (ChatGPT)
 
 - 변경 `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`; 기준 `4b9b770389c86e45fd8df225da3922470b5670ab`. 정확 변경: 두 문서 첫 포인터 앞 감사/개선/검증 계획 3항목 및 두 원장 항목 append. 최신 CI 대기.
+
+
+## 2026-12-30 01:00:53 KST — 118 우울감·기분 변화 전문 시험 최종 CI·실제 출력 검수 (ChatGPT)
+
+- 앱 페이지 137→118. 변경 `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`; 기준 `752964c090b4ee86929cf8727b0ae141f5ee119f`; 정확 변경: 두 문서 첫 포인터 앞 최종 검증 결과 3항목 추가 및 이 로그 append. 제품 소스 미변경.
+- 소스 `4b9b770389c86e45fd8df225da3922470b5670ab`, CI 52558025738/job 162617565018 completed/success, BUILD SUCCESSFUL 1m54s. 전체 단위 테스트(신규 4·250 합성) 성공, 실제 44문단 재검수 ACTUAL 500/355/347/315/301/355/386자, LIFE_V1 500/383/347/324/290/316/560자. Q3 3개 경험 직접 비교; Q4/5/6 보강 직접 차이, Q7 과거/현재 분리; 잘못된 날짜 조사 제거. 비강제 권장 분량 유지, NBTI 243/ADHD 47/PSY 44 감사 마커 전량 동일; diff 확인에서 승인 샘플/기본 문항/채점/안전/기록/광고/운영 파일 미변경. 실기기/실증·APK 없음, 다음 119. 이 기록 커밋 CI는 live 조회.
