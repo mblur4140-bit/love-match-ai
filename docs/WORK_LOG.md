@@ -25747,3 +25747,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 
 - 앱 페이지: N/A — 감사 추적; 변경 파일: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`.
 - 기준 커밋: `e27bf5f26db7bbaf11d8302977a9d1f5fbee1a97`. 정확 변경: 두 재개 문서의 첫 최신 포인터 앞에 `2026-12-30 00:05:14` 묶음 2026-12-29-adhd-narrative-review-02 소스 SHA·보존·검증·NEXT ACTION 4항목 삽입 및 위 두 로그 항목 append. 기존 과거 기록 불변. CI 확인 전.
+
+
+## 2026-12-30 00:09:56 KST — ADHD 변경 CI 및 신규 실제 문장 품질 검증 기록 (ChatGPT)
+
+- 앱 페이지: 137 → ADHD(115); 기능: 독립 전문 시험판 7항목과 생활 맥락 보강; 세부: CI 감사 결과 및 재개 포인터.
+- 변경 경로: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 커밋: `ca54a785b720fb1292d4a89e1b05c7e55eb68b1f`. 정확 변경: 첫 최신 포인터 앞에 2026-12-30 00:09:56 ADHD 검증 결과 4항목 삽입 및 이 로그 append. 제품 소스 변경 없음.
+- 결과: CI 52548238606/job 162583443561 completed/success, BUILD SUCCESSFUL 2m32s. 기본·보강 실제 생성 문단의 글자 수 및 원문 비교를 수행(전체 7항목 양쪽, 보강 Q7 3문단). ACTUAL Q1~7 617/364/341/325/317/333/477자; LIFE_V1 842/400/443/584/391/440/496자. Q2 양쪽 동일. Q4 상충 관계 직접 해설, Q5 255→391, Q6 308→440, Q7 962→496, 원래 점수 및 진단 경계 유지. NBTI 243 및 PSY 44 감사 마커 이전 CI 대비 동일, 승인 샘플과 보강 문항 파일 SHA 동일. 권장 분량 강제하지 않음. 사용자 최종 검토·실기기 및 실증 타당도 미실시, APK 없음. 이 문서 전용 커밋의 CI는 별도 확인.
