@@ -203,4 +203,14 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(autismText.contains("진단 여부와 별개로"))
     }
 
+
+    @Test fun alcoholLowProfileUsesNeutralControlObservation() {
+        val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
+        val lowText = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "LOW")))
+            .joinToString("\n") { it.paragraphs.joinToString("\n") }
+
+        assertTrue(lowText.contains("음주 계획이 달라지는 경험은 의지나 성격의 문제로 단정할 수 없습니다."))
+        assertFalse(lowText.contains("조절에 어려움이 있어도"))
+    }
+
 }
