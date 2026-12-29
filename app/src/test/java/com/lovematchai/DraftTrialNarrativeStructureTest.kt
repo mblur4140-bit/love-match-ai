@@ -223,6 +223,20 @@ class DraftTrialNarrativeStructureTest {
     }
 
 
+    @Test fun mixedSummariesDoNotRepeatTheirAppendedCaution() {
+        for (route in listOf(120, 121)) {
+            val test = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(test)
+            val sections = requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(test, "MIXED", mixedHighIds = mixedHigh)))
+            val summary = sections.last().paragraphs
+            assertTrue("route=$route summary needs body and caution paragraphs", summary.size >= 2)
+            assertNotEquals("route=$route summary body repeats its appended caution",
+                summary[summary.lastIndex - 1], summary.last())
+        }
+    }
+
+
     @Test fun sleepNarrativesNeverEmitUndefinedPlaceholder() {
         val sleep = DraftAssessmentBank.tests.single { it.route == 126 }
         val mixedHigh = mixedHighIds(sleep)
