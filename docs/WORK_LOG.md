@@ -26281,3 +26281,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI #4778 / run `52593586674`, source SHA `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`: completed/success; `:app:testDebugUnitTest`, `BUILD SUCCESSFUL in 2m 8s`. APK 미빌드.
 - 문서 HEAD `5a198c0f3fe752290136194d52ff8a2e1563b877`의 CI #4779 / run `52593733145`는 기록 시점 in_progress이며 최종 상태 확인 필요.
 - 앱 페이지: 테스트검사(137) → 외상 관련(130)·양극성 관련(131) 전문 시험. 대형 모듈: 검사별 독립 서사/안전 경계. 세부 파일: `TrialNarrative130.kt`, `TrialNarrative131.kt`, `DraftTrialNarrativeStructureTest.kt`. 기존 운영·문항·점수·채점·저장·광고 및 NBTI/ADHD·승인 샘플 불변.
+
+ 
+## 2026-12-30 04:12:00 KST — 130·131 안전 안내 중복 수정 CI #4780 성공 (ChatGPT)
+- source/test HEAD `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`의 변경 사항: 130번 TR-00 사건 맥락 게이트를 첫 섹션에 한 번만 노출하고 반복 suffix 제거, 131번 첫 섹션 전문 평가 안내의 중복 문장 제거. 새 분기별 회귀 테스트 포함.
+- CI #4780 / run `52594336196`, source SHA `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`: completed/success; `:app:testDebugUnitTest` 및 전체 Gradle 검증 성공. APK 패키징 미실행.
+- 문서 기준 HEAD `a63d627390cf72a9c086bed3be875ffdeb672f7a`의 CI #4780 run은 source SHA 기준 검증 성공을 확인했다. 다음 문서 전용 commit의 새 CI는 별도 확인한다.
+- 앱 페이지: 테스트검사(137) → 외상 관련(130)·양극성 관련(131) 전문 시험. 대형 모듈: 독립 서사/안전 경계. 세부: `TrialNarrative130.kt`, `TrialNarrative131.kt`, `DraftTrialNarrativeStructureTest.kt`.
+- 기존 운영 리포트·문항·선택지·점수·채점·저장·광고 및 NBTI/ADHD·승인 샘플 불변. APK·실기기 QA 미실시.

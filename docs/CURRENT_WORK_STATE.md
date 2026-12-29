@@ -2439,3 +2439,11 @@ App page: N/A — 현재 작업 묶음의 재개 상태 기록
 - CI #4778 / run `52593586674` completed/success; `:app:testDebugUnitTest`, `BUILD SUCCESSFUL in 2m 8s`. 문서 HEAD #4779 / run `52593733145` in_progress.
 - 다음: 최신 HEAD CI 확인 → 124~126·127~129·132~135의 짧은 항목을 근거·생활 사례·문장 중복 중심으로 선별 검토. 119~135 1,183문단 출력 감사: placeholder/지정 메타/완전 중복 0; 권장 분량 하한 미만 98/357 섹션(비강제). NBTI/ADHD·승인 샘플·기존 운영 리포트 불변. APK·실기기 QA 미실시.
 
+
+
+## 최신 재개 포인터 — 2026-12-30 04:12 KST (최신 137 품질검사 CI 성공)
+- 공식 브랜치 `theme2-current`; 최신 문서 HEAD `a63d627390cf72a9c086bed3be875ffdeb672f7a`, 검증된 code/test HEAD `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`.
+- CI #4780 / run `52594336196` completed/success. 130번 TR-00 사건 맥락 게이트의 반복 안내를 첫 섹션 한 곳으로 축소했고, 131번 중복 전문 평가 안내를 정리했다. 회귀 테스트 포함, `:app:testDebugUnitTest` 성공.
+- 119~135 실제 생성 1,183문단 감사: 지정 메타 표현 0, placeholder 0, 각 리포트 내부 완전 중복 0. 권장 분량 하한 미만 98/357 섹션(비강제 권장치).
+- 다음: 최신 문서 HEAD CI 확인 → 124~126 및 127~129·132~135 짧은 섹션을 질문 근거·생활 사례·의미 중복 기준으로 선별 검토. NBTI/ADHD·승인 샘플·기존 운영 리포트 불변. APK·실기기 QA 미실시.
+
