@@ -26271,3 +26271,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative130.kt`, `app/src/main/java/com/lovematchai/TrialNarrative131.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`. 새 회귀 테스트는 TR-00 미확인/불인정/확인 분기에서 맥락 안내가 중복되지 않는지, BIP 전문 평가 문구가 중복되지 않는지 확인한다.
 - CI 검증: 최신 source/test HEAD `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`의 Actions 결과 대기 중. 성공으로 간주하지 않는다. APK 미빌드.
 - 앱 페이지: 테스트검사(137) → 외상 관련(130)·양극성 관련(131) 전문 시험. 대형 모듈: 검사별 독립 서사/안전 경계. 세부: 위 3개 파일. 기존 운영 리포트·문항·선택지·점수·채점·저장·광고, NBTI/ADHD·승인 샘플 불변.
+
+ 
+## 2026-12-30 04:08:00 KST — 130·131 반복 안전 안내 정리 및 CI #4778 성공 (ChatGPT)
+- 기준 code/test HEAD `487348a8536ebe80df0050edd27d6a807a5783fa`, 결과 `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`.
+- 130번은 TR-00 미확인/아니오인 경우 사건 맥락 게이트를 첫 섹션에 한 번만 명시하고, 다른 섹션은 해당 생활 영역의 어려움과 원인을 구분하는 개별 안내를 유지한다. 모든 섹션 끝에 반복되던 동일 문장을 제거했다. 확인된 사건 맥락에서 외상 관련 본문을 사용하는 조건, 미확인/아니오일 때 외상 관련 해석을 제한하는 조건, 사건 상세 재진술을 강요하지 않는 안전 안내는 유지했다.
+- 131번 첫 섹션에서 동일한 전문 평가 필요 안내가 유사 문장으로 연속 반복되던 부분을 한 문장으로 정리했다. 기간·동시성·저하 시기·생활 영향 구분은 그대로 유지했다.
+- 회귀 테스트 `traumaAndBipolarSafetyNotesAreNotRepeatedAcrossSections` 추가. TR-00 예/아니오/판단 어려움 분기 및 131 전문 평가 안내의 반복 여부를 검증.
+- CI #4778 / run `52593586674`, source SHA `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`: completed/success; `:app:testDebugUnitTest`, `BUILD SUCCESSFUL in 2m 8s`. APK 미빌드.
+- 문서 HEAD `5a198c0f3fe752290136194d52ff8a2e1563b877`의 CI #4779 / run `52593733145`는 기록 시점 in_progress이며 최종 상태 확인 필요.
+- 앱 페이지: 테스트검사(137) → 외상 관련(130)·양극성 관련(131) 전문 시험. 대형 모듈: 검사별 독립 서사/안전 경계. 세부 파일: `TrialNarrative130.kt`, `TrialNarrative131.kt`, `DraftTrialNarrativeStructureTest.kt`. 기존 운영·문항·점수·채점·저장·광고 및 NBTI/ADHD·승인 샘플 불변.
