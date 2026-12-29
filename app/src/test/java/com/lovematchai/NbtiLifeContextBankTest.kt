@@ -253,6 +253,11 @@ class NbtiLifeContextBankTest {
         val with = generate(core + follow)[5]
         assertEquals(direct.paragraphs.first(), with.paragraphs.first())
         assertEquals(5, with.paragraphs.size)
+        assertTrue(direct.paragraphs.first().contains("겉으로 보이는 것보다"))
+        assertTrue(direct.paragraphs.take(2).none { it.contains("%") })
+        assertTrue(direct.paragraphs.last().contains("감정 체감 강도 100%"))
+        assertTrue(with.paragraphs[3].indexOf("지나간 갈등 돌아보기") > with.paragraphs[3].indexOf("당신은"))
+        assertTrue(with.paragraphs[4].indexOf("부담을 작은 과제로 나누기") > with.paragraphs[4].indexOf("당신은"))
         assertTrue(with.body.contains("감정 체감 강도 100%"))
         assertTrue(with.body.contains("지나간 갈등 돌아보기 100%"))
         assertTrue(with.body.contains("부담을 작은 과제로 나누기 100%"))

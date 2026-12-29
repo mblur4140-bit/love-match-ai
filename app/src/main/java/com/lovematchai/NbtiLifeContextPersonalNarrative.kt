@@ -41,11 +41,11 @@ internal object NbtiLifeContextPersonalNarrative {
             Scene("약속을 기억해 두는 행동과 계획 변경을 알리는 행동의 빈도는 상황에 따라 다릅니다.", "중요한 업무 약속은 별도로 챙기지만 친한 사람과의 가벼운 약속은 유연하게 조율할 수도 있습니다. 어떤 관계나 일정에서 각각의 행동이 나타나는지 구별하는 것이 중요합니다.")
         )),
         PairStory(Facet.PRESSURE_PLAN, Facet.PRESSURE_PAUSE, 5, listOf(Facet.FEELING to Facet.EXPRESSION, Facet.EVENT_REVISIT to Facet.REPAIR), listOf(
-            Scene("부담이 커졌을 때 문제를 작은 단위로 나누는 행동과 잠시 쉬는 행동이 모두 자주 나타납니다.", "해야 할 일이 몰리면 당장 처리할 부분을 골라낸 뒤 잠깐 숨을 돌릴 수 있겠습니다. 부담에 대응하는 두 방법을 함께 갖고 있다는 것은 일마다 다른 접근을 선택할 수 있는 자원입니다."),
-            Scene("부담스러운 일을 만나면 잠시 쉬기보다 감당할 수 있는 작은 단계로 정리하는 모습이 뚜렷합니다.", "여러 일이 겹치면 한꺼번에 생각하기보다 지금 할 수 있는 한 가지를 정리해 나갈 수 있겠습니다. 여기에 일의 상태를 다시 확인할 잠깐의 여유까지 더하면 자신의 처리 리듬을 발견할 여지가 있습니다."),
-            Scene("부담스러운 상황에서 문제를 작은 단계로 나누는 행동보다 잠깐 멈춰 쉬는 행동이 자주 나타납니다.", "할 일이 몰리면 우선 작업에서 잠시 벗어날 수 있겠습니다. 쉬는 시간 뒤에 무엇부터 시작할지 한 가지를 정해 두면 휴식과 다음 행동을 자연스럽게 연결하는 방법이 될 수 있습니다."),
-            Scene("부담이 커질 때 일을 나누거나 잠깐 쉬는 행동 모두 자주 나타나지 않았습니다.", "부담이 생기는 상황에서 다른 사람과 의논하거나 일의 순서를 바꾸는 등 아직 측정하지 않은 대응도 있을 수 있습니다. 어떤 방식이 실제로 잘 맞는지 알아보는 것이 다음 자기이해의 단서입니다."),
-            Scene("부담을 나누는 행동과 잠깐 쉬는 행동의 빈도가 상황마다 다릅니다.", "과제가 몰릴 때에는 순서를 정리하고 긴장되는 대화에서는 잠시 쉬는 방식이 자연스러울 수 있습니다. 문제 종류에 따라 선택하는 대응을 구별하면 부담을 대하는 자신의 모습을 더 잘 알 수 있습니다.")
+            Scene("당신은 일이 벅찰 때 할 일을 작게 나누면서 중간에 숨을 돌리는 두 가지 방법을 자주 사용합니다.", "해야 할 일이 몰리면 당장 처리할 부분을 골라낸 뒤 잠깐 숨을 돌릴 수 있겠습니다. 부담에 대응하는 두 방법을 함께 갖고 있다는 것은 일마다 다른 접근을 선택할 수 있는 자원입니다."),
+            Scene("당신은 일이 벅찰 때 잠시 쉬는 것보다 당장 해낼 수 있는 작은 일부터 정리하는 편입니다.", "여러 일이 겹치면 한꺼번에 생각하기보다 지금 할 수 있는 한 가지를 정리해 나갈 수 있겠습니다. 여기에 일의 상태를 다시 확인할 잠깐의 여유까지 더하면 자신의 처리 리듬을 발견할 여지가 있습니다."),
+            Scene("당신은 일이 벅찰 때 할 일을 작은 단계로 나누기보다 잠시 멈춰 쉬는 쪽을 더 자주 택합니다.", "할 일이 몰리면 우선 작업에서 잠시 벗어날 수 있겠습니다. 쉬는 시간 뒤에 무엇부터 시작할지 한 가지를 정해 두면 휴식과 다음 행동을 자연스럽게 연결하는 방법이 될 수 있습니다."),
+            Scene("당신은 일이 벅찰 때 일을 나누거나 잠깐 쉬는 두 가지 방법을 자주 사용하지는 않는 편입니다.", "부담이 생기는 상황에서 다른 사람과 의논하거나 일의 순서를 바꾸는 등 아직 측정하지 않은 대응도 있을 수 있습니다. 어떤 방식이 실제로 잘 맞는지 알아보는 것이 다음 자기이해의 단서입니다."),
+            Scene("당신은 일이 벅찰 때 상황에 따라 잠시 쉬거나 할 일을 나누어 처리하는 편입니다.", "과제가 몰릴 때에는 순서를 정리하고 긴장되는 대화에서는 잠시 쉬는 방식이 자연스러울 수 있습니다. 문제 종류에 따라 선택하는 대응을 구별하면 부담을 대하는 자신의 모습을 더 잘 알 수 있습니다.")
         )),
         PairStory(Facet.SELF_RECOGNITION, Facet.SELF_CORRECTION, 6, listOf(), listOf(
             Scene("스스로 해낸 일에서 잘한 부분을 찾으면서 다음에 바꿀 점도 살펴보는 자기평가 방식이 뚜렷합니다.", "좋은 결과를 마주하면 자신의 기여를 인정하고, 예상과 다르게 끝난 일에서는 다음 행동을 정할 수 있습니다. 현재의 성취를 알아차리는 일과 다음 가능성을 찾는 일이 함께 나타나는 조합입니다."),
@@ -77,7 +77,8 @@ internal object NbtiLifeContextPersonalNarrative {
                 f.low -> "‘${f.facet.label}’: 드물게 나타나는 모습"
                 else -> "‘${f.facet.label}’: 상황에 따른 차이"
             }
-            val conclusion = if (branch == 4) "${direction(a)} / ${direction(b)}." else scene.conclusion
+            val conclusion = if (branch == 4 && story.section == 5) scene.conclusion
+                else if (branch == 4) "${direction(a)} / ${direction(b)}." else scene.conclusion
             val lead = "$conclusion ${a.metric} · ${b.metric}."
             val row = rows[story.section]
             val paragraphs = when {
@@ -95,6 +96,12 @@ internal object NbtiLifeContextPersonalNarrative {
                 // Keeping commitments is evidence of coordination, not proof that thoughts
                 // or actions come first. Preserve the existing Q5 lead in partial surveys.
                 story.section == 4 -> row.paragraphs + "$lead ${scene.life}"
+                story.section == 5 -> {
+                    val detail = "$conclusion ${scene.life} ${a.metric} · ${b.metric}."
+                    if (story.earlier.any { (x,y) -> findings.containsKey(x) && findings.containsKey(y) })
+                        row.paragraphs + detail
+                    else listOf(conclusion, "${scene.life} ${a.metric} · ${b.metric}.")
+                }
                 story.earlier.any { (x,y) -> findings.containsKey(x) && findings.containsKey(y) } ->
                     row.paragraphs + "$lead ${scene.life}"
                 else -> listOf(lead, scene.life)

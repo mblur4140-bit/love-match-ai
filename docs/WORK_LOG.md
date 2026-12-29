@@ -25248,3 +25248,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/REPORT_DESIGN_RULES.md`: f71787a0d7c4b1ff9a79d4fcb008febbf86e9561 → 40511163432af268f8cad320bf80750c7d98b823
   - `docs/WORK_LOG.md`: 직전 blob addfaa5d520e12d9ee1bbc860e0e6a98f94b815d 끝에 이 항목만 append.
 - CI 및 실제 원문은 정확한 신규 SHA에서 재확인 예정. 실기기 및 실증 타당도 미검증. 중간 APK 없음. 다음 접속은 RESUME 최신 절 참조; 사용자 지시 전 4차 데이터 확장 금지.
+
+
+## 2026-12-29 09:20:51 KST — 137 NBTI 6번 쉬운 생활 속 발견 중심 서술 (작업자 ChatGPT)
+
+- 사용자 요청: 6번 설명이 어렵다, 일상 사례를 중심으로 쉬운 표현으로 수정. 앱 페이지 테스트검사(137) NBTI 전문 탭, 실제 전문 분석·선택 생활 보강, 세부 Q6 및 해당 단위 테스트. 직전 `b09cf938abef449e8b2992ede6d298ebd09fb71b` CI 52414696152 success, job 162135143738, BUILD SUCCESSFUL 2m18s; 243마커 정확 대조 결과 Q2 21문단만 변경, ACTUAL Q2 570자, Q1/3~7 및 가상 목표 불변 확인.
+- 기본 Q6의 SN·TF 방향별 대조, S/N/T/F 공통, 중앙 분기 각각에서 첫 문단은 미처 몰랐던 생활 모습, 두 번째는 친숙한 장면, 마지막은 쉬운 이름과 실제 비율 및 의미·활용. 기존 맥락 선택 및 점수 계산을 변경하지 않고, 수치로 시작하거나 모호한 용어를 나열하는 표현을 제거. 감정 체감/표현, 갈등 회상/관계 풀기, 부담 대응 보강의 Q6 문장을 쉽게 정리하고 실제 지표는 해당 설명 뒤에 배치. 핵심 발견·다른 섹션·고정 샘플·80문항·36지표/108문항·저장·운영 광고/검사 불변. 4차 데이터 확장 보류. Q6의 정·반대 대비, 공통 4방향, 중앙, 데이터 위치 및 부분 보강, 4·5번과 분리 검증.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt`: 42f04d791aadcd9717038f177b9ab6cd8909d637 → fcba43b8f4756251cc78aececa4f2d8182300bfd
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextNarrative.kt`: 411c72f7c71edc896088bd041ebdca581bd06469 → e1481f872f431e9cb15fe2fdd8075c91570c64a2
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextDepthNarrative.kt`: 3def8685a3f6c2558cad468541798b449b1afe0b → 2ed7e5764e0dd36e560510453569cc8b98730b7a
+  - `app/src/main/java/com/lovematchai/NbtiLifeContextPersonalNarrative.kt`: c56d6d91eb4169842b8783ef75df897717d9204e → bb47f0786e081d82875ea22191d84fbe88944843
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: f58c364f04ba208d9578b0199ef4e39ac164febb → 373e6e878d2ebef651bf599ec68b3494135c0b9d
+  - `app/src/test/java/com/lovematchai/NbtiLifeContextBankTest.kt`: ca84b8024a633623a77e5872bc450a07d4520b24 → ed2d971f4fde885fab0baa3d9a41a6abe2279739
+  - `docs/RESUME.md`: b9895f9422d4b5ff17492605dd4b12f70ff7cab8 → b64a7413c838022a409ef063059cf3c31c326b9a
+  - `docs/CURRENT_WORK_STATE.md`: e3bae8f30d9ece51572854d0d344bba72ec894e6 → 971450fd81a7c46f9271f5b205a2c3a2074ac8ef
+  - `docs/REPORT_DESIGN_RULES.md`: 40511163432af268f8cad320bf80750c7d98b823 → b37126573b0725bd0271d409501d8bf1a382caec
+  - `docs/WORK_LOG.md`: 직전 blob 43ab8543bdc223acdad2ab3189c6742491b3c035 끝에 이 항목만 append.
+- 새 SHA CI 및 실제 감사 출력 확인 전. 실기기·실증 타당도는 별개, 중간 APK 없음. 다음 접속은 RESUME 최신 절 참조; 사용자 명시 전 4차 확장 금지.

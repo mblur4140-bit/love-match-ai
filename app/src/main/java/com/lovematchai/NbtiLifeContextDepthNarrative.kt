@@ -41,11 +41,11 @@ internal object NbtiLifeContextDepthNarrative {
             Scene("시작 시간과 마무리 범위를 지키는 빈도가 과제나 상황에 따라 다릅니다.", "집안일은 바로 끝내도 개인 프로젝트는 시간을 두고 여러 차례 이어 갈 수 있습니다. 무엇을 할 때 시작이 쉬운지, 무엇을 끝낼 때 집중이 잘 이어지는지가 더 중요한 정보입니다.")
         )),
         PairStory(Facet.EVENT_REVISIT, Facet.REPAIR, 5, Facet.FEELING, Facet.EXPRESSION, listOf(
-            Scene("불편한 대화를 돌아보는 일과 다시 관계를 풀기 위한 행동이 함께 나타납니다.", "친구와 의견이 어긋난 뒤 그날 어떤 말이 엇갈렸는지 생각하고 나중에 뜻을 확인하는 대화를 제안할 수 있겠습니다. 마음속에서 사건을 정리하는 시간이 다음 대화의 재료로 이어지는 모습입니다."),
-            Scene("갈등이 끝난 뒤 상황을 돌아보는 일에 비해 실제로 다시 풀어 보려는 행동은 드문 편입니다.", "집에 돌아와 대화의 어느 지점에서 뜻이 달라졌는지 여러 번 생각하더라도 먼저 연락하지 않을 수 있겠군요. 관계가 끝났다는 뜻은 아닙니다. 마음속 정리와 상대에게 전달하는 일이 다른 속도로 움직이는 모습입니다."),
-            Scene("갈등의 세세한 과정을 오래 되짚기보다는 관계를 풀기 위한 행동을 먼저 취하는 편입니다.", "함께 일하다 생긴 오해가 있다면 지나간 말을 하나하나 떠올리기보다 다시 이야기를 나눌 시간을 제안할 수 있습니다. 지나간 장면보다 지금 확인할 수 있는 내용에 초점을 두는 방식입니다."),
-            Scene("갈등 후 상황을 자세히 돌아보거나 먼저 해결 대화를 제안하는 행동은 둘 다 드물게 나타납니다.", "의견이 맞지 않았던 일이 끝나면 각자의 시간을 가진 뒤 다시 평소의 일상으로 돌아갈 수 있겠습니다. 시간이 지나기를 기다리는 방식과 적극적으로 대화를 여는 방식은 서로 다른 관계 행동입니다."),
-            Scene("갈등을 되돌아보는 빈도와 관계를 풀기 위한 행동은 상대와 상황에 따라 달라집니다.", "가벼운 오해는 바로 이야기하고 중요한 대화의 경우에는 혼자 차분히 정리하는 시간을 먼저 가질 수도 있습니다. 불편했던 장면마다 어떤 방식이 자연스러웠는지 살펴보면 자신의 관계 회복 방식을 알 수 있습니다.")
+            Scene("당신은 불편했던 대화를 돌아본 뒤 관계를 풀기 위해 다시 말을 건네는 편입니다.", "친구와 의견이 어긋난 뒤 그날 어떤 말이 엇갈렸는지 생각하고 나중에 뜻을 확인하는 대화를 제안할 수 있겠습니다. 마음속에서 사건을 정리하는 시간이 다음 대화의 재료로 이어지는 모습입니다."),
+            Scene("당신은 다툰 뒤 마음속으로 그 일을 오래 생각하는 데 비해 상대에게 먼저 연락하는 일은 드문 편입니다.", "집에 돌아와 대화의 어느 지점에서 뜻이 달라졌는지 여러 번 생각하더라도 먼저 연락하지 않을 수 있겠군요. 관계가 끝났다는 뜻은 아닙니다. 마음속 정리와 상대에게 전달하는 일이 다른 속도로 움직이는 모습입니다."),
+            Scene("당신은 다툰 일을 오래 되짚기보다 오해를 풀기 위해 다시 대화를 시작하는 편입니다.", "함께 일하다 생긴 오해가 있다면 지나간 말을 하나하나 떠올리기보다 다시 이야기를 나눌 시간을 제안할 수 있습니다. 지나간 장면보다 지금 확인할 수 있는 내용에 초점을 두는 방식입니다."),
+            Scene("당신은 다툰 일을 자세히 되짚거나 먼저 화해를 제안하는 일이 비교적 드문 편입니다.", "의견이 맞지 않았던 일이 끝나면 각자의 시간을 가진 뒤 다시 평소의 일상으로 돌아갈 수 있겠습니다. 시간이 지나기를 기다리는 방식과 적극적으로 대화를 여는 방식은 서로 다른 관계 행동입니다."),
+            Scene("당신은 다툰 뒤 어떤 때에는 혼자 생각하고 어떤 때에는 대화로 풀어 가는 편입니다.", "가벼운 오해는 바로 이야기하고 중요한 대화의 경우에는 혼자 차분히 정리하는 시간을 먼저 가질 수도 있습니다. 불편했던 장면마다 어떤 방식이 자연스러웠는지 살펴보면 자신의 관계 회복 방식을 알 수 있습니다.")
         )),
         PairStory(Facet.AUTONOMY, Facet.ACHIEVEMENT, 6, null, null, listOf(
             Scene("당신에게는 내 방식으로 선택할 자유와 목표에 가까워지는 기쁨이 모두 동기를 만드는 요소입니다.", "방법을 스스로 정한 뒤 눈에 보이는 결과까지 확인할 수 있는 일에서 의욕을 이어 갈 여지가 있습니다. 자유롭게 방향을 잡고 작은 진척을 확인하면 흥미가 구체적인 성과로 이어지는 과정을 즐길 수 있겠습니다."),
@@ -80,7 +80,8 @@ internal object NbtiLifeContextDepthNarrative {
                     f.low -> "${f.facet.label}은 낮은 빈도로 나타납니다"
                     else -> "${f.facet.label}은 장면마다 응답이 다릅니다"
                 }
-                "${direction(a)}. ${direction(b)}."
+                if (story.index == 5) scene.lead + " ${direction(a)}. ${direction(b)}."
+                else "${direction(a)}. ${direction(b)}."
             } else scene.lead
             val lead = "$description ${a.metric} · ${b.metric}."
             val row = rows[story.index]
@@ -96,8 +97,12 @@ internal object NbtiLifeContextDepthNarrative {
                 // Start/finish evidence enriches Q5 but cannot replace a direct answer about
                 // thought versus action. Combine later examples into one new paragraph.
                 story.index == 4 -> row.paragraphs + "$lead ${scene.detail}"
-                story.index == 5 && findings.containsKey(Facet.FEELING) && findings.containsKey(Facet.EXPRESSION) ->
-                    row.paragraphs + "$lead ${scene.detail}"
+                story.index == 5 -> {
+                    val detail = "$description ${scene.detail} ${a.metric} · ${b.metric}."
+                    if (findings.containsKey(Facet.FEELING) && findings.containsKey(Facet.EXPRESSION))
+                        row.paragraphs + detail
+                    else listOf(description, "${scene.detail} ${a.metric} · ${b.metric}.")
+                }
                 story.earlierA != null && story.earlierB != null && findings.containsKey(story.earlierA) && findings.containsKey(story.earlierB) ->
                     row.paragraphs + listOf(lead, scene.detail)
                 else -> listOf(lead, scene.detail)

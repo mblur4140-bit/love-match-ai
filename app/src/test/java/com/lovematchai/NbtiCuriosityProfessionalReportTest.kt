@@ -54,7 +54,8 @@ class NbtiCuriosityProfessionalReportTest {
         assertTrue(output.all { it.paragraphs.all(String::isNotBlank) })
         assertTrue(output.first().body.replace("\n", "").length in 450..850)
         assertTrue(output[1].paragraphs.sumOf { it.length } in 350..650)
-        assertTrue(output.drop(2).all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
+        assertTrue(output[5].paragraphs.sumOf { it.length } in 250..550)
+        assertTrue(output.drop(2).filter { it.questionId != "NBTI-06" }.all { it.paragraphs.sumOf { paragraph -> paragraph.length } in 250..350 })
         assertTrue(output.first().body.contains("작은 영화관"))
         assertTrue(output.first().body.contains("친구가 고민"))
         assertTrue(output.first().body.contains("새로운 과제"))
@@ -202,8 +203,8 @@ class NbtiCuriosityProfessionalReportTest {
         assertEquals(original[0].paragraphs.first(), infoRows[0].paragraphs.first())
         assertEquals(original[4], infoRows[4])
         assertNotEquals(original[5], infoRows[5])
-        assertTrue(infoRows[5].body.contains("정보에 접근하는 방식이 다르다는 점"))
-        assertTrue(infoRows[5].body.contains("도구·이동 감각(S) 75%"))
+        assertTrue(infoRows[5].paragraphs[0].contains("이야기나 경험을 돌아볼 때"))
+        assertTrue(infoRows[5].paragraphs[2].contains("새 도구·길 찾기에서 75%, 이야기·기억에서 25%"))
 
         val tfScene = base.toMutableMap()
         listOf(44,46,47).forEach { tfScene["NBTI-$it"] = 1.0 }
@@ -211,8 +212,46 @@ class NbtiCuriosityProfessionalReportTest {
         val judgementRows = rows(tfScene)
         assertEquals(original[0].paragraphs.first(), judgementRows[0].paragraphs.first())
         assertNotEquals(original[5], judgementRows[5])
-        assertTrue(judgementRows[5].body.contains("공동 기준을 정할 때와 가까운 사람의 사정을 판단할 때"))
+        assertTrue(judgementRows[5].paragraphs[0].contains("가까운 사람의 사정이 걸린 일"))
         assertFalse(judgementRows[5].body.contains("일정을 준비할 때와 변화에 대응할 때"))
+    }
+
+    @Test fun questionSixStartsWithPlainLanguageAndPlacesMeasuredEvidenceAfterTheLifeScene() {
+        fun row(s: Double, t: Double) = requireNotNull(
+            NbtiCuriosityProfessionalReport.fromVerifiedSignals(signals(-1.0,s,t,-1.0), domains))[5]
+        val intuitive = row(-1.0,0.0)
+        assertTrue(intuitive.paragraphs[0].contains("의미나 새로운 가능성"))
+        assertTrue(intuitive.paragraphs[1].contains("영화를 볼 때"))
+        assertTrue(intuitive.paragraphs[2].contains("직관 N)은 75%"))
+        val concrete = row(1.0,0.0)
+        assertTrue(concrete.paragraphs[0].contains("확인할 수 있는 사실"))
+        assertTrue(concrete.paragraphs[2].contains("감각 S)은"))
+        val principle = row(0.0,1.0)
+        assertTrue(principle.paragraphs[0].contains("합리적이고 공평한지"))
+        assertTrue(principle.paragraphs[2].contains("사고 T)은 공동 결정에서 75%"))
+        val relation = row(0.0,-1.0)
+        assertTrue(relation.paragraphs[0].contains("사람들에게 어떤 영향을"))
+        assertTrue(relation.paragraphs[2].contains("감정 F)은 공동 결정에서 75%"))
+        val centered = row(0.0,0.0)
+        assertTrue(centered.paragraphs[2].contains("50%"))
+        assertTrue(centered.paragraphs[0].contains("뚜렷하지 않습니다"))
+        val reverseSn = signals(-1.0,0.0,0.0,-1.0).toMutableMap()
+        listOf(21,24,31,34).forEach { reverseSn["NBTI-$it"] = -1.0 }
+        listOf(23,25,28,32).forEach { reverseSn["NBTI-$it"] = 1.0 }
+        val reverseInfo = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(reverseSn, domains))[5]
+        assertTrue(reverseInfo.paragraphs[0].contains("새로운 물건이나 방법"))
+        assertTrue(reverseInfo.paragraphs[2].contains("새 도구·길 찾기에서 25%, 이야기·기억에서 75%"))
+        val reverseTf = signals(-1.0,0.0,0.0,-1.0).toMutableMap()
+        listOf(44,46,47,52,54,58).forEach { reverseTf["NBTI-$it"] = -1.0 }
+        listOf(42,50,51,55,59,60).forEach { reverseTf["NBTI-$it"] = 1.0 }
+        val reverseJudgement = requireNotNull(NbtiCuriosityProfessionalReport.fromVerifiedSignals(reverseTf, domains))[5]
+        assertTrue(reverseJudgement.paragraphs[0].contains("오히려 분명한 기준"))
+        assertTrue(reverseJudgement.paragraphs[2].contains("공동 결정에서 25%, 가까운 관계의 판단에서 75%"))
+        listOf(intuitive, concrete, principle, relation, centered, reverseInfo, reverseJudgement).forEach {
+            assertEquals(3, it.paragraphs.size)
+            assertTrue(it.paragraphs.take(2).none { paragraph -> paragraph.contains("%") })
+            assertTrue(it.paragraphs.last().contains("%"))
+        }
     }
 
     @Test fun supportsAllSixteenTypesAndDoesNotInventTiedOrBalancedResults() {
