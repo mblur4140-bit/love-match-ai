@@ -70,9 +70,9 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[4].body.contains("사실과 다른 말을 얼마나 자주 하는지"))
         assertTrue(rows[5].body.contains("감정을 정확히 읽는 능력"))
         // Each answer should add a concrete, question-specific scene rather than padding to a fixed length.
-        assertTrue(rows[2].body.contains("상대의 일정이나 일이 더 어려워졌다는 말을 들었을 때"))
-        assertTrue(rows[3].body.contains("내 기여만큼 상대의 수고와 동의"))
-        assertTrue(rows[4].body.contains("약속을 지키기 어려워졌을 때"))
+        assertTrue(rows[2].body.contains("공동 작업에서 전달이 늦어 동료 일정이 밀렸다면"))
+        assertTrue(rows[3].body.contains("친구와 여행 경비를 나누거나 팀 과제의 역할을 정할 때"))
+        assertTrue(rows[4].body.contains("맡은 일을 제때 끝내기 어려워졌을 때"))
         assertTrue(rows[5].body.contains("회의에서 동료가 말수가 줄었을 때"))
         assertTrue(rows[6].body.contains("범죄 성향 또는 위험도를 판정하지 않습니다"))
         assertTrue(rows.none { row -> CuriosityProfessionalReportGoals.forRoute(116).any { it.body == row.body } })
