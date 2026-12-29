@@ -1544,3 +1544,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 - CI #4802 / run `52623572424` completed/failure: 758 tests completed, 1 failed. 실패는 `directDiagnosisQuestionsStateScopeInBothReportModes`, `DraftTrialNarrativeStructureTest.kt:880`의 일반 리포트 첫 단락 범위 문구 assertion.
 - 실제 원인은 문구가 Q1 문자열 뒤쪽 단락에 있어 일반 리포트에 표시되지 않은 것. 125·126 Q1의 첫 단락 안으로 이동했다.
 - 수정 HEAD 커밋: 125 `d9454bfe95dda1a788773e7aa40c81cc6f8247d2`, 126 `13b42681f739a23628df346d1e7caf5e66f50efc`. 새 CI 결과 확인 필요. APK 미패키징.
+
+
+## 최신 재개 포인터 — 2026-12-30 (CI #4807 후속 수정)
+- CI #4807 / run `52624169501`: completed/failure, 758 tests completed, 1 failed. 실패는 `directDiagnosisQuestionsStateScopeInBothReportModes`.
+- 원인: 125·126 범위 안내 문구가 HIGH 분기에만 있어 fixture가 사용하는 다른 분기에서 일반·전문 첫 항목에 나타나지 않았다.
+- 수정 HEAD 소스 커밋: 125 `cdcd00fd968fd934ee1a5f0ec1524607f8232ddf`, 126 `13d19fa33ad9566de3646517fab967b1ff8d1474`. 안내를 분기 바깥 공통 첫 문장으로 이동해 모든 프로필에서 표시되도록 했다. 126의 중복 구절도 제거.
+- 다음: 최신 소스 HEAD의 CI 결과 확인 → 통과하면 119~135의 실제 출력 의미 검수 계속. APK 패키징·실기기 QA 보류.
