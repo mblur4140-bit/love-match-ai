@@ -222,4 +222,19 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(sections.last().paragraphs.last().contains("회복에 도움이 되는 조건"))
     }
 
+
+    @Test fun sleepNarrativesNeverEmitUndefinedPlaceholder() {
+        val sleep = DraftAssessmentBank.tests.single { it.route == 126 }
+        val mixedHigh = mixedHighIds(sleep)
+        for (profile in listOf("HIGH", "LOW", "MIXED")) {
+            val sections = requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(sleep, profile, mixedHighIds = mixedHigh)))
+            assertFalse("profile=$profile contains an undefined placeholder",
+                sections.any { section -> section.paragraphs.any { it.contains("undefined", ignoreCase = true) } })
+        }
+        val mixed = requireNotNull(DraftTrialNarratives.generate(
+            profileFixture(sleep, "MIXED", mixedHighIds = mixedHigh)))
+        assertTrue(mixed.last().paragraphs.last().contains("취침·기상 시각, 밤중 각성, 낮 졸림"))
+    }
+
 }
