@@ -26197,3 +26197,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `TrialNarrative129.kt`에서 건강 걱정과 실제 신체 증상을 구분하고 새롭거나 심한 증상은 의료진에게 확인하도록 설명; `TrialNarrative131.kt`에서 기분 저하 시기와 수면 욕구를 활력 변화 및 생활 영향 맥락으로 직접 설명; `TrialNarrative134.kt`에서 공감 후 정서적 잔여감과 회복 자원을 구분하고 지속 시간·일상 영향으로 서술. `DraftTrialNarrativeStructureTest.kt`에 129/131/134 HIGH/LOW/MIXED 메타 문구 금지 및 직접 설명 회귀 테스트 추가.
 - CI: 직전 code/test HEAD `0c9a051`의 #4747 / run `52582816163` completed/success. 새 HEAD `7c7e068`의 CI는 기록 시점 아직 조회되지 않아 검증 대기.
 - 문항·선택지·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트 불변. APK·실기기 검증 미실시.
+
+
+## 2026-12-30 03:18 KST — 133 감정 표현·기대 구분의 메타 문구 제거 (ChatGPT)
+- 기준 code/test HEAD `2af26b3f6658baa3f4699e30c586cf7484329b21`; 변경 commit `428c4f1eabc79ef43bb901577d8eb23002a02931` (parent `2af26b3`).
+- 소스 점검에서 route 133의 감정 표현 섹션에 `상대가 알아주기를 기대하는 정도는 별도로 측정해야 합니다`라는 측정 과정 중심 문구를 발견했다. 침묵의 이유와 혼자 정리할 시간, 먼저 관심을 바라는 마음을 구분하는 생활 맥락 문장으로 교체.
+- 변경 경로: `TrialNarrative133.kt`, `DraftTrialNarrativeStructureTest.kt`. HIGH/LOW/MIXED 전 프로필 생성문에서 새 직접 설명을 확인하고 `별도로 측정해야 합니다` 잔존을 금지하는 회귀 테스트 추가.
+- CI: route 133 변경 HEAD #4752 / run `52583897047` in_progress. 이전 #4750(run `52583532616`, HEAD `7c7e068`)과 #4751(run `52583678053`, HEAD `2af26b3`)도 기록 시점 in_progress. 따라서 새 변경의 통합 테스트 성공 여부는 미확인.
+- 130은 외상 사건 맥락을 확인하지 못한 경우 진단적 해석을 제한하는 안전 게이트가 있어 유지. 135의 발달력·다환경·지원 필요 관련 전문 평가 주의 문구도 임상적으로 필요한 경계로 유지; 측정 메타 문구로 오인해 제거하지 않음.
+- 질문·선택지·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트 불변. APK·실기기 검증 미실시.
