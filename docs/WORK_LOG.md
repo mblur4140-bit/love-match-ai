@@ -25800,3 +25800,8 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 
 - 앱 페이지 137 NBTI/ADHD/사이코패스, 모듈 전문 질문 시각 근거. 변경 경로: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`. 기준 `3f43b9f6bf6f529485e821ec1bb5b7a80defa6e8`; 정확 변경: 두 재개 문서 최신 포인터 앞 검증 결과 3항목 삽입 및 이 로그 append.
 - 소스 `fbc68346eacd58273d486eeac0ca523755652a70`, CI 52553890658/job 162603071586 completed/success; BUILD SUCCESSFUL 1m46s, 전체 단위 테스트 및 신규 3개 통과. 이전 CI 52550479154와 비교한 감사 마커 NBTI 243/ADHD 47/PSY 44 전량 동일. 코드 변경 7파일 diff 범위 확인; 샘플·질문·채점·보관·광고 미변경. 실기기/실증 및 APK 없음. 최신 문서 HEAD CI 별도 조회.
+
+
+## 2026-12-30 00:41:44 KST — 118 우울감·기분 변화 전문 실제 시험 착수 (ChatGPT)
+
+- 앱 페이지 137→118, 모듈 전문 시험판 7항목/질문별 근거. 사용자 다음 검사 승인. 기준 08bb0ceacaac20edece0ee11694310210c57859f, CI 52554506560 completed/success. 변경: CURRENT_WORK_STATE/RESUME 첫 최신 포인터 삽입 및 WORK_LOG append. 기존 기본 19문항·안전·채점·기록·광고·운영·승인 샘플 유지. 신규 2주 맥락 보강 8지표×3문항과 순서 범주 표시 별도 시험. 구현/검증 미착수, APK 없음.
