@@ -25540,3 +25540,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q3~Q6의 보강 문장 중 기존 본문과 겹치는 일반 장면/권고 문단을 제거하고, 독립 생활 지표의 구체적인 조합 설명 뒤에 기존 기본 리포트의 주제별 장면·실측 경계 문단을 한 번만 이어 붙임. Q2의 별도 친구 사례는 기존 마지막 문단이 수치 근거라 중복되지 않아 유지. 테스트는 기존 기본 장면 보존 및 중복 보강 문구 제거를 확인. 점수·질문·지표·조건·샘플 원문·운영 리포트 불변.
 - 기준 커밋: `f22027a94cfe4413e4128783decde95f94e6630a`; 소스·테스트 커밋: `63159f0eb1d314f41eb215ec888df9d226957a07`; 정확한 diff: `revise`의 장면 인자를 nullable로 바꾸고 Q3~Q6 중복 장면 인자를 null로 전환, 회귀 assertion 8개 추가.
 - 검증 상태: 변경 직후 Actions 실행 대기. 직전 HEAD `f22027a` CI run 52429321731 completed/success. 새 SHA CI 및 LIFE_V1 7항목 출력·분량 확인 예정. APK/실기기 검증 없음.
+
+
+## 2026-12-29 11:08:19.172 KST — 사이코패스 Q3~Q6 중복 축소 검증 완료 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative.enrich.revise` 및 통합 감사 테스트.
+- 사용자 요청/이유: 실제 생성 출력에서 중복 보강 장면을 제거한 변경이 Q3~Q6의 고유 근거와 기존 ACTUAL 출력에 영향을 주지 않는지 확인.
+- 변경 파일: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md` (검증 결과·재개 포인터 기록만).
+- 변경 요약: 소스·테스트 커밋 `63159f0eb1d314f41eb215ec888df9d226957a07` CI run 52430107706 completed/success, `:app:testDebugUnitTest` success, BUILD SUCCESSFUL 1m41s. LIFE_V1 7항목 재추출: Q1 722자, Q2 352자, Q3 466자, Q4 433자, Q5 433자, Q6 364자, Q7 456자. Q3~Q6의 중복 보강 문장 제거 확인, 기존 기본 장면·측정 경계 유지. 이전 LIFE_V1 25개 문단에서 21개 문단으로 감소. ACTUAL 감사 마커 18개는 직전 run 52429321731과 base64 출력 전량 동일. 승인 샘플 파일 SHA는 기준/현재 모두 `31db28809e76975dd02a999bb5e9e58ed1ef70c8`로 동일.
+- 기준 커밋: `8524db9b722405e10316856f445985edffe5b26a`; 소스·테스트 검증 대상: `63159f0eb1d314f41eb215ec888df9d226957a07`; source CI run 52430107706 success. 이 검증 기록 전용 커밋의 CI run 52430196956도 completed/success, BUILD SUCCESSFUL 1m45s.
+- 검증 상태: 소스·테스트 및 기록 전용 커밋 CI 모두 성공. APK 패키징·실기기 검증 없음.
