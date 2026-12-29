@@ -25927,3 +25927,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 첫 후보 생성 방식은 단순 question ID hash bit를 사용했으나 119·120·123 등 일부 route에서 모든 7개 evidence 그룹을 혼합 상태로 만드는 후보를 찾지 못할 수 있음을 정적 검산으로 확인했다.
 - 변경: seeded FNV-1a + avalanche 해시로 최대 256개 결정적 후보를 탐색하고, 모든 narrative evidence 그룹에 해석상 고·저가 모두 포함되는 첫 후보를 선택하도록 개선했다. 후보가 없으면 테스트를 명시적으로 실패시켜 혼합 분기 누락을 숨기지 않는다.
 - 검증 상태: 코드 커밋 `de430d97b2457cfd6244fdfdbabbabd4cf140fe2` 성공. 정확 SHA CI 및 전체 감사 원문 재확인 대기. 운영 생성기·검사 문항·채점·저장·광고 변경 없음. APK 미빌드.
+
+
+## 2026-12-30T01:59:27.624+09:00 KST — MIXED 출력 분기 검증을 실제 생성 결과 기준으로 강화 (ChatGPT)
+- 변경 경로: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`. 기준은 직전 seeded hash fixture 커밋 `de430d97b2457cfd6244fdfdbabbabd4cf140fe2`.
+- 일부 127~132 서사에서 `evidenceIds`에는 문장 조건에 사용하지 않는 contextIds가 포함된다. 단순 evidenceIds 혼합 판정은 실제 `e.high/e.low` 조건이 혼합인지 완전히 보장하지 못함을 확인했다.
+- 변경: HIGH/LOW 기준 출력을 먼저 만들고, seeded hash 후보별 MIXED 출력을 생성해 7개 모든 항목의 문단이 HIGH 및 LOW 어느 쪽과도 같지 않은 후보만 채택하도록 변경했다. 따라서 contextIds 포함 여부와 무관하게 각 항목의 실제 else(혼합) 서사 분기를 검증한다.
+- 결과 commit `a7d7a3d1b48af8eadb3209fc1e6631825acbb398`. CI 및 전체 감사 원문 재확인 대기. 운영 서사/채점/문항/기록/광고 및 승인 샘플 불변. APK 미빌드.
