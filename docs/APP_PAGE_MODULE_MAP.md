@@ -821,3 +821,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 
 ### 2026-12-30 00:36:10 KST — 137 전문 질문별 응답 근거
 - 앱 페이지: 테스트검사(137) → 114/115/116 실제 전문 탭 → 각 Q1~6 첫 답변 아래 실측 참조. 대형 모듈: 질문별 분석 시각화. 세부: `TrialQuestionReference.kt` (표시 전용 모델·벡터), `NbtiCuriosityProfessionalReport.kt`, `AdhdCuriosityProfessionalReport.kt`, `PsychopathyCuriosityProfessionalReport.kt`, `AssessmentReportTestMenu.kt`, `AssessmentArchive.kt`, `TrialQuestionReferenceTest.kt`. 7번 기존 종합 유지. 116 실제 결과 및 보관함의 기존 기본 렌더링 불변; 137에서만 신규 그래프 노출. CI 대기.
+
+
+### 2026-12-30 00:48:55 KST — 137 우울감·기분 변화 전문 시험 (118)
+- 앱 페이지: 테스트검사(137) → 118 저장된 실제 검사 전문 탭. 모듈: 독립 실제 전문 7항목, 24개 선택 보강 문항(8×3), Q1~6 직접 근거 순서 범주 그래프. 세부: `MoodActualProfessionalReport.kt`, `MoodCuriosityProfessionalReport.kt`, `MoodLifeContextBank.kt`, `TrialQuestionReference.kt`, `AssessmentReportTestMenu.kt`, `MoodCuriosityProfessionalReportTest.kt`. 기존 실제 19문항·안전·보관·채점·광고·운영 판 유지, 신규 읽기 전용 시험. CI 대기.

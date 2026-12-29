@@ -25805,3 +25805,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 ## 2026-12-30 00:41:44 KST — 118 우울감·기분 변화 전문 실제 시험 착수 (ChatGPT)
 
 - 앱 페이지 137→118, 모듈 전문 시험판 7항목/질문별 근거. 사용자 다음 검사 승인. 기준 08bb0ceacaac20edece0ee11694310210c57859f, CI 52554506560 completed/success. 변경: CURRENT_WORK_STATE/RESUME 첫 최신 포인터 삽입 및 WORK_LOG append. 기존 기본 19문항·안전·채점·기록·광고·운영·승인 샘플 유지. 신규 2주 맥락 보강 8지표×3문항과 순서 범주 표시 별도 시험. 구현/검증 미착수, APK 없음.
+
+
+## 2026-12-30 00:48:55 KST — 118 우울감·기분 변화 전문 7항목 및 근거 그래프 구현 (ChatGPT)
+
+- 앱 페이지: 137 테스트검사→118 실제 전문 결과. 모듈 개인화 서술·선택 생활 보강·순서 범주 시각화. 사용자 다음 검사 시작 승인. 변경 경로: `app/src/main/java/com/lovematchai/TrialQuestionReference.kt`, `app/src/main/java/com/lovematchai/MoodLifeContextBank.kt`, `app/src/main/java/com/lovematchai/MoodCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `app/src/main/java/com/lovematchai/MoodActualProfessionalReport.kt`, `app/src/test/java/com/lovematchai/MoodCuriosityProfessionalReportTest.kt`.
+- 기준 `a9f4ca4edb77efeeb702990e1eb89e966397ed2b`; 결과 `7a94f3204222ea907d023aab4d2b74052a63833c`. 기존 실제 19문항 원본 검증, 안전 분리, 8개 직접 측정 보강 지표/24문항, Q1~6 실제 날짜 범주·중앙 범주 표시, Q7 주요 조합·지원 안내. 기본 당시와 보강 현재 시점 구별. 샘플·운영·문항·채점·기록·광고·타검사 보존. 4개 테스트·250 합성·감사 마커 추가. 정적 diff 확인, CI 52556317443 in_progress. APK·실기기 미실시.
+
+## 2026-12-30 00:48:55 KST — 118 시험판 구현 재개 포인터 및 페이지 매핑 (ChatGPT)
+
+- 변경: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/APP_PAGE_MODULE_MAP.md`, `docs/WORK_LOG.md`; 기준 `7a94f3204222ea907d023aab4d2b74052a63833c`. 정확 변경: 두 재개 문서 첫 포인터 앞 상태 3항목 삽입, 페이지 매핑 137→118 시험판 모듈 추가, 두 원장 항목 append. CI 대기.
