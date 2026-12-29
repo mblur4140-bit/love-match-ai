@@ -25590,3 +25590,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q1의 일반 설명 중복을 역할·약속·도움 상황의 해석으로 압축. Q3의 미안함/책임 및 수습/반복 해석 중복을 줄이되 감정과 행동의 구분 유지. Q4 공정성 해설, Q5 상황 예시와 해석 한계, Q7 종합 도입·안내를 간결하게 다듬음. Q5 문구 변경에 맞춰 회귀 assertion 갱신. 측정·분기·점수·질문 변경 없음. NBTI·ADHD 및 승인 샘플 원문 불변.
 - 기준 커밋: `e12961b676f2043698c1da20d8972c27ef1b3fbf`; 결과 커밋: `6645d0a5ab39da9afd56a42e6f1782b1a6f4e992`.
 - 검증 상태: 문자열 단일 치환 및 브랜치 갱신. 새 SHA의 GitHub Actions 단위 테스트와 LIFE_V1 7항목 출력·분량 확인 대기. APK/실기기 검증 없음.
+
+
+## 2026-12-29 12:22:38 KST — 사이코패스 생활 서술 회귀 테스트 기대값 정합 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 기능 모듈: 7항목 생활 맥락 서술 검증; 작은 세부 모듈: `PsychopathyCuriosityProfessionalReportTest`의 Q7·Q4 회귀 assertion.
+- 사용자 요청/이유: 생활영역 사례를 구체화하고 중복 서술을 정리한 뒤 최신 CI 실패를 확인. CI run 52439925154에서 697개 중 3개 테스트가 실패했으며, 실제 생성문과 달라진 오래된 기대 문자열을 확인함.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`, `docs/WORK_LOG.md`.
+- 변경 요약: Q7 첫 문단의 현재 시작 문구(“네 영역은”), Q4 공정성 문장(“공정성은 결과뿐 아니라…”), Q7 안전 경계 문구(“범죄·위험도를 판정하지 않습니다”)에 맞춰 회귀 assertion 3곳만 정합화. 제품 생성 로직·질문·점수·지표·분기·샘플 원문은 변경하지 않음. NBTI·ADHD 파일은 변경하지 않음.
+- 기준 커밋: `16fdeb803382519fbc859de58775b76e1ff788ce`; 테스트 변경 커밋: `46de053e05689b16a5e495244549b7cf33e4ff0f`; 로그 변경은 본 항목 추가만 수행.
+- 검증 상태: 변경 전 CI에서 실패 3건을 재현 가능한 테스트 실패로 확인. 새 정확 SHA의 CI는 실행 대기. APK·실기기 검증 없음.
