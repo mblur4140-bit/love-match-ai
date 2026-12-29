@@ -26429,3 +26429,8 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `21741d4ee1881ab5ddbd4e59c00b21022db35140`
   - `docs/RESUME.md` → `7086db85248122e6bd8447fe210192b7ea25e061`
   - `docs/CURRENT_WORK_STATE.md` → `6f1685e92cce46d26657eb0aac7cd280d775a471`
+
+
+## 2026-12-30 05:58:26 KST — 21개 생활 서술 회귀 기대값 수정
+- 기준 `f43b4920d0ab802d88626c8b42914bd88599dbeb`, CI #4790 / 52611781879: 컴파일 성공, 750 테스트 중 749 통과, 1 실패(신규 생활 사례 회귀에서 EMP-03 저점 문구를 EMP-05 문구로 잘못 지정). 실제 EMP-03 저점 사례 '친구가 실망한 일을'로 기대값 수정. 운영 코드 변경 없음. 새 CI 확인 필요, 실기기/APK 없음.
+- `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `66c3f5ac319de52d832cb19fc6599b013a44b7f0`
