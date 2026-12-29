@@ -9,10 +9,18 @@ internal object PsychopathyLifeContextNarrative {
     private class Evidence(private val findings: Map<Facet, Finding>) {
         fun high(f: Facet) = findings[f]?.frequency == Frequency.HIGH
         fun low(f: Facet) = findings[f]?.frequency == Frequency.LOW
-        fun metrics(vararg facets: Facet): String? {
+        fun metricLead(vararg facets: Facet): String? {
             val measured = facets.mapNotNull { findings[it] }.distinctBy { it.facet }
             if (measured.isEmpty()) return null
-            return "${measured.joinToString(" · ") { it.evidence }}로 나타났습니다."
+            return if (measured.size == 1) {
+                "${measured.single().facet.label} ${measured.single().percent}%로 나타나"
+            } else {
+                "${measured.joinToString(" · ") { it.evidence }}라는 조합이 드러나"
+            }
+        }
+        fun withMetric(facets: List<Facet>, interpretation: String): String {
+            val lead = metricLead(*facets.toTypedArray()) ?: return interpretation
+            return "$lead, ${interpretation.replaceFirstChar { it.lowercase() }}"
         }
         fun pair(a: Facet, b: Facet, hh: String, hl: String, lh: String, ll: String, mixed: String): String? {
             val first = findings[a]
@@ -89,25 +97,19 @@ internal object PsychopathyLifeContextNarrative {
             "상대 입장을 살펴보거나 직접 확인하는 경험이 모두 적습니다. 상대가 무엇을 느끼거나 원하는지 판단하기 전에 묻는 경험을 늘려볼 만합니다",
             "상대의 관점을 살피는 행동과 직접 묻는 행동이 장면마다 달라집니다. 감정의 정확한 인식 능력 자체는 평가하지 않았습니다")
         val rows = base.toMutableList()
-        fun revise(index: Int, direct: List<String>, scene: String?, originalEvidence: String) {
-            if (direct.isEmpty()) return
-            rows[index] = base[index].copy(paragraphs = direct + listOfNotNull(scene) + originalEvidence)
+        fun revise(index: Int, measuredInterpretation: String, scene: String? = null) {
+            val original = base[index]
+            val scenes = scene?.let(::listOf) ?: original.paragraphs.drop(1).dropLast(1)
+            rows[index] = original.copy(paragraphs = listOf(
+                listOf(original.paragraphs.first(), measuredInterpretation).joinToString(" ")
+            ) + scenes + original.paragraphs.last())
         }
-        revise(1,listOfNotNull(e.metrics(Facet.RESONANCE, Facet.CARE), resonance),
-            "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.",
-            base[1].paragraphs.last())
-        revise(2,listOfNotNull(e.metrics(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT), remorse, repair),
-            null,
-            base[2].paragraphs.last())
-        revise(3,listOfNotNull(e.metrics(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS), gain, consent),
-            null,
-            base[3].paragraphs.last())
-        revise(4,listOfNotNull(e.metrics(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST), deception, honesty),
-            null,
-            base[4].paragraphs.last())
-        revise(5,listOfNotNull(e.metrics(Facet.PERSPECTIVE, Facet.VERIFY), perspective),
-            null,
-            base[5].paragraphs.last())
+        revise(1, e.withMetric(listOf(Facet.RESONANCE, Facet.CARE), resonance),
+            "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.")
+        revise(2, e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT), "$remorse $repair"))
+        revise(3, e.withMetric(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS), "$gain $consent"))
+        revise(4, e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST), "$deception $honesty"))
+        revise(5, e.withMetric(listOf(Facet.PERSPECTIVE, Facet.VERIFY), perspective))
         val q1MetricFacets = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
                 listOf(Facet.RESONANCE, Facet.CARE, Facet.RESPONSIBILITY)
@@ -123,53 +125,50 @@ internal object PsychopathyLifeContextNarrative {
             else -> null
         }
         if (q1extra != null) {
-            val metricLead = e.metrics(*q1MetricFacets.toTypedArray())
-            val first = listOfNotNull(metricLead, base[0].paragraphs.first()).joinToString(" ")
-            rows[0] = base[0].copy(paragraphs = listOf(first) + base[0].paragraphs.drop(1) + q1extra)
+            val integrated = e.withMetric(q1MetricFacets, q1extra)
+            rows[0] = base[0].copy(paragraphs = listOf(
+                "${base[0].paragraphs.first()} $integrated"
+            ) + base[0].paragraphs.drop(1))
         }
-        val q7MetricFacets = linkedSetOf<Facet>()
         val q7extra = buildList {
             // Cross-topic findings, only where evidence exists in all mentioned facets.
             if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR)) {
-                q7MetricFacets.addAll(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR))
-                add("미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 감정과 책임 행동은 별개입니다.")
+                add(e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR),
+                    "미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 감정과 책임 행동은 별개입니다."))
             }
             if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR)) {
-                q7MetricFacets.addAll(listOf(Facet.UNFAIR, Facet.CONSENT, Facet.REPAIR))
-                add("상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고, 선택권 존중과 피해 수습 행동은 드물게 나타납니다. 상대에게 돌아가는 부담을 줄이고 거절하거나 조건을 바꿀 권리를 보장하며, 이미 생긴 영향을 바로잡는 행동을 우선 확인해야 합니다.")
+                add(e.withMetric(listOf(Facet.UNFAIR, Facet.CONSENT, Facet.REPAIR),
+                    "상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고, 선택권 존중과 피해 수습 행동은 드물게 나타납니다. 상대에게 돌아가는 부담을 줄이고 거절하거나 조건을 바꿀 권리를 보장하며, 이미 생긴 영향을 바로잡는 행동을 우선 확인해야 합니다."))
             }
             if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST)) {
-                q7MetricFacets.addAll(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.TRUST))
-                add("사실과 다른 말 뒤 불편함은 적지만, 신뢰를 지키는 행동도 드뭅니다. 중요한 사실과 합의 조건을 분명히 해야 합니다.")
+                add(e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.TRUST),
+                    "사실과 다른 말 뒤 불편함은 적지만, 신뢰를 지키는 행동도 드뭅니다. 중요한 사실과 합의 조건을 분명히 해야 합니다."))
             }
             if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE)) {
-                q7MetricFacets.addAll(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE))
-                add("상대 관점을 살피고 직접 확인하며 필요한 도움을 주는 행동이 함께 나타납니다.")
+                add(e.withMetric(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE),
+                    "상대 관점을 살피고 직접 확인하며 필요한 도움을 주는 행동이 함께 나타납니다."))
             }
             if (e.high(Facet.GAIN) && e.low(Facet.UNFAIR) && e.high(Facet.CONSENT) && e.high(Facet.FAIRNESS)) {
-                q7MetricFacets.addAll(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS))
-                add("자기 이익을 먼저 고려해도 상대의 부담을 줄이고 선택권과 공정성을 지키는 모습입니다.")
+                add(e.withMetric(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS),
+                    "자기 이익을 먼저 고려해도 상대의 부담을 줄이고 선택권과 공정성을 지키는 모습입니다."))
             }
             if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.high(Facet.HONESTY) && e.high(Facet.TRUST)) {
-                q7MetricFacets.addAll(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST))
-                add("사실과 다른 말을 한 경험과 달리, 불리한 사실을 전하고 약속을 지키는 행동도 자주 나타납니다.")
+                add(e.withMetric(listOf(Facet.DECEPTION, Facet.DISCOMFORT, Facet.HONESTY, Facet.TRUST),
+                    "사실과 다른 말을 한 경험과 달리, 불리한 사실을 전하고 약속을 지키는 행동도 자주 나타납니다."))
             }
             if (e.high(Facet.PERSPECTIVE) && e.low(Facet.VERIFY) && e.high(Facet.CARE)) {
-                q7MetricFacets.addAll(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE))
-                add("상대의 입장을 살피고 돕지만, 실제 감정이나 필요를 직접 확인하는 행동은 드뭅니다.")
+                add(e.withMetric(listOf(Facet.PERSPECTIVE, Facet.VERIFY, Facet.CARE),
+                    "상대의 입장을 살피고 돕지만, 실제 감정이나 필요를 직접 확인하는 행동은 드뭅니다."))
             }
         }
         if (q7extra.isNotEmpty()) {
             val item = base[6]
-            val synthesis = buildString {
-                e.metrics(*q7MetricFacets.toTypedArray())?.let { append(it); append(" ") }
-                append("여러 생활 장면을 함께 보면 한 가지 성격 이름으로 묶기 어려운 차이가 나타납니다. ")
-                append(q7extra.joinToString(" "))
-                append(" 감정의 크기나 개인의 목표만으로 책임과 타인 대우를 단정하지 말고, 실제 행동과 상대에게 미친 영향을 함께 살펴보세요.")
-            }
+            val synthesis = listOf(item.paragraphs.first() + " " + q7extra.first()) +
+                q7extra.drop(1) +
+                "여러 생활 장면을 함께 보면 한 가지 성격 이름으로 묶기 어려운 차이가 나타납니다. 감정의 크기나 개인의 목표만으로 책임과 타인 대우를 단정하지 말고, 실제 행동과 상대에게 미친 영향을 함께 살펴보세요."
             val boundary = item.paragraphs.last()
                 .replace("35문항의 자기보고", "기본 검사와 생활 지표의 자기보고")
-            rows[6] = item.copy(paragraphs = listOf(synthesis, boundary))
+            rows[6] = item.copy(paragraphs = synthesis + boundary)
         }
         return rows
     }
