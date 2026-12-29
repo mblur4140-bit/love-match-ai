@@ -26072,3 +26072,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - `DraftTrialNarrativeStructureTest.kt`: 126번 HIGH/LOW/MIXED 출력 어디에도 `undefined`가 나타나지 않고 MIXED 종합 소견에 새 문단이 포함되는지 검증하는 회귀 테스트를 추가했다.
 - source commit: `fe8bef0bde5bce857ab6fccbd25a0f46ec535a45`; test commit: `4249f0953b88a5fe5924fe2f56e8df15fa6af7c5`.
 - 검증 상태: 변경 SHA CI 대기. APK·실기기 검증 미실시. 기존 운영 리포트, NBTI·ADHD 승인 자료 및 샘플 원문 불변.
+
+
+## 2026-12-30 02:22:02.433 KST — 최신 재개 포인터와 상태 문서 갱신 (ChatGPT)
+- `CURRENT_WORK_STATE.md` commit: `2e2fe1ec6e38fefd4cf75c85ee80dacde82a51b9`; `RESUME.md` commit: `c827063647f908d28302c5377482ed999c1975c1`.
+- 실제 출력 감사 요약, 119/126/127 전문 서사 교정, 각 source/test/log commit, 최신 SHA의 검증 대기 상태와 다음 재개 작업을 두 재개 문서에 동일하게 기록했다.
+- 최신 workflow 결과를 확인하지 못했으므로 직전 CI #4688 성공을 후속 코드 변경의 검증으로 간주하지 않는다.
