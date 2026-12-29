@@ -1557,3 +1557,9 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 125·126 범위 안내를 모든 프로필 공통 첫 문장으로 이동: 소스 커밋 `cdcd00fd968fd934ee1a5f0ec1524607f8232ddf`, `13d19fa33ad9566de3646517fab967b1ff8d1474`.
 - 회귀 테스트 `directDiagnosisQuestionsStateScopeInBothReportModes`가 이제 두 검사 × HIGH/LOW/MIXED × 일반/전문 리포트 첫 항목을 모두 확인하도록 강화. 테스트 커밋 `1aa464f3de6c335b9e7eca6df0c30f4bd716a76d`.
 - 다음: 최신 소스·테스트 HEAD CI 완료 및 실패 로그 확인. 통과 전 완료 판정 금지. APK/실기기 QA 보류.
+
+
+## 2026-12-30 — Mixed-profile first-paragraph assertion
+- CI #4819 completed with 758 tests and one failure: `mixedFirstAnswersIdentifyContrastingEvidenceRatherThanOnlyListingPossibilities` at the assertion requiring the mixed-evidence lead to start the paragraph.
+- The first paragraph can now correctly begin with the shared scope/disclaimer sentence before presenting the contrasting mixed-profile evidence. The regression assertion was narrowed to require the mixed-evidence lead to be present in that paragraph, rather than requiring it to be the opening text.
+- No question wording, answer choices, scoring rules, evidence IDs, or safety branches were changed. No APK was packaged.
