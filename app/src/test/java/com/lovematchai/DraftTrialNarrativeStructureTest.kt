@@ -161,7 +161,7 @@ class DraftTrialNarrativeStructureTest {
         val summary = requireNotNull(DraftTrialNarratives.generate(report)).last()
             .paragraphs.last()
 
-        assertTrue(summary.contains("가장 길게 이어진 변화 시기은 며칠 단위로 기록되어 있습니다."))
+        assertTrue(summary.contains("가장 길게 이어진 변화 기간은 며칠 단위로 기록되어 있습니다."))
         assertTrue(summary.contains("주변에서도 알아차릴 만큼 이어진 상태의 기간은 일주일을 넘는 기간으로 기록되어 있습니다."))
         assertTrue(summary.contains("각 변화가 서로 다른 시기에 나타났다고 기록되어"))
         assertTrue(summary.contains("상승 시기와는 별개로 기분·에너지가 낮아져 일상에 영향을 준 시기가 있었다고 기록되어 있습니다"))
