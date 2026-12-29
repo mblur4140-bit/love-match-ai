@@ -25600,3 +25600,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q7 첫 문단의 현재 시작 문구(“네 영역은”), Q4 공정성 문장(“공정성은 결과뿐 아니라…”), Q7 안전 경계 문구(“범죄·위험도를 판정하지 않습니다”)에 맞춰 회귀 assertion 3곳만 정합화. 제품 생성 로직·질문·점수·지표·분기·샘플 원문은 변경하지 않음. NBTI·ADHD 파일은 변경하지 않음.
 - 기준 커밋: `16fdeb803382519fbc859de58775b76e1ff788ce`; 테스트 변경 커밋: `46de053e05689b16a5e495244549b7cf33e4ff0f`; 로그 변경은 본 항목 추가만 수행.
 - 검증 상태: 변경 전 CI에서 실패 3건을 재현 가능한 테스트 실패로 확인. 새 정확 SHA의 CI는 실행 대기. APK·실기기 검증 없음.
+
+
+## 2026-12-29 12:30:08 KST — 사이코패스 실제 생성문 기준 회귀 assertion 3건 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 기능 모듈: 7개 생활영역 전문 리포트 회귀 검증; 작은 세부 모듈: `PsychopathyCuriosityProfessionalReportTest`의 Q4·Q5·Q7 및 기존 출력 문구 assertion.
+- 사용자 요청/이유: 최신 CI 실패를 실제 로그와 ACTUAL/LIFE_V1 출력으로 조사하고 계속 진행. run 52440458321의 `:app:testDebugUnitTest`에서 697개 중 3개가 실패했으며, 생성문과 테스트 기대 문구가 서로 다른 것을 확인함.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`, `docs/WORK_LOG.md`.
+- 변경 요약: Q4의 실제 경계 문장 `실제 피해나 이용 행위를 이 결과만으로 단정할 수는 없습니다`, Q5의 실제 생활 장면 `예약 변경이나 업무 지연이 생겼을 때`, Q7의 실제 안전 경계 `범죄·위험도를 판정하지 않습니다`에 맞춰 실패한 assertion 3곳만 정정. 생성 로직·점수·질문·지표·분기·샘플 원문은 변경하지 않음. NBTI·ADHD 파일은 수정하지 않음.
+- 기준 커밋: `108edb36de3e784266493ecae9cbc355c5d06c8a`; 테스트 변경 커밋: `3d6d4389d483d436d61b317cba7624d861bc8740`; 로그 변경은 본 항목 추가만 수행.
+- 검증 상태: run 52440458321 실패 로그 및 ACTUAL/LIFE_V1 7항목 출력에서 기대 문자열의 실제 형태를 확인. 새 HEAD CI 실행 대기. APK·실기기 검증 없음.
