@@ -25876,3 +25876,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 HEAD `76684ae7687653ef76b4eb325ae32b4ed9b2f636`, 기준 blob `48263e3d3d6a45bfda970241eebbf96a0c383d0e`; 결과 commit `6c8a7888a47225d93c5be6ad4f1dc826baa3eb84`.
 - 변경 내용: 119~135 모든 17개 검사에 대해 저장 응답 구조를 따르는 합성 HIGH/LOW/MIXED 프로필을 만들고, 7개 섹션의 비어 있지 않은 문장·근거 라벨·고저 프로필 출력 차이를 검사. 실제 생성된 문단을 `TRIAL_NARRATIVE_AUDIT_V1` 태그로 Base64 출력하여 CI에서 개인정보 없이 원문 검수 가능하도록 함. 기존 테스트는 유지.
 - 검증: 소스 쓰기 성공. 결과 커밋의 최신 CI 및 테스트 실행은 아직 확인 전. 운영 리포트·질문·채점·저장·광고·NBTI/ADHD/기존 승인 샘플 변경 없음. APK 미빌드.
+
+
+## 2026-12-30T01:51:41 KST — 137 음주·섭식 전문 리포트 안전 분기 분리 보강
+- 작업자 ChatGPT. 사용자 요청: 후속 인수인계의 127/128 안전 분기 별도 검증.
+- 앱 페이지 137, 대형 모듈 독립 전문 서사, 작은 모듈 `DraftTrialEvidence`, `TrialNarrative127`, `TrialNarrative128`, `DraftTrialNarrativeStructureTest`.
+- 기준 HEAD `fe0cc4ddc2c4c9d280d736c83e74bc0e5e1a0844`. 변경 경로: `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`, `app/src/main/java/com/lovematchai/TrialNarrative127.kt`, `app/src/main/java/com/lovematchai/TrialNarrative128.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` 및 본 로그.
+- 변경 내용: 안전 확인 응답의 `safetyConcern`을 점수와 분리해 읽는 접근자를 추가. 127 음주 안전 우려와 128 섭식 보상행동 안전 응답이 양성일 때만 해당 전문 항목에 별도 안내를 출력하고, 일반 빈도 점수·다른 질문 해석은 바꾸지 않도록 회귀 테스트 추가.
+- 검증 상태: 소스/테스트 변경을 한 원자적 커밋으로 반영 예정, CI 대기. 사용자 개인정보·실제 응답 미사용. 기존 운영 리포트/채점/보관함/광고 및 NBTI·ADHD 승인 자료 불변. APK 미빌드.

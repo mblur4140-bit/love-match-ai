@@ -44,11 +44,13 @@ class DraftTrialNarrativeStructureTest {
     }
 }
 
-    private fun profileFixture(test: DraftTest, profile: String): ArchivedAssessmentReport {
+    private fun profileFixture(test: DraftTest, profile: String, positiveSafety: Boolean = false): ArchivedAssessmentReport {
         val rows = test.questions.mapIndexed { index, q ->
             val rule = DraftAssessmentEngine.ruleFor(test, q)
             val scored = rule.options.filter { it.score != null }
-            val chosen = if (scored.isEmpty() || rule.polarity == DraftScorePolarity.NONE) {
+            val chosen = if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK && positiveSafety) {
+                rule.options.single { it.safetyConcern }
+            } else if (scored.isEmpty() || rule.polarity == DraftScorePolarity.NONE) {
                 rule.options.first()
             } else {
                 val highRaw = when (profile) {
@@ -96,4 +98,18 @@ class DraftTrialNarrativeStructureTest {
                 outputs.getValue("HIGH").map { it.paragraphs },
                 outputs.getValue("LOW").map { it.paragraphs })
         }
+    }
+
+    @Test fun alcoholAndEatingSafetyAnswersAreSeparatedFromScoresAndShownInTheirOwnNarrative() {
+        val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
+        val alcoholBase = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "MIXED")))
+        val alcoholSafe = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "MIXED", positiveSafety = true)))
+        assertTrue(alcoholSafe.first().body.contains("안전 확인 항목에서 음주 관련 안전 우려 경험이 표시되었습니다"))
+        assertEquals(alcoholBase.drop(1).map { it.paragraphs }, alcoholSafe.drop(1).map { it.paragraphs })
+
+        val eating = DraftAssessmentBank.tests.single { it.route == 128 }
+        val eatingBase = requireNotNull(DraftTrialNarratives.generate(profileFixture(eating, "MIXED")))
+        val eatingSafe = requireNotNull(DraftTrialNarratives.generate(profileFixture(eating, "MIXED", positiveSafety = true)))
+        assertTrue(eatingSafe.last().body.contains("구토·하제 사용·장시간 식사 제한"))
+        assertEquals(eatingBase.dropLast(1).map { it.paragraphs }, eatingSafe.dropLast(1).map { it.paragraphs })
     }

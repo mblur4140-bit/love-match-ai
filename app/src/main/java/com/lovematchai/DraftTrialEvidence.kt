@@ -9,6 +9,7 @@ internal class DraftTrialEvidence private constructor(
     fun high(vararg ids: String) = ids.isNotEmpty() && ids.all { (rows[it]?.interpretedScore ?: -1.0) >= 3.0 }
     fun low(vararg ids: String) = ids.isNotEmpty() && ids.all { rows[it]?.interpretedScore?.let { score -> score <= 1.0 } == true }
     fun known(vararg ids: String) = ids.all { rows[it]?.interpretedScore != null }
+    fun safetyConcern(id: String) = rows[id]?.safetyConcern == true
     fun labels(ids: List<String>) = ids.flatMap { id ->
         rows[id]?.selectedTexts.orEmpty().map { "$id: " + it.substringBefore(" · ") }
     }
