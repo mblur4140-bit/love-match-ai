@@ -1337,3 +1337,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 - 세 코드 수정은 `TrialNarrative119.kt`, `TrialNarrative126.kt`, `TrialNarrative127.kt`에 한정되며 회귀 테스트 3개를 추가했다. 비교 기준 `3fa29cd` 대비 변경 파일은 위 3개 소스, `DraftTrialNarrativeStructureTest.kt`, `WORK_LOG.md`, 본 재개 문서 2개뿐이다.
 - 최신 코드 SHA의 workflow run/status는 아직 조회되지 않았다. 직전 source HEAD `d4fa548`의 CI #4688 성공만 확인되며, 새 변경은 CI 미검증 상태다. Actions 실행이 연결되지 않으면 사용자가 GitHub Actions에서 `Theme 2 validation`을 수동 실행해야 한다.
 - 다음: 최신 HEAD `94ca454` 기준 CI 실행·확인 → 3개 신규 회귀 테스트 통과 및 출력 재추출 → 남은 검사별 문체·근거·특별 발견 감사. APK·실기기 검증 미실시.
+
+
+## 최신 재개 포인터 — 2026-12-30 02:xx KST
+- 공식 브랜치 `theme2-current`의 후속 작업 HEAD는 `55312e6721369be60c8e7eb72de99a9349c5f97a`이다. `bc2b5200327cd7a6b1f55db14d1a6342374d1ef4`에서 119·126 회귀 테스트의 문단 범위를 바로잡았고, `55312e6`에서 해당 내용을 WORK_LOG에 append-only 기록했다.
+- 테스트 변경 SHA의 GitHub Actions run #4705 / run ID `52574593353`는 확인 시점에 `in_progress`이며 `Compile and run unit tests (no APK packaging)` 단계가 진행 중이다. 성공/실패를 추정하지 않는다.
+- 119와 126 본문을 재열람해 회귀 테스트가 찾는 문구가 본문에 있고 마지막 문단은 별도 관찰/한계 안내임을 확인했다. `DraftTrialEvidence.item`의 구현도 본문 문단 뒤에 관찰 문단을 추가하는 구조임을 재확인했다.
+- 다음: run #4705 완료 및 로그 확인 → 119~135 전체의 실제 HIGH/LOW/MIXED 생성 출력 감사와 남은 품질 결함만 최소 수정 → 관련 회귀 테스트 및 CI 재확인. APK 미빌드. NBTI/ADHD 및 승인 샘플은 읽기 전용.
