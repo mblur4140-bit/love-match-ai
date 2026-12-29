@@ -26215,3 +26215,10 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `DraftTrialNarrativeStructureTest.kt` 단일 파일. 소스 내러티브 문장 변경 없음.
 - 최신 HEAD #4754 / run `52584196594` queued (기록 시점). #4752 / run `52583897047` in_progress. 최신 테스트 성공 미확인.
 - 질문·선택지·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플 및 기존 운영 리포트 불변. APK·실기기 검증 미실시.
+
+
+## 2026-12-30 03:22 KST — 133 출력 및 119~135 중복·메타 재확인 (ChatGPT)
+- 기준 HEAD `42c9740c665f0a33a40f120d5c6e9889659ccb16`; 실제 출력 근거는 route 133 변경 HEAD #4752 / run `52583897047` 로그.
+- 119~135 HIGH/LOW/MIXED 출력 1,184문단, 51개 route/profile 묶음을 재분석했다. route 129/131/133/134의 측정 메타 금지 표현 0건, placeholder 0건, 동일 리포트 내부 완전 중복 문단 0건. 전체 서로 다른 프로필 간에는 공통 안전·안내 문장이 반복될 수 있으므로 중복은 리포트 내부 단위로 판정.
+- #4752도 #4750/#4751/#4753과 동일하게 `healthMoodEmpathyBoundariesUseEverydayLanguage` 테스트 1건만 실패(727 tests 중 1); 원인은 이미 수정한 과도한 `확인되지 않았습니다` 금지 조건. #4754 / run `52584196594`는 교정된 테스트를 포함하며 기록 시점 compile/unit test in_progress.
+- 최신 HEAD는 문서 기록 commit `42c9740`. 새 테스트 교정 소스 HEAD `63b3cfd`의 #4754 검증은 대기 중이며, 성공으로 간주하지 않는다.
