@@ -209,6 +209,32 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun sleepAlcoholAndAttachmentBoundariesAvoidMeasurementMetaLanguage() {
+        val expected = mapOf(
+            122 to "관계에서 자신의 관심사를 포기하거나 상대에게 맞추는 행동은 애정의 크기와 같은 의미가 아닙니다.",
+            126 to "잠자리에 머문 시간과 실제로 잠든 시간은 다를 수 있습니다.",
+            127 to "술을 줄이거나 중단한 뒤 몸의 이상이나 조절하기 어려운 증상이 나타나면 금단 가능성을 의료진과 확인하세요."
+        )
+        val forbidden = listOf("직접 측정", "측정하지 않았습니다", "검사만으로",
+            "현재 내용만으로 판단하지 않습니다", "이 지표만으로 추정하지 않습니다")
+        for ((route, expectedPhrase) in expected) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(bank)
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val text = requireNotNull(DraftTrialNarratives.generate(
+                    profileFixture(bank, profile, mixedHighIds = mixedHigh)))
+                    .flatMap { it.paragraphs }.joinToString("\n")
+                assertTrue("route=$route profile=$profile is missing domain-specific boundary",
+                    text.contains(expectedPhrase))
+                for (phrase in forbidden) {
+                    assertFalse("route=$route profile=$profile contains meta phrase: $phrase",
+                        text.contains(phrase))
+                }
+            }
+        }
+    }
+
     @Test fun traumaNarrativeRequiresConfirmedEventContext() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         fun output(contextAnswer: String) = requireNotNull(DraftTrialNarratives.generate(
