@@ -219,7 +219,7 @@ class DraftTrialNarrativeStructureTest {
         val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(anxiety, "HIGH")))
 
         assertNotEquals(sections.first().paragraphs.last(), sections.last().paragraphs.last())
-        assertTrue(sections.last().paragraphs.last().contains("회복에 도움이 되는 조건"))
+        assertTrue(sections.last().paragraphs.dropLast(1).joinToString("\n").contains("회복에 도움이 되는 조건"))
     }
 
 
@@ -234,7 +234,7 @@ class DraftTrialNarrativeStructureTest {
         }
         val mixed = requireNotNull(DraftTrialNarratives.generate(
             profileFixture(sleep, "MIXED", mixedHighIds = mixedHigh)))
-        assertTrue(mixed.last().paragraphs.last().contains("취침·기상 시각, 밤중 각성, 낮 졸림"))
+        assertTrue(mixed.last().paragraphs.dropLast(1).joinToString("\n").contains("취침·기상 시각, 밤중 각성, 낮 졸림"))
     }
 
 }
