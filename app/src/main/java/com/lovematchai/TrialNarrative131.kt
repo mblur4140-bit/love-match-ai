@@ -27,7 +27,7 @@ internal object TrialNarrative131 {
             else -> "별도의 기분·에너지 저하 시기 유무는 미확정입니다."
         }
         val timingContext = listOf(
-            durationNote("BIP-13", "가장 길게 이어진 변화 시기"),
+            durationNote("BIP-13", "가장 길게 이어진 변화 기간"),
             durationNote("BIP-24", "주변에서도 알아차릴 만큼 이어진 상태의 기간"),
             simultaneity,
             lowMood
