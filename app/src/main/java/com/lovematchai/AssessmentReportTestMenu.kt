@@ -30,13 +30,17 @@ import androidx.compose.ui.unit.sp
 import java.util.UUID
 
 @Composable
-internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection, archive: AssessmentArchiveSession) {
+internal fun AssessmentReportTestMenuScreen(
+    connection: SupabaseConnection,
+    archive: AssessmentArchiveSession,
+    onStartPsychopathy: () -> Unit
+) {
     val n = NeonAssessmentDesign
     var selectedAreaRoute by rememberSaveable { mutableIntStateOf(-1) }
     val area = CuriosityReportCatalog.area(selectedAreaRoute)
     Theme2InterceptBack(selectedAreaRoute >= 0) { selectedAreaRoute = -1 }
     if (area != null) {
-        CuriosityReportAreaPage(connection, archive, area)
+        CuriosityReportAreaPage(connection, archive, area, onStartPsychopathy)
         return
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -63,7 +67,8 @@ internal fun AssessmentReportTestMenuScreen(connection: SupabaseConnection, arch
 private fun CuriosityReportAreaPage(
     connection: SupabaseConnection,
     archive: AssessmentArchiveSession,
-    area: CuriosityReportArea
+    area: CuriosityReportArea,
+    onStartPsychopathy: () -> Unit
 ) {
     val n = NeonAssessmentDesign
     val accent = n.accent(AssessmentMenuCatalog.entry(area.route).art)
@@ -79,6 +84,17 @@ private fun CuriosityReportAreaPage(
                 Text(area.subtitle, color = n.muted, fontSize = 12.sp)
             }
             Text("6개 질문 통합", color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        }
+        if (area.route == 116) {
+            NeonPanel(accent = n.violet) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("실제 검사로 나만의 리포트 확인하기", color = n.ink,
+                        fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("검사를 완료하면 이 화면으로 돌아와 저장된 일반·전문 리포트를 확인할 수 있습니다.",
+                        color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                    NeonAction("실제 검사하기", onStartPsychopathy, Modifier.fillMaxWidth())
+                }
+            }
         }
         if (report != null) {
             NeonReportOverview(report.title, report.art, report.answered, report.total, sample = false,
