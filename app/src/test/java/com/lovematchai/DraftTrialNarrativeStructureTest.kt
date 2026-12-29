@@ -132,6 +132,30 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun narrativesAvoidQuestionnaireMetaLanguageAcross122To135() {
+        val forbidden = listOf(
+            "응답", "답변", "문항", "자기보고", "보고되었습니다", "보고했습니다",
+            "보고된", "기록되어", "기록된 역할", "이번 기록", "기록에서",
+            "별도 맥락 질문", "현재 지표", "이 검사는", "이번 결과", "이 결과",
+            "선택한 방법", "표시되었습니다", "표시되어", "시험판"
+        )
+        for (route in 122..135) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val mixedHigh = mixedHighIds(bank)
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val sections = requireNotNull(DraftTrialNarratives.generate(
+                    profileFixture(bank, profile, positiveSafety = route == 127 || route == 128,
+                        mixedHighIds = mixedHigh)))
+                val text = sections.flatMap { it.paragraphs }.joinToString("\\n")
+                for (phrase in forbidden) {
+                    assertFalse("route=$route profile=$profile contains meta phrase: $phrase",
+                        text.contains(phrase))
+                }
+            }
+        }
+    }
+
     @Test fun traumaNarrativeRequiresConfirmedEventContext() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         fun output(contextAnswer: String) = requireNotNull(DraftTrialNarratives.generate(
@@ -144,9 +168,9 @@ class DraftTrialNarrativeStructureTest {
         val traumaSpecific = "경험과 관련된 기억이나 장면이 원치 않을 때 떠오르고"
 
         assertTrue(confirmed.contains(traumaSpecific))
-        assertTrue(notConfirmed.contains("선택한 경험은 외상 사건 맥락에 해당하지 않는다고 표시되어 있습니다"))
+        assertTrue(notConfirmed.contains("해당 경험은 외상 사건으로 단정하기 어렵습니다"))
         assertFalse(notConfirmed.contains(traumaSpecific))
-        assertTrue(uncertain.contains("선택한 경험의 사건 맥락은 판단하기 어렵다고 남아 있습니다"))
+        assertTrue(uncertain.contains("사건의 성격이 외상 맥락에 해당하는지는 판단하기 어렵습니다"))
         assertFalse(uncertain.contains(traumaSpecific))
     }
 
@@ -161,18 +185,18 @@ class DraftTrialNarrativeStructureTest {
         val summary = requireNotNull(DraftTrialNarratives.generate(report)).last()
             .paragraphs.last()
 
-        assertTrue(summary.contains("가장 길게 이어진 변화 기간은 며칠 단위로 기록되어 있습니다."))
-        assertTrue(summary.contains("주변에서도 알아차릴 만큼 이어진 상태의 기간은 일주일을 넘는 기간으로 기록되어 있습니다."))
-        assertTrue(summary.contains("각 변화가 서로 다른 시기에 나타났다고 기록되어"))
-        assertTrue(summary.contains("상승 시기와는 별개로 기분·에너지가 낮아져 일상에 영향을 준 시기가 있었다고 기록되어 있습니다"))
-        assertTrue(summary.contains("이 정보는 별도 맥락이며 상승 관련 점수에 합산하지 않습니다."))
+        assertTrue(summary.contains("가장 길게 이어진 변화 기간은 며칠 이어졌습니다."))
+        assertTrue(summary.contains("주변에서도 알아차릴 만큼 이어진 상태의 기간은 일주일 이상 이어졌습니다."))
+        assertTrue(summary.contains("각 변화는 서로 다른 시기에 나타났으며"))
+        assertTrue(summary.contains("상승 시기와는 별개로 기분·에너지가 낮아져 일상에 영향을 준 때도 있었습니다."))
+        assertTrue(summary.contains("이 부분은 상승 관련 특성과 구분해 살펴야 합니다."))
     }
 
     @Test fun alcoholAndEatingSafetyAnswersAreSeparatedFromScoresAndShownInTheirOwnNarrative() {
         val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
         val alcoholBase = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "MIXED")))
         val alcoholSafe = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "MIXED", positiveSafety = true)))
-        assertTrue(alcoholSafe.first().paragraphs.joinToString("\n").contains("안전 확인 항목에서 음주 관련 안전 우려 경험이 표시되었습니다"))
+        assertTrue(alcoholSafe.first().paragraphs.joinToString("\n").contains("음주와 관련해 안전이 걱정되는 경험이 있습니다"))
         assertEquals(alcoholBase.drop(1).map { it.paragraphs }, alcoholSafe.drop(1).map { it.paragraphs })
 
         val eating = DraftAssessmentBank.tests.single { it.route == 128 }
