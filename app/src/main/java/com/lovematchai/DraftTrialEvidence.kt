@@ -4,7 +4,8 @@ package com.lovematchai
 /** Saved answers only; no interpretation, scoring changes, or report text shared between tests. */
 internal class DraftTrialEvidence private constructor(
     private val rows: Map<String, ArchivedAnswerEvidence>,
-    val context: String?
+    val context: String?,
+    private val test: DraftTest
 ) {
     fun high(vararg ids: String) = ids.isNotEmpty() && ids.all { (rows[it]?.interpretedScore ?: -1.0) >= 3.0 }
     fun low(vararg ids: String) = ids.isNotEmpty() && ids.all { rows[it]?.interpretedScore?.let { score -> score <= 1.0 } == true }
@@ -15,7 +16,8 @@ internal class DraftTrialEvidence private constructor(
         rows[id]?.selectedTexts.orEmpty().map { "$id: " + it.substringBefore(" · ") }
     }
     fun item(id: String, ids: List<String>, body: String, observation: String, gaps: List<String> = emptyList(), contextIds: List<String> = emptyList()) =
-        DraftTrialSection(id, (ids + contextIds).distinct(), if (known(*ids.toTypedArray())) body.split("\n\n") + observation else listOf("이 주제의 일부 응답이 판단하기 어렵거나 점수로 구분되지 않아 단정하지 않습니다.", observation), labels((ids + contextIds).distinct()), gaps)
+        DraftTrialSection(id, (ids + contextIds).distinct(), if (known(*ids.toTypedArray())) body.split("\n\n") + observation else listOf("이 주제의 일부 응답이 판단하기 어렵거나 점수로 구분되지 않아 단정하지 않습니다.", observation), labels((ids + contextIds).distinct()), gaps,
+            DraftQuestionCharts.build(test, id, ids, rows))
     companion object {
         fun read(report: ArchivedAssessmentReport): DraftTrialEvidence? {
             val test = DraftAssessmentBank.tests.firstOrNull { it.route == report.route } ?: return null
@@ -43,7 +45,7 @@ internal class DraftTrialEvidence private constructor(
             }
             if (test.contextOptions.isNotEmpty() && report.selectedContext != null &&
                 report.selectedContext !in test.contextOptions && report.selectedContext != "가상의 상황") return null
-            return DraftTrialEvidence(rows, report.selectedContext)
+            return DraftTrialEvidence(rows, report.selectedContext, test)
         }
     }
 }
@@ -54,5 +56,6 @@ internal data class DraftTrialSection(
     val paragraphs: List<String>,
     val evidenceLabels: List<String>,
     // Proposed direct measurements: not administered, scored or used to infer answers.
-    val proposedDirectQuestions: List<String>
+    val proposedDirectQuestions: List<String>,
+    val references: List<TrialQuestionReference> = emptyList()
 )

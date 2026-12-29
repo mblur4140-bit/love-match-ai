@@ -37,7 +37,7 @@ internal object ActiveAssessmentReports {
             116 -> PsychopathyCuriosityProfessionalReport.generate(record)?.map { item(it.questionId, it.paragraphs, it.references) }
             118 -> MoodCuriosityProfessionalReport.generate(record)?.items?.map { item(it.questionId, it.paragraphs, it.references) }
             in DraftTrialNarratives.routes -> DraftTrialNarratives.generate(record)?.map {
-                item(it.id.takeUnless { id -> id == "SUMMARY" }, it.paragraphs, evidenceLabels = it.evidenceLabels)
+                item(it.id.takeUnless { id -> id == "SUMMARY" }, it.paragraphs, it.references, it.evidenceLabels)
             }
             else -> null
         } ?: return null

@@ -26377,3 +26377,23 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` → `27b5d8f5c3f5a6639f052fd1a2eebaa845532018`
   - `docs/RESUME.md` → `5c03b24a006bd41716a98c00475df9cea9cc8f39`
 - WORK_LOG append. 새 커밋 CI 검증 대기, APK/실기기 없음.
+
+
+## 2026-12-30 05:41:09 KST — ChatGPT, 실제 21개 전문 리포트 질문별 그래프 보강
+- 기준 commit `05eefe6e649f1b01fab92ab14d0297d9af8e70ee`, CI #4788 / 52607259303 completed/success. 사용자 요청: 전문 리포트 내 필요한 질문별 그래프 알아서 보충.
+- 사용자 요청: 21개 전문 리포트에서 각 질문별 필요한 그래프를 자율 보충. 114/115/116/118의 기존 질문별 데이터 그래프 24항목 및 보강 설문 유지. 119~135의 모든 102개 질문을 검토하여 239개 직접 참조 문항에 생활 장면 라벨을 부여하고, 동일 척도/동일 선택 범주가 2개 이상 확보된 질문만 범주 비교 그래프로 연결.
+- 신규 `DraftQuestionCharts`는 검증된 주석/응답 원본만 사용. 역채점 문항은 원 선택 범주와 원래 행동 방향을 표시하고, 합산·백분위·임상 점수·가상 평균 금지. 맥락/안전/모름/양의 범주 제외, 130 사건 맥락 확인되지 않으면 그래프 표시 안 함. 131 발생 횟수/빈도/관찰/영향이 혼재하면 분리하며 단일 범주는 그래프를 만들지 않음. 종합 소견에 중복 그래프 추가하지 않음.
+- 실제 전문 화면에서 첫 답변 다음에 배치, 기존 그래프에 포함된 참조 응답 문자열만 중복 표시 제거. 일반 리포트/기존 서술/질문·채점·원본 기록/광고 정책/137 폐기 상태 유지. 관리자 예시의 명확한 라벨·검증 유지. 17개 × 고/저/혼합 51개 프로필 회귀, 역채점·미측정·안전·외상 게이트·혼합 척도 검증 추가. APK 및 실기기 미실시. 새 CI 별도 확인.
+
+- 정확한 변경 파일/결과 blob (WORK_LOG는 현재 항목 append):
+  - `app/src/main/java/com/lovematchai/DraftQuestionCharts.kt` → `0650e088a6c13dfa05613420a09b27f805ed521a`
+  - `app/src/main/java/com/lovematchai/TrialQuestionReference.kt` → `684d06849119f85dd55106bd6a5ddab2cbaa71ea`
+  - `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt` → `e8721ce1a86ae280712425c4f432419b2e1f2d7c`
+  - `app/src/main/java/com/lovematchai/ActiveAssessmentReports.kt` → `d3529bd00befe6670faf9e09f7ceabbcefc7fd25`
+  - `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt` → `c1ff49c92613836bdbb0384583b557d07f439f04`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `a0a5a115f71e47fe44a311449f5acef851678840`
+  - `docs/RESUME.md` → `823b793c5ee9cdc8bb80df57dd152c0d7c987168`
+  - `docs/CURRENT_WORK_STATE.md` → `e7090dc44d5473f4490b1f48cfd043d4e71b622c`
+  - `docs/REPORT_DESIGN_RULES.md` → `7d069d1353ab0c8df166e8576fb89981eaeb9c4c`
+  - `docs/APP_PAGE_MODULE_MAP.md` → `8eebec1902b44e232f450caa8c5fbaf16f23b4d4`
+- 정적 검사: 17개×6질문 제목 102개, primary 원본 ID 239개 라벨, 미매핑 0개·은행 미존재 0개. 실제 Kotlin/Android CI 대기. 문항, 원래 채점, 데이터, 본문 변경 없음. 실기기/APK 없음.

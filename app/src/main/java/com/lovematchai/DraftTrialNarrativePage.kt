@@ -53,10 +53,13 @@ internal fun DraftTrialNarrativePage(report: ArchivedAssessmentReport, area: Cur
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(area.questions.getOrNull(index)?.title ?: "종합 소견",
                             color = n.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        section.paragraphs.forEach { paragraph ->
+                        section.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                             Text(paragraph, color = n.ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            if (paragraphIndex == 0) TrialQuestionReferences(section.references)
                         }
-                        Text("참조 응답: " + section.evidenceLabels.joinToString(" / "),
+                        val drawnIds = section.references.flatMap { it.values }.mapNotNull { it.sourceQuestionId }.toSet()
+                        val remaining = section.evidenceLabels.filterNot { it.substringBefore(": ") in drawnIds }
+                        if (remaining.isNotEmpty()) Text("참조 응답: " + remaining.joinToString(" / "),
                             color = n.muted, fontSize = 11.sp, lineHeight = 17.sp)
                     }
                 }

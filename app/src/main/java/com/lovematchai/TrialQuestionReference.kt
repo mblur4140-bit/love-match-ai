@@ -23,7 +23,8 @@ internal data class TrialReferenceValue(
     val evidenceCount: Int? = null,
     val unit: String = "%",
     val opposite: String? = null,
-    val categoryLabel: String? = null
+    val categoryLabel: String? = null,
+    val sourceQuestionId: String? = null
 ) {
     init {
         require(maximum > 0 && value in 0..maximum)

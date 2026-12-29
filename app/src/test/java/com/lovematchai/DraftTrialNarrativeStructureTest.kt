@@ -51,6 +51,76 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+    @Test fun questionGraphsForEveryDraftRouteUseExactComparableRawChoices() {
+        for (route in DraftTrialNarratives.routes) {
+            val test = DraftAssessmentBank.tests.single { it.route == route }
+            val bank = test.questions.associateBy { it.id }
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val report = profileFixture(test, profile, mixedHighIds = test.questions.map { it.id }.filterIndexed { i, _ -> i % 2 == 0 }.toSet())
+                val evidence = report.answerEvidence.associateBy { it.questionId }
+                val sections = requireNotNull(DraftTrialNarratives.generate(report))
+                val production = requireNotNull(ActiveAssessmentReports.items(report, true))
+                val general = requireNotNull(ActiveAssessmentReports.items(report, false))
+                assertTrue("missing question graphs route=$route profile=$profile",
+                    sections.take(6).count { it.references.isNotEmpty() } >= 4)
+                assertTrue(sections.last().references.isEmpty())
+                assertTrue(general.all { it.references.isEmpty() })
+                assertEquals(sections.map { it.references }, production.map { it.references })
+                for (section in sections) for (reference in section.references) {
+                    assertTrue(reference.values.size >= 2)
+                    val scales = reference.values.map { value ->
+                        val id = requireNotNull(value.sourceQuestionId)
+                        assertTrue(id in section.evidenceIds)
+                        val answer = evidence.getValue(id)
+                        val rule = DraftAssessmentEngine.ruleFor(test, bank.getValue(id))
+                        assertEquals(DraftAnswerMode.SINGLE_CHOICE, rule.mode)
+                        assertFalse(rule.meaning in setOf(DraftSignalMeaning.CONTEXT_ONLY, DraftSignalMeaning.SAFETY_CHECK))
+                        assertFalse(answer.safetyConcern)
+                        assertEquals(answer.selectedScores.single().toInt(), value.value)
+                        assertEquals(answer.selectedTexts.single().substringBefore(" · "), value.categoryLabel)
+                        assertEquals(4, value.maximum)
+                        assertTrue(value.label.isNotBlank())
+                        rule.metric to rule.options.filter { it.score != null }.sortedBy { it.score }.map { it.text.substringBefore(" · ") }
+                    }
+                    assertEquals("mixed response scales route=$route section=${section.id}", 1, scales.distinct().size)
+                    assertEquals(reference.values.size, reference.values.map { it.sourceQuestionId }.distinct().size)
+                }
+            }
+        }
+    }
+
+    @Test fun graphsPreserveReverseWordingAndExcludeUnknownMixedScalesAndSafety() {
+        val self = DraftAssessmentBank.tests.single { it.route == 123 }
+        val selfReport = profileFixture(self, "HIGH")
+        val selfSections = requireNotNull(DraftTrialNarratives.generate(selfReport))
+        val reverse = selfSections.flatMap { it.references }.flatMap { it.values }.first { it.sourceQuestionId == "SE-16" }
+        assertEquals(0, reverse.value)
+        assertEquals(4.0, selfReport.answerEvidence.single { it.questionId == "SE-16" }.interpretedScore!!, 0.0)
+
+        val bipolar = DraftAssessmentBank.tests.single { it.route == 131 }
+        val unknown = DraftAssessmentEngine.ruleFor(bipolar, bipolar.questions.single { it.id == "BIP-01" })
+            .options.first { it.score == null }.text
+        val bipolarReport = profileFixture(bipolar, "HIGH", contextOverrides = mapOf("BIP-01" to unknown))
+        val bipolarSections = requireNotNull(DraftTrialNarratives.generate(bipolarReport))
+        assertTrue(bipolarSections.flatMap { it.references }.flatMap { it.values }.none { it.sourceQuestionId == "BIP-01" })
+        assertTrue(bipolarSections[2].references.isEmpty()) // Occurrence count vs monthly frequency.
+        assertTrue(bipolarSections[5].references.isEmpty()) // Observation count, impact and frequency.
+
+        val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
+        val alcoholSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "HIGH", positiveSafety = true)))
+        assertTrue(alcoholSections.flatMap { it.references }.flatMap { it.values }.none { it.sourceQuestionId in setOf("ALC-02", "ALC-12") })
+        assertEquals(setOf("ALC-11", "ALC-20"), alcoholSections[5].references.single().values.map { it.sourceQuestionId }.toSet())
+        val eating = DraftAssessmentBank.tests.single { it.route == 128 }
+        val eatingSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(eating, "HIGH", positiveSafety = true)))
+        assertTrue(eatingSections.flatMap { it.references }.flatMap { it.values }.none { it.sourceQuestionId == "ATE-16" })
+
+        val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
+        for (answer in listOf("아니오", "판단하기 어렵다")) {
+            val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(trauma, "HIGH", contextOverrides = mapOf("TR-00" to answer))))
+            assertTrue(sections.all { it.references.isEmpty() })
+        }
+    }
+
     @Test fun inconsistentEvidenceAndSampleNeverGenerate() {
         val test = DraftAssessmentBank.tests.single { it.route == 119 }
         val original = fixture(test)
