@@ -222,7 +222,7 @@ class DraftTrialNarrativeStructureTest {
         val autism = DraftAssessmentBank.tests.single { it.route == 135 }
         val autismText = requireNotNull(DraftTrialNarratives.generate(profileFixture(autism, "HIGH")))
             .joinToString("\n") { it.paragraphs.joinToString("\n") }
-        assertTrue(autismText.contains("높은 점수만으로 진단할 수 없고"))
+        assertTrue(autismText.contains("어떤 특징이 두드러져도 그것만으로 진단할 수 없고"))
         assertTrue(autismText.contains("관심의 깊이와 몰입을 멈추기 어려운 정도는 같은 정보가 아닙니다"))
         assertTrue(autismText.contains("진단 여부와 별개로"))
     }
