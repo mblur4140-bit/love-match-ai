@@ -25330,3 +25330,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/APP_PAGE_MODULE_MAP.md`: 390cbf497341bfba25c4933cdc089efdf24f3574 → f76ff8b8829ca3a03debcc7e07c47caf11ea8dae
   - `docs/WORK_LOG.md`: 직전 blob 5b3df2f24de558250064eeb84a4e07c16fc5a090 끝에 이 항목만 append.
 - NEXT: 정확 새 SHA CI 성공 여부 및 기존 감사 마커 243/21 동일성 확인 후 ADHD 실제/참고 샘플 7항목 비교와 필요한 데이터 보강. NBTI 4차 데이터 확장 보류. 실기기·실증 검증 없음, APK 없음.
+
+
+## 2026-12-29 09:45:30 KST — NBTI Q2·Q6의 남은 고정 단락 수 검증 해제 (작업자 ChatGPT)
+
+- 사용자 요청: 모든 샘플링의 권장 길이와 137 페이지의 표시 명확화. 직전 공통 정책 적용 이후 특정 Q2·Q6 회귀 검증에 정확히 3단락만 허용하는 조건이 남은 것을 발견. 각 질문의 결론·생활 장면·근거 순서 검증은 유지하면서 추가 단락 허용. 기존 샘플/실제 엔진/앱 동작 불변.
+- 기준 `theme2-current` / `2ff81848643d76f3f0d4ae29d47bf143fa95385d`; 직전 CI 52419280382 진행 중. 신규 정확 SHA CI 및 243/21 감사 마커 대조 예정.
+- 정확한 diff:
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`: fdcb27bc04a07e15ff18708a080b9072637f7a4d → 6d29787f41d7ba6b9ea07226b07a5fee9311c004
+  - `docs/WORK_LOG.md`: 직전 blob c4fb0fb15a21613bc7bc932d436ac05a98e2d002 끝에 이 항목만 append.
+- 재개: 최신 RESUME/CURRENT_WORK_STATE의 다음 단계 그대로. 실기기·실증 미검증, APK 없음.
