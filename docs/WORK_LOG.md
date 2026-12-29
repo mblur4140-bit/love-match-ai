@@ -26092,3 +26092,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 경로: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`. 두 assertion을 `paragraphs.dropLast(1).joinToString("\\n")`로 변경해 별도 관찰 문단을 제외한 실제 서사 본문 전체에서 핵심 문구를 확인한다. 126의 HIGH/LOW/MIXED 전체 본문에서 undefined placeholder를 차단하는 assertion은 유지했다.
 - 결과 test commit: `bc2b5200327cd7a6b1f55db14d1a6342374d1ef4`. 소스 서사·운영 리포트·질문·점수·샘플은 수정하지 않았다.
 - 검증 상태: 변경 SHA의 새 CI 결과 대기. APK 미빌드·실기기 검증 미실시.
+
+
+## 2026-12-30 — CI 대기 중 재개 문서 동기화 (ChatGPT)
+- `docs/CURRENT_WORK_STATE.md`와 `docs/RESUME.md`의 오래된 HEAD 포인터를 최신 후속 작업으로 갱신했다. test commit `bc2b5200327cd7a6b1f55db14d1a6342374d1ef4`, WORK_LOG commit `55312e6721369be60c8e7eb72de99a9349c5f97a`를 반영했다.
+- 119·126 소스 및 `DraftTrialEvidence.item`을 재검토해 테스트가 본문과 마지막 관찰/한계 문단을 구분하도록 한 수정이 구현 구조와 일치함을 확인했다. 보고서 생성 로직은 추가 변경하지 않았다.
+- test commit의 CI #4705 / run `52574593353`는 이 기록 시점에도 진행 중이며 성공으로 간주하지 않는다. APK 미빌드.
