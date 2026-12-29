@@ -44,11 +44,13 @@ class DraftTrialNarrativeStructureTest {
     }
 
 
-    private fun profileFixture(test: DraftTest, profile: String, positiveSafety: Boolean = false, mixedHighIds: Set<String> = emptySet()): ArchivedAssessmentReport {
+    private fun profileFixture(test: DraftTest, profile: String, positiveSafety: Boolean = false, mixedHighIds: Set<String> = emptySet(), contextOverrides: Map<String, String> = emptyMap()): ArchivedAssessmentReport {
         val rows = test.questions.mapIndexed { index, q ->
             val rule = DraftAssessmentEngine.ruleFor(test, q)
             val scored = rule.options.filter { it.score != null }
-            val chosen = if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK && positiveSafety) {
+            val chosen = contextOverrides[q.id]?.let { selectedText ->
+                rule.options.single { it.text == selectedText }
+            } ?: if (rule.meaning == DraftSignalMeaning.SAFETY_CHECK && positiveSafety) {
                 rule.options.single { it.safetyConcern }
             } else if (scored.isEmpty() || rule.polarity == DraftScorePolarity.NONE) {
                 rule.options.first()
@@ -128,6 +130,24 @@ class DraftTrialNarrativeStructureTest {
                 outputs.getValue("HIGH").map { it.paragraphs },
                 outputs.getValue("LOW").map { it.paragraphs })
         }
+    }
+
+    @Test fun traumaNarrativeRequiresConfirmedEventContext() {
+        val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
+        fun output(contextAnswer: String) = requireNotNull(DraftTrialNarratives.generate(
+            profileFixture(trauma, "HIGH", contextOverrides = mapOf("TR-00" to contextAnswer))))
+            .flatMap { it.paragraphs }.joinToString("\n")
+
+        val confirmed = output("예")
+        val notConfirmed = output("아니오")
+        val uncertain = output("판단하기 어렵다")
+        val traumaSpecific = "경험이 원치 않게 떠오르는 일과 경계 상태"
+
+        assertTrue(confirmed.contains(traumaSpecific))
+        assertTrue(notConfirmed.contains("선택한 경험은 외상 사건 맥락에 해당하지 않는다고 표시되어 있습니다"))
+        assertFalse(notConfirmed.contains(traumaSpecific))
+        assertTrue(uncertain.contains("선택한 경험의 사건 맥락은 판단하기 어렵다고 남아 있습니다"))
+        assertFalse(uncertain.contains(traumaSpecific))
     }
 
     @Test fun alcoholAndEatingSafetyAnswersAreSeparatedFromScoresAndShownInTheirOwnNarrative() {
