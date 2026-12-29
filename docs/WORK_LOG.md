@@ -25460,3 +25460,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q1~Q5와 Q7의 메타 표현을 행동·선택·반응 중심의 자연스러운 문장으로 교체. Q5는 눈앞의 이익과 장기 신뢰의 실제 선택만 직접 설명하고, 거짓말 빈도·이후 불편함은 이 결과로 알 수 없다는 측정 경계를 유지. 테스트에 질문/응답 메타 표현 부재 검증 추가. 수치·점수·질문·지표·샘플 원문 및 운영 리포트 불변.
 - 기준 커밋: `2e799ae19f3463fa3469c20b158a0a5f30456510`; 정확한 diff: 기본 리포트 서술 문구 11곳 교체, 동일 메타 표현 부재 테스트 추가.
 - 검증 상태: 변경 후 CI 대기. 직전 source/test/로그 커밋 `3ad4e4ec2c0d270407d6de228d6c3123ef89dba5` 및 기록 전용 후속 커밋 `2e799ae19f3463fa3469c20b158a0a5f30456510`의 Actions 결과 확인 중.
+
+
+## 2026-12-29 10:43:22.727 KST — 사이코패스 Q1 잔여 응답 메타 표현 정리 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 기본 전문 서술; 작은 모듈: `PsychopathyCuriosityProfessionalReport.generate`.
+- 사용자 요청/이유: 검사 과정 메타 표현 부재 회귀 조건을 소스 전체와 대조하다 Q1의 “조정·확인을 선택하는 응답이 많습니다” 문구가 남아 있음을 확인.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `docs/WORK_LOG.md`.
+- 변경 요약: 해당 문구를 “조정·확인을 선택하는 경우가 많습니다”로 바꾸어 생활 속 행동 묘사로 정리. 측정값·분기·샘플 원문·운영 리포트 불변.
+- 기준 커밋: `178d2a804db0cd8368f9057fa4a5df69b01eae04`; 정확한 diff: 위 문구 1곳 교체.
+- 검증 상태: 변경 후 CI 대기. 이전 commit `178d2a804db0cd8368f9057fa4a5df69b01eae04`의 CI 진행 여부 미확인.
