@@ -79,8 +79,10 @@ class DraftTrialNarrativeStructureTest {
     }
 
     private fun mixedHighIds(test: DraftTest): Set<String> {
-        val groups = requireNotNull(DraftTrialNarratives.generate(profileFixture(test, "HIGH")))
-            .map { it.evidenceIds }
+        val high = requireNotNull(DraftTrialNarratives.generate(profileFixture(test, "HIGH")))
+            .map { it.paragraphs }
+        val low = requireNotNull(DraftTrialNarratives.generate(profileFixture(test, "LOW")))
+            .map { it.paragraphs }
         val ids = test.questions.map { it.id }
         for (seed in 0 until 256) {
             val candidate = ids.filter { id ->
@@ -93,11 +95,11 @@ class DraftTrialNarrativeStructureTest {
                 hash = hash xor (hash ushr 16)
                 (hash and 1) == 0
             }.toSet()
-            if (groups.all { group ->
-                    group.any(candidate::contains) && group.any { it !in candidate }
-                }) return candidate
+            val mixed = requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(test, "MIXED", mixedHighIds = candidate))).map { it.paragraphs }
+            if (mixed.indices.all { mixed[it] != high[it] && mixed[it] != low[it] }) return candidate
         }
-        error("route=${test.route} has no deterministic mixed profile across all narrative evidence groups")
+        error("route=${test.route} has no deterministic MIXED output distinct from HIGH and LOW in every section")
     }
 
     @Test fun auditAllSeventeenRoutesAcrossHighLowAndMixedSyntheticSavedEvidence() {
