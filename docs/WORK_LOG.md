@@ -26306,3 +26306,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 테스트: `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 14개 명시적 혼합 조합·직접 답변 assertion 신규. 실제 질문은행과 채점 규칙을 기준으로 비교; 정적 분기 시뮬레이션 14/14 및 문자열 구문 확인. Android 컴파일/단위 테스트는 새 SHA의 CI 대기.
 - 정확한 diff: 위 3개 파일 when에 총 12개 상반 분기 추가, 124 Q3/5, 125 Q5, 126 Q6 혼합 fallback의 직접 답 보강, 기존 테스트 유지하고 신규 테스트 1개 추가. `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`에 본 작업 기록 반영. 기존 운영 리포트·질문·채점·저장·광고·승인 샘플 변경 없음. APK/실기기 미실시.
 - 다음: 새 HEAD CI 및 실제 HIGH/LOW/MIXED 내용 확인 → 127~129 및 132~135 남은 개인화 검토 → 그래프·보강 질문 연결 → 일반 126항목 검수. 권장 분량은 강제하지 않음.
+
+
+## 2026-12-30 05:05:55 KST — 137 음주·섭식·공황 혼합 응답·중복 문구 개선 (ChatGPT)
+- 요청: 이전 인수 작업 계속, 127~129 개인화 및 질문별 직접 답변 보강. 기준 `theme2-current` `b0a0cc905432c82e85f8f41ad3d5ebbe4b33d50b`; CI #4783/run 52602745633 현재 in_progress/pending. 본 변경의 통합 CI는 별도 확인한다.
+- 앱 페이지: 테스트검사(137) → 127~129 전문. 대형 모듈: 독립 서사. 작은 모듈: TrialNarrative127/128/129.generate 및 구조 회귀.
+- `app/src/main/java/com/lovematchai/TrialNarrative127.kt` Q2 사전 음주 계획과 음주 중 멈춤 결정의 상반 조합, Q4 허전함 직접 미확인 답변. `app/src/main/java/com/lovematchai/TrialNarrative128.kt` Q2 식사 조절감과 일상 부담, Q6 지루함 동기와 식후 감정의 상반 조합 분리; 종합 소견 의미 중복 정리 및 ATE-16 긍정 안전 안내 반복 제거(한 번의 경험도 지원 안내, 기존 안전 분리 유지). `app/src/main/java/com/lovematchai/TrialNarrative129.kt` Q3 심박 경험과 위험 해석/확인, Q4 재발 걱정과 실제 외출 조정의 상반 조합 분리; Q4 LOW 동일 문장 2회→1회.
+- `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 기존 테스트 보존하고 상반 조합 10건·중복 방지 1건·안전 안내 2건 assertion을 가진 회귀 테스트 1개 추가. 정적 분기 10/10, 새 문장 금지 메타 표현 0. Android 단위 테스트는 CI에 의존.
+- 정확한 diff: 위 3개 서사에 10개의 상반 분기 추가, 127 Q4 혼합 첫문장 수정, 128 종합 LOW 의미 중복/안전 양분 문구 정리, 129 Q4 LOW 동일 문장 삭제. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`에 본 작업 기록. 기존 운영·질문은행·채점·저장·광고·승인 샘플 불변, APK/실기기 미실시.
+- 다음: 최신 CI 및 두 묶음 실제 생성 원문 확인 → 132~135 남은 개인화 검토 → 119~135 그래프/보강 문항 → 일반 126항목 전수. 분량 강제 없음.

@@ -438,6 +438,36 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(first(126, 6, "SL-14").contains("기분을 망치고 있는지는 아직 직접 판단하기 어렵습니다"))
     }
 
+    @Test fun alcoholEatingAndPanicMixedProfilesUseTheirDistinctEvidence() {
+        fun first(route: Int, section: Int, vararg highIds: String): String {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            return requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(bank, "MIXED", mixedHighIds = highIds.toSet())
+            ))[section - 1].paragraphs.first()
+        }
+        assertTrue(first(127, 2, "ALC-06", "ALC-17").contains("전자가 더 눈에 띕니다"))
+        assertTrue(first(127, 2, "ALC-08").contains("멈춤 결정을 지키는 어려움"))
+        assertTrue(first(128, 2, "ATE-14").contains("식사 중의 조절감이 더 두드러진"))
+        assertTrue(first(128, 2, "ATE-15").contains("식사를 둘러싼 마음의 부담"))
+        assertTrue(first(128, 6, "ATE-07").contains("식사 뒤의 심리적 부담은 두드러지지"))
+        assertTrue(first(128, 6, "ATE-08").contains("식사 후에 남는 감정이 더 눈에 띕니다"))
+        assertTrue(first(129, 3, "PAN-02").contains("위험에 대한 해석보다 신체 감각"))
+        assertTrue(first(129, 3, "PAN-05", "PAN-08").contains("몸의 느낌을 위험하게 해석하는 경향"))
+        assertTrue(first(129, 4, "PAN-07").contains("하고 싶던 활동을 이어가는 여지"))
+        assertTrue(first(129, 4, "PAN-09", "PAN-21").contains("실제 이동이나 일정 선택이 제한"))
+
+        val panic = DraftAssessmentBank.tests.single { it.route == 129 }
+        val low = requireNotNull(DraftTrialNarratives.generate(profileFixture(panic, "LOW")))
+        val sentence = "특정 장소나 시기에만 걱정이 커지는지, 실제 활동을 줄이는 일이 있는지는 별도로 살펴볼 수 있습니다."
+        assertEquals(1, low[3].paragraphs.joinToString(" ").split(sentence).size - 1)
+
+        val eating = DraftAssessmentBank.tests.single { it.route == 128 }
+        val safety = requireNotNull(DraftTrialNarratives.generate(
+            profileFixture(eating, "LOW", positiveSafety = true))).last().paragraphs.last()
+        assertTrue(safety.contains("경험이 있다면 반복 여부나 점수와 무관하게"))
+        assertEquals(1, safety.split("상의하세요").size - 1)
+    }
+
     @Test fun traumaAndMoodNarrativesCoverRemainingQuestionEvidence() {
         val trauma = DraftAssessmentBank.tests.single { it.route == 130 }
         val traumaSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(trauma, "HIGH")))
