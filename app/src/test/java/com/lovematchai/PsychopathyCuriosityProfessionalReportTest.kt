@@ -107,7 +107,8 @@ class PsychopathyCuriosityProfessionalReportTest {
         val r = archive(profile())
         val base = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r))
         val first = life(Facet.RESONANCE to 0,Facet.CARE to 3,Facet.REMORSE to 0,Facet.RESPONSIBILITY to 3,
-            Facet.GAIN to 3,Facet.UNFAIR to 0,Facet.DECEPTION to 3,Facet.DISCOMFORT to 0,
+            Facet.GAIN to 3,Facet.UNFAIR to 0,Facet.CONSENT to 3,Facet.FAIRNESS to 3,
+            Facet.DECEPTION to 3,Facet.DISCOMFORT to 0,Facet.HONESTY to 2,Facet.TRUST to 3,
             Facet.PERSPECTIVE to 3,Facet.VERIFY to 0)
         val reverse = first.mapValues { 3-it.value!! }
         val a = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(r,first))

@@ -25480,3 +25480,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: “두 번째 지표는 확인 가능한 생활 정보가 부족해 비교하지 않습니다”로 교체하고 부분 응답 fixture에서 해당 표현 및 기존 메타 문구 부재를 검증. 점수·지표·유효성 기준·샘플 원문 불변.
 - 기준 커밋: `fc667fc64c8317ed06296d34187944c2d44fc19a`; 정확한 diff: 부분 지표 안내 문장 1곳 교체 및 회귀 assertion 2개 추가.
 - 검증 상태: 변경 후 CI 대기.
+
+
+## 2026-12-29 10:44:53.314 KST — 사이코패스 Q7 교차 발견 회귀 fixture 정합성 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: Q7 교차 영역 합성 검증; 작은 모듈: `PsychopathyCuriosityProfessionalReportTest.reversingTheIndependentFeelingsAndActionsChangesOnlyRelevantAnswers`.
+- 사용자 요청/이유: CI run 52427109951에서 696개 중 1개 실패. Q7의 자기 이익-공정성 교차 발견 assertion이 실패했으며, 테스트 fixture가 GAIN/UNFAIR는 포함했지만 해당 조합의 필수 근거인 CONSENT/FAIRNESS와 DECEPTION/DISCOMFORT/HONESTY/TRUST의 모든 지표를 포함하지 않은 것으로 원인을 확인.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`, `docs/WORK_LOG.md`.
+- 변경 요약: 해당 교차 발견 테스트 fixture에 선택권 존중·공정성·불리해도 사실 전달·신뢰/약속 지키기 지표를 추가하여, Q7 조건과 실제 LIFE_V1 감사 fixture가 동일한 근거 범위를 사용하도록 정합화. 제품 서술 로직은 변경하지 않음.
+- 기준 커밋: `c7fe5065f38c8295b6e7eb89c2776969196c73fe`; 정확한 diff: fixture에 `CONSENT=3`, `FAIRNESS=3`, `HONESTY=2`, `TRUST=3` 추가.
+- 검증 상태: 수정 후 CI 대기. 실패 run 52427109951은 fixture assertion 1건만 실패(696개 중 1개); 다른 테스트는 통과.
