@@ -26289,3 +26289,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 문서 기준 HEAD `a63d627390cf72a9c086bed3be875ffdeb672f7a`의 CI #4780 run은 source SHA 기준 검증 성공을 확인했다. 다음 문서 전용 commit의 새 CI는 별도 확인한다.
 - 앱 페이지: 테스트검사(137) → 외상 관련(130)·양극성 관련(131) 전문 시험. 대형 모듈: 독립 서사/안전 경계. 세부: `TrialNarrative130.kt`, `TrialNarrative131.kt`, `DraftTrialNarrativeStructureTest.kt`.
 - 기존 운영 리포트·문항·선택지·점수·채점·저장·광고 및 NBTI/ADHD·승인 샘플 불변. APK·실기기 QA 미실시.
+
+ 
+## 2026-12-30 04:21:00 KST — 119~135 실제 출력 재감사 및 짧은 섹션 1차 검수 (ChatGPT)
+- 기준 SHA: `07d989fff298519fff7f01232279ba07ef95b9b1`; 실제 출력 source/test SHA: `90e4e7b90e8074e7e1dcae43d23fdbf457a36b39`.
+- 변경 경로: `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`. 이유: 사용자 요청에 따라 137 전문 리포트의 실제 출력 품질감사를 재개하고 다음 작업 지점을 보존.
+- 변경 내용: RESUME 최신 포인터 추가, CURRENT_WORK_STATE 및 WORK_LOG에 51개 리포트/357개 섹션/1,183개 문단의 재감사 결과, 짧은 섹션의 내용 기준 판정, 미완료 작업을 append-only 기록.
+- 검증: source/test CI #4780 / run `52594336196` success, 문서 기준 HEAD CI #4781 / run `52595069901` success. APK 패키징·실기기 검증은 실행하지 않음.
+- 결과 SHA 대신 정확한 diff를 기록: 위 두 상태 문서에 동일 감사 결과를 반영하고 WORK_LOG에 본 항목을 새로 append. 앱 소스/테스트 변경 없음.
