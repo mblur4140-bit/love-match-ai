@@ -1350,3 +1350,10 @@ App page: N/A — 빠른 세션 재개 인덱스
 - CI #4705 / run `52574593353`는 완료·실패했고, 720개 중 1개 실패가 `DraftTrialNarrativeStructureTest.kt:222`에서 발생했다. 실패는 SUMMARY 본문에 Q1 관찰 문구를 기대한 테스트 데이터 불일치였다. 실제 HIGH 출력에서 Q1 관찰과 SUMMARY 관찰은 다르고, SUMMARY 본문은 “걱정이 머무는 시간뿐 아니라”로 시작함을 확인했다.
 - 테스트 assertion을 SUMMARY의 실제 고유 본문 문구를 확인하도록 수정한 commit `773777f0ef1683667b8bfd8f510688c592f31afa`. WORK_LOG에 원인과 검증 상태를 append-only 기록한 commit `92dfa3202813d63d1c8acb10e4366acd8b6e0061`.
 - 해당 test SHA의 새 CI run은 아직 조회되지 않아 검증 대기. 다음: CI run 확인 → 720개 전체 테스트 결과 및 출력 감사. APK 미빌드. NBTI/ADHD는 읽기 전용.
+
+
+## 최신 재개 포인터 — 2026-12-30 (120·121 중복 서사 수정 후)
+- 119 테스트 기대 문구 수정 commit `773777f0ef1683667b8bfd8f510688c592f31afa`의 CI run `52575239223`은 확인 시점 진행 중이다. 이 run은 120·121 변경보다 앞선 SHA를 검증한다.
+- 실제 출력 로그 1,183개 문단 검사에서 undefined placeholder는 없었고, 120/MIXED 및 121/MIXED의 SUMMARY 본문 마지막 문장과 별도 주의 문장이 각각 완전히 중복됨을 발견했다. 두 본문 문장을 별도 주의 문구와 겹치지 않게 교체하고, MIXED 출력에서 중복을 막는 테스트를 추가했다.
+- 최신 source/test commits: 120 `caffe38c8df0f9aa2e6512ca3ee0c793023cdec9`; 121 `0f39cec7a8381d92cdc06ef0f6ee7db53451fd15`; test `b9918bd1fd8dc4e3816c65e7f20902bfcf728ccd`; WORK_LOG `2016f22958ec092e26a3008309dc13abc2d9e033`.
+- 다음: `b9918bd`의 CI run 확인 → 신규 테스트 및 전체 unit test 결과 확인 → 다른 route/profile 중복·길이·해석 경계 감사. APK 미빌드. NBTI/ADHD 및 승인 샘플은 읽기 전용.
