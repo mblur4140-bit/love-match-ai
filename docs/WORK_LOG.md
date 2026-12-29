@@ -25724,3 +25724,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 회귀 테스트: 실제 route 116의 전문 본문 복사가 7개 리포트 항목을 포함하고 공통 구형 서론을 대체하는지 확인하는 테스트 추가.
 - 기준 브랜치: `theme2-current`; 기준 HEAD: `2317387ac9d9cdae3417cfba6cb73864324421ab`.
 - 검증 상태: 소스·테스트 변경 후 CI 실행 및 결과 확인 전. APK 재빌드·실기기 확인 전.
+
+
+## 2026-12-29 23:59:40 KST — ADHD 전문 시험 서술 품질 보완 작업 선언 (ChatGPT)
+
+- 앱 페이지: 테스트검사(137) → ADHD(115); 모듈: ADHD 전문 시험 분석 및 생활 맥락 서술.
+- 사용자 요청: “응 개선”. 직전 실제 생성 53문단 및 참고 샘플 대조에서 발견한 Q1, Q3~7 결함 개선.
+- 변경 경로: `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`, `docs/WORK_LOG.md`.
+- 기준 커밋: `e764f8301ca486fc1f0b171977554e95b036d33b`; 정확 변경: 두 재개 문서의 첫 최신 포인터 앞에 `2026-12-29 23:59:40` 묶음 2026-12-29-adhd-narrative-review-02 포인터 4개 항목 삽입, 이 로그 항목 append.
+- 검증 상태: 기준 CI 52459899652 success. 신규 코드·테스트 아직 변경 전. 기존 포인터 및 로그 보존.
