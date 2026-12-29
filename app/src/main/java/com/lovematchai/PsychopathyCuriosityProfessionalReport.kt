@@ -57,10 +57,14 @@ internal object PsychopathyCuriosityProfessionalReport {
         val perspective = group("다른 입장·곤란한 상대 장면",19,32)
         val strong = domains.filter { it.pattern == Pattern.HIGH }
         val low = domains.filter { it.pattern == Pattern.LOW }
-        val q1Lead = "${domains.joinToString(" · ") { it.score }}로 나타났으며, 각 비율은 해당 영역 안에서 선택이 나타난 정도를 보여 줄 뿐 서로 다른 영역의 우열을 뜻하지는 않습니다. " + when {
-            strong.isNotEmpty() -> "당신의 자기보고에서는 사이코패스 관련 성향을 살펴보는 여러 장면 중 ${strong.joinToString("·") { it.label }}에서 높은 방향의 선택이 반복되었습니다. 어떤 상황에서 그러한 반응이 나타나는지 살펴볼 만한 결과입니다. 이 검사로 사이코패스 여부를 판정할 수는 없습니다."
-            low.size == domains.size -> "네 영역 모두에서 높은 방향의 선택은 전반적으로 드물게 나타납니다. 다만 낮은 값만으로 특정 성향의 유무를 확정하거나 사람의 가치를 판단할 수는 없습니다."
-            else -> "한 가지 이름으로 설명하기보다 관계와 보상, 정서 반응, 즉시 행동의 여러 장면에서 선택이 달라지는 모습입니다. 일부 장면은 자신의 목표를 먼저 고려하고 다른 장면은 함께하는 사람의 여건을 확인하는 식일 수 있습니다. 이 검사로 사이코패스 여부를 판정할 수는 없습니다."
+        val domainScores = domains.joinToString(" · ") { it.score }
+        val q1Lead = when {
+            strong.isNotEmpty() ->
+                "$domainScores라는 결과에서는 ${strong.joinToString("·") { it.label }} 영역에서 높은 방향의 선택이 반복됩니다. 각 비율은 해당 영역의 자기보고 선택을 최대점 대비로 나타내므로 서로 다른 영역의 우열을 뜻하지 않습니다. 어떤 상황에서 그러한 반응이 나타나는지 구체적으로 살펴볼 만합니다. 이 검사로 사이코패스 여부를 판정할 수는 없습니다."
+            low.size == domains.size ->
+                "$domainScores라는 결과에서는 네 영역 모두 높은 방향의 선택이 드물게 나타납니다. 각 비율은 서로 다른 상황에서의 자기보고 선택을 나타내며, 낮은 값만으로 특정 성향의 유무나 사람의 가치를 판단할 수는 없습니다."
+            else ->
+                "$domainScores라는 결과에서는 관계와 보상, 정서 반응, 즉시 행동의 여러 장면에서 선택이 서로 다르게 나타납니다. 각 비율은 해당 영역 안의 선택을 요약하며 서로 다른 영역의 우열을 뜻하지 않습니다. 일부 장면은 자신의 목표를 먼저 고려하고 다른 장면은 함께하는 사람의 여건을 확인하는 식일 수 있습니다. 이 검사로 사이코패스 여부를 판정할 수는 없습니다."
         }
         val q1Scene = when {
             self.pattern == Pattern.HIGH && reward.pattern == Pattern.LOW ->
@@ -130,7 +134,7 @@ internal object PsychopathyCuriosityProfessionalReport {
             Item("PSY-06", listOf(q6Lead,
                 "의견이 맞서 상대의 입장을 이해하기 어려운 순간과, 다른 사람이 실수해 곤란해진 모습을 보는 순간에는 필요한 반응이 다릅니다. 한쪽에서는 상대의 논리를 살피고 다른 쪽에서는 처지와 필요한 도움을 생각할 수 있습니다.",
                 "상대의 입장을 고려하려는 태도만으로 감정을 정확히 읽는 능력을 판단할 수는 없습니다. 자신의 해석을 사실로 단정하지 않고 상대에게 직접 확인하는 과정이 함께 있을 때 오해를 줄일 수 있습니다.")),
-            Item(null, listOf("${domains.joinToString(" · ") { it.score }}로 나타났으며, 각 수치는 서로 다른 맥락의 자기보고 선택을 최대점 대비로 요약한 것으로 임상 확률이나 일반 인구 순위가 아닙니다. $q7Core",
+            Item(null, listOf("$domainScores라는 결과는 $q7Core 각 비율은 서로 다른 맥락의 자기보고 선택을 최대점 대비로 나타내며 임상 확률이나 일반 인구 순위가 아닙니다.",
                 "관계에서는 상대가 동의한 조건을 존중하는 것, 자신의 행동으로 생긴 영향을 인정하는 것, 필요하면 수습하는 것이 각각 중요한 부분입니다. 마음이 크게 흔들리는지보다 실제로 어떤 행동을 하는지 살펴보세요.",
                 "이 소견은 자체 제작 35문항의 자기보고 선택에 대한 자동 생성 해석입니다. 임상 진단, 범죄 성향 또는 위험도를 판정하지 않습니다. 반복되는 갈등이나 타인에게 준 피해로 어려움이 있다면 구체적인 행동을 중심으로 전문가와 상담할 수 있습니다."))
         )
