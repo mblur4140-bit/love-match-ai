@@ -26512,3 +26512,21 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 `8757fdc40a6e9019a59654018329f003d21a1c80` (CI #4794 / 52617730778 진행 중). NBTI Q3의 타인 평가와 자기 평가 범위 구분 및 우울 Q6 부분 추가 지표 비교 불가 문구가 기존 의미 검증의 정확 일치 표현과 어긋난 점을 사전 검토에서 발견. 새 직접 답변을 유지하며 필요한 표현만 자연스럽게 복원. 기존 테스트 변경 없음, 새 CI 대기.
   - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt` → `ee842f422ba5902130d5815c5c13d3ac653879d9`
   - `app/src/main/java/com/lovematchai/MoodCuriosityProfessionalReport.kt` → `39d05157b8389be98690be6457d15d8961671e7c`
+
+
+## 2026-12-30 06:55:45 KST — ACTIVE 21개 리포트 고·저·혼합 출력 감사 범위 보완
+- 작업자: ChatGPT
+- 앱 페이지: N/A — 실제 사용자 화면을 바꾸지 않는 테스트 전용 출력 감사
+- 대형 기능 모듈: ACTIVE 21개 검사 일반·전문 리포트 생성 검증
+- 작은 세부 모듈: NBTI·ADHD·사이코패스·우울감 전문 생성기 합성 프로필 출력 감사
+- 변경 파일:
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt`
+  - `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt`
+  - `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`
+  - `app/src/test/java/com/lovematchai/MoodCuriosityProfessionalReportTest.kt`
+  - `docs/WORK_LOG.md`
+- 변경 이유: 5시간 실행계획 02단계의 21개 검사 고·저·혼합 63개 프로필 실제 출력 확보를 진행하면서, 기존 CI 감사 로그에는 119~135번 17개 검사의 고·저·혼합 출력은 있으나 114·115·116·118번 4개 전문 생성기는 ACTUAL/LIFE 중심 출력만 있어 같은 기준의 비교가 불완전했다.
+- 변경 내용: 네 개 기존 전문 생성기 테스트에 현재 질문은행의 유효 응답만으로 HIGH/LOW/MIXED 프로필을 각각 생성하고, 실제 `generate(archive(...))` 경로의 7항목 문단을 CI 로그에서 다시 읽을 수 있도록 검사별 감사 태그로 출력하는 테스트를 추가했다. 새 테스트는 기존 문항·선택지·점수·근거 ID·생성기·실제 결과 경로를 수정하지 않는다.
+- 기준 커밋 SHA: `88e244b48cd70761ce35263bbaaf2e2fda4f940b`.
+- 결과 소스/테스트 커밋 SHA: `588743fb0cdb02ba1f21132bc5d0d8989ce21f9b`.
+- 검증 상태: 기준 HEAD CI #4795 / 52617919000 completed/success. 새 테스트 커밋 CI는 실행·확인 대기 중이며, 성공 전 테스트 통과로 보고하지 않는다. APK 패키징 및 실기기 검증은 수행하지 않았다.
