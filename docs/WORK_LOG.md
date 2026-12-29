@@ -25570,3 +25570,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q1~Q7의 생활 장면을 가족·친구 관계, 공동 작업 일정, 여행 경비와 역할 분담, 약속 변경, 회의 중 동료 반응 등 구체적 상황으로 보강. 감정 체감과 도움 행동, 미안함과 책임·수습, 자기 이익과 공정성, 관점 추측과 직접 확인을 서로 다른 행동으로 설명. 새 장면 회귀 assertion 추가. NBTI·ADHD 소스/테스트/샘플, 사이코패스 승인 샘플 원문, 질문·점수·지표·조건 및 운영 리포트는 변경하지 않음.
 - 기준 커밋: `e2c76d4187f825d6296bd829d6673cebda84a1f4`; 결과 커밋: `1697758fd192e0b47cc12ce8792ccacff68908b2`.
 - 검증 상태: 세 파일의 변경 및 회귀 assertion 반영, 브랜치 HEAD 확인. 해당 SHA의 GitHub Actions 단위 테스트 CI 결과 확인 대기. APK·실기기 검증 없음.
+
+
+## 2026-12-29 12:14:37 KST — 사이코패스 생활 사례 회귀 assertion 정합 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 사례 회귀 검증; 작은 모듈: `PsychopathyCuriosityProfessionalReportTest.originalArchiveIsVerifiedAndSevenQuestionsUseActualResponseSignals`.
+- 사용자 요청/이유: 생활영역 사례 문구를 구체화한 뒤, 기존 회귀 테스트의 세 문구 기대값이 이전 사례 문장을 참조하는 것을 확인.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q3·Q4·Q5의 기존 생활 사례 문자열 assertion 세 곳을 새로 작성한 공동 작업 일정, 여행 경비/역할 분담, 마감 변경 사례와 일치하도록 갱신. 제품 생성 로직과 측정 규칙은 변경하지 않음. NBTI·ADHD 및 승인 샘플 원문 불변.
+- 기준 커밋: `07d3c897d03ef4d8ae66190a3d1345438108afd2`; 결과 커밋: `af66bc3a70baf438f79f87514d4fa325eef9e9f4`.
+- 검증 상태: 변경한 assertion 문자열의 단일 치환 및 브랜치 HEAD 확인. 새 SHA의 CI 결과 대기.
