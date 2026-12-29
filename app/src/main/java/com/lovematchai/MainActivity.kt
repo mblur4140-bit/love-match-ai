@@ -742,6 +742,7 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
+        var psychopathyTestLaunchToken by rememberSaveable { mutableIntStateOf(0) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
         var pointsShopEnabled by remember { mutableStateOf(false) }
         var coreDnaResetVersion by remember { mutableIntStateOf(0) }
@@ -1222,7 +1223,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 onReportTest = { playGameSound(); openTheme2(Theme2Routes.REPORT_TEST) }
                             )
                             Theme2Routes.REPORT_TEST -> AssessmentReportTestMenuScreen(connection, reportArchive) {
-                                playGameSound(); openTheme2(Theme2Routes.PSYCHOPATHY_TEST)
+                                playGameSound()
+                                psychopathyTestLaunchToken++
+                                openTheme2(Theme2Routes.PSYCHOPATHY_TEST)
                             }
                             Theme2Routes.NBTI_TEST -> key(selectedTab, reportTestPreviewOnly) {
                                 OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
@@ -1231,7 +1234,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
                                 OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
                             }
                             Theme2Routes.PSYCHOPATHY_TEST -> key(selectedTab, reportTestPreviewOnly) {
-                                OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive, samplePreviewOnly = reportTestPreviewOnly) { backTheme2() }
+                                OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive,
+                                    samplePreviewOnly = reportTestPreviewOnly,
+                                    freshStartToken = psychopathyTestLaunchToken) { backTheme2() }
                             }
                             in Theme2Routes.draftRoutes -> key(selectedTab, reportTestPreviewOnly) {
                                 DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive,
