@@ -25450,3 +25450,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: CI 트리거 경로와 기준 source SHA `3ad4e4ec2c0d270407d6de228d6c3123ef89dba5`를 추가 기록. 소스·테스트 동작 변경 없음.
 - 기준 커밋: `3ad4e4ec2c0d270407d6de228d6c3123ef89dba5`; 정확한 diff: 본 항목을 WORK_LOG 끝에 추가.
 - 검증 상태: CI 트리거용 기록 변경. 새 SHA의 Actions 실행 여부 및 결과는 후속 확인 필요.
+
+
+## 2026-12-29 10:42:39.597 KST — 사이코패스 기본 전문의 질문·응답 메타 표현 추가 정리 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 기본 전문 서술; 작은 모듈: `PsychopathyCuriosityProfessionalReport.generate` 및 `PsychopathyCuriosityProfessionalReportTest`.
+- 사용자 요청/이유: 기존 서술의 독자 관점 검수에서 Q5의 “현재 질문에서/기존 질문에” 표현과 일부 항목의 “응답이 반복” 등 검사 과정 메타 표현을 확인. 독자가 검사에 답했다는 사실을 다시 설명하지 않고 생활에서 드러나는 모습 자체를 서술하도록 정리.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q1~Q5와 Q7의 메타 표현을 행동·선택·반응 중심의 자연스러운 문장으로 교체. Q5는 눈앞의 이익과 장기 신뢰의 실제 선택만 직접 설명하고, 거짓말 빈도·이후 불편함은 이 결과로 알 수 없다는 측정 경계를 유지. 테스트에 질문/응답 메타 표현 부재 검증 추가. 수치·점수·질문·지표·샘플 원문 및 운영 리포트 불변.
+- 기준 커밋: `2e799ae19f3463fa3469c20b158a0a5f30456510`; 정확한 diff: 기본 리포트 서술 문구 11곳 교체, 동일 메타 표현 부재 테스트 추가.
+- 검증 상태: 변경 후 CI 대기. 직전 source/test/로그 커밋 `3ad4e4ec2c0d270407d6de228d6c3123ef89dba5` 및 기록 전용 후속 커밋 `2e799ae19f3463fa3469c20b158a0a5f30456510`의 Actions 결과 확인 중.

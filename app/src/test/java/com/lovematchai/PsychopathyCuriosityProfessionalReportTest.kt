@@ -47,6 +47,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertEquals(CuriosityReportCatalog.area(116)!!.questions.map { it.id } + listOf(null), rows.map { it.questionId })
         assertTrue(rows.all { it.paragraphs.isNotEmpty() && it.paragraphs.all(String::isNotBlank) })
         assertTrue(rows[0].body.contains("네 영역의 척도 내 위치는"))
+        assertTrue(rows.none { row -> listOf("질문에서", "별도의 질문", "기존 질문", "응답이", "응답을", "응답은").any(row.body::contains) })
         assertTrue(rows[0].body.contains("자기중심성 관련 선택 42%"))
         assertTrue(rows[0].body.contains("물질·보상 지향 관련 선택 42%"))
         assertTrue(rows[0].body.contains("냉담성 관련 선택 69%"))
