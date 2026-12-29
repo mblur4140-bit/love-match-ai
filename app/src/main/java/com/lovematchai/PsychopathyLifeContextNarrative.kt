@@ -116,7 +116,7 @@ internal object PsychopathyLifeContextNarrative {
             if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR))
                 add("미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 감정과 책임 행동은 별개입니다.")
             if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR))
-                add("상대의 부당한 부담을 알면서 선택을 유지하는 일은 드물고, 선택권·공정성은 자주 지켜집니다.")
+                add("상대의 부당한 부담을 알면서 선택을 유지하는 경험이 자주 나타나고, 선택권 존중과 피해 수습 행동은 드물게 나타납니다. 상대에게 돌아가는 부담을 줄이고 거절하거나 조건을 바꿀 권리를 보장하며, 이미 생긴 영향을 바로잡는 행동을 우선 확인해야 합니다.")
             if (e.high(Facet.DECEPTION) && e.low(Facet.DISCOMFORT) && e.low(Facet.TRUST))
                 add("사실과 다른 말 뒤 불편함은 적지만, 신뢰를 지키는 행동도 드뭅니다. 중요한 사실과 합의 조건을 분명히 해야 합니다.")
             if (e.high(Facet.PERSPECTIVE) && e.high(Facet.VERIFY) && e.high(Facet.CARE))
