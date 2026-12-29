@@ -117,6 +117,11 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[4].body.contains("사실과 다른 말 100%") && a[4].body.contains("거짓말 뒤 불편함 0%"))
         assertTrue(b[4].body.contains("사실과 다른 말을 한 경험은 적지만"))
         assertTrue(a[5].body.contains("추측이 맞는지 직접 확인하는 경험은 적습니다"))
+        assertTrue((2..5).all { index -> !a[index].body.contains("기존 응답:") })
+        assertTrue(a[2].body.contains("상처·불편을 알게 된 장면"))
+        assertTrue(a[3].body.contains("공정성·상대 부담 장면"))
+        assertTrue(a[4].body.contains("눈앞의 이익과 장기 신뢰 선택"))
+        assertTrue(a[5].body.contains("다른 입장·곤란한 상대 장면"))
         assertTrue(b[5].body.contains("상대에게 직접 묻고 확인하는 행동은 많습니다"))
         (1..5).forEach { assertNotEquals(a[it],b[it]) }
         assertEquals(base[6],a[6])
