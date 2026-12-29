@@ -26017,3 +26017,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - BIP-13(가장 긴 변화 기간), BIP-24(주변에서도 알아차린 상태의 지속기간), BIP-17(여러 변화의 동시성), BIP-16(별도의 기분·에너지 저하 시기)를 독립 맥락으로 종합 observation에 반영했다. 저하 시기를 상승 관련 점수에 합산하지 않는다.
 - 회귀 테스트: 네 맥락 응답을 서로 다르게 지정해 지속기간·동시성·별도 저하 시기가 각각 보존되는지 확인한다.
 - 결과 commits: narrative `d3cce3cb18f0c9a299c62e3bc997f73f065a7006`, test `b32b3243e0a298727a4d340bc2ee8f7350efeea3`, wording `a0b09102442ad0d77e024c256d443e7fba63b950`, assertion `1428cde3efd02ff35258c55b8bd0f1b8075dc984`. 정확 SHA CI 대기. APK 미빌드.
+
+
+## 2026-12-30T02:12:24.883+09:00 KST — 기분 변화(131) 기간 문구의 Kotlin 보간 명시 수정 (ChatGPT)
+- 정적 검토에서 `$subject은`이 한글 조사까지 변수명으로 해석될 수 있음을 확인했다.
+- 변경: 6개 기간 문구를 `${subject}은`으로 명시했다. 문장 의미와 기간 구분은 변경하지 않았다.
+- 수정 commit `03895dcecd253816a0a5bf25fb66c4da15be3ebf`. 후속 정확 SHA CI 대기.
