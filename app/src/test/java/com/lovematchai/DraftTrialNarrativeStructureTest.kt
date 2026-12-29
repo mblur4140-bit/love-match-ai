@@ -138,7 +138,7 @@ class DraftTrialNarrativeStructureTest {
             "응답", "답변", "문항", "자기보고", "보고되었습니다", "보고했습니다",
             "보고된", "기록되어", "기록된 역할", "이번 기록", "기록에서",
             "별도 맥락 질문", "현재 지표", "이 검사는", "검사에서", "이번 결과",
-            "선택한 방법", "표시되었습니다", "표시되어", "시험판", "이 결과만으로", "이 결과가", "이 결과는", "이 내용만으로"
+            "선택한 방법", "표시되었습니다", "표시되어", "시험판", "직접 측정", "측정해야 합니다", "측정하지 않았습니다", "여기서 측정", "별도 측정", "이 결과만으로", "이 결과가", "이 결과는", "이 내용만으로"
         )
         for (route in 119..135) {
             val bank = DraftAssessmentBank.tests.single { it.route == route }
@@ -381,6 +381,27 @@ class DraftTrialNarrativeStructureTest {
         assertTrue(sections.last().paragraphs.dropLast(1).joinToString("\n").contains("걱정이 머무는 시간뿐 아니라"))
     }
 
+
+
+    @Test fun ocdNarrativeConnectsIntrusionResponsibilityAndTimeBurden() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 120 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+        assertTrue(sections[0].evidenceIds.contains("OCD-15"))
+        assertTrue(sections[1].evidenceIds.contains("OCD-17"))
+        assertTrue(sections[2].evidenceIds.contains("OCD-09"))
+        assertTrue(sections[5].evidenceIds.contains("OCD-13"))
+        val text = sections.flatMap { it.paragraphs }.joinToString("\\n")
+        assertTrue(text.contains("실제 위험이 낮다는 것을 알아도 접촉 불편"))
+        assertTrue(text.contains("다른 사람의 안전이나 결과까지 모두 책임져야 한다는 생각"))
+        assertTrue(text.contains("하루 중 반복이 차지한 시간"))
+    }
+
+    @Test fun relationshipImpactUsesObservableEverydayLanguage() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 132 }
+        val sections = requireNotNull(DraftTrialNarratives.generate(profileFixture(bank, "HIGH")))
+        val text = sections.flatMap { it.paragraphs }.joinToString("\\n")
+        assertTrue(text.contains("감정이 격해진 뒤 실제 관계에 어떤 변화가 있었는지는 행동과 상대의 반응을 따로 살펴야 합니다"))
+    }
 
     @Test fun mixedSummariesDoNotRepeatTheirAppendedCaution() {
         for (route in listOf(120, 121)) {
