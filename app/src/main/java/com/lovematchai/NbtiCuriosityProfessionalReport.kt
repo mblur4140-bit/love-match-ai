@@ -6,7 +6,8 @@ import kotlin.math.roundToInt
 
 /** Independent, read-only trial. Measures preferences, not clinical scores or type probabilities. */
 internal object NbtiCuriosityProfessionalReport {
-    internal data class Item(val questionId: String?, val paragraphs: List<String>) {
+    internal data class Item(val questionId: String?, val paragraphs: List<String>,
+        val references: List<TrialQuestionReference> = emptyList()) {
         val body: String get() = paragraphs.joinToString("\n\n")
     }
     private data class Axis(
@@ -406,6 +407,44 @@ internal object NbtiCuriosityProfessionalReport {
                 "$axisTip 다음 일주일 동안 편하게 선택했던 순간과 부담이 컸던 순간을 비교해 보세요. 유형 이름보다 실제 경험과 선택이 자신을 더 구체적으로 설명합니다. 이 소견은 자동 생성된 자기이해 해석입니다."
             ))
         )
+        fun axisValue(axis: Axis, context: String? = null, count: Int? = null) = TrialReferenceValue(
+            label = listOfNotNull(context, "${axis.positiveName}(${axis.positive})").joinToString(" · "),
+            value = axis.positivePercent, evidenceCount = count ?: domains.values.count { it == axis.key }, opposite = "${axis.negativeName}(${axis.negative})")
+        fun spectrum(title: String, rows: List<TrialReferenceValue>) = TrialQuestionReference(title,
+            "기본 선호 축의 양쪽 비율입니다. 중앙은 우열이나 유형 확률이 아닌 선호의 중간 위치입니다.", rows)
+        val references = listOf(
+            listOf(spectrum("네 가지 선호 스펙트럼", axes.map { axisValue(it) })),
+            listOf(spectrum("가장 가까운 비교 축 · " + compared.joinToString(" · ") { "${it.key} 차이 ${gap(it)}%p" },
+                compared.map { axisValue(it) })),
+            listOf(spectrum("사회적 교류와 대인 판단", listOf(axisValue(social, "교류 상황", socialIds.size), axisValue(interaction, "대인 판단", interactionIds.size)))),
+            listOf(spectrum("교류 상황과 개인 시간", listOf(axisValue(social, "사람들과 함께", socialIds.size), axisValue(personal, "개인 시간", privateIds.size)))),
+            listOf(TrialQuestionReference("준비·결정 7개 장면", "실제 선택 분포이며 생각이나 행동의 속도를 직접 측정한 값은 아닙니다.",
+                listOf("미리 순서 정하기" to planFirst, "진행 중 조정" to adjustWhileDoing,
+                    "추가 정보 기다리기" to waitForInformation, "상황별 선택" to situational).map { (label, count) ->
+                    TrialReferenceValue(label, count, decisions.size, unit = "개")
+                })),
+            listOf(spectrum("도구·이야기 속 정보 선호", listOf(axisValue(practical, "새 도구·길 찾기", 4), axisValue(interpretation, "이야기·기억", 4))),
+                spectrum("공동 결정·가까운 관계 판단", listOf(axisValue(principles, "공동 결정", 6), axisValue(interpersonal, "가까운 관계", 6)))),
+            emptyList()
+        )
+        val findings = NbtiLifeContextBank.analyze(lifeAnswers).orEmpty()
+        fun life(vararg facets: NbtiLifeContextBank.Facet): List<TrialQuestionReference> {
+            if (facets.any { it !in findings }) return emptyList()
+            return trialLifeReference(facets.map { facet ->
+                val finding = findings.getValue(facet)
+                TrialReferenceValue(facet.label, finding.percent, evidenceCount = finding.evidenceIds.size)
+            })
+        }
         return NbtiLifeContextNarrative.enrich(baseline, lifeAnswers, weakest.key.takeIf { weak.size == 1 })
+            .mapIndexed { index, item ->
+                val contextual = if (item.paragraphs == baseline[index].paragraphs) emptyList() else when (index) {
+                    2 -> life(NbtiLifeContextBank.Facet.CONSIDERATION, NbtiLifeContextBank.Facet.ASSERTION)
+                    3 -> life(NbtiLifeContextBank.Facet.RECOVERY, NbtiLifeContextBank.Facet.ADAPTATION)
+                    4 -> life(NbtiLifeContextBank.Facet.DELIBERATION, NbtiLifeContextBank.Facet.TRIAL)
+                    5 -> life(NbtiLifeContextBank.Facet.FEELING, NbtiLifeContextBank.Facet.EXPRESSION)
+                    else -> emptyList()
+                }
+                item.copy(references = references[index] + contextual)
+            }
     }
 }

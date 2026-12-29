@@ -477,7 +477,8 @@ internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, profess
 internal fun AssessmentReportContent(
     record: ArchivedAssessmentReport,
     professional: Boolean,
-    curiosityQuestions: List<String> = emptyList()
+    curiosityQuestions: List<String> = emptyList(),
+    showTrialQuestionReferences: Boolean = false
 ) {
     val n = NeonAssessmentDesign
     val context = LocalContext.current
@@ -505,7 +506,7 @@ internal fun AssessmentReportContent(
     val narrative = if(professional) record.professionalText else record.generalText
     val psychopathyArea = if (professional && record.route == 116) CuriosityReportCatalog.area(116) else null
     if (psychopathyArea != null) {
-        PsychopathyActualProfessionalReport(record, psychopathyArea)
+        PsychopathyActualProfessionalReport(record, psychopathyArea, showTrialQuestionReferences)
     } else {
         reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->
             NeonReportNarrativeCard(index, paragraph, accent)

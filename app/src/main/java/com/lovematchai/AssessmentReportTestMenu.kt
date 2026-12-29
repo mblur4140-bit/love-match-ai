@@ -101,11 +101,10 @@ private fun CuriosityReportAreaPage(
                 signatureSeed = assessmentReportSignatureSeed(report))
             val professional = AssessmentReportTabs(connection = connection, resultId = report.id,
                 preview = false, accent = accent)
-            AssessmentReportContent(report, professional, area.questions.map { it.title })
+            AssessmentReportContent(report, professional, area.questions.map { it.title }, showTrialQuestionReferences = true)
             if (professional) {
                 if (area.route == 114) NbtiActualProfessionalReport(report, area)
                 if (area.route == 115) AdhdActualProfessionalReport(report, area)
-                if (area.route == 116) PsychopathyActualProfessionalReport(report, area)
                 ProfessionalSampleReportGoal(area)
             } else if (area.route == 114) {
                 NbtiSampleReportGoal()
@@ -266,8 +265,9 @@ private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area:
                                 lineHeight = 20.sp, fontWeight = FontWeight.Bold)
                             Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
                                 color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            item.paragraphs.forEach { paragraph ->
+                            item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                                if (paragraphIndex == 0) { TrialQuestionReferences(item.references) }
                             }
                         }
                     }
@@ -278,7 +278,8 @@ private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area:
 }
 
 @Composable
-internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
+internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea,
+    showQuestionReferences: Boolean = false) {
     val n = NeonAssessmentDesign
     val baseline = remember(report) { PsychopathyCuriosityProfessionalReport.generate(report) }
     val questionCount = PsychopathyLifeContextBank.questions.size
@@ -347,8 +348,9 @@ internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentRepor
                                 lineHeight = 20.sp, fontWeight = FontWeight.Bold)
                             Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
                                 color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            item.paragraphs.forEach { paragraph ->
+                            item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                                if (paragraphIndex == 0) { if (showQuestionReferences) TrialQuestionReferences(item.references) }
                             }
                         }
                     }
@@ -428,8 +430,9 @@ private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area:
                                 lineHeight = 20.sp, fontWeight = FontWeight.Bold)
                             Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
                                 color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            item.paragraphs.forEach { paragraph ->
+                            item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                                if (paragraphIndex == 0) { TrialQuestionReferences(item.references) }
                             }
                         }
                     }

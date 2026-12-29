@@ -5,7 +5,8 @@ import kotlin.math.roundToInt
 
 /** Read-only trial: the existing 30 ADHD responses, not a diagnostic instrument or population norm. */
 internal object AdhdCuriosityProfessionalReport {
-    internal data class Item(val questionId: String?, val paragraphs: List<String>) {
+    internal data class Item(val questionId: String?, val paragraphs: List<String>,
+        val references: List<TrialQuestionReference> = emptyList()) {
         val body: String get() = paragraphs.joinToString("\n\n")
     }
     private enum class Pattern { EASY, DIFFICULT, CONDITIONAL, MIXED }
@@ -183,6 +184,30 @@ internal object AdhdCuriosityProfessionalReport {
                 "이 소견은 30개 생활 응답에서 자동 생성한 자기이해 자료입니다. ADHD 진단은 어린 시절의 어려움, 지속 기간, 집·학교·직장 등 여러 환경에서의 생활 영향과 함께 판단합니다. 수면 문제, 스트레스, 불안이나 우울 등도 비슷한 어려움을 일으킬 수 있습니다. 생활에 반복적으로 지장이 있으면 구체적인 경험을 정리해 정신건강 전문가와 상담하세요."))
         )
         val findings = AdhdLifeContextBank.analyze(lifeAnswers).orEmpty()
+        fun basic(title: String, vararg groups: Group) = TrialQuestionReference(title,
+            "기본 0–4 생활 선택값의 최대점 대비 비율입니다. 높을수록 해당 장면의 응답 부담이 높으며 서로 다른 과정은 합산하지 않습니다.",
+            groups.map { TrialReferenceValue(it.label, it.percent, evidenceCount = it.values.size) })
+        fun life(vararg facets: AdhdLifeContextBank.Facet) = trialLifeReference(facets.mapNotNull { facet ->
+            findings[facet]?.let { TrialReferenceValue(facet.label, it.percent, evidenceCount = it.scores.size) }
+        })
+        val references = listOf(
+            listOf(basic("6개 기본 생활 영역", *domains.toTypedArray())) +
+                life(AdhdLifeContextBank.Facet.IMPACT, AdhdLifeContextBank.Facet.MOOD, AdhdLifeContextBank.Facet.SLEEP),
+            listOf(basic("과제 착수·마무리 부담", start, finish)) +
+                life(AdhdLifeContextBank.Facet.DELAY, AdhdLifeContextBank.Facet.URGENCY),
+            listOf(basic("반복·장시간 과제 부담", routine)) +
+                life(AdhdLifeContextBank.Facet.INTEREST, AdhdLifeContextBank.Facet.ROUTINE),
+            listOf(basic("준비·기억 관련 장면", belongings, interrupted),
+                TrialQuestionReference("기본 일정 기억", "일정 기억 한 장면의 원래 선택값입니다. 추가 빈도 척도와 별개입니다.",
+                    listOf(TrialReferenceValue(schedule.label, schedule.values.single(), 4, evidenceCount = 1, unit = "점")))) +
+                life(AdhdLifeContextBank.Facet.BELONGINGS, AdhdLifeContextBank.Facet.SCHEDULE),
+            listOf(basic("읽기·긴 설명에서의 부담", reading)) +
+                life(AdhdLifeContextBank.Facet.EXTERNAL, AdhdLifeContextBank.Facet.INTERNAL),
+            listOf(basic("착수와 집중 유지 부담", start, focus)) +
+                life(AdhdLifeContextBank.Facet.DESIRE, AdhdLifeContextBank.Facet.INITIATION),
+            emptyList()
+        )
         return AdhdLifeContextNarrative.enrich(base, findings, belongings.values, schedule.values.single())
+            .mapIndexed { index, item -> item.copy(references = references[index]) }
     }
 }

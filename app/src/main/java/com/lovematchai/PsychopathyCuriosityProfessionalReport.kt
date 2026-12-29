@@ -5,7 +5,8 @@ import kotlin.math.roundToInt
 
 /** Independent, read-only trial. No diagnostic, population norm or violence/risk inference. */
 internal object PsychopathyCuriosityProfessionalReport {
-    internal data class Item(val questionId: String?, val paragraphs: List<String>) {
+    internal data class Item(val questionId: String?, val paragraphs: List<String>,
+        val references: List<TrialQuestionReference> = emptyList()) {
         val body: String get() = paragraphs.joinToString("\n\n")
     }
     private enum class Pattern { LOW, HIGH, MIXED }
@@ -145,6 +146,32 @@ internal object PsychopathyCuriosityProfessionalReport {
                 "관계에서는 상대가 동의한 조건을 존중하는 것, 자신의 행동으로 생긴 영향을 인정하는 것, 필요하면 수습하는 것이 각각 중요한 부분입니다. 마음이 크게 흔들리는지보다 실제로 어떤 행동을 하는지 살펴보세요.",
                 "이 소견은 자체 제작 검사와 생활 지표의 자기보고 해석이며 임상 진단이나 범죄·위험도를 판정하지 않습니다. 반복되는 갈등이나 피해로 어려움이 이어진다면 구체적 행동을 중심으로 전문가와 상의할 수 있습니다."))
         )
-        return PsychopathyLifeContextNarrative.enrich(base, PsychopathyLifeContextBank.analyze(lifeAnswers).orEmpty())
+        val findings = PsychopathyLifeContextBank.analyze(lifeAnswers).orEmpty()
+        fun basic(title: String, direction: String, vararg groups: Group) = TrialQuestionReference(title,
+            "기본 0–4 자기보고 선택값의 최대점 대비입니다. $direction 실제 감정·위험·능력 점수가 아닙니다.",
+            groups.map { TrialReferenceValue(it.label, it.percent, evidenceCount = it.values.size) })
+        fun life(vararg facets: PsychopathyLifeContextBank.Facet) = trialLifeReference(facets.mapNotNull { facet ->
+            findings[facet]?.let { TrialReferenceValue(facet.label, it.percent, evidenceCount = it.scores.size) }
+        })
+        val references = listOf(
+            listOf(basic("네 가지 기본 행동 주제", "각 지표는 독립된 행동 주제입니다.", *domains.toTypedArray())),
+            listOf(basic("힘든 상대를 마주한 장면", "높을수록 사실·해결 또는 자신의 일을 우선한 선택입니다.", responseToDistress)) +
+                life(PsychopathyLifeContextBank.Facet.RESONANCE, PsychopathyLifeContextBank.Facet.CARE),
+            listOf(basic("상대의 상처·불편을 알게 된 장면", "높을수록 상대에게 생긴 영향을 뒤로 미루는 선택입니다.", harmResponse)) +
+                life(PsychopathyLifeContextBank.Facet.REMORSE, PsychopathyLifeContextBank.Facet.RESPONSIBILITY,
+                    PsychopathyLifeContextBank.Facet.REPAIR, PsychopathyLifeContextBank.Facet.REPEAT),
+            listOf(basic("공동의 이익과 부담", "높을수록 자신의 목표·편의를 먼저 고려한 선택입니다.", fairness)) +
+                life(PsychopathyLifeContextBank.Facet.GAIN, PsychopathyLifeContextBank.Facet.UNFAIR,
+                    PsychopathyLifeContextBank.Facet.CONSENT, PsychopathyLifeContextBank.Facet.FAIRNESS),
+            listOf(TrialQuestionReference("기본 이익·신뢰 선택", "한 장면의 선택값이며 거짓말 행동을 직접 측정한 값이 아닙니다.",
+                listOf(TrialReferenceValue(trust.label, trust.values.single(), 4, evidenceCount = 1, unit = "점")))) +
+                life(PsychopathyLifeContextBank.Facet.DECEPTION, PsychopathyLifeContextBank.Facet.DISCOMFORT,
+                    PsychopathyLifeContextBank.Facet.HONESTY, PsychopathyLifeContextBank.Facet.TRUST),
+            listOf(basic("다른 입장·곤란한 상대 장면", "높을수록 사실 또는 자신의 일을 먼저 고려한 선택입니다.", perspective)) +
+                life(PsychopathyLifeContextBank.Facet.PERSPECTIVE, PsychopathyLifeContextBank.Facet.VERIFY),
+            emptyList()
+        )
+        return PsychopathyLifeContextNarrative.enrich(base, findings)
+            .mapIndexed { index, item -> item.copy(references = references[index]) }
     }
 }
