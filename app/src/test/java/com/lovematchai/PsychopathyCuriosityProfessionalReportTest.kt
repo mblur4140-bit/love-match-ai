@@ -66,7 +66,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(rows[0].body.contains("사이코패스 여부를 판정할 수는 없습니다"))
         assertTrue(rows[1].body.contains("타인의 실제 감정을 함께 느낀 강도가 아니라"))
         assertTrue(rows[2].body.contains("죄책감 자체를 측정한 결과는 아닙니다"))
-        assertTrue(rows[3].body.contains("이 결과만으로 실제 피해나 이용 행위를 단정하지 않습니다"))
+        assertTrue(rows[3].body.contains("실제 피해나 이용 행위를 이 결과만으로 단정할 수는 없습니다"))
         assertTrue(rows[4].body.contains("사실과 다른 말을 얼마나 자주 하는지"))
         assertTrue(rows[5].body.contains("감정을 정확히 읽는 능력"))
         // Each answer should add a concrete, question-specific scene rather than padding to a fixed length.
@@ -139,7 +139,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         assertTrue(a[3].paragraphs[2].contains("공정성은 결과뿐 아니라 결정 전에 상대의 동의와 실제 부담을 확인하는 과정에서도 드러납니다"))
         assertTrue(a[4].paragraphs.first().startsWith("눈앞의 이익과 장기 신뢰가 맞서는 장면은"))
         assertTrue(a[4].paragraphs.first().contains("사실과 다른 말 100% · 거짓말 뒤 불편함 0%"))
-        assertTrue(a[4].paragraphs[1].contains("예약을 바꾸거나 맡은 일을 제때 끝내기 어려워졌을 때"))
+        assertTrue(a[4].paragraphs[1].contains("예약 변경이나 업무 지연이 생겼을 때"))
         assertTrue(a[4].paragraphs[2].contains("눈앞의 이익을 택한 것만으로 거짓말을 단정할 수는 없습니다"))
         assertTrue(a[5].paragraphs.first().startsWith("다른 입장이나 곤란한 상대를 마주한 장면은"))
         assertTrue(a[5].paragraphs.first().contains("상대 관점 살피기 100% · 감정 직접 확인 0%"))
@@ -244,7 +244,7 @@ class PsychopathyCuriosityProfessionalReportTest {
             val self = kotlin.math.round((listOf(1,2,3,4,5,6,7,28,29).map { original.getValue(id(it)) }.average()*25)).toInt()
             assertTrue(rows[0].body.contains("자기중심성 관련 선택 ${self}%"))
             assertTrue(rows[0].body.contains("임상 확률이나 일반 인구 순위가 아닙니다"))
-            assertTrue(rows[6].body.contains("범죄 성향 또는 위험도를 판정하지 않습니다"))
+            assertTrue(rows[6].body.contains("범죄·위험도를 판정하지 않습니다"))
             PsychopathyLifeContextBank.analyze(extra).orEmpty().values.forEach { finding ->
                 assertTrue(rows.any { row -> row.body.contains(finding.evidence) })
             }
