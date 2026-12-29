@@ -82,8 +82,17 @@ class DraftTrialNarrativeStructureTest {
         val groups = requireNotNull(DraftTrialNarratives.generate(profileFixture(test, "HIGH")))
             .map { it.evidenceIds }
         val ids = test.questions.map { it.id }
-        for (bit in 0 until 31) {
-            val candidate = ids.filter { ((it.hashCode() ushr bit) and 1) == 0 }.toSet()
+        for (seed in 0 until 256) {
+            val candidate = ids.filter { id ->
+                var hash = -2128831035 xor seed
+                id.forEach { char -> hash = (hash xor char.code) * 16777619 }
+                hash = hash xor (hash ushr 16)
+                hash *= -2048144789
+                hash = hash xor (hash ushr 13)
+                hash *= -1028477387
+                hash = hash xor (hash ushr 16)
+                (hash and 1) == 0
+            }.toSet()
             if (groups.all { group ->
                     group.any(candidate::contains) && group.any { it !in candidate }
                 }) return candidate
