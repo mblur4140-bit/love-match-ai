@@ -88,6 +88,7 @@ private fun CuriosityReportAreaPage(
             AssessmentReportContent(report, professional, area.questions.map { it.title })
             if (professional) {
                 if (area.route == 114) NbtiActualProfessionalReport(report, area)
+                if (area.route == 115) AdhdActualProfessionalReport(report, area)
                 ProfessionalSampleReportGoal(area)
             } else if (area.route == 114) {
                 NbtiSampleReportGoal()
@@ -172,6 +173,44 @@ private fun ProfessionalSampleReportGoal(area: CuriosityReportArea) {
 }
 
 /** Trial result from the current user's verified saved NBTI answers; never persisted. */
+@Composable
+private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
+    val n = NeonAssessmentDesign
+    val actual = remember(report) { AdhdCuriosityProfessionalReport.generate(report) }
+    NeonPanel(accent = n.cyan) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("ADHD 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+            Text("시험 출력 · 30개 생활 응답을 근거로 한 자기이해 리포트", color = n.cyan,
+                fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+            if (actual == null) {
+                Text("이 저장 결과에서 현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 ADHD 검사를 완료하면 개인화 시험 분석을 확인할 수 있습니다.",
+                    color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+            } else {
+                Text("각 비율은 0~4 응답의 척도 내 위치입니다. ADHD 진단 확률이나 일반 인구 백분위가 아닙니다.",
+                    color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
+                val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
+                actual.forEachIndexed { index, item ->
+                    val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
+                        ?: "전문가 소견 (자동 생성 종합 해석)"
+                    val length = item.paragraphs.sumOf { it.length }
+                    val goalLength = goals.getOrNull(index)?.body?.replace("\n", "")?.length
+                    NeonPanel(accent = n.cyan) {
+                        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("${index + 1}. $title", color = n.ink, fontSize = 14.sp,
+                                lineHeight = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("실제 ${length}자" + (goalLength?.let { " · 목표 ${it}자" } ?: ""),
+                                color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            item.paragraphs.forEach { paragraph ->
+                                Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
     val n = NeonAssessmentDesign

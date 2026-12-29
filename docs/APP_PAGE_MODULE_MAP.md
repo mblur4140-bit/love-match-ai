@@ -797,3 +797,11 @@ App page: For every app UI change, identify the actual app page affected; for sh
 | 앱 페이지 | 대형 기능 모듈 | 세부 모듈/파일 | 진입 및 경계 |
 |---|---|---|---|
 | 테스트검사(137) NBTI 전문 탭 | 36개 세부 지표·108개 생활 문항(6영역)과 독립 서술 | `NbtiLifeContextSurvey`, `NbtiLifeContextBank`, `NbtiLifeContextNarrative`, `NbtiLifeContextDepthNarrative`, `NbtiLifeContextPersonalNarrative`, `NbtiCuriosityProfessionalReport.generate`; `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`, `NbtiLifeContextBank.kt`, `NbtiLifeContextNarrative.kt`, `NbtiLifeContextDepthNarrative.kt`, `NbtiLifeContextPersonalNarrative.kt`, `NbtiCuriosityProfessionalReport.kt` | 기존 실제 저장 80개 응답 검증 성공 시 18문항×6영역 선택 보강·부분 적용 설문. 메모리 상태만 유지, 미응답 제외. 기존 21개·일반 탭·저장·스키마·광고 불변. |
+
+
+## 테스트검사 (137) — ADHD 실제 전문 분석 시험 (2026-12-29)
+
+| 앱 페이지 | 대형 기능 모듈 | 세부 구현 | 진입·범위 |
+|---|---|---|---|
+| 테스트검사(137) ADHD 전문 탭 | 기존 30개 응답 기반 독립 전문 리포트 및 목표 대비 | `AdhdActualProfessionalReport` (`app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`), `AdhdCuriosityProfessionalReport` (`app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt`), `AdhdCuriosityProfessionalReportTest` | 검사 허브→137→ADHD(115)→실제 보관 결과 전문 탭. 현재 질문은행·원래 유효 응답 검증 후 6개 질문+7번째 자동 소견, 미확인 기록은 기존 리포트만. 가상 목표/기존 운영 엔진·기록/채점·광고 불변. |
+

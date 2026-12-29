@@ -25278,3 +25278,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/CURRENT_WORK_STATE.md`: 971450fd81a7c46f9271f5b205a2c3a2074ac8ef → 6b8c2464cfa2cacb784a3a89832505a806032239
   - `docs/WORK_LOG.md`: 직전 blob 4517130d79a48d92993316219b964e60ea9704f7 끝에 이 항목만 append.
 - 새 SHA CI 확인 전. 실제 기기 및 실증 타당도 미검증, APK 없음. 4차 확장 보류 유지.
+
+
+## 2026-12-29 09:31:50 KST — 다음 검사 ADHD(115) 137 전문 1차 실제 시험 (작업자 ChatGPT)
+
+- 사용자 요청: “이제 다음테스트로 가자”. 카탈로그 순서상 NBTI 다음 ADHD. 하위 묶음 `2026-12-29-adhd-trial-01`, 테스트검사(137) ADHD 전문 탭, 30개 실제 응답의 읽기 전용 개인화 시험 및 가상 목표 비교. 이전 NBTI HEAD `5858280a5deb3c41dd7cda21f75cd0f8fc75b102` CI 52416673113 job 162141901251 completed/success, BUILD SUCCESSFUL 1m23s; 243마커 중 Q6 21문단만 변경·나머지 동일. NBTI 4차 확장 보류 유지.
+- 현행 `OneStageQuestionBank`의 ADHD 30문항/6개 5문항 영역 및 contextualize 확인. 실제 아카이브 route/30개 고유 ID/선택지/프롬프트/ENDorsed behavior/SELF_REPORT 및 0~4 신호를 검증한다. 6개 호기심 답변과 7번째 자동 종합 소견. Q1 6영역 실제 척도 내 위치/응답 부담 및 진단 여부 분리, Q2 착수 07/09/23와 마무리 08/24 분리, Q3 흥미/과제 조건 응답과 실제 몰입 시간·흥미 대비 미측정, Q4 챙기기 04/22·일정 06/중단과 분실 횟수 분리, Q5 읽기·긴 설명 01/02/19, 단조·장시간 03/20 및 내외부 방해 미구분, Q6 착수와 유지·의욕 미측정, Q7 활동/즉각 반응/전환과 진단 경계. 실제 응답 비율/분포와 쉬운 생활 사례. NIMH 성인 ADHD 안내 및 ADHD 2024 안내에서 발달기/지속·다환경 영향 및 대체 원인을 참고(보고서 규칙 §26). 인구 규준, 임상 컷오프, 확률, 다른 지표 우열을 생성하지 않는다.
+- 137 전문 탭에서만 시험판과 길이 비교. 기존 30문항·운영 일반/전문/채점·광고·저장, NBTI 80문항/36지표·108문항/고정 Q1 샘플, 다른 19검사 및 가상 목표 불변. 500 합성 프로필/현행 아카이브·차단/반사실 테스트와 ADHD_AUDIT_V1. 새 정확 SHA CI/원문 확인 전. 미측정 영역은 향후 사용자와 보강 검토. 신규 파일 App page 헤더 포함.
+- 정확한 diff:
+  - `app/src/main/java/com/lovematchai/AdhdCuriosityProfessionalReport.kt`: 신규 → 2e4971dd9631f5185bc45a7d4ad6318db6b45c16
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt`: 2be04afeb4b9f7c4d6b9e4804e0817d596ac652a → 7ed0b616f5470ade214cee79644f1428b0510227
+  - `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt`: 신규 → f2141d895f5a843d442cae3e01823c2172c76eb9
+  - `docs/RESUME.md`: 4857d5b3b7e896aa47de66a5a3040fc5913ff14d → 6d6d2332afa077b193fcefac32b14a8a394fc931
+  - `docs/CURRENT_WORK_STATE.md`: 6b8c2464cfa2cacb784a3a89832505a806032239 → 542652714d4b714516c5b0b55747e0b822200a2c
+  - `docs/REPORT_DESIGN_RULES.md`: b37126573b0725bd0271d409501d8bf1a382caec → 0034978a45bc8bdd035e12d908babdda2edece72
+  - `docs/APP_PAGE_MODULE_MAP.md`: eb7860538cc12b4cc20a56d8d54fef55162eef9e → 390cbf497341bfba25c4933cdc089efdf24f3574
+  - `docs/MENU_USAGE_STATUS.md`: 1179cd3cc7eddcc14beceba9ca36790a84aa416a → f6e922b49b114755a57906c2b89d66c9338256a9
+  - `docs/WORK_LOG.md`: 직전 blob 18a2fad334a80236262134a806602ee20b01b557 끝에 이 항목만 append.
+- 실기기·실증 타당도 미검증, 중간 APK 없음. 새 SHA CI 및 기존 NBTI 감사 원문 대조 후 사용자와 ADHD 첫 실제 출력 및 가상 목표 검토. 4차 NBTI 확장·ADHD 추가 문항은 별도 후속.
+
