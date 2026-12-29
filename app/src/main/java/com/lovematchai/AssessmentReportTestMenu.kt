@@ -105,6 +105,7 @@ private fun CuriosityReportAreaPage(
             if (professional) {
                 if (area.route == 114) NbtiActualProfessionalReport(report, area)
                 if (area.route == 115) AdhdActualProfessionalReport(report, area)
+                if (area.route == 118) MoodActualProfessionalReport(report, area)
                 ProfessionalSampleReportGoal(area)
             } else if (area.route == 114) {
                 NbtiSampleReportGoal()

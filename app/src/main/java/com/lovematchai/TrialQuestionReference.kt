@@ -22,15 +22,18 @@ internal data class TrialReferenceValue(
     val maximum: Int = 100,
     val evidenceCount: Int? = null,
     val unit: String = "%",
-    val opposite: String? = null
+    val opposite: String? = null,
+    val categoryLabel: String? = null
 ) {
     init {
         require(maximum > 0 && value in 0..maximum)
         require(evidenceCount == null || evidenceCount > 0)
         require(opposite == null || maximum == 100)
+        require(categoryLabel == null || (maximum == 4 && opposite == null))
     }
     val fraction: Float get() = value.toFloat() / maximum
     val display: String get() = when {
+        categoryLabel != null -> "$label · $categoryLabel"
         opposite != null -> "$label $value% · $opposite ${100 - value}%"
         unit == "%" -> "$label $value%"
         unit == "개" -> "$label $value/${maximum}개"
@@ -67,7 +70,9 @@ internal fun TrialQuestionReferences(references: List<TrialQuestionReference>) {
                     reference.values.forEach { value ->
                         Text(value.display, color = n.ink, fontSize = 13.sp, lineHeight = 19.sp,
                             fontWeight = FontWeight.Medium)
-                        if (value.opposite != null) {
+                        if (value.categoryLabel != null) {
+                            NeonOrdinalCategoryMeter(value.value, n.cyan)
+                        } else if (value.opposite != null) {
                             // Positive endpoint on the left; central preference stays exactly central.
                             Canvas(Modifier.fillMaxWidth().height(16.dp)) {
                                 val inset = 5.dp.toPx()
