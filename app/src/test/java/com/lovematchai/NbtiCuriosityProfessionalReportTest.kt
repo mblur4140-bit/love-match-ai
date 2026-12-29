@@ -38,6 +38,17 @@ class NbtiCuriosityProfessionalReportTest {
         )
     }
 
+    @Test fun productionGeneralAndProfessionalUseOnlyNewVerifiedNarratives() {
+        val record = archive(signals(1.0, 1.0, 1.0, 1.0)).copy(generalText = "OBSOLETE_GENERAL", professionalText = "OBSOLETE_PRO")
+        val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+        val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+        assertEquals(6, general.size)
+        assertEquals(7, professional.size)
+        assertEquals(professional.take(6).map { it.paragraphs.take(1) }, general.map { it.paragraphs })
+        assertTrue(!assessmentReportPlainText(record, false).contains("OBSOLETE_"))
+        assertTrue(!assessmentReportPlainText(record, true).contains("OBSOLETE_"))
+    }
+
     @Test fun generatesSevenSectionsFromRealBankScoresAndDisplaysNearestDifferentType() {
         val scores = signals(-2.0, -2.0, -2.0, -1.0)
         val output = requireNotNull(NbtiCuriosityProfessionalReport.generate(archive(scores)))

@@ -74,7 +74,7 @@ class AssessmentArchiveEvidenceTest {
         assertTrue(section.evidenceIds.isEmpty())
     }
     @Test
-    fun reportCopyContainsOnlyTheSelectedReportTextAndExcludesVisuals() {
+    fun incompleteArchiveNeverCopiesLegacyNarratives() {
         val record = report().copy(
             generalHeading = "일반 리포트",
             generalText = "일반에서만 보이는 본문",
@@ -95,21 +95,15 @@ class AssessmentArchiveEvidenceTest {
         val general = assessmentReportPlainText(record, professional = false)
         val professional = assessmentReportPlainText(record, professional = true)
 
-        assertTrue(general.contains("일반에서만 보이는 본문"))
-        assertTrue(general.contains("일반 영역 설명"))
-        assertTrue(general.contains("공통 설명"))
-        assertTrue(general.contains("참고용"))
-        assertTrue(general.contains("\n\n"))
-        assertTrue(!general.contains("\\n\\n"))
-        assertTrue(!general.contains("전문에서만 보이는 본문"))
-        assertTrue(!general.contains("전문 영역 설명"))
-
-        assertTrue(professional.contains("전문에서만 보이는 본문"))
-        assertTrue(professional.contains("전문 영역 설명"))
-        assertTrue(professional.contains("공통 설명"))
-        assertTrue(professional.contains("참고용"))
-        assertTrue(!professional.contains("일반에서만 보이는 본문"))
-        assertTrue(!professional.contains("일반 영역 설명"))
+        for (body in listOf(general, professional)) {
+            assertTrue(body.contains(ActiveAssessmentReports.unavailable))
+            assertTrue(body.contains("참고용"))
+            assertTrue(!body.contains("일반에서만 보이는 본문"))
+            assertTrue(!body.contains("전문에서만 보이는 본문"))
+            assertTrue(!body.contains("일반 영역 설명"))
+            assertTrue(!body.contains("전문 영역 설명"))
+            assertTrue(!body.contains("공통 설명"))
+        }
     }
 
 }

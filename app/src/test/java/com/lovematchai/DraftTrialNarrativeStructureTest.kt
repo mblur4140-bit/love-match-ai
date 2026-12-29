@@ -33,6 +33,24 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+    @Test fun allSeventeenProductionReportsUseOnlyNewNarratives() {
+        for (route in DraftTrialNarratives.routes) {
+            val report = fixture(DraftAssessmentBank.tests.single { it.route == route }).copy(
+                generalHeading = "OBSOLETE_HEADING", generalText = "OBSOLETE_GENERAL",
+                professionalText = "OBSOLETE_PRO")
+            val professional = requireNotNull(ActiveAssessmentReports.items(report, true))
+            val general = requireNotNull(ActiveAssessmentReports.items(report, false))
+            assertEquals(7, professional.size)
+            assertEquals(6, general.size)
+            assertEquals(professional.take(6).map { it.paragraphs.take(1) }, general.map { it.paragraphs })
+            for (mode in listOf(false, true)) {
+                val copied = assessmentReportPlainText(report, mode)
+                assertTrue(!copied.contains("OBSOLETE_"))
+                assertTrue(!copied.contains(ActiveAssessmentReports.unavailable))
+            }
+        }
+    }
+
     @Test fun inconsistentEvidenceAndSampleNeverGenerate() {
         val test = DraftAssessmentBank.tests.single { it.route == 119 }
         val original = fixture(test)

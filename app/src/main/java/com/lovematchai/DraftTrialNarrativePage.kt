@@ -44,7 +44,7 @@ internal fun DraftTrialNarrativePage(report: ArchivedAssessmentReport, area: Cur
     NeonPanel(accent = n.violet) {
         Text("${area.title} 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
         if (sections == null) {
-            Text("현재 질문은행과 일치하는 원래 응답 전체가 확인되지 않았습니다. 기존 리포트는 유지됩니다.",
+            Text("현재 질문은행과 일치하는 원래 응답 전체가 확인되지 않습니다. 다시 검사하면 새 분석을 확인할 수 있습니다.",
                 color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
         } else {
             report.selectedContext?.let { Text("선택한 관계·역할: $it", color = n.muted, fontSize = 12.sp) }

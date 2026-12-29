@@ -66,6 +66,7 @@ internal object Theme2Routes {
     const val PSYCHOPATHY_TEST = 116
     const val TESTS = 117
     const val REPORT_COMPARE = 136
+    // Reserved retired navigator ID for old saved navigation state only.
     const val REPORT_TEST = 137
 
     const val BPD_TEST = 132
@@ -90,9 +91,9 @@ internal object Theme2Routes {
 
     // Only approved user-facing detail routes share the backdrop with their header.
     fun usesTransparentHeader(tab: Int): Boolean =
-        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE || tab == REPORT_TEST)
+        tab != 0 && (tab in primary || tab in assessmentRoutes || tab == 4 || tab == 5 || tab == REPORT_COMPARE)
 
-    val presentationOnly = (100..AUTISM_TEST).toSet() + REPORT_COMPARE + REPORT_TEST
+    val presentationOnly = (100..AUTISM_TEST).toSet() + REPORT_COMPARE
     val modeRoutes = setOf(TALK, QUESTION, STORY, GROWTH)
 
     // Reopening an ancestor returns to it instead of adding a circular history entry.
@@ -142,7 +143,7 @@ internal object Theme2Routes {
         PSYCHOPATHY_TEST -> "사이코패스 성향 체크"
         TESTS -> "검사"
         REPORT_COMPARE -> "검사 기록 비교"
-        REPORT_TEST -> "테스트검사"
+        REPORT_TEST -> "검사"
         BPD_TEST -> "경계선 성격 특성"
         in draftRoutes -> DraftAssessmentBank.byRoute(tab)?.title ?: "검사"
         1 -> "검사"

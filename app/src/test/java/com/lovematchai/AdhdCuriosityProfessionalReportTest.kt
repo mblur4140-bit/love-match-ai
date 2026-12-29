@@ -41,6 +41,17 @@ class AdhdCuriosityProfessionalReportTest {
             answerEvidence = evidence)
     }
 
+    @Test fun productionGeneralAndProfessionalUseOnlyNewVerifiedNarratives() {
+        val record = archive(profile()).copy(generalText = "OBSOLETE_GENERAL", professionalText = "OBSOLETE_PRO")
+        val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+        val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+        assertEquals(6, general.size)
+        assertEquals(7, professional.size)
+        assertEquals(professional.take(6).map { it.paragraphs.take(1) }, general.map { it.paragraphs })
+        assertTrue(!assessmentReportPlainText(record, false).contains("OBSOLETE_"))
+        assertTrue(!assessmentReportPlainText(record, true).contains("OBSOLETE_"))
+    }
+
     @Test fun realCurrentBankArchiveProducesSevenIndividualAnswers() {
         val report = archive(profile())
         val rows = requireNotNull(AdhdCuriosityProfessionalReport.generate(report))

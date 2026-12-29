@@ -742,7 +742,6 @@ private fun WorldQuickIcon(symbol: String, label: String, selected: Boolean, onC
 fun LoveMatchApp(initialTab: Int = 0) {
     AuthGate { signedInEmail, connection, onSignOut ->
         var selectedTab by rememberSaveable { mutableIntStateOf(initialTab.coerceIn(0, 10)) }
-        var psychopathyTestLaunchToken by rememberSaveable { mutableIntStateOf(0) }
         var showWorldMenu by rememberSaveable { mutableStateOf(false) }
         var pointsShopEnabled by remember { mutableStateOf(false) }
         var coreDnaResetVersion by remember { mutableIntStateOf(0) }
@@ -779,8 +778,9 @@ fun LoveMatchApp(initialTab: Int = 0) {
         var theme2History by rememberSaveable { mutableStateOf(arrayListOf<Int>()) }
         val theme2BackRegistry = remember { Theme2BackRegistry() }
         fun openTheme2(target: Int, reset: Boolean = false, adminPreview: Boolean = false) {
+            if (target == Theme2Routes.REPORT_TEST) return
             if (target in Theme2Routes.assessmentRoutes && target !in assessmentVisibility.visible &&
-                !(adminPreview && (isAdmin || BuildConfig.DEBUG) && selectedTab in setOf(7, Theme2Routes.REPORT_TEST))) return
+                !(adminPreview && (isAdmin || BuildConfig.DEBUG) && selectedTab == 7)) return
             if (target == selectedTab && !reset) return
             theme2History = Theme2Routes.historyAfterOpen(selectedTab, target, theme2History, reset)
             selectedTab = target
@@ -793,8 +793,12 @@ fun LoveMatchApp(initialTab: Int = 0) {
                 selectedTab = previous
             } else selectedTab = Theme2Routes.parent(selectedTab, theme2PairMode)
         }
-        val reportTestPreviewOnly = Theme2Routes.REPORT_TEST in theme2History
-        val samplePreviewOnly = Theme2Routes.samplePreviewOnlyForRoute(selectedTab, reportTestPreviewOnly)
+        LaunchedEffect(selectedTab, theme2History) {
+            if (selectedTab == Theme2Routes.REPORT_TEST) selectedTab = Theme2Routes.TESTS
+            if (Theme2Routes.REPORT_TEST in theme2History) {
+                theme2History = ArrayList(theme2History.filterNot { it == Theme2Routes.REPORT_TEST })
+            }
+        }
         BackHandler(enabled = Theme2Design.active && selectedTab != 0) {
             playGameSound()
             backTheme2()
@@ -1130,8 +1134,7 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             )
                             1 -> if (Theme2Design.active) Theme2TestHubScreen(
                                 visibility = assessmentVisibility, archive = reportArchive, isAdmin = isAdmin,
-                                onAssessment = { route -> playGameSound(); openTheme2(route) },
-                                onReportTest = { playGameSound(); openTheme2(Theme2Routes.REPORT_TEST) }
+                                onAssessment = { route -> playGameSound(); openTheme2(route) }
                             ) else AssessmentScreen(Modifier.fillMaxSize(), connection, resetVersion = coreDnaResetVersion,
                                 onReportReady = { latestLoveReport = it },
                                 onOpenRelationship = { context, level ->
@@ -1220,28 +1223,20 @@ fun LoveMatchApp(initialTab: Int = 0) {
                             Theme2Routes.REPORT_COMPARE -> AssessmentComparisonScreen(reportArchive) { backTheme2() }
                             Theme2Routes.TESTS -> Theme2TestHubScreen(
                                 visibility = assessmentVisibility, archive = reportArchive, isAdmin = isAdmin,
-                                onAssessment = { route -> playGameSound(); openTheme2(route) },
-                                onReportTest = { playGameSound(); openTheme2(Theme2Routes.REPORT_TEST) }
+                                onAssessment = { route -> playGameSound(); openTheme2(route) }
                             )
-                            Theme2Routes.REPORT_TEST -> AssessmentReportTestMenuScreen(connection, reportArchive) {
-                                playGameSound()
-                                psychopathyTestLaunchToken++
-                                openTheme2(Theme2Routes.PSYCHOPATHY_TEST)
+
+                            Theme2Routes.NBTI_TEST -> key(selectedTab) {
+                                OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive) { backTheme2() }
                             }
-                            Theme2Routes.NBTI_TEST -> key(selectedTab, reportTestPreviewOnly) {
-                                OneStageAssessmentScreen(OneStageTestId.NBTI, connection, reportArchive, samplePreviewOnly = samplePreviewOnly) { backTheme2() }
+                            Theme2Routes.ADHD_TEST -> key(selectedTab) {
+                                OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive) { backTheme2() }
                             }
-                            Theme2Routes.ADHD_TEST -> key(selectedTab, reportTestPreviewOnly) {
-                                OneStageAssessmentScreen(OneStageTestId.ADHD, connection, reportArchive, samplePreviewOnly = samplePreviewOnly) { backTheme2() }
+                            Theme2Routes.PSYCHOPATHY_TEST -> key(selectedTab) {
+                                OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive) { backTheme2() }
                             }
-                            Theme2Routes.PSYCHOPATHY_TEST -> key(selectedTab, reportTestPreviewOnly) {
-                                OneStageAssessmentScreen(OneStageTestId.PSYCHOPATHY, connection, reportArchive,
-                                    samplePreviewOnly = samplePreviewOnly,
-                                    freshStartToken = psychopathyTestLaunchToken) { backTheme2() }
-                            }
-                            in Theme2Routes.draftRoutes -> key(selectedTab, reportTestPreviewOnly) {
-                                DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive,
-                                    samplePreviewOnly = samplePreviewOnly) { backTheme2() }
+                            in Theme2Routes.draftRoutes -> key(selectedTab) {
+                                DraftAssessmentScreen(DraftAssessmentBank.byRoute(selectedTab), isAdmin, connection, reportArchive) { backTheme2() }
                             }
                             Theme2Routes.SELF -> Theme2SelfScreen(
                                 onRelation = theme2OpenRelation,

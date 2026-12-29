@@ -2138,8 +2138,8 @@ internal fun OneStageAssessmentScreen(test: OneStageTestId, connection: Supabase
                         answered = answers.count { it >= 0 }, total = questions.size,
                         preview = false, sample = sample,
                         generalHeading = if(sample) "예시 결과" else "결과 요약",
-                        generalText = result.generalText, professionalHeading = "더 깊이 살펴보기",
-                        professionalText = result.professionalText,
+                        generalText = "", professionalHeading = "더 깊이 살펴보기",
+                        professionalText = "",
                         sections = result.domains.map { d ->
                             val signal = String.format(java.util.Locale.US, "%.2f", d.meanSignal)
                             ArchivedReportSection(

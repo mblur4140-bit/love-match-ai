@@ -639,7 +639,7 @@ private fun NeonPreferenceHighlight(axis: ReportPreferenceAxis, index: Int, modi
 
 /** No score is synthesized for draft assessments, psychopathy, or absent legacy data. */
 @Composable
-internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional: Boolean) {
+internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional: Boolean, narrativeText: String = "") {
     val n=NeonAssessmentDesign
     val accent=n.accent(record.art)
     val axes=reportPreferenceAxes(record)
@@ -709,7 +709,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                         "${group.metric} · ${String.format(java.util.Locale.US,"%.2f",group.mean)}/4 · 점수화 항목 ${scoredResponses}개")
                     // Domain means are independent measurements; do not draw synthetic links between them.
                     ResponseRadar(group.signals)
-                    ReportSignalContrastNote(group, if (professional) record.professionalText else record.generalText)
+                    ReportSignalContrastNote(group, narrativeText)
                     Text(
                         "중심은 0, 바깥 테두리는 4입니다. 번호는 아래 영역 카드와 연결되며 다각형은 영역별 평균 응답값의 윤곽입니다.",
                         color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,
@@ -782,7 +782,7 @@ internal fun NeonReportDataVisual(record: ArchivedAssessmentReport, professional
                     Text("${group.metric} · ${group.meaning}",color=n.muted,fontSize=11.sp)
                     if(group.signals.size>=3) {
                         ResponseRadar(group.signals)
-                        ReportSignalContrastNote(group, if (professional) record.professionalText else record.generalText)
+                        ReportSignalContrastNote(group, narrativeText)
                         Text(
                             "중심은 0, 바깥 테두리는 4입니다. 번호는 아래 영역 카드와 연결되며 다각형은 영역별 평균 응답값의 윤곽입니다.",
                             color = n.muted, fontSize = 11.sp, lineHeight = 16.sp,

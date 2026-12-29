@@ -26331,3 +26331,41 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 앱 페이지 137 → 외상 전문. 대형 모듈: 130 독립 서사. 작은 모듈: Q5 회피·활동 선택 LOW 본문, `app/src/main/java/com/lovematchai/TrialNarrative130.kt` 안전 문장 반복 2회→1회. 본문은 유지되는 일상 조건을 찾는 내용으로 수정하고 공통 실제 위험 회피/강제 노출 금지 안내와 TR-00 게이트 그대로 보존.
 - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`에 TR-00 확인 LOW Q5의 주의 문장 1회 및 강제 노출 금지 보존 assertion 2개 추가. 정적 문장 확인 완료; 새 Android CI 대기. `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`, `docs/WORK_LOG.md`에 변경 및 검증 상태 기록. 그 외 운영·문항·채점·저장·광고·승인 샘플 불변, APK/실기기 미실시.
 - NEXT ACTION: 최신 SHA CI/실제 출력 감사(132~135 신규 조합 포함) → 119~135 질문별 실측 그래프/보강 설문 연결 → 일반 126항목 검수. 기존 리포트 정식 전환 금지.
+
+
+## 2026-12-30 05:23:55 KST — ChatGPT, 실제 21개 검사 신규 리포트 적용 및 137번 메뉴 폐기
+- 사용자 요청: 기존 리포트 영구 미사용, 실제 21개 검사로 신규 리포트 이전, 22번째 메뉴 제거. 과거 저장 데이터 보존.
+- 기준 commit `4c0b93546f17ab9c8e773162b2871adc914cc568`, CI #4786 / 52604222927 completed/success. 새 변경은 실제 HEAD의 CI 검증 대기.
+- 변경 내용: - 사용자 명시 승인: 기존 운영 리포트는 영구 미사용. 실제 21개 검사(114~116,118~135) 결과와 보관함의 일반/전문·본문 복사는 신규 근거 검증 경로만 사용한다. 기존 원본 응답과 저장 기록은 삭제하지 않으며 원본 미확인 시 재검사 안내만 표시한다. 기존 엔진의 스냅샷 필드/채점 호환 구현은 아직 남아 있으며 출력하지 않는다.
+- 137은 RETIRED, 공개/관리자 검사 허브 카드·진입 제거, 기존 저장된 화면 번호는 검사 허브로 이동. 참고 샘플 원문과 시험 회귀는 개발 자료로 유지하고 실제 본문에는 표시하지 않는다.
+- 전문 147항목 및 보강 설문 114/115/116/118, 측정 그래프와 광고 정책 유지. 일반 126항목은 검증된 신규 전문 생성기의 첫 답변을 사용한 1차 구성이며 독립 일반 서사 검수는 후속. 119~135 질문별 추가 그래프·제안 보강 문항 연결은 후속. 이전 시험 전용/기존 운영 유지 규칙보다 이 결정 우선.
+- 원래 문항·채점·보관 데이터·광고 정책 변경 금지. 새 검사 기록에는 이전 본문 문자열을 저장하지 않는다. APK 패키징·실기기 QA 없음. CI는 live HEAD 확인.
+
+- 정확한 변경 파일/결과 blob (레포 base 대비, WORK_LOG 자체는 이 항목 append בלבד):
+  - `app/src/main/java/com/lovematchai/ActiveAssessmentReports.kt` → `6a919f908d4175b31f19218895f7376ab24736a8`
+  - `app/src/main/java/com/lovematchai/AssessmentArchive.kt` → `9d28857be21ff96cbd56afaaec74da63a5df76b6`
+  - `app/src/main/java/com/lovematchai/NeonReportVisuals.kt` → `925c7d725c2f4d21f3ccafc6927b0dfbef1c48d8`
+  - `app/src/main/java/com/lovematchai/AssessmentReportTestMenu.kt` → `a094cba12b281c10bc946666c5bb0c4fd1f4e5de`
+  - `app/src/main/java/com/lovematchai/MoodActualProfessionalReport.kt` → `3d466bc53993035158b32e5efa488844bed74bcc`
+  - `app/src/main/java/com/lovematchai/DraftTrialNarrativePage.kt` → `d3d7696ff8e36eb7825944614b85ad04fabe036d`
+  - `app/src/main/java/com/lovematchai/Theme2Screens.kt` → `e9a7431dd1f7b544cc418d159588c000f81673e4`
+  - `app/src/main/java/com/lovematchai/MainActivity.kt` → `c8a8b82bb135f0dc2ec8b4528186dd7317e900df`
+  - `app/src/main/java/com/lovematchai/Theme2Design.kt` → `8e9c72f15e12c00486854bf6279deb0185343dd9`
+  - `app/src/test/java/com/lovematchai/AssessmentArchiveEvidenceTest.kt` → `53d023c3db9c6f1e930f72a9bf6c721b9d6022e6`
+  - `app/src/test/java/com/lovematchai/Theme2DesignIsolationTest.kt` → `18a18bc2a4a729b8cc74547a9251652fde737daa`
+  - `app/src/test/java/com/lovematchai/AssessmentVisibilityTest.kt` → `b18d8c003092a7eba716c0743449f46c8c7ba249`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `806a0f99f56be9563675e9e1641c9a7b828e10f7`
+  - `app/src/test/java/com/lovematchai/NbtiCuriosityProfessionalReportTest.kt` → `7e19d4aea5dd0e236291c1f11cae3ed94ef069fc`
+  - `app/src/test/java/com/lovematchai/AdhdCuriosityProfessionalReportTest.kt` → `6c255d49940ac84bf4ff8fd85e5850879baa953a`
+  - `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt` → `2ecb2cb389e7a816eb6e0b6e5e7099c1df72740c`
+  - `app/src/test/java/com/lovematchai/MoodCuriosityProfessionalReportTest.kt` → `60df8e694b057e0df9784fd7b1518d59af0d199c`
+  - `app/src/main/java/com/lovematchai/DraftAssessmentScreen.kt` → `a3f3f212e6425c60479d6b257730b451d0db07d4`
+  - `app/src/main/java/com/lovematchai/OneStageAssessment.kt` → `6d02a3b8e20f5c445e90156645386d2dc1fde8b4`
+  - `AI_WORK_RULES.md` → `192f6896f4c5ee84e79dc33febeceaedc1567429`
+  - `docs/MENU_USAGE_STATUS.md` → `64cfdae04accb77fef654f8b9b8bb4316b89c794`
+  - `docs/REPORT_DESIGN_RULES.md` → `31761704fce48b06258c36b7374cf4363fac5a96`
+  - `docs/MASTER_WORK_PLAN.md` → `a49c0fd5d5e03ea33d02bc8df6301713e0efef9f`
+  - `docs/APP_PAGE_MODULE_MAP.md` → `32006e1ef9399996865a1494415402bbd27b24ed`
+  - `docs/RESUME.md` → `8e2df92fa771af144993378fbd2813b4d339a1ac`
+  - `docs/CURRENT_WORK_STATE.md` → `eb96d383ad35a73b3df7d612b90eda93ceac641a`
+- 정적 확인: 21개 route 분기, 공용 UI/복사 경로, 137 허브 카드·일반 진입 제거 및 복구 처리, 기존 기록 스키마 보존, 17+4 회귀 추가. 새 CI/실기기/배포 검증 미완료.

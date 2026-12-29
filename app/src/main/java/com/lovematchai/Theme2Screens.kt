@@ -528,7 +528,7 @@ internal fun Theme2HomeScreen(
 }
 
 @Composable
-internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:AssessmentArchiveSession,isAdmin:Boolean,onAssessment:(Int)->Unit,onReportTest:()->Unit) {
+internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:AssessmentArchiveSession,isAdmin:Boolean,onAssessment:(Int)->Unit) {
     val n=NeonAssessmentDesign
     val categories=visibility.categories()
     val completed=remember(visibility,archive.records){assessmentCompletedRoutes(visibility,archive.records,BuildConfig.DEBUG)}
@@ -581,7 +581,6 @@ internal fun Theme2TestHubScreen(visibility: AssessmentVisibility,archive:Assess
             }
         }
         Text("자체 제작 자기이해 검사입니다. 표준화된 임상검사나 전문 진단을 대신하지 않으며, 결과는 참고 자료로 활용해 주세요.",color=n.muted,fontSize=11.sp,lineHeight=16.sp)
-        NeonMenuRow("테스트검사","21개 심리 영역의 호기심 질문 126개와 일반·전문 리포트","report_pro","열기 ›",onReportTest)
     }
 }
 

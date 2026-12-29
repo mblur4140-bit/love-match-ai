@@ -38,16 +38,16 @@ internal fun MoodActualProfessionalReport(report: ArchivedAssessmentReport, area
     NeonPanel(accent = n.cyan) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("우울감·기분 변화 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text("시험 출력 · 기존 검사일 $recordedDate · 당시 최근 2주 자기보고", color = n.cyan,
+            Text("기존 검사일 $recordedDate · 당시 최근 2주 자기보고", color = n.cyan,
                 fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
             if (actual == null) {
-                Text("현재 19문항과 일치하는 전체 원래 응답을 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 검사를 완료하면 이 전문 분석을 볼 수 있습니다.",
+                Text("현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 다시 검사하면 새 분석을 확인할 수 있습니다.",
                     color = n.muted, fontSize = 13.sp, lineHeight = 20.sp)
             } else {
                 if (actual.safety != MoodCuriosityProfessionalReport.Safety.NO) {
                     NeonPanel(accent = n.violet) {
                         Text("안전 확인이 먼저입니다", color = n.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        Text("기존 리포트의 안전 안내를 먼저 확인하세요. 지금 스스로 안전을 지키기 어렵다면 혼자 있지 말고 믿을 만한 사람에게 바로 알리고 즉시 응급 도움을 요청하세요.",
+                        Text("지금 스스로 안전을 지키기 어렵다면 혼자 있지 말고 믿을 만한 사람에게 바로 알리고 즉시 응급 도움을 요청하세요.",
                             color = n.ink, fontSize = 13.sp, lineHeight = 20.sp)
                     }
                 }
@@ -114,17 +114,12 @@ internal fun MoodActualProfessionalReport(report: ArchivedAssessmentReport, area
                         }
                     }
                 }
-                val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
                 actual.items.forEachIndexed { index, item ->
                     val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
                         ?: "전문가 소견 (자동 생성 종합 해석)"
-                    val length = item.paragraphs.sumOf { it.length }
-                    val sampleLength = goals.getOrNull(index)?.body?.let(CuriosityReportSamplePolicy::bodyLength)
                     NeonPanel(accent = n.cyan) {
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("${index+1}. $title", color = n.ink, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
-                                color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
                                 if (paragraphIndex == 0) TrialQuestionReferences(item.references)

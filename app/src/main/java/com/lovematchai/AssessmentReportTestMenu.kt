@@ -101,12 +101,8 @@ private fun CuriosityReportAreaPage(
                 signatureSeed = assessmentReportSignatureSeed(report))
             val professional = AssessmentReportTabs(connection = connection, resultId = report.id,
                 preview = false, accent = accent)
-            AssessmentReportContent(report, professional, area.questions.map { it.title }, showTrialQuestionReferences = true)
+            AssessmentReportContent(report, professional)
             if (professional) {
-                if (area.route == 114) NbtiActualProfessionalReport(report, area)
-                if (area.route == 115) AdhdActualProfessionalReport(report, area)
-                if (area.route == 118) MoodActualProfessionalReport(report, area)
-                if (area.route in DraftTrialNarratives.routes) DraftTrialNarrativePage(report, area)
                 ProfessionalSampleReportGoal(area)
             } else if (area.route == 114) {
                 NbtiSampleReportGoal()
@@ -198,7 +194,7 @@ private fun ProfessionalSampleReportGoal(area: CuriosityReportArea) {
 
 /** Trial result from the current user's verified saved NBTI answers; never persisted. */
 @Composable
-private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
+internal fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
     val n = NeonAssessmentDesign
     val baseline = remember(report) { AdhdCuriosityProfessionalReport.generate(report) }
     val questionCount = AdhdLifeContextBank.questions.size
@@ -214,10 +210,10 @@ private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area:
     NeonPanel(accent = n.cyan) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("ADHD 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text("시험 출력 · 30개 생활 응답을 근거로 한 자기이해 리포트", color = n.cyan,
+            Text("30개 생활 응답을 근거로 한 자기이해 리포트", color = n.cyan,
                 fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
             if (actual == null) {
-                Text("이 저장 결과에서 현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 ADHD 검사를 완료하면 개인화 시험 분석을 확인할 수 있습니다.",
+                Text("현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 다시 검사하면 새 분석을 확인할 수 있습니다.",
                     color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
             } else {
                 Text("기존 비율은 0~4 응답의 척도 내 위치입니다. ADHD 진단 확률이나 일반 인구 백분위가 아닙니다.",
@@ -255,18 +251,13 @@ private fun AdhdActualProfessionalReport(report: ArchivedAssessmentReport, area:
                     Text("추가 생활지표는 최근 3개월의 0~3 빈도 응답을 최대점 대비 비율로 나타냅니다. 각 지표에 유효 응답 3개가 필요하며 모름·해당 없음은 제외합니다. 높은 비율이 항상 어려움을 뜻하지 않습니다.",
                         color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
                 }
-                val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
                 actual.forEachIndexed { index, item ->
                     val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
                         ?: "전문가 소견 (자동 생성 종합 해석)"
-                    val length = item.paragraphs.sumOf { it.length }
-                    val sampleLength = goals.getOrNull(index)?.body?.let(CuriosityReportSamplePolicy::bodyLength)
                     NeonPanel(accent = n.cyan) {
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("${index + 1}. $title", color = n.ink, fontSize = 14.sp,
                                 lineHeight = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
-                                color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
                                 if (paragraphIndex == 0) { TrialQuestionReferences(item.references) }
@@ -297,10 +288,10 @@ internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentRepor
     NeonPanel(accent = n.cyan) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("사이코패스 성향 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text("시험 출력 · 35개 생활 응답을 근거로 한 자기이해 리포트", color = n.cyan,
+            Text("35개 생활 응답을 근거로 한 자기이해 리포트", color = n.cyan,
                 fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
             if (actual == null) {
-                Text("이 저장 결과에서 현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 사이코패스 성향 검사를 완료하면 개인화 시험 분석을 확인할 수 있습니다.",
+                Text("현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 다시 검사하면 새 분석을 확인할 수 있습니다.",
                     color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
             } else {
                 Text("기존 비율은 0~4 응답의 척도 내 위치입니다. 임상 진단 확률이나 일반 인구 백분위·위험도 수치가 아닙니다.",
@@ -338,18 +329,13 @@ internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentRepor
                     Text("추가 생활지표는 최근 3개월의 0~3 빈도 응답을 최대점 대비 비율로 나타냅니다. 각 지표에 유효 응답 3개가 필요하며 모름·해당 없음은 제외합니다. 높은 비율이 항상 어려움을 뜻하지 않습니다.",
                         color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
                 }
-                val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
                 actual.forEachIndexed { index, item ->
                     val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
                         ?: "전문가 소견 (자동 생성 종합 해석)"
-                    val length = item.paragraphs.sumOf { it.length }
-                    val sampleLength = goals.getOrNull(index)?.body?.let(CuriosityReportSamplePolicy::bodyLength)
                     NeonPanel(accent = n.cyan) {
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("${index + 1}. $title", color = n.ink, fontSize = 14.sp,
                                 lineHeight = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
-                                color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
                                 if (paragraphIndex == 0) { if (showQuestionReferences) TrialQuestionReferences(item.references) }
@@ -363,7 +349,7 @@ internal fun PsychopathyActualProfessionalReport(report: ArchivedAssessmentRepor
 }
 
 @Composable
-private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
+internal fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area: CuriosityReportArea) {
     val n = NeonAssessmentDesign
     val baseline = remember(report) { NbtiCuriosityProfessionalReport.generate(report) }
     val questionCount = NbtiLifeContextBank.questions.size
@@ -379,10 +365,10 @@ private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area:
     NeonPanel(accent = n.cyan) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("NBTI 실제 전문 분석", color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text("시험 출력 · 현재 보관 기록의 응답을 분석한 결과입니다. 아래 가상 참고 샘플과 항목별로 비교하세요.",
+            Text("현재 검사 기록의 응답을 분석한 결과입니다.",
                 color = n.cyan, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
             if (actual == null) {
-                Text("이 저장 결과에서 현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 기존 리포트는 유지되며, 현재 NBTI 검사를 완료하면 개인화 시험 분석을 확인할 수 있습니다.",
+                Text("현재 질문은행과 일치하는 원래 응답 전체를 확인할 수 없습니다. 다시 검사하면 새 분석을 확인할 수 있습니다.",
                     color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
             } else {
                 Text("비율은 -2~2의 실제 선호 평균을 0~100의 상대적 축 위치로 환산한 값이며 인구 백분위나 유형 확률이 아닙니다.",
@@ -420,18 +406,13 @@ private fun NbtiActualProfessionalReport(report: ArchivedAssessmentReport, area:
                     Text("생활 지표 비율은 ${questionCount}개 선택 보강 문항의 0~3 빈도 척도 위치입니다. 각 지표는 3개 유효 답이 있을 때만 계산하며, 타인이 평가한 점수나 진단 기준은 아닙니다.",
                         color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
                 }
-                val goals = CuriosityProfessionalReportGoals.forRoute(area.route)
                 actual.forEachIndexed { index, item ->
                     val title = item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
                         ?: "전문가 소견 (자동 생성 종합 해석)"
-                    val length = item.paragraphs.sumOf { it.length }
-                    val sampleLength = goals.getOrNull(index)?.body?.let(CuriosityReportSamplePolicy::bodyLength)
                     NeonPanel(accent = n.cyan) {
                         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("${index + 1}. $title", color = n.ink, fontSize = 14.sp,
                                 lineHeight = 20.sp, fontWeight = FontWeight.Bold)
-                            Text(CuriosityReportSamplePolicy.actualLabel(length, sampleLength, CuriosityReportSamplePolicy.professionalGuide(index)),
-                                color = n.cyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                             item.paragraphs.forEachIndexed { paragraphIndex, paragraph ->
                                 Text(paragraph, color = n.muted, fontSize = 13.sp, lineHeight = 21.sp)
                                 if (paragraphIndex == 0) { TrialQuestionReferences(item.references) }
@@ -475,7 +456,7 @@ private fun NbtiLifeContextSurvey(
             }
             when {
                 step < 0 -> {
-                    Text("선택 사항입니다. 보강 응답은 이 시험 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
+                    Text("선택 사항입니다. 보강 응답은 이 리포트 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
                         color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
                     NbtiLifeContextBank.blocks.forEach { block ->
                         val answered = (block.start until block.endExclusive).count { answers.containsKey(questions[it].id) }
@@ -558,7 +539,7 @@ private fun AdhdLifeContextSurvey(
             }
             when {
                 step < 0 -> {
-                    Text("선택 사항입니다. 최근 3개월의 생활 상황을 떠올려 답하세요. 보강 응답은 이 시험 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
+                    Text("선택 사항입니다. 최근 3개월의 생활 상황을 떠올려 답하세요. 보강 응답은 이 리포트 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
                         color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
                     AdhdLifeContextBank.blocks.forEach { block ->
                         val answered = (block.start until block.endExclusive).count { answers.containsKey(questions[it].id) }
@@ -641,7 +622,7 @@ private fun PsychopathyLifeContextSurvey(
             }
             when {
                 step < 0 -> {
-                    Text("선택 사항입니다. 최근 3개월의 생활 상황을 떠올려 답하세요. 보강 응답은 이 시험 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
+                    Text("선택 사항입니다. 최근 3개월의 생활 상황을 떠올려 답하세요. 보강 응답은 이 리포트 화면에서만 사용하며 나가면 사라집니다. 기존 검사 기록에는 저장하지 않습니다.",
                         color = n.muted, fontSize = 12.sp, lineHeight = 19.sp)
                     PsychopathyLifeContextBank.blocks.forEach { block ->
                         val answered = (block.start until block.endExclusive).count { answers.containsKey(questions[it].id) }

@@ -232,9 +232,9 @@ internal fun DraftAssessmentScreen(test:DraftTest?,isAdmin:Boolean,connection:Su
                     answered = result.answered, total = result.total,
                     preview = sample, sample = sample,
                     generalHeading = if (sample) "예시 결과" else "결과 요약",
-                    generalText = result.generalText,
+                    generalText = "", // New reports are generated from verified answerEvidence.
                     professionalHeading = "심층 해석",
-                    professionalText = result.professionalText,
+                    professionalText = "",
                     sections = result.domains.map { domain ->
                         archivedDraftReportSection(test.route, domain)
                     },

@@ -13,11 +13,12 @@ class AssessmentVisibilityTest {
         assertEquals(config.visible, config.categories().flatMap { it.second }.toSet())
         assertEquals(21, config.visible.map { AssessmentMenuCatalog.entry(it).route }.distinct().size)
     }
-    @Test fun reportEngineTestMenuContainsAll21AssessmentsAndReturnsToHub() {
+    @Test fun retiredReportNavigatorIsNotAnActiveRoute() {
         assertEquals(21, Theme2Routes.reportTestRoutes.size)
         assertEquals(Theme2Routes.assessmentRoutes.sorted(), Theme2Routes.reportTestRoutes)
         assertFalse(Theme2Routes.REPORT_TEST in Theme2Routes.assessmentRoutes)
-        assertTrue(Theme2Routes.REPORT_TEST in Theme2Routes.presentationOnly)
+        assertFalse(Theme2Routes.REPORT_TEST in Theme2Routes.presentationOnly)
+        assertEquals(Theme2Routes.assessmentRoutes, ActiveAssessmentReports.routes)
         assertEquals(Theme2Routes.TESTS, Theme2Routes.parent(Theme2Routes.REPORT_TEST))
         assertEquals(Theme2Routes.TESTS, Theme2Routes.bottomSelected(Theme2Routes.REPORT_TEST, listOf(Theme2Routes.TESTS)))
         assertTrue(Theme2Routes.hideBottom(Theme2Routes.REPORT_TEST))

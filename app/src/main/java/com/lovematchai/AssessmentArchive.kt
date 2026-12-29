@@ -407,152 +407,70 @@ internal fun reportDisplayParagraphs(route: Int, title: String, narrative: Strin
  * Builds only the readable report copy. Vector graphs, meters, icons and decorative UI
  * are intentionally excluded; all visible narrative and section text stays in order.
  */
-internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, professional: Boolean): String {
-    val heading = if (professional) record.professionalHeading else record.generalHeading
-    val narrative = if (professional) record.professionalText else record.generalText
-    val parts = mutableListOf<String>()
-    parts += record.title
-    if (heading.isNotBlank()) parts += heading
-    val psychopathyItems = if (professional && record.route == 116) {
-        PsychopathyCuriosityProfessionalReport.generate(record)
-    } else null
-    if (psychopathyItems != null) {
-        parts += "사이코패스 성향 실제 전문 분석"
-        psychopathyItems.forEach { item ->
-            parts += item.questionId?.let { CuriosityReportCatalog.question(it)?.title }
-                ?: "전문가 소견 (자동 생성 종합 해석)"
-            parts += item.paragraphs
-        }
-    } else {
-        parts += reportDisplayParagraphs(record.route, record.title, narrative)
-    }
-
-    parts += if (professional) "전문 영역별 해석" else "영역별 해석"
-    record.sections.forEach { section ->
-        parts += section.title
-        parts += section.commonLines.filter(String::isNotBlank)
-        val lines = if (professional) {
-            section.professionalLines.filterNot(::isRawAssessmentEvidenceLine)
-        } else section.generalLines
-        parts += lines.filter(String::isNotBlank)
-    }
-
-    if (professional && record.route != 116) {
-        val insights = ProfessionalReportInsightBuilder.build(record)
-        if (insights.isNotEmpty()) parts += "궁금했던 3가지, 내 결과로 답하기"
-        insights.forEach { insight ->
-            parts += "질문 ${insight.questionNumber}. ${insight.question}"
-            parts += "나의 검사 데이터로 읽는 심리적 특징"
-            parts += insight.personalAnswer
-            if (insight.evidenceNote.isNotBlank()) parts += insight.evidenceNote
-            insight.measures.forEach { measure ->
-                parts += "${measure.title}: ${measure.value}"
-                parts += measure.detail
-            }
-            if (insight.comparison.isNotBlank()) {
-                parts += "본인 내부 비교"
-                parts += insight.comparison
-            }
-            parts += "연구·전문 자료에 기반한 해설"
-            parts += insight.expertNote
-        }
-        val sources = ProfessionalReportExpertSources.forRoute(record.route)
-        if (sources.isNotEmpty()) {
-            parts += "전문 해설 참고 자료"
-            sources.forEach { source ->
-                parts += "${source.publisher} · ${source.title}"
-                parts += source.scopeNote
-            }
-        }
-    }
-
-    if (record.disclaimer.isNotBlank()) {
-        parts += "알아둘 점"
-        parts += record.disclaimer
-    }
-    return parts.map(String::trim).filter(String::isNotBlank).joinToString("\n\n")
-}
+internal fun assessmentReportPlainText(record: ArchivedAssessmentReport, professional: Boolean): String =
+    ActiveAssessmentReports.plainText(record, professional)
 
 @Composable
 internal fun AssessmentReportContent(
     record: ArchivedAssessmentReport,
-    professional: Boolean,
-    curiosityQuestions: List<String> = emptyList(),
-    showTrialQuestionReferences: Boolean = false
+    professional: Boolean
 ) {
     val n = NeonAssessmentDesign
     val context = LocalContext.current
     val accent = n.accent(record.art)
+    val area = CuriosityReportCatalog.area(record.route)
+    val items = remember(record, professional) { ActiveAssessmentReports.displayItems(record, professional) }
     NeonPanel(accent = accent) {
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            NeonVectorMedallion(if(professional) "report_pro" else "book",Modifier.size(43.dp),accent)
-            Text(if (professional) record.professionalHeading else record.generalHeading,
-                color = n.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold,modifier=Modifier.weight(1f))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NeonVectorMedallion(if (professional) "report_pro" else "book", Modifier.size(43.dp), accent)
+            Text(ActiveAssessmentReports.heading(record, professional), color = n.ink,
+                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
         }
     }
-    OutlinedButton(
-        onClick = {
+    if (ActiveAssessmentReports.requiresSafetyNotice(record)) {
+        NeonPanel(accent = n.violet) {
+            Text(ActiveAssessmentReports.safetyNotice, color = n.ink, fontSize = 13.sp, lineHeight = 20.sp)
+        }
+    }
+    if (items == null || area == null) {
+        NeonPanel(accent = accent) {
+            Text(ActiveAssessmentReports.unavailable, color = n.ink, fontSize = 14.sp, lineHeight = 22.sp)
+        }
+    } else {
+        OutlinedButton(onClick = {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText(
-                if (professional) "전문 리포트 본문" else "일반 리포트 본문",
+                if (professional) "전문 리포트 기본 본문" else "일반 리포트 본문",
                 assessmentReportPlainText(record, professional)
             ))
             Toast.makeText(context, "보고서 글자를 복사했습니다.", Toast.LENGTH_SHORT).show()
-        },
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text("본문 글자 복사")
-    }
-    val narrative = if(professional) record.professionalText else record.generalText
-    val psychopathyArea = if (professional && record.route == 116) CuriosityReportCatalog.area(116) else null
-    if (psychopathyArea != null) {
-        PsychopathyActualProfessionalReport(record, psychopathyArea, showTrialQuestionReferences)
-    } else {
-        reportDisplayParagraphs(record.route, record.title, narrative).forEachIndexed { index, paragraph ->
-            NeonReportNarrativeCard(index, paragraph, accent)
+        }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (professional && record.route in setOf(114, 115, 116, 118)) "기본 본문 복사 (추가 응답 제외)" else "본문 글자 복사")
         }
-    }
-    if (curiosityQuestions.isNotEmpty()) {
-        NeonReportSectionFrame(accent) {
-            Text("하나의 리포트에서 함께 살펴보는 질문", color = n.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            curiosityQuestions.forEachIndexed { index, question ->
-                Text("${index + 1}. ${question}", color = n.muted, fontSize = 13.sp, lineHeight = 20.sp)
+        // Preserve measured visual summaries; contrast descriptions use only the new narrative.
+        NeonReportDataVisual(record, professional, items.flatMap { it.paragraphs }.joinToString("\n\n"))
+        if (professional && !record.sample) {
+            when (record.route) {
+                114 -> NbtiActualProfessionalReport(record, area)
+                115 -> AdhdActualProfessionalReport(record, area)
+                116 -> PsychopathyActualProfessionalReport(record, area, showQuestionReferences = true)
+                118 -> MoodActualProfessionalReport(record, area)
+                else -> DraftTrialNarrativePage(record, area)
             }
-        }
-    }
-    NeonReportDataVisual(record, professional)
-    if (professional) NeonReportProfessionalQuestions(record, accent)
-    Text(if (record.preview) (if (professional) "응답 근거 · 질문별 선택" else "영역별 응답 요약") else "영역별 응답",
-        color = n.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-    record.sections.forEach { section ->
-        NeonReportSectionFrame(accent) {
-            NeonResponseMeter(section.title, section.answered, section.total, accent)
-            section.commonLines.forEach { Text(it, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp) }
-            val ordinalSignal = reportOrdinalSectionSignal(record, section)
-            if (reportShouldShowOrdinalMeterInSection(record, section)) {
-                ordinalSignal?.let { NeonOrdinalCategoryMeter(it, accent) }
-            } else if (reportShouldShowSectionSignalMeter(record, section, professional)) {
-                reportSectionSignal(record, section)?.let {
-                    NeonVectorMeter((it/4.0).toFloat(),accent,cells=16)
+        } else {
+            record.selectedContext?.let { Text("선택한 관계·역할: $it", color = n.muted, fontSize = 12.sp) }
+            items.forEachIndexed { index, item ->
+                NeonReportSectionFrame(accent) {
+                    Text("${index + 1}. ${item.title}", color = n.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    item.paragraphs.forEach { Text(it, color = n.ink, fontSize = 14.sp, lineHeight = 22.sp) }
+                    if (professional) TrialQuestionReferences(item.references)
                 }
             }
-            val reportLines = if (professional) {
-                section.professionalLines.filterNot(::isRawAssessmentEvidenceLine)
-            } else section.generalLines
-            reportLines.forEach { line ->
-                if (record.preview && professional) HorizontalDivider(color = n.outline)
-                Text(line, color = if (record.preview && professional) n.ink else n.muted, fontSize = 14.sp, lineHeight = 22.sp)
-            }
         }
     }
-    NeonPanel {
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            NeonSymbol("notice",Modifier.size(24.dp),tint=n.muted)
-            Text("알아둘 점",color=n.ink,fontSize=13.sp,fontWeight=FontWeight.Bold)
-        }
-        if (record.disclaimer.isNotBlank()) {
-            Text(record.disclaimer, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
-        }
+    if (record.disclaimer.isNotBlank()) NeonPanel {
+        Text("알아둘 점", color = n.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(record.disclaimer, color = n.muted, fontSize = 12.sp, lineHeight = 18.sp)
     }
 }
 
@@ -568,11 +486,9 @@ internal fun AssessmentArchiveScreen(
     onCompare: () -> Unit,
     legacyContent: @Composable () -> Unit
 ) {
-    if (!Theme2Design.active) { legacyContent(); return }
     val n = NeonAssessmentDesign
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedKind by rememberSaveable { mutableStateOf(ArchiveReportKind.GENERAL.name) }
-    var legacy by rememberSaveable { mutableStateOf(false) }
     var showDashboard by rememberSaveable { mutableStateOf(true) }
     var query by rememberSaveable { mutableStateOf("") }
     var filterIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -581,9 +497,8 @@ internal fun AssessmentArchiveScreen(
     val canPreviewSample = DraftAssessmentBank.canPreviewSample(isAdmin, BuildConfig.DEBUG)
     val visible = session.records.filter { (!it.preview && !it.sample) || canPreviewSample }
     val chosen = visible.firstOrNull { it.id == selectedId }
-    fun backToGrid() { selectedId = null; legacy = false }
-    Theme2InterceptBack(legacy || selectedId != null) { backToGrid() }
-    if (legacy) { legacyContent(); return }
+    fun backToGrid() { selectedId = null }
+    Theme2InterceptBack(selectedId != null) { backToGrid() }
     if (selectedId != null && chosen == null && session.loading) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = n.cyan) }
         return
@@ -692,17 +607,7 @@ internal fun AssessmentArchiveScreen(
                 }
             }
         }
-        if(query.isBlank() && filter==ArchiveKindFilter.ALL) item {
-            Card(onClick = { legacy = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp),
-                shape = RoundedCornerShape(15.dp), colors = CardDefaults.cardColors(containerColor = n.surface),
-                border = BorderStroke(1.dp, n.outline)) {
-                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    NeonSymbol("book", Modifier.size(30.dp))
-                    Text("기존 검사 기록", color = n.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    Text("이전 CORE DNA·관계별 기록", color = n.muted, fontSize = 11.sp)
-                }
-            }
-        }
+
     }
 }
 

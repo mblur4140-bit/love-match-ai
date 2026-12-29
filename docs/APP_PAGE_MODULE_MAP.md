@@ -8,6 +8,14 @@ Append entries only; never overwrite or delete prior history. Record each later 
 Every newly created file MUST carry the App page header using that file format's valid native comment/header syntax. For formats that do not safely support comments or embedded metadata (for example strict JSON), do not invalidate the file: record the App page association in the nearest governing manifest, metadata file, or WORK_LOG entry. Binary assets and generated binaries must be tracked through their owning manifest/map and WORK_LOG rather than modified to inject text. The header contains only the App page field; do not add large-module or submodule fields to the header.
 App page: For every app UI change, identify the actual app page affected; for shared or non-UI work, use N/A with a brief reason.
 -->
+
+## 2026-12-30 05:23:55 KST — 사용자 확정: 실제 21개 검사 신규 리포트 전환 및 137 폐기
+- 사용자 명시 승인: 기존 운영 리포트는 영구 미사용. 실제 21개 검사(114~116,118~135) 결과와 보관함의 일반/전문·본문 복사는 신규 근거 검증 경로만 사용한다. 기존 원본 응답과 저장 기록은 삭제하지 않으며 원본 미확인 시 재검사 안내만 표시한다. 기존 엔진의 스냅샷 필드/채점 호환 구현은 아직 남아 있으며 출력하지 않는다.
+- 137은 RETIRED, 공개/관리자 검사 허브 카드·진입 제거, 기존 저장된 화면 번호는 검사 허브로 이동. 참고 샘플 원문과 시험 회귀는 개발 자료로 유지하고 실제 본문에는 표시하지 않는다.
+- 전문 147항목 및 보강 설문 114/115/116/118, 측정 그래프와 광고 정책 유지. 일반 126항목은 검증된 신규 전문 생성기의 첫 답변을 사용한 1차 구성이며 독립 일반 서사 검수는 후속. 119~135 질문별 추가 그래프·제안 보강 문항 연결은 후속. 이전 시험 전용/기존 운영 유지 규칙보다 이 결정 우선.
+- 원래 문항·채점·보관 데이터·광고 정책 변경 금지. 새 검사 기록에는 이전 본문 문자열을 저장하지 않는다. APK 패키징·실기기 QA 없음. CI는 live HEAD 확인.
+
+
 # 앱 페이지·기능 모듈 추적 지도
 
 ## 현재 작업 대상 상태표

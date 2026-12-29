@@ -41,6 +41,17 @@ class PsychopathyCuriosityProfessionalReportTest {
         return PsychopathyLifeContextBank.questions.filter { it.facet in byFacet }
             .associate { it.id to byFacet.getValue(it.facet) }
     }
+    @Test fun productionGeneralAndProfessionalUseOnlyNewVerifiedNarratives() {
+        val record = archive(profile()).copy(generalText = "OBSOLETE_GENERAL", professionalText = "OBSOLETE_PRO")
+        val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+        val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+        assertEquals(6, general.size)
+        assertEquals(7, professional.size)
+        assertEquals(professional.take(6).map { it.paragraphs.take(1) }, general.map { it.paragraphs })
+        assertTrue(!assessmentReportPlainText(record, false).contains("OBSOLETE_"))
+        assertTrue(!assessmentReportPlainText(record, true).contains("OBSOLETE_"))
+    }
+
     @Test fun originalArchiveIsVerifiedAndSevenQuestionsUseActualResponseSignals() {
         assertEquals(35, bank.size)
         val rows = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(archive(profile())))
@@ -256,7 +267,7 @@ class PsychopathyCuriosityProfessionalReportTest {
         val expected = requireNotNull(PsychopathyCuriosityProfessionalReport.generate(report))
         val copied = assessmentReportPlainText(report, professional = true)
 
-        assertTrue(copied.contains("사이코패스 성향 실제 전문 분석"))
+        assertTrue(copied.contains(ActiveAssessmentReports.heading(report, true)))
         expected.forEachIndexed { index, item ->
             assertTrue("missing discovery report item ${index + 1}", item.paragraphs.all(copied::contains))
         }
