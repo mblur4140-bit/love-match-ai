@@ -390,6 +390,8 @@ class DraftTrialNarrativeStructureTest {
         val stressSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(stress, "HIGH")))
         assertTrue(stressSections[0].evidenceIds.containsAll(listOf("STR-07", "STR-17")))
         assertTrue(stressSections[3].evidenceIds.contains("STR-08"))
+        assertTrue(stressSections[4].evidenceIds.containsAll(listOf("STR-03", "STR-05")))
+        assertTrue(stressSections[4].paragraphs.joinToString(" ").contains("갑작스러운 일정 변화로 계획을 다시 세워야 할 때"))
 
         val burnout = DraftAssessmentBank.tests.single { it.route == 125 }
         val burnoutSections = requireNotNull(DraftTrialNarratives.generate(profileFixture(burnout, "HIGH")))
