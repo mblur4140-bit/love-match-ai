@@ -112,7 +112,7 @@ internal object PsychopathyLifeContextNarrative {
             ) + scenes + original.paragraphs.last())
         }
         revise(1, e.withMetricOrNull(listOf(Facet.RESONANCE, Facet.CARE), resonance),
-            "예를 들어 힘들어하는 사람의 이야기에 함께 슬퍼하는 것과 그 사람이 필요로 하는 도움을 묻고 행동하는 것은 다릅니다. 자신의 감정 반응과 상대에게 준 실제 도움을 분리해 돌아볼 수 있습니다.")
+            "가까운 친구가 이별 이야기를 꺼냈을 때, 마음이 똑같이 가라앉지 않더라도 식사를 챙기거나 필요한 연락을 함께 정리해 줄 수 있습니다. 지금은 이야기를 들어 주는 편이 좋은지, 해결 방법을 함께 찾는 편이 좋은지 묻는 행동은 감정의 크기와 별개로 상대를 배려하는 방식입니다.")
         revise(2, e.withMetricOrNull(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR, Facet.REPEAT),
             e.combine(remorse, repair)))
         revise(3, e.withMetricOrNull(listOf(Facet.GAIN, Facet.UNFAIR, Facet.CONSENT, Facet.FAIRNESS),
@@ -129,7 +129,7 @@ internal object PsychopathyLifeContextNarrative {
         }
         val q1extra = when {
             e.low(Facet.RESONANCE) && e.high(Facet.CARE) && e.high(Facet.RESPONSIBILITY) ->
-                "일상에서는 정서 함께 느끼기는 드물지만 배려 행동과 책임 인정은 자주 나타납니다. 감정 체감과 상대에게 주는 실제 영향을 하나의 성격 이름으로 묶기보다 구분하는 것이 이 결과의 핵심입니다."
+                "가까운 가족이 힘든 일을 털어놓을 때 같은 감정에 깊이 잠기지 않더라도 필요한 일을 묻고 도울 수 있고, 공동 생활에서 자신의 몫이 부족했다는 사실을 알게 되면 미안함의 크기와 별개로 빠진 일을 채우는 방식으로 책임을 보일 수 있습니다. 감정 체감과 책임 행동을 구분하는 것이 이 결과의 핵심입니다."
             e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) ->
                 "상대가 부당한 부담을 지는 것을 알면서도 선택을 유지한 경험이 자주 나타나고 선택권 존중 행동은 드물게 나타납니다. 이 조합은 실제 공동 결정에서 상대의 의사와 부담을 확인하고 필요한 수정을 살펴볼 중요한 이유입니다."
             else -> null
@@ -144,7 +144,7 @@ internal object PsychopathyLifeContextNarrative {
             // Cross-topic findings, only where evidence exists in all mentioned facets.
             if (e.low(Facet.REMORSE) && e.high(Facet.RESPONSIBILITY) && e.high(Facet.REPAIR)) {
                 add(e.withMetric(listOf(Facet.REMORSE, Facet.RESPONSIBILITY, Facet.REPAIR),
-                    "미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 감정과 책임 행동은 별개입니다."))
+                    "미안함은 적어도 책임 인정과 피해 수습은 자주 나타납니다. 공동 작업에서 일정에 차질을 만든 뒤 오래 자책하지 않더라도, 밀린 일을 맡아 처리하고 새 마감 시간을 합의하는 식으로 책임을 행동으로 보여 줄 수 있습니다. 감정의 크기와 수습 행동은 별개입니다."))
             }
             if (e.high(Facet.UNFAIR) && e.low(Facet.CONSENT) && e.low(Facet.REPAIR)) {
                 add(e.withMetric(listOf(Facet.UNFAIR, Facet.CONSENT, Facet.REPAIR),
