@@ -25550,3 +25550,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 소스·테스트 커밋 `63159f0eb1d314f41eb215ec888df9d226957a07` CI run 52430107706 completed/success, `:app:testDebugUnitTest` success, BUILD SUCCESSFUL 1m41s. LIFE_V1 7항목 재추출: Q1 722자, Q2 352자, Q3 466자, Q4 433자, Q5 433자, Q6 364자, Q7 456자. Q3~Q6의 중복 보강 문장 제거 확인, 기존 기본 장면·측정 경계 유지. 이전 LIFE_V1 25개 문단에서 21개 문단으로 감소. ACTUAL 감사 마커 18개는 직전 run 52429321731과 base64 출력 전량 동일. 승인 샘플 파일 SHA는 기준/현재 모두 `31db28809e76975dd02a999bb5e9e58ed1ef70c8`로 동일.
 - 기준 커밋: `8524db9b722405e10316856f445985edffe5b26a`; 소스·테스트 검증 대상: `63159f0eb1d314f41eb215ec888df9d226957a07`; source CI run 52430107706 success. 이 검증 기록 전용 커밋의 CI run 52430196956도 completed/success, BUILD SUCCESSFUL 1m45s.
 - 검증 상태: 소스·테스트 및 기록 전용 커밋 CI 모두 성공. APK 패키징·실기기 검증 없음.
+
+
+## 2026-12-29 11:15 KST — 사이코패스 Q7 부당한 부담 교차 해석 방향 오류 수정
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트 7번 종합 소견.
+- 사용자 요청/이유: 승인된 참고 샘플과 LIFE_V1 실제 출력 7항목을 재검수하던 중, 상대의 부당한 부담을 알면서 선택을 유지하는 경험이 높고 선택권 존중·피해 수습이 낮은 조건에서 종합 소견이 반대 방향으로 설명되는 의미 오류를 발견.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: 해당 조건의 Q7 문장을 실제 측정 방향과 일치하도록 수정하고, 부당한 부담·낮은 선택권 존중·낮은 피해 수습의 조합을 직접 검증하는 테스트 및 반대 방향에서 문장이 나타나지 않는 테스트 추가. 점수·지표·분기 조건·질문·샘플 원문·운영 리포트 불변.
+- 기준 커밋: 소스 `28136b9dcde646d402a05c426bb9ffdc5f45ce01`; 테스트 `655a25887c02d0896b5b694b953697927fd2af4a`.
+- 검증 상태: 수정 후 CI 실행 및 최신 LIFE_V1 재추출 대기. APK 패키징·실기기 검증 없음.
