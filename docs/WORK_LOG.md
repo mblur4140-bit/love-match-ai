@@ -25904,3 +25904,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI 52568027930에서 기존 712개 테스트에 더해 신규 파일 facade `DraftTrialNarrativeStructureTestKt`의 JUnit `initializationError`가 확인됨. 원인은 신규 감사 헬퍼와 테스트가 원래 테스트 클래스 닫는 괄호 뒤에 추가되어 top-level 함수가 된 것.
 - 변경 내용: 기존 클래스 닫는 괄호 위치를 옮겨 합성 프로필 헬퍼·감사 테스트를 기존 `DraftTrialNarrativeStructureTest` 클래스 안에 포함하고 마지막 클래스 괄호를 복원. 테스트를 삭제하거나 약화하지 않음.
 - 검증 상태: 코드 경계 수정 완료, 후속 CI에서 전체 단위 테스트 및 감사 태그 확인 대기.
+
+
+## 2026-12-30T01:57:19 KST — 137 불안·강박·사회적 긴장 전문 서사 실제 출력 개선
+- 작업자 ChatGPT. 사용자 요청: 119부터 실제 생성 원문을 검수하고 생활 맥락·근거 중심으로 보강.
+- 앱 페이지 137, 대형 모듈 독립 전문 서사, 작은 모듈 `TrialNarrative119.kt`, `TrialNarrative120.kt`, `TrialNarrative121.kt`.
+- 기준 HEAD `4e6b47e231b7b77423b47bb7de29ed399f1f0c2f`. 변경 경로: `app/src/main/java/com/lovematchai/TrialNarrative119.kt`, `app/src/main/java/com/lovematchai/TrialNarrative120.kt`, `app/src/main/java/com/lovematchai/TrialNarrative121.kt` 및 `docs/WORK_LOG.md`.
+- 변경 내용: 실제 합성 HIGH/LOW/MIXED 생성 출력에서 문장 분량이 각 주제 약 120~240자 수준으로 권장 분량보다 짧고, '응답/질문/이번 검사'를 되짚는 메타 표현이 포함된 점을 확인했다. 119 불안은 걱정-집중-행동 제한-기다림-재확인 관계, 120 강박은 생각/행동/완료감/생활시간 구분, 121 사회적 긴장은 만남 전·중·후와 회피/회복 구분을 중심으로 각 7항목의 HIGH/LOW/MIXED 서사를 독립 확장했다. 실제로 측정하지 않은 내용은 단정하지 않고 별도 생활 확인 후보 또는 해석 한계로 유지.
+- 검증 상태: 수정 소스와 기존 감사 테스트 유지. 정확 결과 SHA CI 및 출력 길이·분기 재검수 대기. 기존 운영 리포트·채점·저장·광고·NBTI/ADHD 승인 자료 불변. APK 미빌드.
