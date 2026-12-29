@@ -26189,3 +26189,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 code/test HEAD `0c9a05125f0acde1df1b121a9180ac4d610c8840`; 문서 commit `83332fd43f577ebd962711e107d2526d5e5dd5a8`.
 - 변경 경로: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md`. 122/126/127 변경 근거, #4747 진행 상태, 다음 검수 대상 129/131/134를 append-only 기록했다.
 - 앱 소스·테스트 추가 변경 없음. 정확한 diff: 세 문서에 2026-12-30 03:11 KST 최신 재개 포인터 추가.
+
+
+## 2026-12-30 03:15 KST — 129·131·134 한계 표현의 생활 맥락 직접화 (ChatGPT)
+- 기준 code/test HEAD `803ae920dd8b0494c836e30682f213641e3b6ef4`; 변경 commit `7c7e068f6574b7d6d6aa934cff91695b54ffad58` (parent `803ae92`).
+- 실제 출력 근거: #4747 / run `52582816163`의 119~135 HIGH/LOW/MIXED 1,184문단을 확인했다. 122/126/127의 이전 측정 메타 표현은 0건, placeholder 0건이었다.
+- 변경 경로: `TrialNarrative129.kt`에서 건강 걱정과 실제 신체 증상을 구분하고 새롭거나 심한 증상은 의료진에게 확인하도록 설명; `TrialNarrative131.kt`에서 기분 저하 시기와 수면 욕구를 활력 변화 및 생활 영향 맥락으로 직접 설명; `TrialNarrative134.kt`에서 공감 후 정서적 잔여감과 회복 자원을 구분하고 지속 시간·일상 영향으로 서술. `DraftTrialNarrativeStructureTest.kt`에 129/131/134 HIGH/LOW/MIXED 메타 문구 금지 및 직접 설명 회귀 테스트 추가.
+- CI: 직전 code/test HEAD `0c9a051`의 #4747 / run `52582816163` completed/success. 새 HEAD `7c7e068`의 CI는 기록 시점 아직 조회되지 않아 검증 대기.
+- 문항·선택지·점수·채점·저장·광고 로직 변경 없음. NBTI/ADHD 승인 자료·샘플과 기존 운영 리포트 불변. APK·실기기 검증 미실시.
