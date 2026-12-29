@@ -26105,3 +26105,12 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 실제 119 HIGH 출력 로그를 확인한 결과 해당 문구는 Q1 관찰 문단에 있고 SUMMARY 본문은 “걱정이 머무는 시간뿐 아니라”로 시작하는 별도 통찰을 담고 있었다. Q1과 SUMMARY 관찰 문단은 서로 달랐으며 중복 방지 assertion은 통과했다.
 - 수정: `anxietySummaryDoesNotRepeatQ1CautionVerbatim`의 SUMMARY 본문 확인 문구를 실제 SUMMARY 서사의 고유 문구 “걱정이 머무는 시간뿐 아니라”로 교체했다. 리포트 소스나 생성 로직은 변경하지 않았다.
 - test commit `773777f0ef1683667b8bfd8f510688c592f31afa`. 해당 SHA의 CI run은 기록 시점에 조회되지 않아 재검증 대기. APK 미빌드.
+
+
+## 2026-12-30 — 120·121 혼합형 종합 소견의 중복 주의 문장 제거 (ChatGPT)
+- 이전 CI 로그의 119~135 HIGH/LOW/MIXED 출력 1,183개 문단을 검사해 `undefined` placeholder는 발견하지 않았고, 정확히 같은 문장이 본문 마지막과 별도 주의 문단에 반복되는 사례 2건을 찾았다: 120/MIXED와 121/MIXED.
+- `TrialNarrative120.kt`: 반복·강박 행동의 부담을 다루는 본문 마지막 문장을, 불편함이 생겼을 때 다른 행동으로 전환할 조건을 살피는 안내로 교체했다. 전문 평가 안내는 별도 관찰 문단에 유지했다.
+- `TrialNarrative121.kt`: 사회불안 혼합형 종합 본문 마지막 문장을, 불안의 크기와 실제 원하는 활동 여부를 구분하는 자기점검 안내로 교체했다. 전문가 상담 안내는 별도 관찰 문단에 유지했다.
+- `DraftTrialNarrativeStructureTest.kt`: 120·121 MIXED 실제 생성 결과에서 SUMMARY 본문 마지막 문장과 추가 주의 문장이 중복되지 않는 회귀 테스트를 추가했다.
+- commits: 120 source `caffe38c8df0f9aa2e6512ca3ee0c793023cdec9`; 121 source `0f39cec7a8381d92cdc06ef0f6ee7db53451fd15`; test `b9918bd1fd8dc4e3816c65e7f20902bfcf728ccd`.
+- 검증: 이전 테스트 보정 commit `773777f`의 CI #4706 / run `52575239223`은 기록 시점 진행 중이다. 위 120·121 변경 및 신규 테스트는 그 run 이후이므로 별도 CI 결과 대기. APK 미빌드.
