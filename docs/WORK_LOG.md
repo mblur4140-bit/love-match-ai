@@ -26506,3 +26506,9 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt` → `73ccaf17a814d053d8817dbcb76c7e53b9c31a3b`
   - `docs/RESUME.md` → `0cc4d01c0b7218166c2045726ea2a8432f8b5b82`
   - `docs/CURRENT_WORK_STATE.md` → `1bd4b7148254be67e9701bf9ce74834f6f0a0e64`
+
+
+## 2026-12-30 06:30:03 KST — 직접 답변 재검수 기존 회귀 문구 보존
+- 기준 `8757fdc40a6e9019a59654018329f003d21a1c80` (CI #4794 / 52617730778 진행 중). NBTI Q3의 타인 평가와 자기 평가 범위 구분 및 우울 Q6 부분 추가 지표 비교 불가 문구가 기존 의미 검증의 정확 일치 표현과 어긋난 점을 사전 검토에서 발견. 새 직접 답변을 유지하며 필요한 표현만 자연스럽게 복원. 기존 테스트 변경 없음, 새 CI 대기.
+  - `app/src/main/java/com/lovematchai/NbtiCuriosityProfessionalReport.kt` → `ee842f422ba5902130d5815c5c13d3ac653879d9`
+  - `app/src/main/java/com/lovematchai/MoodCuriosityProfessionalReport.kt` → `39d05157b8389be98690be6457d15d8961671e7c`

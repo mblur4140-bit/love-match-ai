@@ -166,7 +166,7 @@ internal object MoodCuriosityProfessionalReport {
             lonely?.low == true && relief?.high == true -> "외로움은 드물었고 교류 후 마음이 편해지는 경험은 자주 나타났습니다. 관계 안에서 편안함을 얻는 장면이 확인됩니다."
             lonely?.low == true && relief?.low == true -> "외로움과 교류 뒤 편안해진 경험 모두 드물었습니다. 만남이 적었는지, 혼자 있는 시간이 편했는지는 해당 응답만으로 단정하지 않습니다."
             lonely != null && relief != null -> "외로움과 교류 뒤 편안함은 ${evidence(lonely, relief)}입니다. 두 경험이 뚜렷하게 엇갈리는 조합은 아닙니다."
-            lonely != null || relief != null -> "확인된 경험은 ${evidence(lonely, relief)}입니다. ${if (lonely == null) "외로움을 느낀 빈도는" else "교류 뒤 마음이 편해진 빈도는"} 아직 알 수 없습니다."
+            lonely != null || relief != null -> "확인된 경험은 ${evidence(lonely, relief)}입니다. ${if (lonely == null) "외로움을 느낀 빈도는" else "교류 뒤 마음이 편해진 빈도는"} 아직 알 수 없어 두 경험을 비교할 자료는 아직 충분하지 않습니다."
             else -> "연락이나 만남을 미루고 싶었던 날은 ${freq(10)}, 함께 있는 시간이 부담스럽거나 말수가 줄었던 날은 ${freq(19)}, 기분 저하는 ${freq(1)}이었습니다. 만남이 부담스럽다는 말과 외로움은 같은 뜻이 아닙니다. 기본 문항은 외로움을 직접 측정하지 않았습니다."
         }
         val q6Scene = when {
