@@ -426,8 +426,10 @@ class DraftTrialNarrativeStructureTest {
         val bipolarIds = multi.questions.map { it.id }.filter { it.startsWith("BIP-") }.toSet()
         val bipolarMissing = bipolarIds - bipolar.flatMap { it.evidenceIds }.toSet()
         assertTrue("BIP unmapped question IDs: $bipolarMissing", bipolarMissing.isEmpty())
-        val bpd = TrialNarrative132.generate(evidence)
-        val bpdIds = multi.questions.map { it.id }.filter { it.startsWith("BPD-") }.toSet()
+        val bpdTest = DraftAssessmentBank.tests.single { it.route == 132 }
+        val bpdEvidence = requireNotNull(DraftTrialEvidence.read(profileFixture(bpdTest, "HIGH")))
+        val bpd = TrialNarrative132.generate(bpdEvidence)
+        val bpdIds = bpdTest.questions.map { it.id }.filter { it.startsWith("BPD-") }.toSet()
         val bpdMissing = bpdIds - bpd.flatMap { it.evidenceIds }.toSet()
         assertTrue("BPD unmapped question IDs: $bpdMissing", bpdMissing.isEmpty())
     }
