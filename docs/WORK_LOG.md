@@ -25560,3 +25560,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: 해당 조건의 Q7 문장을 실제 측정 방향과 일치하도록 수정하고, 부당한 부담·낮은 선택권 존중·낮은 피해 수습의 조합을 직접 검증하는 테스트 및 반대 방향에서 문장이 나타나지 않는 테스트 추가. 점수·지표·분기 조건·질문·샘플 원문·운영 리포트 불변.
 - 기준 커밋: 소스 `28136b9dcde646d402a05c426bb9ffdc5f45ce01`; 테스트 `655a25887c02d0896b5b694b953697927fd2af4a`.
 - 검증 상태: 수정 후 CI 실행 및 최신 LIFE_V1 재추출 대기. APK 패키징·실기기 검증 없음.
+
+
+## 2026-12-29 12:13:32 KST — 사이코패스 전문 리포트 생활영역 사례 구체화 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 7항목 생활 맥락 서술; 작은 모듈: `PsychopathyCuriosityProfessionalReport`, `PsychopathyLifeContextNarrative.enrich`, `PsychopathyCuriosityProfessionalReportTest`.
+- 사용자 요청/이유: NBTI·ADHD 전문 리포트는 읽기 전용 참고로만 열람하고, 생활영역의 구체적 사례를 들어 해석하는 서술 방식을 승인된 사이코패스 전문 리포트에 적용.
+- 변경 파일: `app/src/main/java/com/lovematchai/PsychopathyCuriosityProfessionalReport.kt`, `app/src/main/java/com/lovematchai/PsychopathyLifeContextNarrative.kt`, `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q1~Q7의 생활 장면을 가족·친구 관계, 공동 작업 일정, 여행 경비와 역할 분담, 약속 변경, 회의 중 동료 반응 등 구체적 상황으로 보강. 감정 체감과 도움 행동, 미안함과 책임·수습, 자기 이익과 공정성, 관점 추측과 직접 확인을 서로 다른 행동으로 설명. 새 장면 회귀 assertion 추가. NBTI·ADHD 소스/테스트/샘플, 사이코패스 승인 샘플 원문, 질문·점수·지표·조건 및 운영 리포트는 변경하지 않음.
+- 기준 커밋: `e2c76d4187f825d6296bd829d6673cebda84a1f4`; 결과 커밋: `1697758fd192e0b47cc12ce8792ccacff68908b2`.
+- 검증 상태: 세 파일의 변경 및 회귀 assertion 반영, 브랜치 HEAD 확인. 해당 SHA의 GitHub Actions 단위 테스트 CI 결과 확인 대기. APK·실기기 검증 없음.
