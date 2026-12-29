@@ -137,7 +137,7 @@ class DraftTrialNarrativeStructureTest {
         val forbidden = listOf(
             "응답", "답변", "문항", "자기보고", "보고되었습니다", "보고했습니다",
             "보고된", "기록되어", "기록된 역할", "이번 기록", "기록에서",
-            "별도 맥락 질문", "현재 지표", "이 검사는", "이번 결과",
+            "별도 맥락 질문", "현재 지표", "이 검사는", "검사에서", "이번 결과",
             "선택한 방법", "표시되었습니다", "표시되어", "시험판", "이 결과만으로", "이 결과가", "이 결과는", "이 내용만으로"
         )
         for (route in 119..135) {
@@ -153,6 +153,29 @@ class DraftTrialNarrativeStructureTest {
                         text.contains(phrase))
                 }
             }
+        }
+    }
+
+
+    @Test fun foodAndRelationshipLimitsAvoidTestProcessLanguage() {
+        for (profile in listOf("HIGH", "LOW", "MIXED")) {
+            val eating = DraftAssessmentBank.tests.single { it.route == 128 }
+            val foodText = requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(eating, profile, positiveSafety = true)))
+                .flatMap { it.paragraphs }.joinToString("\n")
+            assertTrue("profile=$profile must explain flexible food needs",
+                foodText.contains("식사의 양과 속도는 몸의 신호와 건강 상태, 식사 환경에 따라 달라질 수 있습니다."))
+            assertFalse("profile=$profile must not mention the test process",
+                foodText.contains("검사에서"))
+
+            val relationship = DraftAssessmentBank.tests.single { it.route == 132 }
+            val relationshipText = requireNotNull(DraftTrialNarratives.generate(
+                profileFixture(relationship, profile)))
+                .flatMap { it.paragraphs }.joinToString("\n")
+            assertTrue("profile=$profile must avoid inferring another person's intent",
+                relationshipText.contains("상대가 관계를 어떻게 생각하는지는 추측만으로 알 수 없습니다."))
+            assertFalse("profile=$profile must not mention the test process",
+                relationshipText.contains("이번 검사에서"))
         }
     }
 
