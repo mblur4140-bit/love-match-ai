@@ -150,6 +150,24 @@ class DraftTrialNarrativeStructureTest {
         assertFalse(uncertain.contains(traumaSpecific))
     }
 
+    @Test fun bipolarNarrativeKeepsDurationCooccurrenceAndLowMoodContextSeparate() {
+        val bipolar = DraftAssessmentBank.tests.single { it.route == 131 }
+        val report = profileFixture(bipolar, "HIGH", contextOverrides = mapOf(
+            "BIP-13" to "2~3일",
+            "BIP-16" to "그런 시기가 있었다",
+            "BIP-17" to "각 변화가 서로 다른 시기에 나타났다",
+            "BIP-24" to "일주일 이상"
+        ))
+        val summary = requireNotNull(DraftTrialNarratives.generate(report)).last()
+            .paragraphs.last()
+
+        assertTrue(summary.contains("가장 길게 이어진 변화 시기은 며칠 단위로 기록되어 있습니다."))
+        assertTrue(summary.contains("주변에서도 알아차릴 만큼 이어진 상태의 기간은 일주일을 넘는 기간으로 기록되어 있습니다."))
+        assertTrue(summary.contains("각 변화가 서로 다른 시기에 나타났다고 기록되어"))
+        assertTrue(summary.contains("상승 시기와는 별개로 기분·에너지가 낮아져 일상에 영향을 준 시기가 있었다고 기록되어 있습니다"))
+        assertTrue(summary.contains("이 정보는 별도 맥락이며 상승 관련 점수에 합산하지 않습니다."))
+    }
+
     @Test fun alcoholAndEatingSafetyAnswersAreSeparatedFromScoresAndShownInTheirOwnNarrative() {
         val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
         val alcoholBase = requireNotNull(DraftTrialNarratives.generate(profileFixture(alcohol, "MIXED")))
