@@ -173,12 +173,11 @@ internal object PsychopathyLifeContextNarrative {
         }
         if (q7extra.isNotEmpty()) {
             val item = base[6]
-            val synthesis = listOf(item.paragraphs.first() + " " + q7extra.first()) +
-                q7extra.drop(1) +
-                "여러 생활 장면을 함께 보면 한 가지 성격 이름으로 묶기 어려운 차이가 나타납니다. 감정의 크기나 개인의 목표만으로 책임과 타인 대우를 단정하지 말고, 실제 행동과 상대에게 미친 영향을 함께 살펴보세요."
+            // The synthesis selects the strongest evidence-backed cross-pattern; Q2–Q6
+            // already retain the other domain-specific findings without repeating them here.
             val boundary = item.paragraphs.last()
                 .replace("35문항의 자기보고", "기본 검사와 생활 지표의 자기보고")
-            rows[6] = item.copy(paragraphs = synthesis + boundary)
+            rows[6] = item.copy(paragraphs = listOf(item.paragraphs.first(), q7extra.first(), boundary))
         }
         return rows
     }
