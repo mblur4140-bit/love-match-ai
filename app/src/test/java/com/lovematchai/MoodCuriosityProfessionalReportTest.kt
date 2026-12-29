@@ -107,7 +107,8 @@ class MoodCuriosityProfessionalReportTest {
             val answers = MoodLifeContextBank.questions.associate { it.id to listOf(null,0,1,2,3,4)[rand.nextInt(6)] }
             val result = requireNotNull(MoodCuriosityProfessionalReport.fromVerifiedSignals(values,MoodCuriosityProfessionalReport.Safety.NO,answers))
             assertEquals(7,result.items.size)
-            assertTrue(result.items.all { it.paragraphs.all(String::isNotBlank) && !it.body.contains('%') })
+            assertTrue(result.items.all { it.paragraphs.all(String::isNotBlank) && !it.body.contains('%') &&
+                !it.body.contains("일였습니다") && !it.body.contains("일와") })
             val refs = result.items.flatMap { it.references }.flatMap { it.values }
             assertTrue(refs.all { it.value in 0..4 && it.categoryLabel == MoodLifeContextBank.categoryLabels[it.value] &&
                 !it.display.contains('%') && it.evidenceCount in listOf(1,3) })
