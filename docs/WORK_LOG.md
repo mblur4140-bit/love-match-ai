@@ -26552,3 +26552,15 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 기준 커밋 SHA: `f21b3a1b2bf1153b7a9b652fc1c3f5bf22e3f79f`.
 - 결과 소스/테스트 커밋 SHA: `ddfafd776de251544ae91cf45d153b98bb09be40`.
 - 검증 상태: 새 커밋 CI 실행·확인 대기 중. 성공 전 완료로 보고하지 않는다. APK 패키징 및 실기기 검증은 수행하지 않았다.
+
+
+## 2026-12-30 07:04:05 KST — 125·126 범위 안내 문장과 일반 리포트 직접성 테스트 교정
+- 작업자: ChatGPT
+- 앱 페이지: 실제 21개 검사 결과 및 리포트 보관함(11)
+- 대형 기능 모듈: 125번 번아웃·소진 및 126번 수면 패턴 일반·전문 리포트
+- 작은 세부 모듈: Q1 첫 단락의 해석 범위 문장, 일반 리포트 첫 단락 노출, 메타 표현 회귀 테스트
+- 변경 파일: `app/src/main/java/com/lovematchai/TrialNarrative125.kt`, `app/src/main/java/com/lovematchai/TrialNarrative126.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`, `docs/WORK_LOG.md`, `docs/RESUME.md`, `docs/CURRENT_WORK_STATE.md`.
+- 요청/이유: CI #4798 / run 52622807740 실패의 두 테스트를 실제 생성 출력과 대조. 125·126 범위 문구가 “응답”이라는 금지된 검사 과정 메타 표현을 포함했고, 문구가 Q1 첫 답변의 마지막 단락에 있어 일반 리포트(첫 단락만 노출)에는 보이지 않는 구조였음.
+- 변경 내용: 두 범위 문구를 “여기서 드러난 경험만으로…”로 바꾸어 진단/확정 제한 의미를 유지하면서 검사 과정 표현을 제거. 문구를 Q1 첫 단락 끝에 이어 붙여 일반·전문 리포트 모두에서 노출되도록 함. 회귀 테스트의 기대 문장도 변경.
+- 기준 HEAD: `a667af8deff066b3eacdad70fda4f901ed03fe3a`. 결과 커밋 순서: `72a92c63bbb018648beec4c3a97478a4e6bb0e61` (125), `6927993693a9295fb1f486ed6605f62660643e9b` (126), `13aae709777c54098343cb7ffe730bd76b9e94b3` (회귀 테스트).
+- 검증: CI #4798의 실제 로그에서 실패 지점 확인. 119~135 출력 감사 로그를 디코딩해 지정 금지 표현의 실제 출현은 125·126 Q1 “응답” 6건으로 특정. 일반 리포트는 첫 단락만 반환하는 구현을 확인하고 문장 위치를 수정. 수정 후 CI는 새 HEAD 기준으로 실행·확인 대기. 질문 원문·선택지·점수·근거 ID·안전 분기 불변. APK 패키징·실기기 검증 미실시.
