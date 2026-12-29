@@ -25400,3 +25400,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q3 assertion을 이전 문구 “죄책감 자체를 별도 측정하지 않았습니다”에서 현재 실제 출력 문구 “죄책감 자체를 측정한 결과는 아닙니다”로 정합화. 리포트 본문·질문·점수·샘플 원문은 변경하지 않음.
 - 기준 커밋: 55b78e8e57524d02031a14fac12af05fe6770b34; 결과 커밋: 55b78e8e57524d02031a14fac12af05fe6770b34.
 - 검증 상태: 수정 커밋 생성 완료. 수정 후 CI 및 전체 테스트는 아직 미확인. 이전 HEAD `cf85af8865c7a7d525b53922d68cf4bd88f204f9` CI는 696개 중 1개 실패(해당 assertion)였음.
+
+
+## 2026-12-29 10:32:42.814 KST — 사이코패스 Q6 회귀 assertion 정합성 수정 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 전문 리포트(116 사이코패스 성향); 대형 모듈: 전문 리포트 시험 출력; 작은 모듈: `PsychopathyCuriosityProfessionalReportTest` 회귀 테스트.
+- 사용자 요청/이유: 사이코패스 실제 전문 출력 7항목과 참고 샘플 대조를 재개하던 중, CI 696개 테스트 중 1개 실패를 추적. Q6 assertion이 실제 최신 본문 문구와 불일치함을 확인.
+- 변경 파일: `app/src/test/java/com/lovematchai/PsychopathyCuriosityProfessionalReportTest.kt`.
+- 변경 요약: Q6 assertion의 이전 기대 문구 “감정의 정확한 인식은 별개”를 현재 실제 출력에 존재하는 “감정을 정확히 읽는 능력 검사”로 정합화. 전문 리포트 본문·문항·점수·참고 샘플 원문은 변경하지 않음.
+- 기준 커밋: 98db86bd3940c679f7d636011c85185ae20b3704; 결과 커밋: 1caabea31430c0748157a91e036a1aff84d5f516.
+- 검증 상태: 수정 커밋 생성 완료. 이전 CI run 52425507702/job 162171903576 실패 원인은 이 Q6 assertion(테스트 58행)으로 확인. 수정 후 CI 미확인.
