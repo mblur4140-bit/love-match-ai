@@ -25520,3 +25520,13 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 변경 요약: Q7의 기존 항목별 반복 문단을 실제 조건에 맞는 짧은 교차 발견을 하나의 종합 문단으로 묶고, 행동과 감정을 한 성격 이름으로 단정하지 않도록 안내한 뒤 기존 진단·위험 판단 경계 문단을 보존. Q5의 “보고했지만”을 생활 경험 직접 서술로 변경. 점수·지표·조건·질문·승인 샘플 원문·운영 리포트 불변.
 - 기준 커밋: `1a2d2fe12cef3b432293977882ce9a3dedebf24f`; 소스·테스트 결과 커밋: `00c561657348583b45f4b3e39ef182f39fc28c96`; 정확한 diff: Q7 7개 조건부 문구를 압축, Q7 합성 문단 구성 방식 변경, Q5 메타 표현 1곳 교체, 회귀 assertion 갱신.
 - 검증 상태: 직전 SHA `1a2d2fe` CI run 52428010773 성공(696개 단위 테스트, BUILD SUCCESSFUL). 이번 변경 SHA의 CI는 새 실행 대기. 감사 fixture 기준 이전 Q7 823자에서 변경 후 약 451자로 예상되며, 최신 실행 로그에서 확인 예정. 이 길이는 참고 지표이지 강제 컷오프가 아님.
+
+
+## 2026-12-29 10:57:53.395 KST — 사이코패스 Q7 압축 출력 및 최신 CI 검증 완료 (작업자 ChatGPT)
+
+- 앱 페이지: 137 테스트검사 → 116 사이코패스 성향 → 전문 리포트; 대형 모듈: 생활 맥락 보강 서술; 작은 모듈: `PsychopathyLifeContextNarrative.enrich` 및 통합 감사 fixture.
+- 사용자 요청/이유: Q7 종합 소견의 중복을 줄이고 승인된 116번 샘플과 최신 권장 분량을 참고해 7개 실제 생성 출력을 재검증.
+- 변경 파일: `docs/WORK_LOG.md`, `docs/CURRENT_WORK_STATE.md`, `docs/RESUME.md` (검증 결과·재개 포인터 기록만).
+- 변경 요약: 정확 SHA `9fba19a9931dab2714f7be5b808561938fcb44f5`의 CI run 52428855012 completed/success, `:app:testDebugUnitTest` success, `BUILD SUCCESSFUL in 1m 38s`. LIFE_V1 감사 25개 조각을 7항목으로 재결합해 글자 수 확인: Q1 722, Q2 352, Q3 526, Q4 530, Q5 528, Q6 473, Q7 456. Q7은 수정 전 823자에서 456자로 줄어 권장 300~500자 범위에 들어오며, 교차 발견과 기존 진단·위험 판단 경계를 보존. Q5의 “보고했지만” 잔여 메타 표현 없음. ACTUAL 감사 마커 18개는 직전 성공 run 52428010773과 전량 동일. 승인 샘플 파일은 변경하지 않았고, 이번 diff에는 샘플 원문 파일이 포함되지 않음.
+- 기준 커밋: `9fba19a9931dab2714f7be5b808561938fcb44f5`; 정확한 diff: 본 검증 결과와 재개 포인터만 추가.
+- 검증 상태: 위 SHA CI 및 출력 대조 성공. APK 패키징·실기기 검증은 하지 않음.
