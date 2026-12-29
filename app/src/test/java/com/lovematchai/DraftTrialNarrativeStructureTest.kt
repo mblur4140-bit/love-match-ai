@@ -141,7 +141,7 @@ class DraftTrialNarrativeStructureTest {
         val confirmed = output("예")
         val notConfirmed = output("아니오")
         val uncertain = output("판단하기 어렵다")
-        val traumaSpecific = "경험이 원치 않게 떠오르는 일과 경계 상태"
+        val traumaSpecific = "경험과 관련된 기억이나 장면이 원치 않을 때 떠오르고"
 
         assertTrue(confirmed.contains(traumaSpecific))
         assertTrue(notConfirmed.contains("선택한 경험은 외상 사건 맥락에 해당하지 않는다고 표시되어 있습니다"))
