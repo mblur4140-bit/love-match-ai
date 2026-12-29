@@ -26242,3 +26242,14 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 두 검사에 HIGH/LOW/MIXED 생활 사례·관찰 포인트를 추가하고 새 회귀 테스트로 evidenceIds 및 본문 예시를 검증했다. 점수·문항·채점 로직은 변경하지 않았다.
 - 최신 실제 출력 119~135 51조합/1,184문단 감사: 지정 메타 표현 0, placeholder 0, 리포트 내부 완전 중복 0, 반복 도입 패턴 0. 전체 357섹션 중 95개가 권장 분량 하한 미만이며, 권장 분량은 참고 기준으로 내용 근거가 부족한 문장 늘리기는 피하고 검사별로 계속 심층 검수한다.
 - NBTI/ADHD 및 승인 샘플 원문은 읽기 전용. 운영 리포트·점수·질문·저장·광고 동작 변경 없음. APK·실기기 QA 미실시.
+
+ 
+## 2026-12-30 03:57:00 KST — 137 전문 근거 커버리지 및 애착 서사 회귀 테스트 교정 (ChatGPT)
+- 사용자 요청: 품질검사를 계속하고 이전 CI 실패를 원인에 맞게 교정한다.
+- 근거 커버리지 테스트 수정 기준 `ae1d47a736a6e94b7613b48b6c81fe33e81dc2e5`, 결과 `109b4c52e0623deb53ff4894ab2504b1dbec8a28`. CI #4773 / run `52590745126` completed/success; `:app:testDebugUnitTest`, `BUILD SUCCESSFUL in 2m 10s`. 섹션 ID가 자체적으로 질문 근거 키가 되는 구조를 반영해 route 131/132 커버리지 테스트 집합에 section ID를 포함했다.
+- 후속 122번 애착 서사 문장 교정 기준 `109b4c52e0623deb53ff4894ab2504b1dbec8a28`, source commit `dacbea26829488c0085361908a6663c98f9233d0`: 관계 불안·친밀감 회피의 독립 축을 유지하고, 관계 불확실성의 생활 예시를 직접 서술하도록 개선. 해당 커밋 CI #4774 / run `52591443024`는 `attachmentNarrativeMapsBothAnxietyAndAvoidanceDimensions` 1건 실패(737 tests 중 1). 실패 원인은 변경 전 본문 문구를 고정 확인하던 회귀 테스트가 새 문구와 불일치한 것.
+- 테스트 교정 commit `a89848880434742a26364e3e3f8e975c1a08ec89` (기준 `dacbea26829488c0085361908a6663c98f9233d0`): 기존 의미 검증을 유지하면서 문구 assertion을 현재 본문의 정확한 새 문장으로 갱신. 본문을 구문으로 되돌리지 않았다. 최신 CI #4775 / run `52592174822`는 기록 시점 in_progress이며 성공 미확인.
+- 앱 페이지: 테스트검사(137) → 애착(122) 전문 시험 리포트. 대형 모듈: 애착 독립 서사 및 evidence 회귀. 세부 파일: `app/src/main/java/com/lovematchai/TrialNarrative122.kt`, `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`.
+- 정적 근거 커버리지: 124~129 각 20/20(129는 24/24), 130은 23/24이며 TR-00은 사건 맥락 확인 게이트로 별도 처리되어 일반 점수/서사 근거 집합에서 제외됨. 131 BIP 24/24, 132 BPD 25/25, 133 EMO 20/20, 134 EMP 23/23, 135 AUT 23/23. 이 결과는 ID 참조 정적 점검이며 실제 응답·임상 타당도 검증을 뜻하지 않는다.
+- CI #4773 출력에서 124~126 HIGH/LOW/MIXED 21개 섹션·검사별, 총 196개 문단을 분석: 0 placeholder, 0 메타 금지 표현, 각 리포트 내부 완전 중복 문단 0. 권장 분량 하한 미만은 route 124 2/21, 125 6/21, 126 8/21이며 강제 최소가 아니므로 기계적 문장 늘리기는 하지 않는다. 짧은 항목은 근거·중복·생활 통찰을 개별 검토 대상으로 남긴다.
+- 기존 운영 리포트·문항·선택지·점수·채점·저장·광고, NBTI/ADHD 승인 자료·샘플은 수정하지 않았다. APK·실기기 QA 미실시.
