@@ -26369,3 +26369,11 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
   - `docs/RESUME.md` → `8e2df92fa771af144993378fbd2813b4d339a1ac`
   - `docs/CURRENT_WORK_STATE.md` → `eb96d383ad35a73b3df7d612b90eda93ceac641a`
 - 정적 확인: 21개 route 분기, 공용 UI/복사 경로, 137 허브 카드·일반 진입 제거 및 복구 처리, 기존 기록 스키마 보존, 17+4 회귀 추가. 새 CI/실기기/배포 검증 미완료.
+
+
+## 2026-12-30 05:28:31 KST — ChatGPT, 137 폐기 후 헤더 회귀 기대값 정정
+- 기준 SHA `e0414f4351f5c17dd05fac3871759526de043b20`, #4787 / 52606588598: Kotlin 컴파일 성공, 747개 테스트 중 746통과, 실패 1건 NeonAssessmentDesignTest.onlyActiveUserDetailRoutesUseTransparentHeader (이전 137 ACTIVE 기대). 사용자 137 폐기 결정에 맞게 기대 집합에서 137을 제외하고 137 false assertion 추가. 운영 코드 변경 없음.
+- 정확한 변경 blob:
+  - `app/src/test/java/com/lovematchai/NeonAssessmentDesignTest.kt` → `27b5d8f5c3f5a6639f052fd1a2eebaa845532018`
+  - `docs/RESUME.md` → `5c03b24a006bd41716a98c00475df9cea9cc8f39`
+- WORK_LOG append. 새 커밋 CI 검증 대기, APK/실기기 없음.
