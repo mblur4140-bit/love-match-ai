@@ -42,7 +42,17 @@ class DraftTrialNarrativeStructureTest {
             val general = requireNotNull(ActiveAssessmentReports.items(report, false))
             assertEquals(7, professional.size)
             assertEquals(6, general.size)
-            assertEquals(professional.take(6).map { it.paragraphs.take(1) }, general.map { it.paragraphs })
+            assertEquals(professional.take(6).map { it.title }, general.map { it.title })
+            val independent = DraftGeneralNarratives.generate(report)
+            if (route in DraftGeneralNarratives.routes) {
+                val questionIds = requireNotNull(CuriosityReportCatalog.area(route)).questions.map { it.id }
+                assertEquals(questionIds.toSet(), independent.keys)
+                assertEquals(questionIds.map { listOf(independent.getValue(it)) }, general.map { it.paragraphs })
+                assertTrue(general.indices.all { general[it].paragraphs != professional[it].paragraphs.take(1) })
+            } else {
+                assertEquals(professional.take(6).map { it.paragraphs.take(1) }, general.map { it.paragraphs })
+            }
+            assertTrue(general.all { it.references.isEmpty() && it.evidenceLabels.isEmpty() })
             for (mode in listOf(false, true)) {
                 val copied = assessmentReportPlainText(report, mode)
                 assertTrue(!copied.contains("OBSOLETE_"))
@@ -887,4 +897,80 @@ class DraftTrialNarrativeStructureTest {
             }
         }
     }
+
+    @Test fun independentGeneralSelfRespectAndEmotionEditionsUseVerifiedEvidenceForEveryTopic() {
+        for (route in listOf(123, 133)) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            val ids = requireNotNull(CuriosityReportCatalog.area(route)).questions.map { it.id }
+            val outputs = mutableMapOf<String, List<String>>()
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val record = profileFixture(bank, profile, mixedHighIds = mixedHighIds(bank))
+                val source = DraftGeneralNarratives.generate(record)
+                val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+                val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+                assertEquals(ids.toSet(), source.keys)
+                assertEquals(6, general.size)
+                assertEquals(7, professional.size)
+                val bodies = general.map { it.paragraphs.single() }
+                assertEquals(ids.map { source.getValue(it) }, bodies)
+                assertEquals(6, bodies.distinct().size)
+                val copied = assessmentReportPlainText(record, false)
+                for ((index, body) in bodies.withIndex()) {
+                    assertTrue(body.isNotBlank())
+                    assertTrue(body != professional[index].paragraphs.first())
+                    assertTrue(body !in professional[index].paragraphs)
+                    assertTrue(copied.contains(body))
+                    assertTrue(general[index].references.isEmpty() && general[index].evidenceLabels.isEmpty())
+                    val encoded = java.util.Base64.getEncoder().encodeToString(body.toByteArray(Charsets.UTF_8))
+                    println("GENERAL_NARRATIVE_AUDIT_V1|$route|$profile|${index + 1}|$encoded")
+                }
+                assertFalse(copied.contains(professional.last().title))
+                outputs[profile] = bodies
+                val invalid = record.copy(answerEvidence = record.answerEvidence.dropLast(1))
+                assertTrue(DraftGeneralNarratives.generate(invalid).isEmpty())
+                assertNull(ActiveAssessmentReports.items(invalid, false))
+                assertNull(ActiveAssessmentReports.items(invalid, true))
+            }
+            for (index in ids.indices) {
+                assertNotEquals("route=$route topic=${ids[index]}", outputs.getValue("HIGH")[index], outputs.getValue("LOW")[index])
+            }
+        }
+    }
+
+    @Test fun oppositeSelfRespectProfilesDoNotReverseTheirOwnConclusion() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 123 }
+        val a = profileFixture(bank, "MIXED", mixedHighIds = setOf("SE-01"))
+        val b = profileFixture(bank, "MIXED", mixedHighIds = setOf("SE-02"))
+        val professionalA = requireNotNull(ActiveAssessmentReports.items(a, true)).first().paragraphs.first()
+        val professionalB = requireNotNull(ActiveAssessmentReports.items(b, true)).first().paragraphs.first()
+        assertTrue(professionalA.contains("자신의 부족한 면도 받아들이지만"))
+        assertTrue(professionalB.contains("성과가 없더라도 자신을 존중하는 편이지만"))
+        assertFalse(professionalB.contains("아무 성과도 없는 날에는 자신을 존중하기 어려울 수 있습니다"))
+        val generalA = requireNotNull(ActiveAssessmentReports.items(a, false)).first().paragraphs.single()
+        val generalB = requireNotNull(ActiveAssessmentReports.items(b, false)).first().paragraphs.single()
+        assertTrue(generalA.contains("성과나 인정이 없는 날에는 자기 존중이 흔들리는 편"))
+        assertTrue(generalB.contains("성과나 인정이 없어도 자신의 가치를 인정하는 편"))
+        assertNotEquals(generalA, generalB)
+        val summary = requireNotNull(ActiveAssessmentReports.items(b, true)).last().paragraphs.joinToString(" ")
+        assertFalse(summary.contains("공존하는지 자신을 존중하는 마음"))
+        assertEquals(1, Regex("고정된 인격 특성").findAll(summary).count())
+    }
+
+    @Test fun independentEmotionEditionDistinguishesNamingFromDisclosureAndKeepsScope() {
+        val bank = DraftAssessmentBank.tests.single { it.route == 133 }
+        val a = profileFixture(bank, "MIXED", mixedHighIds = setOf("EMO-05"))
+        val b = profileFixture(bank, "MIXED", mixedHighIds = setOf("EMO-10", "EMO-17"))
+        val generalA = requireNotNull(ActiveAssessmentReports.items(a, false))
+        val generalB = requireNotNull(ActiveAssessmentReports.items(b, false))
+        assertTrue(generalA.first().paragraphs.single().contains("직접 전달하기는 어려운 편"))
+        assertTrue(generalB.first().paragraphs.single().contains("필요한 마음을 직접 설명하는 편"))
+        for (general in listOf(generalA, generalB)) {
+            assertTrue(general[3].paragraphs.single().contains("화"))
+            assertTrue(general[4].paragraphs.single().contains("약한 모습"))
+            assertTrue(general[5].paragraphs.single().contains("별개") ||
+                general[5].paragraphs.single().contains("알 수 없") ||
+                general[5].paragraphs.single().contains("어느 쪽을 원하는지는"))
+        }
+    }
+
 }

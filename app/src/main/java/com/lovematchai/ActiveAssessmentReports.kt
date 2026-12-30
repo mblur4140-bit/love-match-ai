@@ -44,10 +44,14 @@ internal object ActiveAssessmentReports {
         if (full.size != area.questions.size + 1 ||
             full.take(area.questions.size).map { it.title } != area.questions.map { it.title } ||
             full.any { it.paragraphs.isEmpty() || it.paragraphs.any(String::isBlank) }) return null
-        // Initial general edition: the direct, measured answer to each of the six questions.
-        // Do not truncate sentences or reveal the paid synthesis and supplementary interpretation.
-        return if (professional) full else full.take(area.questions.size).map {
-            it.copy(paragraphs = it.paragraphs.take(1), references = emptyList(), evidenceLabels = emptyList())
+        if (professional) return full
+        // Independent general editions are available only for fully verified topic evidence.
+        // Other routes/topics retain the direct first answer. Never expose paid synthesis or charts.
+        val general = DraftGeneralNarratives.generate(record)
+        return full.take(area.questions.size).mapIndexed { index, section ->
+            val independent = general[area.questions[index].id]
+            section.copy(paragraphs = independent?.let { listOf(it) } ?: section.paragraphs.take(1),
+                references = emptyList(), evidenceLabels = emptyList())
         }
     }
 
