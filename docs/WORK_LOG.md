@@ -26605,3 +26605,22 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - 정확한 변경: DraftGeneralNarratives 신규 123/133 각 6개 주제 고·저·혼합/주요 상반 분기. 기존 근거 검증을 재사용하고 점수 또는 개인 정보가 미확인일 경우 독립 해석 제외. ActiveAssessmentReports.items는 전문 경로 보존, 일반에 신규 주제별 독립 본문 적용, 다른 route/미확인 주제에는 기존 첫 단락 유지. 123 Q1 반대 방향의 공통 결론 교체, Q3 검사 과정 문구 직접화, 7번 중복/한계 중복 제거. 133 Q1 공통 사례의 한 방향 단정 제거, Q5/6 상반 분기 추가. 기존 전문·일반 첫 단락 동일성 회귀는 신규 2개 독립 route만 별도 분기하여 검증하고 다른 검사는 동일성 유지. 전용 회귀 3개 및 36항목 일반 출력 감사 마커 추가.
 - 검증 상태: 원래 전문 근거 ID/순서 123·133 불변 및 신규 일반 12개 ID 고유성 정적 확인, baseline #4823 성공. 신규 소스 Kotlin 컴파일/단위 테스트는 CI 대기. 원문 문항/선택지/채점/그래프/안전/저장/광고/참고 샘플/137 폐기 및 나머지 19개 신설 일반판 제외 유지. APK/실기기 QA 미실시.
 - 문서 반영 변경 경로: `docs/RESUME.md` 기존 원문 앞 최신 포인터 삽입, `docs/CURRENT_WORK_STATE.md` 기존 헤더 아래 최신 묶음 상태 삽입, `docs/APP_PAGE_MODULE_MAP.md` 끝 신규 일반 서사 경로 항목 append, `docs/WORK_LOG.md` 끝 이 변경 항목 append. 기준 문서 blob은 `a4059fcbbbb521c4fbfa098fc9977bb47a3cb216`; 소스/테스트 커밋 `b31d1285cf4a4a0b45d3abd075ca19434105e276`의 자식으로 원자적 저장, 기존 문서 이력 보존. 문서 자체의 최종 SHA는 live HEAD로 확인.
+
+
+## 2026-12-31 03:55:56 KST — 7개 실제 검사 Q1 진단 범위 및 특정 안전 안내 일반판 누락 교정 (ChatGPT)
+- 작업자 ChatGPT. 앱 페이지: ACTIVE 119/120/121/127/129/131/135 검사 결과 및 내 리포트(11), 일반/전문/본문 복사. 123 Q4 일반도 소규모 문장 수정. 대형 모듈: ActiveAssessmentReports / DraftTrialNarratives. 세부: DraftTrialEvidence.item(firstAnswerScope), 각 TrialNarrative의 Q1, DraftGeneralNarratives.selfRespect, DraftTrialNarrativeStructureTest.
+- 사용자 요청: 리포트 서술 완성도/명료성 작업 계속. 기준 `161e79b7b931dd9ab1a2185046e29d0b9c6d419d`, CI #4824/run 52817316377 queued. #4823 전문 로그를 실제 일반 첫 단락 표시 방식과 대조하여 7개 진단 질문의 범위 안내/공황 긴급 안내/음주 특정 안전 안내가 후속 전문 문단에만 존재하던 문제 확인.
+- 소스/테스트 커밋 `95398c1da0d781623a5672d5607eeaa58c72077e`. 정확한 변경 파일 경로:
+  - `app/src/main/java/com/lovematchai/DraftTrialEvidence.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative119.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative120.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative121.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative127.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative129.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative131.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative135.kt`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`
+  - `app/src/main/java/com/lovematchai/DraftGeneralNarratives.kt`
+- 정확한 변경: DraftTrialEvidence.item에 선택 firstAnswerScope 문자열을 추가해 기본 빈 경우 기존 단락 그대로, 비어 있지 않으면 측정된 첫 답변 뒤 1회 연결(부분 미측정 분기 포함). 119/120/121/127/131/135 Q1의 기존 진단 범위 안내를 observation에서 firstAnswerScope로 옮김. 129는 기존 공황 비특이 신체 증상·심한 흉통/호흡곤란/실신 관련 긴급 의료 안내 이동, 질문에 직접 비진단 범위 한 문장 보강. 127 ALC-12 긍정일 때만 기존 이동/운전/기계 조작 안내를 이동하고 일반 경고/안전 플래그 보존. 135 혼합 분기 중복 범위 문장 제거. 123 일반 Q4 메타 표현 1문장 직접화. 원래 전문 측정 근거 및 그래프/선택/채점·저장·광고·승인 샘플·137 폐기 불변. 신규 회귀 1개(7 route×3 profile 범위/복사/전문 중복 방지 + 음주 및 공황 안전 안내).
+- 검증: 변경 7 route 기존 전문 근거 ID/순서 정적 대조 일치 및 7 firstAnswerScope 확인. 신규 HEAD CI 검증 대기. APK 패키징·실기기 QA 없음.
+- 문서 반영: `docs/RESUME.md` 최상단 최신 포인터 삽입, `docs/CURRENT_WORK_STATE.md` 기존 헤더 아래 최신 상태 삽입, `docs/WORK_LOG.md` 끝 본 항목 append. 문서 기준 HEAD `161e79b7b931dd9ab1a2185046e29d0b9c6d419d`, 기존 문서 이력/작업 로그 유지; 소스/테스트 커밋 `95398c1da0d781623a5672d5607eeaa58c72077e`의 자식 커밋으로 저장.
