@@ -26591,3 +26591,17 @@ DraftAssessmentBankTest의 lowEvidenceDoesNotProduceDefinitiveGeneralOrProfessio
 - CI #4819 completed with 758 tests and one failure: `mixedFirstAnswersIdentifyContrastingEvidenceRatherThanOnlyListingPossibilities` at the assertion requiring the mixed-evidence lead to start the paragraph.
 - The first paragraph can now correctly begin with the shared scope/disclaimer sentence before presenting the contrasting mixed-profile evidence. The regression assertion was narrowed to require the mixed-evidence lead to be present in that paragraph, rather than requiring it to be the opening text.
 - No question wording, answer choices, scoring rules, evidence IDs, or safety branches were changed. No APK was packaged.
+
+
+## 2026-12-31 03:50:23 KST — 123/133 실제 일반 리포트 독립 서사 및 전문 모순 정리 (ChatGPT)
+- 작업자 ChatGPT. 앱 페이지: ACTIVE 123 자존감·133 감정 표현 결과, 내 리포트(11). 대형 모듈: 신규 일반·전문 리포트. 세부: DraftGeneralNarratives, ActiveAssessmentReports.items, TrialNarrative123/133.generate, DraftTrialNarrativeStructureTest.
+- 사용자 요청: 다음 리포트 품질 개선 작업 계속. 기준 `a4059fcbbbb521c4fbfa098fc9977bb47a3cb216` CI #4823/run 52629118437 completed/success. 실제 전문 로그 1,183문단에서 123 MIXED Q1 모순 및 종합 소견 반복 확인, 일반이 전문 첫 단락만 표시해 133 생활 예시/직접 대비가 부족함 확인.
+- 변경 소스/테스트 커밋 `b31d1285cf4a4a0b45d3abd075ca19434105e276`. 변경 파일 전체 경로:
+  - `app/src/main/java/com/lovematchai/DraftGeneralNarratives.kt`
+  - `app/src/main/java/com/lovematchai/ActiveAssessmentReports.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative123.kt`
+  - `app/src/main/java/com/lovematchai/TrialNarrative133.kt`
+  - `app/src/test/java/com/lovematchai/DraftTrialNarrativeStructureTest.kt`
+- 정확한 변경: DraftGeneralNarratives 신규 123/133 각 6개 주제 고·저·혼합/주요 상반 분기. 기존 근거 검증을 재사용하고 점수 또는 개인 정보가 미확인일 경우 독립 해석 제외. ActiveAssessmentReports.items는 전문 경로 보존, 일반에 신규 주제별 독립 본문 적용, 다른 route/미확인 주제에는 기존 첫 단락 유지. 123 Q1 반대 방향의 공통 결론 교체, Q3 검사 과정 문구 직접화, 7번 중복/한계 중복 제거. 133 Q1 공통 사례의 한 방향 단정 제거, Q5/6 상반 분기 추가. 기존 전문·일반 첫 단락 동일성 회귀는 신규 2개 독립 route만 별도 분기하여 검증하고 다른 검사는 동일성 유지. 전용 회귀 3개 및 36항목 일반 출력 감사 마커 추가.
+- 검증 상태: 원래 전문 근거 ID/순서 123·133 불변 및 신규 일반 12개 ID 고유성 정적 확인, baseline #4823 성공. 신규 소스 Kotlin 컴파일/단위 테스트는 CI 대기. 원문 문항/선택지/채점/그래프/안전/저장/광고/참고 샘플/137 폐기 및 나머지 19개 신설 일반판 제외 유지. APK/실기기 QA 미실시.
+- 문서 반영 변경 경로: `docs/RESUME.md` 기존 원문 앞 최신 포인터 삽입, `docs/CURRENT_WORK_STATE.md` 기존 헤더 아래 최신 묶음 상태 삽입, `docs/APP_PAGE_MODULE_MAP.md` 끝 신규 일반 서사 경로 항목 append, `docs/WORK_LOG.md` 끝 이 변경 항목 append. 기준 문서 blob은 `a4059fcbbbb521c4fbfa098fc9977bb47a3cb216`; 소스/테스트 커밋 `b31d1285cf4a4a0b45d3abd075ca19434105e276`의 자식으로 원자적 저장, 기존 문서 이력 보존. 문서 자체의 최종 SHA는 live HEAD로 확인.

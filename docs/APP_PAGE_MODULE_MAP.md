@@ -857,3 +857,7 @@ App page: For every app UI change, identify the actual app page affected; for sh
 - 후속 AI 인수 우선순위: ① CI 구조/빌드 결과 및 실제 저장값 매핑·역방향 검증. ② 개별 6질문+종합 소견 실제 출력 검수 및 문체/길이/중립·혼합 데이터 분기 조정 (현재는 핵심 골격). ③ proposedDirectQuestions 실시 연결: 문항 ID·척도·기간·방향·부분 적용을 확정하고 선택 보강 응답에 맞는 실제 문장 추가. 현 상태는 제안만 있으며 미실시·미채점. ④ evidenceIds 기반 질문별 그래프: 의미/분모/단위 구분, 맥락·안전·불명은 수치화 금지. 특히 127/128 안전, 129 신체 증상/발생 시점, 130 TR-00 사건 맥락, 131 BIP-13/24 기간·BIP-17 동시성·BIP-16 별도 저하, 132 BPD-25 회복 맥락은 별개 해석. 135 발달력과 지원 필요 별도 해석 필수. ⑤ 일반 결과 및 실제 운영 전환 별도 검토. 사용자 승인 전 운영 대체 금지.
 - 정적 질문 ID 존재 확인, 구조·위조·가상 응답 차단용 테스트 추가. 사용자의 시간 배분 지시에 따라 결과 검수·그래프·CI 완료 대기·APK 생략.
 
+
+
+## 2026-12-31 03:50:23 KST — 실제 21개 결과/내 리포트(11): 일반판 독립 서사 1차
+- 앱 페이지: 123 자존감·133 감정 표현 결과 및 내 리포트(11)의 동일 검사 일반 리포트와 일반 본문 복사. 대형 모듈: ActiveAssessmentReports. 작은 모듈: DraftGeneralNarratives.generate/selfRespect/emotionExpression; DraftTrialEvidence.read/known/high/low 재사용. 전문 경로·그래프 및 나머지 검사 유지. 137 재노출 없음. 진입 및 복사 경로 근거: ActiveAssessmentReports.items/displayItems/plainText. 소스 커밋 `b31d1285cf4a4a0b45d3abd075ca19434105e276`.
