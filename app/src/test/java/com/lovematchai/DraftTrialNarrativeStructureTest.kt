@@ -973,4 +973,44 @@ class DraftTrialNarrativeStructureTest {
         }
     }
 
+
+    @Test fun diagnosisAnswersAndUrgentGuidanceAreVisibleInTheGeneralEdition() {
+        val scopes = mapOf(
+            119 to "불안장애 여부는 이 내용으로 판정할 수 없지만",
+            120 to "강박장애 여부는 판정할 수 없지만",
+            121 to "사회불안장애 여부는 판정할 수 없지만",
+            127 to "알코올 사용장애 여부는 판정할 수 없지만",
+            129 to "공황장애 여부는 판정할 수 없습니다.",
+            131 to "양극성 장애 여부는 발생 시기",
+            135 to "자폐 스펙트럼 여부는 판정할 수 없지만"
+        )
+        for ((route, scope) in scopes) {
+            val bank = DraftAssessmentBank.tests.single { it.route == route }
+            for (profile in listOf("HIGH", "LOW", "MIXED")) {
+                val record = profileFixture(bank, profile, mixedHighIds = mixedHighIds(bank))
+                val general = requireNotNull(ActiveAssessmentReports.items(record, false))
+                val professional = requireNotNull(ActiveAssessmentReports.items(record, true))
+                val lead = general.first().paragraphs.single()
+                val professionalFirst = professional.first().paragraphs.joinToString(" ")
+                assertTrue("route=$route profile=$profile", lead.contains(scope))
+                assertEquals(lead, professional.first().paragraphs.first())
+                assertEquals("route=$route profile=$profile scope repeated",
+                    1, professionalFirst.split(scope).size - 1)
+                assertTrue(assessmentReportPlainText(record, false).contains(scope))
+                if (route == 129) {
+                    val urgent = "처음 발생한 심한 흉통·호흡곤란·실신 등은 즉시 의료 도움을 받으세요."
+                    assertTrue(lead.contains(urgent))
+                    assertEquals(1, professionalFirst.split(urgent).size - 1)
+                }
+            }
+        }
+        val alcohol = DraftAssessmentBank.tests.single { it.route == 127 }
+        val safe = profileFixture(alcohol, "LOW", positiveSafety = true)
+        val ordinary = profileFixture(alcohol, "LOW", positiveSafety = false)
+        val specific = "위험한 이동·운전·기계 조작을 피하고"
+        assertTrue(requireNotNull(ActiveAssessmentReports.items(safe, false)).first().paragraphs.single().contains(specific))
+        assertFalse(requireNotNull(ActiveAssessmentReports.items(ordinary, false)).first().paragraphs.single().contains(specific))
+        assertTrue(ActiveAssessmentReports.requiresSafetyNotice(safe))
+    }
+
 }

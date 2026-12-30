@@ -15,9 +15,17 @@ internal class DraftTrialEvidence private constructor(
     fun labels(ids: List<String>) = ids.flatMap { id ->
         rows[id]?.selectedTexts.orEmpty().map { "$id: " + it.substringBefore(" · ") }
     }
-    fun item(id: String, ids: List<String>, body: String, observation: String, gaps: List<String> = emptyList(), contextIds: List<String> = emptyList()) =
-        DraftTrialSection(id, (ids + contextIds).distinct(), if (known(*ids.toTypedArray())) body.split("\n\n") + observation else listOf("이 주제의 일부 응답이 판단하기 어렵거나 점수로 구분되지 않아 단정하지 않습니다.", observation), labels((ids + contextIds).distinct()), gaps,
-            DraftQuestionCharts.build(test, id, ids, rows))
+    fun item(id: String, ids: List<String>, body: String, observation: String, gaps: List<String> = emptyList(),
+             contextIds: List<String> = emptyList(), firstAnswerScope: String = ""): DraftTrialSection {
+        val bodyParagraphs = if (known(*ids.toTypedArray())) body.split("\n\n")
+            else listOf("이 주제의 일부 응답이 판단하기 어렵거나 점수로 구분되지 않아 단정하지 않습니다.")
+        // A direct diagnosis question or urgent safety message must remain visible even in the
+        // general edition, which displays only the verified first answer for these routes.
+        val paragraphs = if (firstAnswerScope.isBlank()) bodyParagraphs
+            else listOf(bodyParagraphs.first() + " " + firstAnswerScope) + bodyParagraphs.drop(1)
+        return DraftTrialSection(id, (ids + contextIds).distinct(), paragraphs + observation,
+            labels((ids + contextIds).distinct()), gaps, DraftQuestionCharts.build(test, id, ids, rows))
+    }
     companion object {
         fun read(report: ArchivedAssessmentReport): DraftTrialEvidence? {
             val test = DraftAssessmentBank.tests.firstOrNull { it.route == report.route } ?: return null
